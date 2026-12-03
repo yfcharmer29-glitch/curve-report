@@ -58,6 +58,7 @@
     const lo = st.low52, hi = st.high52, span = hi - lo || 1;
     const p = (v) => Math.max(0, Math.min(100, (v - lo) / span * 100));
     const curP = p(st.close), ma200P = p(st.ma200);
+    const edge = (x) => x < 16 ? 'edge-l' : x > 84 ? 'edge-r' : '';
     return `
     <div class="posbar">
       <div class="posbar-head">
@@ -67,10 +68,10 @@
       <div class="posbar-stage">
         <div class="posbar-track">
           <div class="posbar-tick" style="left:${ma200P}%" title="200일선 ${E.fmtPrice(ticker, st.ma200)}">
-            <span class="posbar-tick-label">200일 ${E.fmtPrice(ticker, st.ma200)}</span>
+            <span class="posbar-tick-label ${edge(ma200P)}">200일 ${E.fmtPrice(ticker, st.ma200)}</span>
           </div>
           <div class="posbar-dot" style="left:${curP}%" title="현재가 ${E.fmtPrice(ticker, st.close)}">
-            <span class="posbar-cur-label tnum">${E.fmtPrice(ticker, st.close)}</span>
+            <span class="posbar-cur-label tnum ${edge(curP)}">${E.fmtPrice(ticker, st.close)}</span>
           </div>
         </div>
       </div>
