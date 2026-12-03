@@ -247,6 +247,94 @@ main { width: 100%; max-width: 960px; margin: 0 auto; padding: 24px 20px 56px; o
 .fig-stock { margin-top: 16px; padding: 14px 16px 12px; }
 .fig .posbar, .fig .minichart { background: var(--surface); }
 
+/* ---------- 큰 그림: 16대 매크로 추세 보드 & 5단 해설 패널 & macro_strip ---------- */
+.ma-board {
+  margin-top: 28px; padding-top: 26px;
+  border-top: 1px solid var(--border);
+  width: 100%; max-width: 100%; min-width: 0;
+}
+.ma-board-head {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  flex-wrap: wrap; gap: 10px 14px; margin-bottom: 16px;
+}
+.ma-board-head h2 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+.ma-board-head h2 small { font-size: 12.5px; font-weight: 400; color: var(--caption); }
+.ma-board-ctrl { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.ma-filters { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.ma-fbtn {
+  background: var(--badge-bg); color: var(--badge-text);
+  border: 1px solid var(--badge-border); border-radius: 5px;
+  padding: 3px 9px; font: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
+}
+.ma-fbtn:hover { border-color: var(--accent); color: var(--text); }
+.ma-fbtn.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.ma-board-body.is-collapsed { display: none; }
+
+.ma-group { margin-bottom: 20px; width: 100%; max-width: 100%; min-width: 0; }
+.ma-group:last-child { margin-bottom: 0; }
+.ma-group-title { font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 8px; letter-spacing: 0.01em; }
+.ma-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px; width: 100%; max-width: 100%;
+}
+.mstrip-grid { display: grid; gap: 10px; width: 100%; max-width: 100%; }
+.mstrip-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mstrip-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mstrip-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.ma-card {
+  min-width: 0; max-width: 100%; overflow: hidden;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 10px 11px 9px;
+  display: flex; flex-direction: column; gap: 4px;
+  cursor: pointer; transition: border-color .12s, background .12s;
+}
+.ma-card:hover { background: var(--surface-hover); border-color: #C7C6BE; }
+.ma-card.is-active { border: 1.5px solid var(--accent); background: var(--surface); }
+.ma-card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; min-width: 0; }
+.ma-name { font-size: 12px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ma-card-top .sdot { margin-right: 0; }
+
+.ma-spark-wrap { position: relative; width: 100%; height: 34px; color: var(--accent); }
+.ma-spark { display: block; width: 100%; height: 100%; }
+.ma-tip {
+  display: none; position: absolute; top: 0; right: 0;
+  font-size: 10px; font-weight: 600; padding: 1px 5px; border-radius: 4px;
+  background: var(--text); color: var(--bg); pointer-events: none; white-space: nowrap;
+}
+.ma-tip.show { display: block; }
+
+.ma-nums { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin-top: 2px; }
+.ma-nums b { font-size: 14.5px; font-weight: 700; color: var(--text); }
+.ma-nums span { font-size: 11.5px; font-weight: 600; }
+.ma-card-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 2px; padding-top: 4px; border-top: 1px solid var(--border-row); }
+.ma-kw { font-size: 11px; color: var(--caption); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ma-more { font-size: 10.5px; color: var(--accent); font-weight: 600; white-space: nowrap; flex: none; }
+
+/* 5단 상세 해설 패널 */
+.ma-detail-slot:not(:empty) { margin-top: 10px; }
+.ma-panel {
+  width: 100%; max-width: 100%; min-width: 0;
+  background: var(--bg); border: 1px solid var(--accent);
+  border-radius: var(--radius); padding: 18px 20px;
+}
+.ma-panel-head {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+  padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border);
+}
+.ma-panel-head b { font-size: 15.5px; color: var(--text); }
+.ma-sec { margin-bottom: 14px; }
+.ma-sec:last-child { margin-bottom: 0; }
+.ma-sec-label { font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 5px; }
+.ma-sec p { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text); }
+.ma-diag { display: flex; flex-wrap: wrap; gap: 4px; }
+.ma-paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ma-path { min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; }
+.ma-path-title { font-size: 12.5px; font-weight: 700; margin-bottom: 4px; color: var(--text); }
+.ma-sectors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ma-sectors > div { min-width: 0; }
+.ma-panel-foot { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; }
+
 /* ---------- 01장 regime_brief (국면 2단 태그 · 선물 작도 요약 · 주의/기다릴 것 2열) ---------- */
 .sb-regime { width: 100%; max-width: 100%; min-width: 0; }
 .rb-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 16px; }
@@ -916,7 +1004,8 @@ dialog h3 { margin: 0 0 4px; font-size: 16px; }
   .pf-sum { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 768px) {
-  .cgrid-2, .cgrid-3, .rb-grid { grid-template-columns: 1fr; }
+  .cgrid-2, .cgrid-3, .rb-grid, .ma-paths, .ma-sectors { grid-template-columns: 1fr; }
+  .ma-grid, .mstrip-3, .mstrip-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sb-quote-src { margin-left: 0; }
 }
 @media (max-width: 640px) {

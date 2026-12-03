@@ -1,14 +1,16 @@
 """
-Curve Report v2.1 — 1단계 수집·계산관 (Python + yfinance)
-- 최상단 선물 수집: NQ=F (나스닥 100 선물), ES=F (S&P 500 선물)
-  * 주말·롤오버 등으로 최신 봉에 비정상 공백(NaN·0·가격 급변 공백)이 생기면 직전 정상 거래일 종가로 안전 처리해요.
-- 사용자 차트 선 판정: data/lines.json의 모든 선(특히 NQ=F·ES=F 포함)의 돌파·이탈·터치·유동성 스윕을 계산해
-  data/facts.json에 넣어 AI가 01장 국면 판단에 최우선으로 반영하게 해요.
-- AI는 절대 숫자를 직접 계산하지 않고, 이 스크립트가 확정한 facts.json만 인용해요.
+Curve Report v2.1 — 1단계 수집·계산관 (Python + FRED CSV + Yahoo Finance / yfinance)
+1) 최상단 선물 수집: NQ=F (나스닥 100 선물), ES=F (S&P 500 선물) + 주말·롤오버 공백 봉 정제
+2) 매크로 아틀라스 16대 핵심 지표 + 4대 짝꿍 보조 지표 수집 → data/facts.json.macro_atlas
+   - 1축(금리·연준): us02y, us10y(+DFII10), fed_gap(DGS2-DGS3MO), yc_10_2(T10Y2Y)
+   - 2축(신용·유동성·공포): hy_oas(+HYG/IEF 1M), net_liq(WALCL-WTREGEN-RRP), dxy, vix(+MOVE)
+   - 3축(경기·물가·고용): copper(+구리/금), wti, be10y(T10YIE), icsa(주간 26주)
+   - 4축(자금순환·위험선호): breadth(RSP/SPY), cyc_def(XLY/XLP), smh_rs(SMH/SPY), gold(GC=F)
+3) 사용자 차트 선 판정: data/lines.json의 모든 선(NQ=F·ES=F 포함) 돌파·이탈·터치·스윕 판정
 
 사용법:
-  python scripts/collect.py            # yfinance로 최신 시세 수집 + facts.json 갱신
-  python scripts/collect.py --offline  # 네트워크 없이 로컬 기존 시세로 선 판정만 재계산
+  python scripts/collect.py             # FRED + Yahoo 실데이터 수집 → facts.json & 웹 번들 갱신
+  python scripts/collect.py --offline   # 네트워크 없이 로컬 번들 시세로 선 판정만 재계산
 """
 import argparse
 import datetime
@@ -16,28 +18,35 @@ import json
 import math
 import os
 import sys
+import urllib.parse
+import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(ROOT, "data")
+BUNDLE_PATH = os.path.join(ROOT, "app", "data", "sample_bundle.js")
 
-# 최상단 선물(NQ=F, ES=F) + 핵심 매크로 + 지수·섹터 ETF
-CORE_SYMBOLS = [
-    ("NQ=F", "NQ=F", "나스닥 100 선물"),
-    ("ES=F", "ES=F", "S&P 500 선물"),
-    ("HYG", "HYG", "하이일드 채권 ETF"),
-    ("IEF", "IEF", "미국 7~10년 국채 ETF"),
-    ("^TNX", "US10Y", "미국 10년물 금리"),
-    ("^IRX", "US03MY", "미국 3개월물 금리"),
-    ("^VIX", "VIX", "변동성(공포) 지수"),
-    ("SPY", "SPY", "S&P 500 ETF"),
-    ("QQQ", "QQQ", "나스닥 100 ETF"),
-    ("SMH", "SMH", "반도체 ETF"),
-    ("IGV", "IGV", "소프트웨어 ETF"),
-    ("CL=F", "WTICOUSD", "WTI 원유 선물"),
-    ("BZ=F", "BCOUSD", "브렌트유 선물"),
-    ("GC=F", "XAUUSD", "금 선물"),
-    ("HG=F", "XCUUSD", "구리 선물"),
-    ("BTC-USD", "BTCUSDT", "비트코인"),
+CORE_YF_SYMBOLS = [
+    ("NQ=F", "NQ=F"),
+    ("ES=F", "ES=F"),
+    ("HYG", "HYG"),
+    ("IEF", "IEF"),
+    ("DX-Y.NYB", "DXY"),
+    ("^VIX", "VIX"),
+    ("^MOVE", "MOVE"),
+    ("HG=F", "XCUUSD"),
+    ("GC=F", "XAUUSD"),
+    ("CL=F", "WTICOUSD"),
+    ("RSP", "RSP"),
+    ("SPY", "SPY"),
+    ("XLY", "XLY"),
+    ("XLP", "XLP"),
+    ("SMH", "SMH"),
+    ("QQQ", "QQQ"),
+]
+
+FRED_SERIES = [
+    "DGS2", "DGS10", "DFII10", "DGS3MO", "T10Y2Y",
+    "BAMLH0A0HYM2", "WALCL", "WTREGEN", "RRPONTSYD", "T10YIE", "ICSA",
 ]
 
 
@@ -54,16 +63,33 @@ def save_json(path, obj):
         json.dump(obj, f, ensure_ascii=False, indent=2)
 
 
-def sanitize_futures_bars(bars, sym):
-    """선물 주말·롤오버 공백(NaN/0/비정상 빈 봉)을 제거하고 직전 정상 거래일 종가 기준으로 안전 정제해요."""
+def fetch_fred_csv(series_id: str):
+    """FRED 공개 CSV에서 유효한 (날짜, 값) 시계열을 수집해요."""
+    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={urllib.parse.quote(series_id)}"
+    req = urllib.request.Request(url, headers={"User-Agent": "CurveReport/2.1"})
+    text = urllib.request.urlopen(req, timeout=15).read().decode("utf-8", errors="ignore")
+    out = []
+    for line in text.strip().splitlines()[1:]:
+        parts = line.split(",")
+        if len(parts) < 2 or parts[1] in ("", "."):
+            continue
+        try:
+            out.append({"t": parts[0].strip(), "v": float(parts[1])})
+        except ValueError:
+            continue
+    return out
+
+
+def sanitize_bars(bars, sym):
+    """선물 주말·롤오버 공백(NaN/0/평탄 가짜 봉)을 제거해 직전 정상 거래일 종가 기준으로 정제해요."""
     cleaned = []
     for b in bars:
         c = b.get("close")
+        if c is None or (isinstance(c, float) and (math.isnan(c) or c <= 0)):
+            continue
         o = b.get("open")
         h = b.get("high")
         l = b.get("low")
-        if c is None or (isinstance(c, float) and (math.isnan(c) or c <= 0)):
-            continue
         o = c if (o is None or (isinstance(o, float) and (math.isnan(o) or o <= 0))) else o
         h = max(o, c) if (h is None or (isinstance(h, float) and math.isnan(h))) else max(h, o, c)
         l = min(o, c) if (l is None or (isinstance(l, float) and math.isnan(l))) else min(l, o, c)
@@ -78,7 +104,6 @@ def sanitize_futures_bars(bars, sym):
             "close": round(float(c), 4),
             "volume": int(v),
         })
-    # 최신 봉이 선물 주말·롤오버 직후 거래량 0 & 시고저종 완전 동일(가짜 평탄 봉)이면 직전 정상 봉을 최신으로 사용
     if sym in ("NQ=F", "ES=F") and len(cleaned) >= 2:
         last = cleaned[-1]
         if last["volume"] == 0 and last["open"] == last["high"] == last["low"] == last["close"]:
@@ -86,64 +111,228 @@ def sanitize_futures_bars(bars, sym):
     return cleaned
 
 
-def fetch_yfinance_bars(yf_symbols, period="14mo"):
+def fetch_yahoo_bars(yf_sym: str, key: str, range_str: str = "1y"):
+    """yfinance가 설치돼 있으면 우선 쓰고, 없으면 Yahoo Finance v8 공개 JSON으로 안전 수집해요."""
     try:
-        import yfinance as yf
-    except ImportError:
-        print("[안내] yfinance가 설치돼 있지 않아요. `pip install yfinance` 후 실행하거나 --offline 모드를 쓰세요.", file=sys.stderr)
-        return None
-
-    bars_map = {}
-    for yf_sym, key, _ in yf_symbols:
-        try:
-            df = yf.Ticker(yf_sym).history(period=period, interval="1d", auto_adjust=False)
-            if df is None or df.empty:
-                continue
+        import yfinance as yf  # type: ignore
+        df = yf.Ticker(yf_sym).history(period=range_str, interval="1d", auto_adjust=False)
+        if df is not None and not df.empty:
             raw = []
             for idx, row in df.iterrows():
-                dt = idx.strftime("%Y-%m-%d")
                 raw.append({
-                    "time": dt,
+                    "time": idx.strftime("%Y-%m-%d"),
                     "open": float(row["Open"]) if row["Open"] == row["Open"] else None,
                     "high": float(row["High"]) if row["High"] == row["High"] else None,
                     "low": float(row["Low"]) if row["Low"] == row["Low"] else None,
                     "close": float(row["Close"]) if row["Close"] == row["Close"] else None,
                     "volume": int(row["Volume"]) if row["Volume"] == row["Volume"] else 0,
                 })
-            bars = sanitize_futures_bars(raw, key)
-            if bars:
-                bars_map[key] = bars
-        except Exception as e:
-            print(f"[경고] {yf_sym}({key}) 수집 실패: {e}", file=sys.stderr)
+            return sanitize_bars(raw, key)
+    except Exception:
+        pass
 
-    # HYG/IEF 순수신용 판독기 자동 합성
-    if "HYG" in bars_map and "IEF" in bars_map:
-        hb = {b["time"]: b for b in bars_map["HYG"]}
-        ib = {b["time"]: b for b in bars_map["IEF"]}
-        ratio_bars = []
-        for t in sorted(set(hb) & set(ib)):
-            if ib[t]["close"] > 0 and ib[t]["open"] > 0:
-                o = round(hb[t]["open"] / ib[t]["open"], 4)
-                c = round(hb[t]["close"] / ib[t]["close"], 4)
-                h = round(max(o, c, hb[t]["high"] / max(ib[t]["low"], 1e-6)), 4)
-                l = round(min(o, c, hb[t]["low"] / max(ib[t]["high"], 1e-6)), 4)
-                ratio_bars.append({"time": t, "open": o, "high": h, "low": l, "close": c, "volume": hb[t]["volume"]})
-        if ratio_bars:
-            bars_map["HYG/IEF"] = ratio_bars
-    return bars_map
+    # 순수 Python 표준 라이브러리 fallback (Yahoo Finance v8 chart API)
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(yf_sym)}?range={range_str}&interval=1d"
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
+    j = json.loads(urllib.request.urlopen(req, timeout=15).read().decode("utf-8"))
+    res = j["chart"]["result"][0]
+    ts = res.get("timestamp") or []
+    q = res["indicators"]["quote"][0]
+    raw = []
+    for i, t in enumerate(ts):
+        dt = datetime.datetime.fromtimestamp(t, tz=datetime.timezone.utc).strftime("%Y-%m-%d")
+        raw.append({
+            "time": dt,
+            "open": q["open"][i] if i < len(q["open"]) else None,
+            "high": q["high"][i] if i < len(q["high"]) else None,
+            "low": q["low"][i] if i < len(q["low"]) else None,
+            "close": q["close"][i] if i < len(q["close"]) else None,
+            "volume": q["volume"][i] if i < len(q["volume"]) else 0,
+        })
+    return sanitize_bars(raw, key)
+
+
+def ratio_series(bars_a, bars_b, scale=1.0, dec=4):
+    ma = {b["time"]: b["close"] for b in bars_a}
+    mb = {b["time"]: b["close"] for b in bars_b}
+    out = []
+    for t in sorted(set(ma) & set(mb)):
+        if mb[t] and mb[t] > 0:
+            out.append({"t": t, "v": round((ma[t] / mb[t]) * scale, dec)})
+    return out
+
+
+def diff_series(series_a, series_b, dec=2):
+    ma = {x["t"]: x["v"] for x in series_a}
+    mb = {x["t"]: x["v"] for x in series_b}
+    return [{"t": t, "v": round(ma[t] - mb[t], dec)} for t in sorted(set(ma) & set(mb))]
+
+
+def pos_pct(vals):
+    if not vals:
+        return 50
+    lo, hi, cur = min(vals), max(vals), vals[-1]
+    if hi == lo:
+        return 50
+    return int(round((cur - lo) / (hi - lo) * 100))
+
+
+def make_atlas_item(item_id, axis, name, series, unit, dec, chg_mode="pct", lookback=65, m1_step=21, sub_label=None, sub_value=None, chart_sym=None, invert_tone=False):
+    hist = series[-lookback:]
+    if not hist:
+        return None
+    vals = [x["v"] for x in hist]
+    cur = vals[-1]
+    prev_idx = max(0, len(vals) - 1 - m1_step)
+    prev = vals[prev_idx]
+    if chg_mode == "diff_p":
+        chg = round(cur - prev, dec)
+        chg_unit = "%p"
+    elif chg_mode == "diff_bp":
+        chg = round((cur - prev) * 100, 0)
+        chg_unit = "bp"
+    elif chg_mode == "diff_t":
+        chg = round(cur - prev, 2)
+        chg_unit = "T"
+    elif chg_mode == "diff_k":
+        chg = round(cur - prev, 0)
+        chg_unit = "K"
+    else:
+        chg = round((cur / prev - 1) * 100, 1) if prev else 0.0
+        chg_unit = "%"
+
+    # 차분한 상태 점 톤 (invert_tone=True: 올라가면 시장에 부담인 지표 예: 금리·가산금리·VIX·실업수당·달러)
+    if abs(chg) < (0.04 if chg_unit in ("%p", "T") else 0.4):
+        tone = "neutral"
+    else:
+        good = (chg < 0) if invert_tone else (chg > 0)
+        tone = "up" if good else "down"
+
+    return {
+        "id": item_id,
+        "axis": axis,
+        "name": name,
+        "asof": hist[-1]["t"],
+        "value": round(cur, dec),
+        "unit": unit,
+        "dec": dec,
+        "chg_1m": chg,
+        "chg_1m_unit": chg_unit,
+        "pos_3m_pct": pos_pct(vals),
+        "low_3m": round(min(vals), dec),
+        "high_3m": round(max(vals), dec),
+        "tone": tone,
+        "sub_label": sub_label,
+        "sub_value": sub_value,
+        "chart_sym": chart_sym,
+        "history": [{"t": x["t"], "v": round(x["v"], dec)} for x in hist],
+    }
+
+
+def build_macro_atlas(fred_map, yf_map):
+    items = []
+
+    # ---------- 1축 · 금리와 연준 (돈의 값) ----------
+    dgs2 = fred_map.get("DGS2", [])
+    dgs10 = fred_map.get("DGS10", [])
+    dfii10 = fred_map.get("DFII10", [])
+    dgs3mo = fred_map.get("DGS3MO", [])
+    t10y2y = fred_map.get("T10Y2Y", [])
+    fed_gap = diff_series(dgs2, dgs3mo, dec=2)
+
+    dfii_sub = f"{dfii10[-1]['v']:.2f}% (1M {dfii10[-1]['v'] - dfii10[max(0, len(dfii10)-22)]['v']:+.2f}%p)" if dfii10 else None
+    items.append(make_atlas_item("us02y", "rate", "미 2년물 금리", dgs2, "%", 2, "diff_p", 65, 21, "정책금리 선행", f"3개월물 {dgs3mo[-1]['v']:.2f}%" if dgs3mo else None, "US02Y", invert_tone=True))
+    items.append(make_atlas_item("us10y", "rate", "미 10년물 금리", dgs10, "%", 2, "diff_p", 65, 21, "10년 실질금리(DFII10)", dfii_sub, "US10Y", invert_tone=True))
+    items.append(make_atlas_item("fed_gap", "rate", "연준 피벗 격차", fed_gap, "%p", 2, "diff_p", 65, 21, "공식", "2년물 − 3개월물", "US02Y", invert_tone=True))
+    items.append(make_atlas_item("yc_10_2", "rate", "장단기 금리차 (10Y−2Y)", t10y2y, "%p", 2, "diff_p", 65, 21, "곡선 상태", "정상화(+)" if (t10y2y and t10y2y[-1]["v"] >= 0) else "역전(-)", "US10Y", invert_tone=False))
+
+    # ---------- 2축 · 신용, 유동성, 공포 (돈의 양과 겁) ----------
+    hy_oas = fred_map.get("BAMLH0A0HYM2", [])
+    hyg_ief = ratio_series(yf_map.get("HYG", []), yf_map.get("IEF", []), scale=1.0, dec=4)
+    hyg_1m = None
+    if len(hyg_ief) >= 22:
+        hyg_chg = (hyg_ief[-1]["v"] / hyg_ief[-22]["v"] - 1) * 100
+        hyg_1m = f"{hyg_ief[-1]['v']:.4f} (1M {hyg_chg:+.1f}%)"
+    items.append(make_atlas_item("hy_oas", "credit", "하이일드 가산금리", hy_oas, "%", 2, "diff_bp", 65, 21, "실시간 HYG/IEF", hyg_1m, "HYG/IEF", invert_tone=True))
+
+    # 순유동성 = WALCL(백만$) - WTREGEN(백만$) - RRPONTSYD(십억$) → 조 달러($T)
+    walcl = fred_map.get("WALCL", [])
+    tga = fred_map.get("WTREGEN", [])
+    rrp = fred_map.get("RRPONTSYD", [])
+    rrp_by_d = {x["t"]: x["v"] for x in rrp}
+    rrp_dates = sorted(rrp_by_d.keys())
+    def nearest_rrp(dt):
+        val = 0.0
+        for rd in rrp_dates:
+            if rd <= dt:
+                val = rrp_by_d[rd]
+            else:
+                break
+        return val
+    tga_by_d = {x["t"]: x["v"] for x in tga}
+    net_liq = []
+    for w in walcl:
+        dt = w["t"]
+        if dt in tga_by_d:
+            # WALCL(M$) / 1e6 - TGA(M$) / 1e6 - RRP(B$) / 1e3 = Trillion $
+            nl = (w["v"] - tga_by_d[dt]) / 1e6 - nearest_rrp(dt) / 1e3
+            net_liq.append({"t": dt, "v": round(nl, 3)})
+    rrp_last = rrp[-1]["v"] if rrp else 0
+    nl_sub = f"연준 ${walcl[-1]['v']/1e6:.2f}T · TGA ${tga[-1]['v']/1e6:.2f}T · 역레포 소진" if (walcl and tga and rrp_last < 100) else None
+    items.append(make_atlas_item("net_liq", "credit", "미 순유동성", net_liq, "T", 2, "diff_t", 26, 4, "구성(주간)", nl_sub, None, invert_tone=False))
+
+    dxy_s = [{"t": b["time"], "v": b["close"]} for b in yf_map.get("DXY", [])]
+    items.append(make_atlas_item("dxy", "credit", "달러 인덱스 (DXY)", dxy_s, "pt", 2, "pct", 65, 21, "글로벌 유동성 압력", "강달러 시 위험자산 부담", "DXY", invert_tone=True))
+
+    vix_s = [{"t": b["time"], "v": b["close"]} for b in yf_map.get("VIX", [])]
+    move_bars = yf_map.get("MOVE", [])
+    move_sub = f"{move_bars[-1]['close']:.1f}" if move_bars else "수집 생략"
+    items.append(make_atlas_item("vix", "credit", "주식 변동성 (VIX)", vix_s, "pt", 2, "pct", 65, 21, "채권 변동성(MOVE)", move_sub, "VIX", invert_tone=True))
+
+    # ---------- 3축 · 경기, 물가, 고용 (실물 경제) ----------
+    cu_bars = yf_map.get("XCUUSD", [])
+    au_bars = yf_map.get("XAUUSD", [])
+    cu_s = [{"t": b["time"], "v": b["close"]} for b in cu_bars]
+    cu_au = ratio_series(cu_bars, au_bars, scale=1000.0, dec=2)
+    cu_au_sub = f"{cu_au[-1]['v']:.2f} (1M {(cu_au[-1]['v']/cu_au[max(0,len(cu_au)-22)]['v']-1)*100:+.1f}%)" if cu_au else None
+    items.append(make_atlas_item("copper", "macro", "구리 선물 (Dr. Copper)", cu_s, "$", 3, "pct", 65, 21, "구리/금 비율(×1000)", cu_au_sub, "XCUUSD", invert_tone=False))
+
+    wti_s = [{"t": b["time"], "v": b["close"]} for b in yf_map.get("WTICOUSD", [])]
+    items.append(make_atlas_item("wti", "macro", "WTI 원유", wti_s, "$", 2, "pct", 65, 21, "에너지 물가 압력", "급등 시 기대물가 자극", "WTICOUSD", invert_tone=True))
+
+    be10y = fred_map.get("T10YIE", [])
+    items.append(make_atlas_item("be10y", "macro", "10년 기대물가", be10y, "%", 2, "diff_p", 65, 21, "연준 목표 대비", f"{be10y[-1]['v'] - 2.0:+.2f}%p (목표 2.0%)" if be10y else None, None, invert_tone=True))
+
+    icsa = [{"t": x["t"], "v": round(x["v"] / 1000.0, 1)} for x in fred_map.get("ICSA", [])]
+    items.append(make_atlas_item("icsa", "macro", "신규 실업수당 청구", icsa, "K", 0, "diff_k", 26, 4, "주간 26주 추세", "250K 이상 시 침체 경계", None, invert_tone=True))
+
+    # ---------- 4축 · 자금 순환과 위험선호 (시장 내부) ----------
+    breadth = ratio_series(yf_map.get("RSP", []), yf_map.get("SPY", []), scale=100.0, dec=2)
+    items.append(make_atlas_item("breadth", "rotation", "시장 확산도 (RSP/SPY)", breadth, "pt", 2, "pct", 65, 21, "동일가중 ÷ 시총가중", "상승 = 건강한 확산", "SPY", invert_tone=False))
+
+    cyc_def = ratio_series(yf_map.get("XLY", []), yf_map.get("XLP", []), scale=1.0, dec=3)
+    items.append(make_atlas_item("cyc_def", "rotation", "공격 vs 방어 (XLY/XLP)", cyc_def, "x", 3, "pct", 65, 21, "임의소비 ÷ 필수소비", "하락 = 방어 피신 신호", None, invert_tone=False))
+
+    smh_rs = ratio_series(yf_map.get("SMH", []), yf_map.get("SPY", []), scale=100.0, dec=2)
+    items.append(make_atlas_item("smh_rs", "rotation", "반도체 주도력 (SMH/SPY)", smh_rs, "pt", 2, "pct", 65, 21, "시장 대비 상대강도", "상승 = AI 주도장 유효", "SMH", invert_tone=False))
+
+    gold_s = [{"t": b["time"], "v": b["close"]} for b in au_bars]
+    items.append(make_atlas_item("gold", "rotation", "금 선물 (Gold)", gold_s, "$", 1, "pct", 65, 21, "안전·화폐가치 헤지", "강세 지속 = 불확실성 반영", "XAUUSD", invert_tone=False))
+
+    valid_items = [x for x in items if x is not None]
+    latest_date = max((x["asof"] for x in valid_items), default=datetime.date.today().isoformat())
+    return {"asof": latest_date, "count": len(valid_items), "items": valid_items}
 
 
 def idx_for_date(date_str, dates):
     for i, d in enumerate(dates):
         if d >= date_str:
             return i
-    # 미래 날짜는 주말 제외 거래일 순번 연장
     if not dates:
         return 0
     last = datetime.date.fromisoformat(dates[-1])
     target = datetime.date.fromisoformat(date_str)
-    extra = 0
-    cur = last
+    extra, cur = 0, last
     while cur < target and extra < 2000:
         cur += datetime.timedelta(days=1)
         if cur.weekday() < 5:
@@ -152,7 +341,6 @@ def idx_for_date(date_str, dates):
 
 
 def judge_user_line(line, bars):
-    """docs/02_schema.md 판정 규칙 그대로 사용자 선 돌파·이탈·터치·유동성 스윕 계산."""
     if not bars or len(bars) < 2:
         return {"line_id": line["id"], "ticker": line["ticker"], "role": line.get("role"), "note": line.get("note", ""), "status": "시세 없음"}
     dates = [b["time"] for b in bars]
@@ -170,26 +358,16 @@ def judge_user_line(line, bars):
             status = "유동성 스윕 (꼬리로 아래 찍고 복귀)" if last["low"] < bot else "박스 안 진입"
         else:
             status = "박스 아래 이탈 (오늘)" if prev["close"] >= bot else "박스 아래 머묾"
-        return {
-            "line_id": line["id"], "ticker": line["ticker"], "type": ltype,
-            "role": line.get("role"), "note": line.get("note", ""),
-            "top": top, "bottom": bot, "close": last["close"],
-            "distance_pct": round((last["close"] / mid - 1) * 100, 2) if mid else 0,
-            "status": status,
-        }
+        return {"line_id": line["id"], "ticker": line["ticker"], "type": ltype, "role": line.get("role"), "note": line.get("note", ""), "top": top, "bottom": bot, "close": last["close"], "distance_pct": round((last["close"] / mid - 1) * 100, 2) if mid else 0, "status": status}
 
     if ltype in ("hline", "trend", "ray"):
         if ltype == "hline":
             lv = lv_prev = float(line["price"])
         else:
-            i1 = idx_for_date(line["p1"]["time"], dates)
-            i2 = idx_for_date(line["p2"]["time"], dates)
+            i1, i2 = idx_for_date(line["p1"]["time"], dates), idx_for_date(line["p2"]["time"], dates)
             p1, p2 = float(line["p1"]["price"]), float(line["p2"]["price"])
-            if i1 == i2:
-                lv = lv_prev = p2
-            else:
-                lv = p1 + (p2 - p1) * (n - i1) / (i2 - i1)
-                lv_prev = p1 + (p2 - p1) * (n - 1 - i1) / (i2 - i1)
+            lv = p2 if i1 == i2 else p1 + (p2 - p1) * (n - i1) / (i2 - i1)
+            lv_prev = p2 if i1 == i2 else p1 + (p2 - p1) * (n - 1 - i1) / (i2 - i1)
         dist = (last["close"] / lv - 1) * 100 if lv else 0
         if prev["close"] < lv_prev and last["close"] >= lv:
             status = "오늘 상향 돌파"
@@ -203,82 +381,96 @@ def judge_user_line(line, bars):
             status = "위에서 유지"
         else:
             status = "아래에서 눌림"
-        return {
-            "line_id": line["id"], "ticker": line["ticker"], "type": ltype,
-            "role": line.get("role"), "note": line.get("note", ""),
-            "level": round(lv, 4), "close": last["close"],
-            "distance_pct": round(dist, 2), "status": status,
-        }
-
+        return {"line_id": line["id"], "ticker": line["ticker"], "type": ltype, "role": line.get("role"), "note": line.get("note", ""), "level": round(lv, 4), "close": last["close"], "distance_pct": round(dist, 2), "status": status}
     return {"line_id": line["id"], "ticker": line["ticker"], "type": ltype, "role": line.get("role"), "note": line.get("note", ""), "status": "참고 도형"}
 
 
-def compute_line_hits(lines_doc, bars_map):
-    hits = []
-    for l in lines_doc.get("lines", []):
-        sym = l.get("ticker")
-        if sym in bars_map:
-            hits.append(judge_user_line(l, bars_map[sym]))
-    return hits
+def sync_bundle_macro_atlas(macro_atlas):
+    """app/data/sample_bundle.js의 FACTS_STATIC.macro_atlas를 최신 수집 결과로 동기화해요."""
+    if not os.path.exists(BUNDLE_PATH):
+        return
+    raw = open(BUNDLE_PATH, "r", encoding="utf-8").read()
+    prefix, body = raw.split("window.CR_SAMPLE = ", 1)
+    bundle = json.loads(body.rstrip().rstrip(";"))
+    bundle["FACTS_STATIC"]["macro_atlas"] = macro_atlas
+    with open(BUNDLE_PATH, "w", encoding="utf-8") as f:
+        f.write(prefix + "window.CR_SAMPLE = ")
+        json.dump(bundle, f, ensure_ascii=False, separators=(",", ":"))
+        f.write(";\n")
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Curve Report v2.1 1단계 Python 수집·계산관")
-    parser.add_argument("--offline", action="store_true", help="외부 수집 없이 로컬 번들 시세로 선 판정만 계산")
+    parser = argparse.ArgumentParser(description="Curve Report v2.1 1단계 수집·계산관")
+    parser.add_argument("--offline", action="store_true", help="외부 수집 없이 로컬 번들로 선 판정만 계산")
     args = parser.parse_args()
 
     lines_doc = load_json(os.path.join(DATA_DIR, "lines.json"), {"lines": []})
     facts = load_json(os.path.join(DATA_DIR, "facts.json"), {})
-    watch = load_json(os.path.join(DATA_DIR, "watch.json"), {"groups": []})
 
     if args.offline:
-        bundle_path = os.path.join(ROOT, "app", "data", "sample_bundle.js")
-        raw = open(bundle_path, "r", encoding="utf-8").read()
-        j = json.loads(raw.split("window.CR_SAMPLE = ", 1)[1].rstrip().rstrip(";"))
-        bars_map = j.get("BARS", {})
+        raw = open(BUNDLE_PATH, "r", encoding="utf-8").read()
+        bundle = json.loads(raw.split("window.CR_SAMPLE = ", 1)[1].rstrip().rstrip(";"))
+        bars_map = bundle.get("BARS", {})
+        macro_atlas = facts.get("macro_atlas") or bundle.get("FACTS_STATIC", {}).get("macro_atlas")
     else:
-        # 최상단 선물(NQ=F, ES=F) + 핵심 매크로 + watch.json 종목 합치기
-        sym_list = list(CORE_SYMBOLS)
-        seen = {k for _, k, _ in sym_list}
-        for g in watch.get("groups", []):
-            for it in g.get("items", []):
-                k = it["k"]
-                if k in seen or "/" in k or k.endswith("USD") or k.startswith("US"):
-                    continue
-                sym_list.append((k, k, it.get("name", k)))
-                seen.add(k)
-        bars_map = fetch_yfinance_bars(sym_list)
-        if not bars_map:
-            sys.exit(1)
+        fred_map = {}
+        for fid in FRED_SERIES:
+            try:
+                fred_map[fid] = fetch_fred_csv(fid)
+            except Exception as e:
+                print(f"[경고] FRED {fid} 수집 실패: {e}", file=sys.stderr)
 
-    # 선물 최신 요약(NQ=F, ES=F) 확정
+        yf_map = {}
+        for yf_sym, key in CORE_YF_SYMBOLS:
+            try:
+                yf_map[key] = fetch_yahoo_bars(yf_sym, key, "1y")
+            except Exception as e:
+                print(f"[경고] Yahoo {yf_sym}({key}) 수집 실패: {e}", file=sys.stderr)
+
+        # HYG/IEF 일봉 합성
+        if "HYG" in yf_map and "IEF" in yf_map:
+            hb = {b["time"]: b for b in yf_map["HYG"]}
+            ib = {b["time"]: b for b in yf_map["IEF"]}
+            yf_map["HYG/IEF"] = [
+                {"time": t, "open": round(hb[t]["open"]/ib[t]["open"], 4), "high": round(hb[t]["high"]/max(ib[t]["low"], 1e-6), 4),
+                 "low": round(hb[t]["low"]/max(ib[t]["high"], 1e-6), 4), "close": round(hb[t]["close"]/ib[t]["close"], 4), "volume": hb[t]["volume"]}
+                for t in sorted(set(hb) & set(ib)) if ib[t]["close"] > 0 and ib[t]["open"] > 0
+            ]
+
+        macro_atlas = build_macro_atlas(fred_map, yf_map)
+        bars_map = yf_map
+
+    # 선물 요약 + 사용자 선 판정
     futures_summary = {}
     for sym in ("NQ=F", "ES=F"):
         bars = bars_map.get(sym)
         if bars and len(bars) >= 2:
             c = [b["close"] for b in bars]
-            ma20 = sum(c[-20:]) / min(20, len(c))
-            ma50 = sum(c[-50:]) / min(50, len(c))
-            ma200 = sum(c[-200:]) / min(200, len(c))
             futures_summary[sym] = {
-                "asof": bars[-1]["time"],
-                "close": round(c[-1], 2),
+                "asof": bars[-1]["time"], "close": round(c[-1], 2),
                 "chg_1d_pct": round((c[-1] / c[-2] - 1) * 100, 2),
-                "ma20": round(ma20, 2),
-                "ma50": round(ma50, 2),
-                "ma200": round(ma200, 2),
-                "above_200d": c[-1] > ma200,
+                "ma20": round(sum(c[-20:]) / min(20, len(c)), 2),
+                "ma200": round(sum(c[-200:]) / min(200, len(c)), 2),
+                "above_200d": c[-1] > (sum(c[-200:]) / min(200, len(c))),
             }
 
-    line_hits = compute_line_hits(lines_doc, bars_map)
+    line_hits = [judge_user_line(l, bars_map[l["ticker"]]) for l in lines_doc.get("lines", []) if l.get("ticker") in bars_map]
     futures_hits = [h for h in line_hits if h["ticker"] in ("NQ=F", "ES=F")]
 
+    if macro_atlas:
+        facts["macro_atlas"] = macro_atlas
     facts["futures_regime"] = futures_summary
     facts["line_hits"] = line_hits
     facts["futures_line_hits"] = futures_hits
     save_json(os.path.join(DATA_DIR, "facts.json"), facts)
 
-    print(f"COLLECT OK ({'offline' if args.offline else 'yfinance'}): futures={list(futures_summary.keys())}, line_hits={len(line_hits)}, futures_hits={len(futures_hits)}")
+    if macro_atlas and not args.offline:
+        sync_bundle_macro_atlas(macro_atlas)
+
+    print(f"COLLECT OK: macro_atlas={macro_atlas['count'] if macro_atlas else 0}/16, futures={list(futures_summary.keys())}, line_hits={len(line_hits)}, futures_hits={len(futures_hits)}")
+    if macro_atlas:
+        for it in macro_atlas["items"]:
+            print(f"  [{it['axis']:8s}] {it['id']:8s} {it['name']:22s} = {it['value']}{it['unit']} (1M {it['chg_1m']:+}{it['chg_1m_unit']}, 3M위치 {it['pos_3m_pct']}%, pts={len(it['history'])}) | {it['sub_label']}: {it['sub_value']}")
 
 
 if __name__ == "__main__":

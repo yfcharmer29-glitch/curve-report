@@ -22,7 +22,12 @@ model: Claude Opus 5.5
 4. `chart_grid` — 2~3분할 나란히 비교 차트 (예: `US02Y | US10Y | HYG/IEF`, `SMH | IGV`, `PANW | FTNT`).
 5. `data_table` — 경제지표 일정·컨센서스 표, 주도 섹터 자금 지도 표, 섹터 피어 통과/탈락 비교표(`kind: "peer_funnel"`).
 6. `stock_metrics` — 종목 체력 증명 (초슬림 200일선 위치 바 + Chart.js 매출·영업이익률·FCF 미니 차트).
-7. `callout` — `counterview`("반대로 볼 수도 있어요") 또는 `redteam`("[강한 의견 / 레드팀 경고]" — `invalidation_rule` 반증 기준선 필수).
+7. `macro_strip` — 오늘 논리의 핵심 근거가 된 매크로 지표 2~4개만 미니 스파크라인 카드로 문단 바로 아래에 인라인 소환 (`{"type": "macro_strip", "ids": [...], "caption": "..."}`).
+8. `callout` — `counterview`("반대로 볼 수도 있어요") 또는 `redteam`("[강한 의견 / 레드팀 경고]" — `invalidation_rule` 반증 기준선 필수).
+
+## 16대 매크로 아틀라스 인용 규칙 (필수)
+- **금지:** 16개 지표를 본문에 기계적으로 전부 나열하지 않는다(한 문장 숫자 2개 이하 헌법 엄수).
+- **필수:** `01장(국면 판단)`, `02장(왜 이 국면인가)`, `반론/레드팀`을 쓸 때 `neon_judge.json`의 `macro_evidence.supporting_ids`(주장 지지 3~5개)와 `dissenting_ids`(엇갈린 반론 1~2개)를 직접 근거로 인용하고, 핵심 문단 바로 아래에 `macro_strip`으로 2~4개씩 소환한다.
 
 ## 권장 탑다운 전개 리듬 (고정 순서)
 1. **도입 (`thesis`)**: 오늘의 결론 헤드라인 + 3~4문장 핵심 요약 + 어제와 달라진 점(`틀렸어요 / 고쳤어요`).

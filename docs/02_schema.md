@@ -94,6 +94,20 @@
     "copper": { "close": 5.12, "chg_20d_pct": 4.1 },
     "inflection": { "triggered": false, "reasons": [] }
   },
+  "macro_atlas": {
+    "asof": "2026-12-03",
+    "items": [
+      {
+        "id": "us02y", "axis": "rate", "name": "미 2년물 금리",
+        "value": 4.84, "unit": "%", "dec": 2,
+        "chg_1m": 0.19, "chg_1m_unit": "%p", "pos_3m_pct": 92,
+        "tone": "down",
+        "sub_label": "기준", "sub_value": "연준 정책금리 선행",
+        "chart_sym": "US02Y",
+        "history": [{ "t": "2026-09-02", "v": 4.41 }, { "t": "2026-12-01", "v": 4.84 }]
+      }
+    ]
+  },
   "signals": [
     { "key": "rate",   "label": "돈값",  "light": "green" },
     { "key": "credit", "label": "신용",  "light": "yellow" },
@@ -173,6 +187,16 @@
   "strong_opinions": [
     { "type": "레드팀 경고", "text": "...", "invalidation": { "line_id": "ln_8f2a", "price": 168.5, "direction": "종가 이탈" } }
   ],
+  "macro_evidence": {
+    "supporting_ids": ["us02y", "us10y", "fed_gap", "smh_rs"],
+    "dissenting_ids": ["hy_oas", "copper"],
+    "cross_reads": {
+      "rate_decomp": "10년물 상승이 실질금리(DFII10) 주도인지 기대물가(be10y) 주도인지 판독",
+      "liq_credit": "hy_oas(HYG/IEF) + net_liq + dxy + vix(MOVE) 종합 판독",
+      "real_economy": "copper(구리/금) + wti + icsa 실물 체온 판독",
+      "market_internals": "breadth(RSP/SPY) + cyc_def(XLY/XLP) + smh_rs 내부 체력 판독"
+    }
+  },
   "flow_svg": "<svg ...>...</svg>"
 }
 ```
@@ -263,10 +287,20 @@
       "caption": "52주·200일선 위치 및 분기 매출·영업이익률·FCF 추이"
     },
     {
+      "type": "macro_strip",
+      "ids": ["net_liq", "breadth", "copper"],
+      "caption": "본문 논리의 핵심이 된 매크로 지표 2~4개 인라인 소환 (클릭 시 5단 해설 패널 열림)"
+    },
+    {
       "type": "callout",
       "variant": "counterview",
       "title": "반대로 볼 수도 있어요",
       "text": "시장의 반론 2~3문장"
+    },
+    {
+      "type": "macro_strip",
+      "ids": ["net_liq", "breadth", "copper"],
+      "caption": "본문 논리의 핵심이 된 매크로 지표 2~4개 인라인 소환 (클릭 시 5단 해설 패널 열림)"
     },
     {
       "type": "callout",

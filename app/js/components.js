@@ -407,10 +407,240 @@
       <div class="mcard"><small>${esc(c.label)}</small><b class="tnum">${esc(c.value)}</b><span class="tnum ${c.tone === 'up' ? 'up' : c.tone === 'down' ? 'down' : 'muted'}">${esc(c.sub)}</span></div>`).join('')}</div>`;
   }
 
+  // ---------- 16대 매크로 아틀라스 & 인라인 macro_strip ----------
+  function fmtAtlasVal(it) {
+    const num = Number(it.value).toLocaleString('en-US', { minimumFractionDigits: it.dec, maximumFractionDigits: it.dec });
+    if (it.unit === '$') return '$' + num;
+    if (it.unit === 'T') return '$' + num + 'T';
+    if (it.unit === 'K') return num + 'K';
+    if (it.unit === 'pt') return num;
+    return num + it.unit;
+  }
+  function fmtAtlasChg(it) {
+    const sign = it.chg_1m > 0 ? '+' : '';
+    const d = (it.chg_1m_unit === 'bp' || it.chg_1m_unit === 'K') ? 0 : (it.chg_1m_unit === '%' ? 1 : 2);
+    return `${sign}${Number(it.chg_1m).toFixed(d)}${it.chg_1m_unit}`;
+  }
+  function atlasSparkline(it) {
+    const h = it.history || [];
+    if (h.length < 2) return '';
+    const W = 140, H = 34, pad = 3;
+    const vals = h.map(x => x.v);
+    const lo = Math.min(...vals), hi = Math.max(...vals), span = hi - lo || 1;
+    const pts = h.map((x, i) => {
+      const px = (pad + (i / (h.length - 1)) * (W - pad * 2)).toFixed(1);
+      const py = (H - pad - ((x.v - lo) / span) * (H - pad * 2)).toFixed(1);
+      return `${px},${py}`;
+    });
+    const last = pts[pts.length - 1].split(',');
+    return `
+      <div class="ma-spark-wrap" data-spark-id="${esc(it.id)}">
+        <svg viewBox="0 0 ${W} ${H}" class="ma-spark" preserveAspectRatio="none">
+          <polyline fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(' ')}"/>
+          <circle cx="${last[0]}" cy="${last[1]}" r="2.4" fill="currentColor"/>
+        </svg>
+        <div class="ma-tip tnum"></div>
+      </div>`;
+  }
+
+  function atlasCardHtml(it, compact = false) {
+    const dict = window.CR_MACRO_DICT?.DICT?.[it.id] || {};
+    const dotCls = it.tone === 'up' ? 'sdot-up' : it.tone === 'down' ? 'sdot-down' : 'sdot-hollow';
+    const chgCls = it.tone === 'up' ? 'up' : it.tone === 'down' ? 'down' : 'muted';
+    return `
+      <div class="ma-card ${compact ? 'is-compact' : ''}" data-ma-card="${esc(it.id)}" role="button" tabindex="0" aria-expanded="false">
+        <div class="ma-card-top">
+          <span class="ma-name">${esc(it.name)}</span>
+          <i class="sdot ${dotCls}" title="1개월 방향"></i>
+        </div>
+        ${atlasSparkline(it)}
+        <div class="ma-nums tnum">
+          <b>${esc(fmtAtlasVal(it))}</b>
+          <span class="${chgCls}">${esc(fmtAtlasChg(it))}</span>
+        </div>
+        <div class="ma-card-foot">
+          <span class="ma-kw">${esc(dict.keyword || it.sub_label || '')}</span>
+          <span class="ma-more">해설 ▾</span>
+        </div>
+      </div>`;
+  }
+
+  function atlasDetailHtml(it) {
+    const dict = window.CR_MACRO_DICT?.DICT?.[it.id] || {};
+    const S = window.CR_SAMPLE;
+    const hasChart = it.chart_sym && S.UNIVERSE[it.chart_sym];
+    const chgCls = it.tone === 'up' ? 'up' : it.tone === 'down' ? 'down' : 'muted';
+    const loTxt = fmtAtlasVal({ ...it, value: it.low_3m ?? it.value });
+    const hiTxt = fmtAtlasVal({ ...it, value: it.high_3m ?? it.value });
+    return `
+      <div class="ma-panel">
+        <div class="ma-panel-head">
+          <div>
+            <b>${esc(it.name)}</b>
+            <span class="muted small tnum"> · 기준일 ${esc(it.asof || '')}</span>
+          </div>
+          <button type="button" class="btn xs" data-ma-close>닫기 ×</button>
+        </div>
+        <div class="ma-sec">
+          <div class="ma-sec-label">1. 원리와 맥락</div>
+          <p>${esc(dict.principle || '')}</p>
+        </div>
+        <div class="ma-sec">
+          <div class="ma-sec-label">2. 현재 추세 & 짝꿍 보조 지표 진단</div>
+          <div class="ma-diag tnum">
+            <span class="chip">최신 <b>${esc(fmtAtlasVal(it))}</b></span>
+            <span class="chip">1개월 <b class="${chgCls}">${esc(fmtAtlasChg(it))}</b></span>
+            <span class="chip">3개월 범위 ${esc(loTxt)} ~ ${esc(hiTxt)} (위치 <b>${it.pos_3m_pct}%</b>)</span>
+            ${it.sub_value ? `<span class="chip">${esc(it.sub_label || '보조')}: <b>${esc(it.sub_value)}</b></span>` : ''}
+          </div>
+          ${dict.pair_guide ? `<p class="muted small" style="margin-top:6px">${esc(dict.pair_guide)}</p>` : ''}
+        </div>
+        <div class="ma-sec">
+          <div class="ma-sec-label">3. 증시에 미치는 다각도 영향 (갈림길)</div>
+          <div class="ma-paths">
+            <div class="ma-path">
+              <div class="ma-path-title"><span class="up">▲</span> 상승할 때</div>
+              <p>${esc(dict.up_impact || '')}</p>
+            </div>
+            <div class="ma-path">
+              <div class="ma-path-title"><span class="down">▼</span> 하락할 때</div>
+              <p>${esc(dict.down_impact || '')}</p>
+            </div>
+          </div>
+        </div>
+        <div class="ma-sec">
+          <div class="ma-sec-label">4. 유리한 섹터 vs 압박받는 섹터</div>
+          <div class="ma-sectors">
+            <div><small class="muted">유리한 섹터</small><div class="checks">${(dict.favored || []).map(s => `<span class="chip">${esc(s)}</span>`).join('')}</div></div>
+            <div><small class="muted">압박받는 섹터</small><div class="checks">${(dict.pressured || []).map(s => `<span class="chip">${esc(s)}</span>`).join('')}</div></div>
+          </div>
+        </div>
+        ${hasChart ? `<div class="ma-panel-foot"><button type="button" class="btn sm primary" data-chart="${esc(it.chart_sym)}">차트 작업대에서 작도하기 → (${esc(it.chart_sym)})</button></div>` : ''}
+      </div>`;
+  }
+
+  function macroAtlasBoard(atlas) {
+    if (!atlas || !atlas.items?.length) return '';
+    const axes = window.CR_MACRO_DICT?.AXES || [];
+    const byAxis = {};
+    atlas.items.forEach(it => (byAxis[it.axis] = byAxis[it.axis] || []).push(it));
+    const filterBtns = `<button type="button" class="ma-fbtn active" data-ma-filter="all">전체 보기</button>` +
+      axes.map(a => `<button type="button" class="ma-fbtn" data-ma-filter="${a.key}">${esc(a.label)}</button>`).join('');
+    const groupsHtml = axes.map(a => {
+      const list = byAxis[a.key] || [];
+      if (!list.length) return '';
+      return `
+        <div class="ma-group" data-ma-group="${a.key}">
+          <div class="ma-group-title">${esc(a.title)}</div>
+          <div class="ma-grid">${list.map(it => atlasCardHtml(it, false)).join('')}</div>
+          <div class="ma-detail-slot" data-ma-slot="${a.key}"></div>
+        </div>`;
+    }).join('');
+    return `
+      <section class="ma-board" id="macroAtlasBoard">
+        <div class="ma-board-head">
+          <div>
+            <div class="ch-kicker">MACRO ATLAS · ${esc(atlas.asof || '')}</div>
+            <h2>큰 그림: 16대 매크로 추세 보드 <small>(최근 3개월)</small></h2>
+          </div>
+          <div class="ma-board-ctrl">
+            <div class="ma-filters" role="tablist">${filterBtns}</div>
+            <button type="button" class="btn xs" id="btnAtlasFold" aria-expanded="true">접기</button>
+          </div>
+        </div>
+        <div class="ma-board-body" id="maBoardBody">${groupsHtml}</div>
+      </section>`;
+  }
+
+  function macroStripHtml(ids, caption, atlas) {
+    if (!atlas || !atlas.items?.length) return '';
+    const byId = Object.fromEntries(atlas.items.map(it => [it.id, it]));
+    const list = (ids || []).map(id => byId[id]).filter(Boolean);
+    if (!list.length) return '';
+    const cols = Math.min(4, Math.max(2, list.length));
+    return `
+      <figure class="fig mstrip-fig" data-mstrip>
+        <div class="mstrip-grid mstrip-${cols}">${list.map(it => atlasCardHtml(it, true)).join('')}</div>
+        <div class="ma-detail-slot"></div>
+        ${caption ? `<figcaption>${esc(caption)}</figcaption>` : ''}
+      </figure>`;
+  }
+
+  function bindMacroAtlas(root, atlas) {
+    if (!atlas || !atlas.items?.length || !root) return;
+    const byId = Object.fromEntries(atlas.items.map(it => [it.id, it]));
+
+    // 1) 상단 보드 축 필터 & 접기/펼치기
+    const board = root.querySelector('#macroAtlasBoard');
+    if (board) {
+      board.querySelectorAll('[data-ma-filter]').forEach(btn => btn.addEventListener('click', () => {
+        const f = btn.dataset.maFilter;
+        board.querySelectorAll('[data-ma-filter]').forEach(b => b.classList.toggle('active', b === btn));
+        board.querySelectorAll('[data-ma-group]').forEach(g => {
+          g.style.display = (f === 'all' || g.dataset.maGroup === f) ? '' : 'none';
+        });
+      }));
+      const foldBtn = board.querySelector('#btnAtlasFold');
+      const bodyEl = board.querySelector('#maBoardBody');
+      if (foldBtn && bodyEl) {
+        foldBtn.addEventListener('click', () => {
+          const closed = bodyEl.classList.toggle('is-collapsed');
+          foldBtn.textContent = closed ? '펼치기' : '접기';
+          foldBtn.setAttribute('aria-expanded', String(!closed));
+        });
+      }
+    }
+
+    // 2) 카드 클릭(상단 보드 + 본문 macro_strip 공용) → 해당 구역 아래 5단 상세 해설 패널 열기/닫기
+    root.querySelectorAll('[data-ma-card]').forEach(card => {
+      const toggle = () => {
+        const id = card.dataset.maCard;
+        const it = byId[id]; if (!it) return;
+        const scope = card.closest('.ma-group') || card.closest('[data-mstrip]');
+        if (!scope) return;
+        const slot = scope.querySelector('.ma-detail-slot');
+        const wasActive = card.classList.contains('is-active');
+        // 같은 컨테이너(상단 보드 전체 또는 해당 macro_strip) 내 다른 선택 닫기
+        const clearRoot = card.closest('#macroAtlasBoard') || scope;
+        clearRoot.querySelectorAll('[data-ma-card].is-active').forEach(c => { c.classList.remove('is-active'); c.setAttribute('aria-expanded', 'false'); });
+        clearRoot.querySelectorAll('.ma-detail-slot').forEach(s => s.innerHTML = '');
+        if (!wasActive) {
+          card.classList.add('is-active');
+          card.setAttribute('aria-expanded', 'true');
+          slot.innerHTML = atlasDetailHtml(it);
+          slot.querySelector('[data-ma-close]')?.addEventListener('click', () => {
+            card.classList.remove('is-active'); card.setAttribute('aria-expanded', 'false'); slot.innerHTML = '';
+          });
+        }
+      };
+      card.addEventListener('click', toggle);
+      card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+    });
+
+    // 3) SVG 스파크라인 호버/터치 툴팁
+    root.querySelectorAll('.ma-spark-wrap[data-spark-id]').forEach(wrap => {
+      const it = byId[wrap.dataset.sparkId];
+      const tip = wrap.querySelector('.ma-tip');
+      if (!it || !it.history?.length || !tip) return;
+      const show = (e) => {
+        const r = wrap.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / (r.width || 1)));
+        const idx = Math.round(ratio * (it.history.length - 1));
+        const pt = it.history[idx];
+        tip.textContent = `${pt.t.slice(5)} · ${fmtAtlasVal({ ...it, value: pt.v })}`;
+        tip.classList.add('show');
+      };
+      wrap.addEventListener('pointermove', show);
+      wrap.addEventListener('pointerdown', show);
+      wrap.addEventListener('pointerleave', () => tip.classList.remove('show'));
+    });
+  }
+
   window.CR_UI = {
     esc, ROLE_COLOR, TYPE_LABEL, roleTag, toneChip, moneyFlow, posBar,
     miniChartsPlaceholder, mountMiniCharts, destroyMiniCharts,
     mountInlineCharts, destroyInlineCharts,
+    macroAtlasBoard, macroStripHtml, bindMacroAtlas,
     peerTable, signalBar, macroCards, EV_NAMES,
   };
 })();

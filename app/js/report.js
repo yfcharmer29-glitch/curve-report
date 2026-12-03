@@ -216,6 +216,9 @@
           </figure>`;
       }
 
+      case 'macro_strip':
+        return U.macroStripHtml(blk.ids, blk.caption, S.FACTS_STATIC.macro_atlas);
+
       case 'callout': {
         if (blk.variant === 'counterview') {
           return `
@@ -404,11 +407,14 @@
         </details>
       </section>`;
 
+    const atlasHtml = U.macroAtlasBoard(F.macro_atlas);
+
     root.innerHTML = `
       <div class="report-shell">
         <div class="sticky-signal">${U.signalBar(signals, N.headline_reminder)}</div>
         <article class="paper">
           ${thesisHtml}
+          ${atlasHtml}
           <div class="story-flow">${storyHtml}</div>
           ${ch4Html}
           ${ch5Html}
@@ -425,6 +431,7 @@
       if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }));
 
+    U.bindMacroAtlas(root, F.macro_atlas);
     U.mountMiniCharts(root);
     U.mountInlineCharts(root, lines);
   }

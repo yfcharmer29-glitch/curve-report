@@ -424,7 +424,12 @@ def main():
                     {"symbol": "HYG/IEF", "title": "순수신용 (HYG/IEF)", "note": "전체 회사채 신용은 아직 방어", "annotations": [{"kind": "hline", "price": 0.83, "label": "신용 지지 0.83", "tone": "up"}]},
                 ],
             },
-            {"type": "paragraph", "text": "위 세 차트를 나란히 보면 흥미로운 엇박자가 드러나요. 2년물과 10년물 금리가 모두 높은 자리에 묶여 돈값은 비싼데, 전체 위험 회사채의 체력을 보여주는 HYG/IEF는 아직 무너지지 않았어요. 다만 시장 전체 신용이 아니라 AI 데이터센터 건설에 돈을 대는 회사채 가산금리만 석 달 새 크게 벌어져[6], 'AI 빚 사슬'만 따로 비싸지고 있다는 점이 핵심이에요."},
+            {"type": "paragraph", "text": "위 세 차트를 나란히 보면 10년물 금리가 5%대 위에 묶인 진짜 성격이 드러나요. 10년 기대물가는 한 달 새 오히려 내려왔는데, 10년 실질금리(DFII10)와 달러 인덱스(DXY, 3개월 고점)가 함께 뛰어올랐어요. 물가 공포가 아니라 연준 긴축과 강달러가 할인율을 끌어올리는 구조예요."},
+            {
+                "type": "macro_strip",
+                "ids": ["us02y", "us10y", "be10y", "dxy"],
+                "caption": "핵심 지지 근거 — 기대물가(be10y)는 내려왔지만, 2년물·실질금리(DFII10)와 강달러(DXY)가 성장주 할인율을 눌러요. (카드를 누르면 5단 해설이 열려요)",
+            },
             {"type": "paragraph", "bridge": True, "text": "금리가 쉽게 내려오지 않는 또 하나의 이유는 당장 내일부터 다음 주까지 굵직한 정책·경제 일정이 줄지어 있기 때문이에요. 시장이 눈치를 보고 있는 핵심 일정을 표로 정리했어요."},
             {
                 "type": "data_table",
@@ -443,7 +448,12 @@ def main():
                 "type": "callout",
                 "variant": "counterview",
                 "title": "반대로 볼 수도 있어요 (시장의 반론)",
-                "text": "돈값과 AI 빚의 값이 주가를 누르고 있지만, 네 번째 칸인 '실제 주문' 숫자는 아직 꺾이지 않았어요. 한국 11월 반도체 수출은 사상 최대 기록을 썼고[7], 마이크론 경영진은 2027~2028년 메모리 공급이 더 빠듯해질 거라고 밝혔어요[8]. 일론 머스크 역시 대형 클러스터 값은 오히려 오르고 있다고 반박해, 지금의 칩 수요 의심이 단기 과민 반응으로 끝날 여지도 열어둬야 해요.",
+                "text": "고금리와 강달러가 주가를 누르고 있지만, 시스템 전체의 돈줄과 실물 고용은 아직 무너지지 않았어요. 미국 순유동성(net_liq)은 최근 한 달 오히려 소폭 늘었고, 하이일드 가산금리(3.48%)와 주간 실업수당(181K)도 침체와 거리가 멀어요. 한국 11월 반도체 수출 기록[7]과 마이크론의 공급 빠듯함 발언[8]까지 감안하면, 지금의 조정은 침체가 아닌 고금리 소화 과정일 여지가 커요.",
+            },
+            {
+                "type": "macro_strip",
+                "ids": ["net_liq", "hy_oas", "icsa"],
+                "caption": "반론 근거(엇갈린 지표) — 순유동성은 소폭 늘었고, 전체 신용과 고용(실업수당 3개월 최저)은 아직 탄탄해요.",
             },
 
             {"type": "heading", "kicker": "03", "text": "지수 내부 · 섹터 이동: 채권 압박과 수출 우려가 반도체와 소프트웨어를 갈랐어요"},
@@ -469,7 +479,12 @@ def main():
                     {"symbol": "IGV", "title": "소프트웨어 바스켓 (IGV 프록시)", "note": "반도체 투매에도 상대적 방어", "annotations": []},
                 ],
             },
-            {"type": "paragraph", "text": "두 차트의 결이 완전히 달라요. 반도체(SMH)는 반등 고점 저항 아래에서 다시 밀리며 수급 이탈을 드러낸 반면, AI를 직접 활용해 구독 매출을 올리는 소프트웨어·보안 바스켓은 상대적으로 단단하게 버텼어요. 여기에 미국 하원이 송전선 승인을 넓히는 인허가 개혁법을 통과시키면서[3], 전력·시공 업종으로도 정책 자금이 빠르게 유입됐어요."},
+            {"type": "paragraph", "text": "두 차트의 결이 완전히 달라요. 반도체(SMH)는 반등 고점 저항 아래에서 밀리며 시장 대비 주도력(SMH/SPY)이 크게 식은 반면, 시장 확산도(RSP/SPY)는 3개월 상위권으로 올라오며 종목이 골고루 퍼지는 순환 장세를 보이고 있어요. 다만 실물 체온계인 구리가 한 달 새 꺾여, 공격적 확장보다는 실적이 확인된 보안·정책 시공으로 자금이 좁혀졌어요[3]."},
+            {
+                "type": "macro_strip",
+                "ids": ["smh_rs", "breadth", "cyc_def", "copper"],
+                "caption": "시장 내부 판독 — 반도체 주도력과 구리가 꺾이는 사이, 동일가중 확산도(RSP/SPY)가 올라오며 순환 장세를 확인해 줘요.",
+            },
             {
                 "type": "news_quote",
                 "category": "전력 · 정책 재료",
@@ -626,6 +641,16 @@ def main():
         "asof": meta["asof"],
         "news": [{"headline": c["title"], "source": c["source"], "tier": c["tier"], "status": "경보" if c["tier"] == 2 else "확인"} for c in narr_v21["citations"]],
         "hypotheses": hyps_v2,
+        "macro_evidence": {
+            "supporting_ids": ["us02y", "us10y", "dxy", "smh_rs", "copper"],
+            "dissenting_ids": ["net_liq", "breadth", "icsa"],
+            "cross_reads": {
+                "rate_decomp": "10년물(5.06%) 상승은 기대물가(2.16%, -0.18%p)가 아니라 실질금리(DFII10 2.88%, +0.25%p) 주도. 2년물-3개월물 +0.52%p로 연준 인상 경계 유지.",
+                "liq_credit": "강달러(DXY 105.06, 3개월 100%)와 VIX(18.7) 부담이 크지만, 순유동성($5.83T, +0.08T)과 전체 HY OAS(3.48%)는 아직 경색 전.",
+                "real_economy": "주간 실업수당(181K)은 3개월 최저로 침체와 거리가 멀지만, 구리(-10.8% · 구리/금 -6.8%) 약세가 실물 수요 의심을 자극.",
+                "market_internals": "반도체 주도력(SMH/SPY -7.9%)이 꺾였지만 확산도(RSP/SPY +2.4%, 3개월 89%)가 올라와 전면 하락이 아닌 순환매 장세.",
+            },
+        },
         "material_risk": {"PANW": "소문 과열 주의: 11/30 급등에 미검증 보안 소문이 섞여 있어요."},
         "new_faces": scouts_v2,
         "similar_regimes": [{"period": "기존 닮은 국면 추적 (기준일 뒤 7거래일)", "days": 7, "similarity": 0,
@@ -652,7 +677,24 @@ def main():
             "hit": sum(1 for p in preds_v2 if p["result"] == "적중"),
         },
     }
-    save_json(os.path.join(OUT_DATA, "facts.json"), facts_v2)
+    # 기존 collect.py가 수집해 둔 macro_atlas 보존
+    existing_facts = {}
+    facts_path = os.path.join(OUT_DATA, "facts.json")
+    if os.path.exists(facts_path):
+        try:
+            with open(facts_path, "r", encoding="utf-8") as ef:
+                existing_facts = json.load(ef)
+        except Exception:
+            existing_facts = {}
+    if existing_facts.get("macro_atlas"):
+        facts_v2["macro_atlas"] = existing_facts["macro_atlas"]
+    if existing_facts.get("futures_regime"):
+        facts_v2["futures_regime"] = existing_facts["futures_regime"]
+    if existing_facts.get("line_hits"):
+        facts_v2["line_hits"] = existing_facts["line_hits"]
+    if existing_facts.get("futures_line_hits"):
+        facts_v2["futures_line_hits"] = existing_facts["futures_line_hits"]
+    save_json(facts_path, facts_v2)
 
     wk = ledger.get("weekly", {})
     weekly_v2 = {
