@@ -20,6 +20,81 @@
   function renderBlock(blk, ctx) {
     const { lines, funnel } = ctx;
     switch (blk.type) {
+      case 'regime_brief': {
+        const futCells = (blk.futures || []).map(it => {
+          const sym = it.symbol;
+          const st = E.stockStats(sym);
+          const myCnt = lines.filter(l => l.ticker === sym).length;
+          const annsAttr = esc(JSON.stringify(it.annotations || []));
+          return `
+            <div class="cgrid-cell">
+              <div class="ichart-head compact">
+                <div class="ichart-id">
+                  <b class="tk-link" data-chart="${esc(sym)}">${esc(sym)}</b>
+                  <span class="muted small">${esc(it.title || S.UNIVERSE[sym]?.name || '')}</span>
+                </div>
+                <div class="ichart-meta tnum">
+                  ${st ? `<span class="ichart-px">${E.fmtPrice(sym, st.close)}</span><span class="${st.chg1d >= 0 ? 'up' : 'down'}">${E.fmtPct(st.chg1d, 2)}</span>` : ''}
+                  <button class="btn xs" data-chart="${esc(sym)}">작업대</button>
+                </div>
+              </div>
+              <div class="ichart-mount" data-sym="${esc(sym)}" data-grid="1" data-anns="${annsAttr}"></div>
+              <div class="cgrid-foot">
+                <span class="muted small">${esc(it.note || '')}</span>
+                ${myCnt ? `<span class="chip">내 선 ${myCnt}개 겹침</span>` : `<span class="muted small">작업대에서 선 긋기</span>`}
+              </div>
+            </div>`;
+        }).join('');
+
+        // 사용자가 NQ=F · ES=F에 그어둔 선의 실시간 판정 요약
+        const futUserLines = lines.filter(l => l.ticker === 'NQ=F' || l.ticker === 'ES=F');
+        const futLineStrip = futUserLines.length ? `
+          <div class="rb-lines">
+            <div class="rb-lines-title">내 선물 작도 선 실시간 판정 (최우선 기준)</div>
+            ${futUserLines.map(l => {
+              const j = E.judgeLine(l);
+              const lv = l.type === 'hline' ? E.fmtPrice(l.ticker, l.price)
+                : l.type === 'zone' ? `${E.fmtPrice(l.ticker, Math.min(l.top, l.bottom))}~${E.fmtPrice(l.ticker, Math.max(l.top, l.bottom))}`
+                : (l.type === 'trend' || l.type === 'ray') ? `오늘 ${E.fmtPrice(l.ticker, E.todayLevel(l))}` : (U.TYPE_LABEL[l.type] || l.type);
+              return `<div class="rb-litem">
+                <b class="tk-link" data-chart="${esc(l.ticker)}">${esc(l.ticker)}</b>
+                ${U.roleTag(l.role)}<span class="tnum small">${lv}</span>
+                ${U.toneChip(j.status, j.tone)}
+                ${l.note ? `<span class="muted small">— ${esc(l.note)}</span>` : ''}
+              </div>`;
+            }).join('')}
+          </div>` : '';
+
+        return `
+          <section class="sb-regime">
+            <div class="sb-heading">
+              ${blk.kicker ? `<div class="ch-kicker">${esc(blk.kicker)}</div>` : ''}
+              <h2>${esc(blk.title || '지금의 국면 판단')}</h2>
+            </div>
+            <div class="rb-tags">
+              <span class="rb-badge"><small>가격 구간</small><b>${esc(blk.price_regime || '')}</b></span>
+              <span class="rb-badge rb-tone"><small>신뢰도 · 톤</small><b>${esc(blk.tone_regime || '')}</b></span>
+            </div>
+            <figure class="fig sb-cgrid-fig">
+              <div class="cgrid cgrid-2">${futCells}</div>
+              ${blk.chart_caption ? `<figcaption>${richText(blk.chart_caption, lines)}</figcaption>` : ''}
+            </figure>
+            ${futLineStrip}
+            ${(blk.paragraphs || []).map(p => `<p class="sb-p">${richText(p, lines)}</p>`).join('')}
+            <div class="rb-grid">
+              <div class="rb-col rb-caution">
+                <div class="rb-col-title">지금 주의할 것</div>
+                <ul>${(blk.caution || []).map(c => `<li>${richText(c, lines)}</li>`).join('')}</ul>
+              </div>
+              <div class="rb-col rb-wait">
+                <div class="rb-col-title">지금 기다릴 것</div>
+                <ul>${(blk.wait_for || []).map(w => `<li>${richText(w, lines)}</li>`).join('')}</ul>
+              </div>
+            </div>
+            ${blk.bridge_next ? `<p class="sb-p bridge">${richText(blk.bridge_next, lines)}</p>` : ''}
+          </section>`;
+      }
+
       case 'heading':
         return `
           <div class="sb-heading">
@@ -260,11 +335,9 @@
       : '<p class="muted small">개인정보 보호를 위해 공개 배포판에는 보유 계좌가 비어 있어요. [내 포트폴리오] 탭에서 내 종목을 직접 등록하거나 <code>portfolio.json</code>을 불러오면 이 기기에서만 비공개로 대조해 드려요.</p>';
 
     const ch4Html = `
-      <section class="chapter">
-        <div class="ch-kicker">04</div>
-        <h2>시장의 답장: 내 차트 선 대조와 포트폴리오 직언</h2>
+      <section class="chapter ch4-reply">
+        <h3>내 차트 선 대조 <small>총 ${lines.length}개 · 사용자 선 = 최우선 시장 신호</small></h3>
         <p>${richText(N.line_summary || '', lines)}</p>
-        <h3>내가 그은 차트 선 대조 <small>총 ${lines.length}개 · 사용자 선 = 최우선 시장 신호</small></h3>
         <div class="line-list">${lineHtml}</div>
         <h3>보유 포트폴리오 직언 <small>성격 · 근거 유지 · 수익 보호선</small></h3>
         <div class="pf-list">${pfHtml}</div>

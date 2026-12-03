@@ -8,8 +8,15 @@
   const clone = (o) => JSON.parse(JSON.stringify(o));
   const load = (k, def) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : clone(def); } catch { return clone(def); } };
 
+  const loadedLines = load(KEY_LINES, S.DEFAULT_LINES).lines;
+  // 기존 저장 선을 유지하면서 새로 추가된 NQ=F / ES=F 기본 선만 없으면 자동 보강
+  ['NQ=F', 'ES=F'].forEach(sym => {
+    if (!loadedLines.some(l => l.ticker === sym)) {
+      S.DEFAULT_LINES.lines.filter(l => l.ticker === sym).forEach(l => loadedLines.push(clone(l)));
+    }
+  });
   const state = {
-    lines: load(KEY_LINES, S.DEFAULT_LINES).lines,
+    lines: loadedLines,
     portfolio: load(KEY_PF, S.DEFAULT_PORTFOLIO),
     demoCalm: false,
     tab: localStorage.getItem(KEY_TAB) || 'daily',

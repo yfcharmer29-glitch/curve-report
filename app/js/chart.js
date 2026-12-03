@@ -112,6 +112,9 @@
     chart.subscribeClick(onChartClick);
     chart.subscribeCrosshairMove(onCrosshair);
 
+    // 상단 빠른 선택 버튼 (NQ=F · ES=F · 매크로)
+    document.querySelectorAll('[data-qsym]').forEach(b => b.addEventListener('click', () => setTicker(b.dataset.qsym)));
+
     // 상단 컨트롤
     document.querySelectorAll('[data-tf]').forEach(b => b.addEventListener('click', () => {
       tf = b.dataset.tf;
@@ -233,6 +236,7 @@
   function setTicker(t) {
     if (!S.UNIVERSE[t]) return;
     ticker = t; pending = []; measureBox = null; selectShape(null);
+    document.querySelectorAll('[data-qsym]').forEach(b => b.classList.toggle('active', b.dataset.qsym === t));
     loadSeries();
     renderWatchlist();
     renderHeader();

@@ -1001,5 +1001,554 @@
   "track_record": {
     "graded": 5,
     "hit": 4
-  }
+  },
+  "futures_regime": {
+    "NQ=F": {
+      "asof": "2026-12-03",
+      "close": 27230.8,
+      "chg_1d_pct": -0.39,
+      "ma20": 27072.7,
+      "ma50": 28703.52,
+      "ma200": 28274.55,
+      "above_200d": false
+    },
+    "ES=F": {
+      "asof": "2026-12-03",
+      "close": 7379.4,
+      "chg_1d_pct": -0.23,
+      "ma20": 7359.13,
+      "ma50": 7567.12,
+      "ma200": 7385.91,
+      "above_200d": false
+    }
+  },
+  "line_hits": [
+    {
+      "line_id": "leg_oc48i12",
+      "ticker": "ABNB",
+      "type": "ray",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "level": 175.4,
+      "close": 184.32,
+      "distance_pct": 5.09,
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "leg_9lwp8qg",
+      "ticker": "ABNB",
+      "type": "ray",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "level": 172.7183,
+      "close": 184.32,
+      "distance_pct": 6.72,
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "leg_zv2lfra",
+      "ticker": "ABNB",
+      "type": "ray",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "level": 166.3528,
+      "close": 184.32,
+      "distance_pct": 10.8,
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "leg_oj8rnqo",
+      "ticker": "AMD",
+      "type": "channel",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "status": "참고 도형"
+    },
+    {
+      "line_id": "leg_lzst0bi",
+      "ticker": "APP",
+      "type": "channel",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "status": "참고 도형"
+    },
+    {
+      "line_id": "leg_kxxkoui",
+      "ticker": "AVGO",
+      "type": "ray",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "level": 354.4775,
+      "close": 340.36,
+      "distance_pct": -3.98,
+      "status": "아래에서 눌림"
+    },
+    {
+      "line_id": "leg_yzxehr2",
+      "ticker": "CRWV",
+      "type": "channel",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "status": "참고 도형"
+    },
+    {
+      "line_id": "leg_vc3uny5",
+      "ticker": "ETN",
+      "type": "ray",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "level": 326.9487,
+      "close": 352.11,
+      "distance_pct": 7.7,
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "leg_1xa72cv",
+      "ticker": "GEV",
+      "type": "trend",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "level": 965.163,
+      "close": 819.28,
+      "distance_pct": -15.11,
+      "status": "아래에서 눌림"
+    },
+    {
+      "line_id": "leg_137cwtf",
+      "ticker": "GEV",
+      "type": "channel",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "status": "참고 도형"
+    },
+    {
+      "line_id": "leg_oy4nwvp",
+      "ticker": "ICLR",
+      "type": "ray",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "level": 179.546,
+      "close": 211.5,
+      "distance_pct": 17.8,
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "leg_04fhwby",
+      "ticker": "MCHP",
+      "type": "hline",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "level": 58.35,
+      "close": 61.83,
+      "distance_pct": 5.96,
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "leg_xl3yifh",
+      "ticker": "MEDP",
+      "type": "ray",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "level": 647.7174,
+      "close": 630.52,
+      "distance_pct": -2.66,
+      "status": "아래에서 눌림"
+    },
+    {
+      "line_id": "leg_87f22ll",
+      "ticker": "MEDP",
+      "type": "ray",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "level": 639.602,
+      "close": 630.52,
+      "distance_pct": -1.42,
+      "status": "아래에서 눌림"
+    },
+    {
+      "line_id": "leg_hefrqrb",
+      "ticker": "MU",
+      "type": "ray",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "level": 645.015,
+      "close": 719.51,
+      "distance_pct": 11.55,
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "leg_moywrxy",
+      "ticker": "NAS100USD",
+      "type": "zone",
+      "role": "진입관찰",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "top": 26220.7,
+      "bottom": 24250.47,
+      "close": 27230.8,
+      "distance_pct": 7.91,
+      "status": "박스 위 유지"
+    },
+    {
+      "line_id": "nq_moywrxy",
+      "ticker": "NQ=F",
+      "type": "zone",
+      "role": "진입관찰",
+      "note": "나스닥 선물 핵심 지지·관찰 박스 (기존 작도 이관)",
+      "top": 26220.7,
+      "bottom": 24250.47,
+      "close": 27230.8,
+      "distance_pct": 7.91,
+      "status": "박스 위 유지"
+    },
+    {
+      "line_id": "leg_ptqi12z",
+      "ticker": "NXPI",
+      "type": "ray",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "level": 261.0813,
+      "close": 263.51,
+      "distance_pct": 0.93,
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "leg_qsjwglf",
+      "ticker": "NXPI",
+      "type": "ray",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "level": 229.0529,
+      "close": 263.51,
+      "distance_pct": 15.04,
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "leg_xrqre53",
+      "ticker": "ON",
+      "type": "ray",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "level": 66.2878,
+      "close": 69.76,
+      "distance_pct": 5.24,
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "leg_gkgdu82",
+      "ticker": "ON",
+      "type": "ray",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "level": 66.1281,
+      "close": 69.76,
+      "distance_pct": 5.49,
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "leg_tys0d5n",
+      "ticker": "PANW",
+      "type": "ray",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "level": 354.4187,
+      "close": 404.58,
+      "distance_pct": 14.15,
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "leg_frf1l6v",
+      "ticker": "PANW",
+      "type": "ray",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "level": 350.9689,
+      "close": 404.58,
+      "distance_pct": 15.28,
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "leg_47owwex",
+      "ticker": "POWI",
+      "type": "ray",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "level": 39.7514,
+      "close": 42.93,
+      "distance_pct": 8.0,
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "leg_spt6urz",
+      "ticker": "POWL",
+      "type": "ray",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "level": 134.9,
+      "close": 181.99,
+      "distance_pct": 34.91,
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "leg_of2uo0r",
+      "ticker": "POWL",
+      "type": "ray",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "level": 129.6787,
+      "close": 181.99,
+      "distance_pct": 40.34,
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "leg_b5zm24k",
+      "ticker": "PWR",
+      "type": "ray",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "level": 632.007,
+      "close": 679.75,
+      "distance_pct": 7.55,
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "leg_9v8hqvu",
+      "ticker": "PWR",
+      "type": "ray",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "level": 591.495,
+      "close": 679.75,
+      "distance_pct": 14.92,
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "leg_iyyhlsp",
+      "ticker": "SMH",
+      "type": "ray",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "level": 434.44,
+      "close": 455.42,
+      "distance_pct": 4.83,
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "leg_keg8z7v",
+      "ticker": "TXN",
+      "type": "ray",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "level": 288.1487,
+      "close": 284.85,
+      "distance_pct": -1.14,
+      "status": "오늘 하향 이탈"
+    },
+    {
+      "line_id": "leg_77kmq16",
+      "ticker": "TXN",
+      "type": "ray",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "level": 310.0677,
+      "close": 284.85,
+      "distance_pct": -8.13,
+      "status": "아래에서 눌림"
+    },
+    {
+      "line_id": "leg_9crbdu3",
+      "ticker": "U",
+      "type": "ray",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "level": 46.2025,
+      "close": 53.06,
+      "distance_pct": 14.84,
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "leg_amcwy8a",
+      "ticker": "U",
+      "type": "ray",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "level": 41.0916,
+      "close": 53.06,
+      "distance_pct": 29.13,
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "leg_2wvqgep",
+      "ticker": "U",
+      "type": "hline",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "level": 50.1749,
+      "close": 53.06,
+      "distance_pct": 5.75,
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "leg_e3svvsw",
+      "ticker": "U",
+      "type": "fib",
+      "role": "진입관찰",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "status": "참고 도형"
+    },
+    {
+      "line_id": "leg_jjr6zoa",
+      "ticker": "US10Y",
+      "type": "ray",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "level": 5.0704,
+      "close": 5.068,
+      "distance_pct": -0.05,
+      "status": "장중 터치 후 아래 마감"
+    },
+    {
+      "line_id": "leg_fkx1le7",
+      "ticker": "US2000USD",
+      "type": "ray",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "level": 2610.6553,
+      "close": 2775.66,
+      "distance_pct": 6.32,
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "leg_gzg57zs",
+      "ticker": "US2000USD",
+      "type": "channel",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "status": "참고 도형"
+    },
+    {
+      "line_id": "leg_6ojiapw",
+      "ticker": "VICR",
+      "type": "ray",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "level": 84.1234,
+      "close": 151.78,
+      "distance_pct": 80.43,
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "leg_mpsw5qx",
+      "ticker": "VIX",
+      "type": "ray",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "level": 13.907,
+      "close": 18.37,
+      "distance_pct": 32.09,
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "leg_ihvzigt",
+      "ticker": "VIX",
+      "type": "ray",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "level": -38.6152,
+      "close": 18.37,
+      "distance_pct": -147.57,
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "leg_xxzsp0j",
+      "ticker": "VRT",
+      "type": "ray",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "level": 221.1453,
+      "close": 202.97,
+      "distance_pct": -8.22,
+      "status": "아래에서 눌림"
+    },
+    {
+      "line_id": "leg_5munbl3",
+      "ticker": "VRT",
+      "type": "ray",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "level": 170.5918,
+      "close": 202.97,
+      "distance_pct": 18.98,
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "leg_fqcp09s",
+      "ticker": "XAUUSD",
+      "type": "zone",
+      "role": "진입관찰",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "top": 3450.479,
+      "bottom": 3241.249,
+      "close": 3655.05,
+      "distance_pct": 9.24,
+      "status": "박스 위 유지"
+    },
+    {
+      "line_id": "leg_i4jf7i0",
+      "ticker": "XCUUSD",
+      "type": "ray",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "level": 7.4249,
+      "close": 5.54432,
+      "distance_pct": -25.33,
+      "status": "아래에서 눌림"
+    },
+    {
+      "line_id": "leg_fizz8o9",
+      "ticker": "XCUUSD",
+      "type": "ray",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "level": 5.2089,
+      "close": 5.54432,
+      "distance_pct": 6.44,
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "es_key_top",
+      "ticker": "ES=F",
+      "type": "hline",
+      "role": "가설검증",
+      "note": "S&P 500 선물 상단 돌파 확인선 (작업대에서 위치 조정 가능)",
+      "level": 7450.0,
+      "close": 7379.4,
+      "distance_pct": -0.95,
+      "status": "아래에서 눌림"
+    }
+  ],
+  "futures_line_hits": [
+    {
+      "line_id": "nq_moywrxy",
+      "ticker": "NQ=F",
+      "type": "zone",
+      "role": "진입관찰",
+      "note": "나스닥 선물 핵심 지지·관찰 박스 (기존 작도 이관)",
+      "top": 26220.7,
+      "bottom": 24250.47,
+      "close": 27230.8,
+      "distance_pct": 7.91,
+      "status": "박스 위 유지"
+    },
+    {
+      "line_id": "es_key_top",
+      "ticker": "ES=F",
+      "type": "hline",
+      "role": "가설검증",
+      "note": "S&P 500 선물 상단 돌파 확인선 (작업대에서 위치 조정 가능)",
+      "level": 7450.0,
+      "close": 7379.4,
+      "distance_pct": -0.95,
+      "status": "아래에서 눌림"
+    }
+  ]
 }

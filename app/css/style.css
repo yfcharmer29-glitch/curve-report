@@ -247,6 +247,63 @@ main { width: 100%; max-width: 960px; margin: 0 auto; padding: 24px 20px 56px; o
 .fig-stock { margin-top: 16px; padding: 14px 16px 12px; }
 .fig .posbar, .fig .minichart { background: var(--surface); }
 
+/* ---------- 01장 regime_brief (국면 2단 태그 · 선물 작도 요약 · 주의/기다릴 것 2열) ---------- */
+.sb-regime { width: 100%; max-width: 100%; min-width: 0; }
+.rb-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 16px; }
+.rb-badge {
+  display: inline-flex; align-items: baseline; gap: 7px; max-width: 100%;
+  background: var(--badge-bg); color: var(--badge-text);
+  border: 1px solid var(--badge-border); border-radius: 6px;
+  padding: 5px 12px; font-size: 13px;
+}
+.rb-badge small { font-size: 11px; color: var(--muted); font-weight: 500; }
+.rb-badge b { font-weight: 700; color: var(--text); }
+.rb-badge.rb-tone { border-color: var(--accent); }
+.rb-badge.rb-tone b { color: var(--accent); }
+
+.rb-lines {
+  margin: 14px 0 18px; padding: 12px 14px;
+  background: var(--bg); border: 1px solid var(--border);
+  border-left: 2px solid var(--accent); border-radius: var(--radius);
+}
+.rb-lines-title { font-size: 11.5px; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+.rb-litem { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 7px; padding: 4px 0; font-size: 13px; }
+.rb-litem + .rb-litem { border-top: 1px solid var(--border-row); }
+
+.rb-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px; margin: 18px 0 16px; width: 100%; max-width: 100%;
+}
+.rb-col {
+  min-width: 0; max-width: 100%;
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px 16px;
+}
+.rb-caution { border-top: 2px solid var(--burgundy); }
+.rb-wait { border-top: 2px solid var(--accent); }
+.rb-col-title { font-size: 12.5px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+.rb-caution .rb-col-title { color: var(--burgundy); }
+.rb-wait .rb-col-title { color: var(--accent); }
+.rb-col ul { margin: 0; padding-left: 16px; }
+.rb-col li { font-size: 13.5px; line-height: 1.65; color: var(--text); margin: 4px 0; }
+
+/* 차트 작업대 상단 빠른 선택 바 (NQ=F · ES=F) */
+.tv-quickbar {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 5px;
+  padding-bottom: 8px; margin-bottom: 8px;
+  border-bottom: 1px solid var(--border-row);
+}
+.tv-qlabel { font-size: 11px; font-weight: 600; color: var(--caption); margin-right: 4px; }
+.tv-qbtn {
+  background: var(--badge-bg); color: var(--badge-text);
+  border: 1px solid var(--badge-border); border-radius: 5px;
+  padding: 3px 9px; font: inherit; font-size: 11.5px; font-weight: 600;
+  cursor: pointer; white-space: nowrap; transition: .12s;
+}
+.tv-qbtn.primary-q { border-color: var(--accent); color: var(--accent); background: var(--surface); }
+.tv-qbtn:hover { border-color: var(--accent); color: var(--text); }
+.tv-qbtn.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+
 /* ---------- v2.1 story_blocks 7종 인라인 증거 블록 ---------- */
 .story-flow { width: 100%; max-width: 100%; min-width: 0; }
 .sb-heading {
@@ -859,7 +916,7 @@ dialog h3 { margin: 0 0 4px; font-size: 16px; }
   .pf-sum { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 768px) {
-  .cgrid-2, .cgrid-3 { grid-template-columns: 1fr; }
+  .cgrid-2, .cgrid-3, .rb-grid { grid-template-columns: 1fr; }
   .sb-quote-src { margin-left: 0; }
 }
 @media (max-width: 640px) {

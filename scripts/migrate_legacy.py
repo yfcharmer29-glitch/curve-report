@@ -43,7 +43,7 @@ def dec_for(sym: str, last_close: float) -> int:
         return 3
     if sym in ("HYG/IEF", "XCUUSD"):
         return 4
-    if sym in ("NAS100USD", "SPX500USD", "US30USD"):
+    if sym in ("NQ=F", "ES=F", "NAS100USD", "SPX500USD", "US30USD"):
         return 1
     if last_close < 10:
         return 3
@@ -55,7 +55,7 @@ def unit_for(sym: str) -> str:
         return "%"
     if sym in ("HYG/IEF",):
         return "ratio"
-    if sym in ("VIX", "NAS100USD", "SPX500USD", "US2000USD", "US30USD", "DXY"):
+    if sym in ("NQ=F", "ES=F", "VIX", "NAS100USD", "SPX500USD", "US2000USD", "US30USD", "DXY"):
         return "pt"
     return "$"
 
@@ -125,12 +125,20 @@ def main():
         igv_bars.append({"time": t, "open": round(ro, 2), "high": round(max(ro, rc, rh), 2), "low": round(min(ro, rc, rl), 2), "close": round(rc, 2), "volume": rv})
     price_map["IGV"] = igv_bars
 
-    # 2. watch.json → HYG/IEF, IGV, FTNT 추가
+    # NQ=F (나스닥 100 선물) · ES=F (S&P 500 선물) 최상단 매핑 (실제 NAS100USD · SPX500USD 일봉 연결)
+    if "NAS100USD" in price_map:
+        price_map["NQ=F"] = list(price_map["NAS100USD"])
+    if "SPX500USD" in price_map:
+        price_map["ES=F"] = list(price_map["SPX500USD"])
+
+    # 2. watch.json → NQ=F, ES=F, HYG/IEF, IGV, FTNT 추가
     watch_v2 = {"version": 2, "updated_at": meta["asof"], "groups": []}
     for g in watch["groups"]:
         items = list(g["items"])
         if g["name"] == "해외선물":
             items.insert(0, {"k": "HYG/IEF", "name": "순수신용 판독기 (HYG÷IEF)", "role": "신용"})
+            items.insert(0, {"k": "ES=F", "name": "S&P 500 선물", "role": "선물"})
+            items.insert(0, {"k": "NQ=F", "name": "나스닥 100 선물", "role": "선물"})
         if g["name"] == "기준 지표":
             items.append({"k": "QQQ", "name": "나스닥100 ETF"})
             items.append({"k": "IGV", "name": "소프트웨어 바스켓 (IGV 프록시)"})
@@ -185,6 +193,20 @@ def main():
             else:
                 continue
             lines_v2.append(base_obj)
+            # 기존 NAS100USD에 그려둔 박스를 NQ=F에도 그대로 연결해 01장 선물 차트에 즉시 표시
+            if sym == "NAS100USD":
+                nq_copy = dict(base_obj)
+                nq_copy["id"] = f"nq_{it.get('id', len(lines_v2))}"
+                nq_copy["ticker"] = "NQ=F"
+                nq_copy["role"] = "진입관찰"
+                nq_copy["note"] = "나스닥 선물 핵심 지지·관찰 박스 (기존 작도 이관)"
+                lines_v2.append(nq_copy)
+    # ES=F 기본 기준선 1개 (작업대에서 자유롭게 드래그·수정·삭제 가능)
+    if not any(l["ticker"] == "ES=F" for l in lines_v2):
+        lines_v2.append({
+            "id": "es_key_top", "ticker": "ES=F", "type": "hline", "role": "가설검증",
+            "price": 7450.0, "note": "S&P 500 선물 상단 돌파 확인선 (작업대에서 위치 조정 가능)", "color": "#1E3A5F",
+        })
     lines_doc = {"version": 2, "updated_at": meta["updated"], "migrated_from": "D/draw.json (2026-12-02)", "lines": lines_v2}
     save_json(os.path.join(OUT_DATA, "lines.json"), lines_doc)
 
@@ -341,7 +363,43 @@ def main():
             "전체 하이일드 가산금리는 3.51%로 아직 조용하지만, AI 데이터센터 채권 가산금리만 따로 벌어져 'AI 빚 사슬'이 먼저 흔들리고 있어요[6]. 역레포는 10억 달러 미만이라 해석에서 제외해요.",
         ],
         "story_blocks": [
-            {"type": "heading", "kicker": "01", "text": "판의 출발점: 고용이 버티자 연준 인상 경계가 채권 시장을 눌렀어요"},
+            {
+                "type": "regime_brief",
+                "kicker": "01",
+                "title": "지금의 국면 판단: 종합 진단과 나스닥 · S&P 선물 위치",
+                "price_regime": "박스권 횡보",
+                "tone_regime": "주의(쏠림·거시 역행)",
+                "futures": [
+                    {
+                        "symbol": "NQ=F",
+                        "title": "나스닥 100 선물 (NQ=F)",
+                        "note": "사용자 관찰 박스 상단 위에서 상단 저항 시험",
+                        "annotations": [],
+                    },
+                    {
+                        "symbol": "ES=F",
+                        "title": "S&P 500 선물 (ES=F)",
+                        "note": "상단 돌파 확인선 아래 숨고르기",
+                        "annotations": [],
+                    },
+                ],
+                "chart_caption": "Figure 0. 나스닥 100(NQ=F) · S&P 500(ES=F) 선물 2분할 차트 — [차트 작업대]에 그어둔 사용자 선과 박스가 자동으로 겹쳐 표시돼요.",
+                "paragraphs": [
+                    "지금 미국장은 '박스권 횡보' 속에서 '주의(쏠림·거시 역행)' 톤이 짙어지는 국면이에요. 사용자가 [차트 작업대]에서 나스닥 100 선물(NQ=F)에 그어둔 관찰 박스(24,250~26,220) 위에서 가격은 잘 버티고 있지만, S&P 500 선물(ES=F)은 상단 돌파 확인선(7,450) 바로 아래에서 탄력이 둔해졌어요[1].",
+                    "지수 겉모양만 보면 잔잔한 횡보처럼 보이지만, 안쪽에서는 힘겨루기가 치열해요. 사이버보안(PANW·FTNT)과 인허가 법안이 붙은 전력·시공(PWR), 그리고 바이오·방어주가 지수 하단을 받쳐 올리는 반면, 비중이 큰 반도체(SMH -2.5%)가 480 저항 아래서 밀리며 지수 상단을 누르고 있어요.",
+                ],
+                "caution": [
+                    "지수 겉모양이 버틴다고 단기 과열(고이격) 종목을 무리하게 추격하면, 거시 압박이 내려올 때 되돌림 폭이 클 수 있어요.",
+                    "검증 안 된 소문으로 급등한 종목(보안주 일부)이나 가짜 상단 돌파에 속기 쉬운 전형적인 박스권 구간이에요.",
+                ],
+                "wait_for": [
+                    "ES=F가 사용자가 정한 상단 확인선(7,450)을 종가로 넘겨 안착하고, NQ=F가 관찰 박스 상단(26,220) 위에서 지지력을 굳히는지 확인해요.",
+                    "소수 방어주·정책주 쏠림을 넘어, 반도체(SMH)와 중소형주가 함께 살아나는 내부 확산 신호가 붙어야 상승 추세 재개로 인정해요.",
+                ],
+                "bridge_next": "그렇다면 왜 지수는 박스권 상단을 시원하게 뚫지 못하고 소수 업종으로만 쏠리고 있을까요? 그 답은 채권 시장의 돈값(금리)과 신용의 엇박자에서 먼저 확인해야 해요.",
+            },
+
+            {"type": "heading", "kicker": "02", "text": "왜 이 국면인가: 고용이 버티자 연준 인상 경계가 채권 시장을 눌렀어요"},
             {"type": "paragraph", "text": "오늘 시장의 방향을 가른 첫 번째 원인은 돈값(금리)이에요. 민간 고용 지표가 시장 예상보다 탄탄하게 버티면서, 다음 주 연준 회의에서 금리를 한 번 더 올릴 수 있다는 경계감이 높아졌어요[5]. 현금만 들고 있어도 이자를 주는 환경에서는, 먼 미래의 이익에 기대는 성장주가 계속 할인 압력을 받아요."},
             {
                 "type": "news_quote",
@@ -388,7 +446,7 @@ def main():
                 "text": "돈값과 AI 빚의 값이 주가를 누르고 있지만, 네 번째 칸인 '실제 주문' 숫자는 아직 꺾이지 않았어요. 한국 11월 반도체 수출은 사상 최대 기록을 썼고[7], 마이크론 경영진은 2027~2028년 메모리 공급이 더 빠듯해질 거라고 밝혔어요[8]. 일론 머스크 역시 대형 클러스터 값은 오히려 오르고 있다고 반박해, 지금의 칩 수요 의심이 단기 과민 반응으로 끝날 여지도 열어둬야 해요.",
             },
 
-            {"type": "heading", "kicker": "02", "text": "지수 안쪽의 균열: 채권 압박과 수출 우려가 반도체와 소프트웨어를 갈랐어요"},
+            {"type": "heading", "kicker": "03", "text": "지수 내부 · 섹터 이동: 채권 압박과 수출 우려가 반도체와 소프트웨어를 갈랐어요"},
             {"type": "paragraph", "bridge": True, "text": "그렇다면 이런 금리 압박과 AI 채권 경계가 실제 주식 시장 안쪽을 어떻게 갈라놓았을까요? 오늘 나온 엔비디아 관련 뉴스와 함께 반도체(SMH)와 소프트웨어(IGV) 차트를 나란히 비교해 봤어요."},
             {
                 "type": "news_quote",
@@ -446,7 +504,7 @@ def main():
                 "caption": "Figure 5. 1단계(유동성 · 버는 증거 3/5 이상 · 추세 A/B/C) 통과 종목을 이익 가속과 상대강도 2축으로만 정렬했어요.",
             },
 
-            {"type": "heading", "kicker": "03", "text": "주목 종목 심층 해부: 같은 섹터 안에서 진짜 실적주와 소문 과열 가르기"},
+            {"type": "heading", "kicker": "04", "text": "주목 종목 심층 해부: 같은 섹터 안에서 진짜 실적주와 소문 과열 가르기"},
             {"type": "paragraph", "bridge": True, "text": "앞선 비교표에서 추세와 이익 가속을 함께 통과한 종목 중, 지금 가장 흥미로운 대조군은 사이버보안 두 대장주(PANW vs FTNT)와 플랫폼·시공 대표주(ABNB · PWR)예요. 먼저 보안 두 종목을 나란히 세워봤어요."},
             {
                 "type": "chart_grid",

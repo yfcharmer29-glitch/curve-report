@@ -197,7 +197,23 @@
   },
   "macro_box": ["변곡점 날만 자동 펼쳐지는 상세 거시 해설"],
   "story_blocks": [
-    { "type": "heading", "kicker": "01", "text": "소제목" },
+    {
+      "type": "regime_brief",
+      "kicker": "01",
+      "title": "지금의 국면 판단: 종합 진단과 선물 차트 위치",
+      "price_regime": "박스권 횡보",
+      "tone_regime": "주의(쏠림·거시 역행)",
+      "futures": [
+        { "symbol": "NQ=F", "title": "나스닥 100 선물 (NQ=F)", "note": "사용자 관찰 박스 상단 저항 점검", "annotations": [] },
+        { "symbol": "ES=F", "title": "S&P 500 선물 (ES=F)", "note": "전고점 부근 숨고르기", "annotations": [] }
+      ],
+      "chart_caption": "Figure 0. 나스닥 100·S&P 500 선물 2분할 차트 (작업대 사용자 선 자동 오버레이)",
+      "paragraphs": ["사용자 선물 작도 선 최우선 해석 문단", "내부 주도 축 vs 상단 저항 축 설명 문단"],
+      "caution": ["지금 주의할 것 항목 1", "항목 2"],
+      "wait_for": ["지금 기다릴 것 항목 1 (구체적 가격선·내부 확산 조건)", "항목 2"],
+      "bridge_next": "02장(금리·신용)으로 넘어가는 의문형·인과 연결 문장"
+    },
+    { "type": "heading", "kicker": "02", "text": "소제목" },
     { "type": "paragraph", "bridge": false, "text": "본문 문단 (위첨자 각주 [1] 지원)" },
     {
       "type": "news_quote",
