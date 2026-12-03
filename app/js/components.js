@@ -227,12 +227,165 @@
         <td class="reason">${esc(p.reason)}</td>
       </tr>`).join('');
     return `
-    <div class="table-wrap">
+    <div class="table-scroll">
       <table class="peer">
         <thead><tr><th>종목</th><th>유동성</th><th title="${EV_NAMES.join(' · ')}">버는 증거</th><th>추세</th><th>RS 1개월</th><th>이익 가속</th><th>판정</th><th>1줄 사유</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
     </div>`;
+  }
+
+  // ---------- 본문 임베디드 Lightweight Charts (chart_single / chart_grid) ----------
+  let inlineCharts = [];
+  function destroyInlineCharts() {
+    inlineCharts.forEach(item => {
+      try { item.ro?.disconnect(); } catch {}
+      try { item.chart?.remove(); } catch {}
+    });
+    inlineCharts = [];
+  }
+
+  function mountInlineCharts(container, userLines) {
+    destroyInlineCharts();
+    const LWC = window.LightweightCharts;
+    const S = window.CR_SAMPLE;
+    if (!LWC || !container) return;
+
+    const isDark = document.documentElement.dataset.theme === 'dark';
+    const tc = isDark
+      ? { bg: '#17181B', text: '#9A9993', grid: '#1E2025', border: '#26272B', up: '#3A9D68', down: '#D15A5A', ma20: '#6C92BF', ma200: '#6E6D68', warn: '#C28F47', accent: '#6C92BF', lblBg: 'rgba(23,24,27,0.9)' }
+      : { bg: '#FFFFFF', text: '#6B6B66', grid: '#F3F2EE', border: '#E6E5E0', up: '#1D6F42', down: '#B43B3B', ma20: '#1E3A5F', ma200: '#9B9A94', warn: '#9A6B2F', accent: '#1E3A5F', lblBg: 'rgba(255,255,255,0.9)' };
+    const toneColor = (t) => t === 'up' ? tc.up : t === 'down' ? tc.down : t === 'warn' ? tc.warn : tc.accent;
+
+    container.querySelectorAll('.ichart-mount[data-sym]').forEach(el => {
+      const sym = el.dataset.sym;
+      const isGrid = el.dataset.grid === '1';
+      const barsAll = S.BARS[sym];
+      if (!barsAll || !barsAll.length) { el.innerHTML = '<div class="muted small" style="padding:12px">시세 데이터가 없어요.</div>'; return; }
+
+      const sliceN = isGrid ? 95 : 140;
+      const bars = barsAll.slice(-sliceN);
+      const bDates = bars.map(b => b.time);
+      const dec = S.UNIVERSE[sym]?.dec ?? 2;
+      const h = isGrid ? 210 : 290;
+      const w = Math.max(el.clientWidth || 300, 120);
+
+      el.innerHTML = '';
+      const chart = LWC.createChart(el, {
+        width: w, height: h,
+        layout: { background: { type: 'solid', color: tc.bg }, textColor: tc.text, fontFamily: 'Pretendard, Malgun Gothic, sans-serif', fontSize: 11 },
+        grid: { vertLines: { color: tc.grid }, horzLines: { color: tc.grid } },
+        rightPriceScale: { borderColor: tc.border, scaleMargins: { top: 0.1, bottom: 0.12 } },
+        timeScale: { borderColor: tc.border, rightOffset: 6, timeVisible: false },
+        crosshair: { mode: 0 },
+        handleScroll: { mouseWheel: false, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
+        handleScale: { mouseWheel: false, pinch: true, axisPressedMouseMove: true },
+        localization: { locale: 'ko-KR' },
+      });
+
+      const candle = chart.addCandlestickSeries({
+        upColor: tc.up, downColor: tc.down, borderVisible: false, wickUpColor: tc.up, wickDownColor: tc.down,
+        priceFormat: { type: 'price', precision: dec, minMove: Math.pow(10, -dec) },
+      });
+      candle.setData(bars.map(b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close })));
+
+      // 20일·200일선 (전체 봉 기준으로 계산해 앞쪽도 끊기지 않게)
+      const firstTime = bars[0].time;
+      const m20 = E.maSeriesFromBars(barsAll, 20).filter(p => p.time >= firstTime);
+      const m200 = E.maSeriesFromBars(barsAll, 200).filter(p => p.time >= firstTime);
+      const maOpt = (c, style = 0) => ({ color: c, lineWidth: 1.2, lineStyle: style, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+      if (m20.length) chart.addLineSeries(maOpt(tc.ma20)).setData(m20);
+      if (m200.length) chart.addLineSeries(maOpt(tc.ma200, 2)).setData(m200);
+
+      // 블록 주석 수평선
+      let anns = [];
+      try { anns = JSON.parse(el.dataset.anns || '[]'); } catch {}
+      anns.forEach(a => {
+        if (a.kind === 'hline' && a.price != null) {
+          candle.createPriceLine({ price: a.price, color: toneColor(a.tone), lineWidth: 1.5, lineStyle: 2, axisLabelVisible: true, title: a.label || '' });
+        }
+      });
+
+      // 사용자가 [차트 작업대]에 그려둔 선/추세선/박스 자동 겹침!
+      const myLines = (userLines || []).filter(l => l.ticker === sym);
+      myLines.forEach(l => {
+        if (l.type === 'hline') {
+          candle.createPriceLine({ price: l.price, color: l.color || ROLE_COLOR[l.role] || tc.accent, lineWidth: 1.8, lineStyle: 0, axisLabelVisible: true, title: l.note ? l.note.slice(0, 14) : l.role });
+        }
+      });
+
+      // 사선/연장선/채널/박스는 투명 오버레이 캔버스에 동기화 렌더링
+      const nonH = myLines.filter(l => l.type !== 'hline');
+      let cv = null;
+      const drawUserOverlay = () => {
+        if (!cv || !nonH.length) return;
+        const dpr = window.devicePixelRatio || 1;
+        const cw = el.clientWidth, ch = el.clientHeight;
+        if (!cw || !ch) return;
+        cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
+        cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
+        const ctx = cv.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, cw, ch);
+        const ts = chart.timeScale();
+        const paneW = ts.width(), paneH = ch - ts.height();
+        if (paneW <= 0 || paneH <= 0) return;
+        ctx.save(); ctx.beginPath(); ctx.rect(0, 0, paneW, paneH); ctx.clip();
+
+        // 전체 barsAll 기준 날짜 → 현재 슬라이스 logical index 매핑
+        const allDates = barsAll.map(b => b.time);
+        const offsetIdx = barsAll.length - bars.length;
+        const Xd = (d) => ts.logicalToCoordinate(E.idxForDate(d, allDates) - offsetIdx);
+        const Y = (p) => candle.priceToCoordinate(p);
+
+        for (const l of nonH) {
+          const col = l.color || ROLE_COLOR[l.role] || tc.accent;
+          ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.setLineDash([]);
+          if (l.type === 'trend' || l.type === 'ray') {
+            const x1 = Xd(l.p1.time), y1 = Y(l.p1.price), x2 = Xd(l.p2.time), y2 = Y(l.p2.price);
+            if ([x1, y1, x2, y2].some(v => v === null)) continue;
+            let xe = x2, ye = y2;
+            if ((l.type === 'ray' || l.extend) && x2 !== x1) { xe = paneW; ye = y1 + (y2 - y1) * (xe - x1) / (x2 - x1); }
+            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(xe, ye); ctx.stroke();
+          } else if (l.type === 'channel') {
+            const x1 = Xd(l.p1.time), y1 = Y(l.p1.price), x2 = Xd(l.p2.time), y2 = Y(l.p2.price);
+            const y1b = Y(l.p1.price + (l.offset || 0)), y2b = Y(l.p2.price + (l.offset || 0));
+            if ([x1, y1, x2, y2, y1b, y2b].some(v => v === null)) continue;
+            let xe = x2, ye = y2, yeb = y2b;
+            if (l.extend && x2 !== x1) { xe = paneW; ye = y1 + (y2 - y1) * (xe - x1) / (x2 - x1); yeb = y1b + (y2b - y1b) * (xe - x1) / (x2 - x1); }
+            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(xe, ye); ctx.moveTo(x1, y1b); ctx.lineTo(xe, yeb); ctx.stroke();
+          } else if (l.type === 'zone') {
+            const x1 = Xd(l.t1), x2r = Xd(l.t2), yT = Y(Math.max(l.top, l.bottom)), yB = Y(Math.min(l.top, l.bottom));
+            if ([x1, x2r, yT, yB].some(v => v === null)) continue;
+            const x2 = l.extend ? paneW : x2r;
+            ctx.fillStyle = isDark ? 'rgba(108,146,191,0.14)' : 'rgba(30,58,95,0.10)';
+            ctx.fillRect(x1, yT, x2 - x1, yB - yT);
+            ctx.setLineDash([5, 4]); ctx.strokeRect(x1, yT, x2 - x1, yB - yT); ctx.setLineDash([]);
+          }
+        }
+        ctx.restore();
+      };
+
+      if (nonH.length) {
+        cv = document.createElement('canvas');
+        cv.className = 'ichart-ov';
+        el.appendChild(cv);
+        chart.timeScale().subscribeVisibleLogicalRangeChange(drawUserOverlay);
+      }
+
+      chart.timeScale().fitContent();
+      requestAnimationFrame(drawUserOverlay);
+
+      const ro = new ResizeObserver(() => {
+        const nw = el.clientWidth;
+        if (nw > 40) {
+          chart.applyOptions({ width: nw, height: h });
+          drawUserOverlay();
+        }
+      });
+      ro.observe(el);
+      inlineCharts.push({ chart, ro });
+    });
   }
 
   // ---------- 상단 1줄 신호등 (얇은 흰색 바 + 6px 점) ----------
@@ -256,6 +409,8 @@
 
   window.CR_UI = {
     esc, ROLE_COLOR, TYPE_LABEL, roleTag, toneChip, moneyFlow, posBar,
-    miniChartsPlaceholder, mountMiniCharts, destroyMiniCharts, peerTable, signalBar, macroCards, EV_NAMES,
+    miniChartsPlaceholder, mountMiniCharts, destroyMiniCharts,
+    mountInlineCharts, destroyInlineCharts,
+    peerTable, signalBar, macroCards, EV_NAMES,
   };
 })();

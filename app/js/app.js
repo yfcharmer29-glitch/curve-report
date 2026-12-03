@@ -26,6 +26,7 @@
     if (btn) btn.textContent = theme === 'dark' ? '라이트' : '다크';
     if (window.CR_CHART.ready) window.CR_CHART.applyTheme();
     if (window.CR_UI?.mountMiniCharts) window.CR_UI.mountMiniCharts(document.getElementById('dailyRoot'));
+    if (window.CR_UI?.mountInlineCharts) window.CR_UI.mountInlineCharts(document.getElementById('dailyRoot'), state.lines);
   }
 
   const api = {
@@ -62,7 +63,10 @@
       window.CR_CHART.start();
     } else {
       window.CR_CHART.stop();
-      if (tab === 'daily' && window.CR_UI?.mountMiniCharts) window.CR_UI.mountMiniCharts(document.getElementById('dailyRoot'));
+      if (tab === 'daily') {
+        if (window.CR_UI?.mountMiniCharts) window.CR_UI.mountMiniCharts(document.getElementById('dailyRoot'));
+        if (window.CR_UI?.mountInlineCharts) window.CR_UI.mountInlineCharts(document.getElementById('dailyRoot'), state.lines);
+      }
     }
     window.scrollTo({ top: 0 });
   }

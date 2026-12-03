@@ -180,61 +180,95 @@
 - `hypotheses[].state` 값: `유지` · `강화` · `약화` · `폐기`. `alert: true`면 `[경보]` 태그를 붙여요.
 - `strong_opinions[].invalidation`은 **필수**예요. 없으면 감사관이 불합격 처리해요.
 
-## 5. `narr.json` — 리포트 본문 (5단 연속 에디토리얼 구조)
+## 5. `narr.json` — 리포트 본문 (v2.1 `story_blocks` 인라인 증거 소환 구조)
+
+고정된 섹션 카드 대신, `story_blocks[]` 배열에 **7가지 블록**을 논리 전개 순서대로 자유롭게 배치해요.
 
 ```json
 {
   "headline_reminder": "상단 1줄 신호등 옆 한 줄 리마인드",
   "thesis": {
     "headline": "오늘 리포트 1줄 제목",
-    "summary": ["핵심 결론 문단 (3~4문장: 오늘 사건·어제와 비교·최종 결론)"],
+    "summary": ["핵심 결론 문단 (3~4문장)"],
     "changed_from_yesterday": {
       "label": "어제와 달라진 점 (틀렸어요 / 고쳤어요)",
-      "items": ["어제 가설에서 맞았거나 고친 점"]
+      "items": ["어제 판단에서 맞았거나 고친 점"]
     }
   },
   "macro_box": ["변곡점 날만 자동 펼쳐지는 상세 거시 해설"],
-  "ch1_cause": {
-    "title": "판의 원인: 돈값 → 신용 → 수급 → 주문",
-    "paragraphs": ["인과 설명 문단 1 (각주 [1] 포함)", "인과 설명 문단 2"],
-    "counter": "반대로 볼 수도 있어요 (2~3문장 균형 반론)"
-  },
-  "ch2_sector": {
-    "title": "돈의 이동: 그래서 지금 어느 섹터로 가고 있나",
-    "bridge": "01장 결론을 그대로 받는 연결 문장",
-    "paragraphs": ["방어주·일회성을 거르고 핵심 섹터만 남긴 이유 설명 문단"]
-  },
-  "ch3_stocks": {
-    "title": "주목 종목 심층 해부: 같은 섹터 안에서 왜 이 종목인가",
-    "bridge": "02장 통과 종목으로 이어지는 연결 문장",
-    "items": [
-      {
-        "ticker": "NVDA",
-        "business_story": "무슨 회사이며 지금 왜 숫자가 붙나 (2~3문장)",
-        "sector_vs_unique": "섹터 공통 흐름 vs 이 종목만의 고유 이유 (2문장)",
-        "opinion": { "type": "강한 의견 또는 레드팀 경고", "text": "직언", "invalidation": { "line_id": "...", "direction": "below" } },
-        "watch_next": "주가가 달린 핵심 변수 및 다음 확인 일정 (구체적 날짜·지표)"
-      }
-    ]
-  },
-  "ch4_reply": {
-    "title": "시장의 답장: 내 차트 선과 내 포트폴리오 대조",
-    "bridge": "01~03장 논리를 실제 차트 선과 계좌에 대조하는 연결 문장",
-    "line_summary": "사용자 선들이 앞선 논리를 지지하는지 반박하는지 종합 해석",
-    "line_feedback": { "ln_id": "개별 선 해석" },
-    "portfolio_talk": {
-      "NVDA": {
-        "nature": "오늘 움직임 성격 (본질 vs 루머/동반)",
-        "thesis_ok": "매수 근거 유지 여부",
-        "advice": "수익 보호선 및 매크로 저항 직언"
-      }
+  "story_blocks": [
+    { "type": "heading", "kicker": "01", "text": "소제목" },
+    { "type": "paragraph", "bridge": false, "text": "본문 문단 (위첨자 각주 [1] 지원)" },
+    {
+      "type": "news_quote",
+      "category": "거시 · 연준",
+      "source": "Reuters",
+      "date": "2026-12-02",
+      "tier": "Tier1",
+      "headline": "뉴스/발언 핵심 제목",
+      "bullets": ["핵심 요점 1", "핵심 요점 2"]
+    },
+    {
+      "type": "chart_single",
+      "symbol": "PANW",
+      "title": "PANW — 돌파 후 20일선 이격 점검",
+      "caption": "차트 설명 및 사용자 작업대 선 자동 겹침",
+      "annotations": [
+        { "kind": "hline", "price": 345.95, "label": "20일선 지지", "tone": "accent" }
+      ]
+    },
+    {
+      "type": "chart_grid",
+      "cols": 3,
+      "caption": "Figure 설명",
+      "items": [
+        { "symbol": "US02Y", "title": "미국 2년물 금리", "note": "12/9 인상 경계", "annotations": [] },
+        { "symbol": "US10Y", "title": "미국 10년물 금리", "note": "5%대 저항", "annotations": [] },
+        { "symbol": "HYG/IEF", "title": "순수신용 (HYG/IEF)", "note": "전체 신용은 보합", "annotations": [] }
+      ]
+    },
+    {
+      "type": "data_table",
+      "kind": "custom",
+      "title": "이번 주 핵심 경제지표 일정 & 컨센서스",
+      "caption": "표 설명",
+      "columns": ["일시", "지표", "예상(컨센서스)", "의미"],
+      "rows": [["12/04", "미국 고용보고서", "...", "..."]]
+    },
+    {
+      "type": "data_table",
+      "kind": "peer_funnel",
+      "title": "섹터 피어 기계 컷 통과 · 탈락 비교",
+      "caption": "실시간 1단계 기계 컷과 2단계 2축 정렬 결과"
+    },
+    {
+      "type": "stock_metrics",
+      "symbol": "PANW",
+      "caption": "52주·200일선 위치 및 분기 매출·영업이익률·FCF 추이"
+    },
+    {
+      "type": "callout",
+      "variant": "counterview",
+      "title": "반대로 볼 수도 있어요",
+      "text": "시장의 반론 2~3문장"
+    },
+    {
+      "type": "callout",
+      "variant": "redteam",
+      "ticker": "PANW",
+      "title": "[강한 의견 / 레드팀 경고]",
+      "text": "재료 소멸·고이격 직언",
+      "invalidation_rule": "단, 사용자가 그은 상단 추세선 위에서 종가로 사흘 이상 안착하면 이 경고는 폐기해요."
     }
+  ],
+  "line_feedback": { "ln_id": "개별 사용자 선 해설" },
+  "portfolio_talk": {
+    "ABNB": { "nature": "...", "thesis_ok": "...", "advice": "..." }
   },
-  "ch5_closing": {
-    "title": "오늘의 최종 정리: 그래서 무엇을 지켜볼 것인가",
-    "scenario_1line": "오늘 확정·수정된 시나리오 1줄",
-    "watch_points": ["당장 확인할 차트 가격선 · 일정 2~3개"],
-    "prediction_note": "오늘 새로 걸거나 채점한 예측 요약"
+  "closing": {
+    "scenario_1line": "확정·수정된 시나리오 1줄",
+    "watch_points": ["당장 확인할 가격선·일정"],
+    "prediction_note": "예측 채점 현황"
   },
   "citations": [
     { "id": 1, "source": "Reuters", "tier": 1, "title": "출처 제목", "date": "2026-12-02" }

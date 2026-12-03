@@ -29,7 +29,7 @@
       </div>
       <section class="card">
         <h2>보유 종목</h2>
-        <div class="table-wrap"><table class="simple pf">
+        <div class="table-scroll"><table class="simple pf">
           <thead><tr><th>종목</th><th>투자금 / 수량</th><th>평단가</th><th>현재가</th><th>손절선</th><th>수익률</th><th>수익 보호선 (+10% 이상)</th><th>경고</th><th>내 선</th><th></th></tr></thead>
           <tbody>${rows.map(({ i, r }) => r.noData ? `
             <tr><td><b>${esc(r.ticker)}</b></td><td class="tnum">${r.amt_krw ? fmtKrw(r.amt_krw) : r.shares}</td><td class="tnum">$${r.avg_price}</td><td colspan="6" class="muted">시세 없음</td><td><button class="btn xs danger" data-pdel="${i}">삭제</button></td></tr>` : `

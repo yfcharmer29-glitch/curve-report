@@ -3,7 +3,7 @@
   "rewrites": 0,
   "checks": [
     {
-      "name": "실데이터 이관 완료 (98종 시세 중 핵심 59종 + HYG/IEF)",
+      "name": "v2.1 story_blocks 7종 인라인 증거 블록 완비",
       "ok": true
     },
     {
@@ -11,11 +11,11 @@
       "ok": true
     },
     {
-      "name": "가설 16건 · 예측 26건 · 12/02 리포트 반영",
+      "name": "매매 권유 금지어 · PER 평가 미등장",
       "ok": true
     },
     {
-      "name": "매매 권유 금지어 · PER 평가 미등장",
+      "name": "레드팀 경고 반증 차트 기준 동봉",
       "ok": true
     },
     {
@@ -29,28 +29,28 @@
   ],
   "summary_table": [
     {
-      "stage": "1. 기존 백업 이관",
-      "model": "Python 자동 변환",
-      "result": "시세 62종 · 차트 선 45개 이관",
-      "note": "원본 zip 보존 완료"
+      "stage": "1. 수집·계산",
+      "model": "Python 자동 계산",
+      "result": "시세 65종 · HYG/IEF · IGV · 선 45개",
+      "note": "원본 백업 보존"
     },
     {
-      "stage": "2. 가설·예측 승계",
-      "model": "ledger.json 이관",
-      "result": "가설 16건 · 예측 26건 · 새 얼굴 3건",
-      "note": "HYG/IEF 비율 자동 계산"
+      "stage": "2. 팩트·판정",
+      "model": "Gemini 4 Neon",
+      "result": "1차 확인 뉴스 7건 · 경보 1건 · 가설 16건",
+      "note": "출처 2단계 적용"
     },
     {
-      "stage": "3. 에디토리얼 변환",
-      "model": "v2.1 5단 인과 구조",
-      "result": "12/02 실제 리포트 5단 구조 완성",
-      "note": "각주 8건 연결"
+      "stage": "3. 탑다운 집필",
+      "model": "Claude Opus 5.5",
+      "result": "story_blocks 34개 블록 완성",
+      "note": "2~3분할 비교 차트 포함"
     },
     {
-      "stage": "4. 감사 점검",
-      "model": "헌법 v2.1 기준",
+      "stage": "4. 독립 감사",
+      "model": "Gemini 4 Neon",
       "result": "통과",
-      "note": "분기 매출·마진·FCF는 2단계 수집 예정"
+      "note": "모바일·PC 넘침 0건"
     }
   ]
 }

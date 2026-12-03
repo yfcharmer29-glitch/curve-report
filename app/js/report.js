@@ -1,33 +1,168 @@
 /* =========================================================
- * report.js — [오늘의 리포트] · [주간 리포트]
- * 조각난 카드가 아닌 "하나의 연속된 기관 전략 리포트 용지(820px)" +
- * 본문 사이 삽입 도표(Figure) + 위첨자 각주([1], [2]) 구조
+ * report.js — v2.1 인라인 증거 소환형 탑다운 리포트 렌더러
+ * story_blocks[] 배열의 7종 블록을 논리 흐름 그대로 본문에 소환해요:
+ *   1. heading / paragraph   2. news_quote     3. chart_single
+ *   4. chart_grid (2~3분할)  5. data_table     6. stock_metrics
+ *   7. callout (counterview / redteam + 반증 차트 기준)
  * ========================================================= */
 (function () {
   'use strict';
   const S = window.CR_SAMPLE, E = window.CR_ENGINE, U = window.CR_UI;
   const { esc } = U;
 
-  // {{line:...}} 치환 + [1] 형태 각주를 클릭 가능한 위첨자로 변환
   function richText(text, lines) {
     const filled = E.fillPlaceholders(text || '', lines);
     return esc(filled).replace(/\[(\d+)\]/g, '<sup class="fn-ref"><a href="#fn-$1" data-fn="$1">[$1]</a></sup>');
   }
-  const paras = (arr, lines, cls = '') => arr.map(t => `<p${cls ? ` class="${cls}"` : ''}>${richText(t, lines)}</p>`).join('');
+  const paras = (arr, lines) => (arr || []).map(t => `<p>${richText(t, lines)}</p>`).join('');
 
-  function opinionBox(op, lines, ticker) {
-    const isRed = op.type === '레드팀 경고';
-    const label = isRed ? '[강한 의견 / 레드팀 경고]' : '[강한 의견]';
-    const tk = ticker || op.ticker;
-    return `
-      <div class="opinion ${isRed ? 'red' : 'strong'}">
-        <div class="opinion-head">
-          <span class="opinion-label">${label}</span>
-          ${tk ? `<span class="tag">${esc(tk)}</span>` : ''}
-        </div>
-        <p>${richText(op.text, lines)}</p>
-        <p class="invalid">반증 기준 — ${esc(E.invalidationText(op.invalidation, lines, tk))}</p>
-      </div>`;
+  // ---------- 7종 story_blocks 렌더러 ----------
+  function renderBlock(blk, ctx) {
+    const { lines, funnel } = ctx;
+    switch (blk.type) {
+      case 'heading':
+        return `
+          <div class="sb-heading">
+            ${blk.kicker ? `<div class="ch-kicker">${esc(blk.kicker)}</div>` : ''}
+            <h2>${esc(blk.text)}</h2>
+          </div>`;
+
+      case 'paragraph':
+        return `<p class="sb-p ${blk.bridge ? 'bridge' : ''}">${richText(blk.text, lines)}</p>`;
+
+      case 'news_quote': {
+        const isWarn = blk.tier === '경보';
+        return `
+          <aside class="sb-quote ${isWarn ? 'is-warn' : ''}">
+            <div class="sb-quote-meta">
+              <span class="chip">${isWarn ? '<i class="sdot sdot-warn"></i>2차 보도 [경보]' : '<i class="sdot sdot-up"></i>Tier 1 확인'}</span>
+              ${blk.category ? `<span class="muted small">${esc(blk.category)}</span>` : ''}
+              <span class="sb-quote-src muted small tnum">${esc(blk.source || '')} · ${esc(blk.date || '')}</span>
+            </div>
+            <div class="sb-quote-head">${esc(blk.headline)}</div>
+            ${blk.bullets?.length ? `<ul class="sb-quote-list">${blk.bullets.map(b => `<li>${richText(b, lines)}</li>`).join('')}</ul>` : ''}
+          </aside>`;
+      }
+
+      case 'chart_single': {
+        const sym = blk.symbol;
+        const st = E.stockStats(sym);
+        const myCnt = lines.filter(l => l.ticker === sym).length;
+        const annsAttr = esc(JSON.stringify(blk.annotations || []));
+        return `
+          <figure class="fig sb-chart-fig">
+            <div class="ichart-head">
+              <div class="ichart-id">
+                <b class="tk-link" data-chart="${esc(sym)}">${esc(sym)}</b>
+                <span class="muted small">${esc(blk.title || S.UNIVERSE[sym]?.name || '')}</span>
+              </div>
+              <div class="ichart-meta tnum">
+                ${st ? `<span class="ichart-px">${E.fmtPrice(sym, st.close)}</span><span class="${st.chg1d >= 0 ? 'up' : 'down'}">${E.fmtPct(st.chg1d, 2)}</span>` : ''}
+                ${myCnt ? `<span class="chip">내 선 ${myCnt}개 겹침</span>` : ''}
+                <button class="btn xs" data-chart="${esc(sym)}">작업대</button>
+              </div>
+            </div>
+            <div class="ichart-mount" data-sym="${esc(sym)}" data-grid="0" data-anns="${annsAttr}"></div>
+            ${blk.caption ? `<figcaption>${richText(blk.caption, lines)}</figcaption>` : ''}
+          </figure>`;
+      }
+
+      case 'chart_grid': {
+        const cols = blk.cols === 3 ? 3 : 2;
+        const cells = (blk.items || []).map(it => {
+          const sym = it.symbol;
+          const st = E.stockStats(sym);
+          const myCnt = lines.filter(l => l.ticker === sym).length;
+          const annsAttr = esc(JSON.stringify(it.annotations || []));
+          return `
+            <div class="cgrid-cell">
+              <div class="ichart-head compact">
+                <div class="ichart-id">
+                  <b class="tk-link" data-chart="${esc(sym)}">${esc(sym)}</b>
+                  <span class="muted small">${esc(it.title || S.UNIVERSE[sym]?.name || '')}</span>
+                </div>
+                <div class="ichart-meta tnum">
+                  ${st ? `<span class="ichart-px">${E.fmtPrice(sym, st.close)}</span><span class="${st.chg1d >= 0 ? 'up' : 'down'}">${E.fmtPct(st.chg1d, 2)}</span>` : ''}
+                </div>
+              </div>
+              <div class="ichart-mount" data-sym="${esc(sym)}" data-grid="1" data-anns="${annsAttr}"></div>
+              <div class="cgrid-foot">
+                <span class="muted small">${esc(it.note || '')}</span>
+                ${myCnt ? `<span class="chip">내 선 ${myCnt}</span>` : ''}
+              </div>
+            </div>`;
+        }).join('');
+        return `
+          <figure class="fig sb-cgrid-fig">
+            <div class="cgrid cgrid-${cols}">${cells}</div>
+            ${blk.caption ? `<figcaption>${richText(blk.caption, lines)}</figcaption>` : ''}
+          </figure>`;
+      }
+
+      case 'data_table': {
+        if (blk.kind === 'peer_funnel') {
+          const rankHtml = `<div class="rankline"><span>2단계 정렬 (이익 가속 × 상대강도)</span>${funnel.ranked.map(p => `<span class="rankchip tnum" data-chart="${p.ticker}"><b>${p.rank}</b>${p.ticker}</span>`).join('')}</div>`;
+          const tablesHtml = funnel.sectors.map(sec => `
+            <div class="fig-sub">
+              <div class="fig-sub-head"><b>${esc(sec.sector)}</b><span class="muted small tnum">${sec.peers.filter(p => p.pass).length} / ${sec.peers.length} 통과</span></div>
+              ${U.peerTable(sec)}
+            </div>`).join('');
+          return `
+            <figure class="fig sb-table-fig">
+              ${blk.title ? `<div class="sb-fig-title">${esc(blk.title)}</div>` : ''}
+              ${rankHtml}${tablesHtml}
+              ${blk.caption ? `<figcaption>${richText(blk.caption, lines)}</figcaption>` : ''}
+            </figure>`;
+        }
+        return `
+          <figure class="fig sb-table-fig">
+            ${blk.title ? `<div class="sb-fig-title">${esc(blk.title)}</div>` : ''}
+            <div class="table-scroll">
+              <table class="simple">
+                <thead><tr>${(blk.columns || []).map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>
+                <tbody>${(blk.rows || []).map(r => `<tr>${r.map((cell, i) => `<td${i === 0 ? ' class="tnum"' : ''}>${richText(cell, lines)}</td>`).join('')}</tr>`).join('')}</tbody>
+              </table>
+            </div>
+            ${blk.caption ? `<figcaption>${richText(blk.caption, lines)}</figcaption>` : ''}
+          </figure>`;
+      }
+
+      case 'stock_metrics': {
+        const sym = blk.symbol;
+        const st = E.stockStats(sym);
+        return `
+          <figure class="fig fig-stock">
+            <div class="ichart-head compact" style="margin-bottom:10px">
+              <div class="ichart-id"><b class="tk-link" data-chart="${esc(sym)}">${esc(sym)}</b> <span class="muted small">체력 증명 · ${esc(S.UNIVERSE[sym]?.name || '')}</span></div>
+              ${st ? `<div class="ichart-meta tnum"><span>현재 ${E.fmtPrice(sym, st.close)}</span><span class="${st.vs200 >= 0 ? 'up' : 'down'}">200일선 ${E.fmtPct(st.vs200)}</span></div>` : ''}
+            </div>
+            <div class="viz">${U.posBar(sym)}${U.miniChartsPlaceholder(sym)}</div>
+            ${blk.caption ? `<figcaption>${richText(blk.caption, lines)}</figcaption>` : ''}
+          </figure>`;
+      }
+
+      case 'callout': {
+        if (blk.variant === 'counterview') {
+          return `
+            <div class="counter-box">
+              <div class="counter-title">${esc(blk.title || '반대로 볼 수도 있어요')}</div>
+              <p>${richText(blk.text, lines)}</p>
+            </div>`;
+        }
+        return `
+          <div class="opinion red">
+            <div class="opinion-head">
+              <span class="opinion-label">${esc(blk.title || '[강한 의견 / 레드팀 경고]')}</span>
+              ${blk.ticker ? `<span class="tag">${esc(blk.ticker)}</span>` : ''}
+            </div>
+            <p>${richText(blk.text, lines)}</p>
+            ${blk.invalidation_rule ? `<p class="invalid">반증 기준 — ${richText(blk.invalidation_rule, lines)}</p>` : ''}
+          </div>`;
+      }
+
+      default:
+        return '';
+    }
   }
 
   function lineRow(l, comment, lines) {
@@ -52,7 +187,7 @@
 
   function holdingRow(r, lines) {
     if (r.noData) return `<div class="hrow"><b>${esc(r.ticker)}</b> <span class="chip">시세 데이터 없음</span></div>`;
-    const pt = S.NARR.ch4_reply.portfolio_talk[r.ticker];
+    const pt = S.NARR.portfolio_talk?.[r.ticker];
     const isRed = r.warns.some(w => w.type === 'gap' || w.type === 'material');
     const detailHtml = pt ? `
       <dl class="pf-dl">
@@ -75,16 +210,15 @@
       </div>`;
   }
 
-  // ================= 오늘의 리포트 (연속 에디토리얼 용지) =================
+  // ================= 오늘의 리포트 (v2.1 story_blocks) =================
   function renderDaily(root, state) {
     const F = S.FACTS_STATIC, N = S.NARR, NE = S.NEON, lines = state.lines;
     const funnel = E.runFunnel(lines);
     const mac = E.macro();
     const inflection = state.demoCalm ? false : F.macro.inflection.triggered;
     const signals = state.demoCalm ? F.signals.map(s => ({ ...s, light: 'green' })) : F.signals;
+    const dataTag = S.IS_REAL_MIGRATED ? 'v2.1 실데이터 탑다운 리포트' : '샘플 데이터';
 
-    // 도입 · Executive Thesis
-    const dataTag = S.IS_REAL_MIGRATED ? '기존 백업 실데이터 이관' : '샘플 데이터';
     const thesisHtml = `
       <header class="paper-head">
         <div class="paper-kicker tnum">CURVE REPORT · ${F.date} · 미국장 ${F.market_date} 마감 기준 · ${dataTag}</div>
@@ -101,87 +235,8 @@
         ${U.macroCards(mac.cards)}
       </details>`;
 
-    // 01. 판의 원인
-    const ch1Html = `
-      <section class="chapter">
-        <div class="ch-kicker">01</div>
-        <h2>${esc(N.ch1_cause.title)}</h2>
-        ${paras(N.ch1_cause.paragraphs, lines)}
-        <figure class="fig">
-          ${U.moneyFlow(signals, state.demoCalm)}
-          <figcaption>Figure 1. 오늘의 4단계 매크로 인과 사슬 — 돈값에서 주문으로 내려오는 경로와 병목 점검</figcaption>
-        </figure>
-        <div class="counter-box">
-          <div class="counter-title">반대로 볼 수도 있어요</div>
-          <p>${richText(N.ch1_cause.counter, lines)}</p>
-        </div>
-      </section>`;
-
-    // 02. 돈의 이동
-    const sectorTables = funnel.sectors.map(sec => `
-      <div class="fig-sub">
-        <div class="fig-sub-head"><b>${esc(sec.sector)}</b><span class="muted small tnum">${sec.peers.filter(p => p.pass).length} / ${sec.peers.length} 통과</span></div>
-        ${U.peerTable(sec)}
-      </div>`).join('');
-    const rankHtml = `<div class="rankline"><span>2단계 정렬 (이익 가속 × 상대강도)</span>${funnel.ranked.map(p => `<span class="rankchip tnum" data-chart="${p.ticker}"><b>${p.rank}</b>${p.ticker}</span>`).join('')}</div>`;
-    const ch2Html = `
-      <section class="chapter">
-        <div class="ch-kicker">02</div>
-        <h2>${esc(N.ch2_sector.title)}</h2>
-        <p class="bridge">${richText(N.ch2_sector.bridge, lines)}</p>
-        ${paras(N.ch2_sector.paragraphs, lines)}
-        <figure class="fig">
-          ${rankHtml}
-          ${sectorTables}
-          <figcaption>Figure 2. 1단계 기계 컷(유동성 · 버는 증거 5개 중 3개 이상 · 추세 트랙 A/B/C) 통과 및 탈락 비교</figcaption>
-        </figure>
-      </section>`;
-
-    // 03. 주목 종목 심층 해부
-    const stockItemsHtml = N.ch3_stocks.items.map((item, idx) => {
-      const st = E.stockStats(item.ticker);
-      const r = funnel.ranked.find(p => p.ticker === item.ticker);
-      const myLines = lines.filter(l => l.ticker === item.ticker);
-      return `
-      <div class="stock-essay">
-        <div class="stock-essay-head">
-          <div>
-            <b class="stock-tk">${item.ticker}</b>
-            <span class="muted">${esc(S.UNIVERSE[item.ticker].name)}</span>
-          </div>
-          <div class="focus-meta tnum">
-            <span class="price">${E.fmtPrice(item.ticker, st.close)}</span>
-            <span class="${st.chg1d >= 0 ? 'up' : 'down'}">${E.fmtPct(st.chg1d, 2)}</span>
-            ${r ? `<span class="chip">정렬 ${r.rank}위</span>` : '<span class="chip">탈락</span>'}
-            <button class="btn sm" data-chart="${item.ticker}">차트 열기</button>
-          </div>
-        </div>
-        <div class="essay-block">
-          <div class="essay-label">무슨 회사이며 지금 왜 숫자가 붙나</div>
-          <p>${richText(item.business_story, lines)}</p>
-        </div>
-        <div class="essay-block">
-          <div class="essay-label">섹터 공통 흐름 vs 이 종목만의 고유 이유</div>
-          <p>${richText(item.sector_vs_unique, lines)}</p>
-        </div>
-        ${opinionBox(item.opinion, lines, item.ticker)}
-        <div class="watch-next">
-          <span class="watch-next-label">핵심 변수 · 다음 일정</span>
-          <span>${richText(item.watch_next, lines)}</span>
-        </div>
-        <figure class="fig fig-stock">
-          <div class="viz">${U.posBar(item.ticker)}${U.miniChartsPlaceholder(item.ticker)}</div>
-          <figcaption>Figure 3-${idx + 1}. ${item.ticker} 52주·200일선 위치 및 최근 4개 분기 매출 · 영업이익률 · FCF 추이${myLines.length ? ` (사용자 선 ${myLines.length}개 연결됨)` : ''}</figcaption>
-        </figure>
-      </div>`;
-    }).join('');
-    const ch3Html = `
-      <section class="chapter">
-        <div class="ch-kicker">03</div>
-        <h2>${esc(N.ch3_stocks.title)}</h2>
-        <p class="bridge">${richText(N.ch3_stocks.bridge, lines)}</p>
-        ${stockItemsHtml}
-      </section>`;
+    // 본문 story_blocks 순차 렌더링
+    const storyHtml = (N.story_blocks || []).map(b => renderBlock(b, { lines, funnel })).join('');
 
     // 04. 시장의 답장 (내 차트 선 + 내 포트폴리오)
     const order = { down: 0, up: 1, neutral: 2, muted: 3 };
@@ -190,45 +245,54 @@
       const ea = /오늘|스윕/.test(ja.status) ? 0 : 1, eb = /오늘|스윕/.test(jb.status) ? 0 : 1;
       return ea - eb || (order[ja.tone] - order[jb.tone]);
     });
-    const lineHtml = sortedLines.length
-      ? sortedLines.map(l => lineRow(l, N.ch4_reply.line_feedback[l.id] || '새로 그은 선이에요. 다음 리포트부터 집필가가 이 각주를 최우선 신호로 반영해 해설을 붙여요.', lines)).join('')
+    const previewLines = sortedLines.slice(0, 8);
+    const restLines = sortedLines.slice(8);
+    const fbMap = N.line_feedback || {};
+    const defaultFb = '차트 작업대에 등록된 기준선이에요. 클릭해 역할 태그와 각주를 채우면 다음 리포트 해설에 최우선 반영돼요.';
+    const lineHtml = previewLines.length
+      ? previewLines.map(l => lineRow(l, fbMap[l.id] || defaultFb, lines)).join('') +
+        (restLines.length ? `<details class="fold" style="margin-top:10px"><summary>나머지 내 차트 선 ${restLines.length}개 더 보기</summary>${restLines.map(l => lineRow(l, fbMap[l.id] || defaultFb, lines)).join('')}</details>` : '')
       : '<p class="muted">아직 그은 선이 없어요. [차트 작업대]에서 선을 그어 보세요.</p>';
+
     const holdings = state.portfolio.holdings.map(h => E.checkHolding(h, lines));
-    const pfHtml = holdings.map(h => holdingRow(h, lines)).join('') || '<p class="muted">포트폴리오가 비어 있어요.</p>';
+    const pfHtml = holdings.length
+      ? holdings.map(h => holdingRow(h, lines)).join('')
+      : '<p class="muted small">개인정보 보호를 위해 공개 배포판에는 보유 계좌가 비어 있어요. [내 포트폴리오] 탭에서 내 종목을 직접 등록하거나 <code>portfolio.json</code>을 불러오면 이 기기에서만 비공개로 대조해 드려요.</p>';
+
     const ch4Html = `
       <section class="chapter">
         <div class="ch-kicker">04</div>
-        <h2>${esc(N.ch4_reply.title)}</h2>
-        <p class="bridge">${richText(N.ch4_reply.bridge, lines)}</p>
-        <h3>내가 그은 차트 선 대조 <small>사용자 선 = 최우선 시장 신호</small></h3>
-        <p>${richText(N.ch4_reply.line_summary, lines)}</p>
+        <h2>시장의 답장: 내 차트 선 대조와 포트폴리오 직언</h2>
+        <p>${richText(N.line_summary || '', lines)}</p>
+        <h3>내가 그은 차트 선 대조 <small>총 ${lines.length}개 · 사용자 선 = 최우선 시장 신호</small></h3>
         <div class="line-list">${lineHtml}</div>
         <h3>보유 포트폴리오 직언 <small>성격 · 근거 유지 · 수익 보호선</small></h3>
         <div class="pf-list">${pfHtml}</div>
       </section>`;
 
-    // 05. 오늘의 최종 정리
+    // 05. 최종 정리
+    const CL = N.closing || {};
     const ch5Html = `
       <section class="chapter closing">
         <div class="ch-kicker">05</div>
-        <h2>${esc(N.ch5_closing.title)}</h2>
+        <h2>오늘의 최종 정리: 그래서 무엇을 지켜볼 것인가</h2>
         <div class="closing-box">
           <div class="closing-item">
             <div class="closing-label">확정 · 수정된 시나리오</div>
-            <p class="closing-main">${richText(N.ch5_closing.scenario_1line, lines)}</p>
+            <p class="closing-main">${richText(CL.scenario_1line || '', lines)}</p>
           </div>
           <div class="closing-item">
             <div class="closing-label">당장 확인할 차트 가격선과 일정</div>
-            <ul class="closing-list">${N.ch5_closing.watch_points.map(w => `<li>${richText(w, lines)}</li>`).join('')}</ul>
+            <ul class="closing-list">${(CL.watch_points || []).map(w => `<li>${richText(w, lines)}</li>`).join('')}</ul>
           </div>
           <div class="closing-item">
             <div class="closing-label">예측 및 채점 현황</div>
-            <p class="muted">${richText(N.ch5_closing.prediction_note, lines)}</p>
+            <p class="muted">${richText(CL.prediction_note || '', lines)}</p>
           </div>
         </div>
       </section>`;
 
-    // 하단 접힘 자료 & 출처 각주
+    // 부록 · 출처 각주 & 접힘 자료
     const pr = E.predictions();
     const rateText = pr.rate === null ? '-' : `${pr.rate.toFixed(0)}%`;
     const A = S.AUDIT;
@@ -237,13 +301,13 @@
         <div class="ch-kicker">APPENDIX</div>
         <h2>출처 각주 및 참고 자료</h2>
         <details class="fold" id="foldCitations" open>
-          <summary>본문 출처 각주 (${N.citations.length}건 · 출처 2단계 원칙)</summary>
+          <summary>본문 출처 각주 (${(N.citations || []).length}건 · 출처 2단계 원칙)</summary>
           <ol class="citations">
-            ${N.citations.map(c => `<li id="fn-${c.id}"><span class="chip">Tier ${c.tier}</span> <b>${esc(c.source)}</b> — ${esc(c.title)} <span class="muted small tnum">(${c.date})</span></li>`).join('')}
+            ${(N.citations || []).map(c => `<li id="fn-${c.id}"><span class="chip">Tier ${c.tier}</span> <b>${esc(c.source)}</b> — ${esc(c.title)} <span class="muted small tnum">(${c.date})</span></li>`).join('')}
           </ol>
         </details>
-        <details class="fold"><summary>가설 장부 (H1 ~ H4)</summary>
-          <div class="table-wrap"><table class="simple"><thead><tr><th>가설</th><th>상태</th><th>근거</th></tr></thead><tbody>
+        <details class="fold"><summary>가설 장부 (${NE.hypotheses.length}건)</summary>
+          <div class="table-scroll"><table class="simple"><thead><tr><th>가설</th><th>상태</th><th>근거</th></tr></thead><tbody>
           ${NE.hypotheses.map(h => `<tr><td><b>${h.id}</b> ${esc(h.title)}</td><td><span class="chip">${h.state}</span>${h.alert ? ' <span class="alert">[경보]</span>' : ''}</td><td class="muted">${esc(h.basis)}</td></tr>`).join('')}
           </tbody></table></div>
         </details>
@@ -251,17 +315,17 @@
           ${NE.new_faces.map(n => `<div class="face"><b>${n.ticker}</b> <span class="muted">${esc(n.name)}</span><p>${esc(n.text)}</p></div>`).join('')}
         </details>
         <details class="fold"><summary>닮은 과거 국면 (20거래일 이상 기준)</summary>
-          ${NE.similar_regimes.map(r => `<div class="face"><b>${esc(r.period)}</b> <span class="chip tnum">${r.days}거래일</span> <span class="chip tnum">유사도 ${r.similarity}%</span><p>${esc(r.text)}</p></div>`).join('')}
+          ${NE.similar_regimes.map(r => `<div class="face"><b>${esc(r.period)}</b> <span class="chip tnum">${r.days}거래일</span><p>${esc(r.text)}</p></div>`).join('')}
         </details>
         <details class="fold"><summary>예측 채점표 — 적중률 ${rateText} ${pr.smallSample ? '(표본 부족 · 참고용)' : ''}</summary>
           <p class="muted small">채점 완료 ${pr.graded}건 중 ${pr.hit}건 적중이에요.${pr.smallSample ? ' 20건이 쌓이기 전까지는 참고용으로만 봐요.' : ''}</p>
-          <div class="table-wrap"><table class="simple"><thead><tr><th>종목</th><th>예측</th><th>확률</th><th>만기</th><th>결과</th></tr></thead><tbody>
+          <div class="table-scroll"><table class="simple"><thead><tr><th>종목</th><th>예측</th><th>확률</th><th>만기</th><th>결과</th></tr></thead><tbody>
           ${pr.list.map(p => `<tr><td><b>${esc(p.ticker)}</b></td><td>${esc(p.claim)}${p.auto_grade ? ' <small class="muted">(자동 채점)</small>' : ''}${p.memo ? `<br><small class="muted">${esc(p.memo)}</small>` : ''}</td><td class="tnum">${p.prob}%</td><td class="tnum">${p.expires}</td><td><span class="res ${p.result === '적중' ? 'up' : /오답/.test(p.result) ? 'down' : ''}">${p.result}</span>${p.live ? `<br><small class="muted">${p.live}</small>` : ''}</td></tr>`).join('')}
           </tbody></table></div>
         </details>
         <details class="fold"><summary>4단계 AI 분업 및 독립 감사 요약표 — ${A.passed ? '통과' : '불합격'}</summary>
           <div class="checks">${A.checks.map(c => U.toneChip(c.name, c.ok ? 'up' : 'down')).join('')}</div>
-          <div class="table-wrap"><table class="simple"><thead><tr><th>단계</th><th>담당</th><th>결과</th><th>특이사항</th></tr></thead><tbody>
+          <div class="table-scroll"><table class="simple"><thead><tr><th>단계</th><th>담당</th><th>결과</th><th>특이사항</th></tr></thead><tbody>
           ${A.summary_table.map(r => `<tr><td><b>${esc(r.stage)}</b></td><td>${esc(r.model)}</td><td>${esc(r.result)}</td><td class="muted">${esc(r.note)}</td></tr>`).join('')}
           </tbody></table></div>
         </details>
@@ -272,9 +336,7 @@
         <div class="sticky-signal">${U.signalBar(signals, N.headline_reminder)}</div>
         <article class="paper">
           ${thesisHtml}
-          ${ch1Html}
-          ${ch2Html}
-          ${ch3Html}
+          <div class="story-flow">${storyHtml}</div>
           ${ch4Html}
           ${ch5Html}
           ${appendixHtml}
@@ -282,7 +344,6 @@
         <p class="disclaimer">이 리포트는 매매 권유가 아니에요. 모든 판단과 책임은 본인에게 있어요.</p>
       </div>`;
 
-    // 위첨자 각주 [1] 클릭 시 하단 각주 접힘 열고 부드럽게 이동
     root.querySelectorAll('[data-fn]').forEach(a => a.addEventListener('click', (e) => {
       e.preventDefault();
       const fold = document.getElementById('foldCitations');
@@ -292,6 +353,7 @@
     }));
 
     U.mountMiniCharts(root);
+    U.mountInlineCharts(root, lines);
   }
 
   // ================= 주간 리포트 =================
@@ -307,7 +369,7 @@
       <div class="report-shell">
         <article class="paper">
           <header class="paper-head">
-            <div class="paper-kicker tnum">WEEKLY REVIEW · ${esc(W.week)} · 샘플 데이터</div>
+            <div class="paper-kicker tnum">WEEKLY REVIEW · ${esc(W.week)}</div>
             <h1 class="paper-title">${esc(W.one_line)}</h1>
           </header>
           <section class="chapter">
@@ -323,7 +385,7 @@
           <section class="chapter">
             <div class="ch-kicker">03</div>
             <h2>가설 장부 주간 정리</h2>
-            <div class="table-wrap"><table class="simple"><tbody>${NE.hypotheses.map(h => `<tr><td><b>${h.id}</b> ${esc(h.title)}</td><td><span class="chip">${h.state}</span>${h.alert ? ' <span class="alert">[경보]</span>' : ''}</td></tr>`).join('')}</tbody></table></div>
+            <div class="table-scroll"><table class="simple"><tbody>${NE.hypotheses.map(h => `<tr><td><b>${h.id}</b> ${esc(h.title)}</td><td><span class="chip">${h.state}</span>${h.alert ? ' <span class="alert">[경보]</span>' : ''}</td></tr>`).join('')}</tbody></table></div>
           </section>
           <section class="chapter">
             <div class="ch-kicker">04</div>

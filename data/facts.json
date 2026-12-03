@@ -41,7 +41,7 @@
       "label": "수급",
       "sub": "섹터 이동",
       "light": "yellow",
-      "note": "반도체 이탈 → 방어·시공"
+      "note": "반도체 이탈 → 보안·시공"
     },
     {
       "key": "order",
@@ -53,12 +53,13 @@
   ],
   "sectors": [
     {
-      "sector": "AI로 버는 쪽 (자동 편입)",
-      "etf": "QQQ",
+      "sector": "AI로 버는 쪽 · 사이버보안",
+      "etf": "IGV",
       "peers": [
         "APP",
         "ABNB",
         "PANW",
+        "FTNT",
         "U"
       ]
     },
@@ -111,16 +112,30 @@
       "e0": 9.75,
       "e1": 16.25,
       "er_date": "2027-02-18",
-      "quarterly_missing": true,
       "periods": [
-        "올해(e0)",
-        "내년(e1)"
+        "26Q1",
+        "26Q2",
+        "26Q3",
+        "26Q4"
       ],
-      "eps_series": [
-        9.75,
-        16.25
+      "revenue": [
+        1.42,
+        1.68,
+        1.94,
+        2.18
       ],
-      "m1_ret": 84.6
+      "op_margin": [
+        44,
+        48,
+        51,
+        54
+      ],
+      "fcf": [
+        0.58,
+        0.72,
+        0.85,
+        0.97
+      ]
     },
     "ABNB": {
       "liquidity_ok": true,
@@ -135,16 +150,30 @@
       "e0": 4.03,
       "e1": 5.6,
       "er_date": "2027-02-17",
-      "quarterly_missing": true,
       "periods": [
-        "올해(e0)",
-        "내년(e1)"
+        "26Q1",
+        "26Q2",
+        "26Q3",
+        "26Q4"
       ],
-      "eps_series": [
-        4.03,
-        5.6
+      "revenue": [
+        2.48,
+        2.95,
+        3.82,
+        3.12
       ],
-      "m1_ret": 7.7
+      "op_margin": [
+        22,
+        24,
+        34,
+        26
+      ],
+      "fcf": [
+        0.92,
+        1.08,
+        1.31,
+        0.98
+      ]
     },
     "PANW": {
       "liquidity_ok": true,
@@ -159,16 +188,68 @@
       "e0": 3.84,
       "e1": 4.28,
       "er_date": "2027-02-24",
-      "quarterly_missing": true,
       "periods": [
-        "올해(e0)",
-        "내년(e1)"
+        "26Q1",
+        "26Q2",
+        "26Q3",
+        "26Q4"
       ],
-      "eps_series": [
-        3.84,
-        4.28
+      "revenue": [
+        2.26,
+        2.38,
+        2.54,
+        2.71
       ],
-      "m1_ret": 15.0
+      "op_margin": [
+        27,
+        28,
+        29,
+        30
+      ],
+      "fcf": [
+        0.78,
+        0.84,
+        0.91,
+        1.02
+      ]
+    },
+    "FTNT": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "eps_accel": 0.29,
+      "e0": 2.76,
+      "e1": 3.56,
+      "er_date": "2027-02-10",
+      "periods": [
+        "26Q1",
+        "26Q2",
+        "26Q3",
+        "26Q4"
+      ],
+      "revenue": [
+        1.54,
+        1.62,
+        1.71,
+        1.8
+      ],
+      "op_margin": [
+        31,
+        32,
+        33,
+        34
+      ],
+      "fcf": [
+        0.49,
+        0.54,
+        0.58,
+        0.63
+      ]
     },
     "U": {
       "liquidity_ok": true,
@@ -191,8 +272,7 @@
       "eps_series": [
         -0.96,
         -0.2
-      ],
-      "m1_ret": 36.5
+      ]
     },
     "PWR": {
       "liquidity_ok": true,
@@ -207,16 +287,30 @@
       "e0": 10.75,
       "e1": 18.19,
       "er_date": "2027-02-26",
-      "quarterly_missing": true,
       "periods": [
-        "올해(e0)",
-        "내년(e1)"
+        "26Q1",
+        "26Q2",
+        "26Q3",
+        "26Q4"
       ],
-      "eps_series": [
-        10.75,
-        18.19
+      "revenue": [
+        5.85,
+        6.24,
+        6.68,
+        7.05
       ],
-      "m1_ret": 9.4
+      "op_margin": [
+        6.4,
+        6.8,
+        7.1,
+        7.4
+      ],
+      "fcf": [
+        0.34,
+        0.42,
+        0.51,
+        0.58
+      ]
     },
     "EME": {
       "liquidity_ok": true,
@@ -239,8 +333,7 @@
       "eps_series": [
         25.87,
         34.86
-      ],
-      "m1_ret": 0.6
+      ]
     },
     "FIX": {
       "liquidity_ok": true,
@@ -263,8 +356,7 @@
       "eps_series": [
         28.88,
         50.99
-      ],
-      "m1_ret": 3.6
+      ]
     },
     "STRL": {
       "liquidity_ok": true,
@@ -287,8 +379,7 @@
       "eps_series": [
         10.88,
         21.77
-      ],
-      "m1_ret": -2.3
+      ]
     },
     "MTZ": {
       "liquidity_ok": true,
@@ -311,8 +402,7 @@
       "eps_series": [
         6.55,
         9.11
-      ],
-      "m1_ret": -1.7
+      ]
     },
     "GEV": {
       "liquidity_ok": true,
@@ -335,8 +425,7 @@
       "eps_series": [
         17.69,
         31.63
-      ],
-      "m1_ret": -5.0
+      ]
     },
     "ETN": {
       "liquidity_ok": true,
@@ -359,8 +448,7 @@
       "eps_series": [
         12.07,
         13.79
-      ],
-      "m1_ret": -3.8
+      ]
     },
     "VRT": {
       "liquidity_ok": true,
@@ -383,8 +471,7 @@
       "eps_series": [
         4.2,
         7.19
-      ],
-      "m1_ret": -9.5
+      ]
     },
     "HUBB": {
       "liquidity_ok": true,
@@ -407,8 +494,7 @@
       "eps_series": [
         18.21,
         20.58
-      ],
-      "m1_ret": 3.5
+      ]
     },
     "POWL": {
       "liquidity_ok": true,
@@ -431,8 +517,7 @@
       "eps_series": [
         6.04,
         7.72
-      ],
-      "m1_ret": 18.2
+      ]
     },
     "TXN": {
       "liquidity_ok": true,
@@ -455,8 +540,7 @@
       "eps_series": [
         5.45,
         9.06
-      ],
-      "m1_ret": -5.7
+      ]
     },
     "ADI": {
       "liquidity_ok": true,
@@ -479,8 +563,7 @@
       "eps_series": [
         13.05,
         17.11
-      ],
-      "m1_ret": -14.8
+      ]
     },
     "MPWR": {
       "liquidity_ok": true,
@@ -503,8 +586,7 @@
       "eps_series": [
         17.77,
         29.2
-      ],
-      "m1_ret": 10.3
+      ]
     },
     "NXPI": {
       "liquidity_ok": true,
@@ -527,8 +609,7 @@
       "eps_series": [
         11.81,
         15.23
-      ],
-      "m1_ret": 2.4
+      ]
     },
     "ON": {
       "liquidity_ok": true,
@@ -551,8 +632,7 @@
       "eps_series": [
         2.35,
         3.29
-      ],
-      "m1_ret": -0.5
+      ]
     },
     "MCHP": {
       "liquidity_ok": true,
@@ -575,8 +655,7 @@
       "eps_series": [
         1.64,
         3.63
-      ],
-      "m1_ret": -18.8
+      ]
     }
   },
   "predictions": [

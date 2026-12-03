@@ -66,7 +66,7 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 img, svg, canvas, video { max-width: 100%; }
-p, li, dd, dt, h1, h2, h3, h4, summary, figcaption {
+p, li, dd, dt, h1, h2, h3, h4, summary, figcaption, a, span, code {
   overflow-wrap: anywhere;
   word-break: keep-all;
 }
@@ -173,7 +173,7 @@ main { width: 100%; max-width: 960px; margin: 0 auto; padding: 24px 20px 56px; o
 .report-meta { color: var(--caption); font-size: 12.5px; margin: 0 2px 20px; letter-spacing: 0.01em; }
 
 /* ---------- 연속 에디토리얼 리포트 용지 (최대 820px) ---------- */
-.report-shell { width: 100%; max-width: 820px; margin: 0 auto; min-width: 0; }
+.report-shell { width: 100%; max-width: 860px; margin: 0 auto; min-width: 0; }
 .paper {
   width: 100%; max-width: 100%; min-width: 0;
   overflow-x: hidden;
@@ -246,6 +246,80 @@ main { width: 100%; max-width: 960px; margin: 0 auto; padding: 24px 20px 56px; o
 .fig-sub-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; font-size: 13.5px; }
 .fig-stock { margin-top: 16px; padding: 14px 16px 12px; }
 .fig .posbar, .fig .minichart { background: var(--surface); }
+
+/* ---------- v2.1 story_blocks 7종 인라인 증거 블록 ---------- */
+.story-flow { width: 100%; max-width: 100%; min-width: 0; }
+.sb-heading {
+  margin-top: 40px; padding-top: 32px;
+  border-top: 1px solid var(--border);
+}
+.sb-heading h2 {
+  margin: 0 0 16px; font-size: 20px; font-weight: 700;
+  letter-spacing: -0.02em; color: var(--text); line-height: 1.38;
+}
+.sb-p {
+  margin: 0 0 14px; font-size: 15px; line-height: 1.82; color: var(--text);
+}
+.sb-p.bridge {
+  color: var(--muted); padding-left: 14px;
+  border-left: 2px solid var(--border); margin: 18px 0 16px;
+}
+
+/* 2. news_quote 인용 카드 */
+.sb-quote {
+  margin: 18px 0; padding: 16px 20px;
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--radius); max-width: 100%; min-width: 0;
+}
+.sb-quote.is-warn { border-left: 2px solid var(--warn-dot); }
+.sb-quote-meta {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px;
+  margin-bottom: 8px;
+}
+.sb-quote-src { margin-left: auto; }
+.sb-quote-head {
+  font-size: 15px; font-weight: 700; color: var(--text);
+  line-height: 1.48; margin-bottom: 8px;
+}
+.sb-quote-list { margin: 0; padding-left: 18px; }
+.sb-quote-list li { font-size: 13.5px; line-height: 1.65; color: var(--muted); margin: 3px 0; }
+
+/* 3 & 4. chart_single / chart_grid 임베디드 Lightweight Charts */
+.sb-fig-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 10px; }
+.ichart-head {
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 6px 10px; margin-bottom: 10px;
+}
+.ichart-head.compact { margin-bottom: 6px; }
+.ichart-id { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.ichart-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12.5px; min-width: 0; }
+.ichart-px { font-weight: 700; color: var(--text); }
+.ichart-mount {
+  position: relative; width: 100%; max-width: 100%; min-width: 0;
+  overflow: hidden; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 6px;
+}
+.ichart-mount canvas { max-width: 100% !important; }
+.ichart-ov {
+  position: absolute; left: 0; top: 0; pointer-events: none; z-index: 5;
+}
+
+.cgrid {
+  display: grid; gap: 12px; width: 100%; max-width: 100%; min-width: 0;
+}
+.cgrid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cgrid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cgrid-cell {
+  min-width: 0; max-width: 100%; overflow: hidden;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 10px 10px 8px;
+  display: flex; flex-direction: column;
+}
+.cgrid-cell .ichart-mount { border: 0; border-radius: 4px; }
+.cgrid-foot {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+  gap: 6px; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border-row);
+}
 
 /* 반론 문단 */
 .counter-box {
@@ -400,8 +474,8 @@ main { width: 100%; max-width: 960px; margin: 0 auto; padding: 24px 20px 56px; o
   font-size: 13px; color: var(--muted);
 }
 
-/* ---------- ④ 섹터 피어 비교표 (파이낸셜 타임즈 스타일) ---------- */
-.table-wrap {
+/* ---------- ④ 섹터 피어 비교표 & 범용 스크롤 표 래퍼 ---------- */
+.table-wrap, .table-scroll {
   display: block; width: 100%; max-width: 100%; min-width: 0;
   overflow-x: auto; -webkit-overflow-scrolling: touch;
 }
@@ -783,6 +857,10 @@ dialog h3 { margin: 0 0 4px; font-size: 16px; }
   .viz { grid-template-columns: 1fr; }
   .chain { grid-template-columns: 1fr 1fr; }
   .pf-sum { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 768px) {
+  .cgrid-2, .cgrid-3 { grid-template-columns: 1fr; }
+  .sb-quote-src { margin-left: 0; }
 }
 @media (max-width: 640px) {
   html, body { font-size: 14.5px; }

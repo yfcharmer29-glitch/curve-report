@@ -205,6 +205,10 @@
           "k": "U",
           "name": "Unity Software Inc.",
           "sym": "NYSE:U"
+        },
+        {
+          "k": "FTNT",
+          "name": "포티넷 (보안 피어)"
         }
       ]
     },
@@ -320,6 +324,14 @@
         {
           "k": "SMH",
           "name": "반도체 ETF"
+        },
+        {
+          "k": "QQQ",
+          "name": "나스닥100 ETF"
+        },
+        {
+          "k": "IGV",
+          "name": "소프트웨어 바스켓 (IGV 프록시)"
         }
       ]
     }
