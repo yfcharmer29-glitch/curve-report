@@ -1,0 +1,28 @@
+# =========================================================
+# Curve Report — 개인정보 · 백업 · 비밀키 업로드 절대 차단
+# =========================================================
+
+# 1. 기존 백업 및 압축 파일 (절대 공개 금지)
+data/legacy/
+app/data/legacy/
+*.zip
+
+# 2. 실제 개인 포트폴리오 · 계좌 파일 (절대 공개 금지)
+data/portfolio.json
+*portfolio*.json
+*pf.json
+
+# 3. 비밀번호 · API 키 · 환경변수 파일 (절대 공개 금지)
+.env
+.env.*
+*.key
+*.pem
+*secret*
+*token*
+*credential*
+
+# 4. 시스템 · 파이썬 임시 파일
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

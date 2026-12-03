@@ -1,0 +1,17 @@
+{
+  "name": "Curve Report",
+  "short_name": "Curve Report",
+  "description": "미국 주식 전략 리포트 · 차트 작업대 · 포트폴리오",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F9F9F7",
+  "theme_color": "#1E3A5F",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

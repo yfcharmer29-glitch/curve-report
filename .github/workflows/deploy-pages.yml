@@ -1,0 +1,37 @@
+name: Deploy Curve Report to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: 코드 내려받기
+        uses: actions/checkout@v4
+
+      - name: GitHub Pages 준비
+        uses: actions/configure-pages@v5
+
+      - name: app 폴더만 웹앱으로 패키징
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "app"
+
+      - name: GitHub Pages 배포
+        id: deployment
+        uses: actions/deploy-pages@v4

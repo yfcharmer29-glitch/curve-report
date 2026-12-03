@@ -1,0 +1,926 @@
+{
+  "date": "2026-12-03",
+  "market_date": "2026-12-02",
+  "note": "주식은 12/2 종가, 선물·금리·코인은 12/3 봉까지",
+  "benchmark": "SPY",
+  "macro": {
+    "hy_oas": {
+      "value": 3.51,
+      "chg_5d_bp": -21,
+      "label": "하이일드 가산금리(%)"
+    },
+    "rrp": {
+      "value_bn": 0.88,
+      "display": "잔액 소진(해석 제외)"
+    },
+    "inflection": {
+      "triggered": true,
+      "reasons": [
+        "미국 2년물 4.86% · 12/9 연준 금리 인상 경계 유지",
+        "AI 데이터센터 채권 가산금리 확대 및 반도체 ETF(SMH) -2.5% 하락"
+      ]
+    }
+  },
+  "signals": [
+    {
+      "key": "rate",
+      "label": "돈값",
+      "sub": "2년물 4.86%",
+      "light": "red",
+      "note": "연준 인상 경계"
+    },
+    {
+      "key": "credit",
+      "label": "신용",
+      "sub": "AI 빚·HYG/IEF",
+      "light": "yellow",
+      "note": "AI 채권 가산금리 확대"
+    },
+    {
+      "key": "flow",
+      "label": "수급",
+      "sub": "섹터 이동",
+      "light": "yellow",
+      "note": "반도체 이탈 → 방어·시공"
+    },
+    {
+      "key": "order",
+      "label": "주문",
+      "sub": "실제 출하",
+      "light": "green",
+      "note": "한국 수출·HBM 수요 유지"
+    }
+  ],
+  "sectors": [
+    {
+      "sector": "AI로 버는 쪽 (자동 편입)",
+      "etf": "QQQ",
+      "peers": [
+        "APP",
+        "ABNB",
+        "PANW",
+        "U"
+      ]
+    },
+    {
+      "sector": "시공 · 전기 인력",
+      "etf": null,
+      "peers": [
+        "PWR",
+        "EME",
+        "FIX",
+        "STRL",
+        "MTZ"
+      ]
+    },
+    {
+      "sector": "전력 · 송배전 · 전기장비",
+      "etf": null,
+      "peers": [
+        "GEV",
+        "ETN",
+        "VRT",
+        "HUBB",
+        "POWL"
+      ]
+    },
+    {
+      "sector": "전력 반도체 · 아날로그",
+      "etf": "SMH",
+      "peers": [
+        "TXN",
+        "ADI",
+        "MPWR",
+        "NXPI",
+        "ON",
+        "MCHP"
+      ]
+    }
+  ],
+  "fundamentals": {
+    "APP": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "eps_accel": 0.67,
+      "e0": 9.75,
+      "e1": 16.25,
+      "er_date": "2027-02-18",
+      "quarterly_missing": true,
+      "periods": [
+        "올해(e0)",
+        "내년(e1)"
+      ],
+      "eps_series": [
+        9.75,
+        16.25
+      ],
+      "m1_ret": 84.6
+    },
+    "ABNB": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "eps_accel": 0.39,
+      "e0": 4.03,
+      "e1": 5.6,
+      "er_date": "2027-02-17",
+      "quarterly_missing": true,
+      "periods": [
+        "올해(e0)",
+        "내년(e1)"
+      ],
+      "eps_series": [
+        4.03,
+        5.6
+      ],
+      "m1_ret": 7.7
+    },
+    "PANW": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        0,
+        1,
+        1,
+        0
+      ],
+      "eps_accel": 0.11,
+      "e0": 3.84,
+      "e1": 4.28,
+      "er_date": "2027-02-24",
+      "quarterly_missing": true,
+      "periods": [
+        "올해(e0)",
+        "내년(e1)"
+      ],
+      "eps_series": [
+        3.84,
+        4.28
+      ],
+      "m1_ret": 15.0
+    },
+    "U": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        0,
+        0,
+        1
+      ],
+      "eps_accel": 0.79,
+      "e0": -0.96,
+      "e1": -0.2,
+      "er_date": "2027-02-05",
+      "quarterly_missing": true,
+      "periods": [
+        "올해(e0)",
+        "내년(e1)"
+      ],
+      "eps_series": [
+        -0.96,
+        -0.2
+      ],
+      "m1_ret": 36.5
+    },
+    "PWR": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "eps_accel": 0.69,
+      "e0": 10.75,
+      "e1": 18.19,
+      "er_date": "2027-02-26",
+      "quarterly_missing": true,
+      "periods": [
+        "올해(e0)",
+        "내년(e1)"
+      ],
+      "eps_series": [
+        10.75,
+        18.19
+      ],
+      "m1_ret": 9.4
+    },
+    "EME": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "eps_accel": 0.35,
+      "e0": 25.87,
+      "e1": 34.86,
+      "er_date": "2027-02-26",
+      "quarterly_missing": true,
+      "periods": [
+        "올해(e0)",
+        "내년(e1)"
+      ],
+      "eps_series": [
+        25.87,
+        34.86
+      ],
+      "m1_ret": 0.6
+    },
+    "FIX": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "eps_accel": 0.77,
+      "e0": 28.88,
+      "e1": 50.99,
+      "er_date": "2027-02-26",
+      "quarterly_missing": true,
+      "periods": [
+        "올해(e0)",
+        "내년(e1)"
+      ],
+      "eps_series": [
+        28.88,
+        50.99
+      ],
+      "m1_ret": 3.6
+    },
+    "STRL": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "eps_accel": 1.0,
+      "e0": 10.88,
+      "e1": 21.77,
+      "er_date": "2027-03-02",
+      "quarterly_missing": true,
+      "periods": [
+        "올해(e0)",
+        "내년(e1)"
+      ],
+      "eps_series": [
+        10.88,
+        21.77
+      ],
+      "m1_ret": -2.3
+    },
+    "MTZ": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "eps_accel": 0.39,
+      "e0": 6.55,
+      "e1": 9.11,
+      "er_date": "2027-02-26",
+      "quarterly_missing": true,
+      "periods": [
+        "올해(e0)",
+        "내년(e1)"
+      ],
+      "eps_series": [
+        6.55,
+        9.11
+      ],
+      "m1_ret": -1.7
+    },
+    "GEV": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "eps_accel": 0.79,
+      "e0": 17.69,
+      "e1": 31.63,
+      "er_date": "2027-01-28",
+      "quarterly_missing": true,
+      "periods": [
+        "올해(e0)",
+        "내년(e1)"
+      ],
+      "eps_series": [
+        17.69,
+        31.63
+      ],
+      "m1_ret": -5.0
+    },
+    "ETN": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        0,
+        1,
+        1,
+        0
+      ],
+      "eps_accel": 0.14,
+      "e0": 12.07,
+      "e1": 13.79,
+      "er_date": "2027-01-30",
+      "quarterly_missing": true,
+      "periods": [
+        "올해(e0)",
+        "내년(e1)"
+      ],
+      "eps_series": [
+        12.07,
+        13.79
+      ],
+      "m1_ret": -3.8
+    },
+    "VRT": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "eps_accel": 0.71,
+      "e0": 4.2,
+      "e1": 7.19,
+      "er_date": "2027-02-25",
+      "quarterly_missing": true,
+      "periods": [
+        "올해(e0)",
+        "내년(e1)"
+      ],
+      "eps_series": [
+        4.2,
+        7.19
+      ],
+      "m1_ret": -9.5
+    },
+    "HUBB": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        0,
+        1,
+        1,
+        0
+      ],
+      "eps_accel": 0.13,
+      "e0": 18.21,
+      "e1": 20.58,
+      "er_date": "2027-02-03",
+      "quarterly_missing": true,
+      "periods": [
+        "올해(e0)",
+        "내년(e1)"
+      ],
+      "eps_series": [
+        18.21,
+        20.58
+      ],
+      "m1_ret": 3.5
+    },
+    "POWL": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "eps_accel": 0.28,
+      "e0": 6.04,
+      "e1": 7.72,
+      "er_date": "2027-02-03",
+      "quarterly_missing": true,
+      "periods": [
+        "올해(e0)",
+        "내년(e1)"
+      ],
+      "eps_series": [
+        6.04,
+        7.72
+      ],
+      "m1_ret": 18.2
+    },
+    "TXN": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "eps_accel": 0.66,
+      "e0": 5.45,
+      "e1": 9.06,
+      "er_date": "2027-01-27",
+      "quarterly_missing": true,
+      "periods": [
+        "올해(e0)",
+        "내년(e1)"
+      ],
+      "eps_series": [
+        5.45,
+        9.06
+      ],
+      "m1_ret": -5.7
+    },
+    "ADI": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "eps_accel": 0.31,
+      "e0": 13.05,
+      "e1": 17.11,
+      "er_date": "2027-02-18",
+      "quarterly_missing": true,
+      "periods": [
+        "올해(e0)",
+        "내년(e1)"
+      ],
+      "eps_series": [
+        13.05,
+        17.11
+      ],
+      "m1_ret": -14.8
+    },
+    "MPWR": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "eps_accel": 0.64,
+      "e0": 17.77,
+      "e1": 29.2,
+      "er_date": "2027-02-12",
+      "quarterly_missing": true,
+      "periods": [
+        "올해(e0)",
+        "내년(e1)"
+      ],
+      "eps_series": [
+        17.77,
+        29.2
+      ],
+      "m1_ret": 10.3
+    },
+    "NXPI": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "eps_accel": 0.29,
+      "e0": 11.81,
+      "e1": 15.23,
+      "er_date": "2027-02-02",
+      "quarterly_missing": true,
+      "periods": [
+        "올해(e0)",
+        "내년(e1)"
+      ],
+      "eps_series": [
+        11.81,
+        15.23
+      ],
+      "m1_ret": 2.4
+    },
+    "ON": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "eps_accel": 0.4,
+      "e0": 2.35,
+      "e1": 3.29,
+      "er_date": "2027-02-09",
+      "quarterly_missing": true,
+      "periods": [
+        "올해(e0)",
+        "내년(e1)"
+      ],
+      "eps_series": [
+        2.35,
+        3.29
+      ],
+      "m1_ret": -0.5
+    },
+    "MCHP": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "eps_accel": 1.21,
+      "e0": 1.64,
+      "e1": 3.63,
+      "er_date": "2027-02-05",
+      "quarterly_missing": true,
+      "periods": [
+        "올해(e0)",
+        "내년(e1)"
+      ],
+      "eps_series": [
+        1.64,
+        3.63
+      ],
+      "m1_ret": -18.8
+    }
+  },
+  "predictions": [
+    {
+      "id": "p1202-2",
+      "ticker": "-",
+      "claim": "12/18까지 엔비디아 칩 수출을 넓게 막는 새 법안·행정 조치는 나오지 않아요.",
+      "level": null,
+      "dir": null,
+      "prob": 60,
+      "made": "2026-12-02",
+      "expires": "2026-12-18",
+      "auto_grade": false,
+      "result": "진행중",
+      "memo": ""
+    },
+    {
+      "id": "p1202-1",
+      "ticker": "PWR",
+      "claim": "PWR은 12/9 종가가 200일선 위예요. 전력·시공 반등이 하루치가 아니라는 뜻이에요.",
+      "level": null,
+      "dir": "above",
+      "prob": 60,
+      "made": "2026-12-02",
+      "expires": "2026-12-09",
+      "auto_grade": true,
+      "result": "진행중",
+      "memo": ""
+    },
+    {
+      "id": "p1201-2",
+      "ticker": "SMH",
+      "claim": "SMH는 12/18 종가가 480 아래예요. 12/9 인상 뒤에도 돈값이 반등의 천장이라는 뜻이에요.",
+      "level": 480,
+      "dir": "below",
+      "prob": 65,
+      "made": "2026-12-01",
+      "expires": "2026-12-18",
+      "auto_grade": true,
+      "result": "진행중",
+      "memo": ""
+    },
+    {
+      "id": "p1201-1",
+      "ticker": "TXN",
+      "claim": "TXN은 12/11 종가가 200일선 위예요. 아날로그 온도계는 반도체 줄다리기 속에서도 버틴다는 뜻이에요.",
+      "level": null,
+      "dir": "above",
+      "prob": 70,
+      "made": "2026-12-01",
+      "expires": "2026-12-11",
+      "auto_grade": true,
+      "result": "진행중",
+      "memo": ""
+    },
+    {
+      "id": "p1130-2",
+      "ticker": "-",
+      "claim": "12/11까지 네오클라우드·데이터센터 회사의 차입 실패나 약정 위반 보도는 나오지 않아요.",
+      "level": null,
+      "dir": null,
+      "prob": 70,
+      "made": "2026-11-30",
+      "expires": "2026-12-11",
+      "auto_grade": false,
+      "result": "진행중",
+      "memo": ""
+    },
+    {
+      "id": "p1130-1",
+      "ticker": "PANW",
+      "claim": "PANW는 12/8 종가가 오늘 종가 403.96 아래예요. 입증 안 된 재료로 오른 폭은 지키기 어렵다는 뜻이에요.",
+      "level": 403.96,
+      "dir": "below",
+      "prob": 60,
+      "made": "2026-11-30",
+      "expires": "2026-12-08",
+      "auto_grade": true,
+      "result": "진행중",
+      "memo": ""
+    },
+    {
+      "id": "w1127-3",
+      "ticker": "MU",
+      "claim": "[주간] MU는 12/11 종가가 200일선 아래예요. 메모리는 부족 폭이 줄어 반등해도 200일선이 멀다는 뜻이에요.",
+      "level": null,
+      "dir": "below",
+      "prob": 80,
+      "made": "2026-11-28",
+      "expires": "2026-12-11",
+      "auto_grade": true,
+      "result": "진행중",
+      "memo": ""
+    },
+    {
+      "id": "w1127-2",
+      "ticker": "QQQ",
+      "claim": "[주간] QQQ는 12/11 종가가 200일선 아래예요. 연준이 올리는 동안 기술주 값은 다시 매겨지는 중이라는 뜻이에요.",
+      "level": null,
+      "dir": "below",
+      "prob": 65,
+      "made": "2026-11-28",
+      "expires": "2026-12-11",
+      "auto_grade": true,
+      "result": "진행중",
+      "memo": ""
+    },
+    {
+      "id": "w1127-1",
+      "ticker": "BAMLH0A0HYM2",
+      "claim": "[주간] 하이일드 가산금리는 12/11에도 340bp 위예요. 주식이 올라도 빚의 값은 쉽게 내려오지 않는다는 뜻이에요.",
+      "level": 3.4,
+      "dir": "above",
+      "prob": 85,
+      "made": "2026-11-28",
+      "expires": "2026-12-11",
+      "auto_grade": true,
+      "result": "진행중",
+      "memo": ""
+    },
+    {
+      "id": "p1127-2",
+      "ticker": "-",
+      "claim": "스노우플레이크 12월 초 실적에서 3분기 제품 매출이 회사 범위(15.88억~15.93억 달러) 이상이에요.",
+      "level": null,
+      "dir": null,
+      "prob": 65,
+      "made": "2026-11-27",
+      "expires": "2026-12-04",
+      "auto_grade": false,
+      "result": "진행중",
+      "memo": ""
+    },
+    {
+      "id": "p1127-1",
+      "ticker": "SMH",
+      "claim": "SMH는 12/11 종가가 480 아래예요. 신용이 그대로인 동안 반등은 반등 고점에서 막힌다는 뜻이에요.",
+      "level": 480,
+      "dir": "below",
+      "prob": 70,
+      "made": "2026-11-27",
+      "expires": "2026-12-11",
+      "auto_grade": true,
+      "result": "진행중",
+      "memo": ""
+    },
+    {
+      "id": "p1125-2",
+      "ticker": "-",
+      "claim": "12/1 발표되는 한국 11월 반도체 수출은 1년 전보다 늘어 1~20일 흐름을 이어요.",
+      "level": null,
+      "dir": null,
+      "prob": 85,
+      "made": "2026-11-25",
+      "expires": "2026-12-01",
+      "auto_grade": false,
+      "result": "보류",
+      "memo": "11월 전체 수출 수치는 아직 확인하지 못했어요. 1~20일 반도체는 거의 4배였어요.[[orders_korea]]"
+    },
+    {
+      "id": "p1125-1",
+      "ticker": "SMH",
+      "claim": "SMH는 12/8 종가가 393.9(11/25 장중 저점) 위예요. 신용으로 번지는 길은 아직 아니라는 뜻이에요.",
+      "level": 393.9,
+      "dir": "above",
+      "prob": 65,
+      "made": "2026-11-25",
+      "expires": "2026-12-08",
+      "auto_grade": true,
+      "result": "진행중",
+      "memo": ""
+    },
+    {
+      "id": "p1124-2",
+      "ticker": "ABNB",
+      "claim": "ABNB는 12/8 종가가 손절선 164 위예요. 실제로 버는 쪽에 받치는 매수가 있다는 뜻이에요.",
+      "level": 164,
+      "dir": "above",
+      "prob": 65,
+      "made": "2026-11-24",
+      "expires": "2026-12-08",
+      "auto_grade": true,
+      "result": "진행중",
+      "memo": ""
+    },
+    {
+      "id": "p1124-1",
+      "ticker": "SMH",
+      "claim": "SMH는 12/8 종가가 오늘 종가 426.75보다 낮아요. 반등마다 매물이 나온다는 뜻이에요.",
+      "level": 426.75,
+      "dir": "below",
+      "prob": 55,
+      "made": "2026-11-24",
+      "expires": "2026-12-08",
+      "auto_grade": true,
+      "result": "진행중",
+      "memo": ""
+    },
+    {
+      "id": "p1123-2",
+      "ticker": "PWR",
+      "claim": "PWR은 12/4에도 200일선 아래에서 마감해요. 전력·시공은 반도체보다 늦게 돌아와요.",
+      "level": null,
+      "dir": "below",
+      "prob": 60,
+      "made": "2026-11-23",
+      "expires": "2026-12-04",
+      "auto_grade": true,
+      "result": "진행중",
+      "memo": ""
+    },
+    {
+      "id": "p1123-1",
+      "ticker": "SMH",
+      "claim": "SMH는 12/1 종가가 오늘 종가 460.18보다 낮아요. 오늘은 기계적 반등이었다는 뜻이에요.",
+      "level": 460.18,
+      "dir": "below",
+      "prob": 55,
+      "made": "2026-11-23",
+      "expires": "2026-12-01",
+      "auto_grade": true,
+      "result": "오답",
+      "memo": "SMH 12-01 종가 467.13 · 기준 460.18"
+    },
+    {
+      "id": "w1120-3",
+      "ticker": "BAMLH0A0HYM2",
+      "claim": "[주간] 하이일드 가산금리는 11/27에도 340bp 위예요. 주식이 반등해도 신용은 바로 좋아지지 않는다는 뜻이에요.",
+      "level": 3.4,
+      "dir": "above",
+      "prob": 75,
+      "made": "2026-11-21",
+      "expires": "2026-11-27",
+      "auto_grade": true,
+      "result": "적중",
+      "memo": "BAMLH0A0HYM2 11-27 종가 3.68 · 기준 3.40"
+    },
+    {
+      "id": "w1120-2",
+      "ticker": "VIX",
+      "claim": "[주간] VIX는 11/27 종가가 30 아래예요. 겁이 한풀 가라앉는다는 뜻이에요.",
+      "level": 30,
+      "dir": "below",
+      "prob": 60,
+      "made": "2026-11-21",
+      "expires": "2026-11-27",
+      "auto_grade": true,
+      "result": "적중",
+      "memo": "VIX 11-27 종가 23.81 · 기준 30.00"
+    },
+    {
+      "id": "w1120-1",
+      "ticker": "SMH",
+      "claim": "[주간] SMH는 11/27 종가가 금요일 종가(400.06)보다 높아요. 늘어진 뒤의 반등이 나온다는 뜻이에요.",
+      "level": 400.07,
+      "dir": "above",
+      "prob": 60,
+      "made": "2026-11-21",
+      "expires": "2026-11-27",
+      "auto_grade": true,
+      "result": "적중",
+      "memo": "SMH 11-27 종가 440.06 · 기준 400.07"
+    },
+    {
+      "id": "p1120-3",
+      "ticker": "TXN",
+      "claim": "TXN은 12/4에도 200일선 아래에서 마감해요.",
+      "level": null,
+      "dir": "below",
+      "prob": 60,
+      "made": "2026-11-20",
+      "expires": "2026-12-04",
+      "auto_grade": true,
+      "result": "진행중",
+      "memo": ""
+    },
+    {
+      "id": "p1120-2",
+      "ticker": "SMH",
+      "claim": "SMH는 12/4 종가가 금요일 종가(400.06)보다 낮아요.",
+      "level": 400.06,
+      "dir": "below",
+      "prob": 60,
+      "made": "2026-11-20",
+      "expires": "2026-12-04",
+      "auto_grade": true,
+      "result": "진행중",
+      "memo": ""
+    },
+    {
+      "id": "p1120-1",
+      "ticker": "SMH",
+      "claim": "SMH는 12/4 종가가 480 아래예요(반등해도 되돌림에 그쳐요).",
+      "level": 480,
+      "dir": "below",
+      "prob": 80,
+      "made": "2026-11-20",
+      "expires": "2026-12-04",
+      "auto_grade": true,
+      "result": "진행중",
+      "memo": ""
+    },
+    {
+      "id": "p1119-3",
+      "ticker": "-",
+      "claim": "연준은 12/9 회의에서 금리를 0.25%p 올려요.",
+      "level": null,
+      "dir": null,
+      "prob": 90,
+      "made": "2026-11-19",
+      "expires": "2026-12-09",
+      "auto_grade": false,
+      "result": "진행중",
+      "memo": ""
+    },
+    {
+      "id": "p1119-2",
+      "ticker": "TXN",
+      "claim": "TXN은 12/4에도 200일선 위에서 마감해요.",
+      "level": null,
+      "dir": "above",
+      "prob": 70,
+      "made": "2026-11-19",
+      "expires": "2026-12-04",
+      "auto_grade": true,
+      "result": "진행중",
+      "memo": ""
+    },
+    {
+      "id": "p1119-1",
+      "ticker": "SMH",
+      "claim": "SMH는 11/27 종가가 469.9(11/19 종가 +5%) 아래예요. 반등해도 매물에 막힌다는 뜻이에요.",
+      "level": 469.9,
+      "dir": "below",
+      "prob": 65,
+      "made": "2026-11-19",
+      "expires": "2026-11-27",
+      "auto_grade": true,
+      "result": "적중",
+      "memo": "SMH 11-27 종가 440.06 · 기준 469.90"
+    }
+  ],
+  "track_record": {
+    "graded": 5,
+    "hit": 4
+  }
+}

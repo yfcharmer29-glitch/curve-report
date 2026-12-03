@@ -1,0 +1,261 @@
+# 02. 데이터 구조(스키마) 정의
+
+> 스키마(Schema) = **데이터 서랍장의 칸 이름표**예요. 모든 에이전트는 이 칸 이름 그대로 읽고 써요.
+
+## 파일 한눈에 보기
+
+| 파일 | 누가 쓰나 | 누가 읽나 | 내용 |
+|---|---|---|---|
+| `data/lines.json` | 사용자(차트 작업대) | 수집·계산관 | 사용자가 그은 선·박스·각주 |
+| `data/portfolio.json` | 사용자(포트폴리오 탭) | 수집·계산관 | 보유 종목, 평단가 |
+| `data/facts.json` | 수집·계산관(Python) | 모두 | **확정 숫자**. AI 계산 금지 |
+| `data/neon_judge.json` | 팩트·판정·도식관 | 집필가, 감사관 | 뉴스 검증, 판정, 강한 의견, SVG |
+| `data/narr.json` | 단독 집필가 | 감사관, 웹앱 | 리포트 본문 문장 |
+| `data/audit.json` | 독립 감사관 | 웹앱 | 검수 결과, 4단계 요약표 |
+
+> 프로토타입(시험판)에서는 브라우저가 파일을 바로 못 읽어서, 위 내용을 `app/data/sample_bundle.js` 한 파일에 묶어 넣었어요. 2단계에서 진짜 JSON 파일 읽기로 바꿔요.
+
+---
+
+## 1. `lines.json` — 사용자 차트 선
+
+```json
+{
+  "version": 2,
+  "updated_at": "2026-12-03T09:00:00+09:00",
+  "lines": [
+    {
+      "id": "ln_8f2a",
+      "ticker": "NVDA",
+      "type": "hline",
+      "role": "가설무효",
+      "note": "여기 종가 이탈하면 AI 랠리 가설 폐기",
+      "price": 168.5,
+      "created_at": "2026-12-01"
+    },
+    {
+      "id": "ln_91bc",
+      "ticker": "NVDA",
+      "type": "trend",
+      "role": "가설검증",
+      "note": "11월 저점 잇는 상승 추세선",
+      "p1": { "time": "2026-10-20", "price": 160.0 },
+      "p2": { "time": "2026-11-20", "price": 172.0 },
+      "extend": true
+    },
+    {
+      "id": "ln_a77d",
+      "ticker": "NVDA",
+      "type": "zone",
+      "role": "진입관찰",
+      "note": "11월 FVG(가격 공백 구간)",
+      "t1": "2026-11-10", "t2": "2026-11-14",
+      "top": 176.0, "bottom": 171.0,
+      "extend": true
+    }
+  ]
+}
+```
+
+| 칸 | 뜻 | 값 |
+|---|---|---|
+| `type` | 도형 종류 | `hline`(수평선) · `trend`(2점 사선) · `zone`(구간 박스) |
+| `role` | 역할 태그 | `가설검증` · `가설무효` · `진입관찰` · `익절/유동성` |
+| `note` | 1줄 각주 | 자유 문장 (40자 이내 권장) |
+| `extend` | 오른쪽으로 연장 | `true`면 오늘까지 이어서 계산 |
+
+**사선 오늘 가격 계산법:** 두 점 사이를 **거래일 순번** 기준으로 직선 연장해요.
+`오늘 선 가격 = p1.price + (p2.price − p1.price) × (오늘 순번 − p1 순번) ÷ (p2 순번 − p1 순번)`
+
+---
+
+## 2. `portfolio.json` — 내 포트폴리오
+
+```json
+{
+  "holdings": [
+    { "ticker": "NVDA", "shares": 10, "avg_price": 150.0, "take_profit": 210.0, "memo": "AI 주력" }
+  ]
+}
+```
+
+---
+
+## 3. `facts.json` — 확정 숫자 (Python 전용)
+
+```json
+{
+  "date": "2026-12-03",
+  "macro": {
+    "us2y":   { "value": 3.62, "chg_5d_bp": -8, "state": "완화" },
+    "hy_oas": { "value": 3.05, "chg_5d_bp": 12, "state": "주의" },
+    "rrp":    { "value_bn": 82, "display": "잔액 소진(해석 제외)" },
+    "smh":    { "close": 312.4, "above_200d": true },
+    "copper": { "close": 5.12, "chg_20d_pct": 4.1 },
+    "inflection": { "triggered": false, "reasons": [] }
+  },
+  "signals": [
+    { "key": "rate",   "label": "돈값",  "light": "green" },
+    { "key": "credit", "label": "신용",  "light": "yellow" },
+    { "key": "flow",   "label": "수급",  "light": "green" },
+    { "key": "order",  "label": "주문",  "light": "green" }
+  ],
+  "funnel": {
+    "sectors": [
+      {
+        "sector": "반도체",
+        "peers": [
+          {
+            "ticker": "NVDA",
+            "liquidity_ok": true,
+            "earn_evidence": { "rev_accel": true, "margin_up": true, "fcf_pos": true, "light_capex": true, "surprise": true },
+            "earn_count": 5,
+            "trend_track": "A",
+            "pass": true,
+            "fail_reason": null,
+            "eps_accel": 0.18,
+            "rs_1m": 6.2
+          }
+        ]
+      }
+    ],
+    "ranked": ["NVDA", "AVGO"]
+  },
+  "stocks": {
+    "NVDA": {
+      "close": 181.2, "ma10": 178.0, "ma20": 175.1, "ma50": 170.3, "ma200": 150.2,
+      "high52": 195.0, "low52": 95.0,
+      "fundamentals": { "periods": ["Q1","Q2","Q3","Q4"], "revenue": [...], "op_margin": [...], "fcf": [...] }
+    }
+  },
+  "line_hits": [
+    { "line_id": "ln_8f2a", "ticker": "NVDA", "status": "위에서 유지", "distance_pct": 7.5, "event": null }
+  ],
+  "predictions": [
+    { "id": "pr_001", "ticker": "NVDA", "claim": "종가 기준 $175 위 유지", "prob": 70,
+      "made": "2026-11-20", "expires": "2026-12-20", "auto_grade": true, "result": "진행중" }
+  ],
+  "track_record": { "graded": 7, "hit": 5 }
+}
+```
+
+### 판정 규칙 (Python이 계산)
+
+| 기능 | 규칙 |
+|---|---|
+| 기계 컷 1단계 | 유동성 통과 **AND** 버는 증거 5개 중 3개 이상 **AND** 추세 트랙 A·B·C 중 하나 |
+| 트랙 A | 종가 > 200일선 |
+| 트랙 B | 종가 < 200일선 이지만 50일선 상향 돌파 + 1개월 RS > 0 |
+| 트랙 C | `lines.json`에 이 종목 도형이 1개 이상 → 무조건 통과 |
+| 2단계 정렬 | `eps_accel`(이익 가속도)와 `rs_1m`(상대강도) 2축 순위 평균 |
+| 수평선 판정 | `위에서 유지` · `아래에서 눌림` · `오늘 상향 돌파` · `오늘 하향 이탈` · `터치`(±0.5% 이내) |
+| 사선 판정 | 오늘 선 가격을 구한 뒤 수평선과 같은 규칙 |
+| 박스 판정 | `박스 위 돌파` · `박스 안 진입` · `박스 아래 이탈` · `유동성 스윕`(꼬리만 박스 아래를 찍고 종가는 박스 안/위 복귀) · `미도달` |
+| 수익 보호선 | 수익률 +10% 이상이면 본전·10일선·20일선·익절선 대비 위치 점검 |
+| 고이격 경고 | 종가가 20일선 대비 +15% 이상 벌어지면 `고이격` |
+| 역레포 | 잔액 < 1,000억 달러 → `잔액 소진(해석 제외)` |
+
+---
+
+## 4. `neon_judge.json` — 판정·도식관 결과
+
+```json
+{
+  "news": [
+    { "headline": "...", "source": "Reuters", "tier": 1, "status": "확인" },
+    { "headline": "...", "source": "블로그", "tier": 2, "status": "경보", "first_seen": "2026-12-02" }
+  ],
+  "hypotheses": [
+    { "id": "H1", "title": "AI 설비투자 2차 파동", "state": "유지", "alert": false }
+  ],
+  "sector_board": [ { "sector": "반도체", "ticker": "NVDA", "verdict": "통과", "reason_1line": "..." } ],
+  "line_review": [ { "line_id": "ln_8f2a", "comment": "..." } ],
+  "strong_opinions": [
+    { "type": "레드팀 경고", "text": "...", "invalidation": { "line_id": "ln_8f2a", "price": 168.5, "direction": "종가 이탈" } }
+  ],
+  "flow_svg": "<svg ...>...</svg>"
+}
+```
+
+- `hypotheses[].state` 값: `유지` · `강화` · `약화` · `폐기`. `alert: true`면 `[경보]` 태그를 붙여요.
+- `strong_opinions[].invalidation`은 **필수**예요. 없으면 감사관이 불합격 처리해요.
+
+## 5. `narr.json` — 리포트 본문 (5단 연속 에디토리얼 구조)
+
+```json
+{
+  "headline_reminder": "상단 1줄 신호등 옆 한 줄 리마인드",
+  "thesis": {
+    "headline": "오늘 리포트 1줄 제목",
+    "summary": ["핵심 결론 문단 (3~4문장: 오늘 사건·어제와 비교·최종 결론)"],
+    "changed_from_yesterday": {
+      "label": "어제와 달라진 점 (틀렸어요 / 고쳤어요)",
+      "items": ["어제 가설에서 맞았거나 고친 점"]
+    }
+  },
+  "macro_box": ["변곡점 날만 자동 펼쳐지는 상세 거시 해설"],
+  "ch1_cause": {
+    "title": "판의 원인: 돈값 → 신용 → 수급 → 주문",
+    "paragraphs": ["인과 설명 문단 1 (각주 [1] 포함)", "인과 설명 문단 2"],
+    "counter": "반대로 볼 수도 있어요 (2~3문장 균형 반론)"
+  },
+  "ch2_sector": {
+    "title": "돈의 이동: 그래서 지금 어느 섹터로 가고 있나",
+    "bridge": "01장 결론을 그대로 받는 연결 문장",
+    "paragraphs": ["방어주·일회성을 거르고 핵심 섹터만 남긴 이유 설명 문단"]
+  },
+  "ch3_stocks": {
+    "title": "주목 종목 심층 해부: 같은 섹터 안에서 왜 이 종목인가",
+    "bridge": "02장 통과 종목으로 이어지는 연결 문장",
+    "items": [
+      {
+        "ticker": "NVDA",
+        "business_story": "무슨 회사이며 지금 왜 숫자가 붙나 (2~3문장)",
+        "sector_vs_unique": "섹터 공통 흐름 vs 이 종목만의 고유 이유 (2문장)",
+        "opinion": { "type": "강한 의견 또는 레드팀 경고", "text": "직언", "invalidation": { "line_id": "...", "direction": "below" } },
+        "watch_next": "주가가 달린 핵심 변수 및 다음 확인 일정 (구체적 날짜·지표)"
+      }
+    ]
+  },
+  "ch4_reply": {
+    "title": "시장의 답장: 내 차트 선과 내 포트폴리오 대조",
+    "bridge": "01~03장 논리를 실제 차트 선과 계좌에 대조하는 연결 문장",
+    "line_summary": "사용자 선들이 앞선 논리를 지지하는지 반박하는지 종합 해석",
+    "line_feedback": { "ln_id": "개별 선 해석" },
+    "portfolio_talk": {
+      "NVDA": {
+        "nature": "오늘 움직임 성격 (본질 vs 루머/동반)",
+        "thesis_ok": "매수 근거 유지 여부",
+        "advice": "수익 보호선 및 매크로 저항 직언"
+      }
+    }
+  },
+  "ch5_closing": {
+    "title": "오늘의 최종 정리: 그래서 무엇을 지켜볼 것인가",
+    "scenario_1line": "오늘 확정·수정된 시나리오 1줄",
+    "watch_points": ["당장 확인할 차트 가격선 · 일정 2~3개"],
+    "prediction_note": "오늘 새로 걸거나 채점한 예측 요약"
+  },
+  "citations": [
+    { "id": 1, "source": "Reuters", "tier": 1, "title": "출처 제목", "date": "2026-12-02" }
+  ]
+}
+```
+
+## 6. `audit.json` — 감사 결과
+
+```json
+{
+  "passed": true,
+  "checks": [
+    { "name": "수치 충돌", "ok": true },
+    { "name": "숫자 나열(한 문장 3개 이상)", "ok": true },
+    { "name": "금지어", "ok": true },
+    { "name": "반증 기준 누락", "ok": true },
+    { "name": "논리 빈틈", "ok": true }
+  ],
+  "summary_table": [
+    { "stage": "1. 수집·계산관", "model": "Gemini 4 Hydrogen + Python", "result": "..." }
+  ]
+}
+```
