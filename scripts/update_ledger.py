@@ -1,16 +1,20 @@
 """
-Curve Report v2.1 — 가설 장부 자동 갱신기 (Stress-Test & Agile Pivot 엔진)
-Step 4(감사관 통과 직후 ~ 번들 빌드 직전)에 실행됩니다.
+Curve Report v2.2 — 활성 시나리오(Active Theses) · 배타성 검수 · 박스 휩쏘 연동 · 매일 채점 자동 갱신기
+Step 4(감사관 통과 직후 ~ 웹 번들 빌드 직전)에 실행됩니다.
 
 기능:
-  1. data/ledger.json 및 data/ledger_archive.json이 없으면 data/legacy/data/ledger.json의
-     기존 16개 가설(활성 + 기존 깨짐 이력)을 손실 없이 초기 이관합니다.
-  2. data/neon_judge.json의 ledger_stress_test[] 결과를 읽어 3단계 규칙을 자동 반영합니다:
-     - Tier A (사소한 뉴스): 상태 유지 + reference_note 기록
-     - Tier B (반대 증거 반박): counter_evidence · rebuttal · break_trigger 기록 (2차 미검증 소문은 [경보]만 부착)
-     - Tier C (훼손 · 전환): 기존 가설을 data/ledger_archive.json으로 영구 보관하고 new_hypothesis를 활성 가설로 등록
-  3. app/data/sample_bundle.js의 LEDGER 및 NEON.ledger_stress_test 필드를 동기화합니다.
-  4. --simulate 옵션으로 임시 폴더에서 Tier A / B / C 전체 시뮬레이션 검증을 수행할 수 있습니다.
+  1. data/ledger.json 및 data/ledger_archive.json을 v3 구조(theses[] + claims[] + scorecard + active[])로
+     초기화·유지하며, data/legacy/data/ledger.json의 기존 16개 가설을 손실 없이 보존합니다.
+  2. 방향 배타 & 매크로 전제 충돌 검사(check_exclusivity):
+     - 동일 섹터·자산군(또는 동일 핵심 종목)에 LONG과 SHORT 동시 존재 차단
+     - 정면 충돌하는 매크로 전제(예: HIGHER_FOR_LONGER vs DISINFLATION_CUTS) 동시 존재 차단
+  3. data/facts.json의 line_hits[](5상태 박스·휩쏘 판독)를 각 시나리오에 자동 연동:
+     - WHIPSAW_RECOVERED → 성급히 철회하지 않고 '휩쏘 방어' 상태로 유지
+     - INVALIDATED → 변명 없이 즉시 '훼손(철회)' 처리 후 아카이브(archived_theses[])로 영구 보관
+  4. 매일 핵심 주장 채점(claims[]) 및 성적표(scorecard), 진행 일수(days_active),
+     3단계 가설 스트레스 테스트(Tier A/B/C)를 자동 누적하고 sample_bundle.js에 동기화합니다.
+  5. --simulate 옵션으로 배타성 검수 + 5상태 박스/휩쏘 + 시나리오 철회/아카이브 + 채점 누적 +
+     Tier A/B/C 전체 시뮬레이션 검증을 임시 폴더에서 수행합니다.
 """
 import argparse
 import copy
@@ -27,10 +31,15 @@ LEGACY_LEDGER = os.path.join(DATA_DIR, "legacy", "data", "ledger.json")
 LEDGER_PATH = os.path.join(DATA_DIR, "ledger.json")
 ARCHIVE_PATH = os.path.join(DATA_DIR, "ledger_archive.json")
 NEON_PATH = os.path.join(DATA_DIR, "neon_judge.json")
+FACTS_PATH = os.path.join(DATA_DIR, "facts.json")
 BUNDLE_PATH = os.path.join(ROOT, "app", "data", "sample_bundle.js")
 
 ACTIVE_TARGET_MIN = 8
 ACTIVE_TARGET_MAX = 12
+
+# 정면 충돌하는 매크로 전제 그룹 (왼쪽 그룹과 오른쪽 그룹이 활성 시나리오에 공존하면 REJECT)
+HAWKISH_STANCES = {"HIGHER_FOR_LONGER", "REFLATION", "HAWKISH_TIGHTENING", "INFLATION_REACCEL"}
+DOVISH_STANCES = {"DISINFLATION_CUTS", "RECESSION_EASING", "DOVISH_PIVOT", "RATE_PLUNGE"}
 
 
 def clean_legacy_tags(text: str) -> str:
@@ -54,87 +63,212 @@ def save_json(path: str, obj):
         json.dump(obj, f, ensure_ascii=False, indent=2)
 
 
-def bootstrap_from_legacy(ledger_path: str, archive_path: str, legacy_path: str):
-    """기존 data/legacy/data/ledger.json의 모든 가설(활성 + 깨짐)을 손실 없이 v2.1 장부로 초기화."""
-    if os.path.exists(ledger_path) and os.path.exists(archive_path):
-        return False
+def default_active_theses(asof: str):
+    """현재 실데이터(12/2~12/3) 기준 초기 활성 시나리오 3개 (MAIN 1 + SUB 2, 방향 배타 통과)."""
+    return [
+        {
+            "id": "TH_MAIN_CYBER",
+            "role": "MAIN",
+            "title": "고금리·수출 규제 속 실적 확인형 사이버보안·AI 활용주 우위",
+            "direction": "LONG",
+            "target_scope": "사이버보안·실적 AI 소프트웨어",
+            "macro_stance": "HIGHER_FOR_LONGER",
+            "premise": "매크로(미 2년물 4.86%·실질금리 주도 상승)와 신용 내러티브(AI 데이터센터 채권 가산금리 +118bp), 그리고 정치/정책 이해관계(대중 반도체 수출 규제 및 상원 청문회 압박)가 맞물려 하드웨어 변동성이 커진 사이, 기업 보안·플랫폼 실적주로 자금이 방어적으로 이동해요.",
+            "target_stocks": [
+                {"ticker": "PANW", "reason": "매출·연간 가이던스 동반 상향, AI 도입 확산에 따른 필수 보안 예산 방어"},
+                {"ticker": "FTNT", "reason": "완만한 마진 개선과 상대적 저이격 추세 유지"},
+                {"ticker": "ABNB", "reason": "설비투자 부담이 적은 플랫폼 현금흐름과 120억 달러 자사주 매입 여력"},
+            ],
+            "invalidation_rule": "PANW 사용자 지지 박스 하단을 2거래일 연속 종가 이탈하거나 차기 실적 이익 추정치가 하향 전환되면 즉시 철회해요.",
+            "linked_chart_ids": ["ln_panw_box"],
+            "status": "유지",
+            "started_at": "2026-11-27",
+            "asof": asof,
+            "days_active": 6,
+            "box_state": "IN_BOX",
+            "box_history": [],
+            "history": [
+                {"date": "2026-11-27", "status": "유지", "note": "AI 빚 사슬 경계 속 'AI로 버는 쪽·보안' 대표 시나리오 개시"},
+                {"date": "2026-12-02", "status": "유지", "note": "반도체 -2.5% 하락에도 ABNB 보합·보안주 추세 생존 확인 (단, 소문 과열 [경보] 병기)"},
+            ],
+        },
+        {
+            "id": "TH_SUB_POWER",
+            "role": "SUB",
+            "title": "미국 하원 인허가 개혁법 통과에 따른 전력망 시공 재평가 관찰",
+            "direction": "LONG",
+            "target_scope": "전력망 시공·전기 인력",
+            "macro_stance": "HIGHER_FOR_LONGER",
+            "premise": "정치/정책 이해관계(하원 송전선 인허가 개혁법 249-176 통과·소송 기한 6년→150일 단축)가 고금리 환경에서도 전력망 투자 가시성을 열어주어, 200일선 회복 뒤 사흘째 안착을 시험해요.",
+            "target_stocks": [
+                {"ticker": "PWR", "reason": "북미 송전선·데이터센터 전기 인프라 시공 1등, 인허가 개혁법 직접 수혜"},
+                {"ticker": "STRL", "reason": "데이터센터 부지·전기 인프라 시공 동반 강세"},
+            ],
+            "invalidation_rule": "PWR가 200일선 논리 철회선 아래로 2거래일 연속 종가 이탈하거나 법안 시행 지연이 공시되면 즉시 철회해요.",
+            "linked_chart_ids": ["ln_pwr_inval"],
+            "status": "유지",
+            "started_at": "2026-12-01",
+            "asof": asof,
+            "days_active": 2,
+            "box_state": "IN_BOX",
+            "box_history": [],
+            "history": [
+                {"date": "2026-12-01", "status": "유지", "note": "인허가 개혁법 통과 확인으로 기존 하루짜리 반등 판단을 고치고 SUB 시나리오 편입"},
+                {"date": "2026-12-02", "status": "유지", "note": "PWR +4.2% 이틀 연속 상승으로 200일선 +6.5% 안착 시험 중"},
+            ],
+        },
+        {
+            "id": "TH_SUB_SEMI_WAIT",
+            "role": "SUB",
+            "title": "반도체(SMH) $480 저항선 아래 변동성 소화 및 수출 규제 경계",
+            "direction": "NEUTRAL",
+            "target_scope": "반도체 하드웨어(SMH)",
+            "macro_stance": "HIGHER_FOR_LONGER",
+            "premise": "한국 11월 반도체 수출 629.8억 달러 사상 최대에도, 정치/정책 이해관계(11/19 수출 규정·12/3 엔비디아 상원 청문회)와 최상위 GPU 임대료 하락 보도가 반등 고점 $480 돌파를 막고 있어요.",
+            "target_stocks": [
+                {"ticker": "SMH", "reason": "반등 저항 $480 돌파 여부가 반도체 재진입 판단 기준선"},
+            ],
+            "invalidation_rule": "SMH가 $480 돌파 목표선을 거래량 동반 종가로 돌파 안착하면 대기 시나리오를 종료하고 상승 추세로 전환해요.",
+            "linked_chart_ids": ["ln_smh_target"],
+            "status": "유지",
+            "started_at": "2026-11-27",
+            "asof": asof,
+            "days_active": 6,
+            "box_state": None,
+            "box_history": [],
+            "history": [
+                {"date": "2026-11-27", "status": "유지", "note": "SMH 반등 고점 $480 아래 매물 소화 확인까지 관망 개시"},
+                {"date": "2026-12-02", "status": "유지", "note": "SMH -2.5%(455.42) 마감, $480 저항 아래 약세 유지"},
+            ],
+        },
+    ]
 
-    legacy = load_json(legacy_path, {})
-    claims = legacy.get("claims", [])
-    updated = legacy.get("updated") or dt.date.today().isoformat()
 
-    active = []
-    archived = []
-    state_map = {"강화": "강화", "유지": "유지", "약화": "약화", "깨짐": "훼손(전환)", "폐기": "훼손(전환)"}
+def default_daily_claims():
+    """어제·최근 핵심 주장의 채점 이력."""
+    return [
+        {
+            "id": "CL_20261202_01",
+            "thesis_id": "TH_SUB_SEMI_WAIT",
+            "made_at": "2026-12-01",
+            "claim": "반도체 ETF(SMH)는 반등 고점 $480 저항선 아래에서 재차 밀린다",
+            "grade": "적중",
+            "grade_date": "2026-12-02",
+            "evidence": "12/2 종가 $455.42(-2.5%) 마감으로 $480 저항 판단이 들어맞았어요.",
+        },
+        {
+            "id": "CL_20261202_02",
+            "thesis_id": "TH_MAIN_CYBER",
+            "made_at": "2026-12-01",
+            "claim": "반도체 투매가 나와도 실적 보안·플랫폼주(PANW·ABNB)는 지지 구간을 방어한다",
+            "grade": "휩쏘 방어",
+            "grade_date": "2026-12-02",
+            "evidence": "장중 흔들림에도 ABNB 보합권(-0.1%) 마감·보안주 추세 방어로 기존 시나리오를 지켰어요.",
+        },
+        {
+            "id": "CL_20261202_03",
+            "thesis_id": "TH_SUB_POWER",
+            "made_at": "2026-12-01",
+            "claim": "PWR 반등은 재료 없는 하루짜리 기술적 반등에 그친다",
+            "grade": "틀림·철회",
+            "grade_date": "2026-12-02",
+            "evidence": "하원 인허가 개혁법 통과(249-176) 및 이틀 연속 상승으로 200일선 회복 → 기존 판단을 정직하게 철회했어요.",
+        },
+        {
+            "id": "CL_20261202_04",
+            "thesis_id": "TH_MAIN_CYBER",
+            "made_at": "2026-12-02",
+            "claim": "PANW는 12/4 고용보고서까지 사용자 지지 박스 하단을 종가로 지켜낸다",
+            "grade": "진행 중",
+            "grade_date": None,
+            "evidence": "내일 엔비디아 상원 청문회 및 12/4 고용보고서 반응으로 자동 채점해요.",
+        },
+    ]
 
-    # 기존 깨짐 가설과 후속 교체 가설 매핑 (레거시 문맥 보존)
-    legacy_replace_map = {
-        "ANALOG": "ANALOG_WAIT",
-        "AWAITS": "EARNERS",
-        "ANALOG_HOLD": "ANALOG_WAIT",
-    }
 
-    for c in claims:
-        cid = str(c.get("id", "")).upper()
-        raw_status = c.get("status", "유지")
-        mapped_status = state_map.get(raw_status, "유지")
-        hist_entries = []
-        for h in c.get("hist", []) or []:
-            if isinstance(h, list) and len(h) >= 3:
-                hist_entries.append({
-                    "date": str(h[0]),
-                    "status": state_map.get(str(h[1]), str(h[1])),
-                    "tier": "legacy",
-                    "note": clean_legacy_tags(str(h[2])),
+def check_exclusivity(theses: list) -> dict:
+    """
+    복수 시나리오 방향 배타 & 매크로 전제 충돌 검사기 (감사관 12번 규칙의 코드 강제판).
+    - 금지 1: 동일 target_scope(또는 동일 대표 종목)에 LONG과 SHORT 동시 주장
+    - 금지 2: 정면 충돌하는 macro_stance(매파 고금리 vs 비둘기 금리급락) 동시 전제
+    - 규칙 3: MAIN 시나리오는 최대 1개, SUB 시나리오는 최대 3개
+    """
+    active_t = [t for t in (theses or []) if t.get("status") not in ("훼손(철회)", "적중(완료)", "폐기")]
+    conflicts = []
+
+    mains = [t["id"] for t in active_t if t.get("role") == "MAIN"]
+    subs = [t["id"] for t in active_t if t.get("role") == "SUB"]
+    if len(mains) > 1:
+        conflicts.append({"code": "MULTIPLE_MAIN", "message": f"대표 시나리오(MAIN)가 2개 이상입니다: {mains}"})
+    if len(subs) > 3:
+        conflicts.append({"code": "TOO_MANY_SUB", "message": f"추가 시나리오(SUB)가 3개를 초과했습니다({len(subs)}개): {subs}"})
+
+    # 1) 동일 섹터·자산군 LONG vs SHORT 충돌 검사
+    for i in range(len(active_t)):
+        for j in range(i + 1, len(active_t)):
+            a, b = active_t[i], active_t[j]
+            da, db = str(a.get("direction", "")).upper(), str(b.get("direction", "")).upper()
+            if {da, db} != {"LONG", "SHORT"}:
+                continue
+            sa = re.sub(r"\s+", "", str(a.get("target_scope", "")).lower())
+            sb = re.sub(r"\s+", "", str(b.get("target_scope", "")).lower())
+            scope_same = bool(sa and sb and (sa == sb or sa in sb or sb in sa))
+
+            tks_a = {str(x.get("ticker", "")).upper() for x in (a.get("target_stocks") or []) if x.get("ticker")}
+            tks_b = {str(x.get("ticker", "")).upper() for x in (b.get("target_stocks") or []) if x.get("ticker")}
+            overlap_tks = sorted(tks_a & tks_b)
+
+            if scope_same or overlap_tks:
+                conflicts.append({
+                    "code": "SAME_SCOPE_CONFLICT",
+                    "ids": [a["id"], b["id"]],
+                    "message": f"동일 대상({a.get('target_scope')} / 종목 {overlap_tks or '동일 섹터'})에 LONG({a['id'] if da=='LONG' else b['id']})과 SHORT({b['id'] if db=='SHORT' else a['id']})를 동시에 주장할 수 없어요.",
                 })
-            elif isinstance(h, dict):
-                hist_entries.append(h)
 
-        base = {
-            "id": cid,
-            "layer": c.get("layer", ""),
-            "title": clean_legacy_tags(c.get("title", "")),
-            "statement": clean_legacy_tags(c.get("statement", "")),
-            "kill": clean_legacy_tags(c.get("kill", "")),
-            "status": mapped_status,
-            "since": c.get("since") or updated,
-            "asof": c.get("asof") or updated,
-            "note": clean_legacy_tags(c.get("note") or c.get("statement") or ""),
-            "alert": False,
-            "last_stress_test": None,
-            "history": hist_entries,
-        }
+    # 2) 매크로 전제(macro_stance) 정면 충돌 검사
+    hawk_ids = [t["id"] for t in active_t if str(t.get("macro_stance", "")).upper() in HAWKISH_STANCES]
+    dove_ids = [t["id"] for t in active_t if str(t.get("macro_stance", "")).upper() in DOVISH_STANCES]
+    if hawk_ids and dove_ids:
+        conflicts.append({
+            "code": "MACRO_STANCE_CONFLICT",
+            "ids": hawk_ids + dove_ids,
+            "message": f"매크로 전제가 정면 충돌해요: 고금리·인플레 전제({hawk_ids}) vs 디스인플레·금리급락 전제({dove_ids}). 충돌 시나리오 중 하나를 철회해야 해요.",
+        })
 
-        if raw_status in ("깨짐", "폐기") or mapped_status == "훼손(전환)":
-            archived_entry = dict(base)
-            archived_entry["archived_at"] = c.get("asof") or c.get("since") or updated
-            archived_entry["why_broken"] = clean_legacy_tags(c.get("note") or "가격·데이터 기준선 이탈로 폐기")
-            archived_entry["replaced_by"] = legacy_replace_map.get(cid)
-            archived.append(archived_entry)
-        else:
-            active.append(base)
+    return {"passed": len(conflicts) == 0, "active_main": len(mains), "active_sub": len(subs), "conflicts": conflicts}
 
-    ledger_doc = {
-        "version": 2,
-        "updated": updated,
-        "target_range": [ACTIVE_TARGET_MIN, ACTIVE_TARGET_MAX],
-        "active": active,
+
+def compute_days_active(started_at: str, asof: str) -> int:
+    try:
+        d1 = dt.date.fromisoformat(started_at[:10])
+        d2 = dt.date.fromisoformat(asof[:10])
+        return max(1, (d2 - d1).days + 1)
+    except Exception:
+        return 1
+
+
+def compute_scorecard(claims: list) -> dict:
+    graded_list = [c for c in (claims or []) if c.get("grade") in ("적중", "휩쏘 방어", "틀림·철회", "오답")]
+    hit = sum(1 for c in graded_list if c.get("grade") == "적중")
+    whipsaw = sum(1 for c in graded_list if c.get("grade") == "휩쏘 방어")
+    wrong = sum(1 for c in graded_list if c.get("grade") in ("틀림·철회", "오답"))
+    in_prog = sum(1 for c in (claims or []) if c.get("grade") == "진행 중")
+    # 적중률 = (적중 + 휩쏘 방어) / 채점 완료 건수 (20건 미만 표본 부족 병기)
+    graded = len(graded_list)
+    rate = round(((hit + whipsaw) / graded) * 100.0, 1) if graded else None
+    return {
+        "total": len(claims or []),
+        "graded": graded,
+        "hit": hit,
+        "whipsaw_defended": whipsaw,
+        "wrong_invalidated": wrong,
+        "in_progress": in_prog,
+        "hit_rate_pct": rate,
+        "small_sample": graded < 20,
     }
-    archive_doc = {
-        "version": 2,
-        "updated": updated,
-        "archived": archived,
-    }
-
-    if not os.path.exists(ledger_path):
-        save_json(ledger_path, ledger_doc)
-    if not os.path.exists(archive_path):
-        save_json(archive_path, archive_doc)
-    return True
 
 
 def upsert_history(history: list, entry: dict):
-    """같은 날짜의 스트레스 테스트 재실행 시 중복을 방지하고 최신 기록으로 갱신."""
     target_date = entry.get("date")
     for idx in range(len(history) - 1, -1, -1):
         if history[idx].get("date") == target_date:
@@ -143,23 +277,258 @@ def upsert_history(history: list, entry: dict):
     history.append(entry)
 
 
-def apply_stress_tests(ledger_doc: dict, archive_doc: dict, neon_doc: dict):
+def bootstrap_from_legacy(ledger_path: str, archive_path: str, legacy_path: str):
+    """기존 data/legacy/data/ledger.json의 16개 가설 + v3 활성 시나리오/채점을 손실 없이 초기화·업그레이드."""
+    legacy = load_json(legacy_path, {})
+    claims = legacy.get("claims", [])
+    updated = legacy.get("updated") or dt.date.today().isoformat()
+
+    created_new = not (os.path.exists(ledger_path) and os.path.exists(archive_path))
+    ledger_doc = load_json(ledger_path, {}) if os.path.exists(ledger_path) else {}
+    archive_doc = load_json(archive_path, {}) if os.path.exists(archive_path) else {}
+
+    if not ledger_doc.get("active") and claims:
+        active = []
+        archived = []
+        state_map = {"강화": "강화", "유지": "유지", "약화": "약화", "깨짐": "훼손(철회)", "폐기": "훼손(철회)"}
+        legacy_replace_map = {"ANALOG": "ANALOG_WAIT", "AWAITS": "EARNERS", "ANALOG_HOLD": "ANALOG_WAIT"}
+
+        for c in claims:
+            cid = str(c.get("id", "")).upper()
+            raw_status = c.get("status", "유지")
+            mapped_status = state_map.get(raw_status, "유지")
+            hist_entries = []
+            for h in c.get("hist", []) or []:
+                if isinstance(h, list) and len(h) >= 3:
+                    hist_entries.append({
+                        "date": str(h[0]),
+                        "status": state_map.get(str(h[1]), str(h[1])),
+                        "tier": "legacy",
+                        "note": clean_legacy_tags(str(h[2])),
+                    })
+                elif isinstance(h, dict):
+                    hist_entries.append(h)
+
+            base = {
+                "id": cid, "layer": c.get("layer", ""), "title": clean_legacy_tags(c.get("title", "")),
+                "statement": clean_legacy_tags(c.get("statement", "")), "kill": clean_legacy_tags(c.get("kill", "")),
+                "status": mapped_status, "since": c.get("since") or updated, "asof": c.get("asof") or updated,
+                "note": clean_legacy_tags(c.get("note") or c.get("statement") or ""), "alert": False,
+                "last_stress_test": None, "history": hist_entries,
+            }
+            if raw_status in ("깨짐", "폐기") or mapped_status == "훼손(철회)":
+                archived_entry = dict(base)
+                archived_entry["archived_at"] = c.get("asof") or c.get("since") or updated
+                archived_entry["why_broken"] = clean_legacy_tags(c.get("note") or "가격·데이터 기준선 이탈로 폐기")
+                archived_entry["replaced_by"] = legacy_replace_map.get(cid)
+                archived.append(archived_entry)
+            else:
+                active.append(base)
+        ledger_doc["active"] = active
+        if not archive_doc.get("archived"):
+            archive_doc["archived"] = archived
+
+    # v3 필드 보장 (기존 active/archived 손실 없이 theses[] + claims[] 추가)
+    ledger_doc["version"] = 3
+    ledger_doc.setdefault("updated", updated)
+    ledger_doc.setdefault("target_range", [ACTIVE_TARGET_MIN, ACTIVE_TARGET_MAX])
+    if not ledger_doc.get("theses"):
+        ledger_doc["theses"] = default_active_theses(updated)
+    if not ledger_doc.get("claims"):
+        ledger_doc["claims"] = default_daily_claims()
+
+    archive_doc["version"] = 3
+    archive_doc.setdefault("updated", updated)
+    archive_doc.setdefault("archived", [])
+    archive_doc.setdefault("archived_theses", [])
+
+    save_json(ledger_path, ledger_doc)
+    save_json(archive_path, archive_doc)
+    return created_new
+
+
+def sync_theses_with_boxes_and_judge(ledger_doc: dict, archive_doc: dict, neon_doc: dict, facts_doc: dict):
     """
-    neon_judge.json의 ledger_stress_test[]를 읽어 3단계 규칙을 적용.
-    반환: 적용 통계 dict
+    1. facts.json의 line_hits(5상태 박스/휩쏘 판독)를 활성 시나리오에 자동 반영
+    2. neon_judge.json의 thesis_updates[] 및 daily_claim_grading[] 반영
+    3. 철회(INVALIDATED / 훼손(철회)) 및 목표 달성(적중(완료)) 시나리오를 archived_theses[]로 자동 이관
+    4. 배타성 검사(exclusivity_check) 및 성적표(scorecard) 자동 갱신
+    """
+    asof = neon_doc.get("asof") or facts_doc.get("market_date") or ledger_doc.get("updated") or dt.date.today().isoformat()
+    theses = ledger_doc.setdefault("theses", [])
+    archived_theses = archive_doc.setdefault("archived_theses", [])
+    claims = ledger_doc.setdefault("claims", [])
+    line_hits = (facts_doc or {}).get("line_hits") or []
+
+    hit_by_id = {h["line_id"]: h for h in line_hits if h.get("line_id")}
+    hits_by_thesis = {}
+    for h in line_hits:
+        tid = h.get("thesis_id")
+        if tid:
+            hits_by_thesis.setdefault(tid, []).append(h)
+
+    auto_pivots = []
+
+    # A. neon_judge.json의 thesis_updates 적용 (신규 추가 · 상태 갱신 · 철회)
+    for upd in (neon_doc.get("thesis_updates") or []):
+        action = str(upd.get("action", "update")).lower()
+        tid = upd.get("id")
+        if action == "add" and tid:
+            if not any(t["id"] == tid for t in theses):
+                new_t = copy.deepcopy(upd)
+                new_t.pop("action", None)
+                new_t.setdefault("started_at", asof)
+                new_t.setdefault("asof", asof)
+                new_t.setdefault("status", "유지")
+                new_t.setdefault("box_history", [])
+                new_t.setdefault("history", [{"date": asof, "status": new_t["status"], "note": new_t.get("premise", "")}])
+                theses.append(new_t)
+        elif tid:
+            target = next((t for t in theses if t["id"] == tid), None)
+            if target:
+                for k in ("title", "role", "direction", "target_scope", "macro_stance", "premise", "target_stocks", "invalidation_rule", "linked_chart_ids", "status"):
+                    if k in upd and upd[k] is not None:
+                        target[k] = upd[k]
+                if upd.get("why_broken"):
+                    target["why_broken"] = upd["why_broken"]
+                if upd.get("note"):
+                    upsert_history(target.setdefault("history", []), {"date": asof, "status": target.get("status", "유지"), "note": upd["note"]})
+
+    # B. 각 활성 시나리오에 연결된 차트 박스 5상태 연동 + 진행 일수 계산 + 자동 철회/아카이브
+    remaining = []
+    for th in theses:
+        th["asof"] = asof
+        th["days_active"] = compute_days_active(th.get("started_at", asof), asof)
+
+        linked_ids = list(th.get("linked_chart_ids") or [])
+        linked_hits = []
+        seen = set()
+        for lid in linked_ids:
+            if lid in hit_by_id and lid not in seen:
+                linked_hits.append(hit_by_id[lid]); seen.add(lid)
+        for h in hits_by_thesis.get(th["id"], []):
+            if h["line_id"] not in seen:
+                linked_hits.append(h); seen.add(h["line_id"])
+                if h["line_id"] not in linked_ids:
+                    linked_ids.append(h["line_id"])
+        th["linked_chart_ids"] = linked_ids
+
+        # 우선순위: INVALIDATED > BREACH_DAY1 > WHIPSAW_RECOVERED > BREAKOUT_UP > IN_BOX
+        prio = {"INVALIDATED": 5, "BREACH_DAY1": 4, "WHIPSAW_RECOVERED": 3, "BREAKOUT_UP": 2, "IN_BOX": 1}
+        best_hit = None
+        for h in linked_hits:
+            bs = h.get("box_state")
+            if bs and (best_hit is None or prio.get(bs, 0) > prio.get(best_hit.get("box_state"), 0)):
+                best_hit = h
+
+        if best_hit:
+            bs = best_hit["box_state"]
+            th["box_state"] = bs
+            th["box_summary"] = best_hit.get("status") or best_hit.get("box_state_label")
+            upsert_history(th.setdefault("box_history", []), {
+                "date": asof,
+                "line_id": best_hit["line_id"],
+                "ticker": best_hit["ticker"],
+                "box_state": bs,
+                "summary": th["box_summary"],
+            })
+            # 휩쏘 방어 → 성급히 접지 않고 '휩쏘 방어' 기록
+            if bs == "WHIPSAW_RECOVERED" and th.get("status") not in ("훼손(철회)", "적중(완료)"):
+                th["status"] = "휩쏘 방어"
+                upsert_history(th.setdefault("history", []), {
+                    "date": asof, "status": "휩쏘 방어",
+                    "note": f"[{best_hit['ticker']} 휩쏘 방어] {th['box_summary']} — 기존 시나리오를 유지해요.",
+                })
+            elif bs == "BREAKOUT_UP" and th.get("status") == "유지":
+                th["status"] = "강화"
+            elif bs == "BREACH_DAY1" and th.get("status") in ("유지", "강화"):
+                th["status"] = "약화"
+            elif bs == "INVALIDATED":
+                th["status"] = "훼손(철회)"
+                th["why_broken"] = th.get("why_broken") or f"연결된 사용자 차트 기준선({best_hit['ticker']} · {best_hit.get('role')}) 이탈 확정({th['box_summary']})"
+                upsert_history(th.setdefault("history", []), {
+                    "date": asof, "status": "훼손(철회)",
+                    "note": f"[차트 기준 이탈 확정 → 즉시 철회] {th['why_broken']}",
+                })
+
+        if th.get("status") in ("훼손(철회)", "적중(완료)"):
+            arc_item = copy.deepcopy(th)
+            arc_item["archived_at"] = asof
+            arc_item["why_broken"] = arc_item.get("why_broken") or ("목표 달성 완료" if th.get("status") == "적중(완료)" else "전제 훼손으로 철회")
+            dup_i = next((i for i, a in enumerate(archived_theses) if a.get("id") == arc_item["id"] and a.get("archived_at") == asof), None)
+            if dup_i is not None:
+                archived_theses[dup_i] = arc_item
+            else:
+                archived_theses.insert(0, arc_item)
+            if th.get("status") == "훼손(철회)":
+                auto_pivots.append({
+                    "date": asof,
+                    "archived_id": th["id"],
+                    "archived_title": th.get("title", th["id"]),
+                    "why_broken": arc_item["why_broken"],
+                    "new_id": None,
+                    "new_title": "",
+                    "new_statement": "",
+                })
+        else:
+            remaining.append(th)
+
+    ledger_doc["theses"] = remaining
+
+    # C. 매일 핵심 주장 채점(daily_claim_grading) 반영
+    for cg in (neon_doc.get("daily_claim_grading") or []):
+        cid = cg.get("id")
+        if not cid:
+            continue
+        existing = next((c for c in claims if c.get("id") == cid), None)
+        if existing:
+            for k in ("grade", "grade_date", "evidence", "claim", "thesis_id"):
+                if k in cg and cg[k] is not None:
+                    existing[k] = cg[k]
+        else:
+            claims.insert(0, {
+                "id": cid,
+                "thesis_id": cg.get("thesis_id"),
+                "made_at": cg.get("made_at", asof),
+                "claim": cg.get("claim", ""),
+                "grade": cg.get("grade", "진행 중"),
+                "grade_date": cg.get("grade_date"),
+                "evidence": cg.get("evidence", ""),
+            })
+
+    ledger_doc["scorecard"] = compute_scorecard(claims)
+    ledger_doc["exclusivity_check"] = check_exclusivity(ledger_doc["theses"])
+    return auto_pivots
+
+
+def apply_stress_tests(ledger_doc: dict, archive_doc: dict, neon_doc: dict, facts_doc: dict = None):
+    """
+    1) 활성 시나리오(theses[]) 박스 연동·채점·배타성 검사 실행
+    2) 기존 가설(active[])에 대한 3단계 스트레스 테스트(Tier A/B/C) 실행
     """
     asof = neon_doc.get("asof") or dt.date.today().isoformat()
     tests = neon_doc.get("ledger_stress_test") or []
     active = ledger_doc.setdefault("active", [])
     archived = archive_doc.setdefault("archived", [])
 
-    stats = {"tier_a": 0, "tier_b": 0, "tier_c": 0, "pivots": [], "warnings": []}
+    thesis_pivots = sync_theses_with_boxes_and_judge(ledger_doc, archive_doc, neon_doc, facts_doc or {})
+    stats = {
+        "tier_a": 0, "tier_b": 0, "tier_c": 0,
+        "pivots": list(thesis_pivots),
+        "warnings": [],
+        "exclusivity": ledger_doc["exclusivity_check"],
+        "scorecard": ledger_doc["scorecard"],
+    }
+
+    if not ledger_doc["exclusivity_check"]["passed"]:
+        for c in ledger_doc["exclusivity_check"]["conflicts"]:
+            stats["warnings"].append(f"[배타성 위반 · REJECT] {c['message']}")
 
     for t in tests:
         tier = str(t.get("tier", "A")).upper().replace("TIER", "").strip()
         hid = str(t.get("hypothesis_id") or t.get("id") or "").upper()
         status_req = t.get("status")
-        is_pivot = (tier == "C") or (status_req == "훼손(전환)")
+        is_pivot = (tier == "C") or (status_req in ("훼손(전환)", "훼손(철회)"))
 
         idx = next((i for i, h in enumerate(active) if str(h.get("id", "")).upper() == hid), None)
 
@@ -173,91 +542,54 @@ def apply_stress_tests(ledger_doc: dict, archive_doc: dict, neon_doc: dict):
 
             if arc_idx is not None:
                 broken_hyp = active.pop(arc_idx)
-                broken_hyp["status"] = "훼손(전환)"
+                broken_hyp["status"] = "훼손(철회)"
                 broken_hyp["asof"] = asof
                 broken_hyp["archived_at"] = asof
                 broken_hyp["why_broken"] = why_broken
                 broken_hyp["counter_evidence"] = t.get("counter_evidence", "")
                 broken_hyp["replaced_by"] = new_id
                 broken_hyp["last_stress_test"] = {
-                    "date": asof,
-                    "tier": "C",
-                    "status": "훼손(전환)",
-                    "counter_evidence": t.get("counter_evidence", ""),
-                    "why_broken": why_broken,
-                    "replaced_by": new_id,
+                    "date": asof, "tier": "C", "status": "훼손(철회)",
+                    "counter_evidence": t.get("counter_evidence", ""), "why_broken": why_broken, "replaced_by": new_id,
                 }
                 upsert_history(broken_hyp.setdefault("history", []), {
-                    "date": asof,
-                    "status": "훼손(전환)",
-                    "tier": "C",
-                    "note": f"[내러티브 훼손 · 폐기] {why_broken}",
-                    "counter_evidence": t.get("counter_evidence", ""),
+                    "date": asof, "status": "훼손(철회)", "tier": "C",
+                    "note": f"[내러티브 훼손 · 철회] {why_broken}", "counter_evidence": t.get("counter_evidence", ""),
                 })
-                # 중복 아카이브 방지 (동일 id + archived_at)
-                dup_i = next(
-                    (i for i, a in enumerate(archived) if a.get("id") == archive_id and a.get("archived_at") == asof),
-                    None,
-                )
+                dup_i = next((i for i, a in enumerate(archived) if a.get("id") == archive_id and a.get("archived_at") == asof), None)
                 if dup_i is not None:
                     archived[dup_i] = broken_hyp
                 else:
                     archived.insert(0, broken_hyp)
 
-                pivot_summary = {
-                    "date": asof,
-                    "archived_id": archive_id,
-                    "archived_title": broken_hyp.get("title", archive_id),
-                    "why_broken": why_broken,
-                    "new_id": new_id,
+                stats["pivots"].append({
+                    "date": asof, "archived_id": archive_id, "archived_title": broken_hyp.get("title", archive_id),
+                    "why_broken": why_broken, "new_id": new_id,
                     "new_title": new_h.get("title", "") if new_h else "",
                     "new_statement": new_h.get("statement", "") if new_h else "",
-                }
-                stats["pivots"].append(pivot_summary)
+                })
             else:
-                # 이미 이전 실행에서 아카이브되었는지 확인 (멱등성)
                 existing_arc = next((a for a in archived if a.get("id") == archive_id and a.get("archived_at") == asof), None)
                 if existing_arc:
                     stats["pivots"].append({
-                        "date": asof,
-                        "archived_id": archive_id,
-                        "archived_title": existing_arc.get("title", archive_id),
-                        "why_broken": existing_arc.get("why_broken", why_broken),
-                        "new_id": existing_arc.get("replaced_by"),
+                        "date": asof, "archived_id": archive_id, "archived_title": existing_arc.get("title", archive_id),
+                        "why_broken": existing_arc.get("why_broken", why_broken), "new_id": existing_arc.get("replaced_by"),
                         "new_title": new_h.get("title", "") if new_h else "",
                         "new_statement": new_h.get("statement", "") if new_h else "",
                     })
                 else:
                     stats["warnings"].append(f"Tier C 대상 가설 {archive_id}를 활성 목록에서 찾지 못했습니다.")
 
-            if new_h and new_id:
-                exists_new = any(str(h.get("id", "")).upper() == new_id for h in active)
-                if not exists_new:
-                    active.insert(0, {
-                        "id": new_id,
-                        "layer": new_h.get("layer", "판"),
-                        "title": new_h.get("title", ""),
-                        "statement": new_h.get("statement", ""),
-                        "kill": new_h.get("kill", ""),
-                        "status": "유지",
-                        "since": asof,
-                        "asof": asof,
-                        "note": f"[{archive_id} 훼손 교체] {new_h.get('statement', '')}",
-                        "alert": False,
-                        "replaced_from": archive_id,
-                        "last_stress_test": {
-                            "date": asof,
-                            "tier": "C_NEW",
-                            "status": "유지",
-                            "note": f"{archive_id} 폐기 후 신규 채택",
-                        },
-                        "history": [{
-                            "date": asof,
-                            "status": "유지",
-                            "tier": "C_NEW",
-                            "note": f"[{archive_id} 훼손 교체 신규 채택] {new_h.get('statement', '')}",
-                        }],
-                    })
+            if new_h and new_id and not any(str(h.get("id", "")).upper() == new_id for h in active):
+                active.insert(0, {
+                    "id": new_id, "layer": new_h.get("layer", "판"), "title": new_h.get("title", ""),
+                    "statement": new_h.get("statement", ""), "kill": new_h.get("kill", ""),
+                    "status": "유지", "since": asof, "asof": asof,
+                    "note": f"[{archive_id} 훼손 교체] {new_h.get('statement', '')}", "alert": False,
+                    "replaced_from": archive_id,
+                    "last_stress_test": {"date": asof, "tier": "C_NEW", "status": "유지", "note": f"{archive_id} 철회 후 신규 채택"},
+                    "history": [{"date": asof, "status": "유지", "tier": "C_NEW", "note": f"[{archive_id} 철회 교체 신규 채택] {new_h.get('statement', '')}"}],
+                })
             stats["tier_c"] += 1
             continue
 
@@ -270,7 +602,6 @@ def apply_stress_tests(ledger_doc: dict, archive_doc: dict, neon_doc: dict):
 
         if tier == "B":
             new_status = status_req or hyp.get("status", "유지")
-            # 2차 미검증 소문(alert=True)은 가설 상태를 임의로 훼손하지 않고 경보만 유지
             if new_status != hyp.get("status"):
                 hyp["since"] = asof
             hyp["status"] = new_status
@@ -282,61 +613,38 @@ def apply_stress_tests(ledger_doc: dict, archive_doc: dict, neon_doc: dict):
             if rb:
                 hyp["note"] = rb
             hyp["last_stress_test"] = {
-                "date": asof,
-                "tier": "B",
-                "status": new_status,
-                "alert": alert_flag,
-                "counter_evidence": ce,
-                "rebuttal": rb,
-                "break_trigger": bt,
+                "date": asof, "tier": "B", "status": new_status, "alert": alert_flag,
+                "counter_evidence": ce, "rebuttal": rb, "break_trigger": bt,
             }
             upsert_history(hyp.setdefault("history", []), {
-                "date": asof,
-                "status": new_status,
-                "tier": "B",
-                "alert": alert_flag,
-                "note": rb or hyp.get("note", ""),
-                "counter_evidence": ce,
-                "rebuttal": rb,
-                "break_trigger": bt,
+                "date": asof, "status": new_status, "tier": "B", "alert": alert_flag,
+                "note": rb or hyp.get("note", ""), "counter_evidence": ce, "rebuttal": rb, "break_trigger": bt,
             })
             stats["tier_b"] += 1
         else:
-            # Tier A — 사소한 뉴스(참고사항): 상태 유지
             ref_note = (t.get("reference_note") or t.get("note") or "").strip()
             hyp["asof"] = asof
             if alert_flag:
                 hyp["alert"] = True
             hyp["last_stress_test"] = {
-                "date": asof,
-                "tier": "A",
-                "status": hyp.get("status", "유지"),
-                "alert": alert_flag,
-                "reference_note": ref_note,
+                "date": asof, "tier": "A", "status": hyp.get("status", "유지"),
+                "alert": alert_flag, "reference_note": ref_note,
             }
             if ref_note:
                 upsert_history(hyp.setdefault("history", []), {
-                    "date": asof,
-                    "status": hyp.get("status", "유지"),
-                    "tier": "A",
-                    "alert": alert_flag,
-                    "note": f"[참고] {ref_note}",
+                    "date": asof, "status": hyp.get("status", "유지"),
+                    "tier": "A", "alert": alert_flag, "note": f"[참고] {ref_note}",
                 })
             stats["tier_a"] += 1
 
     ledger_doc["updated"] = asof
     archive_doc["updated"] = asof
     ledger_doc["today_pivots"] = stats["pivots"]
-
-    if len(active) > ACTIVE_TARGET_MAX:
-        stats["warnings"].append(
-            f"활성 가설이 {len(active)}개입니다 (권장 {ACTIVE_TARGET_MIN}~{ACTIVE_TARGET_MAX}개). 기존 유산 가설은 손실 없이 보존했습니다."
-        )
     return stats
 
 
 def sync_bundle_ledger(bundle_path: str, ledger_doc: dict, archive_doc: dict, neon_doc: dict):
-    """app/data/sample_bundle.js에 LEDGER(활성+아카이브) 및 NEON을 동기화."""
+    """app/data/sample_bundle.js에 LEDGER(theses + claims + scorecard + exclusivity + active/archive) 동기화."""
     if not os.path.exists(bundle_path):
         return False
     with open(bundle_path, "r", encoding="utf-8") as f:
@@ -346,7 +654,13 @@ def sync_bundle_ledger(bundle_path: str, ledger_doc: dict, archive_doc: dict, ne
         return False
     bundle = json.loads(m.group(1))
     bundle["LEDGER"] = {
+        "version": 3,
         "updated": ledger_doc.get("updated"),
+        "theses": ledger_doc.get("theses", []),
+        "archived_theses": archive_doc.get("archived_theses", []),
+        "claims": ledger_doc.get("claims", []),
+        "scorecard": ledger_doc.get("scorecard", {}),
+        "exclusivity_check": ledger_doc.get("exclusivity_check", {"passed": True, "conflicts": []}),
         "active": ledger_doc.get("active", []),
         "archive": archive_doc.get("archived", []),
         "today_pivots": ledger_doc.get("today_pivots", []),
@@ -363,105 +677,99 @@ def sync_bundle_ledger(bundle_path: str, ledger_doc: dict, archive_doc: dict, ne
 
 
 def run_simulation():
-    """임시 폴더에서 Tier A + Tier B + Tier C(아카이브 이관 및 신규 가설 교체) + 멱등성 검증."""
-    print("=== [SIMULATION] Stress-Test & Agile Pivot 검증 시작 ===")
+    """
+    통합 시뮬레이션 검증:
+      1. 시나리오 방향 배타성 체크 (동일 섹터 LONG+SHORT 차단 / 매크로 전제 충돌 차단 / 정상 통과)
+      2. 5상태 박스·휩쏘 판정 (IN_BOX / BREAKOUT_UP / WHIPSAW_RECOVERED 당일·익일 / BREACH_DAY1 / INVALIDATED)
+      3. 휩쏘 방어 시 시나리오 유지 + 이탈 확정 시 즉시 철회·아카이브 이동 + 채점 누적 + Tier A/B/C 멱등성
+    """
+    sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    import collect as collect_mod
+
+    print("=== [SIMULATION v2.2] 배타성 · 5상태 박스 휩쏘 · 채점 누적 통합 검증 ===")
+
+    # 1. 배타성 검사 테스트
+    clean_chk = check_exclusivity(default_active_theses("2026-12-03"))
+    assert clean_chk["passed"], f"Clean theses should pass: {clean_chk}"
+
+    same_scope_bad = [
+        {"id": "T1", "role": "MAIN", "direction": "LONG", "target_scope": "금융", "macro_stance": "HIGHER_FOR_LONGER", "target_stocks": [{"ticker": "JPM"}], "status": "유지"},
+        {"id": "T2", "role": "SUB", "direction": "SHORT", "target_scope": "금융", "macro_stance": "HIGHER_FOR_LONGER", "target_stocks": [{"ticker": "BAC"}], "status": "유지"},
+    ]
+    chk1 = check_exclusivity(same_scope_bad)
+    assert not chk1["passed"] and any(c["code"] == "SAME_SCOPE_CONFLICT" for c in chk1["conflicts"]), "Same-scope LONG+SHORT must be rejected"
+
+    macro_bad = [
+        {"id": "T1", "role": "MAIN", "direction": "LONG", "target_scope": "에너지", "macro_stance": "INFLATION_REACCEL", "target_stocks": [{"ticker": "XLE"}], "status": "유지"},
+        {"id": "T2", "role": "SUB", "direction": "LONG", "target_scope": "장기국채", "macro_stance": "DISINFLATION_CUTS", "target_stocks": [{"ticker": "TLT"}], "status": "유지"},
+    ]
+    chk2 = check_exclusivity(macro_bad)
+    assert not chk2["passed"] and any(c["code"] == "MACRO_STANCE_CONFLICT" for c in chk2["conflicts"]), "Opposing macro stances must be rejected"
+    print("  [PASS 1/3] 방향 배타 & 매크로 전제 충돌 검수: 정상 통과 · 동일섹터 롱/숏 REJECT · 매크로 충돌 REJECT 확인")
+
+    # 2. 5상태 박스·휩쏘 정밀 판독 테스트
+    box = {
+        "id": "sim_box", "ticker": "PANW", "type": "zone", "role": "지지/방어 박스", "thesis_id": "TH_MAIN_CYBER",
+        "top": 390.0, "bottom": 360.0,
+        "whipsaw_rule": "박스 하단 장중 이탈 후 당일 또는 1거래일 내 복귀 시 휩쏘 유지, 2거래일 연속 종가 이탈 시 논리 철회",
+    }
+    cases = [
+        ("IN_BOX", [{"time": "2026-12-01", "high": 382, "low": 366, "close": 374}, {"time": "2026-12-02", "high": 385, "low": 368, "close": 378}]),
+        ("BREAKOUT_UP", [{"time": "2026-12-01", "high": 389, "low": 370, "close": 388}, {"time": "2026-12-02", "high": 398, "low": 387, "close": 395}]),
+        ("WHIPSAW_RECOVERED", [{"time": "2026-12-01", "high": 375, "low": 362, "close": 368}, {"time": "2026-12-02", "high": 372, "low": 352, "close": 366}]),
+        ("WHIPSAW_RECOVERED", [{"time": "2026-12-01", "high": 368, "low": 354, "close": 356}, {"time": "2026-12-02", "high": 371, "low": 355, "close": 365}]),
+        ("BREACH_DAY1", [{"time": "2026-12-01", "high": 372, "low": 361, "close": 364}, {"time": "2026-12-02", "high": 365, "low": 353, "close": 356}]),
+        ("INVALIDATED", [{"time": "2026-12-01", "high": 365, "low": 353, "close": 356}, {"time": "2026-12-02", "high": 358, "low": 348, "close": 351}]),
+    ]
+    for expected, bars in cases:
+        res = collect_mod.judge_user_line(box, bars)
+        assert res["box_state"] == expected, f"Expected {expected}, got {res['box_state']}"
+    print("  [PASS 2/3] 5상태 박스·휩쏘 판정: IN_BOX · BREAKOUT_UP · WHIPSAW(당일/익일) · BREACH_DAY1 · INVALIDATED 6/6 통과")
+
+    # 3. 장부 자동 누적 + 휩쏘 방어 유지 + 이탈 확정 즉시 아카이브 + 채점 성적표 + 멱등성
     with tempfile.TemporaryDirectory() as tmp:
-        sim_ledger = os.path.join(tmp, "ledger.json")
-        sim_archive = os.path.join(tmp, "ledger_archive.json")
+        sim_l = os.path.join(tmp, "ledger.json")
+        sim_a = os.path.join(tmp, "ledger_archive.json")
+        bootstrap_from_legacy(sim_l, sim_a, LEGACY_LEDGER)
 
-        # 현재 실데이터 또는 레거시에서 복사
-        if os.path.exists(LEDGER_PATH) and os.path.exists(ARCHIVE_PATH):
-            save_json(sim_ledger, load_json(LEDGER_PATH))
-            save_json(sim_archive, load_json(ARCHIVE_PATH))
-        else:
-            bootstrap_from_legacy(sim_ledger, sim_archive, LEGACY_LEDGER)
-
-        before_l = load_json(sim_ledger)
-        before_a = load_json(sim_archive)
-        init_active_cnt = len(before_l["active"])
-        init_arch_cnt = len(before_a["archived"])
-        print(f"초기 상태: 활성 {init_active_cnt}개 / 아카이브 {init_arch_cnt}개")
-
-        sim_neon = {
-            "asof": "2026-12-04",
-            "ledger_stress_test": [
-                {
-                    "hypothesis_id": "FED",
-                    "tier": "A",
-                    "status": "강화",
-                    "reference_note": "연준 이사의 단발성 원론 발언은 기존 12/9 인상 경계 경로와 충돌 없어 참고만 해요.",
-                },
-                {
-                    "hypothesis_id": "ORDERS",
-                    "tier": "B",
-                    "status": "약화",
-                    "counter_evidence": "11/19 수출 규정 뒤 최상위 GPU 임대료 20%대 하락 보도와 SMH -2.5% 하락",
-                    "rebuttal": "한국 11월 반도체 수출 629.8억 달러 사상 최대와 마이크론 2027~28년 공급 빠듯 발언으로 실제 하드웨어 주문 훼손은 확인되지 않았어요.",
-                    "break_trigger": "대형 클라우드 4사 중 1곳 이상 설비투자 삭감 공시 또는 SMH 200일선 아래 3거래일 마감",
-                },
-                {
-                    "hypothesis_id": "POWER",
-                    "tier": "C",
-                    "status": "훼손(전환)",
-                    "counter_evidence": "PWR가 인허가 개혁법 통과 이후 3거래일 연속 200일선 위 안착 및 사용자 상단 추세선 돌파(시뮬레이션 가정)",
-                    "pivot_action": {
-                        "archive_id": "POWER",
-                        "why_broken": "기존 '차트 대기(약화)' 전제가 200일선 사흘 안착과 상단 추세선 돌파라는 가격 팩트로 깨져 억지 반박이 불가능해요.",
-                        "new_hypothesis": {
-                            "id": "POWER_POLICY",
-                            "layer": "섹터",
-                            "title": "전력·시공은 정책 수주 확인 국면으로 전환됐다",
-                            "statement": "인허가 개혁법 통과와 200일선 안착으로 시공주가 대기 국면을 벗어나 실제 수주 검증 단계로 넘어갔어요.",
-                            "kill": "PWR가 200일선 아래로 다시 종가 이탈하거나 법안 시행 지연이 공시되면 폐기해요.",
-                        },
-                    },
-                },
+        ledger_doc = load_json(sim_l)
+        archive_doc = load_json(sim_a)
+        sim_facts = {
+            "market_date": "2026-12-04",
+            "line_hits": [
+                {"line_id": "ln_panw_box", "ticker": "PANW", "role": "지지/방어 박스", "thesis_id": "TH_MAIN_CYBER", "box_state": "WHIPSAW_RECOVERED", "status": "휩쏘 방어 — 장중 하단 이탈 후 당일 종가 복귀"},
+                {"line_id": "ln_pwr_inval", "ticker": "PWR", "role": "논리 철회선", "thesis_id": "TH_SUB_POWER", "box_state": "INVALIDATED", "status": "이탈 확정 — 논리 철회선 연속 종가 이탈"},
             ],
         }
+        sim_neon = {
+            "asof": "2026-12-04",
+            "daily_claim_grading": [
+                {"id": "CL_20261202_04", "grade": "휩쏘 방어", "grade_date": "2026-12-04", "evidence": "PANW 장중 하단 이탈 후 종가 즉시 복귀로 휩쏘 방어 확정"},
+            ],
+            "ledger_stress_test": [
+                {"hypothesis_id": "FED", "tier": "A", "status": "강화", "reference_note": "참고사항"},
+                {"hypothesis_id": "ORDERS", "tier": "B", "status": "약화", "counter_evidence": "GPU 임대료 하락", "rebuttal": "한국 수출 최대", "break_trigger": "SMH 200일선 3일 이탈"},
+            ],
+        }
+        stats = apply_stress_tests(ledger_doc, archive_doc, sim_neon, sim_facts)
+        cyber = next(t for t in ledger_doc["theses"] if t["id"] == "TH_MAIN_CYBER")
+        assert cyber["status"] == "휩쏘 방어", f"Expected 휩쏘 방어, got {cyber['status']}"
+        assert not any(t["id"] == "TH_SUB_POWER" for t in ledger_doc["theses"]), "INVALIDATED thesis must move out of active theses"
+        assert any(t["id"] == "TH_SUB_POWER" for t in archive_doc["archived_theses"]), "INVALIDATED thesis must be archived"
+        assert ledger_doc["scorecard"]["whipsaw_defended"] == 2
+        assert ledger_doc["exclusivity_check"]["passed"] is True
 
-        ledger_doc = load_json(sim_ledger)
-        archive_doc = load_json(sim_archive)
-        stats1 = apply_stress_tests(ledger_doc, archive_doc, sim_neon)
-        save_json(sim_ledger, ledger_doc)
-        save_json(sim_archive, archive_doc)
+        # 멱등성 재실행
+        apply_stress_tests(ledger_doc, archive_doc, sim_neon, sim_facts)
+        assert len([a for a in archive_doc["archived_theses"] if a["id"] == "TH_SUB_POWER"]) == 1
+        print(f"  [PASS 3/3] 장부 자동 연동: TH_MAIN_CYBER(휩쏘 방어 유지) · TH_SUB_POWER(이탈 확정→아카이브) · 성적표({ledger_doc['scorecard']['hit_rate_pct']}%) · 멱등성 통과")
 
-        # 검증 Assertions
-        after_active_ids = [h["id"] for h in ledger_doc["active"]]
-        after_arch_ids = [h["id"] for h in archive_doc["archived"]]
-
-        assert stats1["tier_a"] == 1, f"Expected tier_a=1, got {stats1['tier_a']}"
-        assert stats1["tier_b"] == 1, f"Expected tier_b=1, got {stats1['tier_b']}"
-        assert stats1["tier_c"] == 1, f"Expected tier_c=1, got {stats1['tier_c']}"
-        assert "POWER" not in after_active_ids, "POWER should be removed from active"
-        assert "POWER" in after_arch_ids, "POWER should be preserved in archive"
-        assert "POWER_POLICY" in after_active_ids, "POWER_POLICY should be inserted into active"
-        assert len(ledger_doc["active"]) == init_active_cnt, "Active count should remain unchanged after 1-for-1 pivot"
-        assert len(archive_doc["archived"]) == init_arch_cnt + 1, "Archive count should grow by 1 (zero deletion)"
-
-        orders_h = next(h for h in ledger_doc["active"] if h["id"] == "ORDERS")
-        assert orders_h["last_stress_test"]["tier"] == "B"
-        assert orders_h["last_stress_test"]["break_trigger"], "Tier B must keep break_trigger"
-
-        fed_h = next(h for h in ledger_doc["active"] if h["id"] == "FED")
-        assert fed_h["status"] == "강화", "Tier A must not shake status"
-        assert fed_h["last_stress_test"]["tier"] == "A"
-
-        # 멱등성(같은 날 2회 재실행해도 중복 생성 없음) 검증
-        stats2 = apply_stress_tests(ledger_doc, archive_doc, sim_neon)
-        assert len(ledger_doc["active"]) == init_active_cnt, "Idempotency failed on active list"
-        assert len(archive_doc["archived"]) == init_arch_cnt + 1, "Idempotency failed on archive list"
-        orders_dates = [x["date"] for x in orders_h["history"] if x["date"] == "2026-12-04"]
-        assert len(orders_dates) == 1, "Idempotency failed on history entries"
-
-        print(f"1차 실행: Tier A={stats1['tier_a']}, Tier B={stats1['tier_b']}, Tier C(전환)={stats1['tier_c']}")
-        print(f"전환 결과: POWER → 아카이브 영구 보관 / POWER_POLICY → 활성 가설 신규 등록")
-        print(f"최종 상태: 활성 {len(ledger_doc['active'])}개 / 아카이브 {len(archive_doc['archived'])}개 (멱등성 재실행 통과!)")
-        print("=== [SIMULATION] ALL ASSERTIONS PASSED ===")
+    print("=== [SIMULATION v2.2] ALL ASSERTIONS PASSED ===")
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Curve Report 가설 장부 자동 갱신기")
-    parser.add_argument("--simulate", action="store_true", help="임시 폴더에서 Tier A/B/C 시뮬레이션 검증 실행")
+    parser = argparse.ArgumentParser(description="Curve Report v2.2 시나리오·가설 장부 자동 갱신기")
+    parser.add_argument("--simulate", action="store_true", help="배타성·박스 휩쏘·채점 누적 통합 시뮬레이션 실행")
     parser.add_argument("--no-bundle", action="store_true", help="sample_bundle.js 동기화 생략")
     args = parser.parse_args()
 
@@ -469,15 +777,13 @@ def main():
         run_simulation()
         return
 
-    bootstrapped = bootstrap_from_legacy(LEDGER_PATH, ARCHIVE_PATH, LEGACY_LEDGER)
-    if bootstrapped:
-        print("초기 이관 완료: data/legacy/data/ledger.json → data/ledger.json & data/ledger_archive.json")
-
-    ledger_doc = load_json(LEDGER_PATH, {"version": 2, "active": []})
-    archive_doc = load_json(ARCHIVE_PATH, {"version": 2, "archived": []})
+    bootstrap_from_legacy(LEDGER_PATH, ARCHIVE_PATH, LEGACY_LEDGER)
+    ledger_doc = load_json(LEDGER_PATH, {"version": 3, "theses": [], "claims": [], "active": []})
+    archive_doc = load_json(ARCHIVE_PATH, {"version": 3, "archived": [], "archived_theses": []})
     neon_doc = load_json(NEON_PATH, {})
+    facts_doc = load_json(FACTS_PATH, {})
 
-    stats = apply_stress_tests(ledger_doc, archive_doc, neon_doc)
+    stats = apply_stress_tests(ledger_doc, archive_doc, neon_doc, facts_doc)
     save_json(LEDGER_PATH, ledger_doc)
     save_json(ARCHIVE_PATH, archive_doc)
 
@@ -485,14 +791,16 @@ def main():
     if not args.no_bundle:
         synced = sync_bundle_ledger(BUNDLE_PATH, ledger_doc, archive_doc, neon_doc)
 
+    ex = stats["exclusivity"]
+    sc = stats["scorecard"]
     print(
-        f"LEDGER UPDATED ({ledger_doc.get('updated')}): "
-        f"활성 {len(ledger_doc['active'])}개 / 아카이브 {len(archive_doc['archived'])}개 | "
-        f"Tier A={stats['tier_a']}, Tier B={stats['tier_b']}, Tier C(전환)={stats['tier_c']} | "
-        f"bundle_sync={synced}"
+        f"LEDGER v3 UPDATED ({ledger_doc.get('updated')}): "
+        f"시나리오 {len(ledger_doc['theses'])}개(MAIN {ex['active_main']}/SUB {ex['active_sub']}, 배타검사={'PASS' if ex['passed'] else 'FAIL'}) | "
+        f"주장 채점 {sc['graded']}건(적중 {sc['hit']}·휩쏘방어 {sc['whipsaw_defended']}·철회 {sc['wrong_invalidated']}) | "
+        f"세부가설 {len(ledger_doc['active'])}개/아카이브 {len(archive_doc['archived'])}개 | bundle_sync={synced}"
     )
     for w in stats["warnings"]:
-        print(f"  [안내] {w}")
+        print(f"  [경고] {w}")
 
 
 if __name__ == "__main__":

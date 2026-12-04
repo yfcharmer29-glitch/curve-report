@@ -10,8 +10,16 @@
   const E = window.CR_ENGINE;
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  // 차트 선 그리기용 절제된 에디토리얼 톤
-  const ROLE_COLOR = { '가설검증': '#1D6F42', '가설무효': '#991B1B', '진입관찰': '#1E3A5F', '익절/유동성': '#6B6B66' };
+  // 차트 선 그리기용 절제된 에디토리얼 톤 (신규 v2.2 용도 태그 + 기존 호환 태그)
+  const ROLE_COLOR = {
+    '지지/방어 박스': '#1E3A5F',
+    '돌파 목표선': '#1D6F42',
+    '논리 철회선': '#991B1B',
+    '가설검증': '#1D6F42',
+    '가설무효': '#991B1B',
+    '진입관찰': '#1E3A5F',
+    '익절/유동성': '#6B6B66',
+  };
   const TYPE_LABEL = { hline: '수평선', trend: '사선', ray: '연장 사선', channel: '평행 채널', zone: '박스(FVG)', fib: '피보나치' };
   const LIGHT_LABEL = { green: '양호', yellow: '주의', red: '경고' };
 

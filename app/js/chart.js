@@ -219,8 +219,11 @@
   function createShape(draft) {
     pushUndo();
     const id = 'ln_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-    const role = draft.type === 'zone' ? '진입관찰' : '가설검증';
-    const item = { id, created_at: new Date().toISOString().slice(0, 10), role, note: '', ...draft };
+    const role = draft.type === 'zone' ? '지지/방어 박스' : '돌파 목표선';
+    const defaultWhipsaw = draft.type === 'zone'
+      ? '박스 하단 장중 이탈 후 당일 또는 1거래일 내 복귀 시 휩쏘(매물 소화)로 유지, 2거래일 연속 종가 이탈 시 논리 철회'
+      : '';
+    const item = { id, created_at: new Date().toISOString().slice(0, 10), role, thesis_id: '', note: '', whipsaw_rule: defaultWhipsaw, ...draft };
     api.saveLines([...api.getLines(), item]);
     setTool('none');
     selectShape(id);
@@ -294,6 +297,14 @@
       if (!selectedId) return;
       updateShape(selectedId, { role: e.target.value });
     });
+    const fbThesis = document.getElementById('fbThesis');
+    if (fbThesis) {
+      populateThesisSelect(fbThesis, '시나리오 미연결');
+      fbThesis.addEventListener('change', (e) => {
+        if (!selectedId) return;
+        updateShape(selectedId, { thesis_id: e.target.value || '' });
+      });
+    }
     document.getElementById('fbExtend').addEventListener('click', () => {
       if (!selectedId) return;
       const l = findLine(selectedId); if (!l) return;
@@ -322,13 +333,22 @@
     selectedId = id;
     syncFloatBar();
   }
+  function populateThesisSelect(sel, emptyLabel) {
+    if (!sel) return;
+    const theses = S.LEDGER?.theses || [];
+    sel.innerHTML = `<option value="">${esc(emptyLabel)}</option>` +
+      theses.map(t => `<option value="${esc(t.id)}">[${esc(t.role)}] ${esc(t.id)} · ${esc((t.title || '').slice(0, 22))}</option>`).join('');
+  }
+
   function syncFloatBar() {
     const bar = document.getElementById('tvFloatBar');
     const l = selectedId ? findLine(selectedId) : null;
     if (!l || l.ticker !== ticker) { bar.classList.remove('show'); return; }
     bar.classList.add('show');
     document.getElementById('fbType').textContent = U.TYPE_LABEL[l.type] || l.type;
-    document.getElementById('fbRole').value = l.role || '가설검증';
+    document.getElementById('fbRole').value = l.role || '지지/방어 박스';
+    const fbThesis = document.getElementById('fbThesis');
+    if (fbThesis) fbThesis.value = l.thesis_id || '';
     const noteEl = document.getElementById('fbNote');
     if (document.activeElement !== noteEl) noteEl.value = l.note || '';
     const col = shapeColor(l);
@@ -915,9 +935,10 @@
       else if (l.type === 'zone') lv = `${E.fmtPrice(ticker, Math.min(l.top, l.bottom))}~${E.fmtPrice(ticker, Math.max(l.top, l.bottom))}`;
       else lv = U.TYPE_LABEL[l.type] || l.type;
       return `<div class="wl ${l.id === selectedId ? 'is-sel' : ''}" data-id="${l.id}">
-        <div class="wl-top">${U.roleTag(l.role)}<span class="type">${U.TYPE_LABEL[l.type] || l.type}</span><span class="lv tnum">${lv}</span>
+        <div class="wl-top">${U.roleTag(l.role)}${l.thesis_id ? `<span class="chip">${esc(l.thesis_id)}</span>` : ''}<span class="type">${U.TYPE_LABEL[l.type] || l.type}</span><span class="lv tnum">${lv}</span>
           <span class="wl-btns"><button class="btn xs" data-edit="${l.id}">수정</button> <button class="btn xs danger" data-del="${l.id}">삭제</button></span></div>
         <div class="wl-note">${esc(l.note || '(각주 없음)')}</div>
+        ${l.whipsaw_rule ? `<div class="wl-rule muted small">규칙: ${esc(l.whipsaw_rule)}</div>` : ''}
         <div>${U.toneChip(j.status, j.tone)}</div>
       </div>`;
     }).join('') : '<p class="muted small">아직 이 종목에 그은 선이 없어요. 왼쪽 도구바에서 골라 차트 위에 그려 보세요!</p>';
@@ -941,6 +962,15 @@
     document.getElementById('dlgColors').innerHTML =
       `<label class="col-opt"><input type="radio" name="color" value="" checked><span class="auto">역할색</span></label>` +
       COLORS.map(c => `<label class="col-opt"><input type="radio" name="color" value="${c}"><span style="background:${c}"></span></label>`).join('');
+    populateThesisSelect(document.getElementById('dlgThesis'), '연결 없음 (일반 선)');
+
+    const fillBtn = document.getElementById('dlgFillWhipsaw');
+    if (fillBtn) {
+      fillBtn.addEventListener('click', () => {
+        document.getElementById('dlgWhipsaw').value =
+          '박스 하단 장중 이탈 후 당일 또는 1거래일 내 복귀 시 휩쏘(매물 소화)로 유지, 2거래일 연속 종가 이탈 시 논리 철회';
+      });
+    }
 
     document.getElementById('dlgCancel').addEventListener('click', () => dlg.close());
     document.getElementById('dlgDelete').addEventListener('click', () => {
@@ -953,7 +983,9 @@
       const role = dlg.querySelector('input[name=role]:checked').value;
       const color = dlg.querySelector('input[name=color]:checked').value;
       const note = document.getElementById('dlgNote').value.trim();
-      const d = { ...dlgState.draft, role, note };
+      const thesis_id = (document.getElementById('dlgThesis')?.value || '').trim();
+      const whipsaw_rule = (document.getElementById('dlgWhipsaw')?.value || '').trim();
+      const d = { ...dlgState.draft, role, note, thesis_id, whipsaw_rule };
       if (color) d.color = color; else delete d.color;
       if (d.type === 'hline') {
         const v = parseFloat(document.getElementById('dlgPrice').value);
@@ -977,8 +1009,15 @@
     document.getElementById('dlgPriceRow').style.display = d.type === 'hline' ? '' : 'none';
     if (d.type === 'hline') document.getElementById('dlgPrice').value = d.price;
     document.getElementById('dlgNote').value = d.note || '';
+    const thSel = document.getElementById('dlgThesis');
+    if (thSel) {
+      populateThesisSelect(thSel, '연결 없음 (일반 선)');
+      thSel.value = d.thesis_id || '';
+    }
+    const whEl = document.getElementById('dlgWhipsaw');
+    if (whEl) whEl.value = d.whipsaw_rule || '';
     document.getElementById('dlgDelete').style.display = state.editId ? '' : 'none';
-    const role = d.role || (d.type === 'zone' ? '진입관찰' : '가설검증');
+    const role = d.role || (d.type === 'zone' ? '지지/방어 박스' : '돌파 목표선');
     dlg.querySelectorAll('input[name=role]').forEach(r => r.checked = r.value === role);
     const col = d.color || '';
     dlg.querySelectorAll('input[name=color]').forEach(r => r.checked = r.value === col);

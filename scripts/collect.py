@@ -340,25 +340,85 @@ def idx_for_date(date_str, dates):
     return len(dates) - 1 + extra
 
 
+BOX_STATE_LABELS = {
+    "IN_BOX": "박스 내부 수렴 중",
+    "BREAKOUT_UP": "박스 상단 종가 돌파",
+    "WHIPSAW_RECOVERED": "휩쏘 방어 (하단 이탈 후 즉시 복귀)",
+    "BREACH_DAY1": "하단 이탈 1일차 경계 (복귀 대기)",
+    "INVALIDATED": "이탈 확정 (논리 철회)",
+}
+
+
+def parse_confirm_days(line):
+    """사용자 휩쏘/판정 규칙 메모에서 종가 이탈 확정 일수(기본 2거래일, 즉시 철회 명시 시 1거래일)를 읽어요."""
+    rule = f"{line.get('whipsaw_rule', '')} {line.get('note', '')}"
+    if any(k in rule for k in ("2거래일", "이틀 연속", "2일 연속", "1거래일 내 복귀", "다음 날 복귀")):
+        return 2
+    if any(k in rule for k in ("즉시 철회", "당일 종가 이탈", "1거래일 이탈", "종가 이탈 시 즉시")):
+        return 1
+    return 2
+
+
 def judge_user_line(line, bars):
+    base_meta = {
+        "line_id": line["id"],
+        "ticker": line["ticker"],
+        "type": line.get("type"),
+        "role": line.get("role"),
+        "thesis_id": line.get("thesis_id") or None,
+        "note": line.get("note", ""),
+        "whipsaw_rule": line.get("whipsaw_rule", ""),
+    }
     if not bars or len(bars) < 2:
-        return {"line_id": line["id"], "ticker": line["ticker"], "role": line.get("role"), "note": line.get("note", ""), "status": "시세 없음"}
+        return {**base_meta, "box_state": None, "box_state_label": None, "status": "시세 없음"}
     dates = [b["time"] for b in bars]
     n = len(bars) - 1
-    last, prev = bars[n], bars[n - 1]
+    b0, b1 = bars[n], bars[n - 1]
+    b2 = bars[n - 2] if n >= 2 else b1
     ltype = line.get("type")
+    confirm_days = parse_confirm_days(line)
+    recent_3d = [{"time": x["time"], "high": x["high"], "low": x["low"], "close": x["close"]} for x in (b2, b1, b0)]
 
     if ltype == "zone":
         top = max(float(line["top"]), float(line["bottom"]))
         bot = min(float(line["top"]), float(line["bottom"]))
         mid = (top + bot) / 2.0
-        if last["close"] > top:
-            status = "박스 위 돌파 (오늘)" if prev["close"] <= top else ("박스 터치 후 위 마감" if last["low"] <= top else "박스 위 유지")
-        elif last["close"] >= bot:
-            status = "유동성 스윕 (꼬리로 아래 찍고 복귀)" if last["low"] < bot else "박스 안 진입"
+
+        # 5상태 정밀 박스·휩쏘 판정 (최근 3거래일 high/low/close 대조)
+        if b0["close"] > top:
+            box_state = "BREAKOUT_UP"
+            status = "박스 상단 종가 돌파 (오늘)" if b1["close"] <= top else ("상단 터치 후 돌파 유지" if b0["low"] <= top else "박스 상단 위 유지")
+        elif b0["close"] >= bot:
+            if b0["low"] < bot:
+                box_state = "WHIPSAW_RECOVERED"
+                status = "휩쏘 방어 — 장중 하단 이탈 후 당일 종가 복귀"
+            elif b1["close"] < bot:
+                box_state = "WHIPSAW_RECOVERED"
+                status = "휩쏘 방어 — 직전일 하단 이탈 후 당일 종가 복귀"
+            else:
+                box_state = "IN_BOX"
+                status = "박스 내부 수렴 중"
         else:
-            status = "박스 아래 이탈 (오늘)" if prev["close"] >= bot else "박스 아래 머묾"
-        return {"line_id": line["id"], "ticker": line["ticker"], "type": ltype, "role": line.get("role"), "note": line.get("note", ""), "top": top, "bottom": bot, "close": last["close"], "distance_pct": round((last["close"] / mid - 1) * 100, 2) if mid else 0, "status": status}
+            # 오늘 종가 < 박스 하단
+            if confirm_days <= 1 or b1["close"] < bot:
+                box_state = "INVALIDATED"
+                status = "이탈 확정 — 연속 종가 이탈(또는 즉시 철회 기준 충족)"
+            else:
+                box_state = "BREACH_DAY1"
+                status = "하단 이탈 1일차 경계 — 다음 거래일 휩쏘 복귀 여부 확인"
+
+        return {
+            **base_meta,
+            "top": top,
+            "bottom": bot,
+            "close": b0["close"],
+            "confirm_days": confirm_days,
+            "box_state": box_state,
+            "box_state_label": BOX_STATE_LABELS[box_state],
+            "distance_pct": round((b0["close"] / mid - 1) * 100, 2) if mid else 0,
+            "recent_3d": recent_3d,
+            "status": status,
+        }
 
     if ltype in ("hline", "trend", "ray"):
         if ltype == "hline":
@@ -368,31 +428,64 @@ def judge_user_line(line, bars):
             p1, p2 = float(line["p1"]["price"]), float(line["p2"]["price"])
             lv = p2 if i1 == i2 else p1 + (p2 - p1) * (n - i1) / (i2 - i1)
             lv_prev = p2 if i1 == i2 else p1 + (p2 - p1) * (n - 1 - i1) / (i2 - i1)
-        dist = (last["close"] / lv - 1) * 100 if lv else 0
-        if prev["close"] < lv_prev and last["close"] >= lv:
+        dist = (b0["close"] / lv - 1) * 100 if lv else 0
+        is_inval_role = line.get("role") in ("논리 철회선", "가설무효")
+        is_target_role = line.get("role") in ("돌파 목표선", "익절/유동성")
+
+        box_state = None
+        if is_inval_role:
+            if b0["close"] < lv:
+                box_state = "INVALIDATED" if (confirm_days <= 1 or b1["close"] < lv_prev) else "BREACH_DAY1"
+            elif b0["low"] < lv or b1["close"] < lv_prev:
+                box_state = "WHIPSAW_RECOVERED"
+            else:
+                box_state = "IN_BOX"
+        elif is_target_role and b0["close"] >= lv:
+            box_state = "BREAKOUT_UP"
+
+        if b1["close"] < lv_prev and b0["close"] >= lv:
             status = "오늘 상향 돌파"
-        elif prev["close"] > lv_prev and last["close"] <= lv:
-            status = "오늘 하향 이탈"
-        elif last["low"] <= lv <= last["high"]:
-            status = "장중 터치 후 위 마감" if last["close"] >= lv else "장중 터치 후 아래 마감"
+        elif b1["close"] > lv_prev and b0["close"] <= lv:
+            status = "이탈 확정 (논리 철회선)" if box_state == "INVALIDATED" else ("하향 이탈 1일차 경계" if box_state == "BREACH_DAY1" else "오늘 하향 이탈")
+        elif box_state == "WHIPSAW_RECOVERED":
+            status = "휩쏘 방어 — 철회선 장중/직전일 이탈 후 종가 복귀"
+        elif box_state == "INVALIDATED":
+            status = "이탈 확정 — 논리 철회선 연속 종가 이탈"
+        elif b0["low"] <= lv <= b0["high"]:
+            status = "장중 터치 후 위 마감" if b0["close"] >= lv else "장중 터치 후 아래 마감"
         elif abs(dist) <= 0.5:
             status = "터치 직전 (0.5% 이내)"
-        elif last["close"] > lv:
+        elif b0["close"] > lv:
             status = "위에서 유지"
         else:
             status = "아래에서 눌림"
-        return {"line_id": line["id"], "ticker": line["ticker"], "type": ltype, "role": line.get("role"), "note": line.get("note", ""), "level": round(lv, 4), "close": last["close"], "distance_pct": round(dist, 2), "status": status}
-    return {"line_id": line["id"], "ticker": line["ticker"], "type": ltype, "role": line.get("role"), "note": line.get("note", ""), "status": "참고 도형"}
+        return {
+            **base_meta,
+            "level": round(lv, 4),
+            "close": b0["close"],
+            "confirm_days": confirm_days,
+            "box_state": box_state,
+            "box_state_label": BOX_STATE_LABELS.get(box_state),
+            "distance_pct": round(dist, 2),
+            "recent_3d": recent_3d,
+            "status": status,
+        }
+    return {**base_meta, "box_state": None, "box_state_label": None, "status": "참고 도형"}
 
 
-def sync_bundle_macro_atlas(macro_atlas):
-    """app/data/sample_bundle.js의 FACTS_STATIC.macro_atlas를 최신 수집 결과로 동기화해요."""
+def sync_bundle_facts(macro_atlas, line_hits=None, futures_hits=None):
+    """app/data/sample_bundle.js의 FACTS_STATIC(macro_atlas, line_hits)를 최신 수집 결과로 동기화해요."""
     if not os.path.exists(BUNDLE_PATH):
         return
     raw = open(BUNDLE_PATH, "r", encoding="utf-8").read()
     prefix, body = raw.split("window.CR_SAMPLE = ", 1)
     bundle = json.loads(body.rstrip().rstrip(";"))
-    bundle["FACTS_STATIC"]["macro_atlas"] = macro_atlas
+    if macro_atlas:
+        bundle["FACTS_STATIC"]["macro_atlas"] = macro_atlas
+    if line_hits is not None:
+        bundle["FACTS_STATIC"]["line_hits"] = line_hits
+    if futures_hits is not None:
+        bundle["FACTS_STATIC"]["futures_line_hits"] = futures_hits
     with open(BUNDLE_PATH, "w", encoding="utf-8") as f:
         f.write(prefix + "window.CR_SAMPLE = ")
         json.dump(bundle, f, ensure_ascii=False, separators=(",", ":"))
@@ -400,18 +493,24 @@ def sync_bundle_macro_atlas(macro_atlas):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Curve Report v2.1 1단계 수집·계산관")
+    parser = argparse.ArgumentParser(description="Curve Report v2.2 1단계 수집·계산관")
     parser.add_argument("--offline", action="store_true", help="외부 수집 없이 로컬 번들로 선 판정만 계산")
     args = parser.parse_args()
 
     lines_doc = load_json(os.path.join(DATA_DIR, "lines.json"), {"lines": []})
     facts = load_json(os.path.join(DATA_DIR, "facts.json"), {})
 
-    if args.offline:
+    bundle_bars = {}
+    bundle_atlas = None
+    if os.path.exists(BUNDLE_PATH):
         raw = open(BUNDLE_PATH, "r", encoding="utf-8").read()
         bundle = json.loads(raw.split("window.CR_SAMPLE = ", 1)[1].rstrip().rstrip(";"))
-        bars_map = bundle.get("BARS", {})
-        macro_atlas = facts.get("macro_atlas") or bundle.get("FACTS_STATIC", {}).get("macro_atlas")
+        bundle_bars = bundle.get("BARS", {})
+        bundle_atlas = bundle.get("FACTS_STATIC", {}).get("macro_atlas")
+
+    if args.offline:
+        bars_map = bundle_bars
+        macro_atlas = facts.get("macro_atlas") or bundle_atlas
     else:
         fred_map = {}
         for fid in FRED_SERIES:
@@ -438,9 +537,10 @@ def main():
             ]
 
         macro_atlas = build_macro_atlas(fred_map, yf_map)
-        bars_map = yf_map
+        # 개별 종목 차트 선까지 모두 5상태 판독할 수 있도록 번들 시세 위에 실시간 시세를 겹침
+        bars_map = {**bundle_bars, **yf_map}
 
-    # 선물 요약 + 사용자 선 판정
+    # 선물 요약 + 사용자 선 5상태 정밀 판정
     futures_summary = {}
     for sym in ("NQ=F", "ES=F"):
         bars = bars_map.get(sym)
@@ -464,10 +564,14 @@ def main():
     facts["futures_line_hits"] = futures_hits
     save_json(os.path.join(DATA_DIR, "facts.json"), facts)
 
-    if macro_atlas and not args.offline:
-        sync_bundle_macro_atlas(macro_atlas)
+    sync_bundle_facts(macro_atlas if not args.offline else None, line_hits, futures_hits)
 
-    print(f"COLLECT OK: macro_atlas={macro_atlas['count'] if macro_atlas else 0}/16, futures={list(futures_summary.keys())}, line_hits={len(line_hits)}, futures_hits={len(futures_hits)}")
+    box_counts = {}
+    for h in line_hits:
+        bs = h.get("box_state")
+        if bs:
+            box_counts[bs] = box_counts.get(bs, 0) + 1
+    print(f"COLLECT OK: macro_atlas={macro_atlas['count'] if macro_atlas else 0}/16, futures={list(futures_summary.keys())}, line_hits={len(line_hits)}, box_states={box_counts}")
     if macro_atlas:
         for it in macro_atlas["items"]:
             print(f"  [{it['axis']:8s}] {it['id']:8s} {it['name']:22s} = {it['value']}{it['unit']} (1M {it['chg_1m']:+}{it['chg_1m_unit']}, 3M위치 {it['pos_3m_pct']}%, pts={len(it['history'])}) | {it['sub_label']}: {it['sub_value']}")

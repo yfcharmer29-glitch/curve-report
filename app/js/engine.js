@@ -156,42 +156,52 @@
     return null;
   }
 
+  function parseConfirmDays(line) {
+    const rule = `${line.whipsaw_rule || ''} ${line.note || ''}`;
+    if (/2거래일|이틀 연속|2일 연속|1거래일 내 복귀|다음 날 복귀/.test(rule)) return 2;
+    if (/즉시 철회|당일 종가 이탈|1거래일 이탈|종가 이탈 시 즉시/.test(rule)) return 1;
+    return 2;
+  }
+
   function judgeLine(line) {
     const bars = S.BARS[line.ticker];
-    if (!bars) return { status: '시세 없음', tone: 'muted' };
+    if (!bars || bars.length < 2) return { status: '시세 없음', tone: 'muted', box_state: null };
     const bDates = bars.map(b => b.time);
     const n = bars.length - 1, last = bars[n], prev = bars[n - 1];
+    const confirmDays = parseConfirmDays(line);
+
     if (line.type === 'zone') {
       const i1 = idxForDate(line.t1, bDates), i2 = idxForDate(line.t2, bDates);
       const top = Math.max(line.top, line.bottom), bot = Math.min(line.top, line.bottom);
-      if (!line.extend && n > i2) return { status: '박스 기간 종료', tone: 'muted', level: null };
-      if (n < Math.min(i1, i2)) return { status: '박스 시작 전', tone: 'muted', level: null };
-      const after = bars.slice(Math.max(i1, i2) + 1);
-      const enteredSince = after.some(b => b.low <= top && b.high >= bot);
+      if (!line.extend && n > i2) return { status: '박스 기간 종료', tone: 'muted', level: null, box_state: null };
+      if (n < Math.min(i1, i2)) return { status: '박스 시작 전', tone: 'muted', level: null, box_state: null };
       const mid = (top + bot) / 2;
-      let status, tone;
+      let status, tone, box_state;
       if (last.close > top) {
-        if (prev.close <= top) { status = '박스 위 돌파 (오늘)'; tone = 'up'; }
-        else if (!enteredSince) { status = '박스 위 대기 (미도달)'; tone = 'neutral'; }
-        else if (last.low <= top) { status = '박스 터치 후 위 마감 (지지 확인)'; tone = 'up'; }
-        else { status = '박스 위 유지'; tone = 'up'; }
+        box_state = 'BREAKOUT_UP'; tone = 'up';
+        status = prev.close <= top ? '상단 돌파 (BREAKOUT_UP)' : (last.low <= top ? '상단 지지 후 돌파 유지' : '박스 상단 위 유지');
       } else if (last.close >= bot) {
-        if (last.low < bot) { status = '유동성 스윕 (꼬리로 아래 찍고 복귀)'; tone = 'up'; }
-        else { status = '박스 안 진입'; tone = 'neutral'; }
+        if (last.low < bot) { box_state = 'WHIPSAW_RECOVERED'; status = '휩쏘 방어 (장중 하단 이탈 후 종가 복귀)'; tone = 'up'; }
+        else if (prev.close < bot) { box_state = 'WHIPSAW_RECOVERED'; status = '휩쏘 방어 (직전일 이탈 후 당일 복귀)'; tone = 'up'; }
+        else { box_state = 'IN_BOX'; status = '박스 내부 수렴 중 (IN_BOX)'; tone = 'neutral'; }
       } else {
-        status = prev.close >= bot ? '박스 아래 이탈 (오늘)' : '박스 아래 머묾'; tone = 'down';
+        if (confirmDays <= 1 || prev.close < bot) {
+          box_state = 'INVALIDATED'; status = '이탈 확정 · 논리 철회 (INVALIDATED)'; tone = 'down';
+        } else {
+          box_state = 'BREACH_DAY1'; status = '하단 이탈 1일차 경계 (BREACH_DAY1)'; tone = 'warn';
+        }
       }
-      return { status, tone, level: null, top, bot, distance_pct: pct(last.close, mid) };
+      return { status, tone, box_state, level: null, top, bot, distance_pct: pct(last.close, mid) };
     }
     if (line.type === 'channel') {
       const i1 = idxForDate(line.p1.time, bDates), i2 = idxForDate(line.p2.time, bDates);
       const base = i1 === i2 ? line.p2.price : line.p1.price + (line.p2.price - line.p1.price) * (n - i1) / (i2 - i1);
       const other = base + (line.offset || 0);
       const top = Math.max(base, other), bot = Math.min(base, other);
-      let status = '채널 안에서 움직임', tone = 'neutral';
-      if (last.close > top) { status = '채널 상단 돌파'; tone = 'up'; }
-      else if (last.close < bot) { status = '채널 하단 이탈'; tone = 'down'; }
-      return { status, tone, level: (top + bot) / 2, distance_pct: pct(last.close, (top + bot) / 2) };
+      let status = '채널 안에서 움직임', tone = 'neutral', box_state = 'IN_BOX';
+      if (last.close > top) { status = '채널 상단 돌파'; tone = 'up'; box_state = 'BREAKOUT_UP'; }
+      else if (last.close < bot) { status = '채널 하단 이탈'; tone = 'down'; box_state = prev.close < bot ? 'INVALIDATED' : 'BREACH_DAY1'; }
+      return { status, tone, box_state, level: (top + bot) / 2, distance_pct: pct(last.close, (top + bot) / 2) };
     }
     if (line.type === 'fib') {
       const hi = Math.max(line.p1.price, line.p2.price), lo = Math.min(line.p1.price, line.p2.price);
@@ -201,17 +211,31 @@
       if (last.close > hi) { status = '피보나치 고점 위 돌파'; tone = 'up'; }
       else if (last.close < lo) { status = '피보나치 저점 이탈'; tone = 'down'; }
       else if (last.close >= f618 && last.close <= f382) { status = '황금 되돌림 구간 (0.382~0.618)'; tone = 'up'; }
-      return { status, tone, level: (hi + lo) / 2, distance_pct: pct(last.close, (hi + lo) / 2) };
+      return { status, tone, box_state: null, level: (hi + lo) / 2, distance_pct: pct(last.close, (hi + lo) / 2) };
     }
     const lv = lineLevelAt(line, n, bDates), lvPrev = lineLevelAt(line, n - 1, bDates);
-    let status, tone;
+    const isInvalRole = line.role === '논리 철회선' || line.role === '가설무효';
+    const isTargetRole = line.role === '돌파 목표선' || line.role === '익절/유동성';
+    let status, tone, box_state = null;
+    if (isInvalRole) {
+      if (last.close < lv) {
+        if (confirmDays <= 1 || prev.close < lvPrev) { box_state = 'INVALIDATED'; status = '이탈 확정 · 논리 철회 (INVALIDATED)'; tone = 'down'; }
+        else { box_state = 'BREACH_DAY1'; status = '철회선 이탈 1일차 경계 (BREACH_DAY1)'; tone = 'warn'; }
+      } else if (last.low < lv || prev.close < lvPrev) {
+        box_state = 'WHIPSAW_RECOVERED'; status = '휩쏘 방어 (철회선 이탈 후 종가 복귀)'; tone = 'up';
+      } else {
+        box_state = 'IN_BOX'; status = '철회선 위 유지'; tone = 'up';
+      }
+      return { status, tone, box_state, level: lv, distance_pct: pct(last.close, lv) };
+    }
+    if (isTargetRole && last.close >= lv) box_state = 'BREAKOUT_UP';
     if (prev.close < lvPrev && last.close >= lv) { status = '오늘 상향 돌파'; tone = 'up'; }
     else if (prev.close > lvPrev && last.close <= lv) { status = '오늘 하향 이탈'; tone = 'down'; }
     else if (last.low <= lv && last.high >= lv) { status = last.close >= lv ? '장중 터치 후 위 마감' : '장중 터치 후 아래 마감'; tone = 'neutral'; }
     else if (Math.abs(pct(last.close, lv)) <= 0.5) { status = '터치 직전 (0.5% 이내)'; tone = 'neutral'; }
     else if (last.close > lv) { status = '위에서 유지'; tone = 'up'; }
     else { status = '아래에서 눌림'; tone = 'down'; }
-    return { status, tone, level: lv, distance_pct: pct(last.close, lv) };
+    return { status, tone, box_state, level: lv, distance_pct: pct(last.close, lv) };
   }
 
   // ---------- 2단 깔때기 ----------

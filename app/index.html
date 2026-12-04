@@ -131,11 +131,17 @@
               <div class="tv-floatbar" id="tvFloatBar" aria-label="선택된 도형 편집">
                 <span class="fb-type" id="fbType">사선</span>
                 <span class="fb-sep"></span>
-                <select id="fbRole" class="fb-select" title="역할 태그">
+                <select id="fbRole" class="fb-select" title="용도 태그">
+                  <option value="지지/방어 박스">지지/방어 박스</option>
+                  <option value="돌파 목표선">돌파 목표선</option>
+                  <option value="논리 철회선">논리 철회선</option>
                   <option value="가설검증">가설검증</option>
                   <option value="가설무효">가설무효</option>
                   <option value="진입관찰">진입관찰</option>
                   <option value="익절/유동성">익절/유동성</option>
+                </select>
+                <select id="fbThesis" class="fb-select" title="연결 시나리오 (thesis_id)">
+                  <option value="">시나리오 미연결</option>
                 </select>
                 <div class="fb-colors" id="fbColors" title="선 색상"></div>
                 <button class="fb-btn" id="fbExtend" title="오른쪽 끝까지 자동 연장">연장</button>
@@ -187,9 +193,23 @@
       <h3 id="dlgTitle">새 선</h3>
       <p id="dlgDesc" class="muted small"></p>
       <div id="dlgPriceRow" class="field"><label>가격<input id="dlgPrice" type="number" step="any"></label></div>
-      <div class="field"><div class="flabel">역할 태그 (AI 리포트 최우선 신호)</div><div id="dlgRoles" class="roles"></div></div>
+      <div class="field"><div class="flabel">용도 태그 (AI 리포트 최우선 신호)</div><div id="dlgRoles" class="roles"></div></div>
+      <div class="field">
+        <label>연결 시나리오 (선택)
+          <select id="dlgThesis">
+            <option value="">연결 없음 (일반 선)</option>
+          </select>
+        </label>
+      </div>
       <div class="field"><div class="flabel">선 색상 (선택)</div><div id="dlgColors" class="colors"></div></div>
-      <div class="field"><label>1줄 각주<input id="dlgNote" maxlength="60" placeholder="예: 여기 종가 이탈하면 가설 폐기"></label></div>
+      <div class="field"><label>1줄 각주<input id="dlgNote" maxlength="80" placeholder="예: 사이버보안 수렴 지지 박스 (깨면 안 되는 구간)"></label></div>
+      <div class="field">
+        <div class="flabel" style="display:flex;justify-content:space-between;align-items:center">
+          <span>휩쏘(Whipsaw) / 판정 규칙 메모</span>
+          <button type="button" class="btn xs" id="dlgFillWhipsaw">기본 규칙 채우기</button>
+        </div>
+        <textarea id="dlgWhipsaw" rows="2" maxlength="180" placeholder="예: 박스 하단 장중 이탈 후 당일 또는 1거래일 내 복귀 시 휩쏘로 유지, 2거래일 연속 종가 이탈 시 논리 철회"></textarea>
+      </div>
       <div class="dlg-btns">
         <button type="button" class="btn danger" id="dlgDelete" style="margin-right:auto;display:none">삭제</button>
         <button type="button" class="btn" id="dlgCancel">취소</button>

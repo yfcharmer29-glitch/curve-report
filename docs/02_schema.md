@@ -47,12 +47,14 @@
     },
     {
       "id": "ln_a77d",
-      "ticker": "NVDA",
+      "ticker": "PANW",
       "type": "zone",
-      "role": "진입관찰",
-      "note": "11월 FVG(가격 공백 구간)",
+      "role": "지지/방어 박스",
+      "thesis_id": "TH_CYBER",
+      "note": "사이버보안 수렴 지지 박스 (깨면 안 되는 구간)",
+      "whipsaw_rule": "박스 하단 장중 이탈 후 당일 또는 1거래일 내 복귀 시 휩쏘(매물 소화)로 유지, 2거래일 연속 종가 이탈 시 논리 철회",
       "t1": "2026-11-10", "t2": "2026-11-14",
-      "top": 176.0, "bottom": 171.0,
+      "top": 388.0, "bottom": 362.0,
       "extend": true
     }
   ]
@@ -61,9 +63,11 @@
 
 | 칸 | 뜻 | 값 |
 |---|---|---|
-| `type` | 도형 종류 | `hline`(수평선) · `trend`(2점 사선) · `zone`(구간 박스) |
-| `role` | 역할 태그 | `가설검증` · `가설무효` · `진입관찰` · `익절/유동성` |
-| `note` | 1줄 각주 | 자유 문장 (40자 이내 권장) |
+| `type` | 도형 종류 | `hline`(수평선) · `trend`(2점 사선) · `ray`(연장 사선) · `channel`(채널) · `zone`(구간 박스) · `fib`(피보나치) |
+| `role` | 용도 태그 | `지지/방어 박스` · `돌파 목표선` · `논리 철회선` · (호환) `가설검증` · `가설무효` · `진입관찰` · `익절/유동성` |
+| `thesis_id` | 연결 시나리오 ID | 예: `TH_CYBER`, `TH_MACRO_MAIN` (빈 값이면 일반 선) |
+| `note` | 1줄 각주 | 자유 문장 |
+| `whipsaw_rule` | 휩쏘/판정 규칙 메모 | 예: `"1일 내 종가 복귀 시 휩쏘 유지, 2거래일 연속 종가 이탈 시 논리 철회"` |
 | `extend` | 오른쪽으로 연장 | `true`면 오늘까지 이어서 계산 |
 
 **사선 오늘 가격 계산법:** 두 점 사이를 **거래일 순번** 기준으로 직선 연장해요.
@@ -145,7 +149,12 @@
     }
   },
   "line_hits": [
-    { "line_id": "ln_8f2a", "ticker": "NVDA", "status": "위에서 유지", "distance_pct": 7.5, "event": null }
+    {
+      "line_id": "ln_a77d", "ticker": "PANW", "type": "zone", "role": "지지/방어 박스",
+      "thesis_id": "TH_CYBER", "whipsaw_rule": "1일 내 복귀 시 휩쏘, 2일 연속 종가 이탈 시 철회",
+      "box_state": "WHIPSAW_RECOVERED", "box_state_label": "휩쏘 방어(유동성 스윕 복귀)",
+      "status": "휩쏘 방어 — 박스 하단 장중 이탈 후 종가 복귀", "distance_pct": 1.2
+    }
   ],
   "predictions": [
     { "id": "pr_001", "ticker": "NVDA", "claim": "종가 기준 $175 위 유지", "prob": 70,
@@ -166,7 +175,7 @@
 | 2단계 정렬 | `eps_accel`(이익 가속도)와 `rs_1m`(상대강도) 2축 순위 평균 |
 | 수평선 판정 | `위에서 유지` · `아래에서 눌림` · `오늘 상향 돌파` · `오늘 하향 이탈` · `터치`(±0.5% 이내) |
 | 사선 판정 | 오늘 선 가격을 구한 뒤 수평선과 같은 규칙 |
-| 박스 판정 | `박스 위 돌파` · `박스 안 진입` · `박스 아래 이탈` · `유동성 스윕`(꼬리만 박스 아래를 찍고 종가는 박스 안/위 복귀) · `미도달` |
+| 박스 5상태 판정 | `IN_BOX`(박스 내부 수렴 중) · `BREAKOUT_UP`(상단 종가 돌파) · `WHIPSAW_RECOVERED`(장중/직전일 하단 이탈 후 종가 즉시 복귀 → 휩쏘 판정) · `BREACH_DAY1`(1일차 종가 이탈 경계) · `INVALIDATED`(사용자 규칙 기준 이탈 확정 → 즉시 철회) |
 | 수익 보호선 | 수익률 +10% 이상이면 본전·10일선·20일선·익절선 대비 위치 점검 |
 | 고이격 경고 | 종가가 20일선 대비 +15% 이상 벌어지면 `고이격` |
 | 역레포 | 잔액 < 1,000억 달러 → `잔액 소진(해석 제외)` |
@@ -233,6 +242,58 @@
 
 - `hypotheses[].state` 값: `유지` · `강화` · `약화` · `폐기`. `alert: true`면 `[경보]` 태그를 붙여요.
 - `strong_opinions[].invalidation`은 **필수**예요. 없으면 감사관이 불합격 처리해요.
+
+## 4-B. `ledger.json` & `ledger_archive.json` — 활성 시나리오(`theses[]`) + 매일 채점 주장(`claims[]`)
+
+```json
+{
+  "version": 3,
+  "updated": "2026-12-03",
+  "theses": [
+    {
+      "id": "TH_MACRO_MAIN",
+      "role": "MAIN",
+      "title": "고금리·AI 부채 경계 속 실적 확인형 보안·소프트웨어 우위",
+      "direction": "LONG",
+      "target_scope": "사이버보안·실적 AI 소프트웨어",
+      "macro_stance": "HIGHER_FOR_LONGER",
+      "premise": "매크로(2년물 4.86%, 실질금리 주도 상승) + 내러티브(AI 빚 사슬 경계) + 정치/정책 이해관계(반도체 대중 수출 규제·상원 청문회 압박 속 기업 보안 지출 방어)",
+      "target_stocks": [
+        { "ticker": "PANW", "reason": "매출·가이던스 동반 상향 + AI 확산에 따른 필수 보안 수요" },
+        { "ticker": "FTNT", "reason": "완만한 마진 개선 + 상대적 저이격 방어" }
+      ],
+      "invalidation_rule": "PANW·FTNT가 사용자 지지 박스 하단을 2거래일 연속 종가 이탈하거나 차기 실적 가이던스 하향",
+      "linked_chart_ids": ["ln_panw_box"],
+      "status": "유지",
+      "started_at": "2026-11-27",
+      "days_active": 6,
+      "box_state": "IN_BOX",
+      "box_history": [{ "date": "2026-12-02", "line_id": "ln_panw_box", "box_state": "IN_BOX", "summary": "수렴 중" }],
+      "history": []
+    }
+  ],
+  "claims": [
+    {
+      "id": "CL_20261202_01",
+      "thesis_id": "TH_MACRO_MAIN",
+      "made_at": "2026-12-01",
+      "claim": "SMH는 반등 고점 $480 저항 아래서 재밀림, 보안·실적 AI가 상대적 방어",
+      "grade": "적중",
+      "grade_date": "2026-12-02",
+      "evidence": "SMH -2.5%(455.42) 재하락, ABNB 보합·보안주 추세 생존"
+    }
+  ],
+  "scorecard": { "graded": 5, "hit": 4, "whipsaw_defended": 1, "invalidated": 0, "hit_rate_pct": 80.0 },
+  "exclusivity_check": { "passed": true, "conflicts": [] },
+  "active": []
+}
+```
+
+- **방향 배타 금지 규칙 (코드·감사관 이중 강제):**
+  1) 동일 `target_scope`에 `LONG`과 `SHORT`가 공존하면 `exclusivity_check.passed = false` → 감사관 즉시 `REJECT`.
+  2) `macro_stance` 정면 충돌 쌍(`HIGHER_FOR_LONGER`/`REFLATION` vs `DISINFLATION_CUTS`/`RECESSION_EASING`)이 활성 시나리오에 동시 존재하면 `REJECT`.
+
+---
 
 ## 5. `narr.json` — 리포트 본문 (v2.1 `story_blocks` 인라인 증거 소환 구조)
 

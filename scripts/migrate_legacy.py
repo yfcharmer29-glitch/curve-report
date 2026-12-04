@@ -201,12 +201,36 @@ def main():
                 nq_copy["role"] = "진입관찰"
                 nq_copy["note"] = "나스닥 선물 핵심 지지·관찰 박스 (기존 작도 이관)"
                 lines_v2.append(nq_copy)
-    # ES=F 기본 기준선 1개 (작업대에서 자유롭게 드래그·수정·삭제 가능)
+    # ES=F 기본 기준선 1개 + 활성 시나리오(TH_MAIN_CYBER · TH_SUB_POWER · TH_SUB_SEMI_WAIT) 연동 박스/선 3개 (작업대에서 자유 수정 가능)
     if not any(l["ticker"] == "ES=F" for l in lines_v2):
         lines_v2.append({
-            "id": "es_key_top", "ticker": "ES=F", "type": "hline", "role": "가설검증",
+            "id": "es_key_top", "ticker": "ES=F", "type": "hline", "role": "돌파 목표선",
             "price": 7450.0, "note": "S&P 500 선물 상단 돌파 확인선 (작업대에서 위치 조정 가능)", "color": "#1E3A5F",
         })
+    lines_v2.extend([
+        {
+            "id": "ln_panw_box", "ticker": "PANW", "type": "zone", "role": "지지/방어 박스",
+            "thesis_id": "TH_MAIN_CYBER",
+            "t1": "2026-11-18", "t2": "2026-12-02", "top": 412.0, "bottom": 390.0, "extend": True,
+            "note": "사이버보안 대표주 지지·방어 박스 (깨면 안 되는 구간)",
+            "whipsaw_rule": "박스 하단($390) 장중 이탈 후 당일 또는 1거래일 내 복귀 시 휩쏘(매물 소화)로 유지, 2거래일 연속 종가 이탈 시 논리 철회",
+            "color": "#1E3A5F",
+        },
+        {
+            "id": "ln_pwr_inval", "ticker": "PWR", "type": "hline", "role": "논리 철회선",
+            "thesis_id": "TH_SUB_POWER", "price": 638.22,
+            "note": "PWR 200일선 논리 철회선 — 인허가 개혁법 반등 안착 기준",
+            "whipsaw_rule": "장중 이탈 후 당일 복귀 시 휩쏘 유지, 2거래일 연속 종가 이탈 시 정책 시공 시나리오 즉시 철회",
+            "color": "#991B1B",
+        },
+        {
+            "id": "ln_smh_target", "ticker": "SMH", "type": "hline", "role": "돌파 목표선",
+            "thesis_id": "TH_SUB_SEMI_WAIT", "price": 480.0,
+            "note": "반도체 반등 저항선 $480 — 거래량 동반 종가 돌파 시 대기 시나리오 종료",
+            "whipsaw_rule": "종가로 $480 돌파 안착 시 관망 시나리오 완료",
+            "color": "#1D6F42",
+        },
+    ])
     lines_doc = {"version": 2, "updated_at": meta["updated"], "migrated_from": "D/draw.json (2026-12-02)", "lines": lines_v2}
     save_json(os.path.join(OUT_DATA, "lines.json"), lines_doc)
 
@@ -803,7 +827,13 @@ def main():
         "DEFAULT_PORTFOLIO": {"version": 2, "holdings": []}, "NEON": neon_v2,
         "NARR": narr_v21, "WEEKLY": weekly_v2, "AUDIT": audit_v2,
         "LEDGER": {
+            "version": 3,
             "updated": ledger_existing.get("updated", meta["asof"]),
+            "theses": ledger_existing.get("theses", []),
+            "archived_theses": archive_existing.get("archived_theses", []),
+            "claims": ledger_existing.get("claims", []),
+            "scorecard": ledger_existing.get("scorecard", {}),
+            "exclusivity_check": ledger_existing.get("exclusivity_check", {"passed": True, "conflicts": []}),
             "active": ledger_existing.get("active", []),
             "archive": archive_existing.get("archived", []),
             "today_pivots": ledger_existing.get("today_pivots", []),

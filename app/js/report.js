@@ -334,6 +334,103 @@
         </dl>
       </aside>`).join('') : '';
 
+    // [진행 중인 핵심 시나리오 & 어제 주장 채점판] — 도입부 직하단 FT 요약 블록
+    const thesesList = ledgerData.theses || [];
+    const claimsList = ledgerData.claims || [];
+    const sc = ledgerData.scorecard || { graded: 0, hit: 0, whipsaw_defended: 0, wrong_invalidated: 0, hit_rate_pct: null, small_sample: true };
+    const exChk = ledgerData.exclusivity_check || { passed: true, conflicts: [] };
+
+    const BOX_META = {
+      IN_BOX: { label: '박스 수렴 중', tone: 'neutral' },
+      BREAKOUT_UP: { label: '상단 돌파', tone: 'up' },
+      WHIPSAW_RECOVERED: { label: '휩쏘 방어', tone: 'up' },
+      BREACH_DAY1: { label: '하단 이탈 1일차 경계', tone: 'warn' },
+      INVALIDATED: { label: '이탈 확정 · 철회', tone: 'down' },
+    };
+    const GRADE_TONE = { '적중': 'up', '휩쏘 방어': 'up', '진행 중': 'neutral', '틀림·철회': 'down', '오답': 'down' };
+
+    const liveBoxForThesis = (th) => {
+      const linked = lines.filter(l => (l.thesis_id && l.thesis_id === th.id) || (th.linked_chart_ids || []).includes(l.id));
+      const prio = { INVALIDATED: 5, BREACH_DAY1: 4, WHIPSAW_RECOVERED: 3, BREAKOUT_UP: 2, IN_BOX: 1 };
+      let best = null, bestLine = null;
+      for (const l of linked) {
+        const j = E.judgeLine(l);
+        if (j.box_state && (!best || (prio[j.box_state] || 0) > (prio[best.box_state] || 0))) {
+          best = j; bestLine = l;
+        }
+      }
+      if (best) return { state: best.box_state, line: bestLine, status: best.status };
+      if (th.box_state) return { state: th.box_state, line: linked[0] || null, status: th.box_summary || '' };
+      return { state: null, line: linked[0] || null, status: '' };
+    };
+
+    const thesisBoardHtml = thesesList.length ? `
+      <section class="thesis-board" id="thesisBoard">
+        <div class="tb-head">
+          <div>
+            <div class="ch-kicker">ACTIVE THESES &amp; DAILY SCORECARD</div>
+            <h2 class="tb-h2">진행 중인 핵심 시나리오 &amp; 어제 주장 채점판</h2>
+          </div>
+          <div class="tb-badges">
+            ${U.toneChip(exChk.passed ? '방향 배타 검수 통과' : '방향 충돌 감지', exChk.passed ? 'up' : 'down')}
+            <span class="chip tnum">채점 ${sc.graded}건 · 방어포함 적중률 ${sc.hit_rate_pct === null ? '-' : sc.hit_rate_pct + '%'}${sc.small_sample ? ' (표본 부족 · 참고용)' : ''}</span>
+          </div>
+        </div>
+        <div class="tb-list">
+          ${thesesList.map(th => {
+            const lb = liveBoxForThesis(th);
+            const bm = lb.state ? BOX_META[lb.state] : null;
+            const liveStatus = lb.state === 'WHIPSAW_RECOVERED' ? '휩쏘 방어' : (lb.state === 'INVALIDATED' ? '훼손(철회)' : (th.status || '유지'));
+            const stTone = liveStatus === '강화' || liveStatus === '휩쏘 방어' ? 'up' : liveStatus === '약화' ? 'warn' : liveStatus === '훼손(철회)' ? 'down' : 'neutral';
+            return `
+              <div class="tb-card ${th.role === 'MAIN' ? 'is-main' : ''}">
+                <div class="tb-top">
+                  <span class="tb-role ${th.role === 'MAIN' ? 'is-main' : ''}">${esc(th.role || 'SUB')}</span>
+                  <span class="chip">${esc(th.direction || 'NEUTRAL')}</span>
+                  <span class="muted small">${esc(th.target_scope || '')}</span>
+                  <span class="tb-right">
+                    <span class="chip tnum">${th.days_active || 1}일째</span>
+                    ${bm ? U.toneChip('차트 ' + bm.label, bm.tone) : ''}
+                    ${U.toneChip(liveStatus, stTone)}
+                  </span>
+                </div>
+                <div class="tb-title">${esc(th.title || '')}</div>
+                <div class="tb-stocks">
+                  ${(th.target_stocks || []).map(st => `<button type="button" class="tb-tk" data-chart="${esc(st.ticker)}"><b>${esc(st.ticker)}</b></button>`).join('')}
+                  ${lb.line ? `<span class="muted small">· 연결 차트: <b class="tk-link" data-chart="${esc(lb.line.ticker)}">${esc(lb.line.ticker)}</b> ${esc(lb.line.role || '')}</span>` : ''}
+                </div>
+                <details class="tb-more">
+                  <summary>매크로·정치/정책 근거 · 종목 선정 이유 · 논리 철회 기준 보기</summary>
+                  <dl class="rebut-dl compact">
+                    <div><dt>핵심 근거</dt><dd>${esc(th.premise || '')}</dd></div>
+                    <div><dt>주목 종목</dt><dd>${(th.target_stocks || []).map(st => `<b class="tk-link" data-chart="${esc(st.ticker)}">${esc(st.ticker)}</b> ${esc(st.reason || '')}`).join(' / ')}</dd></div>
+                    <div><dt>논리 철회 기준</dt><dd class="rebut-trigger">${esc(th.invalidation_rule || '')}</dd></div>
+                    ${lb.line?.whipsaw_rule ? `<div><dt>내 휩쏘 규칙</dt><dd>${esc(lb.line.whipsaw_rule)}</dd></div>` : ''}
+                  </dl>
+                </details>
+              </div>`;
+          }).join('')}
+        </div>
+        ${claimsList.length ? `
+          <div class="tb-claims">
+            <div class="tb-subhd">어제 핵심 주장의 오늘 채점 결과 <span class="muted small tnum">(적중 ${sc.hit} · 휩쏘 방어 ${sc.whipsaw_defended} · 틀림·철회 ${sc.wrong_invalidated} · 진행 중 ${sc.in_progress})</span></div>
+            <div class="table-scroll">
+              <table class="simple">
+                <thead><tr><th>시나리오</th><th>핵심 주장</th><th>채점</th><th>확인 근거</th></tr></thead>
+                <tbody>
+                  ${claimsList.slice(0, 6).map(c => `
+                    <tr>
+                      <td class="tnum"><b>${esc(c.thesis_id || '-')}</b><br><small class="muted">${esc(c.made_at || '')}</small></td>
+                      <td>${esc(c.claim || '')}</td>
+                      <td class="verdict-cell">${U.toneChip(c.grade || '진행 중', GRADE_TONE[c.grade] || 'neutral')}</td>
+                      <td class="muted">${esc(c.evidence || '')}</td>
+                    </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>` : ''}
+      </section>` : '';
+
     const thesisHtml = `
       <header class="paper-head">
         <div class="paper-kicker tnum">CURVE REPORT · ${F.date} · 미국장 ${F.market_date} 마감 기준 · ${dataTag}</div>
@@ -345,6 +442,7 @@
         </div>
       </header>
       ${pivotBannerHtml}
+      ${thesisBoardHtml}
       <details class="macro-box ${inflection ? 'is-inflection' : ''}" ${inflection ? 'open' : ''}>
         <summary><i class="sdot ${inflection ? 'sdot-warn' : 'sdot-up'}"></i>${inflection ? '변곡점 감지 — 거시 지표 상세 자동 펼침' : '평시 모드 — 거시 지표 상세 (눌러서 펼치기)'}</summary>
         ${inflection ? `<div class="checks">${F.macro.inflection.reasons.map(r => U.toneChip(r, 'warn')).join('')}</div>${paras(N.macro_box, lines)}` : '<p class="muted small">오늘은 큰 거시 변곡점이 없어요. 위 핵심 요약과 상단 신호등만 확인하면 충분해요.</p>'}
@@ -417,7 +515,14 @@
           id: h.id, layer: h.layer || '', title: h.title, status: h.state,
           alert: !!h.alert, statement: h.basis, kill: '', note: h.basis, history: [],
         }));
-    const archivedHyps = ledgerData.archive || [];
+    const archivedHyps = [
+      ...(ledgerData.archived_theses || []).map(t => ({
+        id: t.id, layer: `${t.role || 'THESIS'} · ${t.direction || ''}`, title: t.title,
+        archived_at: t.archived_at || t.asof, why_broken: t.why_broken, statement: t.premise,
+        kill: t.invalidation_rule, history: t.history || [], replaced_by: t.replaced_by,
+      })),
+      ...(ledgerData.archive || []),
+    ];
 
     const renderStressTag = (st) => {
       if (!st) return '';

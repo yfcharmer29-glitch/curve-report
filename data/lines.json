@@ -811,10 +811,47 @@
       "id": "es_key_top",
       "ticker": "ES=F",
       "type": "hline",
-      "role": "가설검증",
+      "role": "돌파 목표선",
       "price": 7450.0,
       "note": "S&P 500 선물 상단 돌파 확인선 (작업대에서 위치 조정 가능)",
       "color": "#1E3A5F"
+    },
+    {
+      "id": "ln_panw_box",
+      "ticker": "PANW",
+      "type": "zone",
+      "role": "지지/방어 박스",
+      "thesis_id": "TH_MAIN_CYBER",
+      "t1": "2026-11-18",
+      "t2": "2026-12-02",
+      "top": 412.0,
+      "bottom": 390.0,
+      "extend": true,
+      "note": "사이버보안 대표주 지지·방어 박스 (깨면 안 되는 구간)",
+      "whipsaw_rule": "박스 하단($390) 장중 이탈 후 당일 또는 1거래일 내 복귀 시 휩쏘(매물 소화)로 유지, 2거래일 연속 종가 이탈 시 논리 철회",
+      "color": "#1E3A5F"
+    },
+    {
+      "id": "ln_pwr_inval",
+      "ticker": "PWR",
+      "type": "hline",
+      "role": "논리 철회선",
+      "thesis_id": "TH_SUB_POWER",
+      "price": 638.22,
+      "note": "PWR 200일선 논리 철회선 — 인허가 개혁법 반등 안착 기준",
+      "whipsaw_rule": "장중 이탈 후 당일 복귀 시 휩쏘 유지, 2거래일 연속 종가 이탈 시 정책 시공 시나리오 즉시 철회",
+      "color": "#991B1B"
+    },
+    {
+      "id": "ln_smh_target",
+      "ticker": "SMH",
+      "type": "hline",
+      "role": "돌파 목표선",
+      "thesis_id": "TH_SUB_SEMI_WAIT",
+      "price": 480.0,
+      "note": "반도체 반등 저항선 $480 — 거래량 동반 종가 돌파 시 대기 시나리오 종료",
+      "whipsaw_rule": "종가로 $480 돌파 안착 시 관망 시나리오 완료",
+      "color": "#1D6F42"
     }
   ]
 }

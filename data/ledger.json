@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "updated": "2026-12-02",
   "target_range": [
     8,
@@ -756,5 +756,202 @@
       ]
     }
   ],
-  "today_pivots": []
+  "today_pivots": [],
+  "theses": [
+    {
+      "id": "TH_MAIN_CYBER",
+      "role": "MAIN",
+      "title": "고금리·수출 규제 속 실적 확인형 사이버보안·AI 활용주 우위",
+      "direction": "LONG",
+      "target_scope": "사이버보안·실적 AI 소프트웨어",
+      "macro_stance": "HIGHER_FOR_LONGER",
+      "premise": "매크로(미 2년물 4.86%·실질금리 주도 상승)와 신용 내러티브(AI 데이터센터 채권 가산금리 +118bp), 그리고 정치/정책 이해관계(대중 반도체 수출 규제 및 상원 청문회 압박)가 맞물려 하드웨어 변동성이 커진 사이, 기업 보안·플랫폼 실적주로 자금이 방어적으로 이동해요.",
+      "target_stocks": [
+        {
+          "ticker": "PANW",
+          "reason": "매출·연간 가이던스 동반 상향, AI 도입 확산에 따른 필수 보안 예산 방어"
+        },
+        {
+          "ticker": "FTNT",
+          "reason": "완만한 마진 개선과 상대적 저이격 추세 유지"
+        },
+        {
+          "ticker": "ABNB",
+          "reason": "설비투자 부담이 적은 플랫폼 현금흐름과 120억 달러 자사주 매입 여력"
+        }
+      ],
+      "invalidation_rule": "PANW 사용자 지지 박스 하단을 2거래일 연속 종가 이탈하거나 차기 실적 이익 추정치가 하향 전환되면 즉시 철회해요.",
+      "linked_chart_ids": [
+        "ln_panw_box"
+      ],
+      "status": "휩쏘 방어",
+      "started_at": "2026-11-27",
+      "asof": "2026-12-02",
+      "days_active": 6,
+      "box_state": "WHIPSAW_RECOVERED",
+      "box_history": [
+        {
+          "date": "2026-12-02",
+          "line_id": "ln_panw_box",
+          "ticker": "PANW",
+          "box_state": "WHIPSAW_RECOVERED",
+          "summary": "휩쏘 방어 — 장중 하단 이탈 후 당일 종가 복귀"
+        }
+      ],
+      "history": [
+        {
+          "date": "2026-11-27",
+          "status": "유지",
+          "note": "AI 빚 사슬 경계 속 'AI로 버는 쪽·보안' 대표 시나리오 개시"
+        },
+        {
+          "date": "2026-12-02",
+          "status": "휩쏘 방어",
+          "note": "[PANW 휩쏘 방어] 휩쏘 방어 — 장중 하단 이탈 후 당일 종가 복귀 — 기존 시나리오를 유지해요."
+        }
+      ],
+      "box_summary": "휩쏘 방어 — 장중 하단 이탈 후 당일 종가 복귀"
+    },
+    {
+      "id": "TH_SUB_POWER",
+      "role": "SUB",
+      "title": "미국 하원 인허가 개혁법 통과에 따른 전력망 시공 재평가 관찰",
+      "direction": "LONG",
+      "target_scope": "전력망 시공·전기 인력",
+      "macro_stance": "HIGHER_FOR_LONGER",
+      "premise": "정치/정책 이해관계(하원 송전선 인허가 개혁법 249-176 통과·소송 기한 6년→150일 단축)가 고금리 환경에서도 전력망 투자 가시성을 열어주어, 200일선 회복 뒤 사흘째 안착을 시험해요.",
+      "target_stocks": [
+        {
+          "ticker": "PWR",
+          "reason": "북미 송전선·데이터센터 전기 인프라 시공 1등, 인허가 개혁법 직접 수혜"
+        },
+        {
+          "ticker": "STRL",
+          "reason": "데이터센터 부지·전기 인프라 시공 동반 강세"
+        }
+      ],
+      "invalidation_rule": "PWR가 200일선 논리 철회선 아래로 2거래일 연속 종가 이탈하거나 법안 시행 지연이 공시되면 즉시 철회해요.",
+      "linked_chart_ids": [
+        "ln_pwr_inval"
+      ],
+      "status": "유지",
+      "started_at": "2026-12-01",
+      "asof": "2026-12-02",
+      "days_active": 2,
+      "box_state": "IN_BOX",
+      "box_history": [
+        {
+          "date": "2026-12-02",
+          "line_id": "ln_pwr_inval",
+          "ticker": "PWR",
+          "box_state": "IN_BOX",
+          "summary": "위에서 유지"
+        }
+      ],
+      "history": [
+        {
+          "date": "2026-12-01",
+          "status": "유지",
+          "note": "인허가 개혁법 통과 확인으로 기존 하루짜리 반등 판단을 고치고 SUB 시나리오 편입"
+        },
+        {
+          "date": "2026-12-02",
+          "status": "유지",
+          "note": "PWR +4.2% 이틀 연속 상승으로 200일선 +6.5% 안착 시험 중"
+        }
+      ],
+      "box_summary": "위에서 유지"
+    },
+    {
+      "id": "TH_SUB_SEMI_WAIT",
+      "role": "SUB",
+      "title": "반도체(SMH) $480 저항선 아래 변동성 소화 및 수출 규제 경계",
+      "direction": "NEUTRAL",
+      "target_scope": "반도체 하드웨어(SMH)",
+      "macro_stance": "HIGHER_FOR_LONGER",
+      "premise": "한국 11월 반도체 수출 629.8억 달러 사상 최대에도, 정치/정책 이해관계(11/19 수출 규정·12/3 엔비디아 상원 청문회)와 최상위 GPU 임대료 하락 보도가 반등 고점 $480 돌파를 막고 있어요.",
+      "target_stocks": [
+        {
+          "ticker": "SMH",
+          "reason": "반등 저항 $480 돌파 여부가 반도체 재진입 판단 기준선"
+        }
+      ],
+      "invalidation_rule": "SMH가 $480 돌파 목표선을 거래량 동반 종가로 돌파 안착하면 대기 시나리오를 종료하고 상승 추세로 전환해요.",
+      "linked_chart_ids": [
+        "ln_smh_target"
+      ],
+      "status": "유지",
+      "started_at": "2026-11-27",
+      "asof": "2026-12-02",
+      "days_active": 6,
+      "box_state": null,
+      "box_history": [],
+      "history": [
+        {
+          "date": "2026-11-27",
+          "status": "유지",
+          "note": "SMH 반등 고점 $480 아래 매물 소화 확인까지 관망 개시"
+        },
+        {
+          "date": "2026-12-02",
+          "status": "유지",
+          "note": "SMH -2.5%(455.42) 마감, $480 저항 아래 약세 유지"
+        }
+      ]
+    }
+  ],
+  "claims": [
+    {
+      "id": "CL_20261202_01",
+      "thesis_id": "TH_SUB_SEMI_WAIT",
+      "made_at": "2026-12-01",
+      "claim": "반도체 ETF(SMH)는 반등 고점 $480 저항선 아래에서 재차 밀린다",
+      "grade": "적중",
+      "grade_date": "2026-12-02",
+      "evidence": "12/2 종가 $455.42(-2.5%) 마감으로 $480 저항 판단이 들어맞았어요."
+    },
+    {
+      "id": "CL_20261202_02",
+      "thesis_id": "TH_MAIN_CYBER",
+      "made_at": "2026-12-01",
+      "claim": "반도체 투매가 나와도 실적 보안·플랫폼주(PANW·ABNB)는 지지 구간을 방어한다",
+      "grade": "휩쏘 방어",
+      "grade_date": "2026-12-02",
+      "evidence": "장중 흔들림에도 ABNB 보합권(-0.1%) 마감·보안주 추세 방어로 기존 시나리오를 지켰어요."
+    },
+    {
+      "id": "CL_20261202_03",
+      "thesis_id": "TH_SUB_POWER",
+      "made_at": "2026-12-01",
+      "claim": "PWR 반등은 재료 없는 하루짜리 기술적 반등에 그친다",
+      "grade": "틀림·철회",
+      "grade_date": "2026-12-02",
+      "evidence": "하원 인허가 개혁법 통과(249-176) 및 이틀 연속 상승으로 200일선 회복 → 기존 판단을 정직하게 철회했어요."
+    },
+    {
+      "id": "CL_20261202_04",
+      "thesis_id": "TH_MAIN_CYBER",
+      "made_at": "2026-12-02",
+      "claim": "PANW는 12/4 고용보고서까지 사용자 지지 박스 하단을 종가로 지켜낸다",
+      "grade": "진행 중",
+      "grade_date": null,
+      "evidence": "내일 엔비디아 상원 청문회 및 12/4 고용보고서 반응으로 자동 채점해요."
+    }
+  ],
+  "scorecard": {
+    "total": 4,
+    "graded": 3,
+    "hit": 1,
+    "whipsaw_defended": 1,
+    "wrong_invalidated": 1,
+    "in_progress": 1,
+    "hit_rate_pct": 66.7,
+    "small_sample": true
+  },
+  "exclusivity_check": {
+    "passed": true,
+    "active_main": 1,
+    "active_sub": 2,
+    "conflicts": []
+  }
 }
