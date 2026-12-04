@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated_at": "2026-12-02",
+  "updated_at": "2026-12-03",
   "groups": [
     {
       "name": "전력·송배전·전기장비",
@@ -187,9 +187,9 @@
       "grade": "자동 편입",
       "items": [
         {
-          "k": "APP",
-          "name": "AppLovin Corp. Class A",
-          "sym": "NASDAQ:APP"
+          "k": "FTNT",
+          "name": "Fortinet Inc.",
+          "sym": "NASDAQ:FTNT"
         },
         {
           "k": "ABNB",
@@ -205,10 +205,6 @@
           "k": "U",
           "name": "Unity Software Inc.",
           "sym": "NYSE:U"
-        },
-        {
-          "k": "FTNT",
-          "name": "포티넷 (보안 피어)"
         }
       ]
     },

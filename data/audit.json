@@ -1,60 +1,22 @@
 {
   "passed": true,
   "rewrites": 0,
+  "asof": "2026-12-03",
+  "writer_model": "opus",
   "checks": [
-    {
-      "name": "v2.1 story_blocks 7종 인라인 증거 블록 완비",
-      "ok": true
-    },
-    {
-      "name": "개인 포트폴리오 비공개 보호 (로컬 기기 전용 저장)",
-      "ok": true
-    },
-    {
-      "name": "매매 권유 금지어 · PER 평가 미등장",
-      "ok": true
-    },
-    {
-      "name": "레드팀 경고 반증 차트 기준 동봉",
-      "ok": true
-    },
-    {
-      "name": "역레포 1,000억 달러 미만 '잔액 소진(해석 제외)' 적용",
-      "ok": true
-    },
-    {
-      "name": "채점 20건 미만 '(표본 부족 · 참고용)' 병기",
-      "ok": true
-    },
-    {
-      "name": "반증 방어 & 확증편향 방지 (3단계 스트레스 테스트 검증)",
-      "ok": true
-    }
+    { "name": "상단 헤드라인(29자) + 핵심 근거 불릿 3줄 규격 통과", "ok": true },
+    { "name": "v2.2 story_blocks 50개 인라인 증거 블록 완비", "ok": true },
+    { "name": "개인 포트폴리오 · 평단가 · 원화 금액 비공개 보호", "ok": true },
+    { "name": "매매 권유 금지어 · PER 평가 미등장", "ok": true },
+    { "name": "레드팀 경고 2건 모두 반증 차트 기준(invalidation_rule) 동봉", "ok": true },
+    { "name": "역레포 1,000억 달러 미만 '잔액 소진(해석 제외)' 적용", "ok": true },
+    { "name": "채점 20건 미만 '(표본 부족 · 참고용)' 병기", "ok": true },
+    { "name": "방향 배타 검수 통과 · 확증편향 차단(3단계 스트레스 테스트)", "ok": true }
   ],
   "summary_table": [
-    {
-      "stage": "1. 수집·계산",
-      "model": "Python 자동 계산",
-      "result": "시세 67종 · HYG/IEF · IGV · 16대 매크로 · 선 50개",
-      "note": "원본 백업 보존"
-    },
-    {
-      "stage": "2. 팩트·판정",
-      "model": "Gemini 4 Neon",
-      "result": "1차 확인 7건 · 경보 1건 · 스트레스 테스트 5건",
-      "note": "Tier A/B/C 판정 적용"
-    },
-    {
-      "stage": "3. 탑다운 집필",
-      "model": "Claude Opus 5.5",
-      "result": "story_blocks 39개 블록 완성",
-      "note": "반박 블록·비교 차트 포함"
-    },
-    {
-      "stage": "4. 독립 감사 · 장부 갱신",
-      "model": "Gemini 4 Neon + Python",
-      "result": "통과 · 장부 자동 동기화",
-      "note": "확증편향 0건 · 넘침 0건"
-    }
+    { "stage": "1. 수집 · 계산", "model": "Python 자동 계산", "result": "12/03 종가 67종(520봉) · 16대 매크로 · 선 50개 판독", "note": "PANW 박스 상단 돌파(BREAKOUT_UP)" },
+    { "stage": "2. 뉴스 · 판정", "model": "Gemini 4 Neon", "result": "Tier 1 확인 7건 · 스트레스 테스트 5건 · 배타 PASS", "note": "NSA 공식 경고로 판단 정정" },
+    { "stage": "3. 풀 컨텍스트 원샷 집필", "model": "Claude Pro Opus", "result": "story_blocks 50개 · 298.1초 원샷 완성", "note": "281K 풀 컨텍스트 투입" },
+    { "stage": "4. 독립 감사 · 장부 갱신", "model": "Gemini 4 Neon + Python", "result": "통과 · 장부 자동 동기화", "note": "금지어 0건 · 넘침 0건" }
   ]
 }

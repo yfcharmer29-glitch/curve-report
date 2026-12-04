@@ -69,7 +69,7 @@ def main():
     fund_hist = load_json("fund_hist.json")
     hist = load_json("hist.json")
     last_inputs = load_json("last_inputs.json")
-    narr_legacy = load_json("2026-12-02.narr.json")
+    narr_legacy = load_json(f"{meta['asof']}.narr.json")
 
     pf_raw = json.loads(last_inputs["D/pf.json"])
     draw_raw = json.loads(last_inputs["D/draw.json"])
@@ -739,18 +739,21 @@ def main():
     }
     save_json(os.path.join(OUT_DATA, "neon_judge.json"), neon_v2)
 
+    report_date = (datetime.date.fromisoformat(meta["asof"]) + datetime.timedelta(days=1)).isoformat()
+    us02y_bars = price_map.get("US02Y", [])
+    us02y_val = round(us02y_bars[-1]["close"], 2) if us02y_bars else 4.88
     facts_v2 = {
-        "date": "2026-12-03", "market_date": meta["asof"], "note": meta.get("note", ""), "benchmark": "SPY",
+        "date": report_date, "market_date": meta["asof"], "note": meta.get("note", ""), "benchmark": "SPY",
         "macro": {
             "hy_oas": {"value": hy_oas_val, "chg_5d_bp": hy_oas_5d_bp, "label": "하이일드 가산금리(%)"},
             "rrp": {"value_bn": rrp_bn, "display": "잔액 소진(해석 제외)" if rrp_bn < 100 else f"{rrp_bn}B"},
-            "inflection": {"triggered": True, "reasons": ["미국 2년물 4.86% · 12/9 연준 금리 인상 경계 유지", "AI 데이터센터 채권 가산금리 확대 및 반도체 ETF(SMH) -2.5% 하락"]},
+            "inflection": {"triggered": True, "reasons": [f"미국 2년물 {us02y_val}% · 12월 FOMC 인상 뒤 1월 추가 인상 논쟁", "NSA 양자내성 암호 경고로 보안주 13~14% 급등 · 비트코인 -10% 급락"]},
         },
         "signals": [
-            {"key": "rate", "label": "돈값", "sub": "2년물 4.86%", "light": "red", "note": "연준 인상 경계"},
-            {"key": "credit", "label": "신용", "sub": "AI 빚·HYG/IEF", "light": "yellow", "note": "AI 채권 가산금리 확대"},
-            {"key": "flow", "label": "수급", "sub": "섹터 이동", "light": "yellow", "note": "반도체 이탈 → 보안·시공"},
-            {"key": "order", "label": "주문", "sub": "실제 출하", "light": "green", "note": "한국 수출·HBM 수요 유지"},
+            {"key": "rate", "label": "돈값", "sub": f"2년물 {us02y_val}%", "light": "red", "note": "12월 인상 · 1월 논쟁"},
+            {"key": "credit", "label": "신용", "sub": "AI 빚·PIMCO 축소", "light": "yellow", "note": "전체 보합 vs AI 채권 갈림"},
+            {"key": "flow", "label": "수급", "sub": "NSA 보안 급등", "light": "yellow", "note": "보안 급등 · SMH 480 아래"},
+            {"key": "order", "label": "주문", "sub": "출하 vs NAND", "light": "yellow", "note": "수출 유지 · 구형 NAND 하락"},
         ],
         "sectors": sector_defs, "fundamentals": fundamentals, "predictions": preds_v2,
         "track_record": {
