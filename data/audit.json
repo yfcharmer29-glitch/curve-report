@@ -1,22 +1,24 @@
 {
   "passed": true,
-  "rewrites": 0,
-  "asof": "2026-12-03",
-  "writer_model": "opus",
+  "rewrites": 2,
+  "asof": "2026-12-04",
+  "writer_model": "neon",
   "checks": [
-    { "name": "상단 헤드라인(29자) + 핵심 근거 불릿 3줄 규격 통과", "ok": true },
-    { "name": "v2.2 story_blocks 50개 인라인 증거 블록 완비", "ok": true },
-    { "name": "개인 포트폴리오 · 평단가 · 원화 금액 비공개 보호", "ok": true },
-    { "name": "매매 권유 금지어 · PER 평가 미등장", "ok": true },
-    { "name": "레드팀 경고 2건 모두 반증 차트 기준(invalidation_rule) 동봉", "ok": true },
+    { "name": "상단 헤드라인(28자) + 핵심 근거 불릿 3줄(34·36·32자) 규격 통과", "ok": true },
+    { "name": "v2.2 story_blocks 34개 인라인 증거 블록 완비", "ok": true },
+    { "name": "수치 충돌 없음 (facts.json 12/4 선물·매크로·SMH 및 12/3 개별 주식 봉 기준 구분)", "ok": true },
+    { "name": "한 문장 숫자 2개 이하(보완 2회 후 위반 0건)", "ok": true },
+    { "name": "매매 권유 금지어 · PER 평가 · 삭제 항목 미등장", "ok": true },
+    { "name": "레드팀 경고 2건 · 강한 의견 모두 반증 차트 기준(invalidation_rule) 동봉", "ok": true },
     { "name": "역레포 1,000억 달러 미만 '잔액 소진(해석 제외)' 적용", "ok": true },
-    { "name": "채점 20건 미만 '(표본 부족 · 참고용)' 병기", "ok": true },
-    { "name": "방향 배타 검수 통과 · 확증편향 차단(3단계 스트레스 테스트)", "ok": true }
+    { "name": "채점 20건 미만(5건) '(표본 부족 · 참고용)' 병기", "ok": true },
+    { "name": "방향 배타 검수 통과 · 확증편향 차단(FED 강화→유지 하향 · TRUST 약화→강화 복귀)", "ok": true },
+    { "name": "사용자 차트 박스·선 정합성 검증 통과 (NQ=F BREAKOUT_UP · PANW BREAKOUT_UP · PWR IN_BOX)", "ok": true }
   ],
   "summary_table": [
-    { "stage": "1. 수집 · 계산", "model": "Python 자동 계산", "result": "12/03 종가 67종(520봉) · 16대 매크로 · 선 50개 판독", "note": "PANW 박스 상단 돌파(BREAKOUT_UP)" },
-    { "stage": "2. 뉴스 · 판정", "model": "Gemini 4 Neon", "result": "Tier 1 확인 7건 · 스트레스 테스트 5건 · 배타 PASS", "note": "NSA 공식 경고로 판단 정정" },
-    { "stage": "3. 풀 컨텍스트 원샷 집필", "model": "Claude Pro Opus", "result": "story_blocks 50개 · 298.1초 원샷 완성", "note": "281K 풀 컨텍스트 투입" },
-    { "stage": "4. 독립 감사 · 장부 갱신", "model": "Gemini 4 Neon + Python", "result": "통과 · 장부 자동 동기화", "note": "금지어 0건 · 넘침 0건" }
+    { "stage": "1. 수집 · 계산", "model": "Python 자동 계산 (collect.py)", "result": "12/04 선물·16대 매크로·SMH($440.79) + 선 49개 판독", "note": "IN_BOX 5 · BREAKOUT_UP 4 (개별 주식 봉 12/03)" },
+    { "stage": "2. 뉴스 · 판정", "model": "Gemini 4 Neon", "result": "Tier 1 확인 6건 · 스트레스 테스트 9건 · 배타 PASS", "note": "BLS -6K · NVDA 10-Q 지연 · OpenAI 매출 -20%" },
+    { "stage": "3. 집필 (NEON 폴백)", "model": "Gemini 4 Neon (Opus/Sonnet 주간 한도 폴백)", "result": "story_blocks 34개 · writer_model='neon' 완성", "note": "claude.cmd weekly limit → NEON_FALLBACK_REQUIRED" },
+    { "stage": "4. 독립 감사 · 장부 갱신", "model": "Gemini 4 Neon + Python", "result": "통과 (2회 문장 보완) · 장부 자동 동기화", "note": "금지어 0건 · 숫자 나열 0건 · 배타 PASS" }
   ]
 }
