@@ -12,6 +12,12 @@ data/portfolio.json
 *portfolio*.json
 *pf.json
 
+# 2-B. 집필기 임시 풀 컨텍스트(로컬 포트폴리오 문맥 포함 가능) 및 테스트 출력 차단
+data/writer_context.json
+data/weekly/writer_context_*.json
+data/*_opus_test.json
+data/weekly/*_opus_test.json
+
 # 3. 비밀번호 · API 키 · 환경변수 파일 (절대 공개 금지)
 .env
 .env.*

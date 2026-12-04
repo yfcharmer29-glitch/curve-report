@@ -667,6 +667,12 @@ def sync_bundle_ledger(bundle_path: str, ledger_doc: dict, archive_doc: dict, ne
     }
     if neon_doc:
         bundle["NEON"] = neon_doc
+    narr_doc = load_json(os.path.join(DATA_DIR, "narr.json"), None)
+    if narr_doc and isinstance(narr_doc.get("story_blocks"), list):
+        bundle["NARR"] = narr_doc
+    audit_doc = load_json(os.path.join(DATA_DIR, "audit.json"), None)
+    if audit_doc:
+        bundle["AUDIT"] = audit_doc
     header = raw[: m.start()]
     with open(bundle_path, "w", encoding="utf-8") as f:
         f.write(header)

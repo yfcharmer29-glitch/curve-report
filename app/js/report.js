@@ -434,7 +434,7 @@
 
     const thesisHtml = `
       <header class="paper-head">
-        <div class="paper-kicker tnum">CURVE REPORT · ${F.date} · 미국장 ${F.market_date} 마감 기준 · ${dataTag}</div>
+        <div class="paper-kicker tnum">CURVE REPORT · ${F.date} · 미국장 ${F.market_date} 마감 기준 · ${dataTag}${N.writer_model ? ` · 집필 ${esc(String(N.writer_model).toUpperCase())}` : ''}</div>
         <h1 class="paper-title">${esc(N.thesis.headline)}</h1>
         <div class="paper-lead">${paras(N.thesis.summary, lines)}</div>
         <div class="delta-box">
@@ -834,7 +834,7 @@
         ${pickerHtml}
         <article class="paper">
           <header class="paper-head">
-            <div class="paper-kicker tnum">CURVE REPORT WEEKLY · ${esc(W.week_label || W.asof || '')}</div>
+            <div class="paper-kicker tnum">CURVE REPORT WEEKLY · ${esc(W.week_label || W.asof || '')}${W.writer_model ? ` · 집필 ${esc(String(W.writer_model).toUpperCase())}` : ''}</div>
             <h1 class="paper-title">${esc(th.headline || '')}</h1>
             <div class="paper-lead">${paras(th.summary || [], lines, 'wfn-')}</div>
             ${th.score_summary ? `

@@ -42,15 +42,24 @@ description: Curve Report v2.2 주간 리포트를 5단계(중복방지·수집 
 2. TradingView 스캐너에서 포착된 강한 자금 흐름이 있으면 `SUB` 시나리오 후보로 검토하되, **방향 배타 금지(동일 축 롱/숏 충돌 및 매크로 전제 충돌 절대 차단)** 엄수.
 3. 다음 주 채점할 **주간 핵심 예측 2~3개**(명확한 가격·지표 기준선, 만기 7~45일, 확률 50~95%) 확정.
 
-## 4단계. 주간 칼럼 집필 (`3_writer.md` 주간 모드 · Claude Opus 5.5)
-- 입력: `data/weekly/facts_<asof>.json`, `data/weekly/judge_<asof>.json`.
-- 출력: `data/weekly/<asof>.json`.
-- 데일리와 동일한 `story_blocks` 인라인 소환 엔진으로 **단일 흐름의 3막 주간 리포트** 작성:
-  - **도입 (`thesis`):** 이번 주 판의 결론 3줄 + 주간 핵심 채점 요약 (철회 시 `narrative_pivot` 배너 포함)
-  - **상단 고정:** 16대 매크로 아틀라스 (1주 변화 강조 모드)
-  - **01장 · 한 주 결산과 논리 채점:** `MAIN`/`SUB` 시나리오 성적표, 매일 낸 주장 채점 결과, 내 차트 박스(`lines.json`)의 휩쏘 방어·돌파·훼손 복기.
-  - **02장 · 한 주간 자금 이동과 반론 검증:** `NQ=F`·`ES=F` 주간 국면 차트(`chart_grid`) + 1주/1개월 업종 자금 지도 표(`data_table`) + 무료 기관 리포트 인용(`news_quote`) + 우리 논리에 반하는 반대 자료와 논리적 반박(`callout: rebuttal`) 또는 내러티브 훼손 전환 선언.
-  - **03장 · 다음 주 전략 지도 (어디를 볼까):** 다음 주 유지·신설 `MAIN`/`SUB` 시나리오, 다음 주 핵심 경제지표·실적 일정표(`data_table`), 스캐너+뉴스+시각자료로 검증한 다음 주 주목 업종·종목(각 종목별 `chart_single` + `stock_metrics` + 작업대에 미리 박스 쳐둘 핵심 가격 구간 제안), 다음 주 채점용 주간 예측(`weekly_predictions`), 말미 운영 개선 아이디어(`proposals[]`).
+## 4단계. 풀 컨텍스트 패키징 & 내 클로드 Pro Opus 원샷 집필 (`3_writer.md` 주간 모드)
+1. 풀 컨텍스트 패키지 생성:
+   ```powershell
+   python scripts/build_writer_brief.py --mode weekly --asof <asof>
+   ```
+   - `data/weekly/writer_context_<asof>.json` 생성 (장기 차트 좌표만 제외, 16대 매크로 주간 요약·10일 OHLCV 캔들·TradingView 스캐너 자금 지도·`news_<asof>.md` 원문·`judge_<asof>.json`·`ledger.json`·`lines.json`·직전 주간판 전문 포함).
+2. 내 클로드 Pro Opus 원샷 집필 실행:
+   ```powershell
+   python scripts/run_opus_writer.py --mode weekly --asof <asof>
+   ```
+   - 출력: `data/weekly/<asof>.json` (`writer_model: "opus" | "sonnet"` 자동 기록 + 스파크라인용 `macro_atlas` 자동 결합).
+   - **3단 자동 폴백:** `opus` 실패 시 `sonnet` 자동 재시도, 둘 다 실패(종료 코드 `2`) 시 안티그래비티 **네온(`Gemini 4 Neon`)**이 `writer_context_<asof>.json`을 읽어 즉시 `writer_model: "neon"`으로 대신 집필한다.
+   - 데일리와 동일한 `story_blocks` 인라인 소환 엔진으로 **단일 흐름의 3막 주간 리포트** 작성:
+     - **도입 (`thesis`):** 이번 주 판의 결론 3줄 + 주간 핵심 채점 요약 (철회 시 `narrative_pivot` 배너 포함)
+     - **상단 고정:** 16대 매크로 아틀라스 (1주 변화 강조 모드)
+     - **01장 · 한 주 결산과 논리 채점:** `MAIN`/`SUB` 시나리오 성적표, 매일 낸 주장 채점 결과, 내 차트 박스(`lines.json`)의 휩쏘 방어·돌파·훼손 복기.
+     - **02장 · 한 주간 자금 이동과 반론 검증:** `NQ=F`·`ES=F` 주간 국면 차트(`chart_grid`) + 1주/1개월 업종 자금 지도 표(`data_table`) + 무료 기관 리포트 인용(`news_quote`) + 우리 논리에 반하는 반대 자료와 논리적 반박(`callout: rebuttal`) 또는 내러티브 훼손 전환 선언.
+     - **03장 · 다음 주 전략 지도 (어디를 볼까):** 다음 주 유지·신설 `MAIN`/`SUB` 시나리오, 다음 주 핵심 경제지표·실적 일정표(`data_table`), 스캐너+뉴스+시각자료로 검증한 다음 주 주목 업종·종목(각 종목별 `chart_single` + `stock_metrics` + 작업대에 미리 박스 쳐둘 핵심 가격 구간 제안), 다음 주 채점용 주간 예측(`weekly_predictions`), 말미 운영 개선 아이디어(`proposals[]`).
 
 ## 5단계. 독립 감사(`4_auditor.md`) · 주간 장부 갱신 · 자동 배포
 1. 감사관이 수치 충돌·금지어(매수/매도 지시)·PER 평가·억지 반박(확증 편향)·방향 배타 위반·차트 박스 휩쏘 정합성을 교차 검수한다. (불합격 시 최대 2회 수정)
