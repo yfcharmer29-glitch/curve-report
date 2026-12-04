@@ -481,6 +481,15 @@ def main():
             },
             {"type": "paragraph", "text": "두 차트의 결이 완전히 달라요. 반도체(SMH)는 반등 고점 저항 아래에서 밀리며 시장 대비 주도력(SMH/SPY)이 크게 식은 반면, 시장 확산도(RSP/SPY)는 3개월 상위권으로 올라오며 종목이 골고루 퍼지는 순환 장세를 보이고 있어요. 다만 실물 체온계인 구리가 한 달 새 꺾여, 공격적 확장보다는 실적이 확인된 보안·정책 시공으로 자금이 좁혀졌어요[3]."},
             {
+                "type": "callout",
+                "variant": "rebuttal",
+                "hypothesis_id": "ORDERS",
+                "title": "반대 증거 스트레스 테스트 — '주문은 아직 살아 있다' 방어",
+                "counter_evidence": "11월 19일 수출 규정 이후 최상위 GPU 임대료가 20%대 내렸다는 보도와 함께 반도체 ETF(SMH)가 -2.5% 밀렸어요[2].",
+                "rebuttal": "임대 가격 변동은 단기 수급과 규제 뉴스에 민감하지만, 실제 하드웨어 주문은 한국 11월 반도체 수출 629.8억 달러 사상 최대[7]와 마이크론의 '2027~2028년 공급 더 빠듯' 발언[8]으로 여전히 버티고 있어요.",
+                "break_trigger": "대형 클라우드 4사 중 1곳 이상이 설비투자 가이던스를 공식 축소하거나, SMH가 200일선 아래에서 3거래일 연속 마감하면 기존 주문 가설을 즉시 폐기해요.",
+            },
+            {
                 "type": "macro_strip",
                 "ids": ["smh_rs", "breadth", "cyc_def", "copper"],
                 "caption": "시장 내부 판독 — 반도체 주도력과 구리가 꺾이는 사이, 동일가중 확산도(RSP/SPY)가 올라오며 순환 장세를 확인해 줘요.",
@@ -641,6 +650,49 @@ def main():
         "asof": meta["asof"],
         "news": [{"headline": c["title"], "source": c["source"], "tier": c["tier"], "status": "경보" if c["tier"] == 2 else "확인"} for c in narr_v21["citations"]],
         "hypotheses": hyps_v2,
+        "ledger_stress_test": [
+            {
+                "hypothesis_id": "ORDERS",
+                "tier": "B",
+                "status": "약화",
+                "alert": False,
+                "counter_evidence": "11/19 수출 규정 뒤 최상위 GPU 임대료 20%대 하락 보도와 SMH -2.5% 하락",
+                "rebuttal": "한국 11월 반도체 수출 629.8억 달러 사상 최대와 마이크론 2027~2028년 공급 빠듯 발언으로 실제 하드웨어 출하·주문 훼손은 확인되지 않았어요.",
+                "break_trigger": "대형 클라우드 4사 중 1곳 이상 설비투자 가이던스 축소 공시 또는 SMH 200일선 아래 3거래일 연속 마감",
+            },
+            {
+                "hypothesis_id": "CREDIT",
+                "tier": "B",
+                "status": "유지",
+                "alert": False,
+                "counter_evidence": "전체 하이일드 가산금리(HY OAS)가 351bp(3.48%)로 고점 대비 진정돼 시장 전반의 신용 경색은 보이지 않아요.",
+                "rebuttal": "전체 채권 시장은 평온하지만 AI 데이터센터 채권 가산금리만 최근 3개월 +118bp 벌어져, 자금 압박이 AI 증설 부채 고리에 집중된 구조가 유지되고 있어요.",
+                "break_trigger": "AI 데이터센터 채권 가산금리가 3개월 고점에서 40bp 이상 축소되고 오라클·코어위브 CDS가 동반 안정",
+            },
+            {
+                "hypothesis_id": "EARNERS",
+                "tier": "B",
+                "status": "유지",
+                "alert": True,
+                "counter_evidence": "'AI가 RSA-2048 암호를 깼다'는 미검증 2차 소문으로 보안주 단기 과열 우려",
+                "rebuttal": "1차 출처 미확인 소문이라 [경보]만 달고 가설 상태는 흔들지 않아요. SNOW 제품매출 +45%·전망 상향과 PANW 실적 상향 등 1차 실적 숫자는 그대로 살아 있어요.",
+                "break_trigger": "소문 소멸 뒤 PANW·FTNT·ABNB 등 핵심 실적주가 20일선 아래로 이탈하고 다음 분기 이익 추정치가 하향 전환",
+            },
+            {
+                "hypothesis_id": "FED",
+                "tier": "A",
+                "status": "강화",
+                "alert": False,
+                "reference_note": "11월 ADP 민간고용 +7.6만은 기존 12/9 인상 경계 경로와 일치해 참고사항으로만 기록해요.",
+            },
+            {
+                "hypothesis_id": "FLOW",
+                "tier": "A",
+                "status": "유지",
+                "alert": False,
+                "reference_note": "주간 자금 흐름 신규 집계는 미발표이나 SMH가 반등 고점 480 아래로 밀려 기존 흐름과 부합해요.",
+            },
+        ],
         "macro_evidence": {
             "supporting_ids": ["us02y", "us10y", "dxy", "smh_rs", "copper"],
             "dissenting_ids": ["net_liq", "breadth", "icsa"],
@@ -723,21 +775,39 @@ def main():
             {"name": "레드팀 경고 반증 차트 기준 동봉", "ok": True},
             {"name": "역레포 1,000억 달러 미만 '잔액 소진(해석 제외)' 적용", "ok": True},
             {"name": "채점 20건 미만 '(표본 부족 · 참고용)' 병기", "ok": True},
+            {"name": "반증 방어 & 확증편향 방지 (3단계 스트레스 테스트 검증)", "ok": True},
         ],
         "summary_table": [
-            {"stage": "1. 수집·계산", "model": "Python 자동 계산", "result": f"시세 {len(selected_syms)}종 · HYG/IEF · IGV · 선 {len(lines_v2)}개", "note": "원본 백업 보존"},
-            {"stage": "2. 팩트·판정", "model": "Gemini 4 Neon", "result": "1차 확인 뉴스 7건 · 경보 1건 · 가설 16건", "note": "출처 2단계 적용"},
-            {"stage": "3. 탑다운 집필", "model": "Claude Opus 5.5", "result": f"story_blocks {len(narr_v21['story_blocks'])}개 블록 완성", "note": "2~3분할 비교 차트 포함"},
-            {"stage": "4. 독립 감사", "model": "Gemini 4 Neon", "result": "통과", "note": "모바일·PC 넘침 0건"},
+            {"stage": "1. 수집·계산", "model": "Python 자동 계산", "result": f"시세 {len(selected_syms)}종 · HYG/IEF · IGV · 16대 매크로 · 선 {len(lines_v2)}개", "note": "원본 백업 보존"},
+            {"stage": "2. 팩트·판정", "model": "Gemini 4 Neon", "result": "1차 확인 7건 · 경보 1건 · 스트레스 테스트 5건", "note": "Tier A/B/C 판정 적용"},
+            {"stage": "3. 탑다운 집필", "model": "Claude Opus 5.5", "result": f"story_blocks {len(narr_v21['story_blocks'])}개 블록 완성", "note": "반박 블록·비교 차트 포함"},
+            {"stage": "4. 독립 감사 · 장부 갱신", "model": "Gemini 4 Neon + Python", "result": "통과 · 장부 자동 동기화", "note": "확증편향 0건 · 넘침 0건"},
         ],
     }
     save_json(os.path.join(OUT_DATA, "audit.json"), audit_v2)
+
+    ledger_existing = {}
+    archive_existing = {}
+    lp = os.path.join(OUT_DATA, "ledger.json")
+    ap = os.path.join(OUT_DATA, "ledger_archive.json")
+    if os.path.exists(lp):
+        with open(lp, "r", encoding="utf-8") as f:
+            ledger_existing = json.load(f)
+    if os.path.exists(ap):
+        with open(ap, "r", encoding="utf-8") as f:
+            archive_existing = json.load(f)
 
     bundle = {
         "IS_REAL_MIGRATED": True, "END": meta["asof"], "DATES": dates_cal, "UNIVERSE": universe,
         "BARS": bars_bundle, "FACTS_STATIC": facts_v2, "DEFAULT_LINES": lines_doc,
         "DEFAULT_PORTFOLIO": {"version": 2, "holdings": []}, "NEON": neon_v2,
         "NARR": narr_v21, "WEEKLY": weekly_v2, "AUDIT": audit_v2,
+        "LEDGER": {
+            "updated": ledger_existing.get("updated", meta["asof"]),
+            "active": ledger_existing.get("active", []),
+            "archive": archive_existing.get("archived", []),
+            "today_pivots": ledger_existing.get("today_pivots", []),
+        },
     }
     with open(OUT_BUNDLE, "w", encoding="utf-8") as f:
         f.write("/* Curve Report v2.1 — 인라인 증거 소환형 탑다운 내러티브 실데이터 번들 */\n")

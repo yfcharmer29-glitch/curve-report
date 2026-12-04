@@ -220,6 +220,21 @@
         return U.macroStripHtml(blk.ids, blk.caption, S.FACTS_STATIC.macro_atlas);
 
       case 'callout': {
+        if (blk.variant === 'rebuttal') {
+          return `
+            <aside class="rebut-box">
+              <div class="rebut-head">
+                <span class="rebut-kicker">반증 방어 · Tier B</span>
+                ${blk.hypothesis_id ? `<span class="chip">${esc(blk.hypothesis_id)}</span>` : ''}
+                <span class="rebut-title">${esc(blk.title || '반대 증거 스트레스 테스트')}</span>
+              </div>
+              <dl class="rebut-dl">
+                <div><dt>반대 신호</dt><dd>${richText(blk.counter_evidence || '', lines)}</dd></div>
+                <div><dt>논리적 반박</dt><dd>${richText(blk.rebuttal || '', lines)}</dd></div>
+                <div><dt>반박 실패 기준선</dt><dd class="rebut-trigger">${richText(blk.break_trigger || '', lines)}</dd></div>
+              </dl>
+            </aside>`;
+        }
         if (blk.variant === 'counterview') {
           return `
             <div class="counter-box">
@@ -297,6 +312,28 @@
     const signals = state.demoCalm ? F.signals.map(s => ({ ...s, light: 'green' })) : F.signals;
     const dataTag = S.IS_REAL_MIGRATED ? 'v2.1 실데이터 탑다운 리포트' : '샘플 데이터';
 
+    // 내러티브 훼손 · 가설 교체 배너 (Tier C 발생 시에만 핵심 요약 직하단에 표시)
+    const ledgerData = S.LEDGER || { active: [], archive: [], today_pivots: [] };
+    const pivotItems = [];
+    if (N.thesis?.narrative_pivot?.triggered) {
+      pivotItems.push(N.thesis.narrative_pivot);
+    }
+    (ledgerData.today_pivots || []).forEach(p => {
+      if (!pivotItems.some(x => x.archived_id === p.archived_id)) pivotItems.push(p);
+    });
+    const pivotBannerHtml = pivotItems.length ? pivotItems.map(p => `
+      <aside class="pivot-banner">
+        <div class="pivot-head">
+          <span class="pivot-kicker">[내러티브 훼손 · 가설 교체]</span>
+          ${p.date ? `<span class="chip tnum">${esc(p.date)}</span>` : ''}
+        </div>
+        <dl class="rebut-dl">
+          <div><dt>폐기된 가설</dt><dd><b>${esc(p.archived_id || '')}</b> ${esc(p.archived_title || '')}</dd></div>
+          <div><dt>반박 불가 사유</dt><dd>${richText(p.why_broken || '', lines)}</dd></div>
+          ${p.new_id ? `<div><dt>새 교체 가설</dt><dd><b>${esc(p.new_id)}</b> ${esc(p.new_title || '')}${p.new_statement ? ` — ${richText(p.new_statement, lines)}` : ''}</dd></div>` : ''}
+        </dl>
+      </aside>`).join('') : '';
+
     const thesisHtml = `
       <header class="paper-head">
         <div class="paper-kicker tnum">CURVE REPORT · ${F.date} · 미국장 ${F.market_date} 마감 기준 · ${dataTag}</div>
@@ -307,6 +344,7 @@
           <ul>${N.thesis.changed_from_yesterday.items.map(it => `<li>${richText(it, lines)}</li>`).join('')}</ul>
         </div>
       </header>
+      ${pivotBannerHtml}
       <details class="macro-box ${inflection ? 'is-inflection' : ''}" ${inflection ? 'open' : ''}>
         <summary><i class="sdot ${inflection ? 'sdot-warn' : 'sdot-up'}"></i>${inflection ? '변곡점 감지 — 거시 지표 상세 자동 펼침' : '평시 모드 — 거시 지표 상세 (눌러서 펼치기)'}</summary>
         ${inflection ? `<div class="checks">${F.macro.inflection.reasons.map(r => U.toneChip(r, 'warn')).join('')}</div>${paras(N.macro_box, lines)}` : '<p class="muted small">오늘은 큰 거시 변곡점이 없어요. 위 핵심 요약과 상단 신호등만 확인하면 충분해요.</p>'}
@@ -368,10 +406,98 @@
         </div>
       </section>`;
 
-    // 부록 · 출처 각주 & 접힘 자료
+    // 부록 · 출처 각주 & 접힘 자료 (2탭 가설 장부: 활성 가설 / 훼손·교체 이력)
     const pr = E.predictions();
     const rateText = pr.rate === null ? '-' : `${pr.rate.toFixed(0)}%`;
     const A = S.AUDIT;
+
+    const activeHyps = (ledgerData.active && ledgerData.active.length)
+      ? ledgerData.active
+      : (NE.hypotheses || []).map(h => ({
+          id: h.id, layer: h.layer || '', title: h.title, status: h.state,
+          alert: !!h.alert, statement: h.basis, kill: '', note: h.basis, history: [],
+        }));
+    const archivedHyps = ledgerData.archive || [];
+
+    const renderStressTag = (st) => {
+      if (!st) return '';
+      if (st.tier === 'B') return '<span class="chip hyp-tier-b">Tier B 반박 방어</span>';
+      if (st.tier === 'A') return '<span class="chip">Tier A 참고</span>';
+      if (st.tier === 'C_NEW') return '<span class="chip hyp-tier-b">신규 교체</span>';
+      return '';
+    };
+
+    const activeHypHtml = activeHyps.map(h => {
+      const st = h.last_stress_test;
+      const hist = [...(h.history || [])].reverse().slice(0, 6);
+      const stressBlock = st && st.tier === 'B' ? `
+        <div class="hyp-stress">
+          <div class="hyp-stress-hd">오늘 스트레스 테스트 (Tier B · ${esc(st.date || '')})</div>
+          <dl class="rebut-dl compact">
+            <div><dt>반대 신호</dt><dd>${esc(st.counter_evidence || '')}</dd></div>
+            <div><dt>논리적 반박</dt><dd>${esc(st.rebuttal || '')}</dd></div>
+            <div><dt>반박 실패 기준선</dt><dd class="rebut-trigger">${esc(st.break_trigger || '')}</dd></div>
+          </dl>
+        </div>` : (st && st.tier === 'A' && st.reference_note ? `
+        <div class="hyp-stress is-ref">
+          <div class="hyp-stress-hd">오늘 참고사항 (Tier A · ${esc(st.date || '')})</div>
+          <p>${esc(st.reference_note)}</p>
+        </div>` : '');
+      const histHtml = hist.length ? `
+        <div class="hyp-hist">
+          <div class="hyp-subhd">최근 상태 변화 이력</div>
+          <ul class="hyp-hist-list">
+            ${hist.map(x => `<li><span class="tnum muted">${esc(x.date || '')}</span> <span class="chip">${esc(x.status || '')}</span>${x.tier === 'B' ? ' <span class="chip hyp-tier-b">반박</span>' : x.tier === 'A' ? ' <span class="chip">참고</span>' : ''} <span>${esc(x.note || '')}</span></li>`).join('')}
+          </ul>
+        </div>` : '';
+      return `
+        <details class="hyp-item ${st && st.tier === 'B' ? 'has-rebuttal' : ''}">
+          <summary class="hyp-sum">
+            <span class="hyp-sum-main">
+              <b class="hyp-id">${esc(h.id)}</b>
+              ${h.layer ? `<span class="hyp-layer">${esc(h.layer)}</span>` : ''}
+              <span class="hyp-title">${esc(h.title)}</span>
+            </span>
+            <span class="hyp-sum-meta">
+              <span class="chip">${esc(h.status || '유지')}</span>
+              ${renderStressTag(st)}
+              ${h.alert ? '<span class="alert">[경보]</span>' : ''}
+            </span>
+          </summary>
+          <div class="hyp-body">
+            ${h.statement ? `<div class="hyp-kv"><span class="hyp-k">핵심 전제</span><span>${esc(h.statement)}</span></div>` : ''}
+            ${h.kill ? `<div class="hyp-kv"><span class="hyp-k">깨짐 조건</span><span class="muted">${esc(h.kill)}</span></div>` : ''}
+            ${!st && h.note ? `<div class="hyp-kv"><span class="hyp-k">최신 근거</span><span>${esc(h.note)}</span></div>` : ''}
+            ${stressBlock}
+            ${histHtml}
+          </div>
+        </details>`;
+    }).join('');
+
+    const archiveHypHtml = archivedHyps.length ? archivedHyps.map(a => {
+      const hist = [...(a.history || [])].reverse().slice(0, 5);
+      return `
+        <details class="hyp-item is-archived">
+          <summary class="hyp-sum">
+            <span class="hyp-sum-main">
+              <b class="hyp-id">${esc(a.id)}</b>
+              ${a.layer ? `<span class="hyp-layer">${esc(a.layer)}</span>` : ''}
+              <span class="hyp-title">${esc(a.title)}</span>
+            </span>
+            <span class="hyp-sum-meta">
+              <span class="chip tnum">폐기 · ${esc(a.archived_at || a.asof || '')}</span>
+              ${a.replaced_by ? `<span class="chip">교체 → ${esc(a.replaced_by)}</span>` : ''}
+            </span>
+          </summary>
+          <div class="hyp-body">
+            <div class="hyp-kv"><span class="hyp-k">훼손 사유</span><span class="rebut-trigger">${esc(a.why_broken || a.note || '')}</span></div>
+            ${a.statement ? `<div class="hyp-kv"><span class="hyp-k">기존 전제</span><span class="muted">${esc(a.statement)}</span></div>` : ''}
+            ${a.kill ? `<div class="hyp-kv"><span class="hyp-k">깨짐 조건</span><span class="muted">${esc(a.kill)}</span></div>` : ''}
+            ${hist.length ? `<div class="hyp-hist"><div class="hyp-subhd">폐기 전 이력</div><ul class="hyp-hist-list">${hist.map(x => `<li><span class="tnum muted">${esc(x.date || '')}</span> <span class="chip">${esc(x.status || '')}</span> <span>${esc(x.note || '')}</span></li>`).join('')}</ul></div>` : ''}
+          </div>
+        </details>`;
+    }).join('') : '<p class="muted small">아직 폐기·교체된 가설 이력이 없어요.</p>';
+
     const appendixHtml = `
       <section class="chapter appendix">
         <div class="ch-kicker">APPENDIX</div>
@@ -382,10 +508,14 @@
             ${(N.citations || []).map(c => `<li id="fn-${c.id}"><span class="chip">Tier ${c.tier}</span> <b>${esc(c.source)}</b> — ${esc(c.title)} <span class="muted small tnum">(${c.date})</span></li>`).join('')}
           </ol>
         </details>
-        <details class="fold"><summary>가설 장부 (${NE.hypotheses.length}건)</summary>
-          <div class="table-scroll"><table class="simple"><thead><tr><th>가설</th><th>상태</th><th>근거</th></tr></thead><tbody>
-          ${NE.hypotheses.map(h => `<tr><td><b>${h.id}</b> ${esc(h.title)}</td><td><span class="chip">${h.state}</span>${h.alert ? ' <span class="alert">[경보]</span>' : ''}</td><td class="muted">${esc(h.basis)}</td></tr>`).join('')}
-          </tbody></table></div>
+        <details class="fold" id="foldLedger">
+          <summary>가설 장부 — 활성 ${activeHyps.length}건 · 훼손·교체 이력 ${archivedHyps.length}건 (눌러서 각 가설 이력·반박 확인)</summary>
+          <div class="ledger-tabs" role="tablist">
+            <button type="button" class="ledger-tab active" data-ltab="active">활성 가설 (${activeHyps.length})</button>
+            <button type="button" class="ledger-tab" data-ltab="archive">훼손 · 교체 이력 (${archivedHyps.length})</button>
+          </div>
+          <div class="ledger-panel active" data-lpanel="active">${activeHypHtml}</div>
+          <div class="ledger-panel" data-lpanel="archive">${archiveHypHtml}</div>
         </details>
         <details class="fold"><summary>새 얼굴 발굴</summary>
           ${NE.new_faces.map(n => `<div class="face"><b>${n.ticker}</b> <span class="muted">${esc(n.name)}</span><p>${esc(n.text)}</p></div>`).join('')}
@@ -429,6 +559,14 @@
       if (fold) fold.open = true;
       const target = document.getElementById('fn-' + a.dataset.fn);
       if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }));
+
+    root.querySelectorAll('.ledger-tab').forEach(btn => btn.addEventListener('click', () => {
+      const target = btn.dataset.ltab;
+      const box = btn.closest('#foldLedger');
+      if (!box) return;
+      box.querySelectorAll('.ledger-tab').forEach(b => b.classList.toggle('active', b === btn));
+      box.querySelectorAll('.ledger-panel').forEach(p => p.classList.toggle('active', p.dataset.lpanel === target));
     }));
 
     U.bindMacroAtlas(root, F.macro_atlas);

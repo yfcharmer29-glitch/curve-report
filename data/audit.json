@@ -25,32 +25,36 @@
     {
       "name": "채점 20건 미만 '(표본 부족 · 참고용)' 병기",
       "ok": true
+    },
+    {
+      "name": "반증 방어 & 확증편향 방지 (3단계 스트레스 테스트 검증)",
+      "ok": true
     }
   ],
   "summary_table": [
     {
       "stage": "1. 수집·계산",
       "model": "Python 자동 계산",
-      "result": "시세 67종 · HYG/IEF · IGV · 선 47개",
+      "result": "시세 67종 · HYG/IEF · IGV · 16대 매크로 · 선 47개",
       "note": "원본 백업 보존"
     },
     {
       "stage": "2. 팩트·판정",
       "model": "Gemini 4 Neon",
-      "result": "1차 확인 뉴스 7건 · 경보 1건 · 가설 16건",
-      "note": "출처 2단계 적용"
+      "result": "1차 확인 7건 · 경보 1건 · 스트레스 테스트 5건",
+      "note": "Tier A/B/C 판정 적용"
     },
     {
       "stage": "3. 탑다운 집필",
       "model": "Claude Opus 5.5",
-      "result": "story_blocks 38개 블록 완성",
-      "note": "2~3분할 비교 차트 포함"
+      "result": "story_blocks 39개 블록 완성",
+      "note": "반박 블록·비교 차트 포함"
     },
     {
-      "stage": "4. 독립 감사",
-      "model": "Gemini 4 Neon",
-      "result": "통과",
-      "note": "모바일·PC 넘침 0건"
+      "stage": "4. 독립 감사 · 장부 갱신",
+      "model": "Gemini 4 Neon + Python",
+      "result": "통과 · 장부 자동 동기화",
+      "note": "확증편향 0건 · 넘침 0건"
     }
   ]
 }

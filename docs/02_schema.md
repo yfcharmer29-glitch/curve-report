@@ -9,8 +9,10 @@
 | `data/lines.json` | 사용자(차트 작업대) | 수집·계산관 | 사용자가 그은 선·박스·각주 |
 | `data/portfolio.json` | 사용자(포트폴리오 탭) | 수집·계산관 | 보유 종목, 평단가 |
 | `data/facts.json` | 수집·계산관(Python) | 모두 | **확정 숫자**. AI 계산 금지 |
-| `data/neon_judge.json` | 팩트·판정·도식관 | 집필가, 감사관 | 뉴스 검증, 판정, 강한 의견, SVG |
-| `data/narr.json` | 단독 집필가 | 감사관, 웹앱 | 리포트 본문 문장 |
+| `data/neon_judge.json` | 팩트·판정·도식관 | 집필가, 감사관, 장부갱신 | 뉴스 검증, 스트레스 테스트, 판정, 강한 의견 |
+| `data/ledger.json` | 장부 갱신기(`update_ledger.py`) | 판정관, 웹앱 | 활성 가설 장부 (8~12개 유지, 반박·상태 이력 누적) |
+| `data/ledger_archive.json` | 장부 갱신기(`update_ledger.py`) | 웹앱 | 훼손·폐기되어 교체된 가설 보관함 (삭제 금지) |
+| `data/narr.json` | 단독 집필가 | 감사관, 웹앱 | 리포트 본문 문장 (`story_blocks`) |
 | `data/audit.json` | 독립 감사관 | 웹앱 | 검수 결과, 4단계 요약표 |
 
 > 프로토타입(시험판)에서는 브라우저가 파일을 바로 못 읽어서, 위 내용을 `app/data/sample_bundle.js` 한 파일에 묶어 넣었어요. 2단계에서 진짜 JSON 파일 읽기로 바꿔요.
@@ -197,6 +199,34 @@
       "market_internals": "breadth(RSP/SPY) + cyc_def(XLY/XLP) + smh_rs 내부 체력 판독"
     }
   },
+  "ledger_stress_test": [
+    {
+      "id": "FED",
+      "tier": "A",
+      "status": "유지",
+      "reference_note": "사소한 단발 뉴스 — 기존 금리 경로와 충돌 없음"
+    },
+    {
+      "id": "ORDERS",
+      "tier": "B",
+      "status": "약화",
+      "counter_evidence": "11/19 수출 규정 뒤 최상위 GPU 임대료 20%대 하락 보도",
+      "rebuttal": "한국 11월 반도체 수출 사상 최대(629.8억 달러)와 마이크론 2027~28년 공급 빠듯 발언으로 실제 하드웨어 주문 훼손은 미확인",
+      "break_trigger": "대형 클라우드 4사 중 1곳 이상이 설비투자(CapEx) 가이던스 축소를 공식 발표하거나 SMH가 200일선 아래에서 3거래일 마감",
+      "source_tier": 1
+    },
+    {
+      "id": "EXAMPLE_BROKEN",
+      "tier": "C",
+      "status": "훼손(전환)",
+      "counter_evidence": "Tier 1 팩트 또는 사용자 가설무효선 종가 이탈",
+      "pivot_action": {
+        "archive_id": "EXAMPLE_BROKEN",
+        "why_broken": "데이터로 반박 불가능한 전제 훼손 사유",
+        "new_hypothesis": { "id": "NEW_ID", "layer": "섹터", "title": "새 가설 제목", "statement": "새 전제", "kill": "새 깨짐 조건" }
+      }
+    }
+  ],
   "flow_svg": "<svg ...>...</svg>"
 }
 ```
@@ -217,6 +247,16 @@
     "changed_from_yesterday": {
       "label": "어제와 달라진 점 (틀렸어요 / 고쳤어요)",
       "items": ["어제 판단에서 맞았거나 고친 점"]
+    },
+    "narrative_pivot": {
+      "triggered": false,
+      "date": "2026-12-03",
+      "archived_id": "ORDERS",
+      "archived_title": "폐기된 가설 제목",
+      "why_broken": "반박 불가능했던 1차 팩트·이탈 가격선 사유",
+      "new_id": "NEW_HYP",
+      "new_title": "새로 교체된 가설 제목",
+      "new_statement": "새 가설 핵심 문장"
     }
   },
   "macro_box": ["변곡점 날만 자동 펼쳐지는 상세 거시 해설"],
@@ -293,14 +333,18 @@
     },
     {
       "type": "callout",
+      "variant": "rebuttal",
+      "hypothesis_id": "ORDERS",
+      "title": "반대 증거 스트레스 테스트 — 기존 논리 방어",
+      "counter_evidence": "오늘 나온 반대 신호 (수치·출처 포함)",
+      "rebuttal": "구체적 데이터·1차 출처에 근거한 논리적 반박",
+      "break_trigger": "이 반박이 틀렸다고 인정할 가격선/지표 기준선"
+    },
+    {
+      "type": "callout",
       "variant": "counterview",
       "title": "반대로 볼 수도 있어요",
       "text": "시장의 반론 2~3문장"
-    },
-    {
-      "type": "macro_strip",
-      "ids": ["net_liq", "breadth", "copper"],
-      "caption": "본문 논리의 핵심이 된 매크로 지표 2~4개 인라인 소환 (클릭 시 5단 해설 패널 열림)"
     },
     {
       "type": "callout",
