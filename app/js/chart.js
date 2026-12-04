@@ -327,6 +327,7 @@
       const l = findLine(selectedId); if (l) openDialog({ editId: l.id, draft: clone(l) });
     });
     document.getElementById('fbDel').addEventListener('click', () => { if (selectedId) deleteShape(selectedId); });
+    document.getElementById('fbClose')?.addEventListener('click', () => selectShape(null));
   }
 
   function selectShape(id) {
@@ -342,9 +343,15 @@
 
   function syncFloatBar() {
     const bar = document.getElementById('tvFloatBar');
+    const bottomBar = document.getElementById('tvBottomBar');
     const l = selectedId ? findLine(selectedId) : null;
-    if (!l || l.ticker !== ticker) { bar.classList.remove('show'); return; }
+    if (!l || l.ticker !== ticker) {
+      bar.classList.remove('show');
+      bottomBar?.classList.remove('editing');
+      return;
+    }
     bar.classList.add('show');
+    bottomBar?.classList.add('editing');
     document.getElementById('fbType').textContent = U.TYPE_LABEL[l.type] || l.type;
     document.getElementById('fbRole').value = l.role || '지지/방어 박스';
     const fbThesis = document.getElementById('fbThesis');

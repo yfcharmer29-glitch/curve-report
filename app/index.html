@@ -127,35 +127,38 @@
             <div class="tv-stage">
               <div class="tv-ma-legend" id="tvMaLegend"></div>
               <div class="tv-mode-banner" id="tvModeBanner"></div>
-              <!-- 트레이딩뷰 스타일 선택 도형 플로팅 편집 바 -->
-              <div class="tv-floatbar" id="tvFloatBar" aria-label="선택된 도형 편집">
-                <span class="fb-type" id="fbType">사선</span>
-                <span class="fb-sep"></span>
-                <select id="fbRole" class="fb-select" title="용도 태그">
-                  <option value="지지/방어 박스">지지/방어 박스</option>
-                  <option value="돌파 목표선">돌파 목표선</option>
-                  <option value="논리 철회선">논리 철회선</option>
-                  <option value="가설검증">가설검증</option>
-                  <option value="가설무효">가설무효</option>
-                  <option value="진입관찰">진입관찰</option>
-                  <option value="익절/유동성">익절/유동성</option>
-                </select>
-                <select id="fbThesis" class="fb-select" title="연결 시나리오 (thesis_id)">
-                  <option value="">시나리오 미연결</option>
-                </select>
-                <div class="fb-colors" id="fbColors" title="선 색상"></div>
-                <button class="fb-btn" id="fbExtend" title="오른쪽 끝까지 자동 연장">연장</button>
-                <span class="fb-sep"></span>
-                <input id="fbNote" class="fb-note" type="text" maxlength="60" placeholder="1줄 각주 입력 후 Enter...">
-                <button class="fb-btn" id="fbEdit" title="상세 설정 (가격 직접 입력)">상세</button>
-                <button class="fb-btn danger" id="fbDel" title="삭제 (Delete 키)">삭제</button>
-              </div>
               <div class="chart-wrap" id="chartWrap">
                 <div id="chart"></div>
                 <canvas id="overlay"></canvas>
               </div>
-              <div class="tv-foot-hint">
-                도형을 클릭해 선택한 뒤 끝점(원)이나 몸통을 끌어 위치·각도를 바로 수정하세요. 더블클릭 = 상세 편집 · Delete = 삭제 · Ctrl+Z = 되돌리기.
+              <!-- 차트 아래 고정 편집 바 (차트·도형을 절대 가리지 않고 위치 이동도 없음) -->
+              <div class="tv-bottom-bar" id="tvBottomBar">
+                <div class="tv-foot-hint" id="tvFootHint">
+                  도형을 클릭해 선택한 뒤 끝점(원)이나 몸통을 끌어 위치·각도를 바로 수정하세요. 더블클릭 = 상세 편집 · Delete = 삭제 · Ctrl+Z = 되돌리기.
+                </div>
+                <div class="tv-floatbar" id="tvFloatBar" aria-label="선택된 도형 편집">
+                  <span class="fb-type" id="fbType">사선</span>
+                  <span class="fb-sep"></span>
+                  <select id="fbRole" class="fb-select" title="용도 태그">
+                    <option value="지지/방어 박스">지지/방어 박스</option>
+                    <option value="돌파 목표선">돌파 목표선</option>
+                    <option value="논리 철회선">논리 철회선</option>
+                    <option value="가설검증">가설검증</option>
+                    <option value="가설무효">가설무효</option>
+                    <option value="진입관찰">진입관찰</option>
+                    <option value="익절/유동성">익절/유동성</option>
+                  </select>
+                  <select id="fbThesis" class="fb-select fb-select-th" title="연결 시나리오 (thesis_id)">
+                    <option value="">시나리오 미연결</option>
+                  </select>
+                  <div class="fb-colors" id="fbColors" title="선 색상"></div>
+                  <button type="button" class="fb-btn" id="fbExtend" title="오른쪽 끝까지 자동 연장">연장</button>
+                  <span class="fb-sep"></span>
+                  <input id="fbNote" class="fb-note" type="text" maxlength="60" placeholder="1줄 각주 입력 후 Enter...">
+                  <button type="button" class="fb-btn" id="fbEdit" title="상세 설정 (가격·휩쏘 규칙 편집)">상세</button>
+                  <button type="button" class="fb-btn danger" id="fbDel" title="삭제 (Delete 키)">삭제</button>
+                  <button type="button" class="fb-btn" id="fbClose" title="선택 해제 (Esc)">×</button>
+                </div>
               </div>
             </div>
 
