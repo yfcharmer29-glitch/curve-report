@@ -32,8 +32,12 @@
     const btn = document.getElementById('btnTheme');
     if (btn) btn.textContent = theme === 'dark' ? '라이트' : '다크';
     if (window.CR_CHART.ready) window.CR_CHART.applyTheme();
-    if (window.CR_UI?.mountMiniCharts) window.CR_UI.mountMiniCharts(document.getElementById('dailyRoot'));
-    if (window.CR_UI?.mountInlineCharts) window.CR_UI.mountInlineCharts(document.getElementById('dailyRoot'), state.lines);
+    ['dailyRoot', 'weeklyRoot'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (window.CR_UI?.mountMiniCharts) window.CR_UI.mountMiniCharts(el);
+      if (window.CR_UI?.mountInlineCharts) window.CR_UI.mountInlineCharts(el, state.lines);
+    });
   }
 
   const api = {
@@ -70,9 +74,10 @@
       window.CR_CHART.start();
     } else {
       window.CR_CHART.stop();
-      if (tab === 'daily') {
-        if (window.CR_UI?.mountMiniCharts) window.CR_UI.mountMiniCharts(document.getElementById('dailyRoot'));
-        if (window.CR_UI?.mountInlineCharts) window.CR_UI.mountInlineCharts(document.getElementById('dailyRoot'), state.lines);
+      if (tab === 'daily' || tab === 'weekly') {
+        const el = document.getElementById(tab === 'daily' ? 'dailyRoot' : 'weeklyRoot');
+        if (window.CR_UI?.mountMiniCharts) window.CR_UI.mountMiniCharts(el);
+        if (window.CR_UI?.mountInlineCharts) window.CR_UI.mountInlineCharts(el, state.lines);
       }
     }
     window.scrollTo({ top: 0 });

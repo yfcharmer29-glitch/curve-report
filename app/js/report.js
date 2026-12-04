@@ -10,15 +10,16 @@
   const S = window.CR_SAMPLE, E = window.CR_ENGINE, U = window.CR_UI;
   const { esc } = U;
 
-  function richText(text, lines) {
+  function richText(text, lines, fnPrefix = 'fn-') {
     const filled = E.fillPlaceholders(text || '', lines);
-    return esc(filled).replace(/\[(\d+)\]/g, '<sup class="fn-ref"><a href="#fn-$1" data-fn="$1">[$1]</a></sup>');
+    return esc(filled).replace(/\[(\d+)\]/g, `<sup class="fn-ref"><a href="#${fnPrefix}$1" data-fn="$1" data-fnp="${fnPrefix}">[$1]</a></sup>`);
   }
-  const paras = (arr, lines) => (arr || []).map(t => `<p>${richText(t, lines)}</p>`).join('');
+  const paras = (arr, lines, fnPrefix = 'fn-') => (arr || []).map(t => `<p>${richText(t, lines, fnPrefix)}</p>`).join('');
 
   // ---------- 7종 story_blocks 렌더러 ----------
   function renderBlock(blk, ctx) {
-    const { lines, funnel } = ctx;
+    const { lines, funnel, atlas, mode = 'daily', fnPrefix = 'fn-' } = ctx;
+    const rt = (t) => richText(t, lines, fnPrefix);
     switch (blk.type) {
       case 'regime_brief': {
         const futCells = (blk.futures || []).map(it => {
@@ -217,7 +218,7 @@
       }
 
       case 'macro_strip':
-        return U.macroStripHtml(blk.ids, blk.caption, S.FACTS_STATIC.macro_atlas);
+        return U.macroStripHtml(blk.ids, blk.caption, atlas || S.FACTS_STATIC.macro_atlas, mode);
 
       case 'callout': {
         if (blk.variant === 'rebuttal') {
@@ -679,51 +680,198 @@
     U.mountInlineCharts(root, lines);
   }
 
-  // ================= 주간 리포트 =================
+  // ================= 주간 리포트 (v2.2 3막 story_blocks + 주차 선택) =================
   function renderWeekly(root, state) {
-    const W = S.WEEKLY, NE = S.NEON, lines = state.lines;
+    const lines = state.lines;
+    const funnel = E.runFunnel(lines);
     const pr = E.predictions();
+    const archive = S.WEEKLY_ARCHIVE || { dates: [], reports: {} };
+    const dates = archive.dates || [];
+
+    // 선택된 주차 결정 (기본 최신 주차)
+    const latestAsof = dates.length ? (dates[0].asof || dates[0]) : (S.WEEKLY?.asof || '');
+    if (!state.selectedWeek || (dates.length && !archive.reports?.[state.selectedWeek])) {
+      state.selectedWeek = latestAsof;
+    }
+    const W = (state.selectedWeek && archive.reports?.[state.selectedWeek]) || S.WEEKLY || {};
+    const hasV22 = Array.isArray(W.story_blocks) && W.story_blocks.length > 0;
+
+    const pickerHtml = dates.length ? `
+      <div class="weekly-bar">
+        <div class="weekly-bar-left">
+          <span class="ch-kicker" style="margin:0">WEEKLY ARCHIVE</span>
+          <span class="muted small">발행된 주간판 (${dates.length}건)</span>
+        </div>
+        <label class="weekly-pick-wrap">
+          <span class="muted small">주차 선택</span>
+          <select id="weeklyPicker" class="weekly-select">
+            ${dates.map(d => {
+              const asof = d.asof || d;
+              const lbl = d.label || `${asof} 주간판`;
+              return `<option value="${esc(asof)}" ${asof === state.selectedWeek ? 'selected' : ''}>${esc(lbl)}</option>`;
+            }).join('')}
+          </select>
+        </label>
+      </div>` : '';
+
     const watch = lines.map(l => ({ l, j: E.judgeLine(l) }))
       .filter(x => x.j.distance_pct !== undefined)
-      .sort((a, b) => Math.abs(a.j.distance_pct) - Math.abs(b.j.distance_pct)).slice(0, 5);
-    const LT = { green: '양호', yellow: '주의', red: '경고' };
-    const dotOf = (c) => c === 'green' ? 'sdot-up' : c === 'yellow' ? 'sdot-warn' : 'sdot-down';
+      .sort((a, b) => Math.abs(a.j.distance_pct) - Math.abs(b.j.distance_pct)).slice(0, 6);
+
+    if (!hasV22) {
+      // 레거시 주간판 폴백
+      const NE = S.NEON;
+      const LT = { green: '양호', yellow: '주의', red: '경고' };
+      const dotOf = (c) => c === 'green' ? 'sdot-up' : c === 'yellow' ? 'sdot-warn' : 'sdot-down';
+      root.innerHTML = `
+        <div class="report-shell">
+          ${pickerHtml}
+          <article class="paper">
+            <header class="paper-head">
+              <div class="paper-kicker tnum">WEEKLY REVIEW · ${esc(W.week || '')}</div>
+              <h1 class="paper-title">${esc(W.one_line || '')}</h1>
+            </header>
+            <section class="chapter">
+              <div class="ch-kicker">01</div>
+              <h2>4단계 사슬, 이번 주 변화</h2>
+              <div class="chain">${(W.chain_change || []).map(c => `<div class="chain-item"><b>${c.label}</b><div class="chain-st"><i class="sdot ${dotOf(c.from)}"></i><small>${LT[c.from]}</small> → <i class="sdot ${dotOf(c.to)}"></i><small>${LT[c.to]}</small></div><p>${esc(c.text)}</p></div>`).join('')}</div>
+            </section>
+            <section class="chapter">
+              <div class="ch-kicker">02</div>
+              <h2>가설 장부 주간 정리</h2>
+              <div class="table-scroll"><table class="simple"><tbody>${(NE?.hypotheses || []).map(h => `<tr><td><b>${h.id}</b> ${esc(h.title)}</td><td><span class="chip">${h.state}</span></td></tr>`).join('')}</tbody></table></div>
+            </section>
+          </article>
+          <p class="disclaimer">이 리포트는 매매 권유가 아니에요. 모든 판단과 책임은 본인에게 있어요.</p>
+        </div>`;
+      const oldPicker = root.querySelector('#weeklyPicker');
+      if (oldPicker) {
+        oldPicker.addEventListener('change', (e) => {
+          state.selectedWeek = e.target.value;
+          renderWeekly(root, state);
+        });
+      }
+      return;
+    }
+
+    const wAtlas = W.macro_atlas || S.FACTS_STATIC.macro_atlas;
+    const atlasHtml = U.macroAtlasBoard(wAtlas, { mode: 'weekly' });
+    const storyHtml = W.story_blocks.map(b => renderBlock(b, { lines, funnel, atlas: wAtlas, mode: 'weekly', fnPrefix: 'wfn-' })).join('');
+    const th = W.thesis || {};
+    const pv = th.narrative_pivot;
+    const pivotHtml = pv && pv.triggered ? `
+      <aside class="pivot-banner">
+        <div class="pivot-head">
+          <span class="pivot-kicker">[주간 내러티브 훼손 · 시나리오 교체]</span>
+          ${pv.date ? `<span class="chip tnum">${esc(pv.date)}</span>` : ''}
+        </div>
+        <dl class="rebut-dl">
+          <div><dt>철회 시나리오</dt><dd><b>${esc(pv.archived_id || '')}</b> ${esc(pv.archived_title || '')}</dd></div>
+          <div><dt>반박 불가 사유</dt><dd>${richText(pv.why_broken || '', lines, 'wfn-')}</dd></div>
+          ${pv.new_id ? `<div><dt>새 시나리오</dt><dd><b>${esc(pv.new_id)}</b> ${esc(pv.new_title || '')}</dd></div>` : ''}
+        </dl>
+      </aside>` : '';
+
+    const wPreds = W.weekly_predictions || [];
+    const sc = S.LEDGER?.scorecard || {};
+    const predHtml = wPreds.length ? `
+      <section class="chapter">
+        <div class="ch-kicker">WEEKLY PREDICTIONS</div>
+        <h2>다음 주 채점용 핵심 예측 <small>${sc.small_sample !== false ? '(표본 부족 · 참고용)' : ''}</small></h2>
+        <div class="table-scroll">
+          <table class="simple">
+            <thead><tr><th>종목/지표</th><th>예측 내용 및 기준선</th><th>확률</th><th>만기</th><th>상태</th></tr></thead>
+            <tbody>
+              ${wPreds.map(p => `
+                <tr>
+                  <td><b class="tk-link" data-chart="${esc(p.ticker)}">${esc(p.ticker)}</b></td>
+                  <td>${esc(p.claim)}${p.basis ? `<br><small class="muted">${esc(p.basis)}</small>` : ''}</td>
+                  <td class="tnum">${p.prob}%</td>
+                  <td class="tnum">${esc(p.expires)}</td>
+                  <td class="verdict-cell"><span class="chip">${esc(p.result || '진행 중')}</span></td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </section>` : '';
+
+    const watchHtml = `
+      <section class="chapter">
+        <div class="ch-kicker">MY CHART WATCHLIST</div>
+        <h2>다음 주 감시선 <small>현재가와 가장 가까운 내 차트 박스·기준선 (lines.json 자동 연동)</small></h2>
+        ${watch.length ? watch.map(x => `
+          <div class="srow">
+            <b class="tk-link" data-chart="${esc(x.l.ticker)}">${esc(x.l.ticker)}</b>
+            ${U.roleTag(x.l.role)}
+            ${x.l.thesis_id ? `<span class="chip">${esc(x.l.thesis_id)}</span>` : ''}
+            <span class="muted">${esc(x.l.note || '(각주 없음)')}</span>
+            ${U.toneChip(x.j.status, x.j.tone)}
+            <small class="muted tnum">거리 ${E.fmtPct(x.j.distance_pct)}</small>
+          </div>`).join('') : '<p class="muted">감시할 선이 없어요.</p>'}
+      </section>`;
+
+    const proposalsHtml = (W.proposals || []).length ? `
+      <section class="chapter">
+        <div class="ch-kicker">PROPOSALS</div>
+        <h2>운영 · 관찰 개선 제안 <small>코드·포트폴리오·내 차트 선은 임의 수정 없이 아이디어만 기록해요</small></h2>
+        <ul class="closing-list">${W.proposals.map(p => `<li>${richText(p, lines, 'wfn-')}</li>`).join('')}</ul>
+      </section>` : '';
+
+    const citesHtml = (W.citations || []).length ? `
+      <section class="chapter appendix">
+        <div class="ch-kicker">APPENDIX</div>
+        <h2>기관 리포트 및 출처 각주</h2>
+        <details class="fold" id="foldWeeklyCitations" open>
+          <summary>주간 딥리서치 출처 (${W.citations.length}건 · 무료 기관 원문 &amp; Tier 1 확인)</summary>
+          <ol class="citations">
+            ${W.citations.map(c => `<li id="wfn-${c.id}"><span class="chip">Tier ${c.tier || 1}</span> <b>${esc(c.source)}</b> — ${esc(c.title)} <span class="muted small tnum">(${esc(c.date || '')})</span></li>`).join('')}
+          </ol>
+        </details>
+      </section>` : '';
+
     root.innerHTML = `
       <div class="report-shell">
+        ${pickerHtml}
         <article class="paper">
           <header class="paper-head">
-            <div class="paper-kicker tnum">WEEKLY REVIEW · ${esc(W.week)}</div>
-            <h1 class="paper-title">${esc(W.one_line)}</h1>
+            <div class="paper-kicker tnum">CURVE REPORT WEEKLY · ${esc(W.week_label || W.asof || '')}</div>
+            <h1 class="paper-title">${esc(th.headline || '')}</h1>
+            <div class="paper-lead">${paras(th.summary || [], lines, 'wfn-')}</div>
+            ${th.score_summary ? `
+              <div class="delta-box">
+                <div class="delta-title">이번 주 논리 · 주장 채점 요약</div>
+                <p style="margin:0;font-size:13.8px;line-height:1.7">${richText(th.score_summary, lines, 'wfn-')}</p>
+              </div>` : ''}
           </header>
-          <section class="chapter">
-            <div class="ch-kicker">01</div>
-            <h2>4단계 사슬, 이번 주 변화</h2>
-            <div class="chain">${W.chain_change.map(c => `<div class="chain-item"><b>${c.label}</b><div class="chain-st"><i class="sdot ${dotOf(c.from)}"></i><small>${LT[c.from]}</small> → <i class="sdot ${dotOf(c.to)}"></i><small>${LT[c.to]}</small></div><p>${esc(c.text)}</p></div>`).join('')}</div>
-          </section>
-          <section class="chapter">
-            <div class="ch-kicker">02</div>
-            <h2>섹터 순위 변화</h2>
-            ${W.sector_rank.map(s => `<div class="srow"><span class="${s.move === '▲' ? 'up' : 'down'}">${s.move}</span> <b>${esc(s.sector)}</b> <span class="muted">${esc(s.text)}</span></div>`).join('')}
-          </section>
-          <section class="chapter">
-            <div class="ch-kicker">03</div>
-            <h2>가설 장부 주간 정리</h2>
-            <div class="table-scroll"><table class="simple"><tbody>${NE.hypotheses.map(h => `<tr><td><b>${h.id}</b> ${esc(h.title)}</td><td><span class="chip">${h.state}</span>${h.alert ? ' <span class="alert">[경보]</span>' : ''}</td></tr>`).join('')}</tbody></table></div>
-          </section>
-          <section class="chapter">
-            <div class="ch-kicker">04</div>
-            <h2>이번 주 복기</h2>
-            ${W.review.map(t => `<p>${esc(t)}</p>`).join('')}
-            <p class="muted small tnum">누적 적중률 ${pr.rate === null ? '-' : pr.rate.toFixed(0) + '%'} ${pr.smallSample ? '(표본 부족 · 참고용)' : ''}</p>
-          </section>
-          <section class="chapter">
-            <div class="ch-kicker">05</div>
-            <h2>다음 주 감시선 <small>현재가와 가장 가까운 내 선</small></h2>
-            ${watch.length ? watch.map(x => `<div class="srow"><b class="tk-link" data-chart="${x.l.ticker}">${x.l.ticker}</b> ${U.roleTag(x.l.role)} <span class="muted">${esc(x.l.note)}</span> ${U.toneChip(x.j.status, x.j.tone)} <small class="muted tnum">거리 ${E.fmtPct(x.j.distance_pct)}</small></div>`).join('') : '<p class="muted">감시할 선이 없어요.</p>'}
-          </section>
+          ${pivotHtml}
+          ${atlasHtml}
+          <div class="story-flow">${storyHtml}</div>
+          ${predHtml}
+          ${watchHtml}
+          ${proposalsHtml}
+          ${citesHtml}
         </article>
-        <p class="disclaimer">이 리포트는 매매 권유가 아니에요. 모든 판단과 책임은 본인에게 있어요.</p>
+        <p class="disclaimer">이 리포트는 매매 권유가 아니에요. 매매·손절선·차트 박스 결정과 책임은 본인에게 있어요.</p>
       </div>`;
+
+    const picker = root.querySelector('#weeklyPicker');
+    if (picker) {
+      picker.addEventListener('change', (e) => {
+        state.selectedWeek = e.target.value;
+        renderWeekly(root, state);
+      });
+    }
+    root.querySelectorAll('[data-fn]').forEach(a => a.addEventListener('click', (e) => {
+      e.preventDefault();
+      const fold = root.querySelector('#foldWeeklyCitations');
+      if (fold) fold.open = true;
+      const target = document.getElementById('wfn-' + a.dataset.fn);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }));
+
+    U.bindMacroAtlas(root, wAtlas);
+    U.mountMiniCharts(root);
+    U.mountInlineCharts(root, lines);
   }
 
   window.CR_REPORT = { renderDaily, renderWeekly };

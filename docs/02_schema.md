@@ -431,6 +431,39 @@
 }
 ```
 
+## 7. `data/weekly/<asof>.json` & `data/weekly/dates.json` — 주간 리포트 (v2.2 3막 `story_blocks`)
+
+```json
+{
+  "asof": "2026-12-04",
+  "week_label": "2026년 12월 1주차 (12/04 마감 기준)",
+  "thesis": {
+    "headline": "이번 주 판의 결론 1줄 제목",
+    "summary": ["이번 주 결론 문단 1", "결론 문단 2", "결론 문단 3"],
+    "score_summary": "주간 주장 채점 및 시나리오 요약 1줄",
+    "narrative_pivot": null
+  },
+  "macro_atlas": { "mode": "weekly", "asof": "2026-12-04", "items": [] },
+  "story_blocks": [
+    { "type": "heading", "kicker": "01", "text": "한 주 결산과 논리 채점" },
+    { "type": "heading", "kicker": "02", "text": "한 주간 자금 이동과 반론 검증" },
+    { "type": "heading", "kicker": "03", "text": "다음 주 전략 지도 (어디를 볼까)" }
+  ],
+  "weekly_predictions": [
+    { "id": "wp_20261204_01", "ticker": "SMH", "claim": "다음 주 종가 기준 $480 저항 돌파 여부", "prob": 65, "expires": "2026-12-11", "result": "진행중", "basis": "기준선 근거" }
+  ],
+  "proposals": ["운영·관찰 개선 아이디어 (코드·포트폴리오·선 직접 수정 금지, 제안만 기록)"],
+  "citations": [
+    { "id": 1, "tier": 1, "source": "BlackRock Weekly Commentary", "title": "...", "date": "2026-12-01" }
+  ]
+}
+```
+
+- `data/weekly/dates.json`: `{ "updated": "2026-12-04", "dates": [{ "asof": "2026-12-04", "label": "...", "headline": "..." }] }`
+- 웹 번들 `window.CR_SAMPLE.WEEKLY_ARCHIVE`에 자동 동기화돼 `[주간 리포트]` 탭 상단 주차 선택 드롭다운으로 과거 주간판까지 모두 열람할 수 있어요.
+
+---
+
 ## 6. `audit.json` — 감사 결과
 
 ```json

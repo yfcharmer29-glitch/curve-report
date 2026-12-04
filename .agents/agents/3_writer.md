@@ -54,3 +54,14 @@ model: Claude Opus 5.5
 ## 금지
 - 매매 권유. PER 평가. 100점 점수표·ICT 조정 중 목록. 이모지.
 - `redteam` 콜아웃에 `invalidation_rule` 누락. 채점 20건 미만인데 `(표본 부족 · 참고용)` 누락.
+
+---
+
+## 주간 모드 (매주 일요일 · `data/weekly/<asof>.json`)
+- 입력은 `data/weekly/facts_<asof>.json`과 `data/weekly/judge_<asof>.json` 두 개뿐이다.
+- 데일리와 동일한 `story_blocks` 인라인 소환 엔진으로 **단일 흐름의 3막 주간 칼럼**을 집필한다:
+  - **도입(`thesis`):** 이번 주 판의 결론 3줄 + 주간 핵심 채점 요약 (철회 시 `narrative_pivot` 포함).
+  - **01장 · 한 주 결산과 논리 채점:** 이번 주 `MAIN`/`SUB` 시나리오 성적표(`data_table`), 매일 낸 주장 채점 결과, 내 차트 박스(`lines.json`)의 휩쏘 방어·돌파·훼손 복기.
+  - **02장 · 한 주간 자금 이동과 반론 검증:** `NQ=F`·`ES=F` 주간 국면 비교 차트(`chart_grid`) + 1주/1개월 업종 자금 지도 표(`data_table`) + 무료 기관 리포트 원문 인용(`news_quote`) + 우리 논리에 반하는 반대 자료와 논리적 반박(`callout: rebuttal`) + 시장 반론(`callout: counterview`).
+  - **03장 · 다음 주 전략 지도 (어디를 볼까):** 다음 주 유지·신설 `MAIN`/`SUB` 시나리오, 다음 주 핵심 경제지표·실적 일정표(`data_table`), 스캐너+뉴스+시각자료로 검증한 주목 업종·종목(`chart_single` + `stock_metrics` + 작업대에 미리 박스 쳐둘 핵심 가격 구간 제안), 다음 주 채점용 주간 예측(`weekly_predictions`), 말미 개선 제안(`proposals[]`).
+- 매매 지시 금지. 박스·손절선 결정은 사용자 몫이며 리포트에서는 관찰 가격 구간만 차분히 제안한다.

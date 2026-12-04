@@ -424,10 +424,12 @@
     if (it.unit === 'pt') return num;
     return num + it.unit;
   }
-  function fmtAtlasChg(it) {
-    const sign = it.chg_1m > 0 ? '+' : '';
-    const d = (it.chg_1m_unit === 'bp' || it.chg_1m_unit === 'K') ? 0 : (it.chg_1m_unit === '%' ? 1 : 2);
-    return `${sign}${Number(it.chg_1m).toFixed(d)}${it.chg_1m_unit}`;
+  function fmtAtlasChg(it, useWeekly = false) {
+    const val = (useWeekly && it.chg_1w !== undefined && it.chg_1w !== null) ? it.chg_1w : it.chg_1m;
+    const unit = (useWeekly && it.chg_1w_unit) ? it.chg_1w_unit : it.chg_1m_unit;
+    const sign = val > 0 ? '+' : '';
+    const d = (unit === 'bp' || unit === 'K') ? 0 : (unit === '%' ? 1 : 2);
+    return `${useWeekly ? '1W ' : ''}${sign}${Number(val).toFixed(d)}${unit}`;
   }
   function atlasSparkline(it) {
     const h = it.history || [];
@@ -451,20 +453,22 @@
       </div>`;
   }
 
-  function atlasCardHtml(it, compact = false) {
+  function atlasCardHtml(it, compact = false, mode = 'daily') {
     const dict = window.CR_MACRO_DICT?.DICT?.[it.id] || {};
-    const dotCls = it.tone === 'up' ? 'sdot-up' : it.tone === 'down' ? 'sdot-down' : 'sdot-hollow';
-    const chgCls = it.tone === 'up' ? 'up' : it.tone === 'down' ? 'down' : 'muted';
+    const useW = mode === 'weekly' && it.chg_1w !== undefined && it.chg_1w !== null;
+    const toneVal = useW ? (it.tone_1w || it.tone) : it.tone;
+    const dotCls = toneVal === 'up' ? 'sdot-up' : toneVal === 'down' ? 'sdot-down' : 'sdot-hollow';
+    const chgCls = toneVal === 'up' ? 'up' : toneVal === 'down' ? 'down' : 'muted';
     return `
       <div class="ma-card ${compact ? 'is-compact' : ''}" data-ma-card="${esc(it.id)}" role="button" tabindex="0" aria-expanded="false">
         <div class="ma-card-top">
           <span class="ma-name">${esc(it.name)}</span>
-          <i class="sdot ${dotCls}" title="1개월 방향"></i>
+          <i class="sdot ${dotCls}" title="${useW ? '1주 변화 방향' : '1개월 방향'}"></i>
         </div>
         ${atlasSparkline(it)}
         <div class="ma-nums tnum">
           <b>${esc(fmtAtlasVal(it))}</b>
-          <span class="${chgCls}">${esc(fmtAtlasChg(it))}</span>
+          <span class="${chgCls}">${esc(fmtAtlasChg(it, useW))}</span>
         </div>
         <div class="ma-card-foot">
           <span class="ma-kw">${esc(dict.keyword || it.sub_label || '')}</span>
@@ -478,6 +482,7 @@
     const S = window.CR_SAMPLE;
     const hasChart = it.chart_sym && S.UNIVERSE[it.chart_sym];
     const chgCls = it.tone === 'up' ? 'up' : it.tone === 'down' ? 'down' : 'muted';
+    const chgWCls = (it.tone_1w || it.tone) === 'up' ? 'up' : (it.tone_1w || it.tone) === 'down' ? 'down' : 'muted';
     const loTxt = fmtAtlasVal({ ...it, value: it.low_3m ?? it.value });
     const hiTxt = fmtAtlasVal({ ...it, value: it.high_3m ?? it.value });
     return `
@@ -497,7 +502,8 @@
           <div class="ma-sec-label">2. 현재 추세 & 짝꿍 보조 지표 진단</div>
           <div class="ma-diag tnum">
             <span class="chip">최신 <b>${esc(fmtAtlasVal(it))}</b></span>
-            <span class="chip">1개월 <b class="${chgCls}">${esc(fmtAtlasChg(it))}</b></span>
+            ${it.chg_1w !== undefined && it.chg_1w !== null ? `<span class="chip">1주 <b class="${chgWCls}">${esc(fmtAtlasChg(it, true).replace(/^1W\s+/, ''))}</b></span>` : ''}
+            <span class="chip">1개월 <b class="${chgCls}">${esc(fmtAtlasChg(it, false))}</b></span>
             <span class="chip">3개월 범위 ${esc(loTxt)} ~ ${esc(hiTxt)} (위치 <b>${it.pos_3m_pct}%</b>)</span>
             ${it.sub_value ? `<span class="chip">${esc(it.sub_label || '보조')}: <b>${esc(it.sub_value)}</b></span>` : ''}
           </div>
@@ -527,8 +533,10 @@
       </div>`;
   }
 
-  function macroAtlasBoard(atlas) {
+  function macroAtlasBoard(atlas, opts = {}) {
     if (!atlas || !atlas.items?.length) return '';
+    const mode = opts.mode || atlas.mode || 'daily';
+    const isWeekly = mode === 'weekly';
     const axes = window.CR_MACRO_DICT?.AXES || [];
     const byAxis = {};
     atlas.items.forEach(it => (byAxis[it.axis] = byAxis[it.axis] || []).push(it));
@@ -540,27 +548,27 @@
       return `
         <div class="ma-group" data-ma-group="${a.key}">
           <div class="ma-group-title">${esc(a.title)}</div>
-          <div class="ma-grid">${list.map(it => atlasCardHtml(it, false)).join('')}</div>
+          <div class="ma-grid">${list.map(it => atlasCardHtml(it, false, mode)).join('')}</div>
           <div class="ma-detail-slot" data-ma-slot="${a.key}"></div>
         </div>`;
     }).join('');
     return `
-      <section class="ma-board" id="macroAtlasBoard">
+      <section class="ma-board" data-ma-board>
         <div class="ma-board-head">
           <div>
-            <div class="ch-kicker">MACRO ATLAS · ${esc(atlas.asof || '')}</div>
-            <h2>큰 그림: 16대 매크로 추세 보드 <small>(최근 3개월)</small></h2>
+            <div class="ch-kicker">MACRO ATLAS${isWeekly ? ' WEEKLY' : ''} · ${esc(atlas.asof || '')}</div>
+            <h2>${isWeekly ? '큰 그림: 16대 매크로 주간 추세 보드 <small>(1주 변화 강조 · 최근 3개월)</small>' : '큰 그림: 16대 매크로 추세 보드 <small>(최근 3개월)</small>'}</h2>
           </div>
           <div class="ma-board-ctrl">
             <div class="ma-filters" role="tablist">${filterBtns}</div>
-            <button type="button" class="btn xs" id="btnAtlasFold" aria-expanded="true">접기</button>
+            <button type="button" class="btn xs" data-ma-fold aria-expanded="true">접기</button>
           </div>
         </div>
-        <div class="ma-board-body" id="maBoardBody">${groupsHtml}</div>
+        <div class="ma-board-body" data-ma-body>${groupsHtml}</div>
       </section>`;
   }
 
-  function macroStripHtml(ids, caption, atlas) {
+  function macroStripHtml(ids, caption, atlas, mode = 'daily') {
     if (!atlas || !atlas.items?.length) return '';
     const byId = Object.fromEntries(atlas.items.map(it => [it.id, it]));
     const list = (ids || []).map(id => byId[id]).filter(Boolean);
@@ -568,7 +576,7 @@
     const cols = Math.min(4, Math.max(2, list.length));
     return `
       <figure class="fig mstrip-fig" data-mstrip>
-        <div class="mstrip-grid mstrip-${cols}">${list.map(it => atlasCardHtml(it, true)).join('')}</div>
+        <div class="mstrip-grid mstrip-${cols}">${list.map(it => atlasCardHtml(it, true, mode)).join('')}</div>
         <div class="ma-detail-slot"></div>
         ${caption ? `<figcaption>${esc(caption)}</figcaption>` : ''}
       </figure>`;
@@ -578,8 +586,8 @@
     if (!atlas || !atlas.items?.length || !root) return;
     const byId = Object.fromEntries(atlas.items.map(it => [it.id, it]));
 
-    // 1) 상단 보드 축 필터 & 접기/펼치기
-    const board = root.querySelector('#macroAtlasBoard');
+    // 1) 상단 보드 축 필터 & 접기/펼치기 (일간·주간 탭 독립 스코프)
+    const board = root.querySelector('[data-ma-board]');
     if (board) {
       board.querySelectorAll('[data-ma-filter]').forEach(btn => btn.addEventListener('click', () => {
         const f = btn.dataset.maFilter;
@@ -588,8 +596,8 @@
           g.style.display = (f === 'all' || g.dataset.maGroup === f) ? '' : 'none';
         });
       }));
-      const foldBtn = board.querySelector('#btnAtlasFold');
-      const bodyEl = board.querySelector('#maBoardBody');
+      const foldBtn = board.querySelector('[data-ma-fold]');
+      const bodyEl = board.querySelector('[data-ma-body]');
       if (foldBtn && bodyEl) {
         foldBtn.addEventListener('click', () => {
           const closed = bodyEl.classList.toggle('is-collapsed');
@@ -608,8 +616,7 @@
         if (!scope) return;
         const slot = scope.querySelector('.ma-detail-slot');
         const wasActive = card.classList.contains('is-active');
-        // 같은 컨테이너(상단 보드 전체 또는 해당 macro_strip) 내 다른 선택 닫기
-        const clearRoot = card.closest('#macroAtlasBoard') || scope;
+        const clearRoot = card.closest('[data-ma-board]') || scope;
         clearRoot.querySelectorAll('[data-ma-card].is-active').forEach(c => { c.classList.remove('is-active'); c.setAttribute('aria-expanded', 'false'); });
         clearRoot.querySelectorAll('.ma-detail-slot').forEach(s => s.innerHTML = '');
         if (!wasActive) {

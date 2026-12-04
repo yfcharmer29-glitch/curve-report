@@ -821,11 +821,25 @@ def main():
         with open(ap, "r", encoding="utf-8") as f:
             archive_existing = json.load(f)
 
+    weekly_archive = {"dates": [], "reports": {}}
+    w_dates_path = os.path.join(OUT_DATA, "weekly", "dates.json")
+    if os.path.exists(w_dates_path):
+        with open(w_dates_path, "r", encoding="utf-8") as f:
+            wd = json.load(f)
+        weekly_archive["dates"] = wd.get("dates", [])
+        for e in weekly_archive["dates"]:
+            asof_k = e.get("asof") if isinstance(e, dict) else str(e)
+            rp = os.path.join(OUT_DATA, "weekly", f"{asof_k}.json")
+            if os.path.exists(rp):
+                with open(rp, "r", encoding="utf-8") as rf:
+                    weekly_archive["reports"][asof_k] = json.load(rf)
+
     bundle = {
         "IS_REAL_MIGRATED": True, "END": meta["asof"], "DATES": dates_cal, "UNIVERSE": universe,
         "BARS": bars_bundle, "FACTS_STATIC": facts_v2, "DEFAULT_LINES": lines_doc,
         "DEFAULT_PORTFOLIO": {"version": 2, "holdings": []}, "NEON": neon_v2,
-        "NARR": narr_v21, "WEEKLY": weekly_v2, "AUDIT": audit_v2,
+        "NARR": narr_v21, "WEEKLY": weekly_archive["reports"].get(weekly_archive["dates"][0]["asof"]) if weekly_archive["dates"] else weekly_v2,
+        "WEEKLY_ARCHIVE": weekly_archive, "AUDIT": audit_v2,
         "LEDGER": {
             "version": 3,
             "updated": ledger_existing.get("updated", meta["asof"]),

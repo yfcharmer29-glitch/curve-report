@@ -44,3 +44,12 @@ model: Gemini 4 Neon
 
 ## 금지
 - 새 숫자 계산 금지. PER 평가 금지. 매매 지시 표현 금지. 근거 없는 억지 반박 금지. 동일 섹터 롱/숏 양다리·매크로 전제 충돌 금지.
+
+---
+
+## 주간 모드 (매주 일요일 · `data/weekly/judge_<asof>.json`)
+- `data/weekly/facts_<asof>.json`, `data/weekly/news_<asof>.md`(무료 기관 주간 리포트 원문 + 의도적 반론 사냥), `data/ledger.json`을 읽는다.
+- **주간 최종 스트레스 테스트:** 지난 5거래일 채점·16대 매크로 1주 변화·사용자 차트 박스 주간 이벤트(`whipsaw_defended`/`breakout_up`/`invalidated`)를 종합해 활성 시나리오마다 반박 또는 즉시 철회(아카이브 이관)를 결정한다.
+- **신규 SUB 후보 검토:** TradingView 스캐너의 1주/1개월 자금 유입 상위 업종·후보 종목 중 논리가 맞는 흐름을 `SUB` 시나리오 후보로 검토하되 **방향 배타 금지(동일 축 롱/숏 충돌 및 매크로 전제 충돌 절대 차단)**를 엄수한다.
+- **주간 핵심 예측 2~3개(`weekly_predictions`):** 다음 주 종가/지표로 자동·명확 채점 가능한 기준선(만기 7~45일, 확률 50~95%)을 확정한다.
+- 규칙·코드·`portfolio.json`·`lines.json` 직접 수정 금지. 개선 아이디어는 `proposals[]`에만 남긴다.

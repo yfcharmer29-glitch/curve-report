@@ -767,8 +767,64 @@ def run_simulation():
     print("=== [SIMULATION v2.2] ALL ASSERTIONS PASSED ===")
 
 
+def sync_bundle_weekly(bundle_path: str, weekly_dir: str):
+    """data/weekly/dates.json과 모든 data/weekly/<asof>.json 주간 리포트를 sample_bundle.js에 동기화."""
+    if not os.path.exists(bundle_path):
+        return False
+    dates_path = os.path.join(weekly_dir, "dates.json")
+    dates_doc = load_json(dates_path, {"dates": []})
+    entries = dates_doc.get("dates", []) if isinstance(dates_doc, dict) else []
+    reports = {}
+    for e in entries:
+        asof = e.get("asof") if isinstance(e, dict) else str(e)
+        rp = os.path.join(weekly_dir, f"{asof}.json")
+        if os.path.exists(rp):
+            reports[asof] = load_json(rp, {})
+    if not reports:
+        return False
+
+    with open(bundle_path, "r", encoding="utf-8") as f:
+        raw = f.read()
+    m = re.search(r"window\.CR_SAMPLE\s*=\s*(\{.*\})\s*;?\s*$", raw, re.S)
+    if not m:
+        return False
+    bundle = json.loads(m.group(1))
+    bundle["WEEKLY_ARCHIVE"] = {
+        "dates": entries,
+        "reports": reports,
+    }
+    latest_asof = entries[0]["asof"] if isinstance(entries[0], dict) else str(entries[0])
+    if latest_asof in reports:
+        bundle["WEEKLY"] = reports[latest_asof]
+
+    header = raw[: m.start()]
+    with open(bundle_path, "w", encoding="utf-8") as f:
+        f.write(header)
+        f.write("window.CR_SAMPLE = ")
+        json.dump(bundle, f, ensure_ascii=False, separators=(",", ":"))
+        f.write(";\n")
+    return True
+
+
+def upsert_weekly_dates(weekly_dir: str, asof: str, report_doc: dict):
+    """data/weekly/dates.json에 해당 주차 항목을 최신순으로 중복 없이 갱신."""
+    dates_path = os.path.join(weekly_dir, "dates.json")
+    dates_doc = load_json(dates_path, {"dates": []})
+    entries = dates_doc.get("dates", []) if isinstance(dates_doc, dict) else []
+    label = report_doc.get("week_label") or f"{asof} 주간판"
+    headline = (report_doc.get("thesis") or {}).get("headline") or report_doc.get("one_line") or ""
+    new_entry = {"asof": asof, "label": label, "headline": headline[:80]}
+    entries = [e for e in entries if (e.get("asof") if isinstance(e, dict) else str(e)) != asof]
+    entries.append(new_entry)
+    entries.sort(key=lambda x: x.get("asof", "") if isinstance(x, dict) else str(x), reverse=True)
+    save_json(dates_path, {"updated": asof, "dates": entries})
+    return entries
+
+
 def main():
     parser = argparse.ArgumentParser(description="Curve Report v2.2 시나리오·가설 장부 자동 갱신기")
+    parser.add_argument("--mode", choices=["daily", "weekly"], default="daily", help="실행 모드 (daily 또는 weekly)")
+    parser.add_argument("--asof", type=str, default=None, help="주간 모드 기준일 (YYYY-MM-DD)")
     parser.add_argument("--simulate", action="store_true", help="배타성·박스 휩쏘·채점 누적 통합 시뮬레이션 실행")
     parser.add_argument("--no-bundle", action="store_true", help="sample_bundle.js 동기화 생략")
     args = parser.parse_args()
@@ -780,6 +836,72 @@ def main():
     bootstrap_from_legacy(LEDGER_PATH, ARCHIVE_PATH, LEGACY_LEDGER)
     ledger_doc = load_json(LEDGER_PATH, {"version": 3, "theses": [], "claims": [], "active": []})
     archive_doc = load_json(ARCHIVE_PATH, {"version": 3, "archived": [], "archived_theses": []})
+
+    if args.mode == "weekly":
+        weekly_dir = os.path.join(DATA_DIR, "weekly")
+        asof = args.asof
+        if not asof and os.path.isdir(weekly_dir):
+            cand = sorted([f[6:-5] for f in os.listdir(weekly_dir) if f.startswith("facts_") and f.endswith(".json")], reverse=True)
+            asof = cand[0] if cand else dt.date.today().isoformat()
+        asof = asof or dt.date.today().isoformat()
+
+        w_judge_path = os.path.join(weekly_dir, f"judge_{asof}.json")
+        w_facts_path = os.path.join(weekly_dir, f"facts_{asof}.json")
+        w_report_path = os.path.join(weekly_dir, f"{asof}.json")
+
+        neon_doc = load_json(w_judge_path, None) or load_json(NEON_PATH, {})
+        if not neon_doc.get("asof"):
+            neon_doc["asof"] = asof
+        facts_doc = load_json(w_facts_path, None) or load_json(FACTS_PATH, {})
+        # 주간 facts.json의 ledger_review.box_events를 line_hits 형태로 연결 가능하게 보강
+        if not facts_doc.get("line_hits") and (facts_doc.get("ledger_review") or {}).get("box_events"):
+            facts_doc = dict(facts_doc)
+            facts_doc["line_hits"] = [
+                {
+                    "line_id": b["line_id"], "ticker": b["ticker"], "role": b.get("role"),
+                    "thesis_id": b.get("thesis_id"), "box_state": b.get("latest_state"),
+                    "status": b.get("latest_status"),
+                }
+                for b in facts_doc["ledger_review"]["box_events"]
+            ]
+
+        stats = apply_stress_tests(ledger_doc, archive_doc, neon_doc, facts_doc)
+
+        # 주간 핵심 예측(weekly_predictions) 누적 기록
+        w_preds = neon_doc.get("weekly_predictions") or []
+        if w_preds:
+            existing_wp = ledger_doc.setdefault("weekly_predictions", [])
+            for p in w_preds:
+                pid = p.get("id")
+                if pid and not any(x.get("id") == pid for x in existing_wp):
+                    existing_wp.insert(0, p)
+
+        ledger_doc["last_weekly_asof"] = asof
+        save_json(LEDGER_PATH, ledger_doc)
+        save_json(ARCHIVE_PATH, archive_doc)
+
+        dates_entries = []
+        if os.path.exists(w_report_path):
+            report_doc = load_json(w_report_path, {})
+            dates_entries = upsert_weekly_dates(weekly_dir, asof, report_doc)
+
+        synced_l = False
+        synced_w = False
+        if not args.no_bundle:
+            synced_l = sync_bundle_ledger(BUNDLE_PATH, ledger_doc, archive_doc, None)
+            synced_w = sync_bundle_weekly(BUNDLE_PATH, weekly_dir)
+
+        ex = stats["exclusivity"]
+        sc = stats["scorecard"]
+        print(
+            f"WEEKLY LEDGER UPDATED ({asof}): "
+            f"시나리오 {len(ledger_doc['theses'])}개(MAIN {ex['active_main']}/SUB {ex['active_sub']}, 배타={'PASS' if ex['passed'] else 'FAIL'}) | "
+            f"주장 채점 {sc['graded']}건 | 주차 목록 {len(dates_entries)}건 | bundle_ledger={synced_l}, bundle_weekly={synced_w}"
+        )
+        for w in stats["warnings"]:
+            print(f"  [경고] {w}")
+        return
+
     neon_doc = load_json(NEON_PATH, {})
     facts_doc = load_json(FACTS_PATH, {})
 
