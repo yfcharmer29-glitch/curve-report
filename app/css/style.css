@@ -475,6 +475,37 @@ main { width: 100%; max-width: 960px; margin: 0 auto; padding: 24px 20px 56px; o
 .counter-title { font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
 .counter-box p { margin: 0; font-size: 14.5px; line-height: 1.75; color: var(--muted); }
 
+/* 헤드라인 직하단 핵심 근거·수치 3줄 불릿 (FT 에디토리얼 요약 리스트) */
+.headline-bullets {
+  list-style: none;
+  margin: 12px 0 18px;
+  padding: 12px 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--accent);
+  border-radius: 6px;
+  display: flex; flex-direction: column; gap: 6px;
+  max-width: 100%; min-width: 0;
+}
+.headline-bullets li {
+  position: relative;
+  padding-left: 14px;
+  font-size: 14px; font-weight: 500; line-height: 1.58;
+  color: var(--text);
+  overflow-wrap: anywhere; word-break: keep-all; min-width: 0;
+}
+.headline-bullets li::before {
+  content: "";
+  position: absolute; left: 0; top: 9px;
+  width: 5px; height: 5px; border-radius: 1px;
+  background: var(--accent);
+}
+.hb-meta {
+  color: var(--muted); font-size: 13px; font-weight: 500;
+  margin-left: 3px;
+}
+.hb-meta b { color: var(--text); font-weight: 700; }
+
 /* 주간 리포트 상단 주차 선택 바 */
 .weekly-bar {
   display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
@@ -1228,6 +1259,8 @@ dialog h3 { margin: 0 0 4px; font-size: 16px; }
   .fig { padding: 12px 12px 10px; }
   .pf-dl > div, .rebut-dl > div, .rebut-dl.compact > div, .hyp-kv { grid-template-columns: 1fr; gap: 2px; }
   .rebut-box, .pivot-banner, .thesis-board { padding: 14px 14px; }
+  .headline-bullets { padding: 10px 12px; gap: 5px; }
+  .headline-bullets li { font-size: 13.5px; line-height: 1.55; }
   .tb-right { margin-left: 0; }
   .card { padding: 18px 14px; margin-bottom: 22px; }
   .sticky-signal { position: static; padding: 10px 12px; margin-bottom: 12px; }

@@ -142,13 +142,13 @@ def build_prompt(mode: str, context_path: str) -> str:
 
     mode_task = (
         "오늘의 데일리 Curve Report 본문(`data/narr.json` 스키마)을 1턴에 완성하세요. "
-        "반드시 `headline_reminder`, `thesis`(`headline`, `summary`, `changed_from_yesterday`, `narrative_pivot`), "
+        "반드시 `headline_reminder`, `thesis`(`headline` [40자 이내 1문장, 대시—·숫자 나열 금지], `headline_bullets` [정확히 3개, 각 45자 이내 핵심 수치·종목 불릿], `summary`, `changed_from_yesterday`, `narrative_pivot`), "
         "`macro_box`, `story_blocks`(01장 `regime_brief` + 02~04장 `heading`/`paragraph`/`news_quote`/`macro_strip`/`chart_single`/`chart_grid`/`data_table`/`stock_metrics`/`callout`), "
         "`line_summary`, `line_feedback`, `portfolio_talk`, `closing`, `citations` 키를 정확히 갖추세요."
         if mode == "daily"
         else
         "이번 주 주간 Curve Report 본문(`data/weekly/<asof>.json` 스키마)을 1턴에 완성하세요. "
-        "반드시 `asof`, `week_label`, `thesis`(`headline`, `summary`, `score_summary`, `narrative_pivot`), "
+        "반드시 `asof`, `week_label`, `thesis`(`headline` [40자 이내 1문장, 대시—·숫자 나열 금지], `headline_bullets` [정확히 3개, 각 45자 이내 주간 핵심 수치 불릿], `summary`, `score_summary`, `narrative_pivot`), "
         "`story_blocks`(01장 한 주 결산·논리 채점 → 02장 한 주간 자금 이동·기관 리포트 원문·의도적 반론 사냥 및 반박 → 03장 다음 주 전략 지도·일정표·주목 종목 차트/체력), "
         "`weekly_predictions`(2~3개), `proposals`, `citations` 키를 정확히 갖추세요."
     )

@@ -16,6 +16,26 @@
   }
   const paras = (arr, lines, fnPrefix = 'fn-') => (arr || []).map(t => `<p>${richText(t, lines, fnPrefix)}</p>`).join('');
 
+  // 헤드라인 직하단 핵심 근거·수치 3줄 불릿 (티커·등락 수치 강조, 과거 데이터 하위 호환)
+  function headlineBulletsHtml(bullets, lines, fnPrefix = 'fn-') {
+    if (!Array.isArray(bullets) || !bullets.length) return '';
+    const formatItem = (txt) => {
+      let html = richText(txt, lines, fnPrefix);
+      // 괄호 안 종목·수치 묶음 강조 (예: (SMH -2.5%), (ES=F, NQ=F))
+      html = html.replace(/\(([^()]{2,50})\)/g, (_, inner) => {
+        const styled = inner
+          .replace(/([+]\d+(?:\.\d+)?%p?)/g, '<span class="up">$1</span>')
+          .replace(/([-−]\d+(?:\.\d+)?%p?)/g, '<span class="down">$1</span>')
+          .replace(/\b([A-Z]{2,5}(?:=F|\/[A-Z]{2,5})?|\$[0-9,.]+|US\d{2}Y|VIX|DXY)\b/g, '<b>$1</b>');
+        return `<span class="hb-meta tnum">(${styled})</span>`;
+      });
+      // 문장 본문 속 달러/퍼센트 핵심 수치도 가볍게 강조
+      html = html.replace(/(?<!">)(\$\d+(?:,\d{3})*(?:\.\d+)?)/g, '<b class="tnum">$1</b>');
+      return html;
+    };
+    return `<ul class="headline-bullets">${bullets.slice(0, 3).map(b => `<li>${formatItem(b)}</li>`).join('')}</ul>`;
+  }
+
   // ---------- 7종 story_blocks 렌더러 ----------
   function renderBlock(blk, ctx) {
     const { lines, funnel, atlas, mode = 'daily', fnPrefix = 'fn-' } = ctx;
@@ -436,6 +456,7 @@
       <header class="paper-head">
         <div class="paper-kicker tnum">CURVE REPORT · ${F.date} · 미국장 ${F.market_date} 마감 기준 · ${dataTag}${N.writer_model ? ` · 집필 ${esc(String(N.writer_model).toUpperCase())}` : ''}</div>
         <h1 class="paper-title">${esc(N.thesis.headline)}</h1>
+        ${headlineBulletsHtml(N.thesis.headline_bullets, lines, 'fn-')}
         <div class="paper-lead">${paras(N.thesis.summary, lines)}</div>
         <div class="delta-box">
           <div class="delta-title">${esc(N.thesis.changed_from_yesterday.label)}</div>
@@ -836,6 +857,7 @@
           <header class="paper-head">
             <div class="paper-kicker tnum">CURVE REPORT WEEKLY · ${esc(W.week_label || W.asof || '')}${W.writer_model ? ` · 집필 ${esc(String(W.writer_model).toUpperCase())}` : ''}</div>
             <h1 class="paper-title">${esc(th.headline || '')}</h1>
+            ${headlineBulletsHtml(th.headline_bullets, lines, 'wfn-')}
             <div class="paper-lead">${paras(th.summary || [], lines, 'wfn-')}</div>
             ${th.score_summary ? `
               <div class="delta-box">
