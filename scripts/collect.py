@@ -28,6 +28,8 @@ BUNDLE_PATH = os.path.join(ROOT, "app", "data", "sample_bundle.js")
 CORE_YF_SYMBOLS = [
     ("NQ=F", "NQ=F"),
     ("ES=F", "ES=F"),
+    ("RTY=F", "RTY=F"),
+    ("YM=F", "YM=F"),
     ("HYG", "HYG"),
     ("IEF", "IEF"),
     ("DX-Y.NYB", "DXY"),
@@ -41,7 +43,6 @@ CORE_YF_SYMBOLS = [
     ("XLY", "XLY"),
     ("XLP", "XLP"),
     ("SMH", "SMH"),
-    ("QQQ", "QQQ"),
 ]
 
 FRED_SERIES = [
@@ -104,7 +105,7 @@ def sanitize_bars(bars, sym):
             "close": round(float(c), 4),
             "volume": int(v),
         })
-    if sym in ("NQ=F", "ES=F") and len(cleaned) >= 2:
+    if sym in ("NQ=F", "ES=F", "RTY=F", "YM=F") and len(cleaned) >= 2:
         last = cleaned[-1]
         if last["volume"] == 0 and last["open"] == last["high"] == last["low"] == last["close"]:
             cleaned.pop()
@@ -308,7 +309,7 @@ def build_macro_atlas(fred_map, yf_map):
 
     # ---------- 4축 · 자금 순환과 위험선호 (시장 내부) ----------
     breadth = ratio_series(yf_map.get("RSP", []), yf_map.get("SPY", []), scale=100.0, dec=2)
-    items.append(make_atlas_item("breadth", "rotation", "시장 확산도 (RSP/SPY)", breadth, "pt", 2, "pct", 65, 21, "동일가중 ÷ 시총가중", "상승 = 건강한 확산", "SPY", invert_tone=False))
+    items.append(make_atlas_item("breadth", "rotation", "시장 확산도 (RSP/SPY)", breadth, "pt", 2, "pct", 65, 21, "동일가중 ÷ 시총가중", "상승 = 건강한 확산", "ES=F", invert_tone=False))
 
     cyc_def = ratio_series(yf_map.get("XLY", []), yf_map.get("XLP", []), scale=1.0, dec=3)
     items.append(make_atlas_item("cyc_def", "rotation", "공격 vs 방어 (XLY/XLP)", cyc_def, "x", 3, "pct", 65, 21, "임의소비 ÷ 필수소비", "하락 = 방어 피신 신호", None, invert_tone=False))
@@ -573,7 +574,7 @@ def main():
 
     # 선물 요약 + 사용자 선 5상태 정밀 판정
     futures_summary = {}
-    for sym in ("NQ=F", "ES=F"):
+    for sym in ("NQ=F", "ES=F", "RTY=F", "YM=F"):
         bars = bars_map.get(sym)
         if bars and len(bars) >= 2:
             c = [b["close"] for b in bars]
@@ -586,7 +587,7 @@ def main():
             }
 
     line_hits = [judge_user_line(l, bars_map[l["ticker"]]) for l in lines_doc.get("lines", []) if l.get("ticker") in bars_map]
-    futures_hits = [h for h in line_hits if h["ticker"] in ("NQ=F", "ES=F")]
+    futures_hits = [h for h in line_hits if h["ticker"] in ("NQ=F", "ES=F", "RTY=F", "YM=F")]
 
     if macro_atlas:
         facts["macro_atlas"] = macro_atlas

@@ -271,23 +271,9 @@
     },
     {
       "id": "leg_moywrxy",
-      "ticker": "NAS100USD",
-      "role": "진입관찰",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "color": "#e09a16",
-      "migrated": true,
-      "type": "zone",
-      "t1": "2025-12-01",
-      "t2": "2027-04-07",
-      "top": 26220.7,
-      "bottom": 24250.47,
-      "extend": false
-    },
-    {
-      "id": "nq_moywrxy",
       "ticker": "NQ=F",
       "role": "진입관찰",
-      "note": "나스닥 선물 핵심 지지·관찰 박스 (기존 작도 이관)",
+      "note": "기존 차트 작업대에서 이관된 선",
       "color": "#e09a16",
       "migrated": true,
       "type": "zone",
@@ -632,7 +618,7 @@
     },
     {
       "id": "leg_fkx1le7",
-      "ticker": "US2000USD",
+      "ticker": "RTY=F",
       "role": "가설검증",
       "note": "기존 차트 작업대에서 이관된 선",
       "color": "#2f7de1",
@@ -650,7 +636,7 @@
     },
     {
       "id": "leg_gzg57zs",
-      "ticker": "US2000USD",
+      "ticker": "RTY=F",
       "role": "가설검증",
       "note": "기존 차트 작업대에서 이관된 선",
       "color": "#8b5fd6",

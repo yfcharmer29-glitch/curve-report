@@ -224,6 +224,16 @@
           "role": "선물"
         },
         {
+          "k": "RTY=F",
+          "name": "러셀 2000 선물",
+          "role": "선물"
+        },
+        {
+          "k": "YM=F",
+          "name": "다우존스 선물",
+          "role": "선물"
+        },
+        {
           "k": "HYG/IEF",
           "name": "순수신용 판독기 (HYG÷IEF)",
           "role": "신용"
@@ -239,22 +249,6 @@
         {
           "k": "VIX",
           "name": "VIX 변동성"
-        },
-        {
-          "k": "NAS100USD",
-          "name": "나스닥100"
-        },
-        {
-          "k": "SPX500USD",
-          "name": "S&P500"
-        },
-        {
-          "k": "US2000USD",
-          "name": "러셀2000"
-        },
-        {
-          "k": "US30USD",
-          "name": "다우존스"
         },
         {
           "k": "US02Y",
@@ -324,16 +318,8 @@
       "grade": null,
       "items": [
         {
-          "k": "SPY",
-          "name": "S&P500 ETF"
-        },
-        {
           "k": "SMH",
           "name": "반도체 ETF"
-        },
-        {
-          "k": "QQQ",
-          "name": "나스닥100 ETF"
         },
         {
           "k": "IGV",

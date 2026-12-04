@@ -266,7 +266,7 @@
     const toneColor = (t) => t === 'up' ? tc.up : t === 'down' ? tc.down : t === 'warn' ? tc.warn : tc.accent;
 
     container.querySelectorAll('.ichart-mount[data-sym]').forEach(el => {
-      const sym = el.dataset.sym;
+      const sym = E.resolveSymbol(el.dataset.sym);
       const isGrid = el.dataset.grid === '1';
       const barsAll = S.BARS[sym];
       if (!barsAll || !barsAll.length) { el.innerHTML = '<div class="muted small" style="padding:12px">시세 데이터가 없어요.</div>'; return; }
@@ -498,7 +498,8 @@
   function atlasDetailHtml(it) {
     const dict = window.CR_MACRO_DICT?.DICT?.[it.id] || {};
     const S = window.CR_SAMPLE;
-    const hasChart = it.chart_sym && S.UNIVERSE[it.chart_sym];
+    const resolvedSym = E.resolveSymbol(it.chart_sym);
+    const hasChart = resolvedSym && S.UNIVERSE[resolvedSym];
     const chgCls = it.tone === 'up' ? 'up' : it.tone === 'down' ? 'down' : 'muted';
     const chgWCls = (it.tone_1w || it.tone) === 'up' ? 'up' : (it.tone_1w || it.tone) === 'down' ? 'down' : 'muted';
     const loTxt = fmtAtlasVal({ ...it, value: it.low_3m ?? it.value });
@@ -547,7 +548,7 @@
             <div><small class="muted">압박받는 섹터</small><div class="checks">${(dict.pressured || []).map(s => `<span class="chip">${esc(s)}</span>`).join('')}</div></div>
           </div>
         </div>
-        ${hasChart ? `<div class="ma-panel-foot"><button type="button" class="btn sm primary" data-chart="${esc(it.chart_sym)}">차트 작업대에서 작도하기 → (${esc(it.chart_sym)})</button></div>` : ''}
+        ${hasChart ? `<div class="ma-panel-foot"><button type="button" class="btn sm primary" data-chart="${esc(resolvedSym)}">차트 작업대에서 작도하기 → (${esc(resolvedSym)})</button></div>` : ''}
       </div>`;
   }
 

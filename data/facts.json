@@ -2,7 +2,7 @@
   "date": "2026-12-04",
   "market_date": "2026-12-03",
   "note": "주식은 12/3 종가, 선물·금리·코인은 12/4 봉까지",
-  "benchmark": "SPY",
+  "benchmark": "ES=F",
   "macro": {
     "hy_oas": {
       "value": 3.48,
@@ -4096,7 +4096,7 @@
         "tone": "up",
         "sub_label": "동일가중 ÷ 시총가중",
         "sub_value": "상승 = 건강한 확산",
-        "chart_sym": "SPY",
+        "chart_sym": "ES=F",
         "history": [
           {
             "t": "2026-09-02",
@@ -5205,19 +5205,35 @@
   "futures_regime": {
     "NQ=F": {
       "asof": "2026-12-04",
-      "close": 27276.75,
-      "chg_1d_pct": -1.37,
-      "ma20": 27203.09,
-      "ma200": 28289.79,
+      "close": 27588.6,
+      "chg_1d_pct": -0.09,
+      "ma20": 27120.67,
+      "ma200": 28289.78,
       "above_200d": false
     },
     "ES=F": {
       "asof": "2026-12-04",
-      "close": 7388.25,
-      "chg_1d_pct": -0.37,
-      "ma20": 7379.54,
-      "ma200": 7396.49,
+      "close": 7397.2,
+      "chg_1d_pct": -0.08,
+      "ma20": 7360.93,
+      "ma200": 7388.67,
+      "above_200d": true
+    },
+    "RTY=F": {
+      "asof": "2026-12-04",
+      "close": 2778.28,
+      "chg_1d_pct": -0.08,
+      "ma20": 2745.44,
+      "ma200": 2824.11,
       "above_200d": false
+    },
+    "YM=F": {
+      "asof": "2026-12-04",
+      "close": 51133.8,
+      "chg_1d_pct": -0.04,
+      "ma20": 50926.03,
+      "ma200": 50908.02,
+      "above_200d": true
     }
   },
   "line_hits": [
@@ -5767,7 +5783,7 @@
     },
     {
       "line_id": "leg_moywrxy",
-      "ticker": "NAS100USD",
+      "ticker": "NQ=F",
       "type": "zone",
       "role": "진입관찰",
       "thesis_id": null,
@@ -5798,43 +5814,6 @@
           "high": 27675.5,
           "low": 27576.0,
           "close": 27588.6
-        }
-      ],
-      "status": "박스 상단 위 유지"
-    },
-    {
-      "line_id": "nq_moywrxy",
-      "ticker": "NQ=F",
-      "type": "zone",
-      "role": "진입관찰",
-      "thesis_id": null,
-      "note": "나스닥 선물 핵심 지지·관찰 박스 (기존 작도 이관)",
-      "whipsaw_rule": "",
-      "top": 26220.7,
-      "bottom": 24250.47,
-      "close": 27276.75,
-      "confirm_days": 2,
-      "box_state": "BREAKOUT_UP",
-      "box_state_label": "박스 상단 종가 돌파",
-      "distance_pct": 8.09,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 27553.0,
-          "low": 27233.75,
-          "close": 27415.0
-        },
-        {
-          "time": "2026-12-03",
-          "high": 27792.75,
-          "low": 27012.0,
-          "close": 27656.5
-        },
-        {
-          "time": "2026-12-04",
-          "high": 27737.0,
-          "low": 26931.25,
-          "close": 27276.75
         }
       ],
       "status": "박스 상단 위 유지"
@@ -6264,7 +6243,7 @@
         },
         {
           "time": "2026-12-03",
-          "high": 473.93,
+          "high": 473.928,
           "low": 454.44,
           "close": 469.17
         }
@@ -6501,7 +6480,7 @@
     },
     {
       "line_id": "leg_fkx1le7",
-      "ticker": "US2000USD",
+      "ticker": "RTY=F",
       "type": "ray",
       "role": "가설검증",
       "thesis_id": null,
@@ -6537,7 +6516,7 @@
     },
     {
       "line_id": "leg_gzg57zs",
-      "ticker": "US2000USD",
+      "ticker": "RTY=F",
       "type": "channel",
       "role": "가설검증",
       "thesis_id": null,
@@ -6616,30 +6595,30 @@
       "thesis_id": null,
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
-      "level": 13.6875,
-      "close": 19.96,
+      "level": 13.8304,
+      "close": 18.45,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": 45.83,
+      "distance_pct": 33.4,
       "recent_3d": [
+        {
+          "time": "2026-12-01",
+          "high": 21.41,
+          "low": 19.1,
+          "close": 19.25
+        },
         {
           "time": "2026-12-02",
           "high": 19.93,
           "low": 18.19,
-          "close": 18.38
+          "close": 18.37
         },
         {
           "time": "2026-12-03",
           "high": 21.87,
           "low": 18.06,
-          "close": 18.46
-        },
-        {
-          "time": "2026-12-04",
-          "high": 21.53,
-          "low": 19.83,
-          "close": 19.96
+          "close": 18.45
         }
       ],
       "status": "위에서 유지"
@@ -6652,33 +6631,33 @@
       "thesis_id": null,
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
-      "level": -52.5899,
-      "close": 19.96,
+      "level": 19.2648,
+      "close": 18.45,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": -137.95,
+      "distance_pct": -4.23,
       "recent_3d": [
+        {
+          "time": "2026-12-01",
+          "high": 21.41,
+          "low": 19.1,
+          "close": 19.25
+        },
         {
           "time": "2026-12-02",
           "high": 19.93,
           "low": 18.19,
-          "close": 18.38
+          "close": 18.37
         },
         {
           "time": "2026-12-03",
           "high": 21.87,
           "low": 18.06,
-          "close": 18.46
-        },
-        {
-          "time": "2026-12-04",
-          "high": 21.53,
-          "low": 19.83,
-          "close": 19.96
+          "close": 18.45
         }
       ],
-      "status": "위에서 유지"
+      "status": "장중 터치 후 아래 마감"
     },
     {
       "line_id": "leg_xxzsp0j",
@@ -6762,29 +6741,29 @@
       "whipsaw_rule": "",
       "top": 3450.479,
       "bottom": 3241.249,
-      "close": 3704.6001,
+      "close": 3732.18,
       "confirm_days": 2,
       "box_state": "BREAKOUT_UP",
       "box_state_label": "박스 상단 종가 돌파",
-      "distance_pct": 10.72,
+      "distance_pct": 11.55,
       "recent_3d": [
         {
           "time": "2026-12-02",
-          "high": 3706.0,
-          "low": 3594.8,
-          "close": 3679.5
+          "high": 3679.93,
+          "low": 3570.99,
+          "close": 3660.96
         },
         {
           "time": "2026-12-03",
-          "high": 3803.6001,
-          "low": 3662.8999,
-          "close": 3770.8999
+          "high": 3778.11,
+          "low": 3637.82,
+          "close": 3733.43
         },
         {
           "time": "2026-12-04",
-          "high": 3778.7,
-          "low": 3653.6001,
-          "close": 3704.6001
+          "high": 3733.38,
+          "low": 3727.95,
+          "close": 3732.18
         }
       ],
       "status": "박스 상단 위 유지"
@@ -6797,30 +6776,30 @@
       "thesis_id": null,
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
-      "level": 7.4956,
-      "close": 5.603,
+      "level": 6.2194,
+      "close": 5.5683,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": -25.25,
+      "distance_pct": -10.47,
       "recent_3d": [
         {
           "time": "2026-12-02",
-          "high": 5.592,
-          "low": 5.5015,
-          "close": 5.589
+          "high": 5.57358,
+          "low": 5.42588,
+          "close": 5.54695
         },
         {
           "time": "2026-12-03",
-          "high": 5.6375,
-          "low": 5.5535,
-          "close": 5.618
+          "high": 5.61474,
+          "low": 5.5039,
+          "close": 5.56947
         },
         {
           "time": "2026-12-04",
-          "high": 5.7005,
-          "low": 5.4935,
-          "close": 5.603
+          "high": 5.57196,
+          "low": 5.56438,
+          "close": 5.5683
         }
       ],
       "status": "아래에서 눌림"
@@ -6833,30 +6812,30 @@
       "thesis_id": null,
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
-      "level": 5.22,
-      "close": 5.603,
+      "level": 5.2029,
+      "close": 5.5683,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": 7.34,
+      "distance_pct": 7.02,
       "recent_3d": [
         {
           "time": "2026-12-02",
-          "high": 5.592,
-          "low": 5.5015,
-          "close": 5.589
+          "high": 5.57358,
+          "low": 5.42588,
+          "close": 5.54695
         },
         {
           "time": "2026-12-03",
-          "high": 5.6375,
-          "low": 5.5535,
-          "close": 5.618
+          "high": 5.61474,
+          "low": 5.5039,
+          "close": 5.56947
         },
         {
           "time": "2026-12-04",
-          "high": 5.7005,
-          "low": 5.4935,
-          "close": 5.603
+          "high": 5.57196,
+          "low": 5.56438,
+          "close": 5.5683
         }
       ],
       "status": "위에서 유지"
@@ -6870,29 +6849,29 @@
       "note": "S&P 500 선물 상단 돌파 확인선 (작업대에서 위치 조정 가능)",
       "whipsaw_rule": "",
       "level": 7450.0,
-      "close": 7388.25,
+      "close": 7397.2,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": -0.83,
+      "distance_pct": -0.71,
       "recent_3d": [
         {
           "time": "2026-12-02",
-          "high": 7438.25,
-          "low": 7380.5,
-          "close": 7414.75
+          "high": 7429.2,
+          "low": 7371.6,
+          "close": 7396.2
         },
         {
           "time": "2026-12-03",
-          "high": 7432.25,
-          "low": 7315.5,
-          "close": 7415.5
+          "high": 7423.6,
+          "low": 7305.8,
+          "close": 7403.2
         },
         {
           "time": "2026-12-04",
-          "high": 7420.25,
-          "low": 7316.75,
-          "close": 7388.25
+          "high": 7411.0,
+          "low": 7396.4,
+          "close": 7397.2
         }
       ],
       "status": "아래에서 눌림"
@@ -6999,7 +6978,7 @@
         },
         {
           "time": "2026-12-03",
-          "high": 473.93,
+          "high": 473.928,
           "low": 454.44,
           "close": 469.17
         }
@@ -7009,41 +6988,114 @@
   ],
   "futures_line_hits": [
     {
-      "line_id": "nq_moywrxy",
+      "line_id": "leg_moywrxy",
       "ticker": "NQ=F",
       "type": "zone",
       "role": "진입관찰",
       "thesis_id": null,
-      "note": "나스닥 선물 핵심 지지·관찰 박스 (기존 작도 이관)",
+      "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
       "top": 26220.7,
       "bottom": 24250.47,
-      "close": 27276.75,
+      "close": 27588.6,
       "confirm_days": 2,
       "box_state": "BREAKOUT_UP",
       "box_state_label": "박스 상단 종가 돌파",
-      "distance_pct": 8.09,
+      "distance_pct": 9.32,
       "recent_3d": [
         {
           "time": "2026-12-02",
-          "high": 27553.0,
-          "low": 27233.75,
-          "close": 27415.0
+          "high": 27513.9,
+          "low": 27198.6,
+          "close": 27337.2
         },
         {
           "time": "2026-12-03",
-          "high": 27792.75,
-          "low": 27012.0,
-          "close": 27656.5
+          "high": 27757.2,
+          "low": 26971.6,
+          "close": 27614.0
         },
         {
           "time": "2026-12-04",
-          "high": 27737.0,
-          "low": 26931.25,
-          "close": 27276.75
+          "high": 27675.5,
+          "low": 27576.0,
+          "close": 27588.6
         }
       ],
       "status": "박스 상단 위 유지"
+    },
+    {
+      "line_id": "leg_fkx1le7",
+      "ticker": "RTY=F",
+      "type": "ray",
+      "role": "가설검증",
+      "thesis_id": null,
+      "note": "기존 차트 작업대에서 이관된 선",
+      "whipsaw_rule": "",
+      "level": 2607.5389,
+      "close": 2778.28,
+      "confirm_days": 2,
+      "box_state": null,
+      "box_state_label": null,
+      "distance_pct": 6.55,
+      "recent_3d": [
+        {
+          "time": "2026-12-02",
+          "high": 2790.97,
+          "low": 2760.22,
+          "close": 2778.67
+        },
+        {
+          "time": "2026-12-03",
+          "high": 2785.06,
+          "low": 2749.41,
+          "close": 2780.56
+        },
+        {
+          "time": "2026-12-04",
+          "high": 2782.43,
+          "low": 2778.03,
+          "close": 2778.28
+        }
+      ],
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "leg_gzg57zs",
+      "ticker": "RTY=F",
+      "type": "channel",
+      "role": "가설검증",
+      "thesis_id": null,
+      "note": "기존 차트 작업대에서 이관된 선",
+      "whipsaw_rule": "",
+      "level": 2714.4978,
+      "top": 2815.8469,
+      "bottom": 2613.1487,
+      "close": 2778.28,
+      "box_state": "IN_BOX",
+      "box_state_label": "박스 내부 수렴 중",
+      "distance_pct": 2.35,
+      "recent_3d": [
+        {
+          "time": "2026-12-02",
+          "high": 2790.97,
+          "low": 2760.22,
+          "close": 2778.67
+        },
+        {
+          "time": "2026-12-03",
+          "high": 2785.06,
+          "low": 2749.41,
+          "close": 2780.56
+        },
+        {
+          "time": "2026-12-04",
+          "high": 2782.43,
+          "low": 2778.03,
+          "close": 2778.28
+        }
+      ],
+      "status": "채널 안에서 움직임"
     },
     {
       "line_id": "es_key_top",
@@ -7054,29 +7106,29 @@
       "note": "S&P 500 선물 상단 돌파 확인선 (작업대에서 위치 조정 가능)",
       "whipsaw_rule": "",
       "level": 7450.0,
-      "close": 7388.25,
+      "close": 7397.2,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": -0.83,
+      "distance_pct": -0.71,
       "recent_3d": [
         {
           "time": "2026-12-02",
-          "high": 7438.25,
-          "low": 7380.5,
-          "close": 7414.75
+          "high": 7429.2,
+          "low": 7371.6,
+          "close": 7396.2
         },
         {
           "time": "2026-12-03",
-          "high": 7432.25,
-          "low": 7315.5,
-          "close": 7415.5
+          "high": 7423.6,
+          "low": 7305.8,
+          "close": 7403.2
         },
         {
           "time": "2026-12-04",
-          "high": 7420.25,
-          "low": 7316.75,
-          "close": 7388.25
+          "high": 7411.0,
+          "low": 7396.4,
+          "close": 7397.2
         }
       ],
       "status": "아래에서 눌림"

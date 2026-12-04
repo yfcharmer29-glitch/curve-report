@@ -29,11 +29,11 @@ WEEKLY_DIR = os.path.join(DATA_DIR, "weekly")
 BUNDLE_PATH = os.path.join(ROOT, "app", "data", "sample_bundle.js")
 
 CORE_CONTEXT_SYMBOLS = [
-    "NQ=F", "ES=F", "SPY", "QQQ", "IWM", "SMH", "IGV",
+    "NQ=F", "ES=F", "RTY=F", "YM=F", "SMH", "IGV",
     "HYG/IEF", "US02Y", "US10Y", "DXY", "VIX", "XCUUSD", "XAUUSD", "WTICOUSD",
 ]
-# NQ=F / ES=F와 동일 봉을 중복 적재하지 않기 위한 별칭 제외
-DUPLICATE_CANDLE_ALIASES = {"NAS100USD", "SPX500USD"}
+# 중복 선물 구심볼 및 지수 ETF 제외 (선물 NQ=F/ES=F/RTY=F/YM=F로 단일 통일)
+DUPLICATE_CANDLE_ALIASES = {"NAS100USD", "SPX500USD", "US2000USD", "US30USD", "SPY", "QQQ", "IWM"}
 
 SLIDING_WINDOW_DAYS = 20          # 최근 20거래일(약 28~30달력일) 채점·이력 상한
 SLIDING_WINDOW_CALENDAR_DAYS = 30

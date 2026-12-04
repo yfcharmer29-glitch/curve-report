@@ -7,6 +7,15 @@
   'use strict';
   const S = window.CR_SAMPLE;
 
+  // 중복 선물·지수 ETF를 단일 선물 표준 심볼(NQ=F·ES=F·RTY=F·YM=F)로 통일
+  const SYMBOL_ALIAS = {
+    NAS100USD: 'NQ=F', QQQ: 'NQ=F',
+    SPX500USD: 'ES=F', SPY: 'ES=F',
+    US2000USD: 'RTY=F', IWM: 'RTY=F',
+    US30USD: 'YM=F',
+  };
+  const resolveSymbol = (t) => (t && SYMBOL_ALIAS[t] ? SYMBOL_ALIAS[t] : t);
+
   const sma = (arr, n, i) => { if (i + 1 < n) return null; let s = 0; for (let k = i - n + 1; k <= i; k++) s += arr[k]; return s / n; };
   const pct = (a, b) => (a / b - 1) * 100;
 
@@ -16,7 +25,7 @@
   }
   function fmtPrice(ticker, v) {
     if (v === null || v === undefined || isNaN(v)) return '-';
-    const u = S.UNIVERSE[ticker];
+    const u = S.UNIVERSE[resolveSymbol(ticker)];
     const dec = u?.dec ?? 2;
     const unit = u?.unit ?? '$';
     const s = fmtNum(v, dec);
@@ -63,8 +72,9 @@
   // ---------- 일봉 → 주봉 묶기 ----------
   const weeklyCache = {};
   function weeklyBars(t) {
-    if (weeklyCache[t]) return weeklyCache[t];
-    const bars = S.BARS[t]; if (!bars) return [];
+    const key = resolveSymbol(t);
+    if (weeklyCache[key]) return weeklyCache[key];
+    const bars = S.BARS[key]; if (!bars) return [];
     const out = [];
     let cur = null, curKey = null;
     for (const b of bars) {
@@ -84,7 +94,7 @@
       }
     }
     if (cur) out.push(cur);
-    weeklyCache[t] = out;
+    weeklyCache[key] = out;
     return out;
   }
 
@@ -97,7 +107,7 @@
     }
     return out;
   }
-  function maSeries(t, n) { return maSeriesFromBars(S.BARS[t], n); }
+  function maSeries(t, n) { return maSeriesFromBars(S.BARS[resolveSymbol(t)], n); }
 
   // ---------- 스윙 고점/저점 마커 ----------
   function swingMarkers(bars, k = 4) {
@@ -118,11 +128,12 @@
   // ---------- 종목별 지표 ----------
   const statsCache = {};
   function stockStats(t) {
-    if (statsCache[t]) return statsCache[t];
-    const bars = S.BARS[t]; if (!bars) return null;
+    const key = resolveSymbol(t);
+    if (statsCache[key]) return statsCache[key];
+    const bars = S.BARS[key]; if (!bars) return null;
     const c = bars.map(b => b.close); const n = c.length - 1;
     const st = {
-      ticker: t, close: c[n], prevClose: c[n - 1],
+      ticker: key, close: c[n], prevClose: c[n - 1],
       chg1d: pct(c[n], c[n - 1]), chg1dAbs: c[n] - c[n - 1],
       ma10: sma(c, 10, n), ma20: sma(c, 20, n), ma50: sma(c, 50, n), ma100: sma(c, 100, n), ma200: sma(c, 200, n),
       high52: Math.max(...bars.slice(-252).map(b => b.high)),
@@ -134,7 +145,7 @@
     st.gap20 = pct(st.close, st.ma20);
     st.vs200 = pct(st.close, st.ma200);
     st.fromHigh52 = pct(st.close, st.high52);
-    statsCache[t] = st;
+    statsCache[key] = st;
     return st;
   }
 
@@ -149,7 +160,7 @@
     return null;
   }
   function todayLevel(line) {
-    const bars = S.BARS[line.ticker];
+    const bars = S.BARS[resolveSymbol(line.ticker)];
     const dates = bars ? bars.map(b => b.time) : DATES;
     const n = dates.length - 1;
     if (line.type === 'hline' || line.type === 'trend' || line.type === 'ray') return lineLevelAt(line, n, dates);
@@ -164,7 +175,7 @@
   }
 
   function judgeLine(line) {
-    const bars = S.BARS[line.ticker];
+    const bars = S.BARS[resolveSymbol(line.ticker)];
     if (!bars || bars.length < 2) return { status: '시세 없음', tone: 'muted', box_state: null };
     const bDates = bars.map(b => b.time);
     const n = bars.length - 1, last = bars[n], prev = bars[n - 1];
@@ -369,6 +380,7 @@
   }
 
   window.CR_ENGINE = {
+    SYMBOL_ALIAS, resolveSymbol,
     fmtNum, fmtPrice, fmtPct, pct, stockStats, weeklyBars, maSeries, maSeriesFromBars, swingMarkers,
     idxForDate, dateForIdx, lineLevelAt, todayLevel, judgeLine, runFunnel, macro, checkHolding,
     predictions, invalidationText, fillPlaceholders,

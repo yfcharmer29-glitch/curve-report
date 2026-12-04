@@ -241,6 +241,7 @@
   }
 
   function setTicker(t) {
+    t = E.resolveSymbol(t);
     if (!S.UNIVERSE[t]) return;
     ticker = t; pending = []; measureBox = null; selectShape(null);
     document.querySelectorAll('[data-qsym]').forEach(b => b.classList.toggle('active', b.dataset.qsym === t));

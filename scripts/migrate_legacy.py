@@ -43,7 +43,7 @@ def dec_for(sym: str, last_close: float) -> int:
         return 3
     if sym in ("HYG/IEF", "XCUUSD"):
         return 4
-    if sym in ("NQ=F", "ES=F", "NAS100USD", "SPX500USD", "US30USD"):
+    if sym in ("NQ=F", "ES=F", "YM=F", "RTY=F"):
         return 1
     if last_close < 10:
         return 3
@@ -55,7 +55,7 @@ def unit_for(sym: str) -> str:
         return "%"
     if sym in ("HYG/IEF",):
         return "ratio"
-    if sym in ("NQ=F", "ES=F", "VIX", "NAS100USD", "SPX500USD", "US2000USD", "US30USD", "DXY"):
+    if sym in ("NQ=F", "ES=F", "RTY=F", "YM=F", "VIX", "DXY"):
         return "pt"
     return "$"
 
@@ -125,40 +125,52 @@ def main():
         igv_bars.append({"time": t, "open": round(ro, 2), "high": round(max(ro, rc, rh), 2), "low": round(min(ro, rc, rl), 2), "close": round(rc, 2), "volume": rv})
     price_map["IGV"] = igv_bars
 
-    # NQ=F (나스닥 100 선물) · ES=F (S&P 500 선물) 최상단 매핑 (실제 NAS100USD · SPX500USD 일봉 연결)
-    if "NAS100USD" in price_map:
-        price_map["NQ=F"] = list(price_map["NAS100USD"])
-    if "SPX500USD" in price_map:
-        price_map["ES=F"] = list(price_map["SPX500USD"])
+    # 4대 미국 지수 선물 단일 표준 통일 (중복 NAS100USD·SPX500USD·US2000USD·US30USD 제거, SPY·QQQ·IWM 차트 미노출)
+    FUTURES_ALIAS = {
+        "NAS100USD": "NQ=F",
+        "SPX500USD": "ES=F",
+        "US2000USD": "RTY=F",
+        "US30USD": "YM=F",
+    }
+    HIDDEN_INDEX_ETFS = {"SPY", "QQQ", "IWM"}
+    for old_k, new_k in FUTURES_ALIAS.items():
+        if old_k in price_map:
+            price_map[new_k] = list(price_map[old_k])
 
-    # 2. watch.json → NQ=F, ES=F, HYG/IEF, IGV, FTNT 추가
+    # 2. watch.json → 선물 4종(NQ=F·ES=F·RTY=F·YM=F) 통일, 중복 선물 및 SPY/QQQ/IWM 제거
     watch_v2 = {"version": 2, "updated_at": meta["asof"], "groups": []}
     for g in watch["groups"]:
-        items = list(g["items"])
+        items = [it for it in g["items"] if it["k"] not in FUTURES_ALIAS and it["k"] not in HIDDEN_INDEX_ETFS]
         if g["name"] == "해외선물":
-            items.insert(0, {"k": "HYG/IEF", "name": "순수신용 판독기 (HYG÷IEF)", "role": "신용"})
-            items.insert(0, {"k": "ES=F", "name": "S&P 500 선물", "role": "선물"})
-            items.insert(0, {"k": "NQ=F", "name": "나스닥 100 선물", "role": "선물"})
+            prepend = [
+                {"k": "NQ=F", "name": "나스닥 100 선물", "role": "선물"},
+                {"k": "ES=F", "name": "S&P 500 선물", "role": "선물"},
+                {"k": "RTY=F", "name": "러셀 2000 선물", "role": "선물"},
+                {"k": "YM=F", "name": "다우존스 선물", "role": "선물"},
+                {"k": "HYG/IEF", "name": "순수신용 판독기 (HYG÷IEF)", "role": "신용"},
+            ]
+            items = prepend + [it for it in items if it["k"] not in {x["k"] for x in prepend}]
         if g["name"] == "기준 지표":
-            items.append({"k": "QQQ", "name": "나스닥100 ETF"})
-            items.append({"k": "IGV", "name": "소프트웨어 바스켓 (IGV 프록시)"})
+            if not any(x["k"] == "IGV" for x in items):
+                items.append({"k": "IGV", "name": "소프트웨어 바스켓 (IGV 프록시)"})
         if g["name"] == "AI로 버는 쪽(자동 편입)":
             if not any(x["k"] == "FTNT" for x in items):
                 items.append({"k": "FTNT", "name": "포티넷 (보안 피어)"})
         watch_v2["groups"].append({"name": g["name"], "kind": g.get("kind"), "grade": g.get("grade"), "items": items})
     save_json(os.path.join(OUT_DATA, "watch.json"), watch_v2)
 
-    # 3. D/draw.json → data/lines.json
+    # 3. D/draw.json → data/lines.json (중복 선물 심볼을 NQ=F/ES=F/RTY=F/YM=F로 단일 통합)
     lines_v2 = []
     for doc in draw_raw.get("docs", []):
-        sym = doc.get("sym")
+        raw_sym = doc.get("sym")
+        sym = FUTURES_ALIAS.get(raw_sym, raw_sym)
         for it in doc.get("items", []):
             t = it.get("type")
             lid = f"leg_{it.get('id', len(lines_v2))}"
             base_obj = {
                 "id": lid, "ticker": sym,
                 "role": "진입관찰" if t in ("rect", "fib") else "가설검증",
-                "note": "기존 차트 작업대에서 이관된 선",
+                "note": "나스닥 선물 핵심 지지·관찰 박스 (기존 작도 이관)" if sym == "NQ=F" else "기존 차트 작업대에서 이관된 선",
                 "color": it.get("color"), "migrated": True,
             }
             if t == "hline":
@@ -193,14 +205,6 @@ def main():
             else:
                 continue
             lines_v2.append(base_obj)
-            # 기존 NAS100USD에 그려둔 박스를 NQ=F에도 그대로 연결해 01장 선물 차트에 즉시 표시
-            if sym == "NAS100USD":
-                nq_copy = dict(base_obj)
-                nq_copy["id"] = f"nq_{it.get('id', len(lines_v2))}"
-                nq_copy["ticker"] = "NQ=F"
-                nq_copy["role"] = "진입관찰"
-                nq_copy["note"] = "나스닥 선물 핵심 지지·관찰 박스 (기존 작도 이관)"
-                lines_v2.append(nq_copy)
     # ES=F 기본 기준선 1개 + 활성 시나리오(TH_MAIN_CYBER · TH_SUB_POWER · TH_SUB_SEMI_WAIT) 연동 박스/선 3개 (작업대에서 자유 수정 가능)
     if not any(l["ticker"] == "ES=F" for l in lines_v2):
         lines_v2.append({
@@ -281,16 +285,18 @@ def main():
                 }
                 selected_syms.append(k)
 
-    extra_names = {"HYG": "하이일드 채권 ETF", "IEF": "미국 7~10년 국채 ETF", "ICLR": "아이콘", "MEDP": "메드페이스", "IWM": "러셀2000 ETF", "CRWD": "크라우드스트라이크"}
-    extra_syms = ["HYG", "IEF", "IWM", "CRWD"] + [l["ticker"] for l in lines_v2]
+    extra_names = {"HYG": "하이일드 채권 ETF", "IEF": "미국 7~10년 국채 ETF", "ICLR": "아이콘", "MEDP": "메드페이스", "CRWD": "크라우드스트라이크"}
+    extra_syms = ["HYG", "IEF", "CRWD"] + [l["ticker"] for l in lines_v2]
     for k in extra_syms:
+        if k in FUTURES_ALIAS or k in HIDDEN_INDEX_ETFS:
+            continue
         if k not in universe and k in price_map and price_map[k]:
             last_c = price_map[k][-1]["close"]
             universe[k] = {"name": extra_names.get(k, k), "group": "추가 관찰 · 차트 선 보유", "unit": unit_for(k), "dec": dec_for(k, last_c)}
             selected_syms.append(k)
 
     bars_bundle = {k: price_map[k][-520:] for k in selected_syms}
-    dates_cal = [b["time"] for b in bars_bundle["SPY"]]
+    dates_cal = [b["time"] for b in bars_bundle["ES=F"]]
 
     # 7. 매크로 · 섹터 피어 · 실적 미니 차트 데이터
     hy_oas_bars = price_map.get("BAMLH0A0HYM2", [])
@@ -743,7 +749,7 @@ def main():
     us02y_bars = price_map.get("US02Y", [])
     us02y_val = round(us02y_bars[-1]["close"], 2) if us02y_bars else 4.88
     facts_v2 = {
-        "date": report_date, "market_date": meta["asof"], "note": meta.get("note", ""), "benchmark": "SPY",
+        "date": report_date, "market_date": meta["asof"], "note": meta.get("note", ""), "benchmark": "ES=F",
         "macro": {
             "hy_oas": {"value": hy_oas_val, "chg_5d_bp": hy_oas_5d_bp, "label": "하이일드 가산금리(%)"},
             "rrp": {"value_bn": rrp_bn, "display": "잔액 소진(해석 제외)" if rrp_bn < 100 else f"{rrp_bn}B"},

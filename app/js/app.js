@@ -3,18 +3,33 @@
  * ========================================================= */
 (function () {
   'use strict';
-  const S = window.CR_SAMPLE;
+  const S = window.CR_SAMPLE, E = window.CR_ENGINE;
   const KEY_LINES = 'cr_lines_v2_mig', KEY_PF = 'cr_portfolio_v2_mig', KEY_TAB = 'cr_tab', KEY_THEME = 'cr_theme';
   const clone = (o) => JSON.parse(JSON.stringify(o));
   const load = (k, def) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : clone(def); } catch { return clone(def); } };
 
-  const loadedLines = load(KEY_LINES, S.DEFAULT_LINES).lines;
+  // 기존 로컬 저장 선의 중복 선물·지수 ETF 심볼(NAS100USD/SPX500USD/US2000USD/US30USD/SPY/QQQ/IWM)을 표준 선물로 자동 이관 + 중복 제거
+  const rawLoadedLines = load(KEY_LINES, S.DEFAULT_LINES).lines || [];
+  let linesMigrated = false;
+  const seenKeys = new Set();
+  const loadedLines = [];
+  rawLoadedLines.forEach(l => {
+    const mapped = E.resolveSymbol(l.ticker);
+    if (mapped !== l.ticker) { l.ticker = mapped; linesMigrated = true; }
+    const sig = `${l.ticker}|${l.type}|${l.price ?? ''}|${l.top ?? ''}|${l.bottom ?? ''}|${l.p1?.time ?? ''}|${l.p1?.price ?? ''}|${l.p2?.time ?? ''}|${l.p2?.price ?? ''}`;
+    if (seenKeys.has(sig)) { linesMigrated = true; return; }
+    seenKeys.add(sig);
+    loadedLines.push(l);
+  });
   // 기존 저장 선을 유지하면서 새로 추가된 NQ=F / ES=F 기본 선만 없으면 자동 보강
   ['NQ=F', 'ES=F'].forEach(sym => {
     if (!loadedLines.some(l => l.ticker === sym)) {
-      S.DEFAULT_LINES.lines.filter(l => l.ticker === sym).forEach(l => loadedLines.push(clone(l)));
+      S.DEFAULT_LINES.lines.filter(l => l.ticker === sym).forEach(l => { loadedLines.push(clone(l)); linesMigrated = true; });
     }
   });
+  if (linesMigrated) {
+    try { localStorage.setItem(KEY_LINES, JSON.stringify({ version: 2, updated_at: new Date().toISOString(), lines: loadedLines })); } catch (_) {}
+  }
   const state = {
     lines: loadedLines,
     portfolio: load(KEY_PF, S.DEFAULT_PORTFOLIO),
@@ -85,7 +100,7 @@
 
   function openChart(ticker) {
     showTab('chart');
-    window.CR_CHART.setTicker(ticker);
+    window.CR_CHART.setTicker(E.resolveSymbol(ticker));
   }
 
   let toastTimer;
@@ -110,8 +125,9 @@
     applyTheme(state.theme);
     renderAll();
     const h = decodeURIComponent(location.hash.replace(/^#/, ''));
+    const resolvedH = E.resolveSymbol(h);
     if (h === 'chart') showTab('chart');
-    else if (h && S.UNIVERSE[h]) openChart(h);
+    else if (resolvedH && S.UNIVERSE[resolvedH]) openChart(resolvedH);
     else showTab(state.tab);
   });
 
