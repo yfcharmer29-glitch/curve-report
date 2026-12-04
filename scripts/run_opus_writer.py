@@ -11,7 +11,7 @@ Curve Report v2.2 — 내 클로드 Pro Opus 원샷 집필기 (scripts/run_opus_
   2. 인자: ["-p", "--model", <model>, "--max-turns", "1", "--output-format", "text"]
      (--bare 절대 금지 — Pro 구독 로그인 무시 방지)
   3. 서브프로세스 환경변수에서 ANTHROPIC_API_KEY 제거 (무조건 Pro 구독 계정 사용)
-  4. 윈도우 한글 깨짐 방지: encoding="utf-8", errors="replace", PYTHONIOENCODING="utf-8", timeout=420
+  4. 윈도우 한글 깨짐 방지: encoding="utf-8", errors="replace", PYTHONIOENCODING="utf-8", timeout=600
   5. 3단 자동 폴백:
      - 1순위: opus
      - 2순위: sonnet (opus 한도 초과·오류 시 자동 재시도)
@@ -38,7 +38,7 @@ WEEKLY_DIR = os.path.join(DATA_DIR, "weekly")
 
 EXIT_OK = 0
 EXIT_NEON_FALLBACK = 2
-TIMEOUT_SEC = 420
+TIMEOUT_SEC = 600
 
 
 def load_text(path: str) -> str:
@@ -203,7 +203,7 @@ def main():
     parser.add_argument("--asof", type=str, default=None, help="주간 모드 기준일 YYYY-MM-DD")
     parser.add_argument("--context", type=str, default=None, help="입력 writer_context JSON 경로 직접 지정")
     parser.add_argument("--output", type=str, default=None, help="출력 JSON 경로 직접 지정 (기본: data/narr.json 또는 data/weekly/<asof>.json)")
-    parser.add_argument("--timeout", type=int, default=TIMEOUT_SEC, help="실행 타임아웃(초), 기본 420")
+    parser.add_argument("--timeout", type=int, default=TIMEOUT_SEC, help="실행 타임아웃(초), 기본 600")
     parser.add_argument("--models", type=str, default="opus,sonnet", help="폴백 모델 순서 (기본: opus,sonnet)")
     args = parser.parse_args()
 
