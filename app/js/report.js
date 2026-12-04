@@ -324,14 +324,49 @@
       </div>`;
   }
 
-  // ================= 오늘의 리포트 (v2.1 story_blocks) =================
+  // ================= 오늘의 리포트 (v2.2 story_blocks + 과거 데일리 아카이브 선택) =================
   function renderDaily(root, state) {
-    const F = S.FACTS_STATIC, N = S.NARR, NE = S.NEON, lines = state.lines;
+    const F = S.FACTS_STATIC, NE = S.NEON, lines = state.lines;
+    const dArchive = S.DAILY_ARCHIVE || { dates: [], reports: {} };
+    const dDates = dArchive.dates || [];
+    const latestDailyAsof = dDates.length ? (dDates[0].asof || dDates[0]) : (F.market_date || '');
+    if (!state.selectedDaily || (dDates.length && !dDates.some(d => (d.asof || d) === state.selectedDaily))) {
+      state.selectedDaily = latestDailyAsof;
+    }
+    const archivedRec = state.selectedDaily && dArchive.reports?.[state.selectedDaily];
+    const isPastDaily = Boolean(latestDailyAsof && state.selectedDaily && state.selectedDaily !== latestDailyAsof);
+
+    const N = (archivedRec && archivedRec.narr) ? archivedRec.narr : S.NARR;
+    const reportDate = (archivedRec && archivedRec.report_date) ? archivedRec.report_date : F.date;
+    const marketDate = (archivedRec && archivedRec.asof) ? archivedRec.asof : F.market_date;
+    const rawInflection = (archivedRec && archivedRec.macro_inflection) ? archivedRec.macro_inflection : F.macro.inflection;
+    const rawSignals = (archivedRec && Array.isArray(archivedRec.signals) && archivedRec.signals.length) ? archivedRec.signals : F.signals;
+    const A = (archivedRec && archivedRec.audit && Array.isArray(archivedRec.audit.checks)) ? archivedRec.audit : S.AUDIT;
+
     const funnel = E.runFunnel(lines);
     const mac = E.macro();
-    const inflection = state.demoCalm ? false : F.macro.inflection.triggered;
-    const signals = state.demoCalm ? F.signals.map(s => ({ ...s, light: 'green' })) : F.signals;
-    const dataTag = S.IS_REAL_MIGRATED ? 'v2.1 실데이터 탑다운 리포트' : '샘플 데이터';
+    const inflection = state.demoCalm ? false : !!rawInflection?.triggered;
+    const signals = state.demoCalm ? rawSignals.map(s => ({ ...s, light: 'green' })) : rawSignals;
+    const dataTag = S.IS_REAL_MIGRATED ? 'v2.2 실데이터 탑다운 리포트' : '샘플 데이터';
+
+    const dailyPickerHtml = dDates.length ? `
+      <div class="weekly-bar">
+        <div class="weekly-bar-left">
+          <span class="ch-kicker" style="margin:0">DAILY ARCHIVE</span>
+          <span class="muted small">발행된 데일리 (${dDates.length}건)</span>
+          ${isPastDaily ? `<span class="chip">과거판 열람 중</span><button type="button" class="btn xs" id="btnLatestDaily">최신판으로</button>` : ''}
+        </div>
+        <label class="weekly-pick-wrap">
+          <span class="muted small">날짜 선택</span>
+          <select id="dailyPicker" class="weekly-select">
+            ${dDates.map((d, idx) => {
+              const asof = d.asof || d;
+              const lbl = (d.label || `${asof} 마감`) + (idx === 0 ? ' (최신)' : '');
+              return `<option value="${esc(asof)}" ${asof === state.selectedDaily ? 'selected' : ''}>${esc(lbl)}</option>`;
+            }).join('')}
+          </select>
+        </label>
+      </div>` : '';
 
     // 내러티브 훼손 · 가설 교체 배너 (Tier C 발생 시에만 핵심 요약 직하단에 표시)
     const ledgerData = S.LEDGER || { active: [], archive: [], today_pivots: [] };
@@ -454,7 +489,7 @@
 
     const thesisHtml = `
       <header class="paper-head">
-        <div class="paper-kicker tnum">CURVE REPORT · ${F.date} · 미국장 ${F.market_date} 마감 기준 · ${dataTag}${N.writer_model ? ` · 집필 ${esc(String(N.writer_model).toUpperCase())}` : ''}</div>
+        <div class="paper-kicker tnum">CURVE REPORT · ${esc(reportDate)} · 미국장 ${esc(marketDate)} 마감 기준 · ${dataTag}${N.writer_model ? ` · 집필 ${esc(String(N.writer_model).toUpperCase())}` : ''}</div>
         <h1 class="paper-title">${esc(N.thesis.headline)}</h1>
         ${headlineBulletsHtml(N.thesis.headline_bullets, lines, 'fn-')}
         <div class="paper-lead">${paras(N.thesis.summary, lines)}</div>
@@ -467,7 +502,7 @@
       ${thesisBoardHtml}
       <details class="macro-box ${inflection ? 'is-inflection' : ''}" ${inflection ? 'open' : ''}>
         <summary><i class="sdot ${inflection ? 'sdot-warn' : 'sdot-up'}"></i>${inflection ? '변곡점 감지 — 거시 지표 상세 자동 펼침' : '평시 모드 — 거시 지표 상세 (눌러서 펼치기)'}</summary>
-        ${inflection ? `<div class="checks">${F.macro.inflection.reasons.map(r => U.toneChip(r, 'warn')).join('')}</div>${paras(N.macro_box, lines)}` : '<p class="muted small">오늘은 큰 거시 변곡점이 없어요. 위 핵심 요약과 상단 신호등만 확인하면 충분해요.</p>'}
+        ${inflection ? `<div class="checks">${(rawInflection?.reasons || []).map(r => U.toneChip(r, 'warn')).join('')}</div>${paras(N.macro_box, lines)}` : '<p class="muted small">오늘은 큰 거시 변곡점이 없어요. 위 핵심 요약과 상단 신호등만 확인하면 충분해요.</p>'}
         ${U.macroCards(mac.cards)}
       </details>`;
 
@@ -529,7 +564,6 @@
     // 부록 · 출처 각주 & 접힘 자료 (2탭 가설 장부: 활성 가설 / 훼손·교체 이력)
     const pr = E.predictions();
     const rateText = pr.rate === null ? '-' : `${pr.rate.toFixed(0)}%`;
-    const A = S.AUDIT;
 
     const activeHyps = (ledgerData.active && ledgerData.active.length)
       ? ledgerData.active
@@ -669,6 +703,7 @@
     root.innerHTML = `
       <div class="report-shell">
         <div class="sticky-signal">${U.signalBar(signals, N.headline_reminder)}</div>
+        ${dailyPickerHtml}
         <article class="paper">
           ${thesisHtml}
           ${atlasHtml}
@@ -679,6 +714,31 @@
         </article>
         <p class="disclaimer">이 리포트는 매매 권유가 아니에요. 모든 판단과 책임은 본인에게 있어요.</p>
       </div>`;
+
+    const dailyPicker = root.querySelector('#dailyPicker');
+    if (dailyPicker) {
+      dailyPicker.addEventListener('change', async (e) => {
+        const picked = e.target.value;
+        state.selectedDaily = picked;
+        if (!dArchive.reports?.[picked]) {
+          try {
+            const resp = await fetch(`../data/daily/${encodeURIComponent(picked)}.json`);
+            if (resp.ok) {
+              dArchive.reports = dArchive.reports || {};
+              dArchive.reports[picked] = await resp.json();
+            }
+          } catch (_) { /* 정적 오프라인 환경에서는 번들 데이터 폴백 */ }
+        }
+        renderDaily(root, state);
+      });
+    }
+    const btnLatestDaily = root.querySelector('#btnLatestDaily');
+    if (btnLatestDaily) {
+      btnLatestDaily.addEventListener('click', () => {
+        state.selectedDaily = latestDailyAsof;
+        renderDaily(root, state);
+      });
+    }
 
     root.querySelectorAll('[data-fn]').forEach(a => a.addEventListener('click', (e) => {
       e.preventDefault();

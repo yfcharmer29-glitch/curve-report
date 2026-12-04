@@ -32,7 +32,9 @@ LEDGER_PATH = os.path.join(DATA_DIR, "ledger.json")
 ARCHIVE_PATH = os.path.join(DATA_DIR, "ledger_archive.json")
 NEON_PATH = os.path.join(DATA_DIR, "neon_judge.json")
 FACTS_PATH = os.path.join(DATA_DIR, "facts.json")
+DAILY_DIR = os.path.join(DATA_DIR, "daily")
 BUNDLE_PATH = os.path.join(ROOT, "app", "data", "sample_bundle.js")
+MAX_BUNDLED_DAILY = 30
 
 ACTIVE_TARGET_MIN = 8
 ACTIVE_TARGET_MAX = 12
@@ -827,6 +829,87 @@ def upsert_weekly_dates(weekly_dir: str, asof: str, report_doc: dict):
     return entries
 
 
+def save_daily_archive(daily_dir: str, facts_doc: dict, narr_doc: dict, audit_doc: dict = None):
+    """오늘의 데일리 리포트를 data/daily/<asof>.json으로 영구 보관하고 data/daily/dates.json을 최신순 갱신."""
+    if not narr_doc or not isinstance(narr_doc.get("story_blocks"), list):
+        return None, []
+    asof = (
+        (facts_doc or {}).get("market_date")
+        or (narr_doc or {}).get("asof")
+        or (facts_doc or {}).get("date")
+        or dt.date.today().isoformat()
+    )
+    report_date = (facts_doc or {}).get("date") or asof
+    writer_model = narr_doc.get("writer_model") or "opus"
+    headline = ((narr_doc.get("thesis") or {}).get("headline") or "").strip()
+
+    record = {
+        "asof": asof,
+        "report_date": report_date,
+        "writer_model": writer_model,
+        "narr": narr_doc,
+        "signals": (facts_doc or {}).get("signals") or [],
+        "macro_inflection": ((facts_doc or {}).get("macro") or {}).get("inflection") or {"triggered": False, "reasons": []},
+        "audit": audit_doc or {},
+    }
+    os.makedirs(daily_dir, exist_ok=True)
+    save_json(os.path.join(daily_dir, f"{asof}.json"), record)
+
+    dates_path = os.path.join(daily_dir, "dates.json")
+    dates_doc = load_json(dates_path, {"dates": []})
+    entries = dates_doc.get("dates", []) if isinstance(dates_doc, dict) else []
+    new_entry = {
+        "asof": asof,
+        "report_date": report_date,
+        "label": f"{asof} 마감",
+        "headline": headline[:80],
+        "writer_model": writer_model,
+    }
+    entries = [e for e in entries if (e.get("asof") if isinstance(e, dict) else str(e)) != asof]
+    entries.append(new_entry)
+    entries.sort(key=lambda x: x.get("asof", "") if isinstance(x, dict) else str(x), reverse=True)
+    save_json(dates_path, {"updated": asof, "dates": entries})
+    return asof, entries
+
+
+def sync_bundle_daily(bundle_path: str, daily_dir: str, max_bundled: int = MAX_BUNDLED_DAILY):
+    """data/daily/dates.json과 최근 N건(기본 30건) 데일리 리포트를 sample_bundle.js에 동기화 (디스크에는 전체 영구 보관)."""
+    if not os.path.exists(bundle_path):
+        return False
+    dates_path = os.path.join(daily_dir, "dates.json")
+    dates_doc = load_json(dates_path, {"dates": []})
+    entries = dates_doc.get("dates", []) if isinstance(dates_doc, dict) else []
+    if not entries:
+        return False
+    reports = {}
+    for e in entries[:max_bundled]:
+        asof = e.get("asof") if isinstance(e, dict) else str(e)
+        rp = os.path.join(daily_dir, f"{asof}.json")
+        if os.path.exists(rp):
+            reports[asof] = load_json(rp, {})
+    if not reports:
+        return False
+
+    with open(bundle_path, "r", encoding="utf-8") as f:
+        raw = f.read()
+    m = re.search(r"window\.CR_SAMPLE\s*=\s*(\{.*\})\s*;?\s*$", raw, re.S)
+    if not m:
+        return False
+    bundle = json.loads(m.group(1))
+    bundle["DAILY_ARCHIVE"] = {
+        "dates": entries,
+        "max_bundled": max_bundled,
+        "reports": reports,
+    }
+    header = raw[: m.start()]
+    with open(bundle_path, "w", encoding="utf-8") as f:
+        f.write(header)
+        f.write("window.CR_SAMPLE = ")
+        json.dump(bundle, f, ensure_ascii=False, separators=(",", ":"))
+        f.write(";\n")
+    return True
+
+
 def main():
     parser = argparse.ArgumentParser(description="Curve Report v2.2 시나리오·가설 장부 자동 갱신기")
     parser.add_argument("--mode", choices=["daily", "weekly"], default="daily", help="실행 모드 (daily 또는 weekly)")
@@ -910,14 +993,20 @@ def main():
 
     neon_doc = load_json(NEON_PATH, {})
     facts_doc = load_json(FACTS_PATH, {})
+    narr_doc = load_json(os.path.join(DATA_DIR, "narr.json"), None)
+    audit_doc = load_json(os.path.join(DATA_DIR, "audit.json"), None)
 
     stats = apply_stress_tests(ledger_doc, archive_doc, neon_doc, facts_doc)
     save_json(LEDGER_PATH, ledger_doc)
     save_json(ARCHIVE_PATH, archive_doc)
 
+    archived_asof, daily_entries = save_daily_archive(DAILY_DIR, facts_doc, narr_doc, audit_doc)
+
     synced = False
+    synced_daily = False
     if not args.no_bundle:
         synced = sync_bundle_ledger(BUNDLE_PATH, ledger_doc, archive_doc, neon_doc)
+        synced_daily = sync_bundle_daily(BUNDLE_PATH, DAILY_DIR)
 
     ex = stats["exclusivity"]
     sc = stats["scorecard"]
@@ -925,7 +1014,8 @@ def main():
         f"LEDGER v3 UPDATED ({ledger_doc.get('updated')}): "
         f"시나리오 {len(ledger_doc['theses'])}개(MAIN {ex['active_main']}/SUB {ex['active_sub']}, 배타검사={'PASS' if ex['passed'] else 'FAIL'}) | "
         f"주장 채점 {sc['graded']}건(적중 {sc['hit']}·휩쏘방어 {sc['whipsaw_defended']}·철회 {sc['wrong_invalidated']}) | "
-        f"세부가설 {len(ledger_doc['active'])}개/아카이브 {len(archive_doc['archived'])}개 | bundle_sync={synced}"
+        f"세부가설 {len(ledger_doc['active'])}개/아카이브 {len(archive_doc['archived'])}개 | "
+        f"데일리보관 {len(daily_entries)}건({archived_asof}) | bundle_sync={synced}, daily_sync={synced_daily}"
     )
     for w in stats["warnings"]:
         print(f"  [경고] {w}")

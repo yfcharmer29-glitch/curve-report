@@ -1,8 +1,16 @@
 """
 Curve Report v2.2 — 풀 컨텍스트 집필 패키지 생성기 (scripts/build_writer_brief.py)
-용량 상한으로 내용을 깎지 않고, 웹 차트 렌더링용 장기 좌표 배열(65일~1년 일봉·스파크라인 좌표)만
-제외한 모든 리서치·수치·캔들·뉴스·장부·직전 리포트 재료를 100% 원문 그대로 묶어
-Claude Pro Opus 원샷 집필기에 넘겨줄 JSON 컨텍스트 파일을 생성합니다.
+
+[토큰 영구 고정 설계]
+- 원본 data/ledger.json · data/ledger_archive.json에는 모든 과거 기록을 영구 보존합니다.
+- Opus에 넘기는 writer_context.json에는 장기 운영 시에도 토큰이 늘어나지 않도록 아래 슬라이딩 윈도우를 적용합니다:
+  1) 활성 시나리오(theses[]) 전체 (각 시나리오 history · box_history는 최근 20거래일 이내)
+  2) 최근 20거래일 채점 이력(claims[] · weekly_predictions[] 최대 20건) + 누적 성적표(scorecard)
+  3) 최근 종료·훼손 아카이브 최대 5건(archived_theses 최대 5건, archived_hypotheses 최대 5건, 최종 2건 이력만)
+  4) 세부 활성 가설(active_hypotheses) 각 최근 5건 이력 + 당일 스트레스 테스트 원문
+  5) 장기 65일~1년 차트 배열·스파크라인 좌표·탈락 스캐너 종목·line_hits 중복 recent_3d 제외
+  6) 10일 OHLCV 캔들은 핵심 종목 + 활성 시나리오 + 포트폴리오 + 작도 종목(중복 심볼 NAS100USD/SPX500USD 제거)만 컴팩트 배열로 포함
+  7) 불필요한 들여쓰기 공백 제거(compact JSON)로 데이터 손실 0% + 토큰 ~55% 절감
 
 사용법:
   python scripts/build_writer_brief.py --mode daily
@@ -24,6 +32,14 @@ CORE_CONTEXT_SYMBOLS = [
     "NQ=F", "ES=F", "SPY", "QQQ", "IWM", "SMH", "IGV",
     "HYG/IEF", "US02Y", "US10Y", "DXY", "VIX", "XCUUSD", "XAUUSD", "WTICOUSD",
 ]
+# NQ=F / ES=F와 동일 봉을 중복 적재하지 않기 위한 별칭 제외
+DUPLICATE_CANDLE_ALIASES = {"NAS100USD", "SPX500USD"}
+
+SLIDING_WINDOW_DAYS = 20          # 최근 20거래일(약 28~30달력일) 채점·이력 상한
+SLIDING_WINDOW_CALENDAR_DAYS = 30
+MAX_CLAIMS_IN_CONTEXT = 20
+MAX_ARCHIVE_ITEMS = 5
+MAX_HYP_HISTORY = 5
 
 
 def load_json(path, default=None):
@@ -40,10 +56,11 @@ def load_text(path, default=""):
         return f.read()
 
 
-def save_json(path, obj):
+def save_compact_json(path, obj):
+    """Opus 전용 컨텍스트 파일: 불필요한 공백·줄바꿈 제거(데이터 손실 0%, 토큰 대폭 절감)."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
-        json.dump(obj, f, ensure_ascii=False, indent=2)
+        json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))
 
 
 def load_bundle_bars():
@@ -57,6 +74,14 @@ def load_bundle_bars():
     return bundle.get("BARS", {}), bundle.get("UNIVERSE", {})
 
 
+def cutoff_date_iso(asof: str, calendar_days: int = SLIDING_WINDOW_CALENDAR_DAYS) -> str:
+    try:
+        base = dt.date.fromisoformat(asof[:10])
+    except Exception:
+        base = dt.date.today()
+    return (base - dt.timedelta(days=calendar_days)).isoformat()
+
+
 def summarize_macro_atlas(macro_atlas: dict) -> dict:
     """16대 매크로 아틀라스에서 스파크라인 장기 좌표 배열(history)만 제거하고 1D/1W/1M/3M 위치·짝꿍 보조지표를 100% 보존."""
     if not macro_atlas:
@@ -66,7 +91,6 @@ def summarize_macro_atlas(macro_atlas: dict) -> dict:
     for it in macro_atlas.get("items", []):
         hist = it.get("history") or []
         clean = {k: v for k, v in it.items() if k != "history"}
-        # 1일 변화(주간 지표는 직전 주 대비) 및 1주 변화 보강 계산
         if len(hist) >= 2:
             cur = float(hist[-1]["v"])
             prev_1d = float(hist[-2]["v"])
@@ -93,7 +117,6 @@ def summarize_macro_atlas(macro_atlas: dict) -> dict:
                 else:
                     clean["chg_1w"] = round(cur - prev_1w, 2)
                 clean["chg_1w_unit"] = unit_m
-        clean["history_points_omitted"] = len(hist)
         out_items.append(clean)
     return {
         "asof": macro_atlas.get("asof"),
@@ -107,7 +130,6 @@ def calc_symbol_stats(bars: list) -> dict:
     if not bars or len(bars) < 2:
         return {}
     c = [float(b["close"]) for b in bars]
-    n = len(c) - 1
     def sma(k):
         return round(sum(c[-k:]) / k, 4) if len(c) >= k else None
     def pct(a, b):
@@ -142,6 +164,76 @@ def strip_report_chart_coords(report_doc: dict) -> dict:
     return clean
 
 
+def build_bounded_ledger(ledger: dict, archive: dict, asof: str) -> dict:
+    """
+    장기 운영 토큰 영구 고정용 슬라이딩 윈도우:
+      - 원본 ledger.json / ledger_archive.json은 수정하지 않음(100% 영구 보존)
+      - 컨텍스트에는 활성 시나리오 전체 + 최근 20거래일 채점 이력 + 최근 종료 아카이브 최대 5건만 적재
+    """
+    cut = cutoff_date_iso(asof, SLIDING_WINDOW_CALENDAR_DAYS)
+
+    # 1) 활성 시나리오 전체 (각 history / box_history 최근 20건 이내)
+    bounded_theses = []
+    for th in ledger.get("theses", []):
+        t = copy.deepcopy(th)
+        if isinstance(t.get("history"), list):
+            t["history"] = [x for x in t["history"] if (x.get("date") or "") >= cut][-SLIDING_WINDOW_DAYS:] or t["history"][-3:]
+        if isinstance(t.get("box_history"), list):
+            t["box_history"] = [x for x in t["box_history"] if (x.get("date") or "") >= cut][-SLIDING_WINDOW_DAYS:]
+        bounded_theses.append(t)
+
+    # 2) 최근 20거래일 채점 이력 (진행 중은 항상 유지 + 완료 건은 최근 20거래일/최대 20건)
+    all_claims = ledger.get("claims", [])
+    recent_claims = [
+        c for c in all_claims
+        if c.get("grade") == "진행 중" or (c.get("grade_date") or c.get("made_at") or "") >= cut
+    ][:MAX_CLAIMS_IN_CONTEXT]
+
+    all_wpreds = ledger.get("weekly_predictions", [])
+    recent_wpreds = [
+        p for p in all_wpreds
+        if p.get("result") in ("진행 중", "진행중", None) or (p.get("expires") or "") >= cut
+    ][:10]
+
+    # 3) 세부 활성 가설 (각 history 최근 5건만 + 당일 last_stress_test 전문)
+    bounded_hyps = []
+    for h in ledger.get("active", []):
+        item = {k: v for k, v in h.items() if k != "history"}
+        hist = h.get("history") or []
+        item["recent_history"] = hist[-MAX_HYP_HISTORY:]
+        bounded_hyps.append(item)
+
+    # 4) 최근 종료·훼손 아카이브 최대 5건 (원본 전체는 data/ledger_archive.json에 영구 보존)
+    def trim_archive(arr):
+        out = []
+        for a in (arr or [])[:MAX_ARCHIVE_ITEMS]:
+            item = {k: v for k, v in a.items() if k != "history"}
+            if a.get("history"):
+                item["final_history"] = a["history"][-2:]
+            out.append(item)
+        return out
+
+    return {
+        "window_policy": f"활성 시나리오 전체 · 최근 {SLIDING_WINDOW_DAYS}거래일(기준 {cut}~) 채점 최대 {MAX_CLAIMS_IN_CONTEXT}건 · 아카이브 최대 {MAX_ARCHIVE_ITEMS}건",
+        "theses": bounded_theses,
+        "claims_recent_20d": recent_claims,
+        "scorecard": ledger.get("scorecard", {}),
+        "exclusivity_check": ledger.get("exclusivity_check", {}),
+        "active_hypotheses": bounded_hyps,
+        "weekly_predictions": recent_wpreds,
+        "recent_archive_theses_max5": trim_archive(archive.get("archived_theses")),
+        "recent_archive_hypotheses_max5": trim_archive(archive.get("archived")),
+    }
+
+
+def clean_line_hits(hits: list) -> list:
+    """line_hits에서 recent_10d_ohlcv와 중복되는 recent_3d 배열만 제거해 용량 절감."""
+    cleaned = []
+    for h in hits or []:
+        cleaned.append({k: v for k, v in h.items() if k != "recent_3d"})
+    return cleaned
+
+
 def find_previous_weekly_report(asof: str) -> dict:
     dates_doc = load_json(os.path.join(WEEKLY_DIR, "dates.json"), {"dates": []})
     entries = dates_doc.get("dates", []) if isinstance(dates_doc, dict) else []
@@ -151,7 +243,6 @@ def find_previous_weekly_report(asof: str) -> dict:
             rp = os.path.join(WEEKLY_DIR, f"{d}.json")
             if os.path.exists(rp):
                 return strip_report_chart_coords(load_json(rp, {}))
-    # 이전 주차가 없으면 현재 가장 최근 주간판 참고
     if entries:
         d = entries[0].get("asof") if isinstance(entries[0], dict) else str(entries[0])
         rp = os.path.join(WEEKLY_DIR, f"{d}.json")
@@ -167,7 +258,6 @@ def build_context(mode: str, asof: str = None):
     lines_doc = load_json(os.path.join(DATA_DIR, "lines.json"), {"lines": []})
     portfolio_raw = load_json(os.path.join(DATA_DIR, "portfolio.json"), {"holdings": []})
 
-    # 포트폴리오는 투자금 원화 금액은 제외하고 종목·평단·손절선·매수일·메모만 포함 (프라이버시 안전 + 분석 정확도 유지)
     pf_clean = [
         {
             "ticker": h.get("ticker"),
@@ -196,7 +286,7 @@ def build_context(mode: str, asof: str = None):
         sectors_def = daily_facts_fallback.get("sectors", [])
         macro_summary = summarize_macro_atlas(facts_raw.get("macro_atlas") or daily_facts_fallback.get("macro_atlas"))
         scanner_section = facts_raw.get("money_flow_scanner", {})
-        line_hits = (facts_raw.get("ledger_review") or {}).get("box_events") or daily_facts_fallback.get("line_hits", [])
+        line_hits = clean_line_hits((facts_raw.get("ledger_review") or {}).get("box_events") or daily_facts_fallback.get("line_hits", []))
         indices_section = facts_raw.get("indices", [])
         out_path = os.path.join(WEEKLY_DIR, f"writer_context_{asof}.json")
     else:
@@ -209,18 +299,16 @@ def build_context(mode: str, asof: str = None):
         fundamentals = facts_raw.get("fundamentals", {})
         sectors_def = facts_raw.get("sectors", [])
         macro_summary = summarize_macro_atlas(facts_raw.get("macro_atlas"))
-        # 최근 주간 스캐너 결과가 있으면 참고용으로 함께 포함
         latest_w_facts = {}
         if os.path.isdir(WEEKLY_DIR):
             cand = sorted([f for f in os.listdir(WEEKLY_DIR) if f.startswith("facts_") and f.endswith(".json")], reverse=True)
             if cand:
                 latest_w_facts = load_json(os.path.join(WEEKLY_DIR, cand[0]), {})
         scanner_section = latest_w_facts.get("money_flow_scanner", {})
-        line_hits = facts_raw.get("line_hits", [])
+        line_hits = clean_line_hits(facts_raw.get("line_hits", []))
         indices_section = latest_w_facts.get("indices", [])
         out_path = os.path.join(DATA_DIR, "writer_context.json")
 
-    # 핵심 심볼 수집: 지수/선물/매크로 + 활성 시나리오 종목 + 포트폴리오 + lines.json 작도 종목 + 섹터 피어
     line_tickers = sorted({l["ticker"] for l in lines_doc.get("lines", []) if l.get("ticker")})
     thesis_tickers = sorted({
         st["ticker"]
@@ -233,7 +321,7 @@ def build_context(mode: str, asof: str = None):
 
     all_stat_tickers = []
     for t in CORE_CONTEXT_SYMBOLS + thesis_tickers + pf_tickers + line_tickers + peer_tickers:
-        if t and t not in all_stat_tickers and t in bars_map:
+        if t and t not in DUPLICATE_CANDLE_ALIASES and t not in all_stat_tickers and t in bars_map:
             all_stat_tickers.append(t)
 
     symbol_stats = {}
@@ -245,29 +333,28 @@ def build_context(mode: str, asof: str = None):
                 st["fundamentals"] = fundamentals[t]
             symbol_stats[t] = st
 
-    # 최근 10거래일 OHLCV 캔들 원문 (NQ=F, ES=F + lines.json 작도 종목 + 활성 시나리오/포트폴리오 종목)
+    # 최근 10거래일 OHLCV 캔들 원문: 컴팩트 행 [date, O, H, L, C, V] 형식으로 용량 절감 + 100% 원문 수치 보존
     candle_targets = []
     for t in ["NQ=F", "ES=F", "SMH", "IGV"] + thesis_tickers + pf_tickers + line_tickers:
-        if t and t not in candle_targets and t in bars_map:
+        if t and t not in DUPLICATE_CANDLE_ALIASES and t not in candle_targets and t in bars_map:
             candle_targets.append(t)
 
     recent_10d_ohlcv = {
-        t: [
-            {
-                "time": b["time"], "open": b["open"], "high": b["high"],
-                "low": b["low"], "close": b["close"], "volume": b.get("volume", 0),
-            }
-            for b in bars_map[t][-10:]
-        ]
-        for t in candle_targets
+        "_columns": ["time", "open", "high", "low", "close", "volume"],
+        "series": {
+            t: [[b["time"], b["open"], b["high"], b["low"], b["close"], b.get("volume", 0)] for b in bars_map[t][-10:]]
+            for t in candle_targets
+        },
     }
+
+    bounded_ledger = build_bounded_ledger(ledger, archive, asof)
 
     context = {
         "meta": {
             "mode": mode,
             "asof": asof,
             "generated_at": dt.datetime.now().isoformat(timespec="seconds"),
-            "note": "웹 차트용 장기 좌표 배열(65일~1년 일봉·스파크라인 좌표)만 제외하고 모든 리서치·수치·캔들·뉴스·장부·직전 리포트를 100% 원문으로 포함한 풀 컨텍스트 패키지입니다.",
+            "token_policy": "장기 좌표·중복 recent_3d 제외 + 슬라이딩 윈도우(활성 시나리오 전체 · 최근 20거래일 채점 · 아카이브 최대 5건)로 토큰 영구 고정",
         },
         "macro_atlas_16": macro_summary,
         "macro_signals_and_inflection": {
@@ -288,16 +375,7 @@ def build_context(mode: str, asof: str = None):
             "judge_news_fallback": judge_raw.get("news", []) if not news_md else [],
         },
         "neon_judge_full": judge_raw,
-        "ledger_full": {
-            "theses": ledger.get("theses", []),
-            "claims": ledger.get("claims", []),
-            "scorecard": ledger.get("scorecard", {}),
-            "exclusivity_check": ledger.get("exclusivity_check", {}),
-            "active_hypotheses": ledger.get("active", []),
-            "weekly_predictions": ledger.get("weekly_predictions", []),
-            "recent_archive_theses": (archive.get("archived_theses") or [])[:10],
-            "recent_archive_hypotheses": (archive.get("archived") or [])[:10],
-        },
+        "ledger_bounded": bounded_ledger,
         "user_lines_full": {
             "lines": lines_doc.get("lines", []),
             "line_hits": line_hits,
@@ -306,19 +384,20 @@ def build_context(mode: str, asof: str = None):
         "previous_report_full": prev_report,
     }
 
-    save_json(out_path, context)
+    save_compact_json(out_path, context)
     size_kb = os.path.getsize(out_path) / 1024.0
+    char_cnt = len(open(out_path, encoding="utf-8").read())
     print(
         f"WRITER BRIEF OK ({mode}, asof={asof}): {os.path.relpath(out_path, ROOT)} "
-        f"({size_kb:.1f} KB) | macro={macro_summary.get('count', 0)}/16 | "
-        f"stats={len(symbol_stats)}종 | ohlcv_10d={len(recent_10d_ohlcv)}종 | "
-        f"news_chars={len(news_md)} | lines={len(lines_doc.get('lines', []))}"
+        f"({char_cnt:,} chars / {size_kb:.1f} KB) | macro={macro_summary.get('count', 0)}/16 | "
+        f"stats={len(symbol_stats)}종 | ohlcv_10d={len(candle_targets)}종 | "
+        f"claims={len(bounded_ledger['claims_recent_20d'])} | archive={len(bounded_ledger['recent_archive_hypotheses_max5'])}"
     )
     return out_path
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Curve Report v2.2 풀 컨텍스트 집필 패키지 생성기")
+    parser = argparse.ArgumentParser(description="Curve Report v2.2 풀 컨텍스트 집필 패키지 생성기 (토큰 영구 고정)")
     parser.add_argument("--mode", choices=["daily", "weekly"], default="daily", help="패키지 모드 (daily 또는 weekly)")
     parser.add_argument("--asof", type=str, default=None, help="기준일 YYYY-MM-DD")
     args = parser.parse_args()

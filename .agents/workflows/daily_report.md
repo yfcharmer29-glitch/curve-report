@@ -17,6 +17,6 @@ description: Curve Report 데일리 리포트를 네온(수집·검색·판정·
    - **3단 자동 폴백:** `opus` 실패 시 스크립트가 즉시 `sonnet`으로 자동 재시도한다. 둘 다 실패해 종료 코드 `2`(`NEON_FALLBACK_REQUIRED`)를 반환하면, 안티그래비티의 **네온(`Gemini 4 Neon`)**이 `data/writer_context.json`을 읽어 즉시 `data/narr.json`(`writer_model: "neon"`)을 대신 집필한다.
 6. **독립 감사 (`4_auditor.md` · 네온 · `Gemini 4 Neon`):**
    - 수치 충돌·숫자 나열·금지어·반증 기준·매크로 정합·확증 편향 차단·방향 배타 금지·박스 휩쏘 정합성을 검수한다. (불합격 시 최대 2회 수정)
-7. **장부 갱신 · 웹 빌드 · 무인 배포 (Python + Git):**
-   - 감사 통과 직후 `python scripts/update_ledger.py --mode daily`를 실행해 `data/ledger.json`, `data/ledger_archive.json`, `app/data/sample_bundle.js`를 자동 동기화한다.
+7. **장부 갱신 · 날짜별 보관 · 웹 빌드 · 무인 배포 (Python + Git):**
+   - 감사 통과 직후 `python scripts/update_ledger.py --mode daily`를 실행해 `data/ledger.json`, `data/ledger_archive.json`, 날짜별 데일리 보관함(`data/daily/<기준일>.json`, `data/daily/dates.json`), `app/data/sample_bundle.js`를 자동 동기화한다.
    - `git status`로 개인정보(`data/portfolio.json`, `data/writer_context.json` 등) 미포함을 확인한 뒤 무인 `git add -A && git commit && git push origin main`으로 GitHub Pages에 자동 배포한다.

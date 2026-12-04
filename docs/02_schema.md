@@ -12,7 +12,8 @@
 | `data/neon_judge.json` | 팩트·판정·도식관 | 집필가, 감사관, 장부갱신 | 뉴스 검증, 스트레스 테스트, 판정, 강한 의견 |
 | `data/ledger.json` | 장부 갱신기(`update_ledger.py`) | 판정관, 웹앱 | 활성 가설 장부 (8~12개 유지, 반박·상태 이력 누적) |
 | `data/ledger_archive.json` | 장부 갱신기(`update_ledger.py`) | 웹앱 | 훼손·폐기되어 교체된 가설 보관함 (삭제 금지) |
-| `data/narr.json` | 단독 집필가 | 감사관, 웹앱 | 리포트 본문 문장 (`story_blocks`) |
+| `data/narr.json` | 단독 집필가 | 감사관, 웹앱 | 최신 데일리 리포트 본문 문장 (`story_blocks`) |
+| `data/daily/<날짜>.json` | 장부 갱신기(`update_ledger.py`) | 웹앱 | 날짜별 데일리 리포트 영구 보관함 (`data/daily/dates.json` 색인 포함) |
 | `data/audit.json` | 독립 감사관 | 웹앱 | 검수 결과, 4단계 요약표 |
 
 > 프로토타입(시험판)에서는 브라우저가 파일을 바로 못 읽어서, 위 내용을 `app/data/sample_bundle.js` 한 파일에 묶어 넣었어요. 2단계에서 진짜 JSON 파일 읽기로 바꿔요.
