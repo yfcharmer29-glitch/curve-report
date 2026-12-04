@@ -271,7 +271,7 @@
       const barsAll = S.BARS[sym];
       if (!barsAll || !barsAll.length) { el.innerHTML = '<div class="muted small" style="padding:12px">시세 데이터가 없어요.</div>'; return; }
 
-      const sliceN = isGrid ? 95 : 140;
+      const sliceN = isGrid ? 140 : 220;
       const bars = barsAll.slice(-sliceN);
       const bDates = bars.map(b => b.time);
       const dec = S.UNIVERSE[sym]?.dec ?? 2;

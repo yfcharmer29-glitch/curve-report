@@ -142,7 +142,10 @@
       magnet = !magnet;
       e.currentTarget.classList.toggle('active', magnet);
     });
-    document.getElementById('btnFit').addEventListener('click', () => chart.timeScale().fitContent());
+    document.getElementById('btnFit').addEventListener('click', () => {
+      chart.priceScale('right').applyOptions({ autoScale: true });
+      chart.timeScale().fitContent();
+    });
 
     // 왼쪽 도구바
     document.querySelectorAll('.tv-tool[data-tool]').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
@@ -248,11 +251,16 @@
   }
 
   function loadSeries() {
+    // 이전 종목의 수평 가격선(예: ES=F 7450)이 새 종목(예: HYG/IEF 0.84) Y축에 끼지 않게 먼저 제거!
+    priceLines.forEach(pl => candle.removePriceLine(pl)); priceLines = [];
     curBars = tf === 'W' ? E.weeklyBars(ticker) : S.BARS[ticker];
     curDates = curBars.map(b => b.time);
     const d = dec(ticker), tc = themeColors();
-    candle.setData(curBars.map(b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close })));
+    const canLog = curBars.length > 0 && curBars.every(b => b.low > 0);
+    // 종목 전환 시 이전 종목의 가격대(예: NQ 27,000 → US02Y 4.86)에 고정되지 않도록 Y축 자동 맞춤을 즉시 초기화!
+    chart.priceScale('right').applyOptions({ autoScale: true, mode: (logMode && canLog) ? 1 : 0 });
     candle.applyOptions({ priceFormat: { type: 'price', precision: d, minMove: Math.pow(10, -d) } });
+    candle.setData(curBars.map(b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close })));
     volSeries.setData(curBars.map(b => ({ time: b.time, value: b.volume, color: b.close >= b.open ? tc.volUp : tc.volDn })));
     const s20 = E.maSeriesFromBars(curBars, 20), s50 = E.maSeriesFromBars(curBars, 50),
           s100 = E.maSeriesFromBars(curBars, 100), s200 = E.maSeriesFromBars(curBars, 200);
@@ -265,8 +273,12 @@
     };
     applySwing();
     const n = curBars.length;
-    const span = tf === 'W' ? Math.min(n, 60) : 140;
+    const span = tf === 'W' ? Math.min(n, 104) : Math.min(n, 220);
     chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - span), to: n + 14 });
+    // 정밀도·가격대가 크게 바뀐 직후 한 프레임 뒤에 한 번 더 Y축 자동 정렬 보장
+    requestAnimationFrame(() => {
+      chart.priceScale('right').applyOptions({ autoScale: true, mode: (logMode && canLog) ? 1 : 0 });
+    });
     updateOhlcBar(curBars[n - 1]);
   }
 

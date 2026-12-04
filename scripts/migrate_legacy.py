@@ -112,7 +112,7 @@ def main():
     # IGV 소프트웨어 바스켓 프록시 (실제 MSFT·PANW·CRWD·FTNT·NET·SNOW·OKTA·ORCL 동일가중 지수, 100 기준)
     sw_members = [m for m in ["MSFT", "PANW", "CRWD", "FTNT", "NET", "SNOW", "OKTA", "ORCL"] if m in price_map]
     sw_maps = [{b["time"]: b for b in price_map[m]} for m in sw_members]
-    common_sw_dates = sorted(set.intersection(*(set(m.keys()) for m in sw_maps)))[-300:]
+    common_sw_dates = sorted(set.intersection(*(set(m.keys()) for m in sw_maps)))[-560:]
     base_dt = common_sw_dates[0]
     base_px = [m[base_dt]["close"] for m in sw_maps]
     igv_bars = []
@@ -289,7 +289,7 @@ def main():
             universe[k] = {"name": extra_names.get(k, k), "group": "추가 관찰 · 차트 선 보유", "unit": unit_for(k), "dec": dec_for(k, last_c)}
             selected_syms.append(k)
 
-    bars_bundle = {k: price_map[k][-260:] for k in selected_syms}
+    bars_bundle = {k: price_map[k][-520:] for k in selected_syms}
     dates_cal = [b["time"] for b in bars_bundle["SPY"]]
 
     # 7. 매크로 · 섹터 피어 · 실적 미니 차트 데이터
