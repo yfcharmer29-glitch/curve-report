@@ -13,7 +13,7 @@
 
   let api, chart, candle, volSeries, ma20s, ma50s, ma100s, ma200s, wrap, canvas, ctx;
   let ticker = S.UNIVERSE['PANW'] ? 'PANW' : 'NVDA', tf = 'D', tool = 'none';
-  let logMode = false, showMA = true, showSwing = true, magnet = true;
+  let logMode = true, showMA = true, showSwing = true, magnet = true;
   let curBars = [], curDates = [], maMaps = { 20: {}, 50: {}, 100: {}, 200: {} };
   let pending = [], hover = null, measureBox = null;
   let selectedId = null, highlightId = null;
@@ -28,7 +28,8 @@
     hline: '수평선: 원하는 가격 높이를 한 번 클릭하세요. (Esc 취소)',
     trend: '추세선: 첫 번째 점 → 두 번째 점을 클릭하세요. (Esc 취소)',
     ray: '연장 사선: 두 점을 클릭하면 오른쪽 끝까지 자동 연장돼요. (Esc 취소)',
-    channel: '평행 채널: 기준선 두 점 클릭 → 세 번째 클릭으로 폭을 정하세요. (Esc 취소)',
+    channel: '평행 채널: 기준선 두 점 클릭 → 세 번째 클릭으로 평행 폭을 정하세요. (Esc 취소)',
+    channel2: '이중 평행 채널: 기준선 두 점 클릭 → 세 번째 클릭으로 1단 폭을 정하면 2단 채널이 위/아래로 이어져요. (Esc 취소)',
     zone: '구간 박스(FVG): 한쪽 모서리 → 반대쪽 모서리를 클릭하세요. (Esc 취소)',
     fib: '피보나치: 시작점(저점/고점) → 끝점을 클릭하세요. (Esc 취소)',
     measure: '구간 측정: 시작점 → 끝점을 클릭하면 등락률과 봉 개수를 계산해요. (Esc 닫기)',
@@ -85,7 +86,7 @@
       autoSize: true,
       layout: { background: { type: 'solid', color: c.bg }, textColor: c.text, fontFamily: 'Pretendard, Malgun Gothic, Apple SD Gothic Neo, sans-serif', fontSize: 12 },
       grid: { vertLines: { color: c.grid }, horzLines: { color: c.grid } },
-      rightPriceScale: { borderColor: c.border, scaleMargins: { top: 0.08, bottom: 0.2 } },
+      rightPriceScale: { mode: logMode ? 1 : 0, borderColor: c.border, scaleMargins: { top: 0.08, bottom: 0.2 } },
       timeScale: { borderColor: c.border, rightOffset: 14, timeVisible: false },
       crosshair: { mode: 0, vertLine: { color: c.cross, style: 2 }, horzLine: { color: c.cross, style: 2 } },
       localization: { locale: 'ko-KR' },
@@ -361,9 +362,63 @@
     const col = shapeColor(l);
     bar.querySelectorAll('.fb-col').forEach(b => b.classList.toggle('active', b.dataset.fbc.toLowerCase() === col.toLowerCase()));
     const extBtn = document.getElementById('fbExtend');
-    const canExt = ['trend', 'ray', 'zone', 'channel'].includes(l.type);
+    const canExt = ['trend', 'ray', 'zone', 'channel', 'channel2'].includes(l.type);
     extBtn.style.display = canExt ? '' : 'none';
     extBtn.classList.toggle('active', l.type === 'ray' || l.extend === true);
+  }
+
+  // ---------- 로그/선형 공통 채널 기하 계산 (로그 차트 100% 평행 보장) ----------
+  function useLogMath(p1, p2) {
+    return logMode && p1 > 0 && p2 > 0;
+  }
+  function interpBasePrice(p1, p2, i1, i2, idx, isLog) {
+    if (i1 === i2) return p2;
+    const t = (idx - i1) / (i2 - i1);
+    if (isLog && p1 > 0 && p2 > 0) return p1 * Math.pow(p2 / p1, t);
+    return p1 + (p2 - p1) * t;
+  }
+  function channelMultiplier(l, isLog) {
+    if (!isLog) return null;
+    if (l.ratio && l.ratio > 0) return l.ratio;
+    if (l.p1.price > 0) {
+      const p1b = l.p1.price + (l.offset || 0);
+      if (p1b > 0) return p1b / l.p1.price;
+    }
+    return 1;
+  }
+  function channelGeom(l, X, Y, paneW) {
+    const x1 = X(l.p1.time), y1 = Y(l.p1.price), x2 = X(l.p2.time), y2 = Y(l.p2.price);
+    if ([x1, y1, x2, y2].some(v => v === null)) return null;
+    const isLog = useLogMath(l.p1.price, l.p2.price);
+    const ratio = channelMultiplier(l, isLog);
+    const off = (l.offset !== undefined && l.offset !== null)
+      ? l.offset
+      : (l.ratio && l.p1.price > 0 ? l.p1.price * (l.ratio - 1) : 0);
+
+    const p1b = isLog ? l.p1.price * ratio : l.p1.price + off;
+    const p2b = isLog ? l.p2.price * ratio : l.p2.price + off;
+    const y1b = Y(p1b), y2b = Y(p2b);
+    if (y1b === null || y2b === null) return null;
+
+    let xe = x2, ye = y2, yeb = y2b;
+    if (l.extend && x2 !== x1) {
+      xe = paneW;
+      const k = (xe - x1) / (x2 - x1);
+      ye = y1 + (y2 - y1) * k;
+      yeb = y1b + (y2b - y1b) * k;
+    }
+    const g = { x1, y1, x2, y2, xe, ye, y1b, y2b, yeb, isLog, ratio, off };
+    if (l.type === 'channel2') {
+      const p1c = isLog ? l.p1.price * ratio * ratio : l.p1.price + off * 2;
+      const p2c = isLog ? l.p2.price * ratio * ratio : l.p2.price + off * 2;
+      const y1c = Y(p1c), y2c = Y(p2c);
+      if (y1c !== null && y2c !== null) {
+        let yec = y2c;
+        if (l.extend && x2 !== x1) yec = y1c + (y2c - y1c) * (xe - x1) / (x2 - x1);
+        g.y1c = y1c; g.y2c = y2c; g.yec = yec;
+      }
+    }
+    return g;
   }
 
   // ---------- 좌표 변환 + 자석 스냅 ----------
@@ -407,15 +462,19 @@
       if ([x1, y1, x2, y2].some(v => v === null)) return [];
       return [{ k: 'p1', x: x1, y: y1, cursor: 'grab' }, { k: 'p2', x: x2, y: y2, cursor: 'grab' }];
     }
-    if (l.type === 'channel') {
-      const x1 = X(l.p1.time), y1 = Y(l.p1.price), x2 = X(l.p2.time), y2 = Y(l.p2.price);
-      const xm = (x1 + x2) / 2, ym = Y((l.p1.price + l.p2.price) / 2 + (l.offset || 0));
-      if ([x1, y1, x2, y2, ym].some(v => v === null)) return [];
-      return [
-        { k: 'p1', x: x1, y: y1, cursor: 'grab' },
-        { k: 'p2', x: x2, y: y2, cursor: 'grab' },
-        { k: 'off', x: xm, y: ym, cursor: 'ns-resize' },
+    if (l.type === 'channel' || l.type === 'channel2') {
+      const g = channelGeom(l, X, Y, paneW);
+      if (!g) return [];
+      const xm = (g.x1 + g.x2) / 2;
+      const out = [
+        { k: 'p1', x: g.x1, y: g.y1, cursor: 'grab' },
+        { k: 'p2', x: g.x2, y: g.y2, cursor: 'grab' },
+        { k: 'off', x: xm, y: (g.y1b + g.y2b) / 2, cursor: 'ns-resize' },
       ];
+      if (l.type === 'channel2' && g.y1c !== undefined) {
+        out.push({ k: 'off2', x: xm, y: (g.y1c + g.y2c) / 2, cursor: 'ns-resize' });
+      }
+      return out;
     }
     if (l.type === 'zone') {
       const x1 = X(l.t1), x2 = X(l.t2), yT = Y(Math.max(l.top, l.bottom)), yB = Y(Math.min(l.top, l.bottom));
@@ -464,17 +523,13 @@
           if ((l.type === 'ray' || l.extend) && x2 !== x1) { xe = paneW; ye = y1 + (y2 - y1) * (xe - x1) / (x2 - x1); }
           d = ptSegDist(px, py, x1, y1, xe, ye);
         }
-      } else if (l.type === 'channel') {
-        const x1 = X(l.p1.time), y1 = Y(l.p1.price), x2 = X(l.p2.time), y2 = Y(l.p2.price);
-        const y1b = Y(l.p1.price + (l.offset || 0)), y2b = Y(l.p2.price + (l.offset || 0));
-        if (![x1, y1, x2, y2, y1b, y2b].some(v => v === null)) {
-          let xe = x2, ye = y2, yeb = y2b;
-          if (l.extend && x2 !== x1) {
-            xe = paneW;
-            ye = y1 + (y2 - y1) * (xe - x1) / (x2 - x1);
-            yeb = y1b + (y2b - y1b) * (xe - x1) / (x2 - x1);
+      } else if (l.type === 'channel' || l.type === 'channel2') {
+        const g = channelGeom(l, X, Y, paneW);
+        if (g) {
+          d = Math.min(ptSegDist(px, py, g.x1, g.y1, g.xe, g.ye), ptSegDist(px, py, g.x1, g.y1b, g.xe, g.yeb));
+          if (l.type === 'channel2' && g.y1c !== undefined) {
+            d = Math.min(d, ptSegDist(px, py, g.x1, g.y1c, g.xe, g.yec));
           }
-          d = Math.min(ptSegDist(px, py, x1, y1, xe, ye), ptSegDist(px, py, x1, y1b, xe, yeb));
         }
       } else if (l.type === 'zone') {
         const x1 = X(l.t1), x2r = X(l.t2), yT = Y(Math.max(l.top, l.bottom)), yB = Y(Math.min(l.top, l.bottom));
@@ -555,6 +610,9 @@
     const o = drag.orig, d = clone(o);
     const dIdx = cur.idx - drag.startPt.idx;
     const dPrice = cur.price - drag.startPt.price;
+    const canLogShift = logMode && drag.startPt.price > 0 && cur.price > 0;
+    const mult = canLogShift ? (cur.price / drag.startPt.price) : 1;
+    const shiftPrice = (p) => roundP(ticker, canLogShift && p > 0 ? p * mult : p + dPrice);
     const shiftTime = (t) => E.dateForIdx(E.idxForDate(t, curDates) + dIdx, curDates);
 
     if (drag.mode === 'handle') {
@@ -563,13 +621,32 @@
       } else if (d.type === 'trend' || d.type === 'ray' || d.type === 'fib') {
         if (drag.key === 'p1') d.p1 = { time: cur.time, price: cur.price };
         if (drag.key === 'p2') d.p2 = { time: cur.time, price: cur.price };
-      } else if (d.type === 'channel') {
+      } else if (d.type === 'channel' || d.type === 'channel2') {
         if (drag.key === 'p1') d.p1 = { time: cur.time, price: cur.price };
         else if (drag.key === 'p2') d.p2 = { time: cur.time, price: cur.price };
-        else if (drag.key === 'off') {
+        else if (drag.key === 'off' || drag.key === 'off2') {
           const i1 = E.idxForDate(d.p1.time, curDates), i2 = E.idxForDate(d.p2.time, curDates);
-          const base = i1 === i2 ? d.p2.price : d.p1.price + (d.p2.price - d.p1.price) * (cur.idx - i1) / (i2 - i1);
-          d.offset = roundP(ticker, cur.price - base);
+          const isLog = useLogMath(d.p1.price, d.p2.price);
+          const base = interpBasePrice(d.p1.price, d.p2.price, i1, i2, cur.idx, isLog);
+          if (drag.key === 'off2') {
+            if (isLog && base > 0 && cur.price > 0) {
+              d.ratio = +(Math.sqrt(cur.price / base)).toFixed(6);
+              d.offset = roundP(ticker, d.p1.price * (d.ratio - 1));
+              d.logScale = true;
+            } else {
+              d.offset = roundP(ticker, (cur.price - base) / 2);
+              if (d.p1.price > 0 && d.p1.price + d.offset > 0) d.ratio = +((d.p1.price + d.offset) / d.p1.price).toFixed(6);
+            }
+          } else {
+            if (isLog && base > 0 && cur.price > 0) {
+              d.ratio = +(cur.price / base).toFixed(6);
+              d.offset = roundP(ticker, d.p1.price * (d.ratio - 1));
+              d.logScale = true;
+            } else {
+              d.offset = roundP(ticker, cur.price - base);
+              if (d.p1.price > 0 && d.p1.price + d.offset > 0) d.ratio = +((d.p1.price + d.offset) / d.p1.price).toFixed(6);
+            }
+          }
         }
       } else if (d.type === 'zone') {
         let t1 = o.t1, t2 = o.t2, top = Math.max(o.top, o.bottom), bot = Math.min(o.top, o.bottom);
@@ -581,15 +658,18 @@
         d.top = Math.max(top, bot); d.bottom = Math.min(top, bot);
       }
     } else {
-      // 몸통 통째로 이동
+      // 몸통 통째로 이동 (로그 차트에서는 비율 이동으로 각도·폭 완벽 유지!)
       if (d.type === 'hline') {
-        d.price = roundP(ticker, o.price + dPrice);
-      } else if (d.type === 'trend' || d.type === 'ray' || d.type === 'channel' || d.type === 'fib') {
-        d.p1 = { time: shiftTime(o.p1.time), price: roundP(ticker, o.p1.price + dPrice) };
-        d.p2 = { time: shiftTime(o.p2.time), price: roundP(ticker, o.p2.price + dPrice) };
+        d.price = shiftPrice(o.price);
+      } else if (d.type === 'trend' || d.type === 'ray' || d.type === 'channel' || d.type === 'channel2' || d.type === 'fib') {
+        d.p1 = { time: shiftTime(o.p1.time), price: shiftPrice(o.p1.price) };
+        d.p2 = { time: shiftTime(o.p2.time), price: shiftPrice(o.p2.price) };
+        if ((d.type === 'channel' || d.type === 'channel2') && canLogShift && o.offset !== undefined) {
+          d.offset = roundP(ticker, o.offset * mult);
+        }
       } else if (d.type === 'zone') {
         d.t1 = shiftTime(o.t1); d.t2 = shiftTime(o.t2);
-        d.top = roundP(ticker, o.top + dPrice); d.bottom = roundP(ticker, o.bottom + dPrice);
+        d.top = shiftPrice(o.top); d.bottom = shiftPrice(o.bottom);
       }
     }
     dragDraft = d;
@@ -603,8 +683,7 @@
     try { wrap.releasePointerCapture?.(finished.pid); } catch {}
 
     if (finished.moved && draft) {
-      // p1이 p2보다 오른쪽으로 갔으면 정리 (trend/ray/channel)
-      if (['trend', 'ray', 'channel'].includes(draft.type) && draft.p1.time > draft.p2.time) {
+      if (['trend', 'ray', 'channel', 'channel2'].includes(draft.type) && draft.p1.time > draft.p2.time) {
         const tmp = draft.p1; draft.p1 = draft.p2; draft.p2 = tmp;
       }
       updateShape(finished.id, draft);
@@ -635,17 +714,26 @@
       else { measureBox = { a: pending[0], b: p }; pending = []; }
       return;
     }
-    if (tool === 'channel') {
+    if (tool === 'channel' || tool === 'channel2') {
+      const lbl = tool === 'channel2' ? '이중 평행 채널' : '평행 채널';
       pending.push(p);
-      if (pending.length === 1) document.getElementById('tvModeBanner').textContent = '평행 채널 2/3: 기준선의 끝점을 클릭하세요.';
-      else if (pending.length === 2) document.getElementById('tvModeBanner').textContent = '평행 채널 3/3: 평행선이 놓일 위/아래 위치를 클릭하세요.';
+      if (pending.length === 1) document.getElementById('tvModeBanner').textContent = `${lbl} 2/3: 기준선의 끝점을 클릭하세요.`;
+      else if (pending.length === 2) document.getElementById('tvModeBanner').textContent = `${lbl} 3/3: ${tool === 'channel2' ? '1단 채널 폭(가운데 공유선) 위치를 클릭하세요.' : '평행선이 놓일 위/아래 위치를 클릭하세요.'}`;
       else {
         const [a, b, c] = pending; pending = [];
         const [p1, p2] = a.idx <= b.idx ? [a, b] : [b, a];
         if (p1.idx === p2.idx) { alert('두 점의 날짜가 같으면 채널을 만들 수 없어요.'); return; }
-        const baseAtC = p1.price + (p2.price - p1.price) * (c.idx - p1.idx) / (p2.idx - p1.idx);
-        const offset = roundP(ticker, c.price - baseAtC);
-        createShape({ ticker, type: 'channel', p1: { time: p1.time, price: p1.price }, p2: { time: p2.time, price: p2.price }, offset, extend: true });
+        const isLog = useLogMath(p1.price, p2.price);
+        const baseAtC = interpBasePrice(p1.price, p2.price, p1.idx, p2.idx, c.idx, isLog);
+        const ratio = (isLog && baseAtC > 0 && c.price > 0) ? +(c.price / baseAtC).toFixed(6) : undefined;
+        const offset = roundP(ticker, isLog && ratio ? p1.price * (ratio - 1) : (c.price - baseAtC));
+        createShape({
+          ticker, type: tool,
+          p1: { time: p1.time, price: p1.price },
+          p2: { time: p2.time, price: p2.price },
+          offset, ...(ratio ? { ratio, logScale: true } : { logScale: false }),
+          extend: true,
+        });
       }
       return;
     }
@@ -809,23 +897,30 @@
         if ((l.type === 'ray' || l.extend) && x2 !== x1) { xe = paneW; ye = y1 + (y2 - y1) * (xe - x1) / (x2 - x1); }
         ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(xe, ye); ctx.stroke();
         if (l.note) label(l.note, x2 + 6, y2 - 8, col);
-      } else if (l.type === 'channel') {
-        const x1 = Xd(l.p1.time), y1 = Y(l.p1.price), x2 = Xd(l.p2.time), y2 = Y(l.p2.price);
-        const y1b = Y(l.p1.price + (l.offset || 0)), y2b = Y(l.p2.price + (l.offset || 0));
-        if ([x1, y1, x2, y2, y1b, y2b].some(v => v === null)) continue;
-        let xe = x2, ye = y2, yeb = y2b;
-        if (l.extend && x2 !== x1) {
-          xe = paneW;
-          ye = y1 + (y2 - y1) * (xe - x1) / (x2 - x1);
-          yeb = y1b + (y2b - y1b) * (xe - x1) / (x2 - x1);
-        }
+      } else if (l.type === 'channel' || l.type === 'channel2') {
+        const g = channelGeom(l, Xd, Y, paneW);
+        if (!g) continue;
+        // 1단 채널 채움 및 경계선
         ctx.fillStyle = hexA(col, sel ? 0.16 : 0.09);
-        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(xe, ye); ctx.lineTo(xe, yeb); ctx.lineTo(x1, y1b); ctx.closePath(); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(xe, ye); ctx.moveTo(x1, y1b); ctx.lineTo(xe, yeb); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(g.x1, g.y1); ctx.lineTo(g.xe, g.ye); ctx.lineTo(g.xe, g.yeb); ctx.lineTo(g.x1, g.y1b); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(g.x1, g.y1); ctx.lineTo(g.xe, g.ye); ctx.moveTo(g.x1, g.y1b); ctx.lineTo(g.xe, g.yeb); ctx.stroke();
+        // 1단 채널 중앙선 (로그 차트에서 픽셀 중앙 = 정확한 기하평균)
         ctx.setLineDash([4, 4]); ctx.globalAlpha = 0.55;
-        ctx.beginPath(); ctx.moveTo(x1, (y1 + y1b) / 2); ctx.lineTo(xe, (ye + yeb) / 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(g.x1, (g.y1 + g.y1b) / 2); ctx.lineTo(g.xe, (g.ye + g.yeb) / 2); ctx.stroke();
         ctx.setLineDash([]); ctx.globalAlpha = 1;
-        if (l.note) label(l.note, x2 + 6, Math.min(y2, y2b) - 6, col);
+
+        // 이중 평행 채널(channel2): 2단 채널을 위/아래로 동일 비율 이어붙임!
+        if (l.type === 'channel2' && g.y1c !== undefined) {
+          ctx.fillStyle = hexA(col, sel ? 0.11 : 0.055);
+          ctx.beginPath(); ctx.moveTo(g.x1, g.y1b); ctx.lineTo(g.xe, g.yeb); ctx.lineTo(g.xe, g.yec); ctx.lineTo(g.x1, g.y1c); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(g.x1, g.y1c); ctx.lineTo(g.xe, g.yec); ctx.stroke();
+          // 2단 채널 중앙선
+          ctx.setLineDash([4, 4]); ctx.globalAlpha = 0.5;
+          ctx.beginPath(); ctx.moveTo(g.x1, (g.y1b + g.y1c) / 2); ctx.lineTo(g.xe, (g.yeb + g.yec) / 2); ctx.stroke();
+          ctx.setLineDash([]); ctx.globalAlpha = 1;
+        }
+        const topLblY = l.type === 'channel2' && g.y2c !== undefined ? Math.min(g.y2, g.y2b, g.y2c) : Math.min(g.y2, g.y2b);
+        if (l.note) label(l.note, g.x2 + 6, topLblY - 6, col);
       } else if (l.type === 'zone') {
         const x1 = Xd(l.t1), x2r = Xd(l.t2), yT = Y(Math.max(l.top, l.bottom)), yB = Y(Math.min(l.top, l.bottom));
         if ([x1, x2r, yT, yB].some(v => v === null)) continue;
@@ -888,16 +983,24 @@
         const a = pending[0], ax = Xi(a.idx), ay = Y(a.price);
         if (ax !== null && ay !== null && hx !== null && hy !== null) {
           if (pending.length === 1) {
-            if (tool === 'trend' || tool === 'ray' || tool === 'channel') { ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(hx, hy); ctx.stroke(); }
+            if (tool === 'trend' || tool === 'ray' || tool === 'channel' || tool === 'channel2') { ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(hx, hy); ctx.stroke(); }
             if (tool === 'zone' || tool === 'fib') { ctx.fillStyle = hexA(tc.accent, 0.08); ctx.fillRect(ax, ay, hx - ax, hy - ay); ctx.strokeRect(ax, ay, hx - ax, hy - ay); }
-          } else if (pending.length === 2 && tool === 'channel') {
+          } else if (pending.length === 2 && (tool === 'channel' || tool === 'channel2')) {
             const b = pending[1], bx = Xi(b.idx), by = Y(b.price);
             if (bx !== null && by !== null) {
-              ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
-              const baseAtH = a.price + (b.price - a.price) * (hover.idx - a.idx) / (b.idx - a.idx || 1);
-              const off = hover.price - baseAtH;
-              const ay2 = Y(a.price + off), by2 = Y(b.price + off);
-              if (ay2 !== null && by2 !== null) { ctx.beginPath(); ctx.moveTo(ax, ay2); ctx.lineTo(bx, by2); ctx.stroke(); }
+              // 화면 Y축에서 직접 평행 이동 계산 → 로그/선형 모두 100% 정확한 실시간 미리보기!
+              const baseYAtH = bx === ax ? by : ay + (by - ay) * (hx - ax) / (bx - ax);
+              const dy = hy - baseYAtH;
+              const ay2 = ay + dy, by2 = by + dy;
+              ctx.fillStyle = hexA(tc.accent, 0.08);
+              ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.lineTo(bx, by2); ctx.lineTo(ax, ay2); ctx.closePath(); ctx.fill();
+              ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.moveTo(ax, ay2); ctx.lineTo(bx, by2); ctx.stroke();
+              if (tool === 'channel2') {
+                const ay3 = ay + dy * 2, by3 = by + dy * 2;
+                ctx.fillStyle = hexA(tc.accent, 0.045);
+                ctx.beginPath(); ctx.moveTo(ax, ay2); ctx.lineTo(bx, by2); ctx.lineTo(bx, by3); ctx.lineTo(ax, ay3); ctx.closePath(); ctx.fill();
+                ctx.beginPath(); ctx.moveTo(ax, ay3); ctx.lineTo(bx, by3); ctx.stroke();
+              }
             }
           }
           ctx.beginPath(); ctx.arc(ax, ay, 4, 0, Math.PI * 2); ctx.fillStyle = tc.accent; ctx.fill();
@@ -1010,7 +1113,7 @@
     const dlg = document.getElementById('lineDlg');
     document.getElementById('dlgTitle').textContent = `${state.editId ? '도형 상세 편집' : '새 ' + (U.TYPE_LABEL[d.type] || d.type)} · ${d.ticker}`;
     let desc = '';
-    if (d.type === 'trend' || d.type === 'ray' || d.type === 'channel' || d.type === 'fib') desc = `${d.p1.time} ${E.fmtPrice(d.ticker, d.p1.price)} → ${d.p2.time} ${E.fmtPrice(d.ticker, d.p2.price)}`;
+    if (d.type === 'trend' || d.type === 'ray' || d.type === 'channel' || d.type === 'channel2' || d.type === 'fib') desc = `${d.p1.time} ${E.fmtPrice(d.ticker, d.p1.price)} → ${d.p2.time} ${E.fmtPrice(d.ticker, d.p2.price)}`;
     if (d.type === 'zone') desc = `${d.t1} ~ ${d.t2} · ${E.fmtPrice(d.ticker, d.bottom)} ~ ${E.fmtPrice(d.ticker, d.top)}`;
     document.getElementById('dlgDesc').textContent = desc;
     document.getElementById('dlgPriceRow').style.display = d.type === 'hline' ? '' : 'none';

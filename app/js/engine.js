@@ -193,11 +193,28 @@
       }
       return { status, tone, box_state, level: null, top, bot, distance_pct: pct(last.close, mid) };
     }
-    if (line.type === 'channel') {
+    if (line.type === 'channel' || line.type === 'channel2') {
       const i1 = idxForDate(line.p1.time, bDates), i2 = idxForDate(line.p2.time, bDates);
-      const base = i1 === i2 ? line.p2.price : line.p1.price + (line.p2.price - line.p1.price) * (n - i1) / (i2 - i1);
-      const other = base + (line.offset || 0);
-      const top = Math.max(base, other), bot = Math.min(base, other);
+      const useLog = (line.logScale !== false) && line.p1.price > 0 && line.p2.price > 0;
+      const t = i1 === i2 ? 1 : (n - i1) / (i2 - i1);
+      const base = useLog ? line.p1.price * Math.pow(line.p2.price / line.p1.price, t)
+        : (i1 === i2 ? line.p2.price : line.p1.price + (line.p2.price - line.p1.price) * t);
+      const ratio = (line.ratio && line.ratio > 0)
+        ? line.ratio
+        : (useLog ? Math.max(0.05, (line.p1.price + (line.offset || 0)) / line.p1.price) : null);
+      const line1 = useLog ? base * ratio : base + (line.offset || 0);
+      if (line.type === 'channel2') {
+        const line2 = useLog ? base * ratio * ratio : base + (line.offset || 0) * 2;
+        const lvls = [base, line1, line2].sort((a, b) => a - b);
+        const [lo, mid, hi] = lvls;
+        let status = '이중 채널 안 움직임', tone = 'neutral', box_state = 'IN_BOX';
+        if (last.close > hi) { status = '이중 채널 최상단 돌파'; tone = 'up'; box_state = 'BREAKOUT_UP'; }
+        else if (last.close < lo) { status = '이중 채널 최하단 이탈'; tone = 'down'; box_state = prev.close < lo ? 'INVALIDATED' : 'BREACH_DAY1'; }
+        else if (last.close >= mid) { status = '이중 채널 상단 구간'; tone = 'up'; box_state = 'IN_BOX'; }
+        else { status = '이중 채널 하단 구간'; tone = 'neutral'; box_state = 'IN_BOX'; }
+        return { status, tone, box_state, level: mid, distance_pct: pct(last.close, mid) };
+      }
+      const top = Math.max(base, line1), bot = Math.min(base, line1);
       let status = '채널 안에서 움직임', tone = 'neutral', box_state = 'IN_BOX';
       if (last.close > top) { status = '채널 상단 돌파'; tone = 'up'; box_state = 'BREAKOUT_UP'; }
       else if (last.close < bot) { status = '채널 하단 이탈'; tone = 'down'; box_state = prev.close < bot ? 'INVALIDATED' : 'BREACH_DAY1'; }

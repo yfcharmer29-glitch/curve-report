@@ -20,7 +20,7 @@
     '진입관찰': '#1E3A5F',
     '익절/유동성': '#6B6B66',
   };
-  const TYPE_LABEL = { hline: '수평선', trend: '사선', ray: '연장 사선', channel: '평행 채널', zone: '박스(FVG)', fib: '피보나치' };
+  const TYPE_LABEL = { hline: '수평선', trend: '사선', ray: '연장 사선', channel: '평행 채널', channel2: '이중 채널', zone: '박스(FVG)', fib: '피보나치' };
   const LIGHT_LABEL = { green: '양호', yellow: '주의', red: '경고' };
 
   function roleTag(role) {
@@ -278,12 +278,13 @@
       const h = isGrid ? 210 : 290;
       const w = Math.max(el.clientWidth || 300, 120);
 
+      const canLog = bars.every(b => b.low > 0);
       el.innerHTML = '';
       const chart = LWC.createChart(el, {
         width: w, height: h,
         layout: { background: { type: 'solid', color: tc.bg }, textColor: tc.text, fontFamily: 'Pretendard, Malgun Gothic, sans-serif', fontSize: 11 },
         grid: { vertLines: { color: tc.grid }, horzLines: { color: tc.grid } },
-        rightPriceScale: { borderColor: tc.border, scaleMargins: { top: 0.1, bottom: 0.12 } },
+        rightPriceScale: { mode: canLog ? 1 : 0, borderColor: tc.border, scaleMargins: { top: 0.1, bottom: 0.12 } },
         timeScale: { borderColor: tc.border, rightOffset: 6, timeVisible: false },
         crosshair: { mode: 0 },
         handleScroll: { mouseWheel: false, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
@@ -355,13 +356,30 @@
             let xe = x2, ye = y2;
             if ((l.type === 'ray' || l.extend) && x2 !== x1) { xe = paneW; ye = y1 + (y2 - y1) * (xe - x1) / (x2 - x1); }
             ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(xe, ye); ctx.stroke();
-          } else if (l.type === 'channel') {
+          } else if (l.type === 'channel' || l.type === 'channel2') {
             const x1 = Xd(l.p1.time), y1 = Y(l.p1.price), x2 = Xd(l.p2.time), y2 = Y(l.p2.price);
-            const y1b = Y(l.p1.price + (l.offset || 0)), y2b = Y(l.p2.price + (l.offset || 0));
-            if ([x1, y1, x2, y2, y1b, y2b].some(v => v === null)) continue;
+            if ([x1, y1, x2, y2].some(v => v === null)) continue;
+            const useLog = canLog && l.p1.price > 0 && l.p2.price > 0;
+            const ratio = (l.ratio && l.ratio > 0)
+              ? l.ratio
+              : (useLog ? Math.max(0.05, (l.p1.price + (l.offset || 0)) / l.p1.price) : null);
+            const p1b = useLog ? l.p1.price * ratio : l.p1.price + (l.offset || 0);
+            const p2b = useLog ? l.p2.price * ratio : l.p2.price + (l.offset || 0);
+            const y1b = Y(p1b), y2b = Y(p2b);
+            if (y1b === null || y2b === null) continue;
             let xe = x2, ye = y2, yeb = y2b;
             if (l.extend && x2 !== x1) { xe = paneW; ye = y1 + (y2 - y1) * (xe - x1) / (x2 - x1); yeb = y1b + (y2b - y1b) * (xe - x1) / (x2 - x1); }
             ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(xe, ye); ctx.moveTo(x1, y1b); ctx.lineTo(xe, yeb); ctx.stroke();
+            if (l.type === 'channel2') {
+              const p1c = useLog ? l.p1.price * ratio * ratio : l.p1.price + (l.offset || 0) * 2;
+              const p2c = useLog ? l.p2.price * ratio * ratio : l.p2.price + (l.offset || 0) * 2;
+              const y1c = Y(p1c), y2c = Y(p2c);
+              if (y1c !== null && y2c !== null) {
+                let yec = y2c;
+                if (l.extend && x2 !== x1) yec = y1c + (y2c - y1c) * (xe - x1) / (x2 - x1);
+                ctx.beginPath(); ctx.moveTo(x1, y1c); ctx.lineTo(xe, yec); ctx.stroke();
+              }
+            }
           } else if (l.type === 'zone') {
             const x1 = Xd(l.t1), x2r = Xd(l.t2), yT = Y(Math.max(l.top, l.bottom)), yB = Y(Math.min(l.top, l.bottom));
             if ([x1, x2r, yT, yB].some(v => v === null)) continue;

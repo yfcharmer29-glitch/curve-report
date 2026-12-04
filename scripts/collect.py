@@ -470,6 +470,37 @@ def judge_user_line(line, bars):
             "recent_3d": recent_3d,
             "status": status,
         }
+    if ltype in ("channel", "channel2"):
+        i1, i2 = idx_for_date(line["p1"]["time"], dates), idx_for_date(line["p2"]["time"], dates)
+        p1, p2 = float(line["p1"]["price"]), float(line["p2"]["price"])
+        use_log = (line.get("logScale") is not False) and p1 > 0 and p2 > 0
+        t = 1.0 if i1 == i2 else (n - i1) / (i2 - i1)
+        base = p1 * ((p2 / p1) ** t) if use_log else (p2 if i1 == i2 else p1 + (p2 - p1) * t)
+        ratio = float(line["ratio"]) if line.get("ratio") and float(line["ratio"]) > 0 else (max(0.05, (p1 + float(line.get("offset", 0))) / p1) if use_log else None)
+        l1 = base * ratio if use_log else base + float(line.get("offset", 0))
+        if ltype == "channel2":
+            l2 = base * ratio * ratio if use_log else base + float(line.get("offset", 0)) * 2
+            lo, mid, hi = sorted([base, l1, l2])
+            if b0["close"] > hi:
+                box_state, status = "BREAKOUT_UP", "이중 채널 최상단 돌파"
+            elif b0["close"] < lo:
+                box_state = "INVALIDATED" if (confirm_days <= 1 or b1["close"] < lo) else "BREACH_DAY1"
+                status = "이중 채널 최하단 이탈"
+            else:
+                box_state = "IN_BOX"
+                status = "이중 채널 상단 구간" if b0["close"] >= mid else "이중 채널 하단 구간"
+            return {**base_meta, "level": round(mid, 4), "top": round(hi, 4), "bottom": round(lo, 4), "close": b0["close"], "box_state": box_state, "box_state_label": BOX_STATE_LABELS.get(box_state), "distance_pct": round((b0["close"] / mid - 1) * 100, 2) if mid else 0, "recent_3d": recent_3d, "status": status}
+        top, bot = max(base, l1), min(base, l1)
+        mid = (top + bot) / 2.0
+        if b0["close"] > top:
+            box_state, status = "BREAKOUT_UP", "채널 상단 돌파"
+        elif b0["close"] < bot:
+            box_state = "INVALIDATED" if (confirm_days <= 1 or b1["close"] < bot) else "BREACH_DAY1"
+            status = "채널 하단 이탈"
+        else:
+            box_state, status = "IN_BOX", "채널 안에서 움직임"
+        return {**base_meta, "level": round(mid, 4), "top": round(top, 4), "bottom": round(bot, 4), "close": b0["close"], "box_state": box_state, "box_state_label": BOX_STATE_LABELS.get(box_state), "distance_pct": round((b0["close"] / mid - 1) * 100, 2) if mid else 0, "recent_3d": recent_3d, "status": status}
+
     return {**base_meta, "box_state": None, "box_state_label": None, "status": "참고 도형"}
 
 
