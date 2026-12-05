@@ -148,7 +148,16 @@
       magnet = !magnet;
       e.currentTarget.classList.toggle('active', magnet);
     });
-    // 종목 목록 접기/펼치기 (태블릿 세로·모바일은 기본 접힘으로 차트를 맨 위부터 크게!)
+    // 종목 목록 접기/펼치기 & 전체화면 집중 모드 (리사이즈 즉시 강제 반영)
+    const forceChartResize = () => {
+      const doResize = () => {
+        if (chart && wrap && wrap.clientWidth > 40 && wrap.clientHeight > 40) {
+          chart.resize(wrap.clientWidth, wrap.clientHeight);
+        }
+        window.dispatchEvent(new Event('resize'));
+      };
+      requestAnimationFrame(() => { doResize(); setTimeout(doResize, 70); });
+    };
     const btnWatch = document.getElementById('btnWatchToggle');
     const btnMax = document.getElementById('btnMaximize');
     const syncWatchBtn = () => {
@@ -168,18 +177,23 @@
     syncFocusBtn();
     if (btnWatch) {
       btnWatch.addEventListener('click', () => {
-        document.body.classList.remove('tv-focus');
+        if (document.body.classList.contains('tv-focus')) {
+          document.body.classList.remove('tv-focus');
+          document.body.classList.remove('tv-watch-hidden');
+        } else {
+          document.body.classList.toggle('tv-watch-hidden');
+        }
         syncFocusBtn();
-        document.body.classList.toggle('tv-watch-hidden');
         syncWatchBtn();
-        requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+        forceChartResize();
       });
     }
     if (btnMax) {
       btnMax.addEventListener('click', () => {
         document.body.classList.toggle('tv-focus');
         syncFocusBtn();
-        requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+        syncWatchBtn();
+        forceChartResize();
       });
     }
 

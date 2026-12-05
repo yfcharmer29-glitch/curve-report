@@ -688,6 +688,15 @@ def sync_bundle_ledger(bundle_path: str, ledger_doc: dict, archive_doc: dict, ne
         f.write("window.CR_SAMPLE = ")
         json.dump(bundle, f, ensure_ascii=False, separators=(",", ":"))
         f.write(";\n")
+    idx_path = os.path.join(ROOT, "app", "index.html")
+    if os.path.exists(idx_path):
+        tag = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).strftime("%Y%m%d%H%M")
+        with open(idx_path, "r", encoding="utf-8") as hf:
+            html = hf.read()
+        new_html = re.sub(r'(data/sample_bundle\.js)(?:\?v=[^"]*)?', rf'\1?v={tag}', html)
+        if new_html != html:
+            with open(idx_path, "w", encoding="utf-8") as hf:
+                hf.write(new_html)
     return True
 
 
@@ -818,6 +827,15 @@ def sync_bundle_weekly(bundle_path: str, weekly_dir: str):
         f.write("window.CR_SAMPLE = ")
         json.dump(bundle, f, ensure_ascii=False, separators=(",", ":"))
         f.write(";\n")
+    idx_path = os.path.join(ROOT, "app", "index.html")
+    if os.path.exists(idx_path):
+        tag = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).strftime("%Y%m%d%H%M")
+        with open(idx_path, "r", encoding="utf-8") as hf:
+            html = hf.read()
+        new_html = re.sub(r'(data/sample_bundle\.js)(?:\?v=[^"]*)?', rf'\1?v={tag}', html)
+        if new_html != html:
+            with open(idx_path, "w", encoding="utf-8") as hf:
+                hf.write(new_html)
     return True
 
 
@@ -926,6 +944,15 @@ def sync_bundle_daily(bundle_path: str, daily_dir: str, max_bundled: int = MAX_B
         f.write("window.CR_SAMPLE = ")
         json.dump(bundle, f, ensure_ascii=False, separators=(",", ":"))
         f.write(";\n")
+    idx_path = os.path.join(ROOT, "app", "index.html")
+    if os.path.exists(idx_path):
+        tag = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).strftime("%Y%m%d%H%M")
+        with open(idx_path, "r", encoding="utf-8") as hf:
+            html = hf.read()
+        new_html = re.sub(r'(data/sample_bundle\.js)(?:\?v=[^"]*)?', rf'\1?v={tag}', html)
+        if new_html != html:
+            with open(idx_path, "w", encoding="utf-8") as hf:
+                hf.write(new_html)
     return True
 
 

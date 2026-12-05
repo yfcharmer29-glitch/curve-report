@@ -13,10 +13,12 @@ Curve Report v2.1 — 1단계 수집·계산관 (Python + FRED CSV + Yahoo Finan
   python scripts/collect.py --offline   # 네트워크 없이 로컬 번들 시세로 선 판정만 재계산
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import datetime
 import json
 import math
 import os
+import re
 import sys
 import urllib.parse
 import urllib.request
@@ -24,6 +26,7 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(ROOT, "data")
 BUNDLE_PATH = os.path.join(ROOT, "app", "data", "sample_bundle.js")
+INDEX_HTML_PATH = os.path.join(ROOT, "app", "index.html")
 
 CORE_YF_SYMBOLS = [
     ("NQ=F", "NQ=F"),
@@ -38,12 +41,32 @@ CORE_YF_SYMBOLS = [
     ("HG=F", "XCUUSD"),
     ("GC=F", "XAUUSD"),
     ("CL=F", "WTICOUSD"),
+    ("BZ=F", "BCOUSD"),
+    ("BTC-USD", "BTCUSDT"),
+    ("^TNX", "US10Y"),
+    ("^TYX", "US30Y"),
+    ("^IRX", "US03MY"),
     ("RSP", "RSP"),
     ("SPY", "SPY"),
     ("XLY", "XLY"),
     ("XLP", "XLP"),
     ("SMH", "SMH"),
+    ("IGV", "IGV"),
 ]
+# UNIVERSE에 있는 추가 심볼 중 Yahoo 티커가 다른 경우 매핑 (그 외 미국 주식은 심볼 그대로 수집)
+UNIVERSE_YF_MAP = {
+    "BTCUSDT": "BTC-USD",
+    "BCOUSD": "BZ=F",
+    "WTICOUSD": "CL=F",
+    "XAUUSD": "GC=F",
+    "XCUUSD": "HG=F",
+    "DXY": "DX-Y.NYB",
+    "VIX": "^VIX",
+    "US10Y": "^TNX",
+    "US30Y": "^TYX",
+    "US03MY": "^IRX",
+}
+SKIP_DIRECT_YF = {"HYG/IEF", "US02Y"}
 
 FRED_SERIES = [
     "DGS2", "DGS10", "DFII10", "DGS3MO", "T10Y2Y",
@@ -515,7 +538,20 @@ def merge_bars(old_bars, new_bars, max_len=520):
     return merged[-max_len:]
 
 
-def sync_bundle_facts(macro_atlas, line_hits=None, futures_hits=None, market_date=None, report_date=None, futures_regime=None, yf_bars=None):
+def bump_index_bundle_cache(version_tag=None):
+    """app/index.html의 sample_bundle.js 캐시 쿼리(?v=...)를 최신 시각으로 자동 갱신해 구 캐시 노출을 방지해요."""
+    if not os.path.exists(INDEX_HTML_PATH):
+        return
+    tag = version_tag or datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).strftime("%Y%m%d%H%M")
+    with open(INDEX_HTML_PATH, "r", encoding="utf-8") as f:
+        html = f.read()
+    new_html = re.sub(r'(data/sample_bundle\.js)(?:\?v=[^"]*)?', rf'\1?v={tag}', html)
+    if new_html != html:
+        with open(INDEX_HTML_PATH, "w", encoding="utf-8") as f:
+            f.write(new_html)
+
+
+def sync_bundle_facts(macro_atlas, line_hits=None, futures_hits=None, market_date=None, report_date=None, futures_regime=None, yf_bars=None, replace_syms=None):
     """app/data/sample_bundle.js의 FACTS_STATIC(날짜·macro_atlas·line_hits)와 최신 시세(BARS)를 동기화해요."""
     if not os.path.exists(BUNDLE_PATH):
         return
@@ -538,9 +574,15 @@ def sync_bundle_facts(macro_atlas, line_hits=None, futures_hits=None, market_dat
     if yf_bars:
         uni = bundle.get("UNIVERSE", {})
         bars_dict = bundle.setdefault("BARS", {})
+        rep = set(replace_syms or [])
         for sym, nb in yf_bars.items():
             if sym in uni and nb:
-                bars_dict[sym] = merge_bars(bars_dict.get(sym, []), nb, max_len=520)
+                if sym in rep:
+                    bars_dict[sym] = nb[-520:]
+                    if sym == "IGV":
+                        uni["IGV"]["name"] = "소프트웨어 ETF (IGV)"
+                else:
+                    bars_dict[sym] = merge_bars(bars_dict.get(sym, []), nb, max_len=520)
         ref_bars = bars_dict.get("ES=F") or bars_dict.get("NQ=F")
         if ref_bars:
             bundle["DATES"] = [b["time"] for b in ref_bars]
@@ -548,6 +590,7 @@ def sync_bundle_facts(macro_atlas, line_hits=None, futures_hits=None, market_dat
         f.write(prefix + "window.CR_SAMPLE = ")
         json.dump(bundle, f, ensure_ascii=False, separators=(",", ":"))
         f.write(";\n")
+    bump_index_bundle_cache()
 
 
 def main():
@@ -559,31 +602,60 @@ def main():
     facts = load_json(os.path.join(DATA_DIR, "facts.json"), {})
 
     bundle_bars = {}
+    bundle_uni = {}
     bundle_atlas = None
     if os.path.exists(BUNDLE_PATH):
         raw = open(BUNDLE_PATH, "r", encoding="utf-8").read()
         bundle = json.loads(raw.split("window.CR_SAMPLE = ", 1)[1].rstrip().rstrip(";"))
         bundle_bars = bundle.get("BARS", {})
+        bundle_uni = bundle.get("UNIVERSE", {})
         bundle_atlas = bundle.get("FACTS_STATIC", {}).get("macro_atlas")
 
+    replace_syms = set()
     if args.offline:
         bars_map = bundle_bars
         macro_atlas = facts.get("macro_atlas") or bundle_atlas
         yf_map = {}
     else:
         fred_map = {}
-        for fid in FRED_SERIES:
-            try:
-                fred_map[fid] = fetch_fred_csv(fid)
-            except Exception as e:
-                print(f"[경고] FRED {fid} 수집 실패: {e}", file=sys.stderr)
+        with ThreadPoolExecutor(max_workers=6) as ex:
+            futs = {ex.submit(fetch_fred_csv, fid): fid for fid in FRED_SERIES}
+            for fut in as_completed(futs):
+                fid = futs[fut]
+                try:
+                    fred_map[fid] = fut.result()
+                except Exception as e:
+                    print(f"[경고] FRED {fid} 수집 실패: {e}", file=sys.stderr)
+
+        # 1) 핵심 거시·선물 + 2) UNIVERSE 전 종목(개별 주식·ETF 포함) 병렬 최신 캔들 수집
+        fetch_plan = []  # (yf_sym, key, period)
+        planned_keys = set()
+        for yf_sym, key in CORE_YF_SYMBOLS:
+            period = "2y" if (key == "IGV" and (bundle_bars.get("IGV") or [{}])[-1].get("close", 0) > 180) else "1y"
+            if key == "IGV" and period == "2y":
+                replace_syms.add("IGV")
+            fetch_plan.append((yf_sym, key, period))
+            planned_keys.add(key)
+
+        for sym in bundle_uni.keys():
+            if sym in planned_keys or sym in SKIP_DIRECT_YF:
+                continue
+            yf_sym = UNIVERSE_YF_MAP.get(sym, sym)
+            period = "1mo" if len(bundle_bars.get(sym, [])) >= 200 else "2y"
+            fetch_plan.append((yf_sym, sym, period))
+            planned_keys.add(sym)
 
         yf_map = {}
-        for yf_sym, key in CORE_YF_SYMBOLS:
-            try:
-                yf_map[key] = fetch_yahoo_bars(yf_sym, key, "1y")
-            except Exception as e:
-                print(f"[경고] Yahoo {yf_sym}({key}) 수집 실패: {e}", file=sys.stderr)
+        with ThreadPoolExecutor(max_workers=8) as ex:
+            futs = {ex.submit(fetch_yahoo_bars, yf_s, k, rng): (yf_s, k) for yf_s, k, rng in fetch_plan}
+            for fut in as_completed(futs):
+                yf_s, k = futs[fut]
+                try:
+                    bars = fut.result()
+                    if bars:
+                        yf_map[k] = bars
+                except Exception as e:
+                    print(f"[경고] Yahoo {yf_s}({k}) 수집 실패: {e}", file=sys.stderr)
 
         # HYG/IEF 일봉 합성
         if "HYG" in yf_map and "IEF" in yf_map:
@@ -595,12 +667,24 @@ def main():
                 for t in sorted(set(hb) & set(ib)) if ib[t]["close"] > 0 and ib[t]["open"] > 0
             ]
 
+        # US02Y 일봉을 FRED DGS2 최신값으로 보강
+        dgs2 = fred_map.get("DGS2") or []
+        if dgs2:
+            us2_bars = []
+            prev_v = dgs2[0]["v"]
+            for pt in dgs2[-30:]:
+                v = round(pt["v"], 3)
+                o = round(prev_v, 3)
+                us2_bars.append({"time": pt["t"], "open": o, "high": max(o, v), "low": min(o, v), "close": v, "volume": 0})
+                prev_v = v
+            yf_map["US02Y"] = us2_bars
+
         macro_atlas = build_macro_atlas(fred_map, yf_map)
-        # 개별 종목 차트 선까지 모두 5상태 판독할 수 있도록 번들 시세 위에 실시간 시세를 병합
+        # 개별 종목 차트 선까지 모두 5상태 판독할 수 있도록 번들 시세 위에 전 종목 실시간 시세를 병합
         bars_map = {**bundle_bars}
         for sym, nb in yf_map.items():
             if nb:
-                bars_map[sym] = merge_bars(bundle_bars.get(sym, []), nb, max_len=520)
+                bars_map[sym] = nb[-520:] if sym in replace_syms else merge_bars(bundle_bars.get(sym, []), nb, max_len=520)
 
     # 선물 요약 + 사용자 선 5상태 정밀 판정
     futures_summary = {}
@@ -651,6 +735,7 @@ def main():
         report_date=report_date,
         futures_regime=futures_summary,
         yf_bars=yf_map if not args.offline else None,
+        replace_syms=replace_syms,
     )
 
     box_counts = {}

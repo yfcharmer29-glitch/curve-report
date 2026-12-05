@@ -5245,19 +5245,13 @@
       "thesis_id": null,
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
-      "level": 175.9411,
-      "close": 182.18,
+      "level": 176.4823,
+      "close": 180.46,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": 3.55,
+      "distance_pct": 2.25,
       "recent_3d": [
-        {
-          "time": "2026-12-01",
-          "high": 185.48,
-          "low": 178.018,
-          "close": 184.54
-        },
         {
           "time": "2026-12-02",
           "high": 185.76,
@@ -5269,6 +5263,12 @@
           "high": 183.05,
           "low": 179.2,
           "close": 182.18
+        },
+        {
+          "time": "2026-12-04",
+          "high": 182.92,
+          "low": 179.135,
+          "close": 180.46
         }
       ],
       "status": "위에서 유지"
@@ -5281,19 +5281,13 @@
       "thesis_id": null,
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
-      "level": 173.11,
-      "close": 182.18,
+      "level": 173.5018,
+      "close": 180.46,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": 5.24,
+      "distance_pct": 4.01,
       "recent_3d": [
-        {
-          "time": "2026-12-01",
-          "high": 185.48,
-          "low": 178.018,
-          "close": 184.54
-        },
         {
           "time": "2026-12-02",
           "high": 185.76,
@@ -5305,6 +5299,12 @@
           "high": 183.05,
           "low": 179.2,
           "close": 182.18
+        },
+        {
+          "time": "2026-12-04",
+          "high": 182.92,
+          "low": 179.135,
+          "close": 180.46
         }
       ],
       "status": "위에서 유지"
@@ -5317,19 +5317,13 @@
       "thesis_id": null,
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
-      "level": 165.9656,
-      "close": 182.18,
+      "level": 165.5785,
+      "close": 180.46,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": 9.77,
+      "distance_pct": 8.99,
       "recent_3d": [
-        {
-          "time": "2026-12-01",
-          "high": 185.48,
-          "low": 178.018,
-          "close": 184.54
-        },
         {
           "time": "2026-12-02",
           "high": 185.76,
@@ -5341,6 +5335,12 @@
           "high": 183.05,
           "low": 179.2,
           "close": 182.18
+        },
+        {
+          "time": "2026-12-04",
+          "high": 182.92,
+          "low": 179.135,
+          "close": 180.46
         }
       ],
       "status": "위에서 유지"
@@ -5353,20 +5353,14 @@
       "thesis_id": null,
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
-      "level": 593.8841,
-      "top": 701.5487,
-      "bottom": 486.2195,
-      "close": 490.43,
-      "box_state": "IN_BOX",
-      "box_state_label": "박스 내부 수렴 중",
-      "distance_pct": -17.42,
+      "level": 594.851,
+      "top": 702.6909,
+      "bottom": 487.0111,
+      "close": 451.14,
+      "box_state": "BREACH_DAY1",
+      "box_state_label": "하단 이탈 1일차 경계 (복귀 대기)",
+      "distance_pct": -24.16,
       "recent_3d": [
-        {
-          "time": "2026-12-01",
-          "high": 467.66,
-          "low": 434.68,
-          "close": 463.7
-        },
         {
           "time": "2026-12-02",
           "high": 469.64,
@@ -5378,9 +5372,15 @@
           "high": 492.77,
           "low": 464.72,
           "close": 490.43
+        },
+        {
+          "time": "2026-12-04",
+          "high": 466.0,
+          "low": 441.35,
+          "close": 451.14
         }
       ],
-      "status": "채널 안에서 움직임"
+      "status": "채널 하단 이탈"
     },
     {
       "line_id": "leg_lzst0bi",
@@ -5390,20 +5390,14 @@
       "thesis_id": null,
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
-      "level": 324.5146,
-      "top": 444.0389,
-      "bottom": 204.9903,
-      "close": 400.83,
+      "level": 323.6154,
+      "top": 442.8086,
+      "bottom": 204.4223,
+      "close": 387.49,
       "box_state": "IN_BOX",
       "box_state_label": "박스 내부 수렴 중",
-      "distance_pct": 23.52,
+      "distance_pct": 19.74,
       "recent_3d": [
-        {
-          "time": "2026-12-01",
-          "high": 438.21,
-          "low": 408.9,
-          "close": 427.82
-        },
         {
           "time": "2026-12-02",
           "high": 433.45,
@@ -5415,6 +5409,12 @@
           "high": 417.53,
           "low": 390.03,
           "close": 400.83
+        },
+        {
+          "time": "2026-12-04",
+          "high": 408.87,
+          "low": 378.0,
+          "close": 387.49
         }
       ],
       "status": "채널 안에서 움직임"
@@ -5427,19 +5427,13 @@
       "thesis_id": null,
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
-      "level": 353.4197,
-      "close": 344.08,
+      "level": 352.3618,
+      "close": 317.18,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": -2.64,
+      "distance_pct": -9.98,
       "recent_3d": [
-        {
-          "time": "2026-12-01",
-          "high": 346.06,
-          "low": 330.0,
-          "close": 341.86
-        },
         {
           "time": "2026-12-02",
           "high": 343.88,
@@ -5451,6 +5445,12 @@
           "high": 345.67,
           "low": 337.81,
           "close": 344.08
+        },
+        {
+          "time": "2026-12-04",
+          "high": 328.92,
+          "low": 312.8,
+          "close": 317.18
         }
       ],
       "status": "아래에서 눌림"
@@ -5463,20 +5463,14 @@
       "thesis_id": null,
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
-      "level": 71.4265,
-      "top": 103.2961,
-      "bottom": 39.5568,
-      "close": 54.62,
+      "level": 71.2884,
+      "top": 103.0965,
+      "bottom": 39.4803,
+      "close": 47.94,
       "box_state": "IN_BOX",
       "box_state_label": "박스 내부 수렴 중",
-      "distance_pct": -23.53,
+      "distance_pct": -32.75,
       "recent_3d": [
-        {
-          "time": "2026-12-01",
-          "high": 52.59,
-          "low": 47.94,
-          "close": 51.03
-        },
         {
           "time": "2026-12-02",
           "high": 53.9,
@@ -5486,8 +5480,14 @@
         {
           "time": "2026-12-03",
           "high": 56.93,
-          "low": 51.5301,
+          "low": 51.53,
           "close": 54.62
+        },
+        {
+          "time": "2026-12-04",
+          "high": 50.83,
+          "low": 46.981,
+          "close": 47.94
         }
       ],
       "status": "채널 안에서 움직임"
@@ -5500,19 +5500,13 @@
       "thesis_id": null,
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
-      "level": 323.9336,
-      "close": 356.01,
+      "level": 320.9185,
+      "close": 342.78,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": 9.9,
+      "distance_pct": 6.81,
       "recent_3d": [
-        {
-          "time": "2026-12-01",
-          "high": 353.32,
-          "low": 337.275,
-          "close": 351.36
-        },
         {
           "time": "2026-12-02",
           "high": 356.0,
@@ -5524,6 +5518,12 @@
           "high": 362.95,
           "low": 352.25,
           "close": 356.01
+        },
+        {
+          "time": "2026-12-04",
+          "high": 349.96,
+          "low": 340.94,
+          "close": 342.78
         }
       ],
       "status": "위에서 유지"
@@ -5536,19 +5536,13 @@
       "thesis_id": null,
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
-      "level": 963.2213,
-      "close": 841.39,
+      "level": 961.2797,
+      "close": 785.17,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": -12.65,
+      "distance_pct": -18.32,
       "recent_3d": [
-        {
-          "time": "2026-12-01",
-          "high": 807.62,
-          "low": 778.16,
-          "close": 802.72
-        },
         {
           "time": "2026-12-02",
           "high": 821.44,
@@ -5560,6 +5554,12 @@
           "high": 869.93,
           "low": 830.03,
           "close": 841.39
+        },
+        {
+          "time": "2026-12-04",
+          "high": 809.28,
+          "low": 772.738,
+          "close": 785.17
         }
       ],
       "status": "아래에서 눌림"
@@ -5572,20 +5572,14 @@
       "thesis_id": null,
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
-      "level": 693.8167,
-      "top": 749.7306,
-      "bottom": 637.9029,
-      "close": 841.39,
+      "level": 688.0957,
+      "top": 743.5485,
+      "bottom": 632.6429,
+      "close": 785.17,
       "box_state": "BREAKOUT_UP",
       "box_state_label": "박스 상단 종가 돌파",
-      "distance_pct": 21.27,
+      "distance_pct": 14.11,
       "recent_3d": [
-        {
-          "time": "2026-12-01",
-          "high": 807.62,
-          "low": 778.16,
-          "close": 802.72
-        },
         {
           "time": "2026-12-02",
           "high": 821.44,
@@ -5597,6 +5591,12 @@
           "high": 869.93,
           "low": 830.03,
           "close": 841.39
+        },
+        {
+          "time": "2026-12-04",
+          "high": 809.28,
+          "low": 772.738,
+          "close": 785.17
         }
       ],
       "status": "채널 상단 돌파"
@@ -5609,19 +5609,13 @@
       "thesis_id": null,
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
-      "level": 180.0167,
-      "close": 211.76,
+      "level": 180.4875,
+      "close": 215.42,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": 17.63,
+      "distance_pct": 19.35,
       "recent_3d": [
-        {
-          "time": "2026-12-01",
-          "high": 207.395,
-          "low": 197.55,
-          "close": 204.69
-        },
         {
           "time": "2026-12-02",
           "high": 217.16,
@@ -5633,6 +5627,12 @@
           "high": 218.0,
           "low": 209.5,
           "close": 211.76
+        },
+        {
+          "time": "2026-12-04",
+          "high": 216.77,
+          "low": 211.14,
+          "close": 215.42
         }
       ],
       "status": "위에서 유지"
@@ -5646,29 +5646,29 @@
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
       "level": 58.35,
-      "close": 66.835,
+      "close": 62.5,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": 14.54,
+      "distance_pct": 7.11,
       "recent_3d": [
         {
-          "time": "2026-12-01",
-          "high": 64.715,
-          "low": 61.74,
-          "close": 64.42
-        },
-        {
           "time": "2026-12-02",
-          "high": 63.675,
-          "low": 61.195,
+          "high": 63.68,
+          "low": 61.2,
           "close": 61.83
         },
         {
           "time": "2026-12-03",
           "high": 66.94,
           "low": 62.87,
-          "close": 66.835
+          "close": 66.84
+        },
+        {
+          "time": "2026-12-04",
+          "high": 64.71,
+          "low": 62.34,
+          "close": 62.5
         }
       ],
       "status": "위에서 유지"
@@ -5681,19 +5681,13 @@
       "thesis_id": null,
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
-      "level": 649.0892,
-      "close": 628.2,
+      "level": 650.4611,
+      "close": 638.37,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": -3.22,
+      "distance_pct": -1.86,
       "recent_3d": [
-        {
-          "time": "2026-12-01",
-          "high": 613.71,
-          "low": 591.47,
-          "close": 606.77
-        },
         {
           "time": "2026-12-02",
           "high": 632.31,
@@ -5705,6 +5699,12 @@
           "high": 637.53,
           "low": 623.46,
           "close": 628.2
+        },
+        {
+          "time": "2026-12-04",
+          "high": 639.06,
+          "low": 621.602,
+          "close": 638.37
         }
       ],
       "status": "아래에서 눌림"
@@ -5717,19 +5717,13 @@
       "thesis_id": null,
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
-      "level": 637.3367,
-      "close": 628.2,
+      "level": 635.0713,
+      "close": 638.37,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": -1.43,
+      "distance_pct": 0.52,
       "recent_3d": [
-        {
-          "time": "2026-12-01",
-          "high": 613.71,
-          "low": 591.47,
-          "close": 606.77
-        },
         {
           "time": "2026-12-02",
           "high": 632.31,
@@ -5741,9 +5735,15 @@
           "high": 637.53,
           "low": 623.46,
           "close": 628.2
+        },
+        {
+          "time": "2026-12-04",
+          "high": 639.06,
+          "low": 621.602,
+          "close": 638.37
         }
       ],
-      "status": "장중 터치 후 아래 마감"
+      "status": "오늘 상향 돌파"
     },
     {
       "line_id": "leg_hefrqrb",
@@ -5753,23 +5753,17 @@
       "thesis_id": null,
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
-      "level": 630.6406,
-      "close": 761.1,
+      "level": 616.2663,
+      "close": 727.08,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": 20.69,
+      "distance_pct": 17.98,
       "recent_3d": [
-        {
-          "time": "2026-12-01",
-          "high": 738.3,
-          "low": 686.64,
-          "close": 731.58
-        },
         {
           "time": "2026-12-02",
           "high": 759.72,
-          "low": 712.925,
+          "low": 712.93,
           "close": 719.51
         },
         {
@@ -5777,6 +5771,12 @@
           "high": 774.8,
           "low": 736.01,
           "close": 761.1
+        },
+        {
+          "time": "2026-12-04",
+          "high": 743.43,
+          "low": 705.61,
+          "close": 727.08
         }
       ],
       "status": "위에서 유지"
@@ -5826,23 +5826,17 @@
       "thesis_id": null,
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
-      "level": 260.4792,
-      "close": 286.82,
+      "level": 259.8772,
+      "close": 268.6,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": 10.11,
+      "distance_pct": 3.36,
       "recent_3d": [
         {
-          "time": "2026-12-01",
-          "high": 271.1,
-          "low": 259.45,
-          "close": 270.27
-        },
-        {
           "time": "2026-12-02",
-          "high": 269.125,
-          "low": 261.285,
+          "high": 269.13,
+          "low": 261.29,
           "close": 263.51
         },
         {
@@ -5850,9 +5844,15 @@
           "high": 287.14,
           "low": 259.0,
           "close": 286.82
+        },
+        {
+          "time": "2026-12-04",
+          "high": 282.87,
+          "low": 267.98,
+          "close": 268.6
         }
       ],
-      "status": "장중 터치 후 위 마감"
+      "status": "위에서 유지"
     },
     {
       "line_id": "leg_qsjwglf",
@@ -5862,23 +5862,17 @@
       "thesis_id": null,
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
-      "level": 224.6048,
-      "close": 286.82,
+      "level": 224.7887,
+      "close": 268.6,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": 27.7,
+      "distance_pct": 19.49,
       "recent_3d": [
         {
-          "time": "2026-12-01",
-          "high": 271.1,
-          "low": 259.45,
-          "close": 270.27
-        },
-        {
           "time": "2026-12-02",
-          "high": 269.125,
-          "low": 261.285,
+          "high": 269.13,
+          "low": 261.29,
           "close": 263.51
         },
         {
@@ -5886,6 +5880,12 @@
           "high": 287.14,
           "low": 259.0,
           "close": 286.82
+        },
+        {
+          "time": "2026-12-04",
+          "high": 282.87,
+          "low": 267.98,
+          "close": 268.6
         }
       ],
       "status": "위에서 유지"
@@ -5898,22 +5898,16 @@
       "thesis_id": null,
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
-      "level": 65.7153,
-      "close": 71.55,
+      "level": 65.1429,
+      "close": 66.39,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": 8.88,
+      "distance_pct": 1.91,
       "recent_3d": [
         {
-          "time": "2026-12-01",
-          "high": 72.78,
-          "low": 69.16,
-          "close": 72.42
-        },
-        {
           "time": "2026-12-02",
-          "high": 71.905,
+          "high": 71.91,
           "low": 69.68,
           "close": 69.76
         },
@@ -5922,6 +5916,12 @@
           "high": 71.97,
           "low": 68.75,
           "close": 71.55
+        },
+        {
+          "time": "2026-12-04",
+          "high": 69.19,
+          "low": 66.31,
+          "close": 66.39
         }
       ],
       "status": "위에서 유지"
@@ -5934,22 +5934,16 @@
       "thesis_id": null,
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
-      "level": 65.3805,
-      "close": 71.55,
+      "level": 65.4617,
+      "close": 66.39,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": 9.44,
+      "distance_pct": 1.42,
       "recent_3d": [
         {
-          "time": "2026-12-01",
-          "high": 72.78,
-          "low": 69.16,
-          "close": 72.42
-        },
-        {
           "time": "2026-12-02",
-          "high": 71.905,
+          "high": 71.91,
           "low": 69.68,
           "close": 69.76
         },
@@ -5958,6 +5952,12 @@
           "high": 71.97,
           "low": 68.75,
           "close": 71.55
+        },
+        {
+          "time": "2026-12-04",
+          "high": 69.19,
+          "low": 66.31,
+          "close": 66.39
         }
       ],
       "status": "위에서 유지"
@@ -5970,19 +5970,13 @@
       "thesis_id": null,
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
-      "level": 352.4711,
-      "close": 461.91,
+      "level": 350.5234,
+      "close": 466.61,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": 31.05,
+      "distance_pct": 33.12,
       "recent_3d": [
-        {
-          "time": "2026-12-01",
-          "high": 404.8,
-          "low": 386.445,
-          "close": 397.57
-        },
         {
           "time": "2026-12-02",
           "high": 407.05,
@@ -5992,8 +5986,14 @@
         {
           "time": "2026-12-03",
           "high": 474.29,
-          "low": 444.913,
+          "low": 444.91,
           "close": 461.91
+        },
+        {
+          "time": "2026-12-04",
+          "high": 473.95,
+          "low": 455.07,
+          "close": 466.61
         }
       ],
       "status": "위에서 유지"
@@ -6006,19 +6006,13 @@
       "thesis_id": null,
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
-      "level": 351.3633,
-      "close": 461.91,
+      "level": 351.7578,
+      "close": 466.61,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": 31.46,
+      "distance_pct": 32.65,
       "recent_3d": [
-        {
-          "time": "2026-12-01",
-          "high": 404.8,
-          "low": 386.445,
-          "close": 397.57
-        },
         {
           "time": "2026-12-02",
           "high": 407.05,
@@ -6028,8 +6022,14 @@
         {
           "time": "2026-12-03",
           "high": 474.29,
-          "low": 444.913,
+          "low": 444.91,
           "close": 461.91
+        },
+        {
+          "time": "2026-12-04",
+          "high": 473.95,
+          "low": 455.07,
+          "close": 466.61
         }
       ],
       "status": "위에서 유지"
@@ -6042,19 +6042,13 @@
       "thesis_id": null,
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
-      "level": 39.3169,
-      "close": 44.76,
+      "level": 38.8824,
+      "close": 42.96,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": 13.84,
+      "distance_pct": 10.49,
       "recent_3d": [
-        {
-          "time": "2026-12-01",
-          "high": 46.15,
-          "low": 43.375,
-          "close": 46.05
-        },
         {
           "time": "2026-12-02",
           "high": 45.47,
@@ -6066,6 +6060,12 @@
           "high": 44.82,
           "low": 43.0,
           "close": 44.76
+        },
+        {
+          "time": "2026-12-04",
+          "high": 44.08,
+          "low": 42.05,
+          "close": 42.96
         }
       ],
       "status": "위에서 유지"
@@ -6078,19 +6078,13 @@
       "thesis_id": null,
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
-      "level": 133.3297,
-      "close": 183.13,
+      "level": 131.7595,
+      "close": 168.85,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": 37.35,
+      "distance_pct": 28.15,
       "recent_3d": [
-        {
-          "time": "2026-12-01",
-          "high": 183.38,
-          "low": 168.76,
-          "close": 182.48
-        },
         {
           "time": "2026-12-02",
           "high": 182.75,
@@ -6102,6 +6096,12 @@
           "high": 188.73,
           "low": 182.5,
           "close": 183.13
+        },
+        {
+          "time": "2026-12-04",
+          "high": 177.96,
+          "low": 167.51,
+          "close": 168.85
         }
       ],
       "status": "위에서 유지"
@@ -6114,19 +6114,13 @@
       "thesis_id": null,
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
-      "level": 127.7289,
-      "close": 183.13,
+      "level": 127.912,
+      "close": 168.85,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": 43.37,
+      "distance_pct": 32.0,
       "recent_3d": [
-        {
-          "time": "2026-12-01",
-          "high": 183.38,
-          "low": 168.76,
-          "close": 182.48
-        },
         {
           "time": "2026-12-02",
           "high": 182.75,
@@ -6138,6 +6132,12 @@
           "high": 188.73,
           "low": 182.5,
           "close": 183.13
+        },
+        {
+          "time": "2026-12-04",
+          "high": 177.96,
+          "low": 167.51,
+          "close": 168.85
         }
       ],
       "status": "위에서 유지"
@@ -6150,19 +6150,13 @@
       "thesis_id": null,
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
-      "level": 630.9261,
-      "close": 680.28,
+      "level": 629.8451,
+      "close": 654.85,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": 7.82,
+      "distance_pct": 3.97,
       "recent_3d": [
-        {
-          "time": "2026-12-01",
-          "high": 658.6,
-          "low": 608.26,
-          "close": 652.43
-        },
         {
           "time": "2026-12-02",
           "high": 689.95,
@@ -6172,8 +6166,14 @@
         {
           "time": "2026-12-03",
           "high": 701.33,
-          "low": 678.155,
+          "low": 678.16,
           "close": 680.28
+        },
+        {
+          "time": "2026-12-04",
+          "high": 674.91,
+          "low": 644.26,
+          "close": 654.85
         }
       ],
       "status": "위에서 유지"
@@ -6186,19 +6186,13 @@
       "thesis_id": null,
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
-      "level": 588.2934,
-      "close": 680.28,
+      "level": 585.0918,
+      "close": 654.85,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": 15.64,
+      "distance_pct": 11.92,
       "recent_3d": [
-        {
-          "time": "2026-12-01",
-          "high": 658.6,
-          "low": 608.26,
-          "close": 652.43
-        },
         {
           "time": "2026-12-02",
           "high": 689.95,
@@ -6208,8 +6202,14 @@
         {
           "time": "2026-12-03",
           "high": 701.33,
-          "low": 678.155,
+          "low": 678.16,
           "close": 680.28
+        },
+        {
+          "time": "2026-12-04",
+          "high": 674.91,
+          "low": 644.26,
+          "close": 654.85
         }
       ],
       "status": "위에서 유지"
@@ -6258,23 +6258,17 @@
       "thesis_id": null,
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
-      "level": 288.7942,
-      "close": 294.63,
+      "level": 289.4396,
+      "close": 282.19,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": 2.02,
+      "distance_pct": -2.5,
       "recent_3d": [
-        {
-          "time": "2026-12-01",
-          "high": 296.63,
-          "low": 288.11,
-          "close": 295.0
-        },
         {
           "time": "2026-12-02",
           "high": 292.66,
-          "low": 283.905,
+          "low": 283.91,
           "close": 284.85
         },
         {
@@ -6282,9 +6276,15 @@
           "high": 297.61,
           "low": 283.8,
           "close": 294.63
+        },
+        {
+          "time": "2026-12-04",
+          "high": 288.98,
+          "low": 281.62,
+          "close": 282.19
         }
       ],
-      "status": "오늘 상향 돌파"
+      "status": "오늘 하향 이탈"
     },
     {
       "line_id": "leg_77kmq16",
@@ -6294,23 +6294,17 @@
       "thesis_id": null,
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
-      "level": 309.864,
-      "close": 294.63,
+      "level": 309.6603,
+      "close": 282.19,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": -4.92,
+      "distance_pct": -8.87,
       "recent_3d": [
-        {
-          "time": "2026-12-01",
-          "high": 296.63,
-          "low": 288.11,
-          "close": 295.0
-        },
         {
           "time": "2026-12-02",
           "high": 292.66,
-          "low": 283.905,
+          "low": 283.91,
           "close": 284.85
         },
         {
@@ -6318,6 +6312,12 @@
           "high": 297.61,
           "low": 283.8,
           "close": 294.63
+        },
+        {
+          "time": "2026-12-04",
+          "high": 288.98,
+          "low": 281.62,
+          "close": 282.19
         }
       ],
       "status": "아래에서 눌림"
@@ -6330,30 +6330,30 @@
       "thesis_id": null,
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
-      "level": 46.1781,
-      "close": 50.52,
+      "level": 46.1538,
+      "close": 50.02,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": 9.4,
+      "distance_pct": 8.38,
       "recent_3d": [
         {
-          "time": "2026-12-01",
-          "high": 53.73,
-          "low": 51.7577,
-          "close": 53.61
-        },
-        {
           "time": "2026-12-02",
-          "high": 53.9647,
+          "high": 53.965,
           "low": 51.9,
           "close": 53.06
         },
         {
           "time": "2026-12-03",
           "high": 52.285,
-          "low": 49.0503,
+          "low": 49.05,
           "close": 50.52
+        },
+        {
+          "time": "2026-12-04",
+          "high": 51.73,
+          "low": 48.51,
+          "close": 50.02
         }
       ],
       "status": "위에서 유지"
@@ -6366,30 +6366,30 @@
       "thesis_id": null,
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
-      "level": 41.2312,
-      "close": 50.52,
+      "level": 41.3708,
+      "close": 50.02,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": 22.53,
+      "distance_pct": 20.91,
       "recent_3d": [
         {
-          "time": "2026-12-01",
-          "high": 53.73,
-          "low": 51.7577,
-          "close": 53.61
-        },
-        {
           "time": "2026-12-02",
-          "high": 53.9647,
+          "high": 53.965,
           "low": 51.9,
           "close": 53.06
         },
         {
           "time": "2026-12-03",
           "high": 52.285,
-          "low": 49.0503,
+          "low": 49.05,
           "close": 50.52
+        },
+        {
+          "time": "2026-12-04",
+          "high": 51.73,
+          "low": 48.51,
+          "close": 50.02
         }
       ],
       "status": "위에서 유지"
@@ -6403,32 +6403,32 @@
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
       "level": 50.1749,
-      "close": 50.52,
+      "close": 50.02,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": 0.69,
+      "distance_pct": -0.31,
       "recent_3d": [
         {
-          "time": "2026-12-01",
-          "high": 53.73,
-          "low": 51.7577,
-          "close": 53.61
-        },
-        {
           "time": "2026-12-02",
-          "high": 53.9647,
+          "high": 53.965,
           "low": 51.9,
           "close": 53.06
         },
         {
           "time": "2026-12-03",
           "high": 52.285,
-          "low": 49.0503,
+          "low": 49.05,
           "close": 50.52
+        },
+        {
+          "time": "2026-12-04",
+          "high": 51.73,
+          "low": 48.51,
+          "close": 50.02
         }
       ],
-      "status": "장중 터치 후 위 마감"
+      "status": "오늘 하향 이탈"
     },
     {
       "line_id": "leg_e3svvsw",
@@ -6450,33 +6450,33 @@
       "thesis_id": null,
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
-      "level": 5.0625,
-      "close": 5.093,
+      "level": 5.0712,
+      "close": 5.022,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": 0.6,
+      "distance_pct": -0.97,
       "recent_3d": [
         {
-          "time": "2026-12-01",
-          "high": 5.07,
-          "low": 4.953,
-          "close": 5.066
-        },
-        {
           "time": "2026-12-02",
-          "high": 5.091,
-          "low": 5.04,
-          "close": 5.068
+          "high": 5.089,
+          "low": 5.044,
+          "close": 5.076
         },
         {
           "time": "2026-12-03",
           "high": 5.097,
-          "low": 5.008,
-          "close": 5.093
+          "low": 5.02,
+          "close": 5.076
+        },
+        {
+          "time": "2026-12-04",
+          "high": 5.078,
+          "low": 4.996,
+          "close": 5.022
         }
       ],
-      "status": "오늘 상향 돌파"
+      "status": "장중 터치 후 아래 마감"
     },
     {
       "line_id": "leg_fkx1le7",
@@ -6559,19 +6559,13 @@
       "thesis_id": null,
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
-      "level": 78.3821,
-      "close": 156.99,
+      "level": 72.6408,
+      "close": 140.75,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": 100.29,
+      "distance_pct": 93.76,
       "recent_3d": [
-        {
-          "time": "2026-12-01",
-          "high": 161.165,
-          "low": 145.735,
-          "close": 146.55
-        },
         {
           "time": "2026-12-02",
           "high": 154.98,
@@ -6580,9 +6574,15 @@
         },
         {
           "time": "2026-12-03",
-          "high": 163.783,
+          "high": 163.78,
           "low": 151.88,
           "close": 156.99
+        },
+        {
+          "time": "2026-12-04",
+          "high": 148.22,
+          "low": 138.26,
+          "close": 140.75
         }
       ],
       "status": "위에서 유지"
@@ -6667,19 +6667,13 @@
       "thesis_id": null,
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
-      "level": 220.0029,
-      "close": 205.54,
+      "level": 218.8606,
+      "close": 191.54,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": -6.57,
+      "distance_pct": -12.48,
       "recent_3d": [
-        {
-          "time": "2026-12-01",
-          "high": 204.05,
-          "low": 193.01,
-          "close": 202.65
-        },
         {
           "time": "2026-12-02",
           "high": 206.38,
@@ -6691,6 +6685,12 @@
           "high": 211.975,
           "low": 205.27,
           "close": 205.54
+        },
+        {
+          "time": "2026-12-04",
+          "high": 196.23,
+          "low": 185.176,
+          "close": 191.54
         }
       ],
       "status": "아래에서 눌림"
@@ -6703,19 +6703,13 @@
       "thesis_id": null,
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
-      "level": 166.9336,
-      "close": 205.54,
+      "level": 163.2755,
+      "close": 191.54,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": 23.13,
+      "distance_pct": 17.31,
       "recent_3d": [
-        {
-          "time": "2026-12-01",
-          "high": 204.05,
-          "low": 193.01,
-          "close": 202.65
-        },
         {
           "time": "2026-12-02",
           "high": 206.38,
@@ -6727,6 +6721,12 @@
           "high": 211.975,
           "low": 205.27,
           "close": 205.54
+        },
+        {
+          "time": "2026-12-04",
+          "high": 196.23,
+          "low": 185.176,
+          "close": 191.54
         }
       ],
       "status": "위에서 유지"
@@ -6886,18 +6886,12 @@
       "whipsaw_rule": "박스 하단($390) 장중 이탈 후 당일 또는 1거래일 내 복귀 시 휩쏘(매물 소화)로 유지, 2거래일 연속 종가 이탈 시 논리 철회",
       "top": 412.0,
       "bottom": 390.0,
-      "close": 461.91,
+      "close": 466.61,
       "confirm_days": 2,
       "box_state": "BREAKOUT_UP",
       "box_state_label": "박스 상단 종가 돌파",
-      "distance_pct": 15.19,
+      "distance_pct": 16.36,
       "recent_3d": [
-        {
-          "time": "2026-12-01",
-          "high": 404.8,
-          "low": 386.445,
-          "close": 397.57
-        },
         {
           "time": "2026-12-02",
           "high": 407.05,
@@ -6907,11 +6901,17 @@
         {
           "time": "2026-12-03",
           "high": 474.29,
-          "low": 444.913,
+          "low": 444.91,
           "close": 461.91
+        },
+        {
+          "time": "2026-12-04",
+          "high": 473.95,
+          "low": 455.07,
+          "close": 466.61
         }
       ],
-      "status": "박스 상단 종가 돌파 (오늘)"
+      "status": "박스 상단 위 유지"
     },
     {
       "line_id": "ln_pwr_inval",
@@ -6922,18 +6922,12 @@
       "note": "PWR 200일선 논리 철회선 — 인허가 개혁법 반등 안착 기준",
       "whipsaw_rule": "장중 이탈 후 당일 복귀 시 휩쏘 유지, 2거래일 연속 종가 이탈 시 정책 시공 시나리오 즉시 철회",
       "level": 638.22,
-      "close": 680.28,
+      "close": 654.85,
       "confirm_days": 2,
       "box_state": "IN_BOX",
       "box_state_label": "박스 내부 수렴 중",
-      "distance_pct": 6.59,
+      "distance_pct": 2.61,
       "recent_3d": [
-        {
-          "time": "2026-12-01",
-          "high": 658.6,
-          "low": 608.26,
-          "close": 652.43
-        },
         {
           "time": "2026-12-02",
           "high": 689.95,
@@ -6943,8 +6937,14 @@
         {
           "time": "2026-12-03",
           "high": 701.33,
-          "low": 678.155,
+          "low": 678.16,
           "close": 680.28
+        },
+        {
+          "time": "2026-12-04",
+          "high": 674.91,
+          "low": 644.26,
+          "close": 654.85
         }
       ],
       "status": "위에서 유지"

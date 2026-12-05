@@ -1015,14 +1015,6 @@ body.mode-chart main { max-width: none; padding: 0; }
 body.mode-chart .foot { display: none; }
 
 .tv-shell { display: grid; grid-template-columns: 224px minmax(0, 1fr); width: 100%; max-width: 100%; height: calc(100dvh - 55px); min-height: 620px; background: var(--surface); overflow: hidden; }
-body.tv-watch-hidden .tv-shell { grid-template-columns: minmax(0, 1fr); }
-body.tv-watch-hidden .tv-watch { display: none; }
-body.tv-focus .topbar { display: none; }
-body.tv-focus .tv-shell { grid-template-columns: minmax(0, 1fr); height: 100dvh; }
-body.tv-focus .tv-watch { display: none; }
-body.tv-focus .tv-quickbar,
-body.tv-focus .tv-stats { display: none; }
-body.tv-focus .tv-header { padding: 6px 12px 5px; }
 .tv-watch { display: flex; flex-direction: column; border-right: 1px solid var(--border); background: var(--bg); min-height: 0; min-width: 0; max-width: 100%; }
 .tv-watch-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px 8px; }
 .tv-watch-head b { font-size: 14px; font-weight: 700; color: var(--text); }
@@ -1315,3 +1307,19 @@ dialog h3 { margin: 0 0 4px; font-size: 16px; }
   .mcards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mcard { min-width: 0; }
 }
+
+/* ---------- 차트 작업대: 목록 접기 & 전체화면 집중 모드 (모든 반응형 규칙보다 최우선) ---------- */
+body.tv-watch-hidden .tv-shell { grid-template-columns: minmax(0, 1fr) !important; }
+body.tv-watch-hidden .tv-watch { display: none !important; }
+
+body.tv-focus .topbar { display: none !important; }
+body.tv-focus .tv-shell {
+  grid-template-columns: minmax(0, 1fr) !important;
+  height: 100dvh !important;
+  min-height: 100dvh !important;
+}
+body.tv-focus .tv-watch { display: none !important; }
+body.tv-focus .tv-quickbar,
+body.tv-focus .tv-stats { display: none !important; }
+body.tv-focus .tv-header { padding: 6px 12px 5px !important; }
+body.tv-focus .tv-stage .chart-wrap { min-height: 0 !important; }
