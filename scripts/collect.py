@@ -505,8 +505,18 @@ def judge_user_line(line, bars):
     return {**base_meta, "box_state": None, "box_state_label": None, "status": "참고 도형"}
 
 
-def sync_bundle_facts(macro_atlas, line_hits=None, futures_hits=None):
-    """app/data/sample_bundle.js의 FACTS_STATIC(macro_atlas, line_hits)를 최신 수집 결과로 동기화해요."""
+def merge_bars(old_bars, new_bars, max_len=520):
+    """기존 520봉 시세 위에 새로 수집한 일봉을 날짜 기준으로 병합(최신 봉 갱신·추가)."""
+    by_date = {b["time"]: b for b in (old_bars or []) if b.get("time")}
+    for b in (new_bars or []):
+        if b.get("time"):
+            by_date[b["time"]] = b
+    merged = [by_date[t] for t in sorted(by_date.keys())]
+    return merged[-max_len:]
+
+
+def sync_bundle_facts(macro_atlas, line_hits=None, futures_hits=None, market_date=None, report_date=None, futures_regime=None, yf_bars=None):
+    """app/data/sample_bundle.js의 FACTS_STATIC(날짜·macro_atlas·line_hits)와 최신 시세(BARS)를 동기화해요."""
     if not os.path.exists(BUNDLE_PATH):
         return
     raw = open(BUNDLE_PATH, "r", encoding="utf-8").read()
@@ -518,6 +528,22 @@ def sync_bundle_facts(macro_atlas, line_hits=None, futures_hits=None):
         bundle["FACTS_STATIC"]["line_hits"] = line_hits
     if futures_hits is not None:
         bundle["FACTS_STATIC"]["futures_line_hits"] = futures_hits
+    if futures_regime is not None:
+        bundle["FACTS_STATIC"]["futures_regime"] = futures_regime
+    if market_date:
+        bundle["FACTS_STATIC"]["market_date"] = market_date
+        bundle["END"] = market_date
+    if report_date:
+        bundle["FACTS_STATIC"]["date"] = report_date
+    if yf_bars:
+        uni = bundle.get("UNIVERSE", {})
+        bars_dict = bundle.setdefault("BARS", {})
+        for sym, nb in yf_bars.items():
+            if sym in uni and nb:
+                bars_dict[sym] = merge_bars(bars_dict.get(sym, []), nb, max_len=520)
+        ref_bars = bars_dict.get("ES=F") or bars_dict.get("NQ=F")
+        if ref_bars:
+            bundle["DATES"] = [b["time"] for b in ref_bars]
     with open(BUNDLE_PATH, "w", encoding="utf-8") as f:
         f.write(prefix + "window.CR_SAMPLE = ")
         json.dump(bundle, f, ensure_ascii=False, separators=(",", ":"))
@@ -543,6 +569,7 @@ def main():
     if args.offline:
         bars_map = bundle_bars
         macro_atlas = facts.get("macro_atlas") or bundle_atlas
+        yf_map = {}
     else:
         fred_map = {}
         for fid in FRED_SERIES:
@@ -569,8 +596,11 @@ def main():
             ]
 
         macro_atlas = build_macro_atlas(fred_map, yf_map)
-        # 개별 종목 차트 선까지 모두 5상태 판독할 수 있도록 번들 시세 위에 실시간 시세를 겹침
-        bars_map = {**bundle_bars, **yf_map}
+        # 개별 종목 차트 선까지 모두 5상태 판독할 수 있도록 번들 시세 위에 실시간 시세를 병합
+        bars_map = {**bundle_bars}
+        for sym, nb in yf_map.items():
+            if nb:
+                bars_map[sym] = merge_bars(bundle_bars.get(sym, []), nb, max_len=520)
 
     # 선물 요약 + 사용자 선 5상태 정밀 판정
     futures_summary = {}
@@ -589,6 +619,23 @@ def main():
     line_hits = [judge_user_line(l, bars_map[l["ticker"]]) for l in lines_doc.get("lines", []) if l.get("ticker") in bars_map]
     futures_hits = [h for h in line_hits if h["ticker"] in ("NQ=F", "ES=F", "RTY=F", "YM=F")]
 
+    # 최신 미국장 마감일(market_date) 및 KST 발행일(date) 자동 갱신 (과거 날짜 덮어쓰기 방지!)
+    date_candidates = [
+        v.get("asof") for v in futures_summary.values() if isinstance(v, dict) and v.get("asof")
+    ]
+    if macro_atlas and macro_atlas.get("asof"):
+        date_candidates.append(macro_atlas["asof"])
+    if facts.get("market_date"):
+        date_candidates.append(facts["market_date"])
+    valid_dates = [d[:10] for d in date_candidates if isinstance(d, str) and len(d) >= 10]
+    latest_market_date = max(valid_dates) if valid_dates else datetime.date.today().isoformat()
+
+    kst_today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).date().isoformat()
+    next_day = (datetime.date.fromisoformat(latest_market_date) + datetime.timedelta(days=1)).isoformat()
+    report_date = max(kst_today, next_day) if not args.offline else (facts.get("date") if (facts.get("date") or "") > latest_market_date else next_day)
+
+    facts["market_date"] = latest_market_date
+    facts["date"] = report_date
     if macro_atlas:
         facts["macro_atlas"] = macro_atlas
     facts["futures_regime"] = futures_summary
@@ -596,7 +643,15 @@ def main():
     facts["futures_line_hits"] = futures_hits
     save_json(os.path.join(DATA_DIR, "facts.json"), facts)
 
-    sync_bundle_facts(macro_atlas if not args.offline else None, line_hits, futures_hits)
+    sync_bundle_facts(
+        macro_atlas if not args.offline else None,
+        line_hits,
+        futures_hits,
+        market_date=latest_market_date,
+        report_date=report_date,
+        futures_regime=futures_summary,
+        yf_bars=yf_map if not args.offline else None,
+    )
 
     box_counts = {}
     for h in line_hits:

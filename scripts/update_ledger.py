@@ -675,6 +675,13 @@ def sync_bundle_ledger(bundle_path: str, ledger_doc: dict, archive_doc: dict, ne
     audit_doc = load_json(os.path.join(DATA_DIR, "audit.json"), None)
     if audit_doc:
         bundle["AUDIT"] = audit_doc
+    facts_doc = load_json(FACTS_PATH, None)
+    if facts_doc and isinstance(bundle.get("FACTS_STATIC"), dict):
+        for k in ("date", "market_date", "signals", "macro", "futures_regime", "macro_atlas", "line_hits", "futures_line_hits"):
+            if facts_doc.get(k) is not None:
+                bundle["FACTS_STATIC"][k] = facts_doc[k]
+        if facts_doc.get("market_date"):
+            bundle["END"] = facts_doc["market_date"]
     header = raw[: m.start()]
     with open(bundle_path, "w", encoding="utf-8") as f:
         f.write(header)
@@ -829,17 +836,29 @@ def upsert_weekly_dates(weekly_dir: str, asof: str, report_doc: dict):
     return entries
 
 
-def save_daily_archive(daily_dir: str, facts_doc: dict, narr_doc: dict, audit_doc: dict = None):
-    """오늘의 데일리 리포트를 data/daily/<asof>.json으로 영구 보관하고 data/daily/dates.json을 최신순 갱신."""
+def save_daily_archive(daily_dir: str, facts_doc: dict, narr_doc: dict, audit_doc: dict = None, neon_doc: dict = None):
+    """오늘의 데일리 리포트를 data/daily/<asof>.json으로 영구 보관하고 data/daily/dates.json을 최신순 갱신.
+    facts.market_date가 과거에 머물러 있더라도 futures_regime / macro_atlas / neon_judge / narr 중 최신 마감일을 자동 채택해
+    이전 날짜 리포트를 덮어쓰는 사고를 원천 차단합니다."""
     if not narr_doc or not isinstance(narr_doc.get("story_blocks"), list):
         return None, []
-    asof = (
-        (facts_doc or {}).get("market_date")
-        or (narr_doc or {}).get("asof")
-        or (facts_doc or {}).get("date")
-        or dt.date.today().isoformat()
-    )
-    report_date = (facts_doc or {}).get("date") or asof
+
+    candidates = [
+        (facts_doc or {}).get("market_date"),
+        (((facts_doc or {}).get("futures_regime") or {}).get("ES=F") or {}).get("asof"),
+        (((facts_doc or {}).get("futures_regime") or {}).get("NQ=F") or {}).get("asof"),
+        ((facts_doc or {}).get("macro_atlas") or {}).get("asof"),
+        (narr_doc or {}).get("asof"),
+        (neon_doc or {}).get("asof"),
+    ]
+    valid = [c[:10] for c in candidates if isinstance(c, str) and re.match(r"^\d{4}-\d{2}-\d{2}", c)]
+    asof = max(valid) if valid else dt.date.today().isoformat()
+    if not narr_doc.get("asof"):
+        narr_doc["asof"] = asof
+
+    next_day = (dt.date.fromisoformat(asof) + dt.timedelta(days=1)).isoformat()
+    raw_rdate = (facts_doc or {}).get("date") or ""
+    report_date = raw_rdate if (re.match(r"^\d{4}-\d{2}-\d{2}", raw_rdate) and raw_rdate[:10] > asof) else next_day
     writer_model = narr_doc.get("writer_model") or "opus"
     headline = ((narr_doc.get("thesis") or {}).get("headline") or "").strip()
 
@@ -1000,7 +1019,10 @@ def main():
     save_json(LEDGER_PATH, ledger_doc)
     save_json(ARCHIVE_PATH, archive_doc)
 
-    archived_asof, daily_entries = save_daily_archive(DAILY_DIR, facts_doc, narr_doc, audit_doc)
+    archived_asof, daily_entries = save_daily_archive(DAILY_DIR, facts_doc, narr_doc, audit_doc, neon_doc=neon_doc)
+    if archived_asof and narr_doc and narr_doc.get("asof") != archived_asof:
+        narr_doc["asof"] = archived_asof
+        save_json(os.path.join(DATA_DIR, "narr.json"), narr_doc)
 
     synced = False
     synced_daily = False
