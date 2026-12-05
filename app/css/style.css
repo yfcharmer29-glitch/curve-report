@@ -453,20 +453,20 @@ main { width: 100%; max-width: 1040px; margin: 0 auto; padding: 24px 20px 56px; 
 }
 
 .cgrid {
-  display: grid; gap: 12px; width: 100%; max-width: 100%; min-width: 0;
+  display: grid; gap: 18px; width: 100%; max-width: 100%; min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
 }
-.cgrid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.cgrid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cgrid-2, .cgrid-3 { grid-template-columns: minmax(0, 1fr); }
 .cgrid-cell {
   min-width: 0; max-width: 100%; overflow: hidden;
   background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--radius); padding: 10px 10px 8px;
+  border-radius: var(--radius); padding: 14px 14px 10px;
   display: flex; flex-direction: column;
 }
-.cgrid-cell .ichart-mount { border: 0; border-radius: 4px; }
+.cgrid-cell .ichart-mount { border: 1px solid var(--border); border-radius: 6px; }
 .cgrid-foot {
   display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
-  gap: 6px; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border-row);
+  gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-row);
 }
 
 /* 반론 문단 */

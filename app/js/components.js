@@ -272,12 +272,12 @@
       if (!barsAll || !barsAll.length) { el.innerHTML = '<div class="muted small" style="padding:12px">시세 데이터가 없어요.</div>'; return; }
 
       const isNarrow = window.innerWidth <= 640;
-      const sliceN = isGrid ? 220 : 280;
-      const visibleN = isGrid ? (isNarrow ? 75 : 100) : (isNarrow ? 90 : 130);
+      const sliceN = 280;
+      const visibleN = isNarrow ? 85 : 130;
       const bars = barsAll.slice(-sliceN);
       const bDates = bars.map(b => b.time);
       const dec = S.UNIVERSE[sym]?.dec ?? 2;
-      const h = isGrid ? (isNarrow ? 260 : 310) : (isNarrow ? 300 : 380);
+      const h = isNarrow ? 310 : 380;
       const w = Math.max(el.clientWidth || 300, 120);
 
       const canLog = bars.every(b => b.low > 0);

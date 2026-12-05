@@ -59,7 +59,7 @@
                   <button class="btn xs" data-chart="${esc(sym)}">작업대</button>
                 </div>
               </div>
-              <div class="ichart-mount" data-sym="${esc(sym)}" data-grid="1" data-anns="${annsAttr}"></div>
+              <div class="ichart-mount" data-sym="${esc(sym)}" data-grid="0" data-anns="${annsAttr}"></div>
               <div class="cgrid-foot">
                 <span class="muted small">${esc(it.note || '')}</span>
                 ${myCnt ? `<span class="chip">내 선 ${myCnt}개 겹침</span>` : `<span class="muted small">작업대에서 선 긋기</span>`}
@@ -179,12 +179,13 @@
                 </div>
                 <div class="ichart-meta tnum">
                   ${st ? `<span class="ichart-px">${E.fmtPrice(sym, st.close)}</span><span class="${st.chg1d >= 0 ? 'up' : 'down'}">${E.fmtPct(st.chg1d, 2)}</span>` : ''}
+                  ${myCnt ? `<span class="chip">내 선 ${myCnt}개 겹침</span>` : ''}
+                  <button class="btn xs" data-chart="${esc(sym)}">작업대</button>
                 </div>
               </div>
-              <div class="ichart-mount" data-sym="${esc(sym)}" data-grid="1" data-anns="${annsAttr}"></div>
+              <div class="ichart-mount" data-sym="${esc(sym)}" data-grid="0" data-anns="${annsAttr}"></div>
               <div class="cgrid-foot">
                 <span class="muted small">${esc(it.note || '')}</span>
-                ${myCnt ? `<span class="chip">내 선 ${myCnt}</span>` : ''}
               </div>
             </div>`;
         }).join('');
