@@ -86,8 +86,8 @@
       autoSize: true,
       layout: { background: { type: 'solid', color: c.bg }, textColor: c.text, fontFamily: 'Pretendard, Malgun Gothic, Apple SD Gothic Neo, sans-serif', fontSize: 12 },
       grid: { vertLines: { color: c.grid }, horzLines: { color: c.grid } },
-      rightPriceScale: { mode: logMode ? 1 : 0, borderColor: c.border, scaleMargins: { top: 0.08, bottom: 0.2 } },
-      timeScale: { borderColor: c.border, rightOffset: 14, timeVisible: false },
+      rightPriceScale: { mode: logMode ? 1 : 0, borderColor: c.border, scaleMargins: { top: 0.05, bottom: 0.14 } },
+      timeScale: { borderColor: c.border, rightOffset: 10, timeVisible: false },
       crosshair: { mode: 0, vertLine: { color: c.cross, style: 2 }, horzLine: { color: c.cross, style: 2 } },
       localization: { locale: 'ko-KR' },
     });
@@ -97,7 +97,7 @@
       borderVisible: false, wickUpColor: c.up, wickDownColor: c.down,
     });
     volSeries = chart.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: '' });
-    volSeries.priceScale().applyOptions({ scaleMargins: { top: 0.83, bottom: 0 } });
+    volSeries.priceScale().applyOptions({ scaleMargins: { top: 0.87, bottom: 0 } });
 
     const maOpt = (col) => ({ color: col, lineWidth: 1.3, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
     ma20s  = chart.addLineSeries(maOpt(c.ma20));
@@ -120,7 +120,13 @@
     document.querySelectorAll('[data-tf]').forEach(b => b.addEventListener('click', () => {
       tf = b.dataset.tf;
       document.querySelectorAll('[data-tf]').forEach(x => x.classList.toggle('active', x.dataset.tf === tf));
-      loadSeries();
+      // 태블릿 세로·모바일에서 목록에서 종목을 고르면 자동으로 목록을 접어 차트를 크게 확보
+    if (window.innerWidth <= 900 && !document.body.classList.contains('tv-watch-hidden')) {
+      document.body.classList.add('tv-watch-hidden');
+      const bw = document.getElementById('btnWatchToggle');
+      if (bw) { bw.classList.remove('active'); bw.textContent = '목록'; }
+    }
+    loadSeries();
     }));
     document.getElementById('btnLog').addEventListener('click', (e) => {
       logMode = !logMode;
@@ -142,6 +148,41 @@
       magnet = !magnet;
       e.currentTarget.classList.toggle('active', magnet);
     });
+    // 종목 목록 접기/펼치기 (태블릿 세로·모바일은 기본 접힘으로 차트를 맨 위부터 크게!)
+    const btnWatch = document.getElementById('btnWatchToggle');
+    const btnMax = document.getElementById('btnMaximize');
+    const syncWatchBtn = () => {
+      if (!btnWatch) return;
+      const hidden = document.body.classList.contains('tv-watch-hidden');
+      btnWatch.classList.toggle('active', !hidden);
+      btnWatch.textContent = hidden ? '목록' : '목록 접기';
+    };
+    const syncFocusBtn = () => {
+      if (!btnMax) return;
+      const on = document.body.classList.contains('tv-focus');
+      btnMax.classList.toggle('active', on);
+      btnMax.textContent = on ? '원래대로' : '크게';
+    };
+    if (window.innerWidth <= 900) document.body.classList.add('tv-watch-hidden');
+    syncWatchBtn();
+    syncFocusBtn();
+    if (btnWatch) {
+      btnWatch.addEventListener('click', () => {
+        document.body.classList.remove('tv-focus');
+        syncFocusBtn();
+        document.body.classList.toggle('tv-watch-hidden');
+        syncWatchBtn();
+        requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+      });
+    }
+    if (btnMax) {
+      btnMax.addEventListener('click', () => {
+        document.body.classList.toggle('tv-focus');
+        syncFocusBtn();
+        requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+      });
+    }
+
     document.getElementById('btnFit').addEventListener('click', () => {
       chart.priceScale('right').applyOptions({ autoScale: true });
       chart.timeScale().fitContent();
@@ -178,7 +219,13 @@
         if (inInput) document.activeElement.blur();
         pending = []; measureBox = null; drag = null; dragDraft = null;
         if (tool !== 'none') setTool('none');
-        else selectShape(null);
+        else if (selectedId) selectShape(null);
+        else if (document.body.classList.contains('tv-focus')) {
+          document.body.classList.remove('tv-focus');
+          const b = document.getElementById('btnMaximize');
+          if (b) { b.classList.remove('active'); b.textContent = '크게'; }
+          requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+        }
         return;
       }
       if (inInput) return;
@@ -245,6 +292,12 @@
     if (!S.UNIVERSE[t]) return;
     ticker = t; pending = []; measureBox = null; selectShape(null);
     document.querySelectorAll('[data-qsym]').forEach(b => b.classList.toggle('active', b.dataset.qsym === t));
+    // 태블릿 세로·모바일에서 목록에서 종목을 고르면 자동으로 목록을 접어 차트를 크게 확보
+    if (window.innerWidth <= 900 && !document.body.classList.contains('tv-watch-hidden')) {
+      document.body.classList.add('tv-watch-hidden');
+      const bw = document.getElementById('btnWatchToggle');
+      if (bw) { bw.classList.remove('active'); bw.textContent = '목록'; }
+    }
     loadSeries();
     renderWatchlist();
     renderHeader();
@@ -274,8 +327,9 @@
     };
     applySwing();
     const n = curBars.length;
-    const span = tf === 'W' ? Math.min(n, 104) : Math.min(n, 220);
-    chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - span), to: n + 14 });
+    const isNarrow = window.innerWidth <= 640;
+    const span = tf === 'W' ? Math.min(n, 65) : Math.min(n, isNarrow ? 75 : 115);
+    chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - span), to: n + 10 });
     // 정밀도·가격대가 크게 바뀐 직후 한 프레임 뒤에 한 번 더 Y축 자동 정렬 보장
     requestAnimationFrame(() => {
       chart.priceScale('right').applyOptions({ autoScale: true, mode: (logMode && canLog) ? 1 : 0 });

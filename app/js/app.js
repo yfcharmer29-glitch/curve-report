@@ -84,6 +84,7 @@
     document.querySelectorAll('.tabbtn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     document.querySelectorAll('.tab').forEach(s => s.classList.toggle('active', s.id === 'tab-' + tab));
     document.body.classList.toggle('mode-chart', tab === 'chart');
+    if (tab !== 'chart') document.body.classList.remove('tv-focus');
     if (tab === 'chart') {
       if (!window.CR_CHART.ready) window.CR_CHART.init(api);
       window.CR_CHART.start();

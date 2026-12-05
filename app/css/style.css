@@ -114,7 +114,7 @@ body.mode-chart .topbar-inner { max-width: none; padding: 0 18px; }
 }
 .theme-btn:hover { border-color: var(--accent); color: var(--text); }
 
-main { width: 100%; max-width: 960px; margin: 0 auto; padding: 24px 20px 56px; overflow-x: hidden; overflow-x: clip; }
+main { width: 100%; max-width: 1040px; margin: 0 auto; padding: 24px 20px 56px; overflow-x: hidden; overflow-x: clip; }
 .tab { display: none; width: 100%; max-width: 100%; } .tab.active { display: block; }
 .libwarn { display: none; background: var(--surface); border-bottom: 1px solid var(--border); color: var(--burgundy); padding: 10px 20px; font-size: 13px; }
 
@@ -173,7 +173,7 @@ main { width: 100%; max-width: 960px; margin: 0 auto; padding: 24px 20px 56px; o
 .report-meta { color: var(--caption); font-size: 12.5px; margin: 0 2px 20px; letter-spacing: 0.01em; }
 
 /* ---------- 연속 에디토리얼 리포트 용지 (최대 820px) ---------- */
-.report-shell { width: 100%; max-width: 860px; margin: 0 auto; min-width: 0; }
+.report-shell { width: 100%; max-width: 960px; margin: 0 auto; min-width: 0; }
 .paper {
   width: 100%; max-width: 100%; min-width: 0;
   overflow-x: hidden;
@@ -377,10 +377,13 @@ main { width: 100%; max-width: 960px; margin: 0 auto; padding: 24px 20px 56px; o
 
 /* 차트 작업대 상단 빠른 선택 바 (NQ=F · ES=F) */
 .tv-quickbar {
-  display: flex; align-items: center; flex-wrap: wrap; gap: 5px;
-  padding-bottom: 8px; margin-bottom: 8px;
+  display: flex; align-items: center; flex-wrap: nowrap; gap: 5px;
+  overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  padding-bottom: 6px; margin-bottom: 6px;
   border-bottom: 1px solid var(--border-row);
 }
+.tv-quickbar::-webkit-scrollbar { display: none; }
+.tv-quickbar > * { flex: none; }
 .tv-qlabel { font-size: 11px; font-weight: 600; color: var(--caption); margin-right: 4px; }
 .tv-qbtn {
   background: var(--badge-bg); color: var(--badge-text);
@@ -1011,7 +1014,15 @@ table.simple td, table.simple th { font-size: 13px; }
 body.mode-chart main { max-width: none; padding: 0; }
 body.mode-chart .foot { display: none; }
 
-.tv-shell { display: grid; grid-template-columns: 256px minmax(0, 1fr); width: 100%; max-width: 100%; height: calc(100vh - 55px); background: var(--surface); overflow: hidden; }
+.tv-shell { display: grid; grid-template-columns: 224px minmax(0, 1fr); width: 100%; max-width: 100%; height: calc(100dvh - 55px); min-height: 620px; background: var(--surface); overflow: hidden; }
+body.tv-watch-hidden .tv-shell { grid-template-columns: minmax(0, 1fr); }
+body.tv-watch-hidden .tv-watch { display: none; }
+body.tv-focus .topbar { display: none; }
+body.tv-focus .tv-shell { grid-template-columns: minmax(0, 1fr); height: 100dvh; }
+body.tv-focus .tv-watch { display: none; }
+body.tv-focus .tv-quickbar,
+body.tv-focus .tv-stats { display: none; }
+body.tv-focus .tv-header { padding: 6px 12px 5px; }
 .tv-watch { display: flex; flex-direction: column; border-right: 1px solid var(--border); background: var(--bg); min-height: 0; min-width: 0; max-width: 100%; }
 .tv-watch-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px 8px; }
 .tv-watch-head b { font-size: 14px; font-weight: 700; color: var(--text); }
@@ -1050,7 +1061,7 @@ body.mode-chart .foot { display: none; }
 .tv-wc { font-size: 11.5px; }
 
 .tv-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--surface); }
-.tv-header { padding: 10px 16px 8px; border-bottom: 1px solid var(--border); background: var(--surface); }
+.tv-header { padding: 7px 14px 6px; border-bottom: 1px solid var(--border); background: var(--surface); }
 .tv-header-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 .tv-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .tv-title b { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
@@ -1151,7 +1162,7 @@ body.mode-chart .foot { display: none; }
 .fb-btn:hover { border-color: var(--accent); }
 .fb-btn.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
 .fb-btn.danger { color: var(--burgundy); }
-.chart-wrap { position: relative; flex: 1; width: 100%; max-width: 100%; min-width: 0; min-height: 360px; overflow: hidden; background: var(--surface); touch-action: none; }
+.chart-wrap { position: relative; flex: 1; width: 100%; max-width: 100%; min-width: 0; min-height: 460px; overflow: hidden; background: var(--surface); touch-action: none; }
 .chart-wrap.drawing { cursor: crosshair; }
 #chart { position: absolute; inset: 0; }
 #overlay { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 5; }
@@ -1252,9 +1263,11 @@ dialog h3 { margin: 0 0 4px; font-size: 16px; }
 @media (max-width: 900px) {
   .eflow { grid-template-columns: 1fr; gap: 8px; }
   .eflow-arrow { transform: rotate(90deg); height: 18px; }
-  .tv-shell { grid-template-columns: 1fr; height: auto; }
+  .tv-shell { grid-template-columns: 1fr; height: calc(100dvh - 55px); min-height: 640px; }
   .tv-watch { max-height: 220px; border-right: 0; border-bottom: 1px solid var(--border); }
-  .tv-stage .chart-wrap { min-height: 520px; }
+  .tv-stage .chart-wrap { min-height: 540px; }
+  body.tv-focus .tv-shell { height: 100dvh; }
+  body.tv-focus .tv-stage .chart-wrap { min-height: 0; }
   .viz { grid-template-columns: 1fr; }
   .chain { grid-template-columns: 1fr 1fr; }
   .pf-sum { grid-template-columns: 1fr 1fr; }
@@ -1284,10 +1297,11 @@ dialog h3 { margin: 0 0 4px; font-size: 16px; }
   .sticky-signal { position: static; padding: 10px 12px; margin-bottom: 12px; }
   .split { grid-template-columns: 1fr; }
   .minicharts { grid-template-columns: 1fr; }
-  .tv-watch { max-height: 185px; }
-  .tv-header { padding: 8px 10px 6px; }
+  .tv-shell { height: calc(100dvh - 88px); min-height: 560px; }
+  .tv-watch { max-height: 210px; }
+  .tv-header { padding: 6px 10px 5px; }
   .tv-pill { padding: 4px 8px; font-size: 11.5px; }
-  .tv-stage .chart-wrap { min-height: 390px; }
+  .tv-stage .chart-wrap { min-height: 460px; }
   .tv-tools { width: 40px; padding: 6px 0; }
   .tv-tool { width: 32px; height: 32px; }
   .tv-ma-legend { flex-wrap: wrap; gap: 6px; font-size: 10.5px; max-width: calc(100% - 70px); }

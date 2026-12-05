@@ -271,20 +271,22 @@
       const barsAll = S.BARS[sym];
       if (!barsAll || !barsAll.length) { el.innerHTML = '<div class="muted small" style="padding:12px">시세 데이터가 없어요.</div>'; return; }
 
-      const sliceN = isGrid ? 140 : 220;
+      const isNarrow = window.innerWidth <= 640;
+      const sliceN = isGrid ? 220 : 280;
+      const visibleN = isGrid ? (isNarrow ? 75 : 100) : (isNarrow ? 90 : 130);
       const bars = barsAll.slice(-sliceN);
       const bDates = bars.map(b => b.time);
       const dec = S.UNIVERSE[sym]?.dec ?? 2;
-      const h = isGrid ? 210 : 290;
+      const h = isGrid ? (isNarrow ? 260 : 310) : (isNarrow ? 300 : 380);
       const w = Math.max(el.clientWidth || 300, 120);
 
       const canLog = bars.every(b => b.low > 0);
       el.innerHTML = '';
       const chart = LWC.createChart(el, {
         width: w, height: h,
-        layout: { background: { type: 'solid', color: tc.bg }, textColor: tc.text, fontFamily: 'Pretendard, Malgun Gothic, sans-serif', fontSize: 11 },
+        layout: { background: { type: 'solid', color: tc.bg }, textColor: tc.text, fontFamily: 'Pretendard, Malgun Gothic, sans-serif', fontSize: 12 },
         grid: { vertLines: { color: tc.grid }, horzLines: { color: tc.grid } },
-        rightPriceScale: { mode: canLog ? 1 : 0, borderColor: tc.border, scaleMargins: { top: 0.1, bottom: 0.12 } },
+        rightPriceScale: { mode: canLog ? 1 : 0, borderColor: tc.border, scaleMargins: { top: 0.06, bottom: 0.08 } },
         timeScale: { borderColor: tc.border, rightOffset: 6, timeVisible: false },
         crosshair: { mode: 0 },
         handleScroll: { mouseWheel: false, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
@@ -399,7 +401,7 @@
         chart.timeScale().subscribeVisibleLogicalRangeChange(drawUserOverlay);
       }
 
-      chart.timeScale().fitContent();
+      chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, bars.length - visibleN), to: bars.length + 5 });
       requestAnimationFrame(drawUserOverlay);
 
       const ro = new ResizeObserver(() => {
