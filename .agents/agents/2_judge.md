@@ -18,9 +18,15 @@ model: Gemini 4 Neon
 - **④ 시장 내부 체력:** `breadth(RSP/SPY)` + `cyc_def(XLY/XLP)` + `smh_rs(SMH/SPY)`로 쏠림 vs 건강한 확산 판독.
 - **⑤ 근거 분리:** `supporting_ids`(3~5개)와 `dissenting_ids`(1~2개) 명시.
 
-### 2. 복수 시나리오(Active Theses) 관리 & 방향 배타 자체 검수 (`thesis_updates`)
-- 특정 과거 섹터에 얽매이지 않고, 현재 매크로 + 내러티브 + **정치/정책 이해관계**상 가장 설득력 있는 **대표 시나리오(`MAIN` 1개)**와 **추가 시나리오(`SUB` 방향성 0~3개, 관망 포함 최대 4개)**를 유연하게 운영한다.
-- 각 시나리오는 `id`, `role`, `title`, `direction`(`LONG`/`SHORT`/`NEUTRAL`), `target_scope`, `macro_stance`, `premise`(매크로+내러티브+정치/정책 이해관계), `target_stocks[]`, `invalidation_rule`, `linked_chart_ids[]`, `status`(`유지`/`강화`/`휩쏘 방어`/`약화`/`적중(완료)`/`훼손(철회)`)를 반드시 갖춘다.
+### 2. 복수 시나리오(Active Theses) 관리 · 자동 분화(Auto-Spawn) · 방향 배타 자체 검수 (`thesis_updates`)
+- **방향성 슬롯 vs 관망 축 분리:**
+  - 활성 **`MAIN`(1개)**과 **`SUB`(0~3개)** 슬롯은 실제 방향성(`LONG` 또는 `SHORT`)이 선 시나리오에만 배정한다.
+  - `TH_SUB_SEMI_WAIT`처럼 직접 진입 후보(`ACTIONABLE`) 없이 온도계·대기주만 추적하는 `NEUTRAL` 묶음은 활성 `SUB` 슬롯을 점유하지 않도록 **`role: "WATCH_AXIS"`(관망 축)**로 분리한다.
+- 각 시나리오는 `id`, `role`(`MAIN` | `SUB` | `WATCH_AXIS`), `title`, `direction`(`LONG`/`SHORT`/`NEUTRAL`), `target_scope`(핵심 업종·사업 축), **`allowed_industries[]`(허용 업종 키워드)**, `macro_stance`, `premise`(매크로+내러티브+정치/정책 이해관계), `target_stocks[]`, `invalidation_rule`, `linked_chart_ids[]`, `status`(`유지`/`강화`/`휩쏘 방어`/`약화`/`적중(완료)`/`훼손(철회)`)를 반드시 갖춘다.
+- **범위(`target_scope`) 엄격 일치 & 자동 분화(Auto-Spawn) 규칙 (억지 라벨링 절대 금지):**
+  1) 종목의 실제 업종·매출원(TradingView/`yfinance`의 `sector`·`industry`)이 기존 시나리오의 `target_scope`·`allowed_industries`와 다르면 **절대 끼워 넣지 않는다**(예: 순수 보안 시나리오에 숙박·광고·일반 플랫폼주 억지 편입 금지).
+  2) 기존 시나리오 범위에 맞지 않는 유망/보유 종목이 **공통 논리로 2개 이상 모이면 판정관이 새 `SUB` 시나리오를 자동 신설**(`action: "add"`)한다(단, 활성 `SUB` 최대 3개 및 방향 배타·매크로 정합 엄수).
+  3) 기존 시나리오와 업종·논리가 다른 **단일 종목**이면 억지로 붙이지 말고 **`linked_thesis_id: null`(독립 관찰 후보)**로 유지한다.
 - **방향 배타 금지 원칙 (필수 자체 점검):**
   1) 동일 `target_scope`(섹터·자산군)에 `LONG`과 `SHORT`를 동시에 유지·추가하지 않는다.
   2) 활성 시나리오들끼리 `macro_stance`(매크로 전제, 예: 인플레·고금리 vs 디스인플레·금리급락)가 정면 충돌하지 않게 한다.

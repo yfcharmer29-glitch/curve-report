@@ -28,6 +28,7 @@ model: Gemini 4 Neon
 | 15 | 차트 전체 폭 통일 (`chart_grid` 금지) | `story_blocks` 안에 `type: "chart_grid"` 블록이 1개라도 포함돼 있으면 불합격(반려) 처리한다. 모든 차트는 전체 폭 `chart_single` 단독 블록으로 순차 소환해야 한다 |
 | 16 | 사용자 작도·설명 인과 통합 및 상태 정합성 | 본문에 등장한 종목·선물에 사용자가 `description`을 적어둔 활성 작도(수평선·추세선·박스·삼각형)가 있는데, 해설이 그 설명이나 7종 역할을 누락·무시하거나 말미에 단절 요약 1줄만 덧붙였거나, 실제 기하학 판독 상태(`BREAKOUT_UP`·`BREAKDOWN`·`WHIPSAW_RECOVERED`·`IN_TRIANGLE`·`NEAR_APEX`·`INVALIDATED`)와 다르게 서술했으면 **즉시 불합격(REJECT)** 처리하고 수정하게 한다 |
 | 17 | 트랙 D 포착 & 동적 역할 판정 정합성 | ① `facts.track_d_candidates`에 거래대금 최상위 대형 주도주(`D_IPO_VOLUME`)가 포착됐는데 합리적 사유 없이 누락한 경우, ② `stock_role_judgments`의 `THERMOMETER`에 `upgrade_trigger`(승격 조건)가 빠진 경우, ③ 같은 섹터·매크로 축에서 `LONG_ACTIONABLE`과 `SHORT_ACTIONABLE`이 배타 충돌한 경우 **즉시 불합격(REJECT)** 처리한다 |
+| 18 | 시나리오 범위 일치 (`Scope Mismatch` · 억지 라벨링 차단) | ① 시나리오 제목·`target_scope`·`allowed_industries`와 무관한 업종/사업 모델의 종목이 `target_stocks[]` 또는 `stock_role_judgments[]`(`LONG_ACTIONABLE`·`SHORT_ACTIONABLE`·`WATCH_ONLY`)에 억지로 연결돼 있거나 `ledger.json`의 `scope_check.passed`가 `false`인 경우, ② 직접 진입 후보(`ACTIONABLE`) 없는 `NEUTRAL` 관망 묶음이 `role: "WATCH_AXIS"`로 분리되지 않고 활성 `SUB` 슬롯을 점유한 경우 **즉시 불합격(REJECT)** 처리하고 시나리오 분리(`SUB` 신설 / `WATCH_AXIS` 격리) 또는 `linked_thesis_id: null` 전환을 강제한다 |
 
 ## 결과
 - 불합격: 사유를 `data/audit.json`에 적고 집필가에게 되돌린다(최대 2회).

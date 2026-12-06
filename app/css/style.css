@@ -635,6 +635,7 @@ main { width: 100%; max-width: 1040px; margin: 0 auto; padding: 24px 20px 56px; 
   border-radius: 6px; padding: 12px 14px; min-width: 0; max-width: 100%;
 }
 .tb-card.is-main { border-left: 2px solid var(--accent); }
+.tb-card.is-watch { border-left: 2px dashed var(--line-strong, var(--border)); opacity: 0.94; }
 .tb-top {
   display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
   margin-bottom: 6px; min-width: 0;
@@ -645,6 +646,7 @@ main { width: 100%; max-width: 1040px; margin: 0 auto; padding: 24px 20px 56px; 
   background: var(--badge-bg); color: var(--muted); border: 1px solid var(--badge-border);
 }
 .tb-role.is-main { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.tb-role.is-watch { background: transparent; color: var(--muted); border-style: dashed; }
 .tb-right {
   margin-left: auto; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; min-width: 0;
 }

@@ -959,6 +959,15 @@
           "status": "강화",
           "note": "최종 정예화: 순수 보안 3종(PANW·FTNT·CRWD) 압축(OKTA 초고이격 보류, ANT·IGV 비교 온도계), 플랫폼주는 TH_SUB_CASH_PLATFORM으로 분리"
         }
+      ],
+      "allowed_industries": [
+        "cybersecurity",
+        "security",
+        "network security",
+        "endpoint",
+        "identity",
+        "사이버보안",
+        "보안"
       ]
     },
     {
@@ -993,6 +1002,21 @@
           "status": "유지",
           "note": "TH_MAIN_CYBER에서 플랫폼 축 분리 신설: ABNB·U 롱 후보, APP·PLTR 보류 대기, RCL 소비 체력 보조 온도계 연결"
         }
+      ],
+      "allowed_industries": [
+        "platform",
+        "travel",
+        "lodging",
+        "hospitality",
+        "advertising",
+        "adtech",
+        "gaming",
+        "enterprise ai",
+        "software",
+        "플랫폼",
+        "숙박",
+        "광고",
+        "현금창출"
       ]
     },
     {
@@ -1030,6 +1054,17 @@
           "status": "유지",
           "note": "전수 정예화: 부채 의존 네오클라우드(CRWV·ORCL 숏)와 경계선 명시, PWR 단독 집중 및 200일선($638.2)·발주 취소 전이 철회 기준 보강"
         }
+      ],
+      "allowed_industries": [
+        "engineering",
+        "construction",
+        "electrical",
+        "grid",
+        "power",
+        "infrastructure",
+        "전력망",
+        "시공",
+        "전기"
       ]
     },
     {
@@ -1064,11 +1099,21 @@
           "status": "유지",
           "note": "전수 대개편: CRWV·ORCL AI 부채 사슬 하방 SUB 숏 시나리오 신설 (방향 배타 통과)"
         }
+      ],
+      "allowed_industries": [
+        "neocloud",
+        "data center",
+        "cloud",
+        "database",
+        "infrastructure software",
+        "네오클라우드",
+        "데이터센터",
+        "부채"
       ]
     },
     {
       "id": "TH_SUB_SEMI_WAIT",
-      "role": "SUB",
+      "role": "WATCH_AXIS",
       "title": "반도체(SMH) $480 저항 아래 변동성 소화 및 수출 규제·10-Q 경계",
       "direction": "NEUTRAL",
       "target_scope": "반도체 하드웨어(SMH)",
@@ -1099,8 +1144,17 @@
         {
           "date": "2026-12-07",
           "status": "유지",
-          "note": "전수 대개편: 반도체·메모리·아날로그 중복 10종 제외, 핵심 온도계 5종 정예화"
+          "note": "전수 정예화: 직접 진입 후보 없는 NEUTRAL 관망 묶음이므로 role: WATCH_AXIS(관망 축)로 분리(SUB 슬롯 미점유), 반도체·메모리 핵심 온도계 5종 추적"
         }
+      ],
+      "allowed_industries": [
+        "semiconductor",
+        "semiconductors",
+        "memory",
+        "foundry",
+        "chip",
+        "반도체",
+        "메모리"
       ]
     }
   ],
@@ -1191,7 +1245,8 @@
   "exclusivity_check": {
     "passed": true,
     "active_main": 1,
-    "active_sub": 4,
+    "active_sub": 3,
+    "active_watch_axis": 1,
     "conflicts": []
   },
   "weekly_predictions": [
@@ -1261,7 +1316,8 @@
       "upgrade_trigger": "이미 롱 후보(MAIN 대표주)",
       "downgrade_trigger": "사용자 지지 박스($390) 2거래일 연속 종가 이탈 또는 차기 가이던스 하향 시 강등·철회",
       "source": "이관·보유(보호)",
-      "asof": "2026-12-07"
+      "asof": "2026-12-07",
+      "industry": "Technology / Cybersecurity · Network Security"
     },
     {
       "symbol": "FTNT",
@@ -1274,7 +1330,8 @@
       "upgrade_trigger": "이미 롱 후보",
       "downgrade_trigger": "50일선($156.6) 종가 이탈 및 1M RS 음전 시 보류/철회",
       "source": "이관(AI로 버는 쪽)",
-      "asof": "2026-12-07"
+      "asof": "2026-12-07",
+      "industry": "Technology / Cybersecurity · Network Security"
     },
     {
       "symbol": "CRWD",
@@ -1287,7 +1344,8 @@
       "upgrade_trigger": "이미 롱 후보",
       "downgrade_trigger": "50일선($244.4) 2거래일 연속 종가 이탈 시 보류 강등",
       "source": "이관·트랙D(EPS누락)",
-      "asof": "2026-12-07"
+      "asof": "2026-12-07",
+      "industry": "Technology / Cybersecurity · Endpoint Security"
     },
     {
       "symbol": "ABNB",
@@ -1300,7 +1358,8 @@
       "upgrade_trigger": "이미 롱 후보",
       "downgrade_trigger": "50일선($172.5) 이탈 및 예약 성장률 둔화 공시 시 보류 강등",
       "source": "이관·보유(보호)",
-      "asof": "2026-12-07"
+      "asof": "2026-12-07",
+      "industry": "Consumer Cyclical / Travel Platform · Online Lodging & Hospitality"
     },
     {
       "symbol": "U",
@@ -1313,7 +1372,8 @@
       "upgrade_trigger": "이미 롱 후보",
       "downgrade_trigger": "50일선($45.4) 2거래일 연속 종가 이탈 시 보류 강등",
       "source": "이관·보유(보호)",
-      "asof": "2026-12-07"
+      "asof": "2026-12-07",
+      "industry": "Technology / Real-Time 3D Engine & AdTech Gaming Platform"
     },
     {
       "symbol": "PWR",
@@ -1326,7 +1386,8 @@
       "upgrade_trigger": "이미 롱 후보",
       "downgrade_trigger": "200일선($638.2) 2거래일 연속 종가 이탈 또는 AI 부채 경색의 시공 발주 취소 전이 시 즉시 철회",
       "source": "이관(시공·전기)",
-      "asof": "2026-12-07"
+      "asof": "2026-12-07",
+      "industry": "Industrials / Engineering & Construction · North America Grid Power Infrastructure"
     },
     {
       "symbol": "CRWV",
@@ -1339,7 +1400,8 @@
       "upgrade_trigger": "이미 숏 후보",
       "downgrade_trigger": "50일선($61.5) 종가 회복 및 CDS 900bp 하회 안정 시 숏 시나리오 즉시 철회",
       "source": "이관(이야기 종목)",
-      "asof": "2026-12-07"
+      "asof": "2026-12-07",
+      "industry": "Technology / Neocloud · AI Data Center Cloud Infrastructure"
     },
     {
       "symbol": "ORCL",
@@ -1352,7 +1414,8 @@
       "upgrade_trigger": "이미 숏 후보",
       "downgrade_trigger": "50일선($125.3) 종가 회복 및 5년 CDS 250bp 이하 축소 시 숏 시나리오 즉시 철회",
       "source": "거래대금 #16(신규)",
-      "asof": "2026-12-07"
+      "asof": "2026-12-07",
+      "industry": "Technology / Database & Cloud Data Center Infrastructure Software"
     },
     {
       "symbol": "ANT",
@@ -1365,7 +1428,8 @@
       "upgrade_trigger": "12/21 나스닥100 편입 수급 소화 + 첫 분기 실적 확인 후 20일선 안착 및 상장 후 고점 돌파 시 LONG_ACTIONABLE 승격",
       "downgrade_trigger": "상장 첫날 종가($97.17) 종가 이탈 시 AI 성장주 전반 밸류에이션 경계 상향",
       "source": "트랙D(신규 포착 #3)",
-      "asof": "2026-12-07"
+      "asof": "2026-12-07",
+      "industry": "Technology / Frontier AI Model Lab · Software"
     },
     {
       "symbol": "SPCX",
@@ -1378,7 +1442,8 @@
       "upgrade_trigger": "12/8 락업 물량 소화 후 50일선($144.8) 거래량 동반 종가 회복 시 LONG_ACTIONABLE 승격 검토",
       "downgrade_trigger": "상장 후 저점($104) 이탈 시 고밸류 성장주 유동성 경색 경고",
       "source": "트랙D(신규 포착 #10)",
-      "asof": "2026-12-07"
+      "asof": "2026-12-07",
+      "industry": "Industrials / Aerospace & Satellite Launch"
     },
     {
       "symbol": "SMH",
@@ -1391,7 +1456,8 @@
       "upgrade_trigger": "$480 저항선 거래량 동반 종가 돌파 및 200일선 회복 시 반도체 대기 시나리오 종료·롱 전환 검토",
       "downgrade_trigger": "$420 지지 구간 이탈 시 AI 하드웨어 약세장 심화",
       "source": "이관(기준 지표)",
-      "asof": "2026-12-07"
+      "asof": "2026-12-07",
+      "industry": "ETF / Semiconductors Hardware"
     },
     {
       "symbol": "IGV",
@@ -1404,7 +1470,8 @@
       "upgrade_trigger": "50일선($104) 종가 돌파 및 보안 외 일반 SaaS 실적 상향 확산 시 소프트웨어 전반 롱 확장",
       "downgrade_trigger": "200일선($95.1) 종가 이탈 시 AI 잠식 우려 현실화로 기존 SaaS 숏 검토",
       "source": "이관(기준 지표)",
-      "asof": "2026-12-07"
+      "asof": "2026-12-07",
+      "industry": "ETF / Enterprise Software"
     },
     {
       "symbol": "NVDA",
@@ -1417,7 +1484,8 @@
       "upgrade_trigger": "10-Q 정상 제출 완료 + 50일선($194.7) 회복 시 AI 하드웨어 재평가·보류/롱 승격 검토",
       "downgrade_trigger": "10-Q 지연 장기화 또는 $130 하단 붕괴 시 반도체 전반 하방 압력 확대",
       "source": "이관(이야기 종목)",
-      "asof": "2026-12-07"
+      "asof": "2026-12-07",
+      "industry": "Technology / Semiconductors · AI GPU"
     },
     {
       "symbol": "AVGO",
@@ -1430,7 +1498,8 @@
       "upgrade_trigger": "50일선($337.4) 및 200일선($367.2) 순차 돌파 안착 시 LONG_ACTIONABLE 승격 검토",
       "downgrade_trigger": "직전 저점($295) 이탈 시 빅테크 자체칩 설비투자 둔화 신호",
       "source": "이관(이야기 종목)",
-      "asof": "2026-12-07"
+      "asof": "2026-12-07",
+      "industry": "Technology / Semiconductors · Custom ASIC & Networking"
     },
     {
       "symbol": "MU",
@@ -1443,7 +1512,8 @@
       "upgrade_trigger": "200일선($785.5) 거래량 동반 종가 회복 및 NAND 가격 반등 확인 시 LONG_ACTIONABLE 승격 검토",
       "downgrade_trigger": "$680 지지 이탈 시 메모리 업황 피크아웃 경고",
       "source": "이관(메모리·스토리지)",
-      "asof": "2026-12-07"
+      "asof": "2026-12-07",
+      "industry": "Technology / Semiconductors · Memory & HBM"
     },
     {
       "symbol": "GEV",
@@ -1456,7 +1526,8 @@
       "upgrade_trigger": "50일선($865.7) 돌파 및 200일선($950.3) 회복 시 전력장비 LONG_ACTIONABLE 승격 검토",
       "downgrade_trigger": "$730 하단 이탈 시 전력 설비투자 속도 조절 경계",
       "source": "이관(전력·송배전)",
-      "asof": "2026-12-07"
+      "asof": "2026-12-07",
+      "industry": "Industrials / Power Generation & Grid Equipment"
     },
     {
       "symbol": "ETN",
@@ -1469,7 +1540,8 @@
       "upgrade_trigger": "50일선($377.9) 및 200일선($395) 회복 + 수주잔고 가속 공시 시 LONG_ACTIONABLE 승격 검토",
       "downgrade_trigger": "$320 이탈 시 전력기기 전반 약세 전환",
       "source": "이관(전력·송배전)",
-      "asof": "2026-12-07"
+      "asof": "2026-12-07",
+      "industry": "Industrials / Electrical Equipment & Power Management"
     },
     {
       "symbol": "TXN",
@@ -1482,7 +1554,8 @@
       "upgrade_trigger": "50일선($289.4) 회복 + 1M RS 양전 + 구리 반등 동반 시 LONG_ACTIONABLE 승격 검토",
       "downgrade_trigger": "200일선($269) 종가 이탈 시 산업 경기 둔화 경계",
       "source": "이관(전력반도체)",
-      "asof": "2026-12-07"
+      "asof": "2026-12-07",
+      "industry": "Technology / Semiconductors · Analog"
     },
     {
       "symbol": "DHI",
@@ -1495,7 +1568,8 @@
       "upgrade_trigger": "10년물 금리 4.7% 하향 안정 + DHI 1M RS 양전 시 금리 피크아웃 롱 시나리오 승격 검토",
       "downgrade_trigger": "200일선($146.7) 이탈 시 고금리 실물 타격 확산 경고",
       "source": "이관(금리 고점 후보)",
-      "asof": "2026-12-07"
+      "asof": "2026-12-07",
+      "industry": "Consumer Cyclical / Homebuilding & Construction"
     },
     {
       "symbol": "RCL",
@@ -1508,7 +1582,8 @@
       "upgrade_trigger": "1M RS +5% 이상 돌파 및 소비 경기 확산 확인 시 LONG_ACTIONABLE 승격 검토",
       "downgrade_trigger": "50일선($299.9) 이탈 시 소비 둔화 경계",
       "source": "이관(금리 고점 후보)",
-      "asof": "2026-12-07"
+      "asof": "2026-12-07",
+      "industry": "Consumer Cyclical / Leisure Travel & Cruise Hospitality"
     },
     {
       "symbol": "OKTA",
@@ -1521,7 +1596,8 @@
       "upgrade_trigger": "50일선($203.4) 부근 눌림 지지 확인 또는 이격 소화 후 거래량 동반 재돌파 시 TH_MAIN_CYBER LONG_ACTIONABLE 승격",
       "downgrade_trigger": "50일선($203.4) 2거래일 연속 종가 이탈 시 제외 검토",
       "source": "주간 스캐너 통과",
-      "asof": "2026-12-07"
+      "asof": "2026-12-07",
+      "industry": "Technology / Cybersecurity · Identity Security"
     },
     {
       "symbol": "EME",
@@ -1534,7 +1610,8 @@
       "upgrade_trigger": "50일선($695) 및 200일선($771) 순차 돌파 안착 시 TH_SUB_POWER LONG_ACTIONABLE 승격",
       "downgrade_trigger": "$620 하단 이탈 시 전력 시공 1등주 PWR 단독 집중으로 축소",
       "source": "이관(시공·전기)",
-      "asof": "2026-12-07"
+      "asof": "2026-12-07",
+      "industry": "Industrials / Engineering & Construction · Electrical Contracting"
     },
     {
       "symbol": "APP",
@@ -1547,7 +1624,8 @@
       "upgrade_trigger": "200일선($403.6) 거래량 동반 종가 돌파 안착 시 TH_SUB_CASH_PLATFORM LONG_ACTIONABLE 승격",
       "downgrade_trigger": "50일선($322.6) 이탈 시 반등 실패로 제외 검토",
       "source": "이관·스캐너 통과",
-      "asof": "2026-12-07"
+      "asof": "2026-12-07",
+      "industry": "Technology / Mobile Advertising & AdTech Software Platform"
     },
     {
       "symbol": "PLTR",
@@ -1560,7 +1638,8 @@
       "upgrade_trigger": "50일선($181.7) 거래량 동반 종가 재돌파 시 TH_SUB_CASH_PLATFORM LONG_ACTIONABLE 승격",
       "downgrade_trigger": "200일선($155.6) 이탈 시 보류 철회",
       "source": "주간 스캐너 통과",
-      "asof": "2026-12-07"
+      "asof": "2026-12-07",
+      "industry": "Technology / Enterprise AI Software Platform"
     },
     {
       "symbol": "AMD",
@@ -1573,7 +1652,8 @@
       "upgrade_trigger": "50일선($530.9) 회복 또는 SMH $480 돌파 동반 시 LONG_ACTIONABLE 승격 검토",
       "downgrade_trigger": "200일선($440.4) 종가 이탈 시 반도체 온도계로 강등",
       "source": "이관(이야기 종목)",
-      "asof": "2026-12-07"
+      "asof": "2026-12-07",
+      "industry": "Technology / Semiconductors · CPU & GPU"
     },
     {
       "symbol": "MPWR",
@@ -1586,7 +1666,8 @@
       "upgrade_trigger": "직전 고점 매물대 돌파 + 반도체 섹터(SMH) 안정 동반 시 LONG_ACTIONABLE 승격 검토",
       "downgrade_trigger": "200일선($1,337) 2거래일 연속 이탈 시 제외 검토",
       "source": "이관(전력반도체)",
-      "asof": "2026-12-07"
+      "asof": "2026-12-07",
+      "industry": "Technology / Semiconductors · Analog Power Management"
     },
     {
       "symbol": "ICLR",
@@ -1599,7 +1680,8 @@
       "upgrade_trigger": "헬스케어·CRO 신규 시나리오 편성 및 차기 수주잔고 상향 확인 시 재심사",
       "downgrade_trigger": "차트 작업대 제외·옛 선 아카이브",
       "source": "이관(추가 관찰)",
-      "asof": "2026-12-07"
+      "asof": "2026-12-07",
+      "industry": "Healthcare / Clinical Research Organization (CRO)"
     },
     {
       "symbol": "VRT",
@@ -1664,7 +1746,8 @@
       "upgrade_trigger": "200일선 회복 시 재심사",
       "downgrade_trigger": "차트 작업대 및 SUB 시나리오 제외",
       "source": "이관(시공·전기)",
-      "asof": "2026-12-07"
+      "asof": "2026-12-07",
+      "industry": "Industrials / Engineering & Construction · Data Center Civil Infrastructure"
     },
     {
       "symbol": "MTZ",
@@ -2107,5 +2190,10 @@
       "to_role": "PRUNE",
       "reason": "활성 시나리오 미연결 고아 종목 정리 — 옛 작도 백업 보관 후 차트 작업대 제외"
     }
-  ]
+  ],
+  "scope_check": {
+    "passed": true,
+    "checked_links": 14,
+    "mismatches": []
+  }
 }

@@ -71,15 +71,16 @@ def default_active_theses(asof: str):
         {
             "id": "TH_MAIN_CYBER",
             "role": "MAIN",
-            "title": "고금리·수출 규제 속 실적 확인형 사이버보안·AI 활용주 우위",
+            "title": "고금리·수출 규제 속 실적 확인형 순수 사이버보안 우위",
             "direction": "LONG",
-            "target_scope": "사이버보안·실적 AI 소프트웨어",
+            "target_scope": "순수 사이버보안",
+            "allowed_industries": ["cybersecurity", "security", "network security", "endpoint", "identity", "사이버보안", "보안"],
             "macro_stance": "HIGHER_FOR_LONGER",
-            "premise": "매크로(미 2년물 4.86%·실질금리 주도 상승)와 신용 내러티브(AI 데이터센터 채권 가산금리 +118bp), 그리고 정치/정책 이해관계(대중 반도체 수출 규제 및 상원 청문회 압박)가 맞물려 하드웨어 변동성이 커진 사이, 기업 보안·플랫폼 실적주로 자금이 방어적으로 이동해요.",
+            "premise": "매크로(미 2년물 4.86%·실질금리 주도 상승)와 신용 내러티브(AI 데이터센터 채권 가산금리 +118bp), 그리고 정치/정책 이해관계(대중 반도체 수출 규제 및 상원 청문회 압박)가 맞물려 하드웨어 변동성이 커진 사이, 필수 보안 예산 집행이 확인된 순수 사이버보안으로 자금이 이동해요.",
             "target_stocks": [
                 {"ticker": "PANW", "reason": "매출·연간 가이던스 동반 상향, AI 도입 확산에 따른 필수 보안 예산 방어"},
                 {"ticker": "FTNT", "reason": "완만한 마진 개선과 상대적 저이격 추세 유지"},
-                {"ticker": "ABNB", "reason": "설비투자 부담이 적은 플랫폼 현금흐름과 120억 달러 자사주 매입 여력"},
+                {"ticker": "CRWD", "reason": "엔드포인트 보안 매출 성장 및 거래대금 최상위 주도"},
             ],
             "invalidation_rule": "PANW 사용자 지지 박스 하단을 2거래일 연속 종가 이탈하거나 차기 실적 이익 추정치가 하향 전환되면 즉시 철회해요.",
             "linked_chart_ids": ["ln_panw_box"],
@@ -100,6 +101,7 @@ def default_active_theses(asof: str):
             "title": "미국 하원 인허가 개혁법 통과에 따른 전력망 시공 재평가 관찰",
             "direction": "LONG",
             "target_scope": "전력망 시공·전기 인력",
+            "allowed_industries": ["engineering", "construction", "electrical", "grid", "power", "infrastructure", "전력망", "시공", "전기"],
             "macro_stance": "HIGHER_FOR_LONGER",
             "premise": "정치/정책 이해관계(하원 송전선 인허가 개혁법 249-176 통과·소송 기한 6년→150일 단축)가 고금리 환경에서도 전력망 투자 가시성을 열어주어, 200일선 회복 뒤 사흘째 안착을 시험해요.",
             "target_stocks": [
@@ -121,10 +123,11 @@ def default_active_theses(asof: str):
         },
         {
             "id": "TH_SUB_SEMI_WAIT",
-            "role": "SUB",
+            "role": "WATCH_AXIS",
             "title": "반도체(SMH) $480 저항선 아래 변동성 소화 및 수출 규제 경계",
             "direction": "NEUTRAL",
             "target_scope": "반도체 하드웨어(SMH)",
+            "allowed_industries": ["semiconductor", "semiconductors", "memory", "foundry", "chip", "반도체", "메모리"],
             "macro_stance": "HIGHER_FOR_LONGER",
             "premise": "한국 11월 반도체 수출 629.8억 달러 사상 최대에도, 정치/정책 이해관계(11/19 수출 규정·12/3 엔비디아 상원 청문회)와 최상위 GPU 임대료 하락 보도가 반등 고점 $480 돌파를 막고 있어요.",
             "target_stocks": [
@@ -188,23 +191,65 @@ def default_daily_claims():
     ]
 
 
+KNOWN_INDUSTRY_META = {
+    "PANW": "Technology / Cybersecurity · Network Security",
+    "FTNT": "Technology / Cybersecurity · Network Security",
+    "CRWD": "Technology / Cybersecurity · Endpoint Security",
+    "OKTA": "Technology / Cybersecurity · Identity Security",
+    "ABNB": "Consumer Cyclical / Travel Platform · Online Lodging & Hospitality",
+    "U": "Technology / Real-Time 3D Engine & AdTech Gaming Platform",
+    "APP": "Technology / Mobile Advertising & AdTech Software Platform",
+    "PLTR": "Technology / Enterprise AI Software Platform",
+    "RCL": "Consumer Cyclical / Leisure Travel & Cruise Hospitality",
+    "PWR": "Industrials / Engineering & Construction · North America Grid Power Infrastructure",
+    "EME": "Industrials / Engineering & Construction · Electrical Contracting",
+    "GEV": "Industrials / Power Generation & Grid Equipment",
+    "ETN": "Industrials / Electrical Equipment & Power Management",
+    "CRWV": "Technology / Neocloud · AI Data Center Cloud Infrastructure",
+    "ORCL": "Technology / Database & Cloud Data Center Infrastructure Software",
+    "SMH": "ETF / Semiconductors Hardware",
+    "NVDA": "Technology / Semiconductors · AI GPU",
+    "AVGO": "Technology / Semiconductors · Custom ASIC & Networking",
+    "AMD": "Technology / Semiconductors · CPU & GPU",
+    "MU": "Technology / Semiconductors · Memory & HBM",
+    "TXN": "Technology / Semiconductors · Analog",
+    "MPWR": "Technology / Semiconductors · Analog Power Management",
+    "ANT": "Technology / Frontier AI Model Lab · Software",
+    "SPCX": "Industrials / Aerospace & Satellite Launch",
+    "IGV": "ETF / Enterprise Software",
+    "DHI": "Consumer Cyclical / Homebuilding & Construction",
+    "ICLR": "Healthcare / Clinical Research Organization (CRO)",
+    "STRL": "Industrials / Engineering & Construction · Data Center Civil Infrastructure",
+}
+
+
 def check_exclusivity(theses: list) -> dict:
     """
-    복수 시나리오 방향 배타 & 매크로 전제 충돌 검사기 (감사관 12번 규칙의 코드 강제판).
+    복수 시나리오 방향 배타 & 매크로 전제 충돌 & 관망 축 분리 검사기 (감사관 12·18번 규칙의 코드 강제판).
     - 금지 1: 동일 target_scope(또는 동일 대표 종목)에 LONG과 SHORT 동시 주장
     - 금지 2: 정면 충돌하는 macro_stance(매파 고금리 vs 비둘기 금리급락) 동시 전제
-    - 규칙 3: MAIN 시나리오는 최대 1개, SUB 시나리오는 방향성(LONG/SHORT) 최대 3개(관망 NEUTRAL 포함 최대 4개)
+    - 규칙 3: MAIN 최대 1개(방향성), SUB 최대 3개(방향성 LONG/SHORT 전용), NEUTRAL 관망 묶음은 WATCH_AXIS로 분리
     """
     active_t = [t for t in (theses or []) if t.get("status") not in ("훼손(철회)", "적중(완료)", "폐기")]
     conflicts = []
 
     mains = [t["id"] for t in active_t if t.get("role") == "MAIN"]
     subs = [t["id"] for t in active_t if t.get("role") == "SUB"]
-    dir_subs = [t["id"] for t in active_t if t.get("role") == "SUB" and str(t.get("direction", "")).upper() in ("LONG", "SHORT")]
+    watch_axes = [t["id"] for t in active_t if t.get("role") == "WATCH_AXIS"]
+    neutral_in_sub = [
+        t["id"] for t in active_t
+        if t.get("role") == "SUB" and str(t.get("direction", "")).upper() == "NEUTRAL"
+    ]
     if len(mains) > 1:
         conflicts.append({"code": "MULTIPLE_MAIN", "message": f"대표 시나리오(MAIN)가 2개 이상입니다: {mains}"})
-    if len(dir_subs) > 3 or len(subs) > 4:
-        conflicts.append({"code": "TOO_MANY_SUB", "message": f"추가 시나리오(SUB)가 허용 범위(방향성 최대 3개·관망 포함 최대 4개)를 초과했습니다({len(subs)}개): {subs}"})
+    if len(subs) > 3:
+        conflicts.append({"code": "TOO_MANY_SUB", "message": f"방향성 추가 시나리오(SUB)가 3개를 초과했습니다({len(subs)}개): {subs}"})
+    if neutral_in_sub:
+        conflicts.append({
+            "code": "NEUTRAL_IN_SUB_SLOT",
+            "ids": neutral_in_sub,
+            "message": f"직접 방향성 없는 관망 묶음({neutral_in_sub})이 SUB 슬롯을 점유하고 있어요. role: 'WATCH_AXIS'로 분리해야 해요.",
+        })
 
     # 1) 동일 섹터·자산군 LONG vs SHORT 충돌 검사
     for i in range(len(active_t)):
@@ -238,7 +283,97 @@ def check_exclusivity(theses: list) -> dict:
             "message": f"매크로 전제가 정면 충돌해요: 고금리·인플레 전제({hawk_ids}) vs 디스인플레·금리급락 전제({dove_ids}). 충돌 시나리오 중 하나를 철회해야 해요.",
         })
 
-    return {"passed": len(conflicts) == 0, "active_main": len(mains), "active_sub": len(subs), "conflicts": conflicts}
+    return {
+        "passed": len(conflicts) == 0,
+        "active_main": len(mains),
+        "active_sub": len(subs),
+        "active_watch_axis": len(watch_axes),
+        "conflicts": conflicts,
+    }
+
+
+def check_scope_consistency(theses: list, stock_role_judgments: list = None, facts_doc: dict = None) -> dict:
+    """
+    시나리오별 허용 업종(allowed_industries)과 연결 종목의 실제 업종(sector/industry) 불일치 자동 검수기.
+    - 억지 라벨링(Scope Mismatch) 탐지 시 경고를 반환(감사관 18번 REJECT 연동).
+    - 비교 온도계(role_verdict == 'THERMOMETER')는 보조 비교 지표이므로 핵심 편입 검증(target_stocks / ACTIONABLE / WATCH_ONLY)에서 제외.
+    """
+    meta_by_sym = dict(KNOWN_INDUSTRY_META)
+
+    # facts_doc(track_d_candidates / tv_scanner / funnel_candidates)에서 실시간 업종 보강
+    for src_key in ("track_d_candidates", "tv_scanner", "funnel_candidates"):
+        for row in ((facts_doc or {}).get(src_key) or []):
+            if isinstance(row, dict) and row.get("ticker"):
+                sym = str(row["ticker"]).upper()
+                sec = str(row.get("sector") or "").strip()
+                ind = str(row.get("industry") or "").strip()
+                if sec or ind:
+                    combined = f"{sec} / {ind}".strip(" /")
+                    meta_by_sym[sym] = f"{meta_by_sym.get(sym, '')} | {combined}".strip(" |")
+
+    # stock_role_judgments에 기록된 industry/sector도 반영
+    for j in (stock_role_judgments or []):
+        if isinstance(j, dict) and j.get("symbol"):
+            sym = str(j["symbol"]).upper()
+            if j.get("industry") or j.get("sector"):
+                extra = f"{j.get('sector', '')} / {j.get('industry', '')}".strip(" /")
+                meta_by_sym[sym] = f"{meta_by_sym.get(sym, '')} | {extra}".strip(" |")
+
+    active_t = [t for t in (theses or []) if t.get("status") not in ("훼손(철회)", "적중(완료)", "폐기")]
+    t_by_id = {t["id"]: t for t in active_t if t.get("id")}
+
+    mismatches = []
+    checked = 0
+    seen_pairs = set()
+
+    def _inspect(th: dict, sym: str, source_tag: str):
+        nonlocal checked
+        allowed = [str(k).strip().lower() for k in (th.get("allowed_industries") or []) if str(k).strip()]
+        if not allowed:
+            return
+        pair = (th["id"], sym)
+        if pair in seen_pairs:
+            return
+        seen_pairs.add(pair)
+        meta_str = meta_by_sym.get(sym, "")
+        if not meta_str:
+            return
+        checked += 1
+        meta_low = meta_str.lower()
+        if not any(kw in meta_low for kw in allowed):
+            mismatches.append({
+                "code": "SCOPE_MISMATCH",
+                "thesis_id": th["id"],
+                "target_scope": th.get("target_scope", ""),
+                "symbol": sym,
+                "source": source_tag,
+                "stock_industry": meta_str,
+                "allowed_industries": th.get("allowed_industries", []),
+                "message": (
+                    f"[억지 라벨링 경고] {sym}({meta_str})은(는) {th['id']}({th.get('target_scope')})의 "
+                    f"허용 업종({', '.join(th.get('allowed_industries', [])[:4])})과 불일치해요. "
+                    f"별도 SUB 시나리오로 분리하거나 linked_thesis_id: null로 전환하세요."
+                ),
+            })
+
+    # 1) 시나리오 target_stocks 검증
+    for th in active_t:
+        for st in (th.get("target_stocks") or []):
+            sym = str(st.get("ticker", "")).upper() if isinstance(st, dict) else str(st).upper()
+            if sym:
+                _inspect(th, sym, "target_stocks")
+
+    # 2) stock_role_judgments 연결 검증 (비교용 THERMOMETER 및 PRUNE 제외)
+    for j in (stock_role_judgments or []):
+        verdict = str(j.get("role_verdict", "")).upper()
+        tid = j.get("linked_thesis_id")
+        sym = str(j.get("symbol", "")).upper()
+        if not sym or not tid or tid not in t_by_id:
+            continue
+        if verdict in ("LONG_ACTIONABLE", "SHORT_ACTIONABLE", "WATCH_ONLY"):
+            _inspect(t_by_id[tid], sym, f"role_judgment:{verdict}")
+
+    return {"passed": len(mismatches) == 0, "checked_links": checked, "mismatches": mismatches}
 
 
 def compute_days_active(started_at: str, asof: str) -> int:
@@ -389,7 +524,7 @@ def sync_theses_with_boxes_and_judge(ledger_doc: dict, archive_doc: dict, neon_d
         elif tid:
             target = next((t for t in theses if t["id"] == tid), None)
             if target:
-                for k in ("title", "role", "direction", "target_scope", "macro_stance", "premise", "target_stocks", "invalidation_rule", "linked_chart_ids", "status"):
+                for k in ("title", "role", "direction", "target_scope", "allowed_industries", "macro_stance", "premise", "target_stocks", "invalidation_rule", "linked_chart_ids", "status"):
                     if k in upd and upd[k] is not None:
                         target[k] = upd[k]
                 if upd.get("why_broken"):
@@ -551,6 +686,7 @@ def sync_theses_with_boxes_and_judge(ledger_doc: dict, archive_doc: dict, neon_d
         })
         ex["passed"] = False
     ledger_doc["exclusivity_check"] = ex
+    ledger_doc["scope_check"] = check_scope_consistency(ledger_doc["theses"], ledger_doc.get("stock_role_judgments"), facts_doc)
     return auto_pivots
 
 
@@ -570,12 +706,16 @@ def apply_stress_tests(ledger_doc: dict, archive_doc: dict, neon_doc: dict, fact
         "pivots": list(thesis_pivots),
         "warnings": [],
         "exclusivity": ledger_doc["exclusivity_check"],
+        "scope_check": ledger_doc.get("scope_check", {"passed": True, "checked_links": 0, "mismatches": []}),
         "scorecard": ledger_doc["scorecard"],
     }
 
     if not ledger_doc["exclusivity_check"]["passed"]:
         for c in ledger_doc["exclusivity_check"]["conflicts"]:
             stats["warnings"].append(f"[배타성 위반 · REJECT] {c['message']}")
+    if not stats["scope_check"].get("passed", True):
+        for m in stats["scope_check"].get("mismatches", []):
+            stats["warnings"].append(f"[업종 범위 위반 · REJECT] {m['message']}")
 
     for t in tests:
         tier = str(t.get("tier", "A")).upper().replace("TIER", "").strip()
@@ -716,6 +856,7 @@ def sync_bundle_ledger(bundle_path: str, ledger_doc: dict, archive_doc: dict, ne
         "weekly_predictions": ledger_doc.get("weekly_predictions", []),
         "weekly_prediction_scorecard": ledger_doc.get("weekly_prediction_scorecard", {}),
         "exclusivity_check": ledger_doc.get("exclusivity_check", {"passed": True, "conflicts": []}),
+        "scope_check": ledger_doc.get("scope_check", {"passed": True, "checked_links": 0, "mismatches": []}),
         "active": ledger_doc.get("active", []),
         "archive": archive_doc.get("archived", []),
         "today_pivots": ledger_doc.get("today_pivots", []),
@@ -784,7 +925,39 @@ def run_simulation():
     ]
     chk2 = check_exclusivity(macro_bad)
     assert not chk2["passed"] and any(c["code"] == "MACRO_STANCE_CONFLICT" for c in chk2["conflicts"]), "Opposing macro stances must be rejected"
-    print("  [PASS 1/3] 방향 배타 & 매크로 전제 충돌 검수: 정상 통과 · 동일섹터 롱/숏 REJECT · 매크로 충돌 REJECT 확인")
+
+    # NEUTRAL이 SUB 슬롯을 점유하면 차단, WATCH_AXIS로 분리하면 정상 통과 검증
+    neutral_sub_bad = [
+        {"id": "T_WAIT", "role": "SUB", "direction": "NEUTRAL", "target_scope": "반도체", "macro_stance": "HIGHER_FOR_LONGER", "target_stocks": [{"ticker": "SMH"}], "status": "유지"},
+    ]
+    chk_ns = check_exclusivity(neutral_sub_bad)
+    assert not chk_ns["passed"] and any(c["code"] == "NEUTRAL_IN_SUB_SLOT" for c in chk_ns["conflicts"]), "NEUTRAL in SUB must be rejected"
+    print("  [PASS 1/4] 방향 배타 · 매크로 충돌 · WATCH_AXIS 슬롯 분리: 정상 통과 · 동일섹터/매크로/관망SUB 위반 REJECT 확인")
+
+    # 1-B. 업종 범위 일치(Scope Mismatch · 억지 라벨링) 자동 차단 + 실전 ledger.json 검수
+    scope_bad_theses = [
+        {
+            "id": "TH_MAIN_CYBER", "role": "MAIN", "direction": "LONG", "target_scope": "순수 사이버보안",
+            "allowed_industries": ["cybersecurity", "security", "사이버보안", "보안"],
+            "target_stocks": [{"ticker": "PANW"}, {"ticker": "ABNB"}], "status": "유지",
+        }
+    ]
+    sc_bad = check_scope_consistency(scope_bad_theses)
+    assert not sc_bad["passed"] and any(m["symbol"] == "ABNB" and m["code"] == "SCOPE_MISMATCH" for m in sc_bad["mismatches"]), "ABNB in CYBER must trigger SCOPE_MISMATCH"
+
+    if os.path.exists(LEDGER_PATH):
+        live_ledger = load_json(LEDGER_PATH, {})
+        live_facts = load_json(FACTS_PATH, {})
+        live_ex = check_exclusivity(live_ledger.get("theses", []))
+        live_sc = check_scope_consistency(live_ledger.get("theses", []), live_ledger.get("stock_role_judgments", []), live_facts)
+        assert live_ex["passed"], f"Live ledger exclusivity failed: {live_ex}"
+        assert live_sc["passed"], f"Live ledger scope mismatch: {live_sc}"
+        print(
+            f"  [PASS 2/4] 업종 범위 일치(Scope Mismatch): ABNB→CYBER 억지 라벨링 REJECT 확인 · "
+            f"실전 ledger.json PASS (MAIN {live_ex['active_main']}/SUB {live_ex['active_sub']}/WATCH_AXIS {live_ex['active_watch_axis']}, 검수 {live_sc['checked_links']}건 일치)"
+        )
+    else:
+        print("  [PASS 2/4] 업종 범위 일치(Scope Mismatch): ABNB→CYBER 억지 라벨링 REJECT 확인")
 
     # 2. 5상태 박스·휩쏘 정밀 판독 테스트
     box = {
@@ -803,7 +976,7 @@ def run_simulation():
     for expected, bars in cases:
         res = collect_mod.judge_user_line(box, bars)
         assert res["box_state"] == expected, f"Expected {expected}, got {res['box_state']}"
-    print("  [PASS 2/3] 5상태 박스·휩쏘 판정: IN_BOX · BREAKOUT_UP · WHIPSAW(당일/익일) · BREACH_DAY1 · INVALIDATED 6/6 통과")
+    print("  [PASS 3/4] 5상태 박스·휩쏘 판정: IN_BOX · BREAKOUT_UP · WHIPSAW(당일/익일) · BREACH_DAY1 · INVALIDATED 6/6 통과")
 
     # 3. 장부 자동 누적 + 휩쏘 방어 유지 + 이탈 확정 즉시 아카이브 + 채점 성적표 + 멱등성
     with tempfile.TemporaryDirectory() as tmp:
@@ -841,7 +1014,7 @@ def run_simulation():
         # 멱등성 재실행
         apply_stress_tests(ledger_doc, archive_doc, sim_neon, sim_facts)
         assert len([a for a in archive_doc["archived_theses"] if a["id"] == "TH_SUB_POWER"]) == 1
-        print(f"  [PASS 3/3] 장부 자동 연동: TH_MAIN_CYBER(휩쏘 방어 유지) · TH_SUB_POWER(이탈 확정→아카이브) · 성적표({ledger_doc['scorecard']['hit_rate_pct']}%) · 멱등성 통과")
+        print(f"  [PASS 4/4] 장부 자동 연동: TH_MAIN_CYBER(휩쏘 방어 유지) · TH_SUB_POWER(이탈 확정→아카이브) · 성적표({ledger_doc['scorecard']['hit_rate_pct']}%) · 멱등성 통과")
 
     print("=== [SIMULATION v2.2] ALL ASSERTIONS PASSED ===")
 

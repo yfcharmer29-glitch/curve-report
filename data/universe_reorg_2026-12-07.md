@@ -3,7 +3,7 @@
 - **백업 위치:** `data/legacy_archive/backup_pre_reorg_2026-12-07/`
 - **분리 보관된 옛 작도:** `data/legacy_archive/pruned_lines_2026-12-07.json` (14개 선 — ICLR 1선 추가 아카이브)
 - **최종 차트 작업대 종목:** 총 44종 (선물·거시 18종 + 정예 주식·ETF 26종: 롱 6 · 숏 2 · 온도계 12 · 보류 6 / 제외 36종)
-- **활성 시나리오 (배타 검수 PASS · MAIN 1 + 방향성 SUB 3 + 관망 SUB 1):** `TH_MAIN_CYBER`(순수 보안 롱) · `TH_SUB_CASH_PLATFORM`(현금창출 플랫폼 롱) · `TH_SUB_POWER`(전력망 시공 롱 — 부채 의존 네오클라우드 숏과 경계 명시) · `TH_SUB_AI_DEBT_SHORT`(AI 부채 사슬 숏) · `TH_SUB_SEMI_WAIT`(반도체 관망)
+- **활성 시나리오 (방향 배타 PASS · 업종 일치 Scope Check PASS 14/14건 · MAIN 1 + SUB 3 + WATCH_AXIS 1):** `TH_MAIN_CYBER`(MAIN · 순수 보안 롱) · `TH_SUB_CASH_PLATFORM`(SUB · 현금창출 플랫폼 롱) · `TH_SUB_POWER`(SUB · 전력망 시공 롱 — 부채 의존 네오클라우드 숏과 경계 명시) · `TH_SUB_AI_DEBT_SHORT`(SUB · AI 부채 사슬 숏) · `TH_SUB_SEMI_WAIT`(WATCH_AXIS · 반도체 관망 축)
 
 | 종목 | 기존 출처 | 트랙 | 최종 판정 | 연결 시나리오 | 핵심 사유 & 전환 조건 |
 |---|---|---|---|---|---|

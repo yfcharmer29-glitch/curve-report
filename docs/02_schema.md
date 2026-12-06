@@ -298,9 +298,10 @@
     {
       "id": "TH_MACRO_MAIN",
       "role": "MAIN",
-      "title": "고금리·AI 부채 경계 속 실적 확인형 보안·소프트웨어 우위",
+      "title": "고금리·AI 부채 경계 속 실적 확인형 순수 사이버보안 우위",
       "direction": "LONG",
-      "target_scope": "사이버보안·실적 AI 소프트웨어",
+      "target_scope": "순수 사이버보안",
+      "allowed_industries": ["cybersecurity", "security", "network security", "endpoint", "identity", "사이버보안", "보안"],
       "macro_stance": "HIGHER_FOR_LONGER",
       "premise": "매크로(2년물 4.86%, 실질금리 주도 상승) + 내러티브(AI 빚 사슬 경계) + 정치/정책 이해관계(반도체 대중 수출 규제·상원 청문회 압박 속 기업 보안 지출 방어)",
       "target_stocks": [
@@ -329,11 +330,18 @@
     }
   ],
   "scorecard": { "graded": 5, "hit": 4, "whipsaw_defended": 1, "invalidated": 0, "hit_rate_pct": 80.0 },
-  "exclusivity_check": { "passed": true, "conflicts": [] },
+  "exclusivity_check": { "passed": true, "active_main": 1, "active_sub": 3, "active_watch_axis": 1, "conflicts": [] },
+  "scope_check": { "passed": true, "checked_links": 11, "mismatches": [] },
   "active": []
 }
 ```
 
+- **역할 슬롯 분리 (`MAIN` · `SUB` · `WATCH_AXIS`):**
+  - `MAIN`(최대 1개)·`SUB`(최대 3개)은 실제 방향성(`LONG` 또는 `SHORT`)이 선 활성 시나리오에만 배정해요.
+  - 직접 진입 후보 없이 온도계·대기주만 추적하는 `NEUTRAL` 묶음(예: `TH_SUB_SEMI_WAIT`)은 `role: "WATCH_AXIS"`(관망 축)로 분리해 `SUB` 슬롯을 점유하지 않게 해요.
+- **시나리오 범위 일치(`Scope Mismatch`) 차단 & 자동 분화(Auto-Spawn):**
+  - 모든 시나리오는 `target_scope`와 `allowed_industries[]`를 명시하며, 종목의 실제 업종(`sector`·`industry`)이 불일치하면 `update_ledger.py`가 경고를 띄우고 감사관(`4_auditor.md` 18번)이 즉시 `REJECT`해요.
+  - 기존 시나리오에 안 맞는 유망/보유 종목이 공통 논리로 2개 이상 모이면 새 `SUB` 시나리오를 자동 신설하고, 단일 종목이면 `linked_thesis_id: null`(독립 관찰 후보)로 유지해요.
 - **방향 배타 금지 규칙 (코드·감사관 이중 강제):**
   1) 동일 `target_scope`에 `LONG`과 `SHORT`가 공존하면 `exclusivity_check.passed = false` → 감사관 즉시 `REJECT`.
   2) `macro_stance` 정면 충돌 쌍(`HIGHER_FOR_LONGER`/`REFLATION` vs `DISINFLATION_CUTS`/`RECESSION_EASING`)이 활성 시나리오에 동시 존재하면 `REJECT`.

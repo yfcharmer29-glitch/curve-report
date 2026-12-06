@@ -393,6 +393,7 @@
     const claimsList = ledgerData?.claims || [];
     const sc = ledgerData?.scorecard || { graded: 0, hit: 0, whipsaw_defended: 0, wrong_invalidated: 0, hit_rate_pct: null, small_sample: true };
     const exChk = ledgerData?.exclusivity_check || { passed: true, conflicts: [] };
+    const scChk = ledgerData?.scope_check || { passed: true, mismatches: [] };
 
     const liveBoxForThesis = (th) => {
       const linked = lines.filter(l => (l.thesis_id && l.thesis_id === th.id) || (th.linked_chart_ids || []).includes(l.id));
@@ -418,7 +419,8 @@
             <h2 class="tb-h2">${isWeekly ? '진행 중인 핵심 시나리오 (MAIN · SUB)' : '진행 중인 핵심 시나리오 &amp; 어제 주장 채점판'}</h2>
           </div>
           <div class="tb-badges">
-            ${U.toneChip(exChk.passed ? '방향 배타 검수 통과' : '방향 충돌 감지', exChk.passed ? 'up' : 'down')}
+            ${U.toneChip(exChk.passed ? '방향 배타 통과' : '방향 충돌 감지', exChk.passed ? 'up' : 'down')}
+            ${U.toneChip(scChk.passed ? '업종 일치 통과' : '억지 라벨링 경고', scChk.passed ? 'up' : 'down')}
             <span class="chip tnum">채점 ${sc.graded}건 · 방어포함 적중률 ${sc.hit_rate_pct === null ? '-' : sc.hit_rate_pct + '%'}${sc.small_sample ? ' (표본 부족 · 참고용)' : ''}</span>
           </div>
         </div>
@@ -428,10 +430,13 @@
             const bm = lb.state ? BOX_META[lb.state] : null;
             const liveStatus = lb.state === 'WHIPSAW_RECOVERED' ? '휩쏘 방어' : (lb.state === 'INVALIDATED' ? '훼손(철회)' : (th.status || '유지'));
             const stTone = liveStatus === '강화' || liveStatus === '휩쏘 방어' ? 'up' : liveStatus === '약화' ? 'warn' : liveStatus === '훼손(철회)' ? 'down' : 'neutral';
+            const isMain = th.role === 'MAIN';
+            const isWatch = th.role === 'WATCH_AXIS';
+            const roleLabel = isWatch ? '관망 축' : (th.role || 'SUB');
             return `
-              <div class="tb-card ${th.role === 'MAIN' ? 'is-main' : ''}">
+              <div class="tb-card ${isMain ? 'is-main' : isWatch ? 'is-watch' : ''}">
                 <div class="tb-top">
-                  <span class="tb-role ${th.role === 'MAIN' ? 'is-main' : ''}">${esc(th.role || 'SUB')}</span>
+                  <span class="tb-role ${isMain ? 'is-main' : isWatch ? 'is-watch' : ''}">${esc(roleLabel)}</span>
                   <span class="chip">${esc(th.direction || 'NEUTRAL')}</span>
                   <span class="muted small">${esc(th.target_scope || '')}</span>
                   <span class="tb-right">
