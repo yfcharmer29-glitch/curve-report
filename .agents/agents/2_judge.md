@@ -42,7 +42,19 @@ model: Gemini 4 Neon
   - **Tier C (반박 불가 · `INVALIDATED`):** 억지 변명 금지, 즉시 `훼손(철회)` + `pivot_action`(`archive_id`, `why_broken`, `new_hypothesis` 또는 `new_thesis`).
 
 ### 5. 뉴스 검증 · 레드팀 경고
-- 출처 2단계 원칙 준수. 모든 강한 의견/레드팀 경고에는 `invalidation`(반증 차트 기준) 필수. 결과를 `data/neon_judge.json`에 저장한다.
+- 출처 2단계 원칙 준수. 모든 강한 의견/레드팀 경고에는 `invalidation`(반증 차트 기준) 필수.
+
+### 6. 동적 종목 역할 판정 엔진 (`stock_role_judgments[]` · 5분류 · 매 발행 동적 재판정)
+- **영구 하드코딩 금지:** 특정 종목(예: `ANT` 등)을 영구 온도계로 고정하지 말고, 매 발행마다 최신 데이터·추세·수급·실적·매크로 논리로 역할을 동적 재판정한다.
+- 활성 시나리오 종목, 트랙 A/B/C/D(`facts.track_d_candidates` 대형 신규상장·거래대금 최상위 주도주 포함) 통과 종목, 차트 작업대 종목에 대해 아래 **`stock_role_judgments[]`**를 필수 산출한다:
+  - **`role_verdict` 5분류:**
+    1) `LONG_ACTIONABLE` (**롱 관찰 후보**): 현 매크로·내러티브 부합 + 추세 생존 + 실적/구조적 수요 확인 + 차트 방어선 명확 → 활성 `MAIN`/`SUB` 롱 시나리오 편입 대상.
+    2) `SHORT_ACTIONABLE` (**숏 관찰 후보**): 구조적 훼손·부채 사슬 직격·매출 잠식 + 추세 훼손(200일선·주요 지지 이탈) 확인 → 활성 `SUB` 숏(하방) 시나리오 편입 대상 (**같은 섹터·매크로 축 방향 배타 엄수**).
+    3) `THERMOMETER` (**온도계**): 시장·신용·섹터 방향을 가르는 핵심 지표라 반드시 추적해야 하지만, 추세 훼손·초고이격·신규 상장(차트 이력 부족)·지수 편입/락업 수급 착시 때문에 지표로만 쓰는 대상.
+    4) `WATCH_ONLY` (**보류 유지**): 논리는 맞지만 실적 발표·1차 출처·차트 돌파 확인 전까지 대기하는 대상.
+    5) `PRUNE` (**제외 권고 / 아카이브**): 현재 논리와 무관해졌거나 섹터 내 중복 하위 종목으로 추적 가치가 사라진 대상.
+  - **필수 필드:** `symbol`, `track`(`A`/`B`/`C`/`D`), `role_verdict`, `direction`(`LONG` | `SHORT` | `NEUTRAL`), `linked_thesis_id`, `role_reason`(1~2문장), `signal_link`(온도계 측정 대상), `upgrade_trigger`(`THERMOMETER`·`WATCH_ONLY`가 `LONG_ACTIONABLE`/`SHORT_ACTIONABLE`로 승격되는 구체적 가격·수급·실적 조건 — **온도계 누락 금지**), `downgrade_trigger`(`ACTIONABLE`이 강등 또는 철회되는 구체적 조건).
+  - 결과를 `data/neon_judge.json`에 저장하면 `update_ledger.py`가 직전 판정 대비 역할 변화를 `role_changes[]`에 자동 누적한다.
 
 ## 금지
 - 새 숫자 계산 금지. PER 평가 금지. 매매 지시 표현 금지. 근거 없는 억지 반박 금지. 동일 섹터 롱/숏 양다리·매크로 전제 충돌 금지.

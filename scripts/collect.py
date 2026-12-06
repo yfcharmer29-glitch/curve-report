@@ -773,7 +773,115 @@ def bump_index_bundle_cache(version_tag=None):
             f.write(new_html)
 
 
-def sync_bundle_facts(macro_atlas, line_hits=None, futures_hits=None, market_date=None, report_date=None, futures_regime=None, yf_bars=None, replace_syms=None):
+def compute_ipo_metrics(bars):
+    """상장 1년 미만(200일선/50일선 부재) 신규 상장주 전용 지표를 자동 계산해요."""
+    if not bars or len(bars) < 2:
+        return None
+    closes = [float(b["close"]) for b in bars if b.get("close") is not None]
+    if not closes:
+        return None
+    first_close = closes[0]
+    last_close = closes[-1]
+    post_high = max(float(b.get("high") or b["close"]) for b in bars)
+    ma5 = sum(closes[-5:]) / min(5, len(closes))
+    ma10 = sum(closes[-10:]) / min(10, len(closes))
+    ma20 = sum(closes[-20:]) / min(20, len(closes))
+    dv_slice = bars[-min(20, len(bars)):]
+    avg_dv = sum(float(b["close"]) * float(b.get("volume") or 0) for b in dv_slice) / len(dv_slice)
+    return {
+        "ipo_date": bars[0]["time"],
+        "bars_count": len(bars),
+        "first_day_close": round(first_close, 2),
+        "last_close": round(last_close, 2),
+        "chg_from_first_day_pct": round((last_close / first_close - 1.0) * 100.0, 2) if first_close else None,
+        "post_ipo_high": round(post_high, 2),
+        "drawdown_from_post_ipo_high_pct": round((last_close / post_high - 1.0) * 100.0, 2) if post_high else None,
+        "ma5": round(ma5, 2),
+        "ma10": round(ma10, 2),
+        "ma20": round(ma20, 2),
+        "vs_ma5_pct": round((last_close / ma5 - 1.0) * 100.0, 2) if ma5 else None,
+        "vs_ma10_pct": round((last_close / ma10 - 1.0) * 100.0, 2) if ma10 else None,
+        "vs_ma20_pct": round((last_close / ma20 - 1.0) * 100.0, 2) if ma20 else None,
+        "avg_daily_dollar_vol_usd_bn": round(avg_dv / 1e9, 2),
+    }
+
+
+def fetch_track_d_candidates(limit_rank=30, min_mcap=20_000_000_000):
+    """
+    트랙 D (D_IPO_VOLUME) — 사각지대 없는 대형 신규 상장 · 거래대금 최상위 주도주 동적 포착.
+    특정 종목을 하드코딩하지 않고 TradingView 미국장 거래대금 상위 30위(시총 $20B 이상) 중
+    ① 상장 1년 미만(SMA200 또는 SMA50 누락) 또는 ② 재무 이력 누락(매출/EPS null)으로
+    기존 트랙 A/B 1차 컷에서 탈락하는 주도주를 자동 포착해요.
+    """
+    cols = [
+        "name", "description", "sector", "industry", "close",
+        "market_cap_basic", "Value.Traded", "Perf.W", "Perf.1M",
+        "SMA50", "SMA200",
+        "total_revenue_yoy_growth_ttm", "operating_margin_ttm",
+        "earnings_per_share_diluted_yoy_growth_ttm",
+    ]
+    payload = {
+        "markets": ["america"],
+        "symbols": {"query": {"types": ["stock", "dr"]}, "tickers": []},
+        "options": {"lang": "en"},
+        "columns": cols,
+        "filter": [
+            {"left": "market_cap_basic", "operation": "greater", "right": min_mcap},
+            {"left": "Value.Traded", "operation": "greater", "right": 100_000_000},
+        ],
+        "sort": {"sortBy": "Value.Traded", "sortOrder": "desc"},
+        "range": [0, limit_rank],
+    }
+    req = urllib.request.Request(
+        "https://scanner.tradingview.com/america/scan",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"User-Agent": "Mozilla/5.0", "Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+
+    hits = []
+    for rank, item in enumerate(data.get("data", []), 1):
+        row = dict(zip(cols, item.get("d", [])))
+        sym = row.get("name")
+        if not sym or "." in sym:
+            continue
+        sma50 = row.get("SMA50")
+        sma200 = row.get("SMA200")
+        rev_g = row.get("total_revenue_yoy_growth_ttm")
+        eps_g = row.get("earnings_per_share_diluted_yoy_growth_ttm")
+        no_sma = (sma200 is None) or (sma50 is None)
+        no_fin = (rev_g is None) or (eps_g is None)
+        if not (no_sma or no_fin):
+            continue
+        reasons = []
+        if no_sma:
+            reasons.append("상장 1년 미만(200일/50일선 부재)")
+        if no_fin:
+            reasons.append("재무 이력 누락(기존 1차 컷 사각지대)")
+        hits.append({
+            "ticker": sym,
+            "name": row.get("description") or sym,
+            "sector": row.get("sector") or "Unknown",
+            "industry": row.get("industry") or "Unknown",
+            "track": "D_IPO_VOLUME",
+            "dv_rank": rank,
+            "close": round(float(row["close"]), 2) if row.get("close") is not None else None,
+            "market_cap_bn": round(float(row["market_cap_basic"]) / 1e9, 1) if row.get("market_cap_basic") else None,
+            "dollar_vol_bn": round(float(row["Value.Traded"]) / 1e9, 2) if row.get("Value.Traded") else None,
+            "perf_1w": round(float(row["Perf.W"]), 2) if row.get("Perf.W") is not None else None,
+            "perf_1m": round(float(row["Perf.1M"]), 2) if row.get("Perf.1M") is not None else None,
+            "has_sma50": sma50 is not None,
+            "has_sma200": sma200 is not None,
+            "rev_yoy": round(float(rev_g), 1) if rev_g is not None else None,
+            "op_margin": round(float(row["operating_margin_ttm"]), 1) if row.get("operating_margin_ttm") is not None else None,
+            "eps_yoy": round(float(eps_g), 1) if eps_g is not None else None,
+            "track_d_reason": " + ".join(reasons) + f" · 거래대금 #{rank}",
+        })
+    return hits
+
+
+def sync_bundle_facts(macro_atlas, line_hits=None, futures_hits=None, market_date=None, report_date=None, futures_regime=None, yf_bars=None, replace_syms=None, track_d=None, ipo_metrics=None, chart_line_signals=None):
     """app/data/sample_bundle.js의 FACTS_STATIC(날짜·macro_atlas·line_hits)와 최신 시세(BARS)를 동기화해요."""
     if not os.path.exists(BUNDLE_PATH):
         return
@@ -788,6 +896,12 @@ def sync_bundle_facts(macro_atlas, line_hits=None, futures_hits=None, market_dat
         bundle["FACTS_STATIC"]["futures_line_hits"] = futures_hits
     if futures_regime is not None:
         bundle["FACTS_STATIC"]["futures_regime"] = futures_regime
+    if track_d is not None:
+        bundle["FACTS_STATIC"]["track_d_candidates"] = track_d
+    if ipo_metrics is not None:
+        bundle["FACTS_STATIC"]["ipo_metrics"] = ipo_metrics
+    if chart_line_signals is not None:
+        bundle["FACTS_STATIC"]["chart_line_signals"] = chart_line_signals
     if market_date:
         bundle["FACTS_STATIC"]["market_date"] = market_date
         bundle["END"] = market_date
@@ -797,14 +911,31 @@ def sync_bundle_facts(macro_atlas, line_hits=None, futures_hits=None, market_dat
         uni = bundle.get("UNIVERSE", {})
         bars_dict = bundle.setdefault("BARS", {})
         rep = set(replace_syms or [])
+        pruned_set = {
+            str(x.get("symbol", "")).upper()
+            for x in ((bundle.get("LEDGER") or {}).get("stock_role_judgments") or [])
+            if x.get("role_verdict") == "PRUNE"
+        }
         for sym, nb in yf_bars.items():
-            if sym in uni and nb:
+            if not nb:
+                continue
+            if sym in uni:
                 if sym in rep:
                     bars_dict[sym] = nb[-520:]
                     if sym == "IGV":
                         uni["IGV"]["name"] = "소프트웨어 ETF (IGV)"
                 else:
                     bars_dict[sym] = merge_bars(bars_dict.get(sym, []), nb, max_len=520)
+            elif track_d and sym not in pruned_set and any(td["ticker"] == sym for td in track_d):
+                td_item = next(td for td in track_d if td["ticker"] == sym)
+                bars_dict[sym] = merge_bars(bars_dict.get(sym, []), nb, max_len=520)
+                uni[sym] = {
+                    "name": td_item.get("name") or sym,
+                    "group": "트랙 D · 대형 IPO 온도계",
+                    "badge": "트랙 D",
+                    "unit": "$",
+                    "dec": 2,
+                }
         ref_bars = bars_dict.get("ES=F") or bars_dict.get("NQ=F")
         if ref_bars:
             bundle["DATES"] = [b["time"] for b in ref_bars]
@@ -834,11 +965,19 @@ def main():
         bundle_atlas = bundle.get("FACTS_STATIC", {}).get("macro_atlas")
 
     replace_syms = set()
+    track_d_candidates = []
     if args.offline:
         bars_map = bundle_bars
         macro_atlas = facts.get("macro_atlas") or bundle_atlas
         yf_map = {}
+        track_d_candidates = facts.get("track_d_candidates") or []
     else:
+        try:
+            track_d_candidates = fetch_track_d_candidates(limit_rank=30, min_mcap=20_000_000_000)
+        except Exception as e:
+            print(f"[경고] 트랙 D 스캐너 조회 실패: {e}", file=sys.stderr)
+            track_d_candidates = facts.get("track_d_candidates") or []
+
         fred_map = {}
         with ThreadPoolExecutor(max_workers=6) as ex:
             futs = {ex.submit(fetch_fred_csv, fid): fid for fid in FRED_SERIES}
@@ -849,7 +988,7 @@ def main():
                 except Exception as e:
                     print(f"[경고] FRED {fid} 수집 실패: {e}", file=sys.stderr)
 
-        # 1) 핵심 거시·선물 + 2) UNIVERSE 전 종목(개별 주식·ETF 포함) 병렬 최신 캔들 수집
+        # 1) 핵심 거시·선물 + 2) UNIVERSE 전 종목 + 3) 트랙 D 포착 주도주 병렬 최신 캔들 수집
         fetch_plan = []  # (yf_sym, key, period)
         planned_keys = set()
         for yf_sym, key in CORE_YF_SYMBOLS:
@@ -859,7 +998,7 @@ def main():
             fetch_plan.append((yf_sym, key, period))
             planned_keys.add(key)
 
-        for sym in bundle_uni.keys():
+        for sym in list(bundle_uni.keys()) + [td["ticker"] for td in track_d_candidates]:
             if sym in planned_keys or sym in SKIP_DIRECT_YF:
                 continue
             yf_sym = UNIVERSE_YF_MAP.get(sym, sym)
@@ -902,6 +1041,22 @@ def main():
             yf_map["US02Y"] = us2_bars
 
         macro_atlas = build_macro_atlas(fred_map, yf_map)
+        # FRED 일시 장애·주말 점검으로 일부 지표가 빠진 경우 직전 정상 지표로 보강해 16/16 유지
+        prev_atlas = facts.get("macro_atlas") or bundle_atlas
+        if prev_atlas and macro_atlas and macro_atlas.get("count", 0) < 16:
+            new_by_id = {it["id"]: it for it in (macro_atlas.get("items") or []) if it.get("id")}
+            merged_items = []
+            for pit in (prev_atlas.get("items") or []):
+                pid = pit.get("id")
+                merged_items.append(new_by_id.get(pid, pit))
+            for nit in (macro_atlas.get("items") or []):
+                if nit.get("id") and not any(x.get("id") == nit["id"] for x in merged_items):
+                    merged_items.append(nit)
+            macro_atlas = {
+                "asof": max((x.get("asof", "") for x in merged_items), default=macro_atlas.get("asof", "")),
+                "count": len(merged_items),
+                "items": merged_items,
+            }
         # 개별 종목 차트 선까지 모두 5상태 판독할 수 있도록 번들 시세 위에 전 종목 실시간 시세를 병합
         bars_map = {**bundle_bars}
         for sym, nb in yf_map.items():
@@ -945,10 +1100,24 @@ def main():
     facts["date"] = report_date
     if macro_atlas:
         facts["macro_atlas"] = macro_atlas
+    # 신규 상장주(200일선 부재) 전용 지표 자동 계산
+    ipo_metrics = {}
+    for sym, bs in bars_map.items():
+        if bs and len(bs) < 200:
+            im = compute_ipo_metrics(bs)
+            if im:
+                ipo_metrics[sym] = im
+    for td in track_d_candidates:
+        tk = td["ticker"]
+        if tk in ipo_metrics:
+            td["ipo_metrics"] = ipo_metrics[tk]
+
     facts["futures_regime"] = futures_summary
     facts["line_hits"] = line_hits
     facts["chart_line_signals"] = chart_line_signals
     facts["futures_line_hits"] = futures_hits
+    facts["track_d_candidates"] = track_d_candidates
+    facts["ipo_metrics"] = ipo_metrics
     save_json(os.path.join(DATA_DIR, "facts.json"), facts)
 
     sync_bundle_facts(
@@ -960,6 +1129,9 @@ def main():
         futures_regime=futures_summary,
         yf_bars=yf_map if not args.offline else None,
         replace_syms=replace_syms,
+        track_d=track_d_candidates,
+        ipo_metrics=ipo_metrics,
+        chart_line_signals=chart_line_signals,
     )
 
     box_counts = {}
@@ -967,7 +1139,7 @@ def main():
         bs = h.get("box_state")
         if bs:
             box_counts[bs] = box_counts.get(bs, 0) + 1
-    print(f"COLLECT OK: macro_atlas={macro_atlas['count'] if macro_atlas else 0}/16, futures={list(futures_summary.keys())}, line_hits={len(line_hits)}, box_states={box_counts}")
+    print(f"COLLECT OK: macro_atlas={macro_atlas['count'] if macro_atlas else 0}/16, futures={list(futures_summary.keys())}, line_hits={len(line_hits)}, track_d={[x['ticker'] for x in track_d_candidates]}, ipo_metrics={list(ipo_metrics.keys())}, box_states={box_counts}")
     if macro_atlas:
         for it in macro_atlas["items"]:
             print(f"  [{it['axis']:8s}] {it['id']:8s} {it['name']:22s} = {it['value']}{it['unit']} (1M {it['chg_1m']:+}{it['chg_1m_unit']}, 3M위치 {it['pos_3m_pct']}%, pts={len(it['history'])}) | {it['sub_label']}: {it['sub_value']}")

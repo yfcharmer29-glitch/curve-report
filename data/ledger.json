@@ -923,53 +923,43 @@
       "direction": "LONG",
       "target_scope": "사이버보안·실적 AI 소프트웨어",
       "macro_stance": "HIGHER_FOR_LONGER",
-      "premise": "매크로(미 2년물 4.86%·실질금리 주도 상승)와 신용 내러티브(AI 데이터센터 채권 가산금리 +118bp), 그리고 정치/정책 이해관계(대중 반도체 수출 규제 및 상원 청문회 압박)가 맞물려 하드웨어 변동성이 커진 사이, 기업 보안·플랫폼 실적주로 자금이 방어적으로 이동해요.",
+      "premise": "미 2년물 4.86%·실질금리 상승과 AI 부채 사슬 압박, 대중 반도체 규제·엔비디아 10-Q 지연이 하드웨어 변동성을 키우는 사이, 필수 보안 예산과 가벼운 현금흐름이 확인된 사이버보안·AI 활용주로 자금이 집중돼요.",
       "target_stocks": [
         {
           "ticker": "PANW",
-          "reason": "매출·연간 가이던스 동반 상향, AI 도입 확산에 따른 필수 보안 예산 방어"
+          "reason": "200일선 +59.8%·매출/가이던스 동반 상향·필수 보안 대장주"
         },
         {
           "ticker": "FTNT",
-          "reason": "완만한 마진 개선과 상대적 저이격 추세 유지"
+          "reason": "200일선 +32.3%·1M RS +38.8% 고마진 보안 피어"
+        },
+        {
+          "ticker": "CRWD",
+          "reason": "트랙 D 거래대금 #23·200일선 +46.9% 엔드포인트 보안 주도"
         },
         {
           "ticker": "ABNB",
-          "reason": "설비투자 부담이 적은 플랫폼 현금흐름과 120억 달러 자사주 매입 여력"
+          "reason": "설비투자 부담이 적은 플랫폼 현금흐름·자사주 매입 여력"
+        },
+        {
+          "ticker": "U",
+          "reason": "200일선 +48.1%·AI 광고·엔진 수익화 가속"
+        },
+        {
+          "ticker": "OKTA",
+          "reason": "200일선 +66.3%·영업이익 흑자 신원보안 강세"
         }
       ],
-      "invalidation_rule": "PANW 사용자 지지 박스 하단을 2거래일 연속 종가 이탈하거나 차기 실적 이익 추정치가 하향 전환되면 즉시 철회해요.",
+      "invalidation_rule": "PANW 지지 박스($390) 2거래일 연속 종가 이탈 또는 핵심 보안주 실적 추정치 하향 시 즉시 철회해요.",
       "linked_chart_ids": [
         "ln_panw_box"
       ],
-      "status": "휩쏘 방어",
+      "status": "유지",
       "started_at": "2026-11-27",
       "asof": "2026-12-04",
       "days_active": 8,
-      "box_state": "WHIPSAW_RECOVERED",
-      "box_history": [
-        {
-          "date": "2026-12-02",
-          "line_id": "ln_panw_box",
-          "ticker": "PANW",
-          "box_state": "WHIPSAW_RECOVERED",
-          "summary": "휩쏘 방어 — 장중 하단 이탈 후 당일 종가 복귀"
-        },
-        {
-          "date": "2026-12-04",
-          "line_id": "ln_panw_box",
-          "ticker": "PANW",
-          "box_state": "WHIPSAW_RECOVERED",
-          "summary": "휩쏘 방어 — 장중 하단 이탈 후 당일 종가 복귀"
-        },
-        {
-          "date": "2026-12-03",
-          "line_id": "ln_panw_box",
-          "ticker": "PANW",
-          "box_state": "BREAKOUT_UP",
-          "summary": "박스 상단 종가 돌파 (오늘)"
-        }
-      ],
+      "box_state": "BREAKOUT_UP",
+      "box_history": [],
       "history": [
         {
           "date": "2026-11-27",
@@ -977,42 +967,27 @@
           "note": "AI 빚 사슬 경계 속 'AI로 버는 쪽·보안' 대표 시나리오 개시"
         },
         {
-          "date": "2026-12-02",
-          "status": "휩쏘 방어",
-          "note": "[PANW 휩쏘 방어] 휩쏘 방어 — 장중 하단 이탈 후 당일 종가 복귀 — 기존 시나리오를 유지해요."
-        },
-        {
-          "date": "2026-12-04",
-          "status": "휩쏘 방어",
-          "note": "[PANW 휩쏘 방어] 휩쏘 방어 — 장중 하단 이탈 후 당일 종가 복귀 — 기존 시나리오를 유지해요."
-        },
-        {
-          "date": "2026-12-03",
+          "date": "2026-12-07",
           "status": "강화",
-          "note": "NSA 양자내성 암호 공식 경고로 PANW +14.17%($461.91, 지지 박스 $390~$412 상단 종가 돌파) · FTNT +11.32% 급등. 기존 '미검증 소문' 판단을 공식 정부 경고로 수정하되, 근거 비공개·고이격에 대한 레드팀 경고를 병기해요."
+          "note": "전수 대개편: PANW·FTNT·CRWD·ABNB·U·OKTA 6종 정예 롱 편제 완료"
         }
-      ],
-      "box_summary": "휩쏘 방어 — 장중 하단 이탈 후 당일 종가 복귀"
+      ]
     },
     {
       "id": "TH_SUB_POWER",
       "role": "SUB",
-      "title": "미국 하원 인허가 개혁법 통과에 따른 전력망 시공 재평가 관찰",
+      "title": "하원 인허가 개혁법 통과에 따른 전력망 시공 대장주(PWR) 재평가",
       "direction": "LONG",
       "target_scope": "전력망 시공·전기 인력",
       "macro_stance": "HIGHER_FOR_LONGER",
-      "premise": "정치/정책 이해관계(하원 송전선 인허가 개혁법 249-176 통과·소송 기한 6년→150일 단축)가 고금리 환경에서도 전력망 투자 가시성을 열어주어, 200일선 회복 뒤 사흘째 안착을 시험해요.",
+      "premise": "하원 송전선 인허가 개혁법(249-176) 통과가 고금리에도 전력망 시공 가시성을 열었으나, 하위 피어(STRL·FIX·MTZ)는 200일선 아래로 무너져 200일선에 안착한 대장주 PWR 중심으로 정예 추적해요.",
       "target_stocks": [
         {
           "ticker": "PWR",
-          "reason": "북미 송전선·데이터센터 전기 인프라 시공 1등, 인허가 개혁법 직접 수혜"
-        },
-        {
-          "ticker": "STRL",
-          "reason": "데이터센터 부지·전기 인프라 시공 동반 강세"
+          "reason": "시공 섹터 유일 200일선(+2.4%)·50일선(+5.3%) 동시 안착, 1M RS +13.9%"
         }
       ],
-      "invalidation_rule": "PWR가 200일선 논리 철회선 아래로 2거래일 연속 종가 이탈하거나 법안 시행 지연이 공시되면 즉시 철회해요.",
+      "invalidation_rule": "PWR가 200일선 논리 철회선($638.22) 아래로 2거래일 연속 종가 이탈하면 즉시 철회해요.",
       "linked_chart_ids": [
         "ln_pwr_inval"
       ],
@@ -1021,68 +996,69 @@
       "asof": "2026-12-04",
       "days_active": 4,
       "box_state": "IN_BOX",
-      "box_history": [
-        {
-          "date": "2026-12-02",
-          "line_id": "ln_pwr_inval",
-          "ticker": "PWR",
-          "box_state": "IN_BOX",
-          "summary": "위에서 유지"
-        },
-        {
-          "date": "2026-12-04",
-          "line_id": "ln_pwr_inval",
-          "ticker": "PWR",
-          "box_state": "IN_BOX",
-          "summary": "위에서 유지"
-        },
-        {
-          "date": "2026-12-03",
-          "line_id": "ln_pwr_inval",
-          "ticker": "PWR",
-          "box_state": "IN_BOX",
-          "summary": "위에서 유지"
-        }
-      ],
+      "box_history": [],
       "history": [
         {
           "date": "2026-12-01",
           "status": "유지",
-          "note": "인허가 개혁법 통과 확인으로 기존 하루짜리 반등 판단을 고치고 SUB 시나리오 편입"
+          "note": "인허가 개혁법 통과로 SUB 편입"
         },
         {
-          "date": "2026-12-02",
+          "date": "2026-12-07",
           "status": "유지",
-          "note": "PWR +4.2% 이틀 연속 상승으로 200일선 +6.5% 안착 시험 중"
+          "note": "전수 대개편: 200일선 붕괴 STRL·FIX·MTZ 제외, PWR 단독 대장주 집중(EME 보류 대기)"
+        }
+      ]
+    },
+    {
+      "id": "TH_SUB_AI_DEBT_SHORT",
+      "role": "SUB",
+      "title": "AI 데이터센터 부채 사슬 압박(CDS 급등·추세 훼손) 하방 관찰",
+      "direction": "SHORT",
+      "target_scope": "AI 부채 증설 인프라·네오클라우드",
+      "macro_stance": "HIGHER_FOR_LONGER",
+      "premise": "고금리(미 2년물 4.86%·10년물 5.02%)와 OpenAI 매출 둔화 보도가 맞물리며 부채로 데이터센터를 증설한 코어위브(5년 CDS 1,289bp·채권 16~19%)와 오라클(5년 CDS 385bp 사상 최고·2036년채 8.91%)에 신용·주가 하방 압력이 집중돼요.",
+      "target_stocks": [
+        {
+          "ticker": "CRWV",
+          "reason": "200일선 -44.2%·50일선 -22.0%, 5년 CDS 1,289bp 신용 스트레스 직격"
         },
         {
-          "date": "2026-12-04",
-          "status": "유지",
-          "note": "TradingView 스캐너에서 Industrial Services(MTZ·FIX·PWR) 1주 중위수 +6.82% 유입 확인. 다만 예산 미포함·상원 절차 변수가 있어 PWR 200일선($638.22) 논리 철회선 기준으로 유지 관찰해요."
-        },
-        {
-          "date": "2026-12-03",
-          "status": "유지",
-          "note": "PWR($680.28)이 사흘째 200일선 논리 철회선($638.22) 위를 지켜냈고 GEV 2027년 수주잔고 2,500억 달러 이상 전망이 뒷받침해요."
+          "ticker": "ORCL",
+          "reason": "200일선 -35.4%·50일선 -22.2%, 5년 CDS 385bp(2008년 상회 사상 최고)"
         }
       ],
-      "box_summary": "위에서 유지"
+      "invalidation_rule": "CRWV 50일선($61.5) 및 ORCL 50일선($125.3) 종가 회복과 5년 CDS 동반 축소 시 숏 시나리오를 즉시 철회해요.",
+      "linked_chart_ids": [],
+      "status": "유지",
+      "started_at": "2026-12-07",
+      "asof": "2026-12-04",
+      "days_active": 1,
+      "box_state": null,
+      "box_history": [],
+      "history": [
+        {
+          "date": "2026-12-07",
+          "status": "유지",
+          "note": "전수 대개편: CRWV·ORCL AI 부채 사슬 하방 SUB 숏 시나리오 신설 (방향 배타 통과)"
+        }
+      ]
     },
     {
       "id": "TH_SUB_SEMI_WAIT",
       "role": "SUB",
-      "title": "반도체(SMH) $480 저항선 아래 변동성 소화 및 수출 규제 경계",
+      "title": "반도체(SMH) $480 저항 아래 변동성 소화 및 수출 규제·10-Q 경계",
       "direction": "NEUTRAL",
       "target_scope": "반도체 하드웨어(SMH)",
       "macro_stance": "HIGHER_FOR_LONGER",
-      "premise": "한국 11월 반도체 수출 629.8억 달러 사상 최대에도, 정치/정책 이해관계(11/19 수출 규정·12/3 엔비디아 상원 청문회)와 최상위 GPU 임대료 하락 보도가 반등 고점 $480 돌파를 막고 있어요.",
+      "premise": "엔비디아 10-Q 지연과 대중 수출 규제로 SMH가 $440.79까지 밀리며 $480 저항 아래 약세가 길어져, 돌파 확인 전까지 관망하며 온도계(SMH·NVDA·AVGO·MU)로 추적해요.",
       "target_stocks": [
         {
           "ticker": "SMH",
-          "reason": "반등 저항 $480 돌파 여부가 반도체 재진입 판단 기준선"
+          "reason": "$480 돌파 목표선 확인 전까지 반도체 하드웨어 관망 기준선"
         }
       ],
-      "invalidation_rule": "SMH가 $480 돌파 목표선을 거래량 동반 종가로 돌파 안착하면 대기 시나리오를 종료하고 상승 추세로 전환해요.",
+      "invalidation_rule": "SMH가 $480 저항선을 거래량 동반 종가로 돌파 안착하면 대기 시나리오를 종료해요.",
       "linked_chart_ids": [
         "ln_smh_target"
       ],
@@ -1096,22 +1072,12 @@
         {
           "date": "2026-11-27",
           "status": "유지",
-          "note": "SMH 반등 고점 $480 아래 매물 소화 확인까지 관망 개시"
+          "note": "SMH $480 저항 아래 관망 개시"
         },
         {
-          "date": "2026-12-02",
+          "date": "2026-12-07",
           "status": "유지",
-          "note": "SMH -2.5%(455.42) 마감, $480 저항 아래 약세 유지"
-        },
-        {
-          "date": "2026-12-04",
-          "status": "유지",
-          "note": "SMH가 1주 +11.06%($469.17) 급반등했으나 여전히 $480 돌파 목표선과 200일선(-10.94%) 아래예요. 다음 주 FOMC와 $480 돌파 여부를 확인하기 전까지 관망을 유지해요."
-        },
-        {
-          "date": "2026-12-03",
-          "status": "유지",
-          "note": "SMH가 +3.02%($469.17) 반등했으나 여전히 $480 돌파 목표선 아래예요. 구형 NAND 23개월 만의 하락과 상원 청문회 변수로 돌파 전까지 관망을 유지해요."
+          "note": "전수 대개편: 반도체·메모리·아날로그 중복 10종 제외, 핵심 온도계 5종 정예화"
         }
       ]
     }
@@ -1203,7 +1169,7 @@
   "exclusivity_check": {
     "passed": true,
     "active_main": 1,
-    "active_sub": 2,
+    "active_sub": 3,
     "conflicts": []
   },
   "weekly_predictions": [
@@ -1260,5 +1226,857 @@
     "in_progress": 3,
     "hit_rate_pct": null,
     "small_sample": true
-  }
+  },
+  "stock_role_judgments": [
+    {
+      "symbol": "PANW",
+      "track": "A",
+      "role_verdict": "LONG_ACTIONABLE",
+      "direction": "LONG",
+      "linked_thesis_id": "TH_MAIN_CYBER",
+      "role_reason": "200일선 +59.8%·1M RS +35.1%, NSA 양자내성 경고·실적 가이던스 동반 상향으로 대표주 지위 확인",
+      "signal_link": "",
+      "upgrade_trigger": "이미 롱 후보(MAIN 대표주)",
+      "downgrade_trigger": "사용자 지지 박스($390) 2거래일 연속 종가 이탈 또는 차기 가이던스 하향 시 강등·철회",
+      "source": "이관·보유(보호)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "FTNT",
+      "track": "A",
+      "role_verdict": "LONG_ACTIONABLE",
+      "direction": "LONG",
+      "linked_thesis_id": "TH_MAIN_CYBER",
+      "role_reason": "200일선 +32.3%·1M RS +38.8%, 고마진·저이격 보안 피어로 추세 가속",
+      "signal_link": "",
+      "upgrade_trigger": "이미 롱 후보",
+      "downgrade_trigger": "50일선($156.6) 종가 이탈 및 1M RS 음전 시 보류/철회",
+      "source": "이관(AI로 버는 쪽)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "CRWD",
+      "track": "D",
+      "role_verdict": "LONG_ACTIONABLE",
+      "direction": "LONG",
+      "linked_thesis_id": "TH_MAIN_CYBER",
+      "role_reason": "거래대금 23위·200일선 +46.9%·1M RS +12.0%, 매출 +25.9% 성장으로 엔드포인트 보안 동반 주도",
+      "signal_link": "",
+      "upgrade_trigger": "이미 롱 후보",
+      "downgrade_trigger": "50일선($244.4) 2거래일 연속 종가 이탈 시 보류 강등",
+      "source": "이관·트랙D(EPS누락)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "ABNB",
+      "track": "A",
+      "role_verdict": "LONG_ACTIONABLE",
+      "direction": "LONG",
+      "linked_thesis_id": "TH_MAIN_CYBER",
+      "role_reason": "200일선 +18.0%·1M RS +3.4%, 설비투자 부담 없는 현금흐름·자사주 매입 여력 유지",
+      "signal_link": "",
+      "upgrade_trigger": "이미 롱 후보",
+      "downgrade_trigger": "50일선($172.5) 이탈 및 예약 성장률 둔화 공시 시 보류 강등",
+      "source": "이관·보유(보호)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "U",
+      "track": "A",
+      "role_verdict": "LONG_ACTIONABLE",
+      "direction": "LONG",
+      "linked_thesis_id": "TH_MAIN_CYBER",
+      "role_reason": "200일선 +48.1%·1M RS +18.9%·EPS 가속 +79%, AI 광고·엔진 수익화 전환 확인",
+      "signal_link": "",
+      "upgrade_trigger": "이미 롱 후보",
+      "downgrade_trigger": "50일선($45.4) 2거래일 연속 종가 이탈 시 보류 강등",
+      "source": "이관·보유(보호)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "OKTA",
+      "track": "A",
+      "role_verdict": "LONG_ACTIONABLE",
+      "direction": "LONG",
+      "linked_thesis_id": "TH_MAIN_CYBER",
+      "role_reason": "200일선 +66.3%·1M RS +20.6%·영업이익률 +10% 흑자, 신원인증 보안 수요 급증 확인",
+      "signal_link": "",
+      "upgrade_trigger": "이미 롱 후보",
+      "downgrade_trigger": "50일선($203.4) 이탈 시 과열 소화 보류 전환",
+      "source": "주간 스캐너 통과",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "PWR",
+      "track": "A",
+      "role_verdict": "LONG_ACTIONABLE",
+      "direction": "LONG",
+      "linked_thesis_id": "TH_SUB_POWER",
+      "role_reason": "200일선 +2.4%·50일선 +5.3%·1M RS +13.9%, 하원 송전선 인허가 개혁법 통과 속 시공 섹터 유일 200일선 안착 대장주",
+      "signal_link": "",
+      "upgrade_trigger": "이미 롱 후보",
+      "downgrade_trigger": "200일선 논리 철회선($638.2) 2거래일 연속 종가 이탈 시 시나리오 철회",
+      "source": "이관(시공·전기)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "CRWV",
+      "track": "C",
+      "role_verdict": "SHORT_ACTIONABLE",
+      "direction": "SHORT",
+      "linked_thesis_id": "TH_SUB_AI_DEBT_SHORT",
+      "role_reason": "200일선 -44.2%·50일선 -22.0%, 5년 CDS 1,289bp·회사채 수익률 16~19% 급등으로 AI 부채 사슬 직격 확인",
+      "signal_link": "",
+      "upgrade_trigger": "이미 숏 후보",
+      "downgrade_trigger": "50일선($61.5) 종가 회복 및 CDS 900bp 하회 안정 시 숏 시나리오 즉시 철회",
+      "source": "이관(이야기 종목)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "ORCL",
+      "track": "B",
+      "role_verdict": "SHORT_ACTIONABLE",
+      "direction": "SHORT",
+      "linked_thesis_id": "TH_SUB_AI_DEBT_SHORT",
+      "role_reason": "200일선 -35.4%·50일선 -22.2%, 5년 CDS 385bp(2008년 상회 사상 최고)·2036년채 8.91%·OpenAI 매출 둔화 직격",
+      "signal_link": "",
+      "upgrade_trigger": "이미 숏 후보",
+      "downgrade_trigger": "50일선($125.3) 종가 회복 및 5년 CDS 250bp 이하 축소 시 숏 시나리오 즉시 철회",
+      "source": "거래대금 #16(신규)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "ANT",
+      "track": "D",
+      "role_verdict": "THERMOMETER",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": "TH_MAIN_CYBER",
+      "role_reason": "시총 $1.68T·거래대금 3위($23.9B) 초대형 IPO 주도주이나 상장 11거래일·12/21 나스닥100 편입·락업 수급 착시로 지표 추적",
+      "signal_link": "AI 연구소 자금줄·밸류에이션 기준점 및 기존 SaaS(IGV) 잠식 온도계",
+      "upgrade_trigger": "12/21 나스닥100 편입 수급 소화 + 첫 분기 실적 확인 후 20일선 안착 및 상장 후 고점 돌파 시 LONG_ACTIONABLE 승격",
+      "downgrade_trigger": "상장 첫날 종가($97.17) 종가 이탈 시 AI 성장주 전반 밸류에이션 경계 상향",
+      "source": "트랙D(신규 포착 #3)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "SPCX",
+      "track": "D",
+      "role_verdict": "THERMOMETER",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "시총 $1.79T·거래대금 10위($9.5B) 초대형 신규주이나 고점 대비 -41.5%·12/8 대규모 보호예수 해제 앞두고 수급 경계",
+      "signal_link": "초대형 성장주 위험선호 및 대형 IPO 보호예수 소화 온도계",
+      "upgrade_trigger": "12/8 락업 물량 소화 후 50일선($144.8) 거래량 동반 종가 회복 시 LONG_ACTIONABLE 승격 검토",
+      "downgrade_trigger": "상장 후 저점($104) 이탈 시 고밸류 성장주 유동성 경색 경고",
+      "source": "트랙D(신규 포착 #10)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "SMH",
+      "track": "C",
+      "role_verdict": "THERMOMETER",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": "TH_SUB_SEMI_WAIT",
+      "role_reason": "200일선 -16.4%·$480 저항 아래 약세, 엔비디아 10-Q 지연 및 수출 규제로 반도체 전체 수급 기준선 역할",
+      "signal_link": "AI 하드웨어·반도체 섹터 주도력(SMH/SPY) 온도계",
+      "upgrade_trigger": "$480 저항선 거래량 동반 종가 돌파 및 200일선 회복 시 반도체 대기 시나리오 종료·롱 전환 검토",
+      "downgrade_trigger": "$420 지지 구간 이탈 시 AI 하드웨어 약세장 심화",
+      "source": "이관(기준 지표)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "IGV",
+      "track": "A",
+      "role_verdict": "THERMOMETER",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": "TH_MAIN_CYBER",
+      "role_reason": "200일선 +6.1% 유지 중이나 50일선 -3.0% 눌림 — ANT 등 AI 연구소의 기존 SaaS 잠식 vs 보안주 차별화 비교 지표",
+      "signal_link": "기존 SaaS 방어력 및 AI 소프트웨어 확산 온도계",
+      "upgrade_trigger": "50일선($104) 종가 돌파 및 보안 외 일반 SaaS 실적 상향 확산 시 소프트웨어 전반 롱 확장",
+      "downgrade_trigger": "200일선($95.1) 종가 이탈 시 AI 잠식 우려 현실화로 기존 SaaS 숏 검토",
+      "source": "이관(기준 지표)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "NVDA",
+      "track": "C",
+      "role_verdict": "THERMOMETER",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": "TH_SUB_SEMI_WAIT",
+      "role_reason": "거래대금 1위($48B)이나 200일선 -31.2%·10-Q 제출 지연·상원 청문회 압박으로 직접 진입보다 AI 하드웨어 온도계 유지",
+      "signal_link": "AI GPU 수요·수출 규제·회계/공시 신뢰도 대표 온도계",
+      "upgrade_trigger": "10-Q 정상 제출 완료 + 50일선($194.7) 회복 시 AI 하드웨어 재평가·보류/롱 승격 검토",
+      "downgrade_trigger": "10-Q 지연 장기화 또는 $130 하단 붕괴 시 반도체 전반 하방 압력 확대",
+      "source": "이관(이야기 종목)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "AVGO",
+      "track": "C",
+      "role_verdict": "THERMOMETER",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": "TH_SUB_SEMI_WAIT",
+      "role_reason": "200일선 -13.6%·50일선 -6.0%로 엔비디아 대비 낙폭은 작으나 반도체 조정 동반 영향권 — 맞춤형 AI칩 온도계",
+      "signal_link": "빅테크 자체 ASIC·AI 네트워킹 설비투자 지속성 온도계",
+      "upgrade_trigger": "50일선($337.4) 및 200일선($367.2) 순차 돌파 안착 시 LONG_ACTIONABLE 승격 검토",
+      "downgrade_trigger": "직전 저점($295) 이탈 시 빅테크 자체칩 설비투자 둔화 신호",
+      "source": "이관(이야기 종목)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "MU",
+      "track": "C",
+      "role_verdict": "THERMOMETER",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": "TH_SUB_SEMI_WAIT",
+      "role_reason": "거래대금 2위($26.5B)·매출 급증에도 구형 NAND 가격 둔화·200일선 -7.4% 이탈로 메모리 대표 온도계 1종 정예화",
+      "signal_link": "HBM·메모리 가격 사이클 대표 온도계",
+      "upgrade_trigger": "200일선($785.5) 거래량 동반 종가 회복 및 NAND 가격 반등 확인 시 LONG_ACTIONABLE 승격 검토",
+      "downgrade_trigger": "$680 지지 이탈 시 메모리 업황 피크아웃 경고",
+      "source": "이관(메모리·스토리지)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "GEV",
+      "track": "C",
+      "role_verdict": "THERMOMETER",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": "TH_SUB_POWER",
+      "role_reason": "거래대금 25위·발전 터빈 대표주이나 200일선 -17.4% 하락으로 전력 인프라 장비 대표 온도계 역할",
+      "signal_link": "AI 데이터센터 발전·전력 인프라 수주 사이클 온도계",
+      "upgrade_trigger": "50일선($865.7) 돌파 및 200일선($950.3) 회복 시 전력장비 LONG_ACTIONABLE 승격 검토",
+      "downgrade_trigger": "$730 하단 이탈 시 전력 설비투자 속도 조절 경계",
+      "source": "이관(전력·송배전)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "ETN",
+      "track": "C",
+      "role_verdict": "THERMOMETER",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": "TH_SUB_POWER",
+      "role_reason": "200일선 -13.2% 조정 중 — 송배전·전력기기 5종 중 대표성 가장 높은 온도계 1종으로 정예화",
+      "signal_link": "북미 송배전·전력기기 업황 대표 온도계",
+      "upgrade_trigger": "50일선($377.9) 및 200일선($395) 회복 + 수주잔고 가속 공시 시 LONG_ACTIONABLE 승격 검토",
+      "downgrade_trigger": "$320 이탈 시 전력기기 전반 약세 전환",
+      "source": "이관(전력·송배전)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "TXN",
+      "track": "A",
+      "role_verdict": "THERMOMETER",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "200일선 +4.9% 유지하나 1M RS -8.3% 둔화 — 아날로그·산업용 반도체 8종 중 대표 온도계 1종 정예화",
+      "signal_link": "실물 경기·산업/자동차 아날로그 반도체 재고 사이클 온도계",
+      "upgrade_trigger": "50일선($289.4) 회복 + 1M RS 양전 + 구리 반등 동반 시 LONG_ACTIONABLE 승격 검토",
+      "downgrade_trigger": "200일선($269) 종가 이탈 시 산업 경기 둔화 경계",
+      "source": "이관(전력반도체)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "DHI",
+      "track": "A",
+      "role_verdict": "THERMOMETER",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "고금리(2년물 4.86%) 국면이나 200일선 +2.0% 방어 — 주택건설·모기지 금리 민감도 대표 온도계 1종 정예화",
+      "signal_link": "미국 모기지 금리 압박 및 주택 실물 수요 온도계",
+      "upgrade_trigger": "10년물 금리 4.7% 하향 안정 + DHI 1M RS 양전 시 금리 피크아웃 롱 시나리오 승격 검토",
+      "downgrade_trigger": "200일선($146.7) 이탈 시 고금리 실물 타격 확산 경고",
+      "source": "이관(금리 고점 후보)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "RCL",
+      "track": "A",
+      "role_verdict": "THERMOMETER",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "200일선 +14.7%·50일선 +9.9% 강세 유지 — 고금리 속 미국 상위 소비·여행 체력 대표 온도계 1종 정예화",
+      "signal_link": "미국 소비·레저 경기 체력 온도계",
+      "upgrade_trigger": "1M RS +5% 이상 돌파 및 소비 경기 확산 확인 시 LONG_ACTIONABLE 승격 검토",
+      "downgrade_trigger": "50일선($299.9) 이탈 시 소비 둔화 경계",
+      "source": "이관(금리 고점 후보)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "EME",
+      "track": "B",
+      "role_verdict": "WATCH_ONLY",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": "TH_SUB_POWER",
+      "role_reason": "1M RS +5.8%로 PWR 다음으로 탄탄하나 200일선 -13.1% 아래 — 인허가 개혁 수혜 2등주 돌파 대기",
+      "signal_link": "",
+      "upgrade_trigger": "50일선($695) 및 200일선($771) 순차 돌파 안착 시 TH_SUB_POWER LONG_ACTIONABLE 승격",
+      "downgrade_trigger": "$620 하단 이탈 시 전력 시공 1등주 PWR 단독 집중으로 축소",
+      "source": "이관(시공·전기)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "APP",
+      "track": "B",
+      "role_verdict": "WATCH_ONLY",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": "TH_MAIN_CYBER",
+      "role_reason": "1M RS +43.6%·영업이익률 78.1% 폭발적이나 200일선 -4.0% 직전 문턱 — 200일선 종가 돌파 확인 대기",
+      "signal_link": "",
+      "upgrade_trigger": "200일선($403.6) 거래량 동반 종가 돌파 안착 시 TH_MAIN_CYBER LONG_ACTIONABLE 승격",
+      "downgrade_trigger": "50일선($322.6) 이탈 시 반등 실패로 제외 검토",
+      "source": "이관·스캐너 통과",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "PLTR",
+      "track": "A",
+      "role_verdict": "WATCH_ONLY",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": "TH_MAIN_CYBER",
+      "role_reason": "200일선 +14.3%·매출 +87%·영업이익률 45.6% 우량하나 50일선 -2.1% 숨고르기 구간 — 재돌파 확인 대기",
+      "signal_link": "",
+      "upgrade_trigger": "50일선($181.7) 거래량 동반 종가 재돌파 시 TH_MAIN_CYBER LONG_ACTIONABLE 승격",
+      "downgrade_trigger": "200일선($155.6) 이탈 시 보류 철회",
+      "source": "주간 스캐너 통과",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "AMD",
+      "track": "A",
+      "role_verdict": "WATCH_ONLY",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": "TH_SUB_SEMI_WAIT",
+      "role_reason": "거래대금 5위($15.7B)·엔비디아(-31%)와 달리 200일선 +2.4% 생존 — 50일선 회복 시 비엔비디아 대안 확인",
+      "signal_link": "",
+      "upgrade_trigger": "50일선($530.9) 회복 또는 SMH $480 돌파 동반 시 LONG_ACTIONABLE 승격 검토",
+      "downgrade_trigger": "200일선($440.4) 종가 이탈 시 반도체 온도계로 강등",
+      "source": "이관(이야기 종목)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "MPWR",
+      "track": "A",
+      "role_verdict": "WATCH_ONLY",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "아날로그 피어 중 유일하게 200일선(+0.2%)·50일선(+2.6%)·1M RS(+7.3%) 동시 플러스 — AI 서버 전력칩 반등 확인 대기",
+      "signal_link": "",
+      "upgrade_trigger": "직전 고점 매물대 돌파 + 반도체 섹터(SMH) 안정 동반 시 LONG_ACTIONABLE 승격 검토",
+      "downgrade_trigger": "200일선($1,337) 2거래일 연속 이탈 시 제외 검토",
+      "source": "이관(전력반도체)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "ICLR",
+      "track": "A",
+      "role_verdict": "WATCH_ONLY",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "200일선 +42.4%·1M RS +7.1%로 비AI 헬스케어 자금 확산 후보 — 다만 활성 시나리오 미연결로 실적 확인 대기",
+      "signal_link": "",
+      "upgrade_trigger": "헬스케어 자금 유입 지속 + 차기 수주잔고 상향 확인 시 신규 비AI SUB 시나리오 승격 검토",
+      "downgrade_trigger": "50일선($188.1) 이탈 시 제외 처리",
+      "source": "이관(추가 관찰)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "VRT",
+      "track": "C",
+      "role_verdict": "PRUNE",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "200일선 -29.0%·1M RS -5.8% 급락, GEV·ETN 대표 온도계 2종과 중복 하위",
+      "signal_link": "",
+      "upgrade_trigger": "200일선($269.7) 회복 시 재심사",
+      "downgrade_trigger": "차트 작업대 제외·옛 선 아카이브",
+      "source": "이관(전력·송배전)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "HUBB",
+      "track": "A",
+      "role_verdict": "PRUNE",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "200일선 -7.8%·EPS 가속 0.13 둔화, ETN과 송배전 중복 피어",
+      "signal_link": "",
+      "upgrade_trigger": "200일선 돌파·실적 가속 시 재심사",
+      "downgrade_trigger": "차트 작업대 제외",
+      "source": "이관(전력·송배전)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "POWL",
+      "track": "B",
+      "role_verdict": "PRUNE",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "200일선 -20.4% 하회, GEV·ETN 대비 소형 중복 피어",
+      "signal_link": "",
+      "upgrade_trigger": "200일선($212) 회복 시 재심사",
+      "downgrade_trigger": "차트 작업대 제외·옛 선 아카이브",
+      "source": "이관(전력·송배전)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "FIX",
+      "track": "C",
+      "role_verdict": "PRUNE",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "200일선 -25.9%·50일선 -11.4% 훼손, 시공 대장 PWR·EME로 정예화",
+      "signal_link": "",
+      "upgrade_trigger": "200일선 회복 시 재심사",
+      "downgrade_trigger": "차트 작업대 제외",
+      "source": "이관(시공·전기)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "STRL",
+      "track": "C",
+      "role_verdict": "PRUNE",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "200일선 -44.2% 심각 훼손, TH_SUB_POWER에서 제외하고 PWR·EME에 집중",
+      "signal_link": "",
+      "upgrade_trigger": "200일선 회복 시 재심사",
+      "downgrade_trigger": "차트 작업대 및 SUB 시나리오 제외",
+      "source": "이관(시공·전기)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "MTZ",
+      "track": "C",
+      "role_verdict": "PRUNE",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "200일선 -38.2% 훼손, PWR·EME와 중복 하위 피어",
+      "signal_link": "",
+      "upgrade_trigger": "200일선 회복 시 재심사",
+      "downgrade_trigger": "차트 작업대 제외",
+      "source": "이관(시공·전기)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "ADI",
+      "track": "A",
+      "role_verdict": "PRUNE",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "200일선 -7.6%·1M RS -12.8%, TXN 대표 온도계 1종과 중복",
+      "signal_link": "",
+      "upgrade_trigger": "200일선·RS 양전 시 재심사",
+      "downgrade_trigger": "차트 작업대 제외",
+      "source": "이관(전력반도체)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "NXPI",
+      "track": "A",
+      "role_verdict": "PRUNE",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "TXN·MPWR로 아날로그 섹터 정예화, 중복 하위 정리",
+      "signal_link": "",
+      "upgrade_trigger": "차량용 반도체 업황 전환 시 재심사",
+      "downgrade_trigger": "차트 작업대 제외·옛 선 아카이브",
+      "source": "이관(전력반도체)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "ON",
+      "track": "C",
+      "role_verdict": "PRUNE",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "200일선 -19.8%·RS -5.8% 약세, 아날로그 중복 하위",
+      "signal_link": "",
+      "upgrade_trigger": "200일선 회복 시 재심사",
+      "downgrade_trigger": "차트 작업대 제외·옛 선 아카이브",
+      "source": "이관(전력반도체)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "MCHP",
+      "track": "C",
+      "role_verdict": "PRUNE",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "200일선 -19.9%·RS -16.0% 약세, 아날로그 중복 하위",
+      "signal_link": "",
+      "upgrade_trigger": "200일선 회복 시 재심사",
+      "downgrade_trigger": "차트 작업대 제외·옛 선 아카이브",
+      "source": "이관(전력반도체)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "VICR",
+      "track": "C",
+      "role_verdict": "PRUNE",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "200일선 -37.8%·50일선 -29.1% 급락, MPWR과 전력칩 중복 하위",
+      "signal_link": "",
+      "upgrade_trigger": "200일선 회복 시 재심사",
+      "downgrade_trigger": "차트 작업대 제외·옛 선 아카이브",
+      "source": "이관(전력반도체)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "POWI",
+      "track": "C",
+      "role_verdict": "PRUNE",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "200일선 -26.6%·RS -7.1% 약세, 소형 아날로그 중복",
+      "signal_link": "",
+      "upgrade_trigger": "200일선 회복 시 재심사",
+      "downgrade_trigger": "차트 작업대 제외·옛 선 아카이브",
+      "source": "이관(전력반도체)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "SNDK",
+      "track": "D",
+      "role_verdict": "PRUNE",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "200일선 -36.5%·50일선 -29.9%·구형 NAND 약세 직격, 메모리 온도계는 MU 1종으로 정예화",
+      "signal_link": "",
+      "upgrade_trigger": "NAND 판가 반등 및 200일선($161) 회복 시 재심사",
+      "downgrade_trigger": "차트 작업대 제외",
+      "source": "이관·트랙D(EPS누락)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "WDC",
+      "track": "A",
+      "role_verdict": "PRUNE",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "200일선 -25.5% 약세, MU 대표 온도계와 스토리지 중복",
+      "signal_link": "",
+      "upgrade_trigger": "200일선 회복 시 재심사",
+      "downgrade_trigger": "차트 작업대 제외",
+      "source": "이관(메모리·스토리지)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "STX",
+      "track": "A",
+      "role_verdict": "PRUNE",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "200일선 -23.3% 약세, MU 대표 온도계와 스토리지 중복",
+      "signal_link": "",
+      "upgrade_trigger": "200일선 회복 시 재심사",
+      "downgrade_trigger": "차트 작업대 제외",
+      "source": "이관(메모리·스토리지)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "LEN",
+      "track": "A",
+      "role_verdict": "PRUNE",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "200일선 -9.0%·RS -12.5%, 주택건설 온도계는 DHI 1종으로 정예화",
+      "signal_link": "",
+      "upgrade_trigger": "금리 하락 전환 시 재심사",
+      "downgrade_trigger": "차트 작업대 제외",
+      "source": "이관(금리 고점 후보)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "PHM",
+      "track": "A",
+      "role_verdict": "PRUNE",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "1M RS -4.7%, 주택건설 온도계 DHI 1종과 중복",
+      "signal_link": "",
+      "upgrade_trigger": "금리 하락 전환 시 재심사",
+      "downgrade_trigger": "차트 작업대 제외",
+      "source": "이관(금리 고점 후보)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "BKNG",
+      "track": "A",
+      "role_verdict": "PRUNE",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "200일선 -12.9%·RS -10.9%, 여행 대표주는 보유 ABNB·온도계 RCL로 충분",
+      "signal_link": "",
+      "upgrade_trigger": "200일선 회복 시 재심사",
+      "downgrade_trigger": "차트 작업대 제외",
+      "source": "이관(금리 고점 후보)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "EXPE",
+      "track": "A",
+      "role_verdict": "PRUNE",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "200일선 -0.7%·RS -17.2% 급락, ABNB·RCL과 중복",
+      "signal_link": "",
+      "upgrade_trigger": "RS 양전 시 재심사",
+      "downgrade_trigger": "차트 작업대 제외",
+      "source": "이관(금리 고점 후보)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "AFRM",
+      "track": "A",
+      "role_verdict": "PRUNE",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "200일선 -5.8%·RS -15.7%, 고금리 국면(HIGHER_FOR_LONGER)과 논리 부적합",
+      "signal_link": "",
+      "upgrade_trigger": "금리 인하 전환 및 200일선 회복 시 재심사",
+      "downgrade_trigger": "차트 작업대 제외",
+      "source": "이관(금리 고점 후보)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "SOFI",
+      "track": "A",
+      "role_verdict": "PRUNE",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "200일선 -23.1%·RS -24.5% 약세, 고금리 국면 부적합",
+      "signal_link": "",
+      "upgrade_trigger": "금리 인하 전환 및 200일선 회복 시 재심사",
+      "downgrade_trigger": "차트 작업대 제외",
+      "source": "이관(금리 고점 후보)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "MEDP",
+      "track": "A",
+      "role_verdict": "PRUNE",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "1M RS -1.7% 둔화, 동일 CRO 섹터 ICLR 1종으로 정예화",
+      "signal_link": "",
+      "upgrade_trigger": "RS 양전 시 재심사",
+      "downgrade_trigger": "차트 작업대 제외·옛 선 아카이브",
+      "source": "이관(추가 관찰)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "BE",
+      "track": "D",
+      "role_verdict": "PRUNE",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "거래대금 22위이나 200일선(-4.6%)·50일선(-2.1%) 모두 하회·EPS 누락, 전력 대표주는 PWR·GEV로 충분",
+      "signal_link": "",
+      "upgrade_trigger": "200일선($225.8) 종가 돌파 + 흑자 확인 시 재심사",
+      "downgrade_trigger": "차트 작업대 제외",
+      "source": "트랙D(EPS누락 #22)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "FROG",
+      "track": "A",
+      "role_verdict": "PRUNE",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "영업이익률 -8.9% 적자, 보안·AI 활용 롱은 흑자 대장주(PANW·FTNT·CRWD·OKTA)로 정예화",
+      "signal_link": "",
+      "upgrade_trigger": "영업이익 흑자 전환 시 재심사",
+      "downgrade_trigger": "차트 작업대 제외",
+      "source": "주간 스캐너 잔류",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "SAIL",
+      "track": "A",
+      "role_verdict": "PRUNE",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "영업이익률 -18.8% 적자, 신원보안 대장주 OKTA와 중복",
+      "signal_link": "",
+      "upgrade_trigger": "영업이익 흑자 전환 시 재심사",
+      "downgrade_trigger": "차트 작업대 제외",
+      "source": "주간 스캐너 잔류",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "COHR",
+      "track": "B",
+      "role_verdict": "PRUNE",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "200일선 -17.7% 하회·단기 변동성 과다, 현 시나리오 미연결",
+      "signal_link": "",
+      "upgrade_trigger": "200일선 회복 시 재심사",
+      "downgrade_trigger": "차트 작업대 제외",
+      "source": "주간 스캐너 잔류",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "FWONK",
+      "track": "A",
+      "role_verdict": "PRUNE",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "현 매크로·시나리오 논리와 무관한 단기 스캐너 종목",
+      "signal_link": "",
+      "upgrade_trigger": "신규 미디어 시나리오 편성 시 재심사",
+      "downgrade_trigger": "차트 작업대 제외",
+      "source": "주간 스캐너 잔류",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "WPM",
+      "track": "A",
+      "role_verdict": "PRUNE",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "금 선물(XAUUSD) 차트로 직접 추적 가능해 중복 제외",
+      "signal_link": "",
+      "upgrade_trigger": "귀금속 개별 시나리오 신설 시 재심사",
+      "downgrade_trigger": "차트 작업대 제외",
+      "source": "주간 스캐너 잔류",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "FNV",
+      "track": "A",
+      "role_verdict": "PRUNE",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "금 선물(XAUUSD)과 중복 제외",
+      "signal_link": "",
+      "upgrade_trigger": "귀금속 개별 시나리오 신설 시 재심사",
+      "downgrade_trigger": "차트 작업대 제외",
+      "source": "주간 스캐너 잔류",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "TPR",
+      "track": "B",
+      "role_verdict": "PRUNE",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "200일선 -5.7% 하회, 소비 온도계는 RCL로 충분",
+      "signal_link": "",
+      "upgrade_trigger": "200일선 회복 시 재심사",
+      "downgrade_trigger": "차트 작업대 제외",
+      "source": "주간 스캐너 잔류",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "INSM",
+      "track": "A",
+      "role_verdict": "PRUNE",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "영업이익률 -41.7% 적자 바이오, 현 시나리오 미연결",
+      "signal_link": "",
+      "upgrade_trigger": "신규 바이오 시나리오 편성 시 재심사",
+      "downgrade_trigger": "차트 작업대 제외",
+      "source": "주간 스캐너 잔류",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "RKT",
+      "track": "A",
+      "role_verdict": "PRUNE",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "모기지 금리 하락 베팅 — 현 고금리(HIGHER_FOR_LONGER) 논리와 충돌",
+      "signal_link": "",
+      "upgrade_trigger": "금리 인하 국면 전환 시 재심사",
+      "downgrade_trigger": "차트 작업대 제외",
+      "source": "주간 스캐너 잔류",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "LSCC",
+      "track": "A",
+      "role_verdict": "PRUNE",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "반도체 대기(SMH $480 저항) 국면, 중소형 칩 중복 제외",
+      "signal_link": "",
+      "upgrade_trigger": "SMH $480 돌파 시 재심사",
+      "downgrade_trigger": "차트 작업대 제외",
+      "source": "주간 스캐너 잔류",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "TOST",
+      "track": "A",
+      "role_verdict": "PRUNE",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "1M RS +0.5% 미약, 현 시나리오 미연결",
+      "signal_link": "",
+      "upgrade_trigger": "신규 핀테크 시나리오 편성 시 재심사",
+      "downgrade_trigger": "차트 작업대 제외",
+      "source": "주간 스캐너 잔류",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "BEN",
+      "track": "A",
+      "role_verdict": "PRUNE",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "1M RS +1.9% 미약, 현 시나리오 미연결",
+      "signal_link": "",
+      "upgrade_trigger": "신규 자산운용 시나리오 편성 시 재심사",
+      "downgrade_trigger": "차트 작업대 제외",
+      "source": "주간 스캐너 잔류",
+      "asof": "2026-12-07"
+    }
+  ],
+  "role_changes": [
+    {
+      "date": "2026-12-07",
+      "symbol": "CRWV",
+      "from_role": "WATCH_ONLY",
+      "to_role": "SHORT_ACTIONABLE",
+      "reason": "AI 부채 사슬 CDS 1,289bp·200일선 -44.2%로 숏 시나리오 편입"
+    },
+    {
+      "date": "2026-12-07",
+      "symbol": "ORCL",
+      "from_role": "NONE",
+      "to_role": "SHORT_ACTIONABLE",
+      "reason": "5년 CDS 385bp 사상 최고·200일선 -35.4%로 AI 부채 숏 편입"
+    },
+    {
+      "date": "2026-12-07",
+      "symbol": "ANT",
+      "from_role": "NONE",
+      "to_role": "THERMOMETER",
+      "reason": "트랙 D 거래대금 3위 신규 상장 포착 — AI 자금줄·SaaS 잠식 온도계 편입"
+    },
+    {
+      "date": "2026-12-07",
+      "symbol": "SPCX",
+      "from_role": "NONE",
+      "to_role": "THERMOMETER",
+      "reason": "트랙 D 거래대금 10위 신규 상장 포착 — 12/8 락업 소화 온도계 편입"
+    },
+    {
+      "date": "2026-12-07",
+      "symbol": "CRWD",
+      "from_role": "WATCH_ONLY",
+      "to_role": "LONG_ACTIONABLE",
+      "reason": "트랙 D 거래대금 #23·200일선 +46.9%로 보안 롱 정식 승격"
+    },
+    {
+      "date": "2026-12-07",
+      "symbol": "OKTA",
+      "from_role": "WATCH_ONLY",
+      "to_role": "LONG_ACTIONABLE",
+      "reason": "200일선 +66.3%·영업이익 흑자로 보안 롱 정식 승격"
+    }
+  ]
 }

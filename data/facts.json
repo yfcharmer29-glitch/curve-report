@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-05",
+  "date": "2026-12-07",
   "market_date": "2026-12-04",
   "note": "주식은 12/3 종가, 선물·금리·코인은 12/4 봉까지",
   "benchmark": "ES=F",
@@ -53,48 +53,47 @@
   ],
   "sectors": [
     {
-      "sector": "AI로 버는 쪽 · 사이버보안",
+      "sector": "사이버보안 · 실적 AI 활용 (롱)",
       "etf": "IGV",
       "peers": [
-        "APP",
-        "ABNB",
         "PANW",
         "FTNT",
-        "U"
+        "CRWD",
+        "ABNB",
+        "U",
+        "OKTA",
+        "APP",
+        "PLTR"
       ]
     },
     {
-      "sector": "시공 · 전기 인력",
+      "sector": "전력망 시공 · 전력 인프라",
       "etf": null,
       "peers": [
         "PWR",
         "EME",
-        "FIX",
-        "STRL",
-        "MTZ"
+        "GEV",
+        "ETN"
       ]
     },
     {
-      "sector": "전력 · 송배전 · 전기장비",
+      "sector": "AI 부채 사슬 (하방 숏)",
       "etf": null,
       "peers": [
-        "GEV",
-        "ETN",
-        "VRT",
-        "HUBB",
-        "POWL"
+        "CRWV",
+        "ORCL"
       ]
     },
     {
-      "sector": "전력 반도체 · 아날로그",
+      "sector": "반도체 · 아날로그 온도계",
       "etf": "SMH",
       "peers": [
+        "NVDA",
+        "AVGO",
+        "AMD",
+        "MU",
         "TXN",
-        "ADI",
-        "MPWR",
-        "NXPI",
-        "ON",
-        "MCHP"
+        "MPWR"
       ]
     }
   ],
@@ -256,23 +255,42 @@
       "ev": [
         1,
         1,
-        0,
-        0,
+        1,
+        1,
         1
       ],
-      "eps_accel": 0.79,
-      "e0": -0.96,
-      "e1": -0.2,
-      "er_date": "2027-02-05",
-      "quarterly_missing": true,
+      "eps_accel": 2.19,
+      "e0": -0.81,
+      "e1": 1.0,
+      "er_date": null,
       "periods": [
-        "올해(e0)",
-        "내년(e1)"
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
       ],
-      "eps_series": [
-        -0.96,
-        -0.2
-      ]
+      "revenue": [
+        0.5,
+        0.51,
+        0.55,
+        0.62
+      ],
+      "op_margin": [
+        -21.2,
+        -69.1,
+        -5.9,
+        16.2
+      ],
+      "fcf": [
+        0.12,
+        0.07,
+        0.2,
+        0.22
+      ],
+      "close": 50.02,
+      "high52": 54.27,
+      "low52": 16.78,
+      "ma200": 33.79
     },
     "PWR": {
       "liquidity_ok": true,
@@ -318,22 +336,41 @@
         1,
         1,
         1,
-        1,
+        0,
         1
       ],
-      "eps_accel": 0.35,
-      "e0": 25.87,
-      "e1": 34.86,
-      "er_date": "2027-02-26",
-      "quarterly_missing": true,
+      "eps_accel": -0.07,
+      "e0": 34.62,
+      "e1": 36.16,
+      "er_date": null,
       "periods": [
-        "올해(e0)",
-        "내년(e1)"
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
       ],
-      "eps_series": [
-        25.87,
-        34.86
-      ]
+      "revenue": [
+        4.51,
+        4.63,
+        5.15,
+        5.54
+      ],
+      "op_margin": [
+        9.5,
+        8.7,
+        10.6,
+        10.5
+      ],
+      "fcf": [
+        0.49,
+        -0.03,
+        0.26,
+        0.76
+      ],
+      "close": 669.82,
+      "high52": 951.96,
+      "low52": 579.48,
+      "ma200": 771.17
     },
     "FIX": {
       "liquidity_ok": true,
@@ -410,22 +447,41 @@
         1,
         1,
         1,
-        1,
+        0,
         1
       ],
-      "eps_accel": 0.79,
-      "e0": 17.69,
-      "e1": 31.66,
-      "er_date": "2027-01-28",
-      "quarterly_missing": true,
+      "eps_accel": -0.64,
+      "e0": 38.11,
+      "e1": 19.24,
+      "er_date": null,
       "periods": [
-        "올해(e0)",
-        "내년(e1)"
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
       ],
-      "eps_series": [
-        17.69,
-        31.66
-      ]
+      "revenue": [
+        10.96,
+        9.34,
+        11.1,
+        12.64
+      ],
+      "op_margin": [
+        5.5,
+        1.9,
+        5.9,
+        11.0
+      ],
+      "fcf": [
+        1.81,
+        4.79,
+        5.11,
+        5.41
+      ],
+      "close": 785.17,
+      "high52": 1195.94,
+      "low52": 602.9,
+      "ma200": 950.25
     },
     "ETN": {
       "liquidity_ok": true,
@@ -434,21 +490,40 @@
         0,
         1,
         1,
-        0
+        1
       ],
-      "eps_accel": 0.14,
-      "e0": 12.07,
-      "e1": 13.79,
-      "er_date": "2027-01-30",
-      "quarterly_missing": true,
+      "eps_accel": 0.07,
+      "e0": 10.49,
+      "e1": 11.08,
+      "er_date": null,
       "periods": [
-        "올해(e0)",
-        "내년(e1)"
+        "25Q3",
+        "25Q4",
+        "26Q1",
+        "26Q3"
       ],
-      "eps_series": [
-        12.07,
-        13.79
-      ]
+      "revenue": [
+        6.99,
+        7.05,
+        7.45,
+        8.95
+      ],
+      "op_margin": [
+        19.6,
+        19.6,
+        15.7,
+        17.8
+      ],
+      "fcf": [
+        1.17,
+        1.57,
+        0.31,
+        1.03
+      ],
+      "close": 342.78,
+      "high52": 478.0,
+      "low52": 301.43,
+      "ma200": 395.0
     },
     "VRT": {
       "liquidity_ok": true,
@@ -528,19 +603,38 @@
         1,
         1
       ],
-      "eps_accel": 0.66,
-      "e0": 5.45,
-      "e1": 9.06,
-      "er_date": "2027-01-27",
-      "quarterly_missing": true,
+      "eps_accel": 1.06,
+      "e0": 7.71,
+      "e1": 10.48,
+      "er_date": null,
       "periods": [
-        "올해(e0)",
-        "내년(e1)"
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
       ],
-      "eps_series": [
-        5.45,
-        9.06
-      ]
+      "revenue": [
+        4.42,
+        4.83,
+        5.46,
+        6.05
+      ],
+      "op_margin": [
+        34.0,
+        37.8,
+        42.6,
+        47.6
+      ],
+      "fcf": [
+        1.33,
+        0.84,
+        2.19,
+        2.96
+      ],
+      "close": 282.19,
+      "high52": 334.03,
+      "low52": 173.44,
+      "ma200": 269.06
     },
     "ADI": {
       "liquidity_ok": true,
@@ -574,19 +668,38 @@
         1,
         1
       ],
-      "eps_accel": 0.64,
-      "e0": 17.77,
-      "e1": 29.2,
-      "er_date": "2027-02-12",
-      "quarterly_missing": true,
+      "eps_accel": 0.59,
+      "e0": 18.11,
+      "e1": 22.04,
+      "er_date": null,
       "periods": [
-        "올해(e0)",
-        "내년(e1)"
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
       ],
-      "eps_series": [
-        17.77,
-        29.2
-      ]
+      "revenue": [
+        0.75,
+        0.8,
+        0.98,
+        1.2
+      ],
+      "op_margin": [
+        26.6,
+        30.0,
+        31.0,
+        29.7
+      ],
+      "fcf": [
+        0.06,
+        0.18,
+        0.15,
+        0.22
+      ],
+      "close": 1339.74,
+      "high52": 1714.09,
+      "low52": 906.33,
+      "ma200": 1337.72
     },
     "NXPI": {
       "liquidity_ok": true,
@@ -656,6 +769,1152 @@
         1.64,
         3.63
       ]
+    },
+    "FWONK": {
+      "liquidity_ok": true,
+      "ev": [
+        0,
+        1,
+        1,
+        1,
+        1
+      ],
+      "eps_accel": 2.5,
+      "e0": 0.48,
+      "e1": 1.72,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "revenue": [
+        1.61,
+        0.71,
+        0.93,
+        1.23
+      ],
+      "op_margin": [
+        12.7,
+        9.0,
+        9.4,
+        19.3
+      ],
+      "fcf": [
+        -0.0,
+        0.34,
+        0.27,
+        0.34
+      ],
+      "close": 110.75,
+      "high52": 111.66,
+      "low52": 80.15,
+      "ma200": 94.19
+    },
+    "WPM": {
+      "liquidity_ok": true,
+      "ev": [
+        0,
+        0,
+        1,
+        1,
+        0
+      ],
+      "eps_accel": 1.03,
+      "e0": 3.37,
+      "e1": 3.6,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "revenue": [
+        0.86,
+        0.9,
+        0.93,
+        0.77
+      ],
+      "op_margin": [
+        74.7,
+        74.9,
+        71.8,
+        66.2
+      ],
+      "fcf": [
+        0.1,
+        0.7,
+        -3.85,
+        0.56
+      ],
+      "close": 139.29,
+      "high52": 165.76,
+      "low52": 101.59,
+      "ma200": 132.17
+    },
+    "COHR": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      "eps_accel": 5.96,
+      "e0": 4.82,
+      "e1": 7.6,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "revenue": [
+        1.69,
+        1.81,
+        2.05,
+        2.37
+      ],
+      "op_margin": [
+        11.8,
+        12.5,
+        14.9,
+        16.3
+      ],
+      "fcf": [
+        -0.1,
+        -0.38,
+        -0.49,
+        -0.87
+      ],
+      "close": 244.3,
+      "high52": 440.0,
+      "low52": 160.23,
+      "ma200": 296.96
+    },
+    "SAIL": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        0,
+        1,
+        1,
+        1
+      ],
+      "eps_accel": 0.7,
+      "e0": -0.34,
+      "e1": -0.36,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "revenue": [
+        0.28,
+        0.29,
+        0.28,
+        0.31
+      ],
+      "op_margin": [
+        -14.8,
+        -13.6,
+        -28.5,
+        -19.1
+      ],
+      "fcf": [
+        0.05,
+        0.06,
+        0.03,
+        0.04
+      ],
+      "close": 26.27,
+      "high52": 27.86,
+      "low52": 10.3,
+      "ma200": 16.71
+    },
+    "OKTA": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "eps_accel": 0.91,
+      "e0": 1.66,
+      "e1": 2.6,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "revenue": [
+        0.74,
+        0.76,
+        0.77,
+        0.81
+      ],
+      "op_margin": [
+        3.1,
+        6.6,
+        7.3,
+        13.3
+      ],
+      "fcf": [
+        0.21,
+        0.25,
+        0.27,
+        0.23
+      ],
+      "close": 228.41,
+      "high52": 244.99,
+      "low52": 62.66,
+      "ma200": 137.36
+    },
+    "FROG": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "eps_accel": 0.74,
+      "e0": -0.18,
+      "e1": 0.2,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "revenue": [
+        0.15,
+        0.15,
+        0.16,
+        0.18
+      ],
+      "op_margin": [
+        -13.3,
+        -8.4,
+        -7.8,
+        -0.8
+      ],
+      "fcf": [
+        0.05,
+        0.04,
+        0.05,
+        0.07
+      ],
+      "close": 120.1,
+      "high52": 122.67,
+      "low52": 34.05,
+      "ma200": 77.99
+    },
+    "LSCC": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "eps_accel": 0.61,
+      "e0": 0.32,
+      "e1": 0.32,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "revenue": [
+        0.15,
+        0.17,
+        0.2,
+        0.29
+      ],
+      "op_margin": [
+        1.5,
+        15.6,
+        13.3,
+        17.1
+      ],
+      "fcf": [
+        0.04,
+        0.03,
+        0.06,
+        0.07
+      ],
+      "close": 144.03,
+      "high52": 157.01,
+      "low52": 71.27,
+      "ma200": 118.66
+    },
+    "TPR": {
+      "liquidity_ok": true,
+      "ev": [
+        0,
+        0,
+        1,
+        1,
+        1
+      ],
+      "eps_accel": 5.95,
+      "e0": 7.77,
+      "e1": 7.04,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "revenue": [
+        2.5,
+        1.92,
+        1.88,
+        1.89
+      ],
+      "op_margin": [
+        28.6,
+        22.3,
+        23.6,
+        22.4
+      ],
+      "fcf": [
+        1.04,
+        0.23,
+        0.47,
+        0.15
+      ],
+      "close": 128.29,
+      "high52": 164.8,
+      "low52": 109.13,
+      "ma200": 136.07
+    },
+    "INSM": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      "eps_accel": 0.54,
+      "e0": -2.82,
+      "e1": -1.84,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "revenue": [
+        0.26,
+        0.31,
+        0.43,
+        0.52
+      ],
+      "op_margin": [
+        -94.6,
+        -65.5,
+        -23.8,
+        -15.6
+      ],
+      "fcf": [
+        -0.26,
+        -0.23,
+        -0.1,
+        -0.04
+      ],
+      "close": 170.5,
+      "high52": 206.69,
+      "low52": 90.39,
+      "ma200": 123.35
+    },
+    "RKT": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "eps_accel": 4.77,
+      "e0": 0.45,
+      "e1": 1.0,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "revenue": [
+        2.49,
+        2.59,
+        2.41,
+        2.92
+      ],
+      "op_margin": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "fcf": [
+        -1.58,
+        1.63,
+        -1.41,
+        1.74
+      ],
+      "close": 15.22,
+      "high52": 24.36,
+      "low52": 10.18,
+      "ma200": 13.99
+    },
+    "PLTR": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "eps_accel": 2.34,
+      "e0": 1.43,
+      "e1": 1.76,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "revenue": [
+        1.41,
+        1.63,
+        1.94,
+        2.31
+      ],
+      "op_margin": [
+        40.9,
+        46.2,
+        47.1,
+        46.9
+      ],
+      "fcf": [
+        0.76,
+        0.89,
+        1.2,
+        1.2
+      ],
+      "close": 177.92,
+      "high52": 212.94,
+      "low52": 106.37,
+      "ma200": 155.62
+    },
+    "TOST": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "eps_accel": 1.08,
+      "e0": 0.91,
+      "e1": 1.16,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "revenue": [
+        1.63,
+        1.63,
+        1.91,
+        1.98
+      ],
+      "op_margin": [
+        5.5,
+        6.7,
+        8.0,
+        8.6
+      ],
+      "fcf": [
+        0.18,
+        0.12,
+        0.13,
+        0.18
+      ],
+      "close": 35.17,
+      "high52": 37.43,
+      "low52": 22.26,
+      "ma200": 29.8
+    },
+    "BEN": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "eps_accel": 1.17,
+      "e0": 1.88,
+      "e1": 2.88,
+      "er_date": null,
+      "periods": [
+        "25Q3",
+        "25Q4",
+        "26Q1",
+        "26Q3"
+      ],
+      "revenue": [
+        2.34,
+        2.33,
+        2.29,
+        2.43
+      ],
+      "op_margin": [
+        14.5,
+        15.8,
+        15.9,
+        16.3
+      ],
+      "fcf": [
+        -0.05,
+        -0.26,
+        -0.03,
+        0.53
+      ],
+      "close": 34.14,
+      "high52": 36.79,
+      "low52": 22.58,
+      "ma200": 31.15
+    },
+    "FNV": {
+      "liquidity_ok": true,
+      "ev": [
+        0,
+        0,
+        1,
+        1,
+        0
+      ],
+      "eps_accel": 0.67,
+      "e0": 8.21,
+      "e1": 8.2,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "revenue": [
+        0.6,
+        0.65,
+        0.58,
+        0.55
+      ],
+      "op_margin": [
+        76.6,
+        78.5,
+        76.9,
+        75.6
+      ],
+      "fcf": [
+        0.39,
+        0.06,
+        0.38,
+        0.29
+      ],
+      "close": 269.09,
+      "high52": 285.67,
+      "low52": 195.29,
+      "ma200": 239.78
+    },
+    "CRWD": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "eps_accel": 1.25,
+      "e0": 0.04,
+      "e1": 0.04,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "revenue": [
+        1.23,
+        1.31,
+        1.39,
+        1.47
+      ],
+      "op_margin": [
+        -5.6,
+        1.1,
+        -2.2,
+        -2.3
+      ],
+      "fcf": [
+        0.3,
+        0.38,
+        0.47,
+        0.38
+      ],
+      "close": 267.31,
+      "high52": 286.99,
+      "low52": 85.68,
+      "ma200": 182.0
+    },
+    "CRWV": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        0,
+        0,
+        1
+      ],
+      "eps_accel": -0.43,
+      "e0": -4.7,
+      "e1": -5.08,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "revenue": [
+        1.57,
+        2.08,
+        2.58,
+        3.66
+      ],
+      "op_margin": [
+        -5.7,
+        -6.9,
+        -1.9,
+        5.7
+      ],
+      "fcf": [
+        -2.5,
+        -4.71,
+        -5.74,
+        -7.47
+      ],
+      "close": 47.94,
+      "high52": 138.25,
+      "low52": 37.4,
+      "ma200": 85.9
+    },
+    "ORCL": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        0,
+        0,
+        1
+      ],
+      "eps_accel": -0.26,
+      "e0": 6.38,
+      "e1": 6.24,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "revenue": [
+        16.06,
+        17.19,
+        19.18,
+        19.34
+      ],
+      "op_margin": [
+        32.1,
+        32.8,
+        36.3,
+        35.3
+      ],
+      "fcf": [
+        -9.97,
+        -11.48,
+        -1.87,
+        -5.4
+      ],
+      "close": 97.52,
+      "high52": 250.25,
+      "low52": 96.66,
+      "ma200": 150.93
+    },
+    "ANT": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "eps_accel": 0.0,
+      "e0": null,
+      "e1": null,
+      "er_date": null,
+      "periods": [
+        "25Q3",
+        "25Q4",
+        "26Q3"
+      ],
+      "revenue": [
+        1.38,
+        2.04,
+        16.96
+      ],
+      "op_margin": [
+        -115.0,
+        -139.0,
+        -3.3
+      ],
+      "fcf": [
+        -0.66,
+        -0.64,
+        0.24
+      ],
+      "close": 126.0,
+      "high52": 128.27,
+      "low52": 73.85,
+      "ma200": 100.58
+    },
+    "SPCX": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      "eps_accel": 1.85,
+      "e0": -0.15,
+      "e1": 1.4,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "revenue": [
+        4.96,
+        4.69,
+        7.81,
+        14.57
+      ],
+      "op_margin": [
+        -27.2,
+        -41.6,
+        -1.8,
+        19.2
+      ],
+      "fcf": [
+        -4.3,
+        -9.07,
+        -16.82,
+        -9.97
+      ],
+      "close": 132.01,
+      "high52": 225.64,
+      "low52": 104.83,
+      "ma200": 143.86
+    },
+    "SMH": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "eps_accel": 0.0,
+      "e0": null,
+      "e1": null,
+      "er_date": null,
+      "periods": [
+        "TTM"
+      ],
+      "revenue": [],
+      "op_margin": [],
+      "fcf": [],
+      "close": 440.79,
+      "high52": 671.83,
+      "low52": 338.06,
+      "ma200": 526.97,
+      "quarterly_missing": true,
+      "eps_series": [
+        0.0,
+        0.0
+      ]
+    },
+    "IGV": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "eps_accel": 0.0,
+      "e0": null,
+      "e1": null,
+      "er_date": null,
+      "periods": [
+        "TTM"
+      ],
+      "revenue": [],
+      "op_margin": [],
+      "fcf": [],
+      "close": 100.92,
+      "high52": 113.7,
+      "low52": 73.93,
+      "ma200": 95.13,
+      "quarterly_missing": true,
+      "eps_series": [
+        0.0,
+        0.0
+      ]
+    },
+    "NVDA": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "eps_accel": 0.89,
+      "e0": 7.91,
+      "e1": 9.84,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "revenue": [
+        57.01,
+        68.13,
+        81.61,
+        96.22
+      ],
+      "op_margin": [
+        63.2,
+        65.0,
+        65.6,
+        66.2
+      ],
+      "fcf": [
+        22.11,
+        34.9,
+        48.59,
+        21.4
+      ],
+      "close": 138.81,
+      "high52": 243.37,
+      "low52": 124.5,
+      "ma200": 201.77
+    },
+    "AVGO": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "eps_accel": 0.54,
+      "e0": 7.83,
+      "e1": 10.72,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "revenue": [
+        18.02,
+        19.31,
+        22.19,
+        29.59
+      ],
+      "op_margin": [
+        42.5,
+        44.9,
+        48.9,
+        54.3
+      ],
+      "fcf": [
+        7.47,
+        8.01,
+        10.26,
+        13.66
+      ],
+      "close": 317.18,
+      "high52": 495.0,
+      "low52": 278.0,
+      "ma200": 367.21
+    },
+    "MU": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "eps_accel": 6.15,
+      "e0": 74.21,
+      "e1": 131.48,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "revenue": [
+        13.64,
+        23.86,
+        41.46,
+        54.23
+      ],
+      "op_margin": [
+        45.0,
+        67.6,
+        80.4,
+        80.7
+      ],
+      "fcf": [
+        3.02,
+        5.52,
+        17.56,
+        32.86
+      ],
+      "close": 727.08,
+      "high52": 1255.0,
+      "low52": 221.69,
+      "ma200": 785.49
+    },
+    "DHI": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        0,
+        1,
+        1,
+        1
+      ],
+      "eps_accel": 0.32,
+      "e0": 10.14,
+      "e1": 10.68,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "revenue": [
+        6.89,
+        7.56,
+        9.23,
+        9.37
+      ],
+      "op_margin": [
+        10.6,
+        10.6,
+        12.5,
+        9.9
+      ],
+      "fcf": [
+        0.83,
+        -0.45,
+        0.4,
+        2.57
+      ],
+      "close": 149.62,
+      "high52": 170.78,
+      "low52": 130.4,
+      "ma200": 146.67
+    },
+    "RCL": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "eps_accel": 1.34,
+      "e0": 16.89,
+      "e1": 25.8,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "revenue": [
+        4.26,
+        4.45,
+        4.83,
+        5.59
+      ],
+      "op_margin": [
+        21.9,
+        26.1,
+        27.1,
+        33.4
+      ],
+      "fcf": [
+        0.12,
+        1.33,
+        -0.88,
+        0.94
+      ],
+      "close": 329.62,
+      "high52": 356.39,
+      "low52": 222.22,
+      "ma200": 287.44
+    },
+    "AMD": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "eps_accel": 0.59,
+      "e0": 4.6,
+      "e1": 5.84,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "revenue": [
+        10.27,
+        10.25,
+        11.54,
+        13.38
+      ],
+      "op_margin": [
+        17.1,
+        14.4,
+        17.3,
+        21.2
+      ],
+      "fcf": [
+        2.38,
+        2.57,
+        1.56,
+        0.55
+      ],
+      "close": 451.14,
+      "high52": 658.52,
+      "low52": 188.22,
+      "ma200": 440.37
+    },
+    "ICLR": {
+      "liquidity_ok": true,
+      "ev": [
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "eps_accel": -0.18,
+      "e0": 5.81,
+      "e1": 6.32,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "revenue": [
+        2.19,
+        2.03,
+        2.06,
+        2.02
+      ],
+      "op_margin": [
+        10.5,
+        9.2,
+        9.4,
+        9.9
+      ],
+      "fcf": [
+        0.17,
+        0.14,
+        0.24,
+        0.31
+      ],
+      "close": 215.42,
+      "high52": 219.04,
+      "low52": 66.57,
+      "ma200": 151.31
     }
   },
   "predictions": [
@@ -3121,17 +4380,17 @@
         "axis": "macro",
         "name": "구리 선물 (Dr. Copper)",
         "asof": "2026-12-04",
-        "value": 5.578,
+        "value": 5.655,
         "unit": "$",
         "dec": 3,
-        "chg_1m": -12.9,
+        "chg_1m": -11.7,
         "chg_1m_unit": "%",
-        "pos_3m_pct": 17,
+        "pos_3m_pct": 22,
         "low_3m": 5.332,
         "high_3m": 6.803,
         "tone": "down",
         "sub_label": "구리/금 비율(×1000)",
-        "sub_value": "1.47 (1M -6.4%)",
+        "sub_value": "1.49 (1M -5.1%)",
         "chart_sym": "XCUUSD",
         "history": [
           {
@@ -3392,7 +4651,7 @@
           },
           {
             "t": "2026-12-04",
-            "v": 5.578
+            "v": 5.655
           }
         ]
       },
@@ -5674,130 +6933,6 @@
       "status": "위에서 유지"
     },
     {
-      "line_id": "leg_04fhwby",
-      "ticker": "MCHP",
-      "type": "hline",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 58.35,
-      "close": 62.5,
-      "confirm_days": 2,
-      "box_state": null,
-      "box_state_label": null,
-      "distance_pct": 7.11,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 63.68,
-          "low": 61.2,
-          "close": 61.83
-        },
-        {
-          "time": "2026-12-03",
-          "high": 66.94,
-          "low": 62.87,
-          "close": 66.84
-        },
-        {
-          "time": "2026-12-04",
-          "high": 64.71,
-          "low": 62.34,
-          "close": 62.5
-        }
-      ],
-      "recent_events": [],
-      "status": "위에서 유지"
-    },
-    {
-      "line_id": "leg_xl3yifh",
-      "ticker": "MEDP",
-      "type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 657.886,
-      "close": 638.37,
-      "confirm_days": 2,
-      "box_state": null,
-      "box_state_label": null,
-      "distance_pct": -2.97,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 632.31,
-          "low": 601.885,
-          "close": 630.52
-        },
-        {
-          "time": "2026-12-03",
-          "high": 637.53,
-          "low": 623.46,
-          "close": 628.2
-        },
-        {
-          "time": "2026-12-04",
-          "high": 639.06,
-          "low": 621.602,
-          "close": 638.37
-        }
-      ],
-      "recent_events": [],
-      "status": "아래에서 눌림"
-    },
-    {
-      "line_id": "leg_87f22ll",
-      "ticker": "MEDP",
-      "type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 636.1335,
-      "close": 638.37,
-      "confirm_days": 2,
-      "box_state": null,
-      "box_state_label": null,
-      "distance_pct": 0.35,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 632.31,
-          "low": 601.885,
-          "close": 630.52
-        },
-        {
-          "time": "2026-12-03",
-          "high": 637.53,
-          "low": 623.46,
-          "close": 628.2
-        },
-        {
-          "time": "2026-12-04",
-          "high": 639.06,
-          "low": 621.602,
-          "close": 638.37
-        }
-      ],
-      "recent_events": [
-        {
-          "date": "2026-12-04",
-          "close": 638.37,
-          "level": 636.1335,
-          "event": "상향 돌파"
-        }
-      ],
-      "status": "오늘 상향 돌파"
-    },
-    {
       "line_id": "leg_hefrqrb",
       "ticker": "MU",
       "type": "ray",
@@ -5910,200 +7045,6 @@
       "status": "박스 상단 위 유지"
     },
     {
-      "line_id": "leg_ptqi12z",
-      "ticker": "NXPI",
-      "type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 261.0867,
-      "close": 268.6,
-      "confirm_days": 2,
-      "box_state": null,
-      "box_state_label": null,
-      "distance_pct": 2.88,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 269.13,
-          "low": 261.29,
-          "close": 263.51
-        },
-        {
-          "time": "2026-12-03",
-          "high": 287.14,
-          "low": 259.0,
-          "close": 286.82
-        },
-        {
-          "time": "2026-12-04",
-          "high": 282.87,
-          "low": 267.98,
-          "close": 268.6
-        }
-      ],
-      "recent_events": [
-        {
-          "date": "2026-12-01",
-          "close": 270.27,
-          "level": 262.6458,
-          "event": "상향 돌파"
-        },
-        {
-          "date": "2026-12-02",
-          "close": 263.51,
-          "level": 262.1251,
-          "event": "장중 터치"
-        },
-        {
-          "date": "2026-12-03",
-          "close": 286.82,
-          "level": 261.6054,
-          "event": "장중 터치"
-        }
-      ],
-      "status": "위에서 유지"
-    },
-    {
-      "line_id": "leg_qsjwglf",
-      "ticker": "NXPI",
-      "type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 226.3883,
-      "close": 268.6,
-      "confirm_days": 2,
-      "box_state": null,
-      "box_state_label": null,
-      "distance_pct": 18.65,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 269.13,
-          "low": 261.29,
-          "close": 263.51
-        },
-        {
-          "time": "2026-12-03",
-          "high": 287.14,
-          "low": 259.0,
-          "close": 286.82
-        },
-        {
-          "time": "2026-12-04",
-          "high": 282.87,
-          "low": 267.98,
-          "close": 268.6
-        }
-      ],
-      "recent_events": [],
-      "status": "위에서 유지"
-    },
-    {
-      "line_id": "leg_xrqre53",
-      "ticker": "ON",
-      "type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 67.6551,
-      "close": 66.39,
-      "confirm_days": 2,
-      "box_state": null,
-      "box_state_label": null,
-      "distance_pct": -1.87,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 71.91,
-          "low": 69.68,
-          "close": 69.76
-        },
-        {
-          "time": "2026-12-03",
-          "high": 71.97,
-          "low": 68.75,
-          "close": 71.55
-        },
-        {
-          "time": "2026-12-04",
-          "high": 69.19,
-          "low": 66.31,
-          "close": 66.39
-        }
-      ],
-      "recent_events": [
-        {
-          "date": "2026-11-30",
-          "close": 68.29,
-          "level": 69.2244,
-          "event": "장중 터치"
-        },
-        {
-          "date": "2026-12-01",
-          "close": 72.42,
-          "level": 68.8287,
-          "event": "상향 돌파"
-        },
-        {
-          "date": "2026-12-04",
-          "close": 66.39,
-          "level": 67.6551,
-          "event": "하향 이탈"
-        }
-      ],
-      "status": "오늘 하향 이탈"
-    },
-    {
-      "line_id": "leg_gkgdu82",
-      "ticker": "ON",
-      "type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 66.0681,
-      "close": 66.39,
-      "confirm_days": 2,
-      "box_state": null,
-      "box_state_label": null,
-      "distance_pct": 0.49,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 71.91,
-          "low": 69.68,
-          "close": 69.76
-        },
-        {
-          "time": "2026-12-03",
-          "high": 71.97,
-          "low": 68.75,
-          "close": 71.55
-        },
-        {
-          "time": "2026-12-04",
-          "high": 69.19,
-          "low": 66.31,
-          "close": 66.39
-        }
-      ],
-      "recent_events": [],
-      "status": "터치 직전 (0.5% 이내)"
-    },
-    {
       "line_id": "leg_tys0d5n",
       "ticker": "PANW",
       "type": "ray",
@@ -6176,142 +7117,6 @@
           "high": 473.95,
           "low": 455.07,
           "close": 466.61
-        }
-      ],
-      "recent_events": [],
-      "status": "위에서 유지"
-    },
-    {
-      "line_id": "leg_47owwex",
-      "ticker": "POWI",
-      "type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 42.3605,
-      "close": 42.96,
-      "confirm_days": 2,
-      "box_state": null,
-      "box_state_label": null,
-      "distance_pct": 1.42,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 45.47,
-          "low": 42.79,
-          "close": 42.93
-        },
-        {
-          "time": "2026-12-03",
-          "high": 44.82,
-          "low": 43.0,
-          "close": 44.76
-        },
-        {
-          "time": "2026-12-04",
-          "high": 44.08,
-          "low": 42.05,
-          "close": 42.96
-        }
-      ],
-      "recent_events": [
-        {
-          "date": "2026-11-30",
-          "close": 43.47,
-          "level": 43.4638,
-          "event": "상향 돌파"
-        },
-        {
-          "date": "2026-12-02",
-          "close": 42.93,
-          "level": 42.9086,
-          "event": "장중 터치"
-        },
-        {
-          "date": "2026-12-04",
-          "close": 42.96,
-          "level": 42.3605,
-          "event": "장중 터치"
-        }
-      ],
-      "status": "장중 터치 후 위 마감"
-    },
-    {
-      "line_id": "leg_spt6urz",
-      "ticker": "POWL",
-      "type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 150.5512,
-      "close": 168.85,
-      "confirm_days": 2,
-      "box_state": null,
-      "box_state_label": null,
-      "distance_pct": 12.15,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 182.75,
-          "low": 172.86,
-          "close": 181.99
-        },
-        {
-          "time": "2026-12-03",
-          "high": 188.73,
-          "low": 182.5,
-          "close": 183.13
-        },
-        {
-          "time": "2026-12-04",
-          "high": 177.96,
-          "low": 167.51,
-          "close": 168.85
-        }
-      ],
-      "recent_events": [],
-      "status": "위에서 유지"
-    },
-    {
-      "line_id": "leg_of2uo0r",
-      "ticker": "POWL",
-      "type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 129.8471,
-      "close": 168.85,
-      "confirm_days": 2,
-      "box_state": null,
-      "box_state_label": null,
-      "distance_pct": 30.04,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 182.75,
-          "low": 172.86,
-          "close": 181.99
-        },
-        {
-          "time": "2026-12-03",
-          "high": 188.73,
-          "low": 182.5,
-          "close": 183.13
-        },
-        {
-          "time": "2026-12-04",
-          "high": 177.96,
-          "low": 167.51,
-          "close": 168.85
         }
       ],
       "recent_events": [],
@@ -6858,58 +7663,6 @@
       "status": "채널 안에서 움직임"
     },
     {
-      "line_id": "leg_6ojiapw",
-      "ticker": "VICR",
-      "type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 128.4021,
-      "close": 140.75,
-      "confirm_days": 2,
-      "box_state": null,
-      "box_state_label": null,
-      "distance_pct": 9.62,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 154.98,
-          "low": 139.64,
-          "close": 151.78
-        },
-        {
-          "time": "2026-12-03",
-          "high": 163.78,
-          "low": 151.88,
-          "close": 156.99
-        },
-        {
-          "time": "2026-12-04",
-          "high": 148.22,
-          "low": 138.26,
-          "close": 140.75
-        }
-      ],
-      "recent_events": [
-        {
-          "date": "2026-11-30",
-          "close": 138.35,
-          "level": 139.6781,
-          "event": "장중 터치"
-        },
-        {
-          "date": "2026-12-01",
-          "close": 146.55,
-          "level": 136.7695,
-          "event": "상향 돌파"
-        }
-      ],
-      "status": "위에서 유지"
-    },
-    {
       "line_id": "leg_mpsw5qx",
       "ticker": "VIX",
       "type": "ray",
@@ -6988,91 +7741,6 @@
       "status": "아래에서 눌림"
     },
     {
-      "line_id": "leg_xxzsp0j",
-      "ticker": "VRT",
-      "type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 234.3637,
-      "close": 191.54,
-      "confirm_days": 2,
-      "box_state": null,
-      "box_state_label": null,
-      "distance_pct": -18.27,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 206.38,
-          "low": 197.279,
-          "close": 202.97
-        },
-        {
-          "time": "2026-12-03",
-          "high": 211.975,
-          "low": 205.27,
-          "close": 205.54
-        },
-        {
-          "time": "2026-12-04",
-          "high": 196.23,
-          "low": 185.176,
-          "close": 191.54
-        }
-      ],
-      "recent_events": [],
-      "status": "아래에서 눌림"
-    },
-    {
-      "line_id": "leg_5munbl3",
-      "ticker": "VRT",
-      "type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 172.3331,
-      "close": 191.54,
-      "confirm_days": 2,
-      "box_state": null,
-      "box_state_label": null,
-      "distance_pct": 11.15,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 206.38,
-          "low": 197.279,
-          "close": 202.97
-        },
-        {
-          "time": "2026-12-03",
-          "high": 211.975,
-          "low": 205.27,
-          "close": 205.54
-        },
-        {
-          "time": "2026-12-04",
-          "high": 196.23,
-          "low": 185.176,
-          "close": 191.54
-        }
-      ],
-      "recent_events": [
-        {
-          "date": "2026-11-30",
-          "close": 187.74,
-          "level": 183.452,
-          "event": "상향 돌파"
-        }
-      ],
-      "status": "위에서 유지"
-    },
-    {
       "line_id": "leg_fqcp09s",
       "ticker": "XAUUSD",
       "type": "zone",
@@ -7149,11 +7817,11 @@
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
       "level": 6.4609,
-      "close": 5.578,
+      "close": 5.6555,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": -13.67,
+      "distance_pct": -12.47,
       "recent_3d": [
         {
           "time": "2026-12-02",
@@ -7169,9 +7837,9 @@
         },
         {
           "time": "2026-12-04",
-          "high": 5.592,
-          "low": 5.4285,
-          "close": 5.578
+          "high": 5.7005,
+          "low": 5.4935,
+          "close": 5.6555
         }
       ],
       "recent_events": [],
@@ -7188,11 +7856,11 @@
       "note": "기존 차트 작업대에서 이관된 선",
       "whipsaw_rule": "",
       "level": 5.2921,
-      "close": 5.578,
+      "close": 5.6555,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": 5.4,
+      "distance_pct": 6.87,
       "recent_3d": [
         {
           "time": "2026-12-02",
@@ -7208,9 +7876,9 @@
         },
         {
           "time": "2026-12-04",
-          "high": 5.592,
-          "low": 5.4285,
-          "close": 5.578
+          "high": 5.7005,
+          "low": 5.4935,
+          "close": 5.6555
         }
       ],
       "recent_events": [],
@@ -7818,70 +8486,6 @@
       "recent_events": []
     },
     {
-      "id": "leg_04fhwby",
-      "symbol": "MCHP",
-      "shape_type": "hline",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 62.5,
-        "distance_pct": 7.11,
-        "level": 58.35
-      },
-      "status": "위에서 유지",
-      "state": null,
-      "state_label": null,
-      "recent_events": []
-    },
-    {
-      "id": "leg_xl3yifh",
-      "symbol": "MEDP",
-      "shape_type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 638.37,
-        "distance_pct": -2.97,
-        "level": 657.886
-      },
-      "status": "아래에서 눌림",
-      "state": null,
-      "state_label": null,
-      "recent_events": []
-    },
-    {
-      "id": "leg_87f22ll",
-      "symbol": "MEDP",
-      "shape_type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 638.37,
-        "distance_pct": 0.35,
-        "level": 636.1335
-      },
-      "status": "오늘 상향 돌파",
-      "state": null,
-      "state_label": null,
-      "recent_events": [
-        {
-          "date": "2026-12-04",
-          "close": 638.37,
-          "level": 636.1335,
-          "event": "상향 돌파"
-        }
-      ]
-    },
-    {
       "id": "leg_hefrqrb",
       "symbol": "MU",
       "shape_type": "ray",
@@ -7954,120 +8558,6 @@
       ]
     },
     {
-      "id": "leg_ptqi12z",
-      "symbol": "NXPI",
-      "shape_type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 268.6,
-        "distance_pct": 2.88,
-        "level": 261.0867
-      },
-      "status": "위에서 유지",
-      "state": null,
-      "state_label": null,
-      "recent_events": [
-        {
-          "date": "2026-12-01",
-          "close": 270.27,
-          "level": 262.6458,
-          "event": "상향 돌파"
-        },
-        {
-          "date": "2026-12-02",
-          "close": 263.51,
-          "level": 262.1251,
-          "event": "장중 터치"
-        },
-        {
-          "date": "2026-12-03",
-          "close": 286.82,
-          "level": 261.6054,
-          "event": "장중 터치"
-        }
-      ]
-    },
-    {
-      "id": "leg_qsjwglf",
-      "symbol": "NXPI",
-      "shape_type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 268.6,
-        "distance_pct": 18.65,
-        "level": 226.3883
-      },
-      "status": "위에서 유지",
-      "state": null,
-      "state_label": null,
-      "recent_events": []
-    },
-    {
-      "id": "leg_xrqre53",
-      "symbol": "ON",
-      "shape_type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 66.39,
-        "distance_pct": -1.87,
-        "level": 67.6551
-      },
-      "status": "오늘 하향 이탈",
-      "state": null,
-      "state_label": null,
-      "recent_events": [
-        {
-          "date": "2026-11-30",
-          "close": 68.29,
-          "level": 69.2244,
-          "event": "장중 터치"
-        },
-        {
-          "date": "2026-12-01",
-          "close": 72.42,
-          "level": 68.8287,
-          "event": "상향 돌파"
-        },
-        {
-          "date": "2026-12-04",
-          "close": 66.39,
-          "level": 67.6551,
-          "event": "하향 이탈"
-        }
-      ]
-    },
-    {
-      "id": "leg_gkgdu82",
-      "symbol": "ON",
-      "shape_type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 66.39,
-        "distance_pct": 0.49,
-        "level": 66.0681
-      },
-      "status": "터치 직전 (0.5% 이내)",
-      "state": null,
-      "state_label": null,
-      "recent_events": []
-    },
-    {
       "id": "leg_tys0d5n",
       "symbol": "PANW",
       "shape_type": "ray",
@@ -8099,82 +8589,6 @@
         "close": 466.61,
         "distance_pct": 32.27,
         "level": 352.7717
-      },
-      "status": "위에서 유지",
-      "state": null,
-      "state_label": null,
-      "recent_events": []
-    },
-    {
-      "id": "leg_47owwex",
-      "symbol": "POWI",
-      "shape_type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 42.96,
-        "distance_pct": 1.42,
-        "level": 42.3605
-      },
-      "status": "장중 터치 후 위 마감",
-      "state": null,
-      "state_label": null,
-      "recent_events": [
-        {
-          "date": "2026-11-30",
-          "close": 43.47,
-          "level": 43.4638,
-          "event": "상향 돌파"
-        },
-        {
-          "date": "2026-12-02",
-          "close": 42.93,
-          "level": 42.9086,
-          "event": "장중 터치"
-        },
-        {
-          "date": "2026-12-04",
-          "close": 42.96,
-          "level": 42.3605,
-          "event": "장중 터치"
-        }
-      ]
-    },
-    {
-      "id": "leg_spt6urz",
-      "symbol": "POWL",
-      "shape_type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 168.85,
-        "distance_pct": 12.15,
-        "level": 150.5512
-      },
-      "status": "위에서 유지",
-      "state": null,
-      "state_label": null,
-      "recent_events": []
-    },
-    {
-      "id": "leg_of2uo0r",
-      "symbol": "POWL",
-      "shape_type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 168.85,
-        "distance_pct": 30.04,
-        "level": 129.8471
       },
       "status": "위에서 유지",
       "state": null,
@@ -8507,38 +8921,6 @@
       "recent_events": []
     },
     {
-      "id": "leg_6ojiapw",
-      "symbol": "VICR",
-      "shape_type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 140.75,
-        "distance_pct": 9.62,
-        "level": 128.4021
-      },
-      "status": "위에서 유지",
-      "state": null,
-      "state_label": null,
-      "recent_events": [
-        {
-          "date": "2026-11-30",
-          "close": 138.35,
-          "level": 139.6781,
-          "event": "장중 터치"
-        },
-        {
-          "date": "2026-12-01",
-          "close": 146.55,
-          "level": 136.7695,
-          "event": "상향 돌파"
-        }
-      ]
-    },
-    {
       "id": "leg_mpsw5qx",
       "symbol": "VIX",
       "shape_type": "ray",
@@ -8575,51 +8957,6 @@
       "state": null,
       "state_label": null,
       "recent_events": []
-    },
-    {
-      "id": "leg_xxzsp0j",
-      "symbol": "VRT",
-      "shape_type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 191.54,
-        "distance_pct": -18.27,
-        "level": 234.3637
-      },
-      "status": "아래에서 눌림",
-      "state": null,
-      "state_label": null,
-      "recent_events": []
-    },
-    {
-      "id": "leg_5munbl3",
-      "symbol": "VRT",
-      "shape_type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 191.54,
-        "distance_pct": 11.15,
-        "level": 172.3331
-      },
-      "status": "위에서 유지",
-      "state": null,
-      "state_label": null,
-      "recent_events": [
-        {
-          "date": "2026-11-30",
-          "close": 187.74,
-          "level": 183.452,
-          "event": "상향 돌파"
-        }
-      ]
     },
     {
       "id": "leg_fqcp09s",
@@ -8677,8 +9014,8 @@
       "whipsaw_rule": "",
       "thesis_id": null,
       "current_level": {
-        "close": 5.578,
-        "distance_pct": -13.67,
+        "close": 5.6555,
+        "distance_pct": -12.47,
         "level": 6.4609
       },
       "status": "아래에서 눌림",
@@ -8696,8 +9033,8 @@
       "whipsaw_rule": "",
       "thesis_id": null,
       "current_level": {
-        "close": 5.578,
-        "distance_pct": 5.4,
+        "close": 5.6555,
+        "distance_pct": 6.87,
         "level": 5.2921
       },
       "status": "위에서 유지",
@@ -8815,5 +9152,168 @@
       "state_label": null,
       "recent_events": []
     }
-  ]
+  ],
+  "track_d_candidates": [
+    {
+      "ticker": "ANT",
+      "name": "Anthropic, PBC Class A",
+      "sector": "Technology Services",
+      "industry": "Packaged Software",
+      "track": "D_IPO_VOLUME",
+      "dv_rank": 3,
+      "close": 126.0,
+      "market_cap_bn": 1684.2,
+      "dollar_vol_bn": 23.88,
+      "perf_1w": 48.25,
+      "perf_1m": 13.0,
+      "has_sma50": false,
+      "has_sma200": false,
+      "rev_yoy": null,
+      "op_margin": -11.6,
+      "eps_yoy": null,
+      "track_d_reason": "상장 1년 미만(200일/50일선 부재) + 재무 이력 누락(기존 1차 컷 사각지대) · 거래대금 #3",
+      "ipo_metrics": {
+        "ipo_date": "2026-11-19",
+        "bars_count": 11,
+        "first_day_close": 97.17,
+        "last_close": 126.0,
+        "chg_from_first_day_pct": 29.67,
+        "post_ipo_high": 128.27,
+        "drawdown_from_post_ipo_high_pct": -1.77,
+        "ma5": 115.21,
+        "ma10": 100.92,
+        "ma20": 100.58,
+        "vs_ma5_pct": 9.37,
+        "vs_ma10_pct": 24.86,
+        "vs_ma20_pct": 25.28,
+        "avg_daily_dollar_vol_usd_bn": 29.52
+      }
+    },
+    {
+      "ticker": "SNDK",
+      "name": "Sandisk Corporation",
+      "sector": "Electronic Technology",
+      "industry": "Computer Peripherals",
+      "track": "D_IPO_VOLUME",
+      "dv_rank": 4,
+      "close": 102.46,
+      "market_cap_bn": 116.6,
+      "dollar_vol_bn": 15.94,
+      "perf_1w": 28.2,
+      "perf_1m": -14.82,
+      "has_sma50": true,
+      "has_sma200": true,
+      "rev_yoy": 272.4,
+      "op_margin": 72.7,
+      "eps_yoy": null,
+      "track_d_reason": "재무 이력 누락(기존 1차 컷 사각지대) · 거래대금 #4"
+    },
+    {
+      "ticker": "SPCX",
+      "name": "Space Exploration Technologies Corp",
+      "sector": "Communications",
+      "industry": "Specialty Telecommunications",
+      "track": "D_IPO_VOLUME",
+      "dv_rank": 10,
+      "close": 132.01,
+      "market_cap_bn": 1792.8,
+      "dollar_vol_bn": 9.5,
+      "perf_1w": 0.63,
+      "perf_1m": 0.51,
+      "has_sma50": true,
+      "has_sma200": false,
+      "rev_yoy": null,
+      "op_margin": null,
+      "eps_yoy": null,
+      "track_d_reason": "상장 1년 미만(200일/50일선 부재) + 재무 이력 누락(기존 1차 컷 사각지대) · 거래대금 #10",
+      "ipo_metrics": {
+        "ipo_date": "2026-06-12",
+        "bars_count": 122,
+        "first_day_close": 160.95,
+        "last_close": 132.01,
+        "chg_from_first_day_pct": -17.98,
+        "post_ipo_high": 225.64,
+        "drawdown_from_post_ipo_high_pct": -41.5,
+        "ma5": 137.21,
+        "ma10": 133.4,
+        "ma20": 136.66,
+        "vs_ma5_pct": -3.79,
+        "vs_ma10_pct": -1.04,
+        "vs_ma20_pct": -3.4,
+        "avg_daily_dollar_vol_usd_bn": 12.86
+      }
+    },
+    {
+      "ticker": "BE",
+      "name": "Bloom Energy Corporation",
+      "sector": "Electronic Technology",
+      "industry": "Electronic Production Equipment",
+      "track": "D_IPO_VOLUME",
+      "dv_rank": 22,
+      "close": 215.51,
+      "market_cap_bn": 63.7,
+      "dollar_vol_bn": 3.31,
+      "perf_1w": 33.57,
+      "perf_1m": 14.63,
+      "has_sma50": true,
+      "has_sma200": true,
+      "rev_yoy": 110.6,
+      "op_margin": 14.8,
+      "eps_yoy": null,
+      "track_d_reason": "재무 이력 누락(기존 1차 컷 사각지대) · 거래대금 #22"
+    },
+    {
+      "ticker": "CRWD",
+      "name": "CrowdStrike Holdings, Inc.",
+      "sector": "Technology Services",
+      "industry": "Packaged Software",
+      "track": "D_IPO_VOLUME",
+      "dv_rank": 23,
+      "close": 267.31,
+      "market_cap_bn": 275.5,
+      "dollar_vol_bn": 3.14,
+      "perf_1w": 26.87,
+      "perf_1m": 15.27,
+      "has_sma50": true,
+      "has_sma200": true,
+      "rev_yoy": 25.9,
+      "op_margin": -0.5,
+      "eps_yoy": null,
+      "track_d_reason": "재무 이력 누락(기존 1차 컷 사각지대) · 거래대금 #23"
+    }
+  ],
+  "ipo_metrics": {
+    "ANT": {
+      "ipo_date": "2026-11-19",
+      "bars_count": 11,
+      "first_day_close": 97.17,
+      "last_close": 126.0,
+      "chg_from_first_day_pct": 29.67,
+      "post_ipo_high": 128.27,
+      "drawdown_from_post_ipo_high_pct": -1.77,
+      "ma5": 115.21,
+      "ma10": 100.92,
+      "ma20": 100.58,
+      "vs_ma5_pct": 9.37,
+      "vs_ma10_pct": 24.86,
+      "vs_ma20_pct": 25.28,
+      "avg_daily_dollar_vol_usd_bn": 29.52
+    },
+    "SPCX": {
+      "ipo_date": "2026-06-12",
+      "bars_count": 122,
+      "first_day_close": 160.95,
+      "last_close": 132.01,
+      "chg_from_first_day_pct": -17.98,
+      "post_ipo_high": 225.64,
+      "drawdown_from_post_ipo_high_pct": -41.5,
+      "ma5": 137.21,
+      "ma10": 133.4,
+      "ma20": 136.66,
+      "vs_ma5_pct": -3.79,
+      "vs_ma10_pct": -1.04,
+      "vs_ma20_pct": -3.4,
+      "avg_daily_dollar_vol_usd_bn": 12.86
+    }
+  }
 }

@@ -391,15 +391,49 @@ def fetch_tradingview_scanner(spy_1m_pct: float = 0.0) -> dict:
         x["rank_score"] = round((eps_rk[x["ticker"]] + rs_rk[x["ticker"]]) / 2.0, 1)
     passed.sort(key=lambda x: x["rank_score"])
 
+    # 트랙 D (D_IPO_VOLUME) 병합: 200일선·실적 이력 누락 대형 주도주를 탈락시키지 않고 자동 편입
+    track_d_list = []
+    try:
+        track_d_list = daily_collect.fetch_track_d_candidates(limit_rank=30, min_mcap=20_000_000_000)
+    except Exception:
+        track_d_list = []
+    existing_tks = {x["ticker"] for x in passed[:15]}
+    merged_candidates = list(passed[:15])
+    for td in track_d_list:
+        if td["ticker"] not in existing_tks:
+            merged_candidates.append({
+                "ticker": td["ticker"],
+                "name": td["name"],
+                "sector": td["sector"],
+                "industry": td["industry"],
+                "close": td["close"],
+                "perf_1w": td.get("perf_1w") or 0.0,
+                "perf_1m": td.get("perf_1m") or 0.0,
+                "rs_1m": round((td.get("perf_1m") or 0.0) - spy_1m_pct, 2),
+                "vs_200d_pct": None,
+                "rev_yoy": td.get("rev_yoy"),
+                "op_margin": td.get("op_margin"),
+                "eps_yoy": td.get("eps_yoy"),
+                "ev_score": None,
+                "track": "D_IPO_VOLUME",
+                "dv_rank": td.get("dv_rank"),
+                "market_cap_bn": td.get("market_cap_bn"),
+                "dollar_vol_bn": td.get("dollar_vol_bn"),
+                "track_d_reason": td.get("track_d_reason"),
+            })
+            existing_tks.add(td["ticker"])
+
     return {
         "source": "TradingView America Scanner API",
         "scanned_count": len(rows),
         "funnel_passed_count": len(passed),
+        "track_d_count": len(track_d_list),
+        "track_d_candidates": track_d_list,
         "sectors_top": sector_map[:6],
         "sectors_bottom": list(reversed(sector_map[-4:])) if len(sector_map) >= 4 else [],
         "industries_top": ind_map[:8],
         "industries_bottom": list(reversed(ind_map[-6:])) if len(ind_map) >= 6 else [],
-        "candidates": passed[:15],
+        "candidates": merged_candidates,
     }
 
 
@@ -902,7 +936,7 @@ def main():
         for p in (ledger_doc.get("weekly_predictions") or [])
         if (p.get("check") or {}).get("type", "price") != "macro" and (p.get("target_symbol") or p.get("ticker"))
     ]
-    supp_tickers = list(scanner_map.keys())[:15] + thesis_tks + line_tks + pred_tks
+    supp_tickers = list(scanner_map.keys())[:22] + [td["ticker"] for td in (scanner_data.get("track_d_candidates") or [])] + thesis_tks + line_tks + pred_tks
 
     supp_bars, supp_fds, supp_uni = ({}, {}, {})
     if not args.offline and supp_tickers:
@@ -930,6 +964,17 @@ def main():
     ledger_weekly["weekly_predictions"] = graded_wpreds
     ledger_weekly["weekly_prediction_scorecard"] = wpred_scorecard
 
+    # 신규 상장주(200일선 부재) 전용 지표 계산
+    weekly_ipo_metrics = {}
+    for sym, bs in bars_map.items():
+        if bs and len(bs) < 200:
+            im = daily_collect.compute_ipo_metrics(bs)
+            if im:
+                weekly_ipo_metrics[sym] = im
+    for td in (scanner_data.get("track_d_candidates") or []):
+        if td["ticker"] in weekly_ipo_metrics:
+            td["ipo_metrics"] = weekly_ipo_metrics[td["ticker"]]
+
     weekly_facts = {
         "asof": asof,
         "market_asof": market_asof,
@@ -939,6 +984,8 @@ def main():
         "indices": indices_weekly,
         "ledger_review": ledger_weekly,
         "chart_line_signals": ledger_weekly.get("chart_line_signals", []),
+        "track_d_candidates": scanner_data.get("track_d_candidates") or [],
+        "ipo_metrics": weekly_ipo_metrics,
         "money_flow_scanner": scanner_data,
         "bars": supp_bars,
         "fundamentals": supp_fds,

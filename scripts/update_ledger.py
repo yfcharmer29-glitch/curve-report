@@ -499,7 +499,57 @@ def sync_theses_with_boxes_and_judge(ledger_doc: dict, archive_doc: dict, neon_d
             })
 
     ledger_doc["scorecard"] = compute_scorecard(claims)
-    ledger_doc["exclusivity_check"] = check_exclusivity(ledger_doc["theses"])
+
+    # D. 동적 종목 역할 판정(stock_role_judgments) 갱신 및 직전 대비 역할 변화(role_changes) 누적
+    new_judgments = neon_doc.get("stock_role_judgments")
+    if isinstance(new_judgments, list) and new_judgments:
+        prev_by_sym = {
+            str(x.get("symbol", "")).upper(): x
+            for x in (ledger_doc.get("stock_role_judgments") or [])
+            if x.get("symbol")
+        }
+        role_changes = list(ledger_doc.get("role_changes") or [])
+        merged_map = dict(prev_by_sym)
+        for item in new_judgments:
+            sym = str(item.get("symbol", "")).upper()
+            if not sym:
+                continue
+            old = prev_by_sym.get(sym)
+            new_role = item.get("role_verdict")
+            if old and old.get("role_verdict") and new_role and old.get("role_verdict") != new_role:
+                chg_entry = {
+                    "date": asof,
+                    "symbol": sym,
+                    "from_role": old.get("role_verdict"),
+                    "to_role": new_role,
+                    "reason": item.get("role_reason", ""),
+                }
+                role_changes = [
+                    rc for rc in role_changes
+                    if not (rc.get("date") == asof and rc.get("symbol") == sym)
+                ]
+                role_changes.insert(0, chg_entry)
+            merged_map[sym] = {**item, "symbol": sym, "asof": asof}
+        ledger_doc["stock_role_judgments"] = list(merged_map.values())
+        ledger_doc["role_changes"] = role_changes[:40]
+    else:
+        ledger_doc.setdefault("stock_role_judgments", [])
+        ledger_doc.setdefault("role_changes", [])
+
+    ex = check_exclusivity(ledger_doc["theses"])
+    # 동일 종목 또는 동일 시나리오 축의 LONG_ACTIONABLE vs SHORT_ACTIONABLE 충돌 추가 검사
+    rjs = ledger_doc.get("stock_role_judgments") or []
+    long_syms = {x["symbol"] for x in rjs if x.get("role_verdict") == "LONG_ACTIONABLE"}
+    short_syms = {x["symbol"] for x in rjs if x.get("role_verdict") == "SHORT_ACTIONABLE"}
+    dup_dir = sorted(long_syms & short_syms)
+    if dup_dir:
+        ex["conflicts"].append({
+            "code": "ROLE_DIRECTION_CONFLICT",
+            "ids": dup_dir,
+            "message": f"동일 종목({dup_dir})에 LONG_ACTIONABLE과 SHORT_ACTIONABLE을 동시에 지정할 수 없어요.",
+        })
+        ex["passed"] = False
+    ledger_doc["exclusivity_check"] = ex
     return auto_pivots
 
 
@@ -668,6 +718,8 @@ def sync_bundle_ledger(bundle_path: str, ledger_doc: dict, archive_doc: dict, ne
         "active": ledger_doc.get("active", []),
         "archive": archive_doc.get("archived", []),
         "today_pivots": ledger_doc.get("today_pivots", []),
+        "stock_role_judgments": ledger_doc.get("stock_role_judgments", []),
+        "role_changes": ledger_doc.get("role_changes", []),
     }
     if neon_doc:
         bundle["NEON"] = neon_doc

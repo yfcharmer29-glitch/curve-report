@@ -1,217 +1,9 @@
 {
-  "version": 2,
-  "updated_at": "2026-12-03",
+  "version": 3,
+  "updated_at": "2026-12-07",
   "groups": [
     {
-      "name": "전력·송배전·전기장비",
-      "kind": "theme",
-      "grade": "본 후보 · 차트 대기",
-      "items": [
-        {
-          "k": "GEV",
-          "name": "GE 버노바",
-          "role": "대장"
-        },
-        {
-          "k": "ETN",
-          "name": "이튼",
-          "role": "대장"
-        },
-        {
-          "k": "VRT",
-          "name": "버티브",
-          "role": "대장"
-        },
-        {
-          "k": "HUBB",
-          "name": "허벨"
-        },
-        {
-          "k": "POWL",
-          "name": "파월 인더스트리스"
-        }
-      ]
-    },
-    {
-      "name": "시공·전기 인력",
-      "kind": "theme",
-      "grade": "본 후보 · 차트 대기",
-      "items": [
-        {
-          "k": "PWR",
-          "name": "콴타 서비스",
-          "role": "대장"
-        },
-        {
-          "k": "EME",
-          "name": "엠코",
-          "role": "대장"
-        },
-        {
-          "k": "FIX",
-          "name": "컴포트 시스템즈"
-        },
-        {
-          "k": "STRL",
-          "name": "스털링 인프라"
-        },
-        {
-          "k": "MTZ",
-          "name": "마스텍"
-        }
-      ]
-    },
-    {
-      "name": "전력 반도체·아날로그",
-      "kind": "theme",
-      "grade": "본 후보 · 조사 1순위",
-      "items": [
-        {
-          "k": "TXN",
-          "name": "텍사스 인스트루먼츠",
-          "role": "대장"
-        },
-        {
-          "k": "ADI",
-          "name": "아나로그 디바이스",
-          "role": "대장"
-        },
-        {
-          "k": "MPWR",
-          "name": "모놀리식 파워"
-        },
-        {
-          "k": "NXPI",
-          "name": "NXP"
-        },
-        {
-          "k": "ON",
-          "name": "온세미"
-        },
-        {
-          "k": "MCHP",
-          "name": "마이크로칩"
-        },
-        {
-          "k": "VICR",
-          "name": "바이코"
-        },
-        {
-          "k": "POWI",
-          "name": "파워 인티그레이션스"
-        }
-      ]
-    },
-    {
-      "name": "메모리·스토리지",
-      "kind": "theme",
-      "grade": "보조",
-      "items": [
-        {
-          "k": "MU",
-          "name": "마이크론",
-          "role": "대장"
-        },
-        {
-          "k": "SNDK",
-          "name": "샌디스크"
-        },
-        {
-          "k": "WDC",
-          "name": "웨스턴디지털"
-        },
-        {
-          "k": "STX",
-          "name": "씨게이트"
-        }
-      ]
-    },
-    {
-      "name": "금리 고점 후보(주택건설·여행·소비 금융)",
-      "kind": "theme",
-      "grade": "관찰만 · 좋은 고점 갈래에서만 문 열림",
-      "items": [
-        {
-          "k": "DHI",
-          "name": "D.R. 호턴",
-          "sym": "NYSE:DHI",
-          "theme": "주택건설"
-        },
-        {
-          "k": "LEN",
-          "name": "레나",
-          "sym": "NYSE:LEN",
-          "theme": "주택건설"
-        },
-        {
-          "k": "PHM",
-          "name": "펄트그룹",
-          "sym": "NYSE:PHM",
-          "theme": "주택건설"
-        },
-        {
-          "k": "BKNG",
-          "name": "부킹 홀딩스",
-          "sym": "NASDAQ:BKNG",
-          "theme": "여행"
-        },
-        {
-          "k": "RCL",
-          "name": "로열 캐리비안",
-          "sym": "NYSE:RCL",
-          "theme": "여행"
-        },
-        {
-          "k": "EXPE",
-          "name": "익스피디아",
-          "sym": "NASDAQ:EXPE",
-          "theme": "여행"
-        },
-        {
-          "k": "AFRM",
-          "name": "어펌",
-          "sym": "NASDAQ:AFRM",
-          "theme": "소비 금융"
-        },
-        {
-          "k": "SOFI",
-          "name": "소파이",
-          "sym": "NASDAQ:SOFI",
-          "theme": "소비 금융"
-        }
-      ]
-    },
-    {
-      "name": "AI로 버는 쪽(자동 편입)",
-      "kind": "theme",
-      "grade": "자동 편입",
-      "items": [
-        {
-          "k": "FTNT",
-          "name": "Fortinet Inc.",
-          "sym": "NASDAQ:FTNT"
-        },
-        {
-          "k": "ABNB",
-          "name": "Airbnb Inc. Class A",
-          "sym": "NASDAQ:ABNB"
-        },
-        {
-          "k": "PANW",
-          "name": "Palo Alto Networks Inc.",
-          "sym": "NASDAQ:PANW"
-        },
-        {
-          "k": "U",
-          "name": "Unity Software Inc.",
-          "sym": "NYSE:U"
-        }
-      ]
-    },
-    {
-      "name": "해외선물",
-      "kind": "fut",
-      "grade": null,
+      "name": "해외선물 · 거시 기준",
       "items": [
         {
           "k": "NQ=F",
@@ -239,18 +31,6 @@
           "role": "신용"
         },
         {
-          "k": "WTICOUSD",
-          "name": "WTI 원유"
-        },
-        {
-          "k": "BCOUSD",
-          "name": "브렌트유"
-        },
-        {
-          "k": "VIX",
-          "name": "VIX 변동성"
-        },
-        {
           "k": "US02Y",
           "name": "미 2년물 금리"
         },
@@ -267,8 +47,20 @@
           "name": "미 3개월물 금리"
         },
         {
-          "k": "BTCUSDT",
-          "name": "비트코인"
+          "k": "DXY",
+          "name": "달러 지수"
+        },
+        {
+          "k": "VIX",
+          "name": "VIX 변동성"
+        },
+        {
+          "k": "WTICOUSD",
+          "name": "WTI 원유"
+        },
+        {
+          "k": "BCOUSD",
+          "name": "브렌트유"
         },
         {
           "k": "XAUUSD",
@@ -277,53 +69,183 @@
         {
           "k": "XCUUSD",
           "name": "구리"
+        },
+        {
+          "k": "BTCUSDT",
+          "name": "비트코인"
+        },
+        {
+          "k": "HYG",
+          "name": "하이일드 채권 ETF"
+        },
+        {
+          "k": "IEF",
+          "name": "미국 7~10년 국채 ETF"
         }
       ]
     },
     {
-      "name": "이야기 종목",
-      "kind": "story",
-      "grade": null,
+      "name": "사이버보안·AI 활용 (롱)",
       "items": [
+        {
+          "k": "PANW",
+          "name": "팔로알토 네트웍스",
+          "role": "롱 후보"
+        },
+        {
+          "k": "FTNT",
+          "name": "포티넷",
+          "role": "롱 후보"
+        },
+        {
+          "k": "CRWD",
+          "name": "크라우드스트라이크",
+          "role": "롱 후보"
+        },
+        {
+          "k": "ABNB",
+          "name": "에어비앤비",
+          "role": "롱 후보"
+        },
+        {
+          "k": "U",
+          "name": "유니티 소프트웨어",
+          "role": "롱 후보"
+        },
+        {
+          "k": "OKTA",
+          "name": "옥타 (신원 보안)",
+          "role": "롱 후보"
+        }
+      ]
+    },
+    {
+      "name": "전력망 시공 (롱)",
+      "items": [
+        {
+          "k": "PWR",
+          "name": "콴타 서비스",
+          "role": "롱 후보"
+        }
+      ]
+    },
+    {
+      "name": "AI 부채 사슬 (숏)",
+      "items": [
+        {
+          "k": "CRWV",
+          "name": "코어위브",
+          "role": "숏 후보"
+        },
+        {
+          "k": "ORCL",
+          "name": "오라클",
+          "role": "숏 후보"
+        }
+      ]
+    },
+    {
+      "name": "트랙 D · 대형 IPO 온도계",
+      "items": [
+        {
+          "k": "ANT",
+          "name": "앤트로픽 (Anthropic)",
+          "role": "온도계"
+        },
+        {
+          "k": "SPCX",
+          "name": "스페이스X (SpaceX)",
+          "role": "온도계"
+        }
+      ]
+    },
+    {
+      "name": "섹터 대표 온도계",
+      "items": [
+        {
+          "k": "SMH",
+          "name": "반도체 ETF",
+          "role": "온도계"
+        },
+        {
+          "k": "IGV",
+          "name": "소프트웨어 ETF (IGV)",
+          "role": "온도계"
+        },
         {
           "k": "NVDA",
           "name": "엔비디아",
-          "sym": "NASDAQ:NVDA"
-        },
-        {
-          "k": "AMD",
-          "name": "AMD",
-          "sym": "NASDAQ:AMD"
+          "role": "온도계"
         },
         {
           "k": "AVGO",
           "name": "브로드컴",
-          "sym": "NASDAQ:AVGO"
+          "role": "온도계"
         },
         {
-          "k": "CRWV",
-          "name": "코어위브",
-          "sym": "NASDAQ:CRWV"
+          "k": "MU",
+          "name": "마이크론",
+          "role": "온도계"
         },
         {
-          "k": "DXY",
-          "name": "달러 지수",
-          "sym": "TVC:DXY"
+          "k": "GEV",
+          "name": "GE 버노바",
+          "role": "온도계"
+        },
+        {
+          "k": "ETN",
+          "name": "이튼",
+          "role": "온도계"
+        },
+        {
+          "k": "TXN",
+          "name": "텍사스 인스트루먼츠",
+          "role": "온도계"
+        },
+        {
+          "k": "DHI",
+          "name": "D.R. 호턴",
+          "role": "온도계"
+        },
+        {
+          "k": "RCL",
+          "name": "로열 캐리비안",
+          "role": "온도계"
         }
       ]
     },
     {
-      "name": "기준 지표",
-      "kind": "ref",
-      "grade": null,
+      "name": "관찰 보류 (돌파 대기)",
       "items": [
         {
-          "k": "SMH",
-          "name": "반도체 ETF"
+          "k": "EME",
+          "name": "엠코",
+          "role": "보류"
         },
         {
-          "k": "IGV",
-          "name": "소프트웨어 바스켓 (IGV 프록시)"
+          "k": "APP",
+          "name": "앱러빈",
+          "role": "보류"
+        },
+        {
+          "k": "PLTR",
+          "name": "팔란티어",
+          "role": "보류"
+        },
+        {
+          "k": "AMD",
+          "name": "AMD",
+          "role": "보류"
+        },
+        {
+          "k": "MPWR",
+          "name": "모놀리식 파워",
+          "role": "보류"
+        },
+        {
+          "k": "ICLR",
+          "name": "아이콘 (임상 CRO)",
+          "role": "보류"
         }
       ]
     }

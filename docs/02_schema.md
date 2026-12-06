@@ -130,6 +130,41 @@
     { "key": "flow",   "label": "수급",  "light": "green" },
     { "key": "order",  "label": "주문",  "light": "green" }
   ],
+  "track_d_candidates": [
+    {
+      "ticker": "ANT", "track": "D_IPO_VOLUME", "dv_rank": 3,
+      "market_cap_bn": 1684.2, "dollar_vol_bn": 23.88,
+      "track_d_reason": "상장 1년 미만(200일/50일선 부재) + 재무 이력 누락 · 거래대금 #3"
+    }
+  ],
+  "ipo_metrics": {
+    "ANT": {
+      "ipo_date": "2026-11-19", "bars_count": 11, "first_day_close": 97.17,
+      "chg_from_first_day_pct": 29.67, "post_ipo_high": 128.3, "drawdown_from_post_ipo_high_pct": -1.79,
+      "ma5": 118.4, "ma10": 112.2, "ma20": 111.5, "avg_daily_dollar_vol_usd_bn": 29.52
+    }
+  }
+```
+
+### 3-B. 동적 종목 역할 판정 (`stock_role_judgments[]` & `role_changes[]`)
+판정관(`2_judge.md`)이 매 발행마다 데이터와 논리로 재판정해 `neon_judge.json`과 `ledger.json`에 저장해요:
+```json
+{
+  "symbol": "ANT",
+  "track": "D",
+  "role_verdict": "THERMOMETER",
+  "direction": "NEUTRAL",
+  "linked_thesis_id": "TH_MAIN_CYBER",
+  "role_reason": "시총 1.68조·거래대금 3위의 핵심 주도주이나 상장 11거래일·12/21 나스닥100 편입·락업 수급 착시가 있어 지표로 추적해요.",
+  "signal_link": "AI 연구소 자금줄 및 기존 SaaS(IGV) 잠식 온도계",
+  "upgrade_trigger": "12/21 지수 편입 소화 + 첫 실적 확인 후 20일선 안착·상장 고점 돌파 시 LONG_ACTIONABLE 승격",
+  "downgrade_trigger": "상장일 종가($97.17) 종가 이탈 시 AI 밸류에이션 경계 상향"
+}
+```
+- `role_verdict` 5분류: `LONG_ACTIONABLE`(롱 관찰 후보) · `SHORT_ACTIONABLE`(숏 관찰 후보) · `THERMOMETER`(온도계) · `WATCH_ONLY`(보류) · `PRUNE`(제외 권고).
+- 역할이 직전 발행 대비 바뀌면 `ledger.json.role_changes[]`에 `{ date, symbol, from_role, to_role, reason }`으로 자동 누적돼요.
+    { "key": "order",  "label": "주문",  "light": "green" }
+  ],
   "funnel": {
     "sectors": [
       {

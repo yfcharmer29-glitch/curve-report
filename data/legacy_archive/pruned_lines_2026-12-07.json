@@ -1,0 +1,233 @@
+{
+  "archived_at": "2026-12-07",
+  "reason": "전수 종목 대개편 PRUNE 종목 구 작도 분리 보관",
+  "count": 13,
+  "lines": [
+    {
+      "id": "leg_04fhwby",
+      "ticker": "MCHP",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": null,
+      "migrated": true,
+      "type": "hline",
+      "price": 58.35
+    },
+    {
+      "id": "leg_xl3yifh",
+      "ticker": "MEDP",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2026-07-21",
+        "price": 518.76
+      },
+      "p2": {
+        "time": "2026-10-05",
+        "price": 591.47
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_87f22ll",
+      "ticker": "MEDP",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2026-10-28",
+        "price": 693.97
+      },
+      "p2": {
+        "time": "2026-11-18",
+        "price": 659.99
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_ptqi12z",
+      "ticker": "NXPI",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2026-05-27",
+        "price": 339.95
+      },
+      "p2": {
+        "time": "2026-11-11",
+        "price": 269.51
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_qsjwglf",
+      "ticker": "NXPI",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2025-04-08",
+        "price": 148.09
+      },
+      "p2": {
+        "time": "2026-10-12",
+        "price": 217.7994
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_xrqre53",
+      "ticker": "ON",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2026-06-22",
+        "price": 131.55
+      },
+      "p2": {
+        "time": "2026-11-12",
+        "price": 73.73
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_gkgdu82",
+      "ticker": "ON",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2025-04-09",
+        "price": 31.68
+      },
+      "p2": {
+        "time": "2026-11-09",
+        "price": 64.0
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_47owwex",
+      "ticker": "POWI",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2026-06-22",
+        "price": 89.285
+      },
+      "p2": {
+        "time": "2026-10-29",
+        "price": 49.745
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_spt6urz",
+      "ticker": "POWL",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2026-06-25",
+        "price": 309.2
+      },
+      "p2": {
+        "time": "2026-10-09",
+        "price": 193.0
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_of2uo0r",
+      "ticker": "POWL",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2025-03-10",
+        "price": 47.7567
+      },
+      "p2": {
+        "time": "2026-11-09",
+        "price": 124.6179
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_6ojiapw",
+      "ticker": "VICR",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2026-10-01",
+        "price": 331.0
+      },
+      "p2": {
+        "time": "2026-10-28",
+        "price": 221.915
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_xxzsp0j",
+      "ticker": "VRT",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2026-05-14",
+        "price": 379.935
+      },
+      "p2": {
+        "time": "2026-09-04",
+        "price": 290.83
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_5munbl3",
+      "ticker": "VRT",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2026-10-29",
+        "price": 254.73
+      },
+      "p2": {
+        "time": "2026-11-13",
+        "price": 214.49
+      },
+      "extend": true
+    }
+  ]
+}

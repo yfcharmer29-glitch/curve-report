@@ -223,9 +223,21 @@
   // ---------- ④ 섹터 피어 비교표 (파이낸셜 타임즈 스타일) ----------
   const EV_NAMES = ['매출가속', '마진확대', 'FCF', '가벼운설비', '서프라이즈'];
   function peerTable(sec) {
+    const rjList = window.CR_SAMPLE?.LEDGER?.stock_role_judgments || [];
+    const rjMeta = {
+      LONG_ACTIONABLE:  { label: '롱 후보', cls: 'rb-long' },
+      SHORT_ACTIONABLE: { label: '숏 후보', cls: 'rb-short' },
+      THERMOMETER:      { label: '온도계',  cls: 'rb-thermo' },
+      WATCH_ONLY:       { label: '보류',    cls: 'rb-watch' },
+    };
+    const rjTag = (tk) => {
+      const hit = rjList.find(x => String(x.symbol || '').toUpperCase() === tk);
+      const m = hit && rjMeta[hit.role_verdict];
+      return m ? ` <span class="role-badge ${m.cls}" title="${esc(hit.role_reason || '')}">${m.label}</span>` : '';
+    };
     const rows = sec.peers.map(p => `
       <tr class="${p.pass ? 'pass' : 'fail'}">
-        <td class="tk"><b class="tk-link" data-chart="${p.ticker}">${p.ticker}</b><small>${esc(p.name)}</small></td>
+        <td class="tk"><b class="tk-link" data-chart="${p.ticker}">${p.ticker}</b>${rjTag(p.ticker)}<small>${esc(p.name)}</small></td>
         <td class="tnum">${p.liquidity_ok ? '충족' : '미달'}</td>
         <td><span class="evdots" title="${EV_NAMES.join(' · ')}">${p.ev.map((v, i) => `<i class="${v ? 'on' : ''}" title="${EV_NAMES[i]}"></i>`).join('')}</span><span class="evcnt tnum">${p.evCount}/5</span></td>
         <td class="tnum">${p.tracks.length ? p.tracks.map(t => `<span class="trk">${t}</span>`).join('') : '<span class="muted">-</span>'}</td>

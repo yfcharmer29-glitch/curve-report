@@ -225,6 +225,8 @@ def build_bounded_ledger(ledger: dict, archive: dict, asof: str) -> dict:
         "scorecard": ledger.get("scorecard", {}),
         "exclusivity_check": ledger.get("exclusivity_check", {}),
         "active_hypotheses": bounded_hyps,
+        "stock_role_judgments": ledger.get("stock_role_judgments", []),
+        "recent_role_changes": (ledger.get("role_changes") or [])[:10],
         "weekly_predictions": recent_wpreds,
         "graded_weekly_predictions": graded_wpreds,
         "weekly_prediction_scorecard": ledger.get("weekly_prediction_scorecard", {}),
@@ -359,9 +361,12 @@ def build_context(mode: str, asof: str = None):
     pf_tickers = sorted({h["ticker"] for h in pf_clean if h.get("ticker")})
     peer_tickers = sorted({p for s in sectors_def for p in s.get("peers", [])})
 
-    scanner_tickers = [c["ticker"] for c in (scanner_section.get("candidates") or [])[:15] if c.get("ticker")]
+    track_d_list = facts_raw.get("track_d_candidates") or scanner_section.get("track_d_candidates") or []
+    ipo_metrics_map = facts_raw.get("ipo_metrics") or {}
+    track_d_tickers = [td["ticker"] for td in track_d_list if td.get("ticker")]
+    scanner_tickers = [c["ticker"] for c in (scanner_section.get("candidates") or [])[:18] if c.get("ticker")]
     all_stat_tickers = []
-    for t in CORE_CONTEXT_SYMBOLS + thesis_tickers + pf_tickers + line_tickers + peer_tickers + scanner_tickers:
+    for t in CORE_CONTEXT_SYMBOLS + track_d_tickers + thesis_tickers + pf_tickers + line_tickers + peer_tickers + scanner_tickers:
         if t and t not in DUPLICATE_CANDLE_ALIASES and t not in all_stat_tickers and t in bars_map:
             all_stat_tickers.append(t)
 
@@ -372,11 +377,13 @@ def build_context(mode: str, asof: str = None):
             st["name"] = (universe.get(t) or {}).get("name", t)
             if t in fundamentals:
                 st["fundamentals"] = fundamentals[t]
+            if t in ipo_metrics_map:
+                st["ipo_metrics"] = ipo_metrics_map[t]
             symbol_stats[t] = st
 
     # 최근 10거래일 OHLCV 캔들 원문: 컴팩트 행 [date, O, H, L, C, V] 형식으로 용량 절감 + 100% 원문 수치 보존
     candle_targets = []
-    for t in ["NQ=F", "ES=F", "SMH", "IGV"] + thesis_tickers + pf_tickers + line_tickers:
+    for t in ["NQ=F", "ES=F", "SMH", "IGV"] + track_d_tickers + thesis_tickers + pf_tickers + line_tickers:
         if t and t not in DUPLICATE_CANDLE_ALIASES and t not in candle_targets and t in bars_map:
             candle_targets.append(t)
 
@@ -422,6 +429,8 @@ def build_context(mode: str, asof: str = None):
         "recent_10d_ohlcv": recent_10d_ohlcv,
         "sector_peers_and_scanner": {
             "sectors": sectors_def,
+            "track_d_candidates": track_d_list,
+            "ipo_metrics": ipo_metrics_map,
             "money_flow_scanner": scanner_section,
         },
         "news_and_reports_fulltext": {

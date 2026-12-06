@@ -1,0 +1,843 @@
+{
+  "version": 2,
+  "updated_at": "2026-12-03T23:25:09Z",
+  "migrated_from": "D/draw.json (2026-12-02)",
+  "lines": [
+    {
+      "id": "leg_oc48i12",
+      "ticker": "ABNB",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2026-09-28",
+        "price": 150.5071
+      },
+      "p2": {
+        "time": "2026-11-03",
+        "price": 164.577
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_9lwp8qg",
+      "ticker": "ABNB",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2026-06-12",
+        "price": 126.1012
+      },
+      "p2": {
+        "time": "2026-10-30",
+        "price": 164.1
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_zv2lfra",
+      "ticker": "ABNB",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2026-08-24",
+        "price": 193.453
+      },
+      "p2": {
+        "time": "2026-10-21",
+        "price": 177.58
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_oj8rnqo",
+      "ticker": "AMD",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#8b5fd6",
+      "migrated": true,
+      "type": "channel",
+      "p1": {
+        "time": "2026-05-07",
+        "price": 554.1313
+      },
+      "p2": {
+        "time": "2027-04-29",
+        "price": 832.2278
+      },
+      "offset": -170.0818,
+      "extend": true
+    },
+    {
+      "id": "leg_lzst0bi",
+      "ticker": "APP",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#8b5fd6",
+      "migrated": true,
+      "type": "channel",
+      "p1": {
+        "time": "2025-10-07",
+        "price": 459.5974
+      },
+      "p2": {
+        "time": "2027-08-04",
+        "price": 126.4939
+      },
+      "offset": 535.9578,
+      "extend": true
+    },
+    {
+      "id": "leg_kxxkoui",
+      "ticker": "AVGO",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2026-06-02",
+        "price": 488.82
+      },
+      "p2": {
+        "time": "2026-11-19",
+        "price": 362.94
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_yzxehr2",
+      "ticker": "CRWV",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#8b5fd6",
+      "migrated": true,
+      "type": "channel",
+      "p1": {
+        "time": "2025-04-28",
+        "price": 86.266
+      },
+      "p2": {
+        "time": "2027-01-25",
+        "price": 36.8241
+      },
+      "offset": 139.0036,
+      "extend": false
+    },
+    {
+      "id": "leg_vc3uny5",
+      "ticker": "ETN",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2026-10-05",
+        "price": 450.5682
+      },
+      "p2": {
+        "time": "2026-11-13",
+        "price": 363.13
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_1xa72cv",
+      "ticker": "GEV",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "trend",
+      "p1": {
+        "time": "2026-06-30",
+        "price": 1174.86
+      },
+      "p2": {
+        "time": "2027-01-20",
+        "price": 897.2056
+      },
+      "extend": false
+    },
+    {
+      "id": "leg_137cwtf",
+      "ticker": "GEV",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#8b5fd6",
+      "migrated": true,
+      "type": "channel",
+      "p1": {
+        "time": "2026-10-06",
+        "price": 1052.78
+      },
+      "p2": {
+        "time": "2027-01-07",
+        "price": 609.5473
+      },
+      "offset": -157.0297,
+      "extend": false
+    },
+    {
+      "id": "leg_oy4nwvp",
+      "ticker": "ICLR",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2026-03-19",
+        "price": 95.75
+      },
+      "p2": {
+        "time": "2026-10-14",
+        "price": 163.54
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_04fhwby",
+      "ticker": "MCHP",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": null,
+      "migrated": true,
+      "type": "hline",
+      "price": 58.35
+    },
+    {
+      "id": "leg_xl3yifh",
+      "ticker": "MEDP",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2026-07-21",
+        "price": 518.76
+      },
+      "p2": {
+        "time": "2026-10-05",
+        "price": 591.47
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_87f22ll",
+      "ticker": "MEDP",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2026-10-28",
+        "price": 693.97
+      },
+      "p2": {
+        "time": "2026-11-18",
+        "price": 659.99
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_hefrqrb",
+      "ticker": "MU",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2026-10-28",
+        "price": 990.0
+      },
+      "p2": {
+        "time": "2026-11-19",
+        "price": 760.01
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_moywrxy",
+      "ticker": "NQ=F",
+      "role": "진입관찰",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#e09a16",
+      "migrated": true,
+      "type": "zone",
+      "t1": "2025-12-01",
+      "t2": "2027-04-07",
+      "top": 26220.7,
+      "bottom": 24250.47,
+      "extend": false
+    },
+    {
+      "id": "leg_ptqi12z",
+      "ticker": "NXPI",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2026-05-27",
+        "price": 339.95
+      },
+      "p2": {
+        "time": "2026-11-11",
+        "price": 269.51
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_qsjwglf",
+      "ticker": "NXPI",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2025-04-08",
+        "price": 148.09
+      },
+      "p2": {
+        "time": "2026-10-12",
+        "price": 217.7994
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_xrqre53",
+      "ticker": "ON",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2026-06-22",
+        "price": 131.55
+      },
+      "p2": {
+        "time": "2026-11-12",
+        "price": 73.73
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_gkgdu82",
+      "ticker": "ON",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2025-04-09",
+        "price": 31.68
+      },
+      "p2": {
+        "time": "2026-11-09",
+        "price": 64.0
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_tys0d5n",
+      "ticker": "PANW",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2026-10-06",
+        "price": 432.325
+      },
+      "p2": {
+        "time": "2026-11-19",
+        "price": 370.0
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_frf1l6v",
+      "ticker": "PANW",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2026-06-01",
+        "price": 300.48
+      },
+      "p2": {
+        "time": "2026-10-21",
+        "price": 339.53
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_47owwex",
+      "ticker": "POWI",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2026-06-22",
+        "price": 89.285
+      },
+      "p2": {
+        "time": "2026-10-29",
+        "price": 49.745
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_spt6urz",
+      "ticker": "POWL",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2026-06-25",
+        "price": 309.2
+      },
+      "p2": {
+        "time": "2026-10-09",
+        "price": 193.0
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_of2uo0r",
+      "ticker": "POWL",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2025-03-10",
+        "price": 47.7567
+      },
+      "p2": {
+        "time": "2026-11-09",
+        "price": 124.6179
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_b5zm24k",
+      "ticker": "PWR",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2026-05-06",
+        "price": 788.75
+      },
+      "p2": {
+        "time": "2026-08-18",
+        "price": 712.0
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_9v8hqvu",
+      "ticker": "PWR",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2026-10-06",
+        "price": 719.56
+      },
+      "p2": {
+        "time": "2026-11-04",
+        "price": 652.3259
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_iyyhlsp",
+      "ticker": "SMH",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2026-10-28",
+        "price": 571.0
+      },
+      "p2": {
+        "time": "2026-11-19",
+        "price": 479.96
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_keg8z7v",
+      "ticker": "TXN",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2026-09-03",
+        "price": 248.13
+      },
+      "p2": {
+        "time": "2026-11-19",
+        "price": 282.985
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_77kmq16",
+      "ticker": "TXN",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2026-06-23",
+        "price": 333.0879
+      },
+      "p2": {
+        "time": "2026-11-16",
+        "price": 312.3086
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_9crbdu3",
+      "ticker": "U",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2025-12-11",
+        "price": 52.15
+      },
+      "p2": {
+        "time": "2026-10-12",
+        "price": 47.08
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_amcwy8a",
+      "ticker": "U",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2026-03-27",
+        "price": 17.0836
+      },
+      "p2": {
+        "time": "2026-11-03",
+        "price": 38.3
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_2wvqgep",
+      "ticker": "U",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": null,
+      "migrated": true,
+      "type": "hline",
+      "price": 50.1749
+    },
+    {
+      "id": "leg_e3svvsw",
+      "ticker": "U",
+      "role": "진입관찰",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#6b7785",
+      "migrated": true,
+      "type": "fib",
+      "p1": {
+        "time": "2026-10-30",
+        "price": 37.095
+      },
+      "p2": {
+        "time": "2026-11-09",
+        "price": 54.265
+      }
+    },
+    {
+      "id": "leg_jjr6zoa",
+      "ticker": "US10Y",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2026-10-06",
+        "price": 5.365
+      },
+      "p2": {
+        "time": "2026-11-16",
+        "price": 5.158
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_fkx1le7",
+      "ticker": "RTY=F",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2026-07-29",
+        "price": 2894.24
+      },
+      "p2": {
+        "time": "2026-10-16",
+        "price": 2716.61
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_gzg57zs",
+      "ticker": "RTY=F",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#8b5fd6",
+      "migrated": true,
+      "type": "channel",
+      "p1": {
+        "time": "2026-07-29",
+        "price": 2894.24
+      },
+      "p2": {
+        "time": "2027-01-22",
+        "price": 2513.53
+      },
+      "offset": 224.502,
+      "extend": false
+    },
+    {
+      "id": "leg_6ojiapw",
+      "ticker": "VICR",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2026-10-01",
+        "price": 331.0
+      },
+      "p2": {
+        "time": "2026-10-28",
+        "price": 221.915
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_mpsw5qx",
+      "ticker": "VIX",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2026-04-02",
+        "price": 26.78
+      },
+      "p2": {
+        "time": "2026-07-29",
+        "price": 20.65
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_ihvzigt",
+      "ticker": "VIX",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2024-08-05",
+        "price": 65.73
+      },
+      "p2": {
+        "time": "2026-03-10",
+        "price": 35.9171
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_xxzsp0j",
+      "ticker": "VRT",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2026-05-14",
+        "price": 379.935
+      },
+      "p2": {
+        "time": "2026-09-04",
+        "price": 290.83
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_5munbl3",
+      "ticker": "VRT",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2026-10-29",
+        "price": 254.73
+      },
+      "p2": {
+        "time": "2026-11-13",
+        "price": 214.49
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_fqcp09s",
+      "ticker": "XAUUSD",
+      "role": "진입관찰",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#e09a16",
+      "migrated": true,
+      "type": "zone",
+      "t1": "2025-04-21",
+      "t2": "2027-04-15",
+      "top": 3450.479,
+      "bottom": 3241.249,
+      "extend": false
+    },
+    {
+      "id": "leg_i4jf7i0",
+      "ticker": "XCUUSD",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2025-07-28",
+        "price": 4.2429
+      },
+      "p2": {
+        "time": "2026-03-23",
+        "price": 5.1889
+      },
+      "extend": true
+    },
+    {
+      "id": "leg_fizz8o9",
+      "ticker": "XCUUSD",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2026-01-29",
+        "price": 6.5213
+      },
+      "p2": {
+        "time": "2026-05-07",
+        "price": 6.1078
+      },
+      "extend": true
+    },
+    {
+      "id": "es_key_top",
+      "ticker": "ES=F",
+      "type": "hline",
+      "role": "돌파 목표선",
+      "price": 7450.0,
+      "note": "S&P 500 선물 상단 돌파 확인선 (작업대에서 위치 조정 가능)",
+      "color": "#1E3A5F"
+    },
+    {
+      "id": "ln_panw_box",
+      "ticker": "PANW",
+      "type": "zone",
+      "role": "지지/방어 박스",
+      "thesis_id": "TH_MAIN_CYBER",
+      "t1": "2026-11-18",
+      "t2": "2026-12-02",
+      "top": 412.0,
+      "bottom": 390.0,
+      "extend": true,
+      "note": "사이버보안 대표주 지지·방어 박스 (깨면 안 되는 구간)",
+      "whipsaw_rule": "박스 하단($390) 장중 이탈 후 당일 또는 1거래일 내 복귀 시 휩쏘(매물 소화)로 유지, 2거래일 연속 종가 이탈 시 논리 철회",
+      "color": "#1E3A5F"
+    },
+    {
+      "id": "ln_pwr_inval",
+      "ticker": "PWR",
+      "type": "hline",
+      "role": "논리 철회선",
+      "thesis_id": "TH_SUB_POWER",
+      "price": 638.22,
+      "note": "PWR 200일선 논리 철회선 — 인허가 개혁법 반등 안착 기준",
+      "whipsaw_rule": "장중 이탈 후 당일 복귀 시 휩쏘 유지, 2거래일 연속 종가 이탈 시 정책 시공 시나리오 즉시 철회",
+      "color": "#991B1B"
+    },
+    {
+      "id": "ln_smh_target",
+      "ticker": "SMH",
+      "type": "hline",
+      "role": "돌파 목표선",
+      "thesis_id": "TH_SUB_SEMI_WAIT",
+      "price": 480.0,
+      "note": "반도체 반등 저항선 $480 — 거래량 동반 종가 돌파 시 대기 시나리오 종료",
+      "whipsaw_rule": "종가로 $480 돌파 안착 시 관망 시나리오 완료",
+      "color": "#1D6F42"
+    }
+  ]
+}

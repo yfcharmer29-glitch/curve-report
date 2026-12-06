@@ -16,6 +16,39 @@
   }
   const paras = (arr, lines, fnPrefix = 'fn-') => (arr || []).map(t => `<p>${richText(t, lines, fnPrefix)}</p>`).join('');
 
+  // 동적 종목 역할 판정(stock_role_judgments) FT 스타일 배지 & 1줄 전환 조건
+  const ROLE_VERDICT_META = {
+    LONG_ACTIONABLE:  { label: '롱 후보', cls: 'rb-long' },
+    SHORT_ACTIONABLE: { label: '숏 후보', cls: 'rb-short' },
+    THERMOMETER:      { label: '온도계',  cls: 'rb-thermo' },
+    WATCH_ONLY:       { label: '보류',    cls: 'rb-watch' },
+    PRUNE:            { label: '제외',    cls: 'rb-prune' },
+  };
+  function roleJudgmentOf(sym) {
+    const list = S.LEDGER?.stock_role_judgments || S.NEON?.stock_role_judgments || [];
+    if (!sym || !list.length) return null;
+    const key = String(sym).toUpperCase().trim();
+    return list.find(x => String(x.symbol || '').toUpperCase() === key) || null;
+  }
+  function roleBadgeHtml(sym) {
+    const rj = roleJudgmentOf(sym);
+    if (!rj) return '';
+    const m = ROLE_VERDICT_META[rj.role_verdict];
+    if (!m) return '';
+    return `<span class="role-badge ${m.cls}" title="${esc(rj.role_reason || '')}">${esc(m.label)}</span>`;
+  }
+  function roleTriggerLineHtml(sym) {
+    const rj = roleJudgmentOf(sym);
+    if (!rj) return '';
+    const isAct = rj.role_verdict === 'LONG_ACTIONABLE' || rj.role_verdict === 'SHORT_ACTIONABLE';
+    const trigLabel = isAct ? '철회 조건' : '승격 조건';
+    const trigVal = isAct ? (rj.downgrade_trigger || rj.upgrade_trigger) : (rj.upgrade_trigger || rj.downgrade_trigger);
+    const sigPart = rj.role_verdict === 'THERMOMETER' && rj.signal_link
+      ? `<span class="role-trig-sig">측정: ${esc(rj.signal_link)}</span>` : '';
+    if (!trigVal && !sigPart) return '';
+    return `<div class="role-trig-bar">${sigPart}${trigVal ? `<span class="role-trig-txt"><b>${trigLabel}:</b> ${esc(trigVal)}</span>` : ''}</div>`;
+  }
+
   // 헤드라인 직하단 핵심 근거·수치 3줄 불릿 (티커·등락 수치 강조, 과거 데이터 하위 호환)
   function headlineBulletsHtml(bullets, lines, fnPrefix = 'fn-') {
     if (!Array.isArray(bullets) || !bullets.length) return '';
@@ -217,7 +250,12 @@
             <div class="table-scroll">
               <table class="simple">
                 <thead><tr>${(blk.columns || []).map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>
-                <tbody>${(blk.rows || []).map(r => `<tr>${r.map((cell, i) => `<td${i === 0 ? ' class="tnum"' : ''}>${richText(cell, lines)}</td>`).join('')}</tr>`).join('')}</tbody>
+                <tbody>${(blk.rows || []).map(r => `<tr>${r.map((cell, i) => {
+                  const raw = String(cell ?? '').trim();
+                  const mSym = i === 0 ? raw.match(/^([A-Z][A-Z0-9=/-]{0,7})(?:\b|\s|$)/) : null;
+                  const badge = mSym ? roleBadgeHtml(mSym[1]) : '';
+                  return `<td${i === 0 ? ' class="tnum"' : ''}>${richText(cell, lines)}${badge ? ' ' + badge : ''}</td>`;
+                }).join('')}</tr>`).join('')}</tbody>
               </table>
             </div>
             ${blk.caption ? `<figcaption>${richText(blk.caption, lines)}</figcaption>` : ''}
@@ -227,12 +265,23 @@
       case 'stock_metrics': {
         const sym = blk.symbol;
         const st = E.stockStats(sym);
+        const rj = roleJudgmentOf(sym);
+        const im = S.FACTS_STATIC?.ipo_metrics?.[sym];
+        const rightMeta = st
+          ? `<div class="ichart-meta tnum"><span>현재 ${E.fmtPrice(sym, st.close)}</span>${im ? `<span class="${(im.chg_from_first_day_pct || 0) >= 0 ? 'up' : 'down'}">상장일 대비 ${E.fmtPct(im.chg_from_first_day_pct)}</span>` : `<span class="${st.vs200 >= 0 ? 'up' : 'down'}">200일선 ${E.fmtPct(st.vs200)}</span>`}</div>`
+          : '';
         return `
           <figure class="fig fig-stock">
             <div class="ichart-head compact" style="margin-bottom:10px">
-              <div class="ichart-id"><b class="tk-link" data-chart="${esc(sym)}">${esc(sym)}</b> <span class="muted small">체력 증명 · ${esc(S.UNIVERSE[sym]?.name || '')}</span></div>
-              ${st ? `<div class="ichart-meta tnum"><span>현재 ${E.fmtPrice(sym, st.close)}</span><span class="${st.vs200 >= 0 ? 'up' : 'down'}">200일선 ${E.fmtPct(st.vs200)}</span></div>` : ''}
+              <div class="ichart-id">
+                <b class="tk-link" data-chart="${esc(sym)}">${esc(sym)}</b>
+                ${roleBadgeHtml(sym)}
+                <span class="muted small">체력 증명 · ${esc(S.UNIVERSE[sym]?.name || '')}</span>
+              </div>
+              ${rightMeta}
             </div>
+            ${rj?.role_reason ? `<div class="role-reason-line muted small">${esc(rj.role_reason)}</div>` : ''}
+            ${roleTriggerLineHtml(sym)}
             <div class="viz">${U.posBar(sym)}${U.miniChartsPlaceholder(sym)}</div>
             ${blk.caption ? `<figcaption>${richText(blk.caption, lines)}</figcaption>` : ''}
           </figure>`;
