@@ -137,7 +137,46 @@
   const KEY_WL_COLLAPSED = 'cr_wb_wl_collapsed_v1';
   const KEY_OSC_RATIO = 'cr_wb_osc_ratio_v1';
   const KEY_WL_WIDTH = 'cr_wb_wl_width_v1';
-  const KEY_DELETED_LINES = 'cr_deleted_line_ids_v1';
+  const KEY_DELETED_LINES = 'curve_deleted_line_ids';
+  const KEY_DELETED_LINES_OLD = 'cr_deleted_line_ids_v1';
+
+  // v1 이관(D/draw.json) 시절 좀비 선 핀셋 제거 목록 (최근 브라우저에서 사용자가 직접 그린 선은 100% 보존)
+  const PURGE_LEGACY_LINE_IDS = [
+    'leg_04fhwby', 'leg_137cwtf', 'leg_1xa72cv', 'leg_2wvqgep', 'leg_47owwex',
+    'leg_5munbl3', 'leg_6ojiapw', 'leg_77kmq16', 'leg_87f22ll', 'leg_9crbdu3',
+    'leg_9lwp8qg', 'leg_9v8hqvu', 'leg_amcwy8a', 'leg_b5zm24k', 'leg_e3svvsw',
+    'leg_fizz8o9', 'leg_fkx1le7', 'leg_fqcp09s', 'leg_frf1l6v', 'leg_gkgdu82',
+    'leg_gzg57zs', 'leg_hefrqrb', 'leg_i4jf7i0', 'leg_ihvzigt', 'leg_iyyhlsp',
+    'leg_jjr6zoa', 'leg_keg8z7v', 'leg_kxxkoui', 'leg_lzst0bi', 'leg_moywrxy',
+    'leg_mpsw5qx', 'leg_oc48i12', 'leg_of2uo0r', 'leg_oj8rnqo', 'leg_oy4nwvp',
+    'leg_ptqi12z', 'leg_qsjwglf', 'leg_spt6urz', 'leg_tys0d5n', 'leg_vc3uny5',
+    'leg_xl3yifh', 'leg_xrqre53', 'leg_xxzsp0j', 'leg_yzxehr2', 'leg_zv2lfra',
+    'nq_moywrxy',
+  ];
+  const PURGE_LEGACY_SET = new Set(PURGE_LEGACY_LINE_IDS);
+
+  // app.js가 localStorage를 읽기 직전에 실행되어 좀비 이관 선 ID만 핀셋 청소 (사용자 최근 작도는 절대 건드리지 않음)
+  (function purgeLegacyLocalStorageEarly() {
+    try {
+      const raw = localStorage.getItem('cr_lines_v2_mig');
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.lines)) return;
+      const cleaned = parsed.lines.filter(l => {
+        if (!l || typeof l !== 'object') return false;
+        const lid = String(l.id || '');
+        if (PURGE_LEGACY_SET.has(lid)) return false;
+        if (l.migrated === true && !String(l.description || '').trim()) return false;
+        return true;
+      });
+      if (cleaned.length !== parsed.lines.length) {
+        parsed.lines = cleaned;
+        parsed.updated_at = new Date().toISOString();
+        localStorage.setItem('cr_lines_v2_mig', JSON.stringify(parsed));
+      }
+    } catch (_) {}
+  })();
+
   let userOscRatio = (() => {
     const v = parseFloat(localStorage.getItem(KEY_OSC_RATIO) || '');
     return (!isNaN(v) && v >= 0.15 && v <= 0.65) ? v : null;
@@ -185,28 +224,54 @@
     return l;
   }
 
-  // id 기준 안전한 localStorage 병합: 배포 시 사용자 작도를 절대 덮어쓰지 않으면서 누락/복구된 기본 선만 보강
+  // id 기준 안전한 localStorage 병합 + 좀비 이관 선 핀셋 제거 + 삭제 영구 기억(curve_deleted_line_ids)
   function loadDeletedIds() {
-    try { return new Set(JSON.parse(localStorage.getItem(KEY_DELETED_LINES) || '[]') || []); } catch { return new Set(); }
+    const out = new Set();
+    try {
+      const cur = JSON.parse(localStorage.getItem(KEY_DELETED_LINES) || '[]');
+      if (Array.isArray(cur)) cur.forEach(id => out.add(String(id)));
+      const old = JSON.parse(localStorage.getItem(KEY_DELETED_LINES_OLD) || '[]');
+      if (Array.isArray(old) && old.length) {
+        old.forEach(id => out.add(String(id)));
+        localStorage.setItem(KEY_DELETED_LINES, JSON.stringify([...out]));
+        localStorage.removeItem(KEY_DELETED_LINES_OLD);
+      }
+    } catch (_) {}
+    return out;
   }
-  function markDeletedId(id) {
-    if (!id) return;
+  function markDeletedIds(ids) {
+    const list = Array.isArray(ids) ? ids : [ids];
+    if (!list.length) return;
     const s = loadDeletedIds();
-    s.add(id);
-    try { localStorage.setItem(KEY_DELETED_LINES, JSON.stringify([...s].slice(-200))); } catch (_) {}
+    list.forEach(id => { if (id) s.add(String(id)); });
+    try { localStorage.setItem(KEY_DELETED_LINES, JSON.stringify([...s].slice(-400))); } catch (_) {}
   }
+  function markDeletedId(id) { markDeletedIds([id]); }
+
   function mergeDefaultLinesSafely() {
-    const existing = (api.getLines() || []).map(normalizeLine).filter(Boolean);
-    const defs = ((S.DEFAULT_LINES && Array.isArray(S.DEFAULT_LINES.lines)) ? S.DEFAULT_LINES.lines : []).map(normalizeLine).filter(Boolean);
+    const rawExisting = (api.getLines() || []).map(normalizeLine).filter(Boolean);
     const deleted = loadDeletedIds();
-    const byId = new Set(existing.map(l => l.id).filter(Boolean));
     let changed = false;
+
+    // 1) localStorage에 남아있던 옛 이관 선(PURGE_LEGACY_SET) 핀셋 제거 (최근 사용자 선은 100% 보존)
+    const existing = rawExisting.filter(l => {
+      const lid = String(l.id || '');
+      const isZombie = PURGE_LEGACY_SET.has(lid) || (l.migrated === true && !String(l.description || '').trim());
+      if (isZombie) { changed = true; return false; }
+      return true;
+    });
+
+    // 2) sample_bundle.js의 기본 선 중 삭제 기억(curve_deleted_line_ids)·좀비 목록에 없는 항목만 안전 병합
+    const defs = ((S.DEFAULT_LINES && Array.isArray(S.DEFAULT_LINES.lines)) ? S.DEFAULT_LINES.lines : []).map(normalizeLine).filter(Boolean);
+    const byId = new Set(existing.map(l => l.id).filter(Boolean));
     for (const dl of defs) {
-      if (!dl.id || byId.has(dl.id) || deleted.has(dl.id)) continue;
+      const lid = String(dl.id || '');
+      if (!lid || byId.has(lid) || deleted.has(lid) || PURGE_LEGACY_SET.has(lid)) continue;
       existing.push(clone(dl));
-      byId.add(dl.id);
+      byId.add(lid);
       changed = true;
     }
+
     if (changed) {
       try {
         localStorage.setItem('cr_lines_v2_mig', JSON.stringify({ version: 2, updated_at: new Date().toISOString(), lines: existing }));
@@ -976,12 +1041,7 @@
     document.querySelectorAll('.tv-tool[data-tool]').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
     document.getElementById('btnUndo').addEventListener('click', undo);
     document.getElementById('btnClearTicker').addEventListener('click', () => {
-      const cnt = tickerLines().length;
-      if (!cnt) return;
-      if (!confirm(`${ticker}에 그은 선 ${cnt}개를 모두 지울까요?`)) return;
-      pushUndo();
-      selectShape(null);
-      api.saveLines(api.getLines().filter(l => l.ticker !== ticker));
+      clearCurrentTickerLines();
     });
 
     // 검색 & 오른쪽 서랍
@@ -1061,11 +1121,22 @@
     api.saveLines(lines);
     syncFloatBar();
   }
-  function deleteShape(id) {
+  function deleteShapes(ids) {
+    const idSet = new Set((ids || []).filter(Boolean));
+    if (!idSet.size) return;
     pushUndo();
-    markDeletedId(id);
-    if (selectedId === id) selectShape(null);
-    api.saveLines(api.getLines().filter(l => l.id !== id));
+    markDeletedIds([...idSet]);
+    if (selectedId && idSet.has(selectedId)) selectShape(null);
+    api.saveLines(api.getLines().filter(l => !idSet.has(l.id)));
+  }
+  function deleteShape(id) {
+    deleteShapes([id]);
+  }
+  function clearCurrentTickerLines() {
+    const cur = tickerLines();
+    if (!cur.length) return;
+    if (!confirm(`${ticker}에 그은 선 ${cur.length}개를 모두 지울까요? (삭제된 선은 다시 살아나지 않아요)`)) return;
+    deleteShapes(cur.map(l => l.id));
   }
   function createShape(draft) {
     pushUndo();
@@ -2165,8 +2236,24 @@
   }
 
   function renderDrawer() {
-    const ls = api.getLines().filter(l => l.ticker === ticker);
-    document.getElementById('wbLines').innerHTML = ls.length ? ls.map(l => {
+    const ls = tickerLines();
+    const box = document.getElementById('wbLines');
+    if (!box) return;
+    if (!ls.length) {
+      box.innerHTML = '<p class="muted small">아직 이 종목에 그은 선이 없어요. 왼쪽 도구바에서 골라 차트 위에 그려 보세요!</p>';
+      return;
+    }
+
+    const bulkBar = `
+      <div class="wl-bulkbar">
+        <label class="wl-chk-all"><input type="checkbox" id="wlChkAll"><span>전체 (${ls.length})</span></label>
+        <div class="wl-bulk-btns">
+          <button type="button" class="btn xs danger" id="btnDelSelected" disabled>선택 삭제</button>
+          <button type="button" class="btn xs danger" id="btnDelAllTicker">이 종목 선 모두 삭제</button>
+        </div>
+      </div>`;
+
+    const itemsHtml = ls.map(l => {
       const j = E.judgeLine(l);
       let lv = '';
       if (l.type === 'hline') lv = E.fmtPrice(ticker, l.price);
@@ -2175,22 +2262,57 @@
       else if (l.type === 'triangle' && j.upper_now != null) lv = `${E.fmtPrice(ticker, j.lower_now)}~${E.fmtPrice(ticker, j.upper_now)}`;
       else lv = U.TYPE_LABEL[l.type] || l.type;
       const desc = E.shapeDescription(l);
+      const dateTag = l.created_at
+        ? l.created_at
+        : (l.migrated ? '옛 이관 선' : (['es_key_top', 'ln_panw_box', 'ln_pwr_inval', 'ln_smh_target'].includes(l.id) ? '시나리오 기준선' : '내 작도'));
       return `<div class="wl ${l.id === selectedId ? 'is-sel' : ''}" data-id="${l.id}">
-        <div class="wl-top">${U.roleTag(l.role)}${l.thesis_id ? `<span class="chip">${esc(l.thesis_id)}</span>` : ''}<span class="type">${U.TYPE_LABEL[l.type] || l.type}</span><span class="lv tnum">${lv}</span>
-          <span class="wl-btns"><button class="btn xs" data-edit="${l.id}">수정</button> <button class="btn xs danger" data-del="${l.id}">삭제</button></span></div>
+        <div class="wl-top">
+          <input type="checkbox" class="wl-chk" data-chk="${esc(l.id)}" aria-label="선택">
+          ${U.roleTag(l.role)}${l.thesis_id ? `<span class="chip">${esc(l.thesis_id)}</span>` : ''}<span class="type">${U.TYPE_LABEL[l.type] || l.type}</span><span class="lv tnum">${lv}</span>
+          <span class="wl-btns"><button class="btn xs" data-edit="${l.id}">수정</button> <button class="btn xs danger" data-del="${l.id}">삭제</button></span>
+        </div>
+        <div class="wl-meta"><span class="wl-date">${esc(dateTag)}</span></div>
         <div class="wl-note">${esc(desc || '(설명 없음 — 수정 버튼으로 왜 그렸는지 적어 보세요)')}</div>
         ${l.whipsaw_rule ? `<div class="wl-rule muted small">규칙: ${esc(l.whipsaw_rule)}</div>` : ''}
         <div>${U.toneChip(j.status, j.tone)}</div>
       </div>`;
-    }).join('') : '<p class="muted small">아직 이 종목에 그은 선이 없어요. 왼쪽 도구바에서 골라 차트 위에 그려 보세요!</p>';
+    }).join('');
 
-    document.querySelectorAll('#wbLines .wl').forEach(el => {
-      el.addEventListener('click', (e) => { if (!e.target.closest('button')) selectShape(el.dataset.id); });
+    box.innerHTML = bulkBar + itemsHtml;
+
+    const chkAll = document.getElementById('wlChkAll');
+    const btnDelSel = document.getElementById('btnDelSelected');
+    const btnDelAll = document.getElementById('btnDelAllTicker');
+    const getCheckedIds = () => Array.from(box.querySelectorAll('.wl-chk:checked')).map(c => c.dataset.chk);
+    const syncBulkBtn = () => {
+      const checked = getCheckedIds();
+      if (btnDelSel) {
+        btnDelSel.disabled = checked.length === 0;
+        btnDelSel.textContent = checked.length ? `선택 삭제 (${checked.length})` : '선택 삭제';
+      }
+      if (chkAll) chkAll.checked = checked.length > 0 && checked.length === ls.length;
+    };
+
+    chkAll?.addEventListener('change', () => {
+      box.querySelectorAll('.wl-chk').forEach(c => { c.checked = chkAll.checked; });
+      syncBulkBtn();
+    });
+    box.querySelectorAll('.wl-chk').forEach(c => c.addEventListener('change', syncBulkBtn));
+    btnDelSel?.addEventListener('click', () => {
+      const ids = getCheckedIds();
+      if (!ids.length) return;
+      if (!confirm(`선택한 선 ${ids.length}개를 삭제할까요? (삭제된 선은 다시 살아나지 않아요)`)) return;
+      deleteShapes(ids);
+    });
+    btnDelAll?.addEventListener('click', clearCurrentTickerLines);
+
+    box.querySelectorAll('.wl').forEach(el => {
+      el.addEventListener('click', (e) => { if (!e.target.closest('button, input, label')) selectShape(el.dataset.id); });
       el.addEventListener('mouseenter', () => highlightId = el.dataset.id);
       el.addEventListener('mouseleave', () => highlightId = null);
     });
-    document.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => deleteShape(b.dataset.del)));
-    document.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => {
+    box.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => deleteShape(b.dataset.del)));
+    box.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => {
       const l = findLine(b.dataset.edit); if (l) openDialog({ editId: l.id, draft: clone(l) });
     }));
   }
