@@ -76,12 +76,14 @@
               const j = E.judgeLine(l);
               const lv = l.type === 'hline' ? E.fmtPrice(l.ticker, l.price)
                 : l.type === 'zone' ? `${E.fmtPrice(l.ticker, Math.min(l.top, l.bottom))}~${E.fmtPrice(l.ticker, Math.max(l.top, l.bottom))}`
+                : (l.type === 'triangle' && j.upper_now != null) ? `${E.fmtPrice(l.ticker, j.lower_now)}~${E.fmtPrice(l.ticker, j.upper_now)}`
                 : (l.type === 'trend' || l.type === 'ray') ? `오늘 ${E.fmtPrice(l.ticker, E.todayLevel(l))}` : (U.TYPE_LABEL[l.type] || l.type);
+              const lDesc = E.shapeDescription(l);
               return `<div class="rb-litem">
                 <b class="tk-link" data-chart="${esc(l.ticker)}">${esc(l.ticker)}</b>
                 ${U.roleTag(l.role)}<span class="tnum small">${lv}</span>
                 ${U.toneChip(j.status, j.tone)}
-                ${l.note ? `<span class="muted small">— ${esc(l.note)}</span>` : ''}
+                ${lDesc ? `<span class="muted small">— ${esc(lDesc)}</span>` : ''}
               </div>`;
             }).join('')}
           </div>` : '';
@@ -284,7 +286,9 @@
     if (l.type === 'hline') lvText = E.fmtPrice(l.ticker, l.price);
     else if (l.type === 'trend' || l.type === 'ray') lvText = `오늘 선 가격 ${E.fmtPrice(l.ticker, E.todayLevel(l))}`;
     else if (l.type === 'zone') lvText = `${E.fmtPrice(l.ticker, Math.min(l.top, l.bottom))} ~ ${E.fmtPrice(l.ticker, Math.max(l.top, l.bottom))}`;
+    else if (l.type === 'triangle' && j.upper_now != null) lvText = `${E.fmtPrice(l.ticker, j.lower_now)} ~ ${E.fmtPrice(l.ticker, j.upper_now)}`;
     else lvText = U.TYPE_LABEL[l.type] || l.type;
+    const desc = E.shapeDescription(l);
     return `
       <div class="lrow">
         <div class="lrow-head">
@@ -293,7 +297,7 @@
           <span class="lv tnum">${lvText}</span>
           ${U.toneChip(j.status, j.tone)}
         </div>
-        <div class="lrow-note">“${esc(l.note || '(각주 없음)')}”</div>
+        <div class="lrow-note">“${esc(desc || '(설명 없음)')}”</div>
         <div class="lrow-comment">${richText(comment, lines)}</div>
       </div>`;
   }

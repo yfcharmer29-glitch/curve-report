@@ -10,21 +10,21 @@
   const E = window.CR_ENGINE;
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  // 차트 선 그리기용 절제된 에디토리얼 톤 (신규 v2.2 용도 태그 + 기존 호환 태그)
-  const ROLE_COLOR = {
-    '지지/방어 박스': '#1E3A5F',
-    '돌파 목표선': '#1D6F42',
-    '논리 철회선': '#991B1B',
-    '가설검증': '#1D6F42',
-    '가설무효': '#991B1B',
-    '진입관찰': '#1E3A5F',
-    '익절/유동성': '#6B6B66',
-  };
-  const TYPE_LABEL = { hline: '수평선', trend: '사선', ray: '연장 사선', channel: '평행 채널', channel2: '이중 채널', zone: '박스(FVG)', fib: '피보나치' };
+  // 차트 작도 기본색: 트레이딩뷰 시그니처 블루 (#2962FF) + 7종 세분화 역할
+  const TV_BLUE = E.TV_BLUE || '#2962FF';
+  const ROLE_COLOR = Object.fromEntries((E.ROLE_DEFS || []).map(r => [r.id, r.color]));
+  const TYPE_LABEL = { hline: '수평선', trend: '추세선', ray: '연장 사선', channel: '평행 채널', channel2: '이중 채널', zone: '박스(FVG)', triangle: '삼각형', fib: '피보나치' };
   const LIGHT_LABEL = { green: '양호', yellow: '주의', red: '경고' };
 
+  const hexA = (hex, a) => {
+    const h = String(hex || TV_BLUE).replace('#', '');
+    if (h.length !== 6) return `rgba(41,98,255,${a})`;
+    const n = parseInt(h, 16);
+    return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+  };
+
   function roleTag(role) {
-    return `<span class="tag">${esc(role)}</span>`;
+    return `<span class="tag">${esc(E.roleShort(role))}</span>`;
   }
   function toneChip(text, tone) {
     const dot = tone === 'up' ? '<i class="sdot sdot-up"></i>' : tone === 'down' ? '<i class="sdot sdot-down"></i>' : tone === 'warn' ? '<i class="sdot sdot-warn"></i>' : '';
@@ -317,19 +317,31 @@
         }
       });
 
-      // 사용자가 [차트 작업대]에 그려둔 선/추세선/채널/박스/피보나치 자동 겹침 (선 설명 텍스트 미표시)
+      // 사용자가 [차트 작업대]에 그려둔 선/추세선/채널/박스/삼각형/피보나치 자동 겹침 (기본색 TradingView 블루 #2962FF, 선 위 고정 텍스트 미표시 → 호버/탭 툴팁)
       const myLines = (userLines || []).filter(l => l.ticker === sym);
       myLines.forEach(l => {
         if (l.type === 'hline') {
-          candle.createPriceLine({ price: l.price, color: l.color || ROLE_COLOR[l.role] || tc.accent, lineWidth: 1.8, lineStyle: 0, axisLabelVisible: true, title: '' });
+          candle.createPriceLine({ price: l.price, color: l.color || TV_BLUE, lineWidth: 2, lineStyle: 0, axisLabelVisible: true, title: '' });
         }
       });
 
-      // 사선/연장선/채널/박스/피보나치는 투명 오버레이 캔버스에 X·Y 배율 실시간 동기화 렌더링
+      // 사선/연장선/채널/박스/삼각형/피보나치는 투명 오버레이 캔버스에 X·Y 배율 실시간 동기화 렌더링
       const nonH = myLines.filter(l => l.type !== 'hline');
-      let cv = null;
+      let cv = null, tipEl = null;
       let syncRaf = null, syncUntil = 0, pointerDown = false;
       const cleanupFns = [];
+
+      const ptSegDist = (px, py, x1, y1, x2, y2) => {
+        const dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy;
+        if (!l2) return Math.hypot(px - x1, py - y1);
+        const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / l2));
+        return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+      };
+      const ptInTri = (px, py, ax, ay, bx, by, cx, cy) => {
+        const s = (x1, y1, x2, y2, x3, y3) => (x1 - x3) * (y2 - y3) - (x2 - x3) * (y1 - y3);
+        const d1 = s(px, py, ax, ay, bx, by), d2 = s(px, py, bx, by, cx, cy), d3 = s(px, py, cx, cy, ax, ay);
+        return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+      };
 
       const drawUserOverlay = () => {
         if (!cv || !nonH.length) return;
@@ -354,8 +366,8 @@
         const FIB_LEVELS = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
 
         for (const l of nonH) {
-          const col = l.color || ROLE_COLOR[l.role] || tc.accent;
-          ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.setLineDash([]);
+          const col = l.color || TV_BLUE;
+          ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.setLineDash([]);
           if (l.type === 'trend' || l.type === 'ray') {
             const x1 = Xd(l.p1.time), y1 = Y(l.p1.price), x2 = Xd(l.p2.time), y2 = Y(l.p2.price);
             if ([x1, y1, x2, y2].some(v => v === null)) continue;
@@ -375,6 +387,8 @@
             if (y1b === null || y2b === null) continue;
             let xe = x2, ye = y2, yeb = y2b;
             if (l.extend && x2 !== x1) { xe = paneW; ye = y1 + (y2 - y1) * (xe - x1) / (x2 - x1); yeb = y1b + (y2b - y1b) * (xe - x1) / (x2 - x1); }
+            ctx.fillStyle = hexA(col, 0.12);
+            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(xe, ye); ctx.lineTo(xe, yeb); ctx.lineTo(x1, y1b); ctx.closePath(); ctx.fill();
             ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(xe, ye); ctx.moveTo(x1, y1b); ctx.lineTo(xe, yeb); ctx.stroke();
             if (l.type === 'channel2') {
               const p1c = useLog ? l.p1.price * ratio * ratio : l.p1.price + (l.offset || 0) * 2;
@@ -383,6 +397,8 @@
               if (y1c !== null && y2c !== null) {
                 let yec = y2c;
                 if (l.extend && x2 !== x1) yec = y1c + (y2c - y1c) * (xe - x1) / (x2 - x1);
+                ctx.fillStyle = hexA(col, 0.07);
+                ctx.beginPath(); ctx.moveTo(x1, y1b); ctx.lineTo(xe, yeb); ctx.lineTo(xe, yec); ctx.lineTo(x1, y1c); ctx.closePath(); ctx.fill();
                 ctx.beginPath(); ctx.moveTo(x1, y1c); ctx.lineTo(xe, yec); ctx.stroke();
               }
             }
@@ -390,9 +406,20 @@
             const x1 = Xd(l.t1), x2r = Xd(l.t2), yT = Y(Math.max(l.top, l.bottom)), yB = Y(Math.min(l.top, l.bottom));
             if ([x1, x2r, yT, yB].some(v => v === null)) continue;
             const x2 = l.extend ? paneW : x2r;
-            ctx.fillStyle = isDark ? 'rgba(108,146,191,0.14)' : 'rgba(30,58,95,0.10)';
+            ctx.fillStyle = hexA(col, 0.12);
             ctx.fillRect(x1, yT, x2 - x1, yB - yT);
             ctx.setLineDash([5, 4]); ctx.strokeRect(x1, yT, x2 - x1, yB - yT); ctx.setLineDash([]);
+          } else if (l.type === 'triangle' && Array.isArray(l.points) && l.points.length >= 3) {
+            const pts = l.points.slice(0, 3).map(p => ({ x: Xd(p.time), y: Y(p.price) }));
+            if (pts.some(p => p.x === null || p.y === null)) continue;
+            ctx.fillStyle = hexA(col, 0.12);
+            ctx.beginPath();
+            ctx.moveTo(pts[0].x, pts[0].y); ctx.lineTo(pts[1].x, pts[1].y); ctx.lineTo(pts[2].x, pts[2].y);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            pts.forEach(p => {
+              ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+              ctx.fillStyle = col; ctx.fill();
+            });
           } else if (l.type === 'fib') {
             const x1 = Xd(l.p1.time), x2 = Xd(l.p2.time);
             if (x1 === null || x2 === null) continue;
@@ -411,6 +438,98 @@
         }
         ctx.restore();
       };
+
+      // 본문 차트 도형 호버/탭 시 역할 라벨 + 사용자 설명 툴팁 표시
+      const hitUserShape = (px, py, maxD = 12) => {
+        if (!myLines.length) return null;
+        const ts = chart.timeScale(), paneW = ts.width();
+        const Xd = (d) => ts.logicalToCoordinate(E.idxForDate(d, bDates));
+        const Y = (p) => candle.priceToCoordinate(p);
+        let best = null, bestD = maxD;
+        for (const l of myLines) {
+          let d = 999;
+          if (l.type === 'hline') {
+            const y = Y(l.price); if (y !== null) d = Math.abs(py - y);
+          } else if (l.type === 'trend' || l.type === 'ray') {
+            const x1 = Xd(l.p1.time), y1 = Y(l.p1.price), x2 = Xd(l.p2.time), y2 = Y(l.p2.price);
+            if (![x1, y1, x2, y2].some(v => v === null)) {
+              let xe = x2, ye = y2;
+              if ((l.type === 'ray' || l.extend) && x2 !== x1) { xe = paneW; ye = y1 + (y2 - y1) * (xe - x1) / (x2 - x1); }
+              d = ptSegDist(px, py, x1, y1, xe, ye);
+            }
+          } else if (l.type === 'zone') {
+            const x1 = Xd(l.t1), x2r = Xd(l.t2), yT = Y(Math.max(l.top, l.bottom)), yB = Y(Math.min(l.top, l.bottom));
+            if (![x1, x2r, yT, yB].some(v => v === null)) {
+              const x2 = l.extend ? paneW : x2r;
+              if (px >= Math.min(x1, x2) - 4 && px <= Math.max(x1, x2) + 4 && py >= yT - 4 && py <= yB + 4) d = 5;
+            }
+          } else if (l.type === 'triangle' && Array.isArray(l.points) && l.points.length >= 3) {
+            const pts = l.points.slice(0, 3).map(p => ({ x: Xd(p.time), y: Y(p.price) }));
+            if (!pts.some(p => p.x === null || p.y === null)) {
+              const eD = Math.min(
+                ptSegDist(px, py, pts[0].x, pts[0].y, pts[1].x, pts[1].y),
+                ptSegDist(px, py, pts[1].x, pts[1].y, pts[2].x, pts[2].y),
+                ptSegDist(px, py, pts[2].x, pts[2].y, pts[0].x, pts[0].y),
+              );
+              d = ptInTri(px, py, pts[0].x, pts[0].y, pts[1].x, pts[1].y, pts[2].x, pts[2].y) ? Math.min(eD, 5) : eD;
+            }
+          } else if (l.type === 'channel' || l.type === 'channel2') {
+            const x1 = Xd(l.p1.time), y1 = Y(l.p1.price), x2 = Xd(l.p2.time), y2 = Y(l.p2.price);
+            if (![x1, y1, x2, y2].some(v => v === null)) {
+              let xe = x2, ye = y2;
+              if (l.extend && x2 !== x1) { xe = paneW; ye = y1 + (y2 - y1) * (xe - x1) / (x2 - x1); }
+              d = ptSegDist(px, py, x1, y1, xe, ye);
+            }
+          }
+          if (d < bestD) { bestD = d; best = l; }
+        }
+        return best;
+      };
+
+      const showTip = (l, px, py) => {
+        if (!tipEl || !l) { if (tipEl) tipEl.classList.remove('show'); return; }
+        const rLbl = E.roleLabel(l.role);
+        const tLbl = TYPE_LABEL[l.type] || l.type;
+        const desc = E.shapeDescription(l);
+        const col = l.color || TV_BLUE;
+        tipEl.innerHTML = `
+          <div class="ichart-tip-hd"><i style="background:${esc(col)}"></i><b>${esc(rLbl)}</b><span class="muted small">${esc(tLbl)}</span></div>
+          ${desc ? `<div class="ichart-tip-desc">${esc(desc)}</div>` : '<div class="ichart-tip-desc muted">작업대에서 설명을 입력하면 여기에 표시돼요.</div>'}
+          ${l.whipsaw_rule ? `<div class="ichart-tip-rule">판정 조건: ${esc(l.whipsaw_rule)}</div>` : ''}`;
+        tipEl.classList.add('show');
+        const cw = el.clientWidth, ch = el.clientHeight;
+        const tw = tipEl.offsetWidth || 220, th = tipEl.offsetHeight || 60;
+        const left = Math.max(8, Math.min(cw - tw - 8, px + 12));
+        const top = py > th + 16 ? py - th - 10 : Math.min(ch - th - 8, py + 12);
+        tipEl.style.left = left + 'px';
+        tipEl.style.top = Math.max(8, top) + 'px';
+      };
+
+      if (myLines.length) {
+        tipEl = document.createElement('div');
+        tipEl.className = 'ichart-tip';
+        el.appendChild(tipEl);
+        const onTipMove = (e) => {
+          if (pointerDown) { tipEl.classList.remove('show'); return; }
+          const r = el.getBoundingClientRect();
+          const px = e.clientX - r.left, py = e.clientY - r.top;
+          const hit = hitUserShape(px, py, e.pointerType === 'touch' ? 18 : 12);
+          showTip(hit, px, py);
+        };
+        const onTipLeave = () => tipEl?.classList.remove('show');
+        el.addEventListener('pointermove', onTipMove);
+        el.addEventListener('pointerleave', onTipLeave);
+        el.addEventListener('click', (e) => {
+          const r = el.getBoundingClientRect();
+          const px = e.clientX - r.left, py = e.clientY - r.top;
+          const hit = hitUserShape(px, py, 16);
+          showTip(hit, px, py);
+        });
+        cleanupFns.push(() => {
+          el.removeEventListener('pointermove', onTipMove);
+          el.removeEventListener('pointerleave', onTipLeave);
+        });
+      }
 
       const runSyncFrame = () => {
         drawUserOverlay();

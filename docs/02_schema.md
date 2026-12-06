@@ -47,16 +47,20 @@
       "extend": true
     },
     {
-      "id": "ln_a77d",
-      "ticker": "PANW",
-      "type": "zone",
-      "role": "지지/방어 박스",
-      "thesis_id": "TH_CYBER",
-      "note": "사이버보안 수렴 지지 박스 (깨면 안 되는 구간)",
-      "whipsaw_rule": "박스 하단 장중 이탈 후 당일 또는 1거래일 내 복귀 시 휩쏘(매물 소화)로 유지, 2거래일 연속 종가 이탈 시 논리 철회",
-      "t1": "2026-11-10", "t2": "2026-11-14",
-      "top": 388.0, "bottom": 362.0,
-      "extend": true
+      "id": "ln_tri01",
+      "ticker": "NQ=F",
+      "type": "triangle",
+      "role": "convergence",
+      "color": "#2962FF",
+      "thesis_id": "TH_MAIN_CYBER",
+      "description": "4월 고점부터 이어진 하락 추세와 바닥 지지가 맞물리는 삼각수렴. 상단 돌파 시 AI 보안주 재가속 확인, 하단 깨면 횡보 연장",
+      "note": "4월 고점 하락 추세와 바닥 지지 삼각수렴",
+      "whipsaw_rule": "장중 이탈 후 당일 복귀는 휩쏘, 2일 연속 종가 이탈 시 무효",
+      "points": [
+        { "time": "2026-10-15", "price": 27600.0 },
+        { "time": "2026-11-02", "price": 25800.0 },
+        { "time": "2026-12-12", "price": 26900.0 }
+      ]
     }
   ]
 }
@@ -64,12 +68,17 @@
 
 | 칸 | 뜻 | 값 |
 |---|---|---|
-| `type` | 도형 종류 | `hline`(수평선) · `trend`(2점 사선) · `ray`(연장 사선) · `channel`(채널) · `zone`(구간 박스) · `fib`(피보나치) |
-| `role` | 용도 태그 | `지지/방어 박스` · `돌파 목표선` · `논리 철회선` · (호환) `가설검증` · `가설무효` · `진입관찰` · `익절/유동성` |
+| `type` | 도형 종류 | `hline`(수평선) · `trend`(추세선) · `ray`(연장 사선) · `channel`(평행 채널) · `channel2`(이중 채널) · `zone`(구간 박스) · **`triangle`(3클릭 삼각형)** · `fib`(피보나치) |
+| `role` | 세분화 역할 (7종) | `support`(지지선/방어 구간) · `resistance`(저항선/매물대) · `breakout`(돌파 확인선) · `invalidation`(논리 철회선) · `convergence`(수렴/패턴 구간) · `liquidity_fvg`(유동성/FVG 존) · `target`(목표가/익절 구간) *(구버전 태그 자동 호환)* |
+| `color` | 선 색상 | 기본값 **TradingView 블루 `#2962FF`** (채움 `rgba(41,98,255,0.12)`, 선 두께 `2px`) |
+| `description` | 사용자 상세 설명 (2~4줄) | 왜 그렸는지·돌파/이탈 시 어떤 의미로 보는지 원문 기록 → `chart_line_signals`와 `writer_context.user_chart_drawings`에 100% 원문 그대로 전달 |
+| `points` | 삼각형 꼭짓점 3개 | `triangle` 전용: `[{ time, price }, { time, price }, { time, price }]` |
 | `thesis_id` | 연결 시나리오 ID | 예: `TH_CYBER`, `TH_MACRO_MAIN` (빈 값이면 일반 선) |
-| `note` | 1줄 각주 | 자유 문장 |
-| `whipsaw_rule` | 휩쏘/판정 규칙 메모 | 예: `"1일 내 종가 복귀 시 휩쏘 유지, 2거래일 연속 종가 이탈 시 논리 철회"` |
+| `note` | 1줄 요약 각주 | 하위 호환용 요약 (`description` 앞부분 자동 동기화) |
+| `whipsaw_rule` | 휩쏘/판정 규칙 메모 | 예: `"장중 이탈 후 당일 복귀는 휩쏘, 2일 연속 종가 이탈 시 무효"` |
 | `extend` | 오른쪽으로 연장 | `true`면 오늘까지 이어서 계산 |
+
+**삼각형(`triangle`) 기하학 판독 (`chart_line_signals`):** 3개 꼭짓점을 시간축 기준으로 정렬해 기준일(`asof`)의 상단 경계(`upper_now`), 하단 경계(`lower_now`), 꼭짓점 잔여 거래일(`bars_to_apex`), 수렴 폭(`convergence_width_pct`)을 계산하고 최근 3~5거래일 일봉과 대조해 `IN_TRIANGLE` · `NEAR_APEX` · `BREAKOUT_UP` · `BREAKDOWN` · `WHIPSAW_RECOVERED` 상태를 자동 판정해요.
 
 **사선 오늘 가격 계산법:** 두 점 사이를 **거래일 순번** 기준으로 직선 연장해요.
 `오늘 선 가격 = p1.price + (p2.price − p1.price) × (오늘 순번 − p1 순번) ÷ (p2 순번 − p1 순번)`

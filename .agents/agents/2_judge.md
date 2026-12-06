@@ -26,11 +26,13 @@ model: Gemini 4 Neon
   2) 활성 시나리오들끼리 `macro_stance`(매크로 전제, 예: 인플레·고금리 vs 디스인플레·금리급락)가 정면 충돌하지 않게 한다.
   - 충돌이 발생하면 기존 시나리오를 먼저 `훼손(철회)`하거나 새 주장을 기각한다.
 
-### 3. 사용자 차트 박스 5상태 & 휩쏘(Whipsaw) 정밀 판독
-`facts.json`의 `line_hits[]` (`box_state`: `IN_BOX`, `BREAKOUT_UP`, `WHIPSAW_RECOVERED`, `BREACH_DAY1`, `INVALIDATED`)와 사용자의 `thesis_id`·`whipsaw_rule` 메모를 최우선 신호로 판독한다:
-- **`WHIPSAW_RECOVERED`:** 장중(또는 직전일) 박스 하단을 잠시 깼다가 종가로 즉시 복귀한 **휩쏘(유동성 스윕·개미 털기)**다. 성급하게 논리를 접지 말고 시나리오 상태를 `휩쏘 방어`(또는 `유지`/`강화`)로 기록한다.
+### 3. 사용자 차트 작도(선·박스·삼각형) 및 직접 설명(`description`) 1순위 인과 판독 (`chart_causal_verdict`)
+`facts.json`의 `chart_line_signals[]` 및 `line_hits[]`(7종 역할: `support` · `resistance` · `breakout` · `invalidation` · `convergence` · `liquidity_fvg` · `target`, 박스 5상태 + 삼각형 5상태: `IN_TRIANGLE` · `NEAR_APEX` · `BREAKOUT_UP` · `BREAKDOWN` · `WHIPSAW_RECOVERED`)와 사용자가 직접 적은 **`description` 원문**·`thesis_id`·`whipsaw_rule`을 기계적 이동평균선보다 **최우선 1순위 판정 기준**으로 판독한다:
+- **인과 판정 객체(`chart_causal_verdict[]`) 필수 작성:** 해당 종목·선물(`NQ=F`, `ES=F` 등)에 사용자가 `description`을 적어둔 활성 작도가 있으면 각 도형마다 `line_id`, `symbol`, `role_label`, `user_intent`(사용자 설명 핵심 요약), `market_state`(실제 기하학 판독 상태), `verdict`(`의도 적중` / `수렴 대기` / `휩쏘 방어` / `전제 무효`), `causal_reason`(매크로·뉴스 원인과 연결한 해석)을 명시한다.
+- **`WHIPSAW_RECOVERED`:** 장중(또는 직전일) 경계를 잠시 깼다가 종가로 즉시 복귀한 **휩쏘(유동성 스윕·개미 털기)**다. 성급하게 논리를 접지 말고 `휩쏘 방어`로 기록한다.
+- **`NEAR_APEX` / `IN_TRIANGLE`:** 삼각형 수렴 내부에서 변동성이 압축 중(`bars_to_apex`, `convergence_width_pct` 인용). 특히 꼭짓점 5거래일 이내 접근 시 방향 분출 임박 신호로 `수렴 대기` 판정한다.
 - **`BREACH_DAY1`:** 1일차 종가 이탈 경계. 사용자 규칙이 2일 연속 이탈을 요구하면 1일차 경계(`약화`)로 두고 다음 날 복귀 여부를 본다.
-- **`INVALIDATED`:** 사용자 규칙 기준 이탈 확정(연속 종가 이탈 또는 핵심 논리 철회선 붕괴). 변명 없이 **그날 즉시 `훼손(철회)`** 판정하고 아카이브 이관을 지시한다.
+- **`INVALIDATED` / `BREAKDOWN`(논리 철회선 붕괴):** 사용자 규칙 기준 이탈 확정. 변명 없이 **그날 즉시 `전제 무효` / `훼손(철회)`** 판정하고 아카이브 이관을 지시한다.
 
 ### 4. 매일 주장 채점(`daily_claim_grading`) & 3단계 스트레스 테스트(`ledger_stress_test`)
 - 어제 리포트에서 낸 핵심 주장을 오늘 가격·팩트로 채점한다(`적중` / `진행 중` / `휩쏘 방어` / `틀림·철회`).

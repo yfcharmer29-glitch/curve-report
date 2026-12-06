@@ -484,6 +484,21 @@ main { width: 100%; max-width: 1040px; margin: 0 auto; padding: 24px 20px 56px; 
 .ichart-ov {
   position: absolute; left: 0; top: 0; pointer-events: none; z-index: 5;
 }
+.ichart-tip {
+  display: none; position: absolute; z-index: 12; pointer-events: none;
+  max-width: min(300px, calc(100% - 16px));
+  padding: 9px 12px; border-radius: 8px;
+  background: var(--surface); color: var(--text);
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+  font-size: 12px; line-height: 1.5; word-break: keep-all;
+}
+.ichart-tip.show { display: block; }
+.ichart-tip-hd { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.ichart-tip-hd i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.ichart-tip-hd b { font-size: 12px; font-weight: 700; }
+.ichart-tip-desc { white-space: pre-wrap; color: var(--text); }
+.ichart-tip-rule { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--border-row); font-size: 11px; color: var(--muted); }
 
 .cgrid {
   display: grid; gap: 18px; width: 100%; max-width: 100%; min-width: 0;

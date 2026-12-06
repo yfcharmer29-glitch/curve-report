@@ -301,6 +301,12 @@ def build_context(mode: str, asof: str = None):
         macro_summary = summarize_macro_atlas(facts_raw.get("macro_atlas") or daily_facts_fallback.get("macro_atlas"))
         scanner_section = facts_raw.get("money_flow_scanner", {})
         line_hits = clean_line_hits((facts_raw.get("ledger_review") or {}).get("box_events") or daily_facts_fallback.get("line_hits", []))
+        chart_line_signals = (
+            facts_raw.get("chart_line_signals")
+            or (facts_raw.get("ledger_review") or {}).get("chart_line_signals")
+            or daily_facts_fallback.get("chart_line_signals")
+            or []
+        )
         indices_section = facts_raw.get("indices", [])
         out_path = os.path.join(WEEKLY_DIR, f"writer_context_{asof}.json")
     else:
@@ -320,8 +326,28 @@ def build_context(mode: str, asof: str = None):
                 latest_w_facts = load_json(os.path.join(WEEKLY_DIR, cand[0]), {})
         scanner_section = latest_w_facts.get("money_flow_scanner", {})
         line_hits = clean_line_hits(facts_raw.get("line_hits", []))
+        chart_line_signals = facts_raw.get("chart_line_signals") or []
         indices_section = latest_w_facts.get("indices", [])
         out_path = os.path.join(DATA_DIR, "writer_context.json")
+
+    # chart_line_signals가 비어 있거나 lines.json보다 오래된 경우 즉석 기하학 판독으로 보강 (description 원문 100% 보존)
+    if not chart_line_signals and lines_doc.get("lines"):
+        import sys as _sys
+        if os.path.join(ROOT, "scripts") not in _sys.path:
+            _sys.path.insert(0, os.path.join(ROOT, "scripts"))
+        import collect as _col
+        chart_line_signals = [
+            _col.build_chart_line_signal(_col.judge_user_line(ln, bars_map[ln["ticker"]]))
+            for ln in lines_doc.get("lines", [])
+            if ln.get("ticker") in bars_map
+        ]
+
+    # 최상단 핵심 구역: user_chart_drawings (판독 상태 + 현재가 거리 % + 사용자 description 원문 전문)
+    user_chart_drawings = {
+        "rule": "본문 종목·선물에 사용자가 그린 선·박스·삼각형과 description 원문이 있으면 기계적 이평선보다 1순위 인과 근거로 통합 서술(축약·누락 금지)",
+        "total_count": len(chart_line_signals),
+        "drawings": chart_line_signals,
+    }
 
     line_tickers = sorted({l["ticker"] for l in lines_doc.get("lines", []) if l.get("ticker")})
     thesis_tickers = sorted({
@@ -384,6 +410,7 @@ def build_context(mode: str, asof: str = None):
             "generated_at": dt.datetime.now().isoformat(timespec="seconds"),
             "token_policy": "장기 좌표·중복 recent_3d 제외 + 슬라이딩 윈도우(활성 시나리오 전체 · 최근 20거래일 채점 · 아카이브 최대 5건)로 토큰 영구 고정",
         },
+        "user_chart_drawings": user_chart_drawings,
         "macro_atlas_16": macro_summary,
         "macro_signals_and_inflection": {
             "macro": facts_raw.get("macro"),

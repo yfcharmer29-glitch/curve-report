@@ -7,6 +7,51 @@
   'use strict';
   const S = window.CR_SAMPLE;
 
+  // TradingView 시그니처 블루 기본색 & 7종 역할 세분화 (구버전 태그 자동 호환)
+  const TV_BLUE = '#2962FF';
+  const ROLE_DEFS = [
+    { id: 'support',       label: '지지선 / 방어 구간',     short: '지지/방어',  color: TV_BLUE },
+    { id: 'resistance',    label: '저항선 / 매물대',       short: '저항/매물',  color: TV_BLUE },
+    { id: 'breakout',      label: '돌파 확인선 (트리거)',  short: '돌파 확인',  color: TV_BLUE },
+    { id: 'invalidation',  label: '논리 철회선 (무효 기준)', short: '논리 철회', color: TV_BLUE },
+    { id: 'convergence',   label: '수렴 / 패턴 구간',      short: '수렴/패턴',  color: TV_BLUE },
+    { id: 'liquidity_fvg', label: '유동성 / FVG 존',       short: '유동성/FVG', color: TV_BLUE },
+    { id: 'target',        label: '목표가 / 익절 구간',    short: '목표/익절',  color: TV_BLUE },
+  ];
+  const LEGACY_ROLE_MAP = {
+    '지지/방어 박스': 'support',
+    '지지선 / 방어 구간': 'support',
+    '저항선 / 매물대': 'resistance',
+    '돌파 목표선': 'breakout',
+    '돌파 확인선 (트리거)': 'breakout',
+    '논리 철회선': 'invalidation',
+    '논리 철회선 (무효 기준)': 'invalidation',
+    '가설무효': 'invalidation',
+    '가설검증': 'convergence',
+    '진입관찰': 'convergence',
+    '수렴 / 패턴 구간': 'convergence',
+    '유동성 / FVG 존': 'liquidity_fvg',
+    '익절/유동성': 'target',
+    '목표가 / 익절 구간': 'target',
+  };
+  const ROLE_BY_ID = Object.fromEntries(ROLE_DEFS.map(r => [r.id, r]));
+  function normalizeRole(role) {
+    if (!role) return 'support';
+    if (ROLE_BY_ID[role]) return role;
+    return LEGACY_ROLE_MAP[role] || 'support';
+  }
+  function roleLabel(role) {
+    const id = normalizeRole(role);
+    return ROLE_BY_ID[id]?.label || String(role || '지지선 / 방어 구간');
+  }
+  function roleShort(role) {
+    const id = normalizeRole(role);
+    return ROLE_BY_ID[id]?.short || roleLabel(role);
+  }
+  function shapeDescription(l) {
+    return String(l?.description || l?.note || '').trim();
+  }
+
   // 중복 선물·지수 ETF를 단일 선물 표준 심볼(NQ=F·ES=F·RTY=F·YM=F)로 통일
   const SYMBOL_ALIAS = {
     NAS100USD: 'NQ=F', QQQ: 'NQ=F',
@@ -168,10 +213,39 @@
   }
 
   function parseConfirmDays(line) {
-    const rule = `${line.whipsaw_rule || ''} ${line.note || ''}`;
+    const rule = `${line.whipsaw_rule || ''} ${line.description || ''} ${line.note || ''}`;
     if (/2거래일|이틀 연속|2일 연속|1거래일 내 복귀|다음 날 복귀/.test(rule)) return 2;
     if (/즉시 철회|당일 종가 이탈|1거래일 이탈|종가 이탈 시 즉시/.test(rule)) return 1;
     return 2;
+  }
+
+  function interpEdgePrice(a, b, x, useLog) {
+    if (a.idx === b.idx) return b.price;
+    const t = (x - a.idx) / (b.idx - a.idx);
+    if (useLog && a.price > 0 && b.price > 0) return a.price * Math.pow(b.price / a.price, t);
+    return a.price + (b.price - a.price) * t;
+  }
+
+  function triangleBoundsAt(line, x, bDates) {
+    const pts = (line.points || []).map(p => ({ idx: idxForDate(p.time, bDates), price: Number(p.price) })).filter(p => !isNaN(p.price));
+    if (pts.length < 3) return null;
+    pts.sort((a, b) => a.idx - b.idx);
+    const [p0, p1, p2] = pts;
+    const useLog = p0.price > 0 && p1.price > 0 && p2.price > 0;
+    let vA, vB;
+    if (x <= p1.idx && p1.idx > p0.idx) {
+      vA = interpEdgePrice(p0, p1, x, useLog);
+      vB = interpEdgePrice(p0, p2, x, useLog);
+    } else if (p2.idx > p1.idx) {
+      vA = interpEdgePrice(p1, p2, x, useLog);
+      vB = interpEdgePrice(p0, p2, x, useLog);
+    } else {
+      vA = p1.price; vB = p2.price;
+    }
+    const upper = Math.max(vA, vB), lower = Math.min(vA, vB);
+    const mid = (upper + lower) / 2;
+    const widthPct = mid > 0 ? ((upper - lower) / mid) * 100 : 0;
+    return { upper, lower, mid, widthPct, apexIdx: p2.idx, barsToApex: Math.round(p2.idx - x) };
   }
 
   function judgeLine(line) {
@@ -180,6 +254,40 @@
     const bDates = bars.map(b => b.time);
     const n = bars.length - 1, last = bars[n], prev = bars[n - 1];
     const confirmDays = parseConfirmDays(line);
+    const roleId = normalizeRole(line.role);
+
+    if (line.type === 'triangle') {
+      const bNow = triangleBoundsAt(line, n, bDates);
+      const bPrev = triangleBoundsAt(line, n - 1, bDates);
+      if (!bNow) return { status: '꼭짓점 부족', tone: 'muted', box_state: null };
+      let box_state, status, tone;
+      if (last.close > bNow.upper) {
+        box_state = 'BREAKOUT_UP'; tone = 'up';
+        status = `삼각형 상단 종가 돌파 (상단 ${fmtPrice(line.ticker, bNow.upper)})`;
+      } else if (last.close < bNow.lower) {
+        box_state = 'BREAKDOWN'; tone = 'down';
+        status = `삼각형 하단 종가 이탈 (하단 ${fmtPrice(line.ticker, bNow.lower)})`;
+      } else {
+        const prevOut = bPrev && (prev.close > bPrev.upper || prev.close < bPrev.lower);
+        const intraOut = last.high > bNow.upper || last.low < bNow.lower;
+        if (intraOut || prevOut) {
+          box_state = 'WHIPSAW_RECOVERED'; tone = 'up';
+          status = '휩쏘 방어 — 경계 이탈 후 삼각형 내부 복귀';
+        } else if ((bNow.barsToApex >= 0 && bNow.barsToApex <= 5) || bNow.widthPct <= 2.5) {
+          box_state = 'NEAR_APEX'; tone = 'warn';
+          status = `꼭짓점 근접 (잔여 ${Math.max(0, bNow.barsToApex)}거래일 · 폭 ${bNow.widthPct.toFixed(1)}%)`;
+        } else {
+          box_state = 'IN_TRIANGLE'; tone = 'neutral';
+          status = `삼각형 내부 수렴 중 (잔여 ${bNow.barsToApex}거래일 · 폭 ${bNow.widthPct.toFixed(1)}%)`;
+        }
+      }
+      return {
+        status, tone, box_state,
+        upper_now: bNow.upper, lower_now: bNow.lower,
+        bars_to_apex: bNow.barsToApex, width_pct: Number(bNow.widthPct.toFixed(2)),
+        level: bNow.mid, distance_pct: pct(last.close, bNow.mid),
+      };
+    }
 
     if (line.type === 'zone') {
       const i1 = idxForDate(line.t1, bDates), i2 = idxForDate(line.t2, bDates);
@@ -242,8 +350,8 @@
       return { status, tone, box_state: null, level: (hi + lo) / 2, distance_pct: pct(last.close, (hi + lo) / 2) };
     }
     const lv = lineLevelAt(line, n, bDates), lvPrev = lineLevelAt(line, n - 1, bDates);
-    const isInvalRole = line.role === '논리 철회선' || line.role === '가설무효';
-    const isTargetRole = line.role === '돌파 목표선' || line.role === '익절/유동성';
+    const isInvalRole = roleId === 'invalidation';
+    const isTargetRole = roleId === 'breakout' || roleId === 'target';
     let status, tone, box_state = null;
     if (isInvalRole) {
       if (last.close < lv) {
@@ -380,7 +488,7 @@
   }
 
   window.CR_ENGINE = {
-    SYMBOL_ALIAS, resolveSymbol,
+    SYMBOL_ALIAS, resolveSymbol, TV_BLUE, ROLE_DEFS, normalizeRole, roleLabel, roleShort, shapeDescription, triangleBoundsAt,
     fmtNum, fmtPrice, fmtPct, pct, stockStats, weeklyBars, maSeries, maSeriesFromBars, swingMarkers,
     idxForDate, dateForIdx, lineLevelAt, todayLevel, judgeLine, runFunnel, macro, checkHolding,
     predictions, invalidationText, fillPlaceholders,

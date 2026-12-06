@@ -21,7 +21,8 @@
   let priceLines = [], rafId = null, running = false, dlgState = null;
   let undoStack = [], searchQuery = '';
 
-  const COLORS = ['#1E3A5F', '#1D6F42', '#991B1B', '#191918', '#6B6B66', '#9A6B2F', '#2f7de1', '#8b5fd6'];
+  const TV_BLUE = E.TV_BLUE || '#2962FF';
+  const COLORS = [TV_BLUE, '#1E3A5F', '#1D6F42', '#991B1B', '#9A6B2F', '#6B6B66', '#8B5FD6', '#191918'];
   const FIB_LEVELS = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
   const HINT = {
     none: '',
@@ -31,14 +32,15 @@
     channel: '평행 채널: 기준선 두 점 클릭 → 세 번째 클릭으로 평행 폭을 정하세요. (Esc 취소)',
     channel2: '이중 평행 채널: 기준선 두 점 클릭 → 세 번째 클릭으로 1단 폭을 정하면 2단 채널이 위/아래로 이어져요. (Esc 취소)',
     zone: '구간 박스(FVG): 한쪽 모서리 → 반대쪽 모서리를 클릭하세요. (Esc 취소)',
+    triangle: '삼각형 1/3: 첫 번째 꼭짓점을 클릭하세요. (총 3클릭 · Esc 취소)',
     fib: '피보나치: 시작점(저점/고점) → 끝점을 클릭하세요. (Esc 취소)',
     measure: '구간 측정: 시작점 → 끝점을 클릭하면 등락률과 봉 개수를 계산해요. (Esc 닫기)',
   };
 
   const clone = (o) => JSON.parse(JSON.stringify(o));
   const hexA = (hex, a) => {
-    const h = (hex || '#1E3A5F').replace('#', '');
-    if (h.length !== 6) return `rgba(30,58,95,${a})`;
+    const h = (hex || TV_BLUE).replace('#', '');
+    if (h.length !== 6) return `rgba(41,98,255,${a})`;
     const n = parseInt(h, 16);
     return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`;
   };
@@ -46,7 +48,7 @@
   const roundP = (t, v) => { const f = Math.pow(10, dec(t)); return Math.round(v * f) / f; };
   const tickerLines = () => api.getLines().filter(l => l.ticker === ticker).map(l => (dragDraft && dragDraft.id === l.id ? dragDraft : l));
   const findLine = (id) => api.getLines().find(l => l.id === id);
-  const shapeColor = (l) => l.color || U.ROLE_COLOR[l.role] || '#1E3A5F';
+  const shapeColor = (l) => l.color || TV_BLUE;
 
   const isDark = () => document.documentElement.dataset.theme === 'dark';
   function themeColors() {
@@ -284,11 +286,26 @@
   function createShape(draft) {
     pushUndo();
     const id = 'ln_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-    const role = draft.type === 'zone' ? '지지/방어 박스' : '돌파 목표선';
-    const defaultWhipsaw = draft.type === 'zone'
-      ? '박스 하단 장중 이탈 후 당일 또는 1거래일 내 복귀 시 휩쏘(매물 소화)로 유지, 2거래일 연속 종가 이탈 시 논리 철회'
+    const defaultRole = draft.type === 'triangle' ? 'convergence'
+      : draft.type === 'zone' ? 'liquidity_fvg'
+      : 'support';
+    const defaultWhipsaw = (draft.type === 'zone' || draft.type === 'triangle')
+      ? '장중 이탈 후 당일 복귀는 휩쏘, 2일 연속 종가 이탈 시 무효'
       : '';
-    const item = { id, created_at: new Date().toISOString().slice(0, 10), role, thesis_id: '', note: '', whipsaw_rule: defaultWhipsaw, ...draft };
+    const item = {
+      id,
+      created_at: new Date().toISOString().slice(0, 10),
+      role: defaultRole,
+      color: TV_BLUE,
+      thesis_id: '',
+      description: '',
+      note: '',
+      whipsaw_rule: defaultWhipsaw,
+      ...draft,
+    };
+    item.role = E.normalizeRole(item.role);
+    if (!item.color) item.color = TV_BLUE;
+    if (item.description && !item.note) item.note = item.description.slice(0, 80);
     api.saveLines([...api.getLines(), item]);
     setTool('none');
     selectShape(id);
@@ -401,7 +418,8 @@
       if (!selectedId) return;
       const l = findLine(selectedId); if (!l) return;
       const val = noteEl.value.trim();
-      if (val !== (l.note || '')) updateShape(selectedId, { note: val });
+      const prev = E.shapeDescription(l);
+      if (val !== prev) updateShape(selectedId, { description: val, note: val.slice(0, 80) });
     };
     noteEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); commitNote(); noteEl.blur(); } });
     noteEl.addEventListener('blur', commitNote);
@@ -435,11 +453,11 @@
     bar.classList.add('show');
     bottomBar?.classList.add('editing');
     document.getElementById('fbType').textContent = U.TYPE_LABEL[l.type] || l.type;
-    document.getElementById('fbRole').value = l.role || '지지/방어 박스';
+    document.getElementById('fbRole').value = E.normalizeRole(l.role);
     const fbThesis = document.getElementById('fbThesis');
     if (fbThesis) fbThesis.value = l.thesis_id || '';
     const noteEl = document.getElementById('fbNote');
-    if (document.activeElement !== noteEl) noteEl.value = l.note || '';
+    if (document.activeElement !== noteEl) noteEl.value = E.shapeDescription(l);
     const col = shapeColor(l);
     bar.querySelectorAll('.fb-col').forEach(b => b.classList.toggle('active', b.dataset.fbc.toLowerCase() === col.toLowerCase()));
     const extBtn = document.getElementById('fbExtend');
@@ -567,6 +585,15 @@
         { k: 'br', x: x2, y: yB, cursor: 'nwse-resize' },
       ];
     }
+    if (l.type === 'triangle' && Array.isArray(l.points) && l.points.length >= 3) {
+      const out = [];
+      for (let i = 0; i < 3; i++) {
+        const px = X(l.points[i].time), py = Y(l.points[i].price);
+        if (px === null || py === null) return [];
+        out.push({ k: 'pt' + i, x: px, y: py, cursor: 'grab' });
+      }
+      return out;
+    }
     return [];
   }
 
@@ -617,6 +644,21 @@
         if (![x1, x2r, yT, yB].some(v => v === null)) {
           const x2 = l.extend ? paneW : x2r;
           if (px >= Math.min(x1, x2) - 4 && px <= Math.max(x1, x2) + 4 && py >= yT - 4 && py <= yB + 4) d = 5;
+        }
+      } else if (l.type === 'triangle' && Array.isArray(l.points) && l.points.length >= 3) {
+        const pts = l.points.slice(0, 3).map(p => ({ x: X(p.time), y: Y(p.price) }));
+        if (!pts.some(p => p.x === null || p.y === null)) {
+          const eD = Math.min(
+            ptSegDist(px, py, pts[0].x, pts[0].y, pts[1].x, pts[1].y),
+            ptSegDist(px, py, pts[1].x, pts[1].y, pts[2].x, pts[2].y),
+            ptSegDist(px, py, pts[2].x, pts[2].y, pts[0].x, pts[0].y),
+          );
+          const s = (x1, y1, x2, y2, x3, y3) => (x1 - x3) * (y2 - y3) - (x2 - x3) * (y1 - y3);
+          const d1 = s(px, py, pts[0].x, pts[0].y, pts[1].x, pts[1].y);
+          const d2 = s(px, py, pts[1].x, pts[1].y, pts[2].x, pts[2].y);
+          const d3 = s(px, py, pts[2].x, pts[2].y, pts[0].x, pts[0].y);
+          const inside = !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+          d = inside ? Math.min(eD, 5) : eD;
         }
       } else if (l.type === 'fib') {
         const x1 = X(l.p1.time), x2 = X(l.p2.time);
@@ -737,6 +779,11 @@
         if (drag.key === 'br') { t2 = cur.time; bot = cur.price; }
         d.t1 = t1 <= t2 ? t1 : t2; d.t2 = t1 <= t2 ? t2 : t1;
         d.top = Math.max(top, bot); d.bottom = Math.min(top, bot);
+      } else if (d.type === 'triangle' && Array.isArray(d.points)) {
+        const idx = parseInt(String(drag.key || '').replace('pt', ''), 10);
+        if (idx >= 0 && idx < d.points.length) {
+          d.points[idx] = { time: cur.time, price: cur.price };
+        }
       }
     } else {
       // 몸통 통째로 이동 (로그 차트에서는 비율 이동으로 각도·폭 완벽 유지!)
@@ -751,6 +798,8 @@
       } else if (d.type === 'zone') {
         d.t1 = shiftTime(o.t1); d.t2 = shiftTime(o.t2);
         d.top = shiftPrice(o.top); d.bottom = shiftPrice(o.bottom);
+      } else if (d.type === 'triangle' && Array.isArray(o.points)) {
+        d.points = o.points.map(pt => ({ time: shiftTime(pt.time), price: shiftPrice(pt.price) }));
       }
     }
     dragDraft = d;
@@ -793,6 +842,17 @@
     if (tool === 'measure') {
       if (pending.length === 0) { measureBox = null; pending.push(p); }
       else { measureBox = { a: pending[0], b: p }; pending = []; }
+      return;
+    }
+    if (tool === 'triangle') {
+      pending.push(p);
+      if (pending.length === 1) document.getElementById('tvModeBanner').textContent = '삼각형 2/3: 두 번째 꼭짓점을 클릭하세요. (Esc 취소)';
+      else if (pending.length === 2) document.getElementById('tvModeBanner').textContent = '삼각형 3/3: 마지막 세 번째 꼭짓점을 클릭하세요. (Esc 취소)';
+      else {
+        const pts = pending.slice(0, 3).map(x => ({ time: x.time, price: x.price }));
+        pending = [];
+        createShape({ ticker, type: 'triangle', points: pts, role: 'convergence', color: TV_BLUE });
+      }
       return;
     }
     if (tool === 'channel' || tool === 'channel2') {
@@ -960,8 +1020,9 @@
     for (const l of tickerLines()) {
       const col = shapeColor(l);
       const sel = l.id === selectedId || l.id === highlightId;
-      ctx.lineWidth = sel ? 2.4 : 1.7;
+      ctx.lineWidth = sel ? 2.6 : 2;
       ctx.strokeStyle = col; ctx.setLineDash([]);
+      const lblTxt = E.shapeDescription(l);
 
       if (l.type === 'hline') {
         const y = Y(l.price); if (y === null) continue;
@@ -969,7 +1030,7 @@
         if (sel || (dragDraft && dragDraft.id === l.id)) {
           ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(paneW, y); ctx.stroke();
         }
-        const tag = (dragDraft && dragDraft.id === l.id) ? E.fmtPrice(ticker, l.price) : (l.note || l.role);
+        const tag = (dragDraft && dragDraft.id === l.id) ? E.fmtPrice(ticker, l.price) : (lblTxt || E.roleShort(l.role));
         label(tag, 8, y - 6, col);
       } else if (l.type === 'trend' || l.type === 'ray') {
         const x1 = Xd(l.p1.time), y1 = Y(l.p1.price), x2 = Xd(l.p2.time), y2 = Y(l.p2.price);
@@ -977,12 +1038,12 @@
         let xe = x2, ye = y2;
         if ((l.type === 'ray' || l.extend) && x2 !== x1) { xe = paneW; ye = y1 + (y2 - y1) * (xe - x1) / (x2 - x1); }
         ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(xe, ye); ctx.stroke();
-        if (l.note) label(l.note, x2 + 6, y2 - 8, col);
+        if (lblTxt) label(lblTxt, x2 + 6, y2 - 8, col);
       } else if (l.type === 'channel' || l.type === 'channel2') {
         const g = channelGeom(l, Xd, Y, paneW);
         if (!g) continue;
         // 1단 채널 채움 및 경계선
-        ctx.fillStyle = hexA(col, sel ? 0.16 : 0.09);
+        ctx.fillStyle = hexA(col, sel ? 0.18 : 0.12);
         ctx.beginPath(); ctx.moveTo(g.x1, g.y1); ctx.lineTo(g.xe, g.ye); ctx.lineTo(g.xe, g.yeb); ctx.lineTo(g.x1, g.y1b); ctx.closePath(); ctx.fill();
         ctx.beginPath(); ctx.moveTo(g.x1, g.y1); ctx.lineTo(g.xe, g.ye); ctx.moveTo(g.x1, g.y1b); ctx.lineTo(g.xe, g.yeb); ctx.stroke();
         // 1단 채널 중앙선 (로그 차트에서 픽셀 중앙 = 정확한 기하평균)
@@ -992,24 +1053,39 @@
 
         // 이중 평행 채널(channel2): 2단 채널을 위/아래로 동일 비율 이어붙임!
         if (l.type === 'channel2' && g.y1c !== undefined) {
-          ctx.fillStyle = hexA(col, sel ? 0.11 : 0.055);
+          ctx.fillStyle = hexA(col, sel ? 0.12 : 0.06);
           ctx.beginPath(); ctx.moveTo(g.x1, g.y1b); ctx.lineTo(g.xe, g.yeb); ctx.lineTo(g.xe, g.yec); ctx.lineTo(g.x1, g.y1c); ctx.closePath(); ctx.fill();
           ctx.beginPath(); ctx.moveTo(g.x1, g.y1c); ctx.lineTo(g.xe, g.yec); ctx.stroke();
-          // 2단 채널 중앙선
           ctx.setLineDash([4, 4]); ctx.globalAlpha = 0.5;
           ctx.beginPath(); ctx.moveTo(g.x1, (g.y1b + g.y1c) / 2); ctx.lineTo(g.xe, (g.yeb + g.yec) / 2); ctx.stroke();
           ctx.setLineDash([]); ctx.globalAlpha = 1;
         }
         const topLblY = l.type === 'channel2' && g.y2c !== undefined ? Math.min(g.y2, g.y2b, g.y2c) : Math.min(g.y2, g.y2b);
-        if (l.note) label(l.note, g.x2 + 6, topLblY - 6, col);
+        if (lblTxt) label(lblTxt, g.x2 + 6, topLblY - 6, col);
       } else if (l.type === 'zone') {
         const x1 = Xd(l.t1), x2r = Xd(l.t2), yT = Y(Math.max(l.top, l.bottom)), yB = Y(Math.min(l.top, l.bottom));
         if ([x1, x2r, yT, yB].some(v => v === null)) continue;
         const x2 = l.extend ? paneW : x2r;
-        ctx.fillStyle = hexA(col, sel ? 0.22 : 0.12);
+        ctx.fillStyle = hexA(col, sel ? 0.20 : 0.12);
         ctx.fillRect(x1, yT, x2 - x1, yB - yT);
         ctx.setLineDash([6, 4]); ctx.strokeRect(x1, yT, x2 - x1, yB - yT); ctx.setLineDash([]);
-        if (l.note) label(l.note, x1 + 6, yT + 15, col);
+        if (lblTxt) label(lblTxt, x1 + 6, yT + 15, col);
+      } else if (l.type === 'triangle' && Array.isArray(l.points) && l.points.length >= 3) {
+        const pts = l.points.slice(0, 3).map(p => ({ x: Xd(p.time), y: Y(p.price) }));
+        if (pts.some(p => p.x === null || p.y === null)) continue;
+        ctx.fillStyle = hexA(col, sel ? 0.20 : 0.12);
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y); ctx.lineTo(pts[1].x, pts[1].y); ctx.lineTo(pts[2].x, pts[2].y);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        pts.forEach(p => {
+          ctx.beginPath(); ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = col; ctx.fill();
+        });
+        if (lblTxt) {
+          const cx = (pts[0].x + pts[1].x + pts[2].x) / 3;
+          const topY = Math.min(pts[0].y, pts[1].y, pts[2].y);
+          label(lblTxt, Math.max(8, cx - 40), topY - 8, col);
+        }
       } else if (l.type === 'fib') {
         const x1 = Xd(l.p1.time), x2 = Xd(l.p2.time);
         if (x1 === null || x2 === null) continue;
@@ -1055,17 +1131,24 @@
       }
     }
 
-    // 새 도형 그리는 중 미리보기
+    // 새 도형 그리는 중 미리보기 (TradingView 시그니처 블루 #2962FF)
     if (hover && tool !== 'none' && tool !== 'measure') {
-      ctx.strokeStyle = tc.accent; ctx.lineWidth = 1.4; ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = TV_BLUE; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
       const hx = Xi(hover.idx), hy = Y(hover.price);
       if (tool === 'hline' && hy !== null) { ctx.beginPath(); ctx.moveTo(0, hy); ctx.lineTo(paneW, hy); ctx.stroke(); }
       if (pending.length >= 1) {
         const a = pending[0], ax = Xi(a.idx), ay = Y(a.price);
         if (ax !== null && ay !== null && hx !== null && hy !== null) {
           if (pending.length === 1) {
-            if (tool === 'trend' || tool === 'ray' || tool === 'channel' || tool === 'channel2') { ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(hx, hy); ctx.stroke(); }
-            if (tool === 'zone' || tool === 'fib') { ctx.fillStyle = hexA(tc.accent, 0.08); ctx.fillRect(ax, ay, hx - ax, hy - ay); ctx.strokeRect(ax, ay, hx - ax, hy - ay); }
+            if (tool === 'trend' || tool === 'ray' || tool === 'channel' || tool === 'channel2' || tool === 'triangle') { ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(hx, hy); ctx.stroke(); }
+            if (tool === 'zone' || tool === 'fib') { ctx.fillStyle = hexA(TV_BLUE, 0.12); ctx.fillRect(ax, ay, hx - ax, hy - ay); ctx.strokeRect(ax, ay, hx - ax, hy - ay); }
+          } else if (pending.length === 2 && tool === 'triangle') {
+            const b = pending[1], bx = Xi(b.idx), by = Y(b.price);
+            if (bx !== null && by !== null) {
+              ctx.fillStyle = hexA(TV_BLUE, 0.12);
+              ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.lineTo(hx, hy); ctx.closePath(); ctx.fill(); ctx.stroke();
+              ctx.beginPath(); ctx.arc(bx, by, 4, 0, Math.PI * 2); ctx.fillStyle = TV_BLUE; ctx.fill();
+            }
           } else if (pending.length === 2 && (tool === 'channel' || tool === 'channel2')) {
             const b = pending[1], bx = Xi(b.idx), by = Y(b.price);
             if (bx !== null && by !== null) {
@@ -1073,18 +1156,18 @@
               const baseYAtH = bx === ax ? by : ay + (by - ay) * (hx - ax) / (bx - ax);
               const dy = hy - baseYAtH;
               const ay2 = ay + dy, by2 = by + dy;
-              ctx.fillStyle = hexA(tc.accent, 0.08);
+              ctx.fillStyle = hexA(TV_BLUE, 0.12);
               ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.lineTo(bx, by2); ctx.lineTo(ax, ay2); ctx.closePath(); ctx.fill();
               ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.moveTo(ax, ay2); ctx.lineTo(bx, by2); ctx.stroke();
               if (tool === 'channel2') {
                 const ay3 = ay + dy * 2, by3 = by + dy * 2;
-                ctx.fillStyle = hexA(tc.accent, 0.045);
+                ctx.fillStyle = hexA(TV_BLUE, 0.06);
                 ctx.beginPath(); ctx.moveTo(ax, ay2); ctx.lineTo(bx, by2); ctx.lineTo(bx, by3); ctx.lineTo(ax, ay3); ctx.closePath(); ctx.fill();
                 ctx.beginPath(); ctx.moveTo(ax, ay3); ctx.lineTo(bx, by3); ctx.stroke();
               }
             }
           }
-          ctx.beginPath(); ctx.arc(ax, ay, 4, 0, Math.PI * 2); ctx.fillStyle = tc.accent; ctx.fill();
+          ctx.beginPath(); ctx.arc(ax, ay, 4, 0, Math.PI * 2); ctx.fillStyle = TV_BLUE; ctx.fill();
         }
       }
       ctx.setLineDash([]);
@@ -1107,7 +1190,7 @@
     priceLines.forEach(pl => candle.removePriceLine(pl)); priceLines = [];
     for (const l of api.getLines().filter(x => x.ticker === ticker)) {
       if (l.type !== 'hline') continue;
-      priceLines.push(candle.createPriceLine({ price: l.price, color: shapeColor(l), lineWidth: 1.8, lineStyle: 0, axisLabelVisible: true, title: l.role }));
+      priceLines.push(candle.createPriceLine({ price: l.price, color: shapeColor(l), lineWidth: 2, lineStyle: 0, axisLabelVisible: true, title: E.roleShort(l.role) }));
     }
     renderWatchlist();
     renderHeader();
@@ -1124,11 +1207,13 @@
       if (l.type === 'hline') lv = E.fmtPrice(ticker, l.price);
       else if (l.type === 'trend' || l.type === 'ray') lv = '오늘 ' + E.fmtPrice(ticker, E.todayLevel(l));
       else if (l.type === 'zone') lv = `${E.fmtPrice(ticker, Math.min(l.top, l.bottom))}~${E.fmtPrice(ticker, Math.max(l.top, l.bottom))}`;
+      else if (l.type === 'triangle' && j.upper_now != null) lv = `${E.fmtPrice(ticker, j.lower_now)}~${E.fmtPrice(ticker, j.upper_now)}`;
       else lv = U.TYPE_LABEL[l.type] || l.type;
+      const desc = E.shapeDescription(l);
       return `<div class="wl ${l.id === selectedId ? 'is-sel' : ''}" data-id="${l.id}">
         <div class="wl-top">${U.roleTag(l.role)}${l.thesis_id ? `<span class="chip">${esc(l.thesis_id)}</span>` : ''}<span class="type">${U.TYPE_LABEL[l.type] || l.type}</span><span class="lv tnum">${lv}</span>
           <span class="wl-btns"><button class="btn xs" data-edit="${l.id}">수정</button> <button class="btn xs danger" data-del="${l.id}">삭제</button></span></div>
-        <div class="wl-note">${esc(l.note || '(각주 없음)')}</div>
+        <div class="wl-note">${esc(desc || '(설명 없음 — 수정 버튼으로 왜 그렸는지 적어 보세요)')}</div>
         ${l.whipsaw_rule ? `<div class="wl-rule muted small">규칙: ${esc(l.whipsaw_rule)}</div>` : ''}
         <div>${U.toneChip(j.status, j.tone)}</div>
       </div>`;
@@ -1148,18 +1233,17 @@
   // ---------- 상세 설정 다이얼로그 (더블클릭 / 상세 버튼) ----------
   function initDialog() {
     const dlg = document.getElementById('lineDlg');
-    document.getElementById('dlgRoles').innerHTML = Object.keys(U.ROLE_COLOR).map((r, i) =>
-      `<label class="role-opt" style="--tc:${U.ROLE_COLOR[r]}"><input type="radio" name="role" value="${r}" ${i === 0 ? 'checked' : ''}><span>${r}</span></label>`).join('');
+    document.getElementById('dlgRoles').innerHTML = (E.ROLE_DEFS || []).map((r, i) =>
+      `<label class="role-opt" style="--tc:${r.color}"><input type="radio" name="role" value="${r.id}" ${i === 0 ? 'checked' : ''}><span>${esc(r.label)}</span></label>`).join('');
     document.getElementById('dlgColors').innerHTML =
-      `<label class="col-opt"><input type="radio" name="color" value="" checked><span class="auto">역할색</span></label>` +
-      COLORS.map(c => `<label class="col-opt"><input type="radio" name="color" value="${c}"><span style="background:${c}"></span></label>`).join('');
+      COLORS.map((c, i) => `<label class="col-opt" title="${i === 0 ? 'TradingView 블루 (기본)' : c}"><input type="radio" name="color" value="${c}" ${i === 0 ? 'checked' : ''}><span style="background:${c}"></span></label>`).join('');
     populateThesisSelect(document.getElementById('dlgThesis'), '연결 없음 (일반 선)');
 
     const fillBtn = document.getElementById('dlgFillWhipsaw');
     if (fillBtn) {
       fillBtn.addEventListener('click', () => {
         document.getElementById('dlgWhipsaw').value =
-          '박스 하단 장중 이탈 후 당일 또는 1거래일 내 복귀 시 휩쏘(매물 소화)로 유지, 2거래일 연속 종가 이탈 시 논리 철회';
+          '장중 이탈 후 당일 복귀는 휩쏘, 2일 연속 종가 이탈 시 무효';
       });
     }
 
@@ -1171,13 +1255,13 @@
     });
     document.getElementById('dlgForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      const role = dlg.querySelector('input[name=role]:checked').value;
-      const color = dlg.querySelector('input[name=color]:checked').value;
-      const note = document.getElementById('dlgNote').value.trim();
+      const role = dlg.querySelector('input[name=role]:checked')?.value || 'support';
+      const color = dlg.querySelector('input[name=color]:checked')?.value || TV_BLUE;
+      const description = (document.getElementById('dlgDescInput')?.value || '').trim();
+      const note = description.slice(0, 80);
       const thesis_id = (document.getElementById('dlgThesis')?.value || '').trim();
       const whipsaw_rule = (document.getElementById('dlgWhipsaw')?.value || '').trim();
-      const d = { ...dlgState.draft, role, note, thesis_id, whipsaw_rule };
-      if (color) d.color = color; else delete d.color;
+      const d = { ...dlgState.draft, role, color, description, note, thesis_id, whipsaw_rule };
       if (d.type === 'hline') {
         const v = parseFloat(document.getElementById('dlgPrice').value);
         if (!isNaN(v)) d.price = roundP(d.ticker, v);
@@ -1196,10 +1280,12 @@
     let desc = '';
     if (d.type === 'trend' || d.type === 'ray' || d.type === 'channel' || d.type === 'channel2' || d.type === 'fib') desc = `${d.p1.time} ${E.fmtPrice(d.ticker, d.p1.price)} → ${d.p2.time} ${E.fmtPrice(d.ticker, d.p2.price)}`;
     if (d.type === 'zone') desc = `${d.t1} ~ ${d.t2} · ${E.fmtPrice(d.ticker, d.bottom)} ~ ${E.fmtPrice(d.ticker, d.top)}`;
+    if (d.type === 'triangle' && Array.isArray(d.points)) desc = d.points.map((p, i) => `P${i + 1}(${p.time} ${E.fmtPrice(d.ticker, p.price)})`).join(' → ');
     document.getElementById('dlgDesc').textContent = desc;
     document.getElementById('dlgPriceRow').style.display = d.type === 'hline' ? '' : 'none';
     if (d.type === 'hline') document.getElementById('dlgPrice').value = d.price;
-    document.getElementById('dlgNote').value = d.note || '';
+    const descEl = document.getElementById('dlgDescInput');
+    if (descEl) descEl.value = E.shapeDescription(d);
     const thSel = document.getElementById('dlgThesis');
     if (thSel) {
       populateThesisSelect(thSel, '연결 없음 (일반 선)');
@@ -1208,12 +1294,21 @@
     const whEl = document.getElementById('dlgWhipsaw');
     if (whEl) whEl.value = d.whipsaw_rule || '';
     document.getElementById('dlgDelete').style.display = state.editId ? '' : 'none';
-    const role = d.role || (d.type === 'zone' ? '지지/방어 박스' : '돌파 목표선');
+    const role = E.normalizeRole(d.role || (d.type === 'triangle' ? 'convergence' : d.type === 'zone' ? 'liquidity_fvg' : 'support'));
     dlg.querySelectorAll('input[name=role]').forEach(r => r.checked = r.value === role);
-    const col = d.color || '';
-    dlg.querySelectorAll('input[name=color]').forEach(r => r.checked = r.value === col);
+    const col = (d.color || TV_BLUE).toUpperCase();
+    let matchedCol = false;
+    dlg.querySelectorAll('input[name=color]').forEach(r => {
+      const ok = r.value.toUpperCase() === col;
+      r.checked = ok;
+      if (ok) matchedCol = true;
+    });
+    if (!matchedCol) {
+      const firstCol = dlg.querySelector('input[name=color]');
+      if (firstCol) firstCol.checked = true;
+    }
     dlg.showModal();
-    setTimeout(() => document.getElementById('dlgNote').focus(), 50);
+    setTimeout(() => descEl?.focus(), 50);
   }
 
   function exportLines() {

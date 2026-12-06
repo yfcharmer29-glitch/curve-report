@@ -177,14 +177,25 @@ def summarize_weekly_ledger_and_boxes(lines_doc: dict, bars_map: dict) -> dict:
             "invalidation_rule": th.get("invalidation_rule"),
         })
 
-    # 사용자 차트 박스·선의 이번 주(최근 5거래일) 이벤트 집계
+    # 사용자 차트 박스·선·삼각형의 이번 주(최근 5거래일) 이벤트 집계 + 전체 chart_line_signals 생성
     box_events = []
+    chart_line_signals = []
     for ln in lines_doc.get("lines", []):
         tk = ln.get("ticker")
         bars = bars_map.get(tk)
-        if not bars or len(bars) < 6:
+        if not bars or len(bars) < 2:
             continue
-        is_key = (ln.get("type") == "zone") or (ln.get("role") in ("지지/방어 박스", "돌파 목표선", "논리 철회선", "가설무효")) or bool(ln.get("thesis_id"))
+        latest = daily_collect.judge_user_line(ln, bars)
+        chart_line_signals.append(daily_collect.build_chart_line_signal(latest))
+        if len(bars) < 6:
+            continue
+        role_code = daily_collect.normalize_role(ln.get("role"))
+        is_key = (
+            ln.get("type") in ("zone", "triangle")
+            or role_code in ("support", "breakout", "invalidation", "convergence", "liquidity_fvg")
+            or bool(ln.get("thesis_id"))
+            or bool(daily_collect.shape_description(ln))
+        )
         if not is_key:
             continue
         day_states = []
@@ -195,19 +206,22 @@ def summarize_weekly_ledger_and_boxes(lines_doc: dict, bars_map: dict) -> dict:
             j = daily_collect.judge_user_line(ln, sub_bars)
             if j.get("box_state"):
                 day_states.append({"date": sub_bars[-1]["time"], "state": j["box_state"], "status": j["status"]})
-        latest = daily_collect.judge_user_line(ln, bars)
         had_whipsaw = any(d["state"] == "WHIPSAW_RECOVERED" for d in day_states)
         had_breakout = any(d["state"] == "BREAKOUT_UP" for d in day_states)
-        had_inval = any(d["state"] == "INVALIDATED" for d in day_states)
+        had_inval = any(d["state"] in ("INVALIDATED", "BREAKDOWN") for d in day_states)
         box_events.append({
             "line_id": ln.get("id"),
             "ticker": tk,
-            "role": ln.get("role"),
+            "shape_type": ln.get("type"),
+            "role": role_code,
+            "role_label": daily_collect.role_label(role_code),
             "thesis_id": ln.get("thesis_id"),
+            "description": daily_collect.shape_description(ln),
             "note": ln.get("note", ""),
             "whipsaw_rule": ln.get("whipsaw_rule", ""),
             "latest_state": latest.get("box_state"),
             "latest_status": latest.get("status"),
+            "current_level": daily_collect.build_chart_line_signal(latest).get("current_level"),
             "week_flags": {
                 "whipsaw_defended": had_whipsaw,
                 "breakout_up": had_breakout,
@@ -224,6 +238,7 @@ def summarize_weekly_ledger_and_boxes(lines_doc: dict, bars_map: dict) -> dict:
         "scorecard": ledger.get("scorecard", {}),
         "exclusivity_check": ledger.get("exclusivity_check", {"passed": True, "conflicts": []}),
         "box_events": box_events,
+        "chart_line_signals": chart_line_signals,
     }
 
 
@@ -923,6 +938,7 @@ def main():
         "macro_atlas": macro_weekly,
         "indices": indices_weekly,
         "ledger_review": ledger_weekly,
+        "chart_line_signals": ledger_weekly.get("chart_line_signals", []),
         "money_flow_scanner": scanner_data,
         "bars": supp_bars,
         "fundamentals": supp_fds,

@@ -366,16 +366,102 @@ def idx_for_date(date_str, dates):
 
 BOX_STATE_LABELS = {
     "IN_BOX": "박스 내부 수렴 중",
-    "BREAKOUT_UP": "박스 상단 종가 돌파",
-    "WHIPSAW_RECOVERED": "휩쏘 방어 (하단 이탈 후 즉시 복귀)",
+    "BREAKOUT_UP": "상단 종가 돌파",
+    "BREAKDOWN": "하단 종가 이탈",
+    "WHIPSAW_RECOVERED": "휩쏘 방어 (경계 이탈 후 즉시 복귀)",
     "BREACH_DAY1": "하단 이탈 1일차 경계 (복귀 대기)",
     "INVALIDATED": "이탈 확정 (논리 철회)",
+    "IN_TRIANGLE": "삼각형 내부 수렴 중",
+    "NEAR_APEX": "꼭짓점 근접 (방향 분출 임박)",
 }
+
+ROLE_LABELS = {
+    "support": "지지선 / 방어 구간",
+    "resistance": "저항선 / 매물대",
+    "breakout": "돌파 확인선 (트리거)",
+    "invalidation": "논리 철회선 (무효 기준)",
+    "convergence": "수렴 / 패턴 구간",
+    "liquidity_fvg": "유동성 / FVG 존",
+    "target": "목표가 / 익절 구간",
+}
+LEGACY_ROLE_MAP = {
+    "지지/방어 박스": "support",
+    "지지선 / 방어 구간": "support",
+    "저항선 / 매물대": "resistance",
+    "돌파 목표선": "breakout",
+    "돌파 확인선 (트리거)": "breakout",
+    "논리 철회선": "invalidation",
+    "논리 철회선 (무효 기준)": "invalidation",
+    "가설무효": "invalidation",
+    "가설검증": "convergence",
+    "진입관찰": "convergence",
+    "수렴 / 패턴 구간": "convergence",
+    "유동성 / FVG 존": "liquidity_fvg",
+    "익절/유동성": "target",
+    "목표가 / 익절 구간": "target",
+}
+
+
+def normalize_role(raw_role):
+    if not raw_role:
+        return "support"
+    if raw_role in ROLE_LABELS:
+        return raw_role
+    return LEGACY_ROLE_MAP.get(str(raw_role).strip(), "support")
+
+
+def role_label(raw_role):
+    return ROLE_LABELS.get(normalize_role(raw_role), str(raw_role or "지지선 / 방어 구간"))
+
+
+def shape_description(line):
+    return str(line.get("description") or line.get("note") or "").strip()
+
+
+def interp_edge_price(a_idx, a_price, b_idx, b_price, x, use_log=True):
+    if a_idx == b_idx:
+        return b_price
+    t = (x - a_idx) / (b_idx - a_idx)
+    if use_log and a_price > 0 and b_price > 0:
+        return a_price * ((b_price / a_price) ** t)
+    return a_price + (b_price - a_price) * t
+
+
+def triangle_bounds_at(line, x, dates):
+    raw_pts = line.get("points") or []
+    pts = []
+    for p in raw_pts[:3]:
+        if isinstance(p, dict) and p.get("time") and p.get("price") is not None:
+            pts.append((idx_for_date(p["time"], dates), float(p["price"])))
+    if len(pts) < 3:
+        return None
+    pts.sort(key=lambda item: item[0])
+    (x0, p0), (x1, p1), (x2, p2) = pts
+    use_log = (p0 > 0 and p1 > 0 and p2 > 0)
+    if x <= x1 and x1 > x0:
+        va = interp_edge_price(x0, p0, x1, p1, x, use_log)
+        vb = interp_edge_price(x0, p0, x2, p2, x, use_log)
+    elif x2 > x1:
+        va = interp_edge_price(x1, p1, x2, p2, x, use_log)
+        vb = interp_edge_price(x0, p0, x2, p2, x, use_log)
+    else:
+        va, vb = p1, p2
+    upper, lower = max(va, vb), min(va, vb)
+    mid = (upper + lower) / 2.0
+    width_pct = ((upper - lower) / mid * 100.0) if mid > 0 else 0.0
+    return {
+        "upper": round(upper, 4),
+        "lower": round(lower, 4),
+        "mid": round(mid, 4),
+        "width_pct": round(width_pct, 2),
+        "apex_idx": x2,
+        "bars_to_apex": int(round(x2 - x)),
+    }
 
 
 def parse_confirm_days(line):
     """사용자 휩쏘/판정 규칙 메모에서 종가 이탈 확정 일수(기본 2거래일, 즉시 철회 명시 시 1거래일)를 읽어요."""
-    rule = f"{line.get('whipsaw_rule', '')} {line.get('note', '')}"
+    rule = f"{line.get('whipsaw_rule', '')} {shape_description(line)}"
     if any(k in rule for k in ("2거래일", "이틀 연속", "2일 연속", "1거래일 내 복귀", "다음 날 복귀")):
         return 2
     if any(k in rule for k in ("즉시 철회", "당일 종가 이탈", "1거래일 이탈", "종가 이탈 시 즉시")):
@@ -383,18 +469,80 @@ def parse_confirm_days(line):
     return 2
 
 
+def compute_recent_events(line, bars, dates, max_days=5):
+    """최근 5거래일 동안의 터치·돌파·이탈·휩쏘 이력을 날짜별로 요약해요."""
+    n = len(bars) - 1
+    start = max(1, n - max_days + 1)
+    ltype = line.get("type")
+    events = []
+    for i in range(start, n + 1):
+        b = bars[i]
+        bp = bars[i - 1]
+        if ltype == "triangle":
+            bn = triangle_bounds_at(line, i, dates)
+            bprev = triangle_bounds_at(line, i - 1, dates)
+            if not bn:
+                continue
+            if b["close"] > bn["upper"]:
+                ev = "상단 돌파" if (bprev and bp["close"] <= bprev["upper"]) else "상단 돌파 유지"
+            elif b["close"] < bn["lower"]:
+                ev = "하단 이탈" if (bprev and bp["close"] >= bprev["lower"]) else "하단 이탈 유지"
+            elif b["high"] > bn["upper"] or b["low"] < bn["lower"] or (bprev and (bp["close"] > bprev["upper"] or bp["close"] < bprev["lower"])):
+                ev = "경계 휩쏘 복귀"
+            else:
+                ev = "내부 수렴"
+            events.append({"date": b["time"], "close": b["close"], "event": ev})
+        elif ltype == "zone":
+            top = max(float(line["top"]), float(line["bottom"]))
+            bot = min(float(line["top"]), float(line["bottom"]))
+            if b["close"] > top:
+                ev = "상단 돌파" if bp["close"] <= top else "상단 위 유지"
+            elif b["close"] < bot:
+                ev = "하단 이탈" if bp["close"] >= bot else "하단 연속 이탈"
+            elif b["low"] < bot or bp["close"] < bot:
+                ev = "하단 휩쏘 복귀"
+            elif b["high"] >= top:
+                ev = "상단 터치"
+            else:
+                ev = "박스 내부"
+            events.append({"date": b["time"], "close": b["close"], "event": ev})
+        elif ltype in ("hline", "trend", "ray"):
+            if ltype == "hline":
+                lv = lv_p = float(line["price"])
+            else:
+                i1, i2 = idx_for_date(line["p1"]["time"], dates), idx_for_date(line["p2"]["time"], dates)
+                p1, p2 = float(line["p1"]["price"]), float(line["p2"]["price"])
+                lv = interp_edge_price(i1, p1, i2, p2, i, use_log=(p1 > 0 and p2 > 0))
+                lv_p = interp_edge_price(i1, p1, i2, p2, i - 1, use_log=(p1 > 0 and p2 > 0))
+            if bp["close"] < lv_p and b["close"] >= lv:
+                ev = "상향 돌파"
+            elif bp["close"] > lv_p and b["close"] <= lv:
+                ev = "하향 이탈"
+            elif b["low"] <= lv <= b["high"]:
+                ev = "장중 터치"
+            else:
+                continue
+            events.append({"date": b["time"], "close": b["close"], "level": round(lv, 4), "event": ev})
+    return events
+
+
 def judge_user_line(line, bars):
+    role_code = normalize_role(line.get("role"))
+    role_lbl = role_label(role_code)
+    desc_full = shape_description(line)
     base_meta = {
         "line_id": line["id"],
         "ticker": line["ticker"],
         "type": line.get("type"),
-        "role": line.get("role"),
+        "role": role_code,
+        "role_label": role_lbl,
         "thesis_id": line.get("thesis_id") or None,
-        "note": line.get("note", ""),
+        "description": desc_full,
+        "note": line.get("note", "") or desc_full[:80],
         "whipsaw_rule": line.get("whipsaw_rule", ""),
     }
     if not bars or len(bars) < 2:
-        return {**base_meta, "box_state": None, "box_state_label": None, "status": "시세 없음"}
+        return {**base_meta, "box_state": None, "box_state_label": None, "status": "시세 없음", "recent_events": []}
     dates = [b["time"] for b in bars]
     n = len(bars) - 1
     b0, b1 = bars[n], bars[n - 1]
@@ -402,6 +550,55 @@ def judge_user_line(line, bars):
     ltype = line.get("type")
     confirm_days = parse_confirm_days(line)
     recent_3d = [{"time": x["time"], "high": x["high"], "low": x["low"], "close": x["close"]} for x in (b2, b1, b0)]
+    recent_events = compute_recent_events(line, bars, dates, max_days=5)
+
+    if ltype == "triangle":
+        b_now = triangle_bounds_at(line, n, dates)
+        b_prev = triangle_bounds_at(line, n - 1, dates)
+        if not b_now:
+            return {**base_meta, "box_state": None, "box_state_label": None, "status": "꼭짓점 부족", "recent_events": []}
+        upper_now, lower_now, mid = b_now["upper"], b_now["lower"], b_now["mid"]
+        bars_to_apex = b_now["bars_to_apex"]
+        width_pct = b_now["width_pct"]
+
+        if b0["close"] > upper_now:
+            box_state = "BREAKOUT_UP"
+            status = f"삼각형 상단 종가 돌파 (상단 {upper_now}, 종가 {b0['close']})"
+        elif b0["close"] < lower_now:
+            box_state = "BREAKDOWN"
+            status = f"삼각형 하단 종가 이탈 (하단 {lower_now}, 종가 {b0['close']})"
+        else:
+            intra_out = (b0["high"] > upper_now) or (b0["low"] < lower_now)
+            prev_out = bool(b_prev and (b1["close"] > b_prev["upper"] or b1["close"] < b_prev["lower"]))
+            if intra_out or prev_out:
+                box_state = "WHIPSAW_RECOVERED"
+                status = f"휩쏘 방어 — 경계 이탈 후 삼각형 내부({lower_now}~{upper_now}) 종가 복귀"
+            elif (0 <= bars_to_apex <= 5) or width_pct <= 2.5:
+                box_state = "NEAR_APEX"
+                status = f"꼭짓점 근접 — 잔여 {max(0, bars_to_apex)}거래일, 수렴 폭 {width_pct}% (방향 분출 임박)"
+            else:
+                box_state = "IN_TRIANGLE"
+                status = f"삼각형 내부 수렴 중 — 잔여 {bars_to_apex}거래일, 수렴 폭 {width_pct}%"
+
+        dist_upper = round((b0["close"] / upper_now - 1) * 100, 2) if upper_now else 0.0
+        dist_lower = round((b0["close"] / lower_now - 1) * 100, 2) if lower_now else 0.0
+        return {
+            **base_meta,
+            "upper_now": upper_now,
+            "lower_now": lower_now,
+            "bars_to_apex": bars_to_apex,
+            "convergence_width_pct": width_pct,
+            "close": b0["close"],
+            "confirm_days": confirm_days,
+            "box_state": box_state,
+            "box_state_label": BOX_STATE_LABELS[box_state],
+            "distance_pct": round((b0["close"] / mid - 1) * 100, 2) if mid else 0.0,
+            "distance_to_upper_pct": dist_upper,
+            "distance_to_lower_pct": dist_lower,
+            "recent_3d": recent_3d,
+            "recent_events": recent_events,
+            "status": status,
+        }
 
     if ltype == "zone":
         top = max(float(line["top"]), float(line["bottom"]))
@@ -441,6 +638,7 @@ def judge_user_line(line, bars):
             "box_state_label": BOX_STATE_LABELS[box_state],
             "distance_pct": round((b0["close"] / mid - 1) * 100, 2) if mid else 0,
             "recent_3d": recent_3d,
+            "recent_events": recent_events,
             "status": status,
         }
 
@@ -450,11 +648,11 @@ def judge_user_line(line, bars):
         else:
             i1, i2 = idx_for_date(line["p1"]["time"], dates), idx_for_date(line["p2"]["time"], dates)
             p1, p2 = float(line["p1"]["price"]), float(line["p2"]["price"])
-            lv = p2 if i1 == i2 else p1 + (p2 - p1) * (n - i1) / (i2 - i1)
-            lv_prev = p2 if i1 == i2 else p1 + (p2 - p1) * (n - 1 - i1) / (i2 - i1)
+            lv = interp_edge_price(i1, p1, i2, p2, n, use_log=(p1 > 0 and p2 > 0))
+            lv_prev = interp_edge_price(i1, p1, i2, p2, n - 1, use_log=(p1 > 0 and p2 > 0))
         dist = (b0["close"] / lv - 1) * 100 if lv else 0
-        is_inval_role = line.get("role") in ("논리 철회선", "가설무효")
-        is_target_role = line.get("role") in ("돌파 목표선", "익절/유동성")
+        is_inval_role = role_code == "invalidation"
+        is_target_role = role_code in ("breakout", "target")
 
         box_state = None
         if is_inval_role:
@@ -492,6 +690,7 @@ def judge_user_line(line, bars):
             "box_state_label": BOX_STATE_LABELS.get(box_state),
             "distance_pct": round(dist, 2),
             "recent_3d": recent_3d,
+            "recent_events": recent_events,
             "status": status,
         }
     if ltype in ("channel", "channel2"):
@@ -525,7 +724,30 @@ def judge_user_line(line, bars):
             box_state, status = "IN_BOX", "채널 안에서 움직임"
         return {**base_meta, "level": round(mid, 4), "top": round(top, 4), "bottom": round(bot, 4), "close": b0["close"], "box_state": box_state, "box_state_label": BOX_STATE_LABELS.get(box_state), "distance_pct": round((b0["close"] / mid - 1) * 100, 2) if mid else 0, "recent_3d": recent_3d, "status": status}
 
-    return {**base_meta, "box_state": None, "box_state_label": None, "status": "참고 도형"}
+    return {**base_meta, "box_state": None, "box_state_label": None, "status": "참고 도형", "recent_events": recent_events}
+
+
+def build_chart_line_signal(hit):
+    """judge_user_line 결과를 풍부한 chart_line_signals 표준 구조로 변환해요 (description 원문 100% 보존)."""
+    cur_level = {"close": hit.get("close"), "distance_pct": hit.get("distance_pct")}
+    for k in ("level", "top", "bottom", "upper_now", "lower_now", "bars_to_apex", "convergence_width_pct", "distance_to_upper_pct", "distance_to_lower_pct"):
+        if hit.get(k) is not None:
+            cur_level[k] = hit[k]
+    return {
+        "id": hit.get("line_id"),
+        "symbol": hit.get("ticker"),
+        "shape_type": hit.get("type"),
+        "role": hit.get("role"),
+        "role_label": hit.get("role_label"),
+        "description": hit.get("description") or hit.get("note") or "",
+        "whipsaw_rule": hit.get("whipsaw_rule", ""),
+        "thesis_id": hit.get("thesis_id"),
+        "current_level": cur_level,
+        "status": hit.get("status"),
+        "state": hit.get("box_state"),
+        "state_label": hit.get("box_state_label"),
+        "recent_events": hit.get("recent_events") or [],
+    }
 
 
 def merge_bars(old_bars, new_bars, max_len=520):
@@ -701,6 +923,7 @@ def main():
             }
 
     line_hits = [judge_user_line(l, bars_map[l["ticker"]]) for l in lines_doc.get("lines", []) if l.get("ticker") in bars_map]
+    chart_line_signals = [build_chart_line_signal(h) for h in line_hits]
     futures_hits = [h for h in line_hits if h["ticker"] in ("NQ=F", "ES=F", "RTY=F", "YM=F")]
 
     # 최신 미국장 마감일(market_date) 및 KST 발행일(date) 자동 갱신 (과거 날짜 덮어쓰기 방지!)
@@ -724,6 +947,7 @@ def main():
         facts["macro_atlas"] = macro_atlas
     facts["futures_regime"] = futures_summary
     facts["line_hits"] = line_hits
+    facts["chart_line_signals"] = chart_line_signals
     facts["futures_line_hits"] = futures_hits
     save_json(os.path.join(DATA_DIR, "facts.json"), facts)
 
