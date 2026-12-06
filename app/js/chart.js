@@ -11,7 +11,7 @@
   const LWC = window.LightweightCharts;
   const { esc } = U;
 
-  let api, chart, candle, volSeries, ma20s, ma50s, ma100s, ma200s, wrap, canvas, ctx;
+  let api, chart, candle, volSeries, ma20s, ma50s, ma100s, ma200s, bbUpperS, bbBasisS, bbLowerS, wrap, canvas, ctx;
   let ticker = S.UNIVERSE['PANW'] ? 'PANW' : 'NVDA', tf = 'D', tool = 'none';
   let logMode = true, showMA = true, showSwing = true, magnet = true;
   let curBars = [], curDates = [], maMaps = { 20: {}, 50: {}, 100: {}, 200: {} };
@@ -20,6 +20,245 @@
   let drag = null, dragDraft = null, lastTap = { id: null, t: 0 };
   let priceLines = [], rafId = null, running = false, dlgState = null;
   let undoStack = [], searchQuery = '';
+
+  // ---------- 4년치 지연 로딩 캐시 (작업대 전용 · 최초 1회 fetch) ----------
+  const WB_4Y_URL = 'data/workbench_bars_4y.json?v=20261207';
+  const wb4yCache = {};
+  let wb4yState = 'idle'; // 'idle' | 'loading' | 'ready' | 'failed'
+  const wbWeeklyCache = {};
+
+  function getDailyBars(sym) {
+    const k = E.resolveSymbol(sym);
+    if (wb4yCache[k] && wb4yCache[k].length) return wb4yCache[k];
+    return S.BARS[k] || [];
+  }
+
+  function getWorkbenchWeeklyBars(sym) {
+    const k = E.resolveSymbol(sym);
+    const daily = getDailyBars(k);
+    const verKey = `${k}_${daily.length}_${daily.length ? daily[daily.length - 1].time : ''}`;
+    if (wbWeeklyCache[verKey]) return wbWeeklyCache[verKey];
+    const out = [];
+    let cur = null, curWk = null;
+    for (const b of daily) {
+      const dt = new Date(b.time + 'T00:00:00Z');
+      const day = dt.getUTCDay();
+      const mon = new Date(dt);
+      mon.setUTCDate(dt.getUTCDate() - ((day + 6) % 7));
+      const wk = mon.toISOString().slice(0, 10);
+      if (wk !== curWk) {
+        if (cur) out.push(cur);
+        curWk = wk;
+        cur = { time: b.time, open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume || 0 };
+      } else {
+        cur.time = b.time;
+        if (b.high > cur.high) cur.high = b.high;
+        if (b.low < cur.low) cur.low = b.low;
+        cur.close = b.close;
+        cur.volume += (b.volume || 0);
+      }
+    }
+    if (cur) out.push(cur);
+    wbWeeklyCache[verKey] = out;
+    return out;
+  }
+
+  function ensure4yBars() {
+    if (wb4yState !== 'idle') return;
+    wb4yState = 'loading';
+    fetch(WB_4Y_URL)
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(data => {
+        if (!data || typeof data !== 'object') throw new Error('Invalid 4y JSON');
+        for (const [sym, rows] of Object.entries(data)) {
+          if (!Array.isArray(rows) || !rows.length) continue;
+          wb4yCache[sym] = rows.map(r => ({
+            time: String(r[0]),
+            open: +r[1], high: +r[2], low: +r[3], close: +r[4],
+            volume: r[5] != null ? +r[5] : 0,
+          }));
+        }
+        wb4yState = 'ready';
+        if (chart && ticker) {
+          loadSeries();
+          renderWatchlist();
+          renderMiniVerdict();
+        }
+      })
+      .catch(() => { wb4yState = 'failed'; });
+  }
+
+  // 4년치 일봉/주봉 공용 날짜 ↔ 인덱스 변환 (미래 연장 추세선 포함 100% 정합)
+  function addWeekdaysLocal(dateStr, n) {
+    const d = new Date(dateStr + 'T00:00:00Z');
+    let k = 0;
+    while (k < n) { d.setUTCDate(d.getUTCDate() + 1); const w = d.getUTCDay(); if (w !== 0 && w !== 6) k++; }
+    return d.toISOString().slice(0, 10);
+  }
+  function idxForCurDate(date) {
+    if (!curDates.length) return 0;
+    const last = curDates[curDates.length - 1];
+    if (date > last) {
+      if (tf === 'W') {
+        const diffDays = (new Date(date + 'T00:00:00Z') - new Date(last + 'T00:00:00Z')) / 86400000;
+        return curDates.length - 1 + Math.round(diffDays / 7);
+      }
+      let i = curDates.length - 1, d = last;
+      while (d < date && i < curDates.length + 2000) { d = addWeekdaysLocal(d, 1); i++; }
+      return i;
+    }
+    let lo = 0, hi = curDates.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (curDates[mid] < date) lo = mid + 1; else hi = mid;
+    }
+    return lo;
+  }
+  function dateForCurIdx(i) {
+    i = Math.round(i);
+    if (!curDates.length) return S.END || '';
+    if (i < 0) return curDates[0];
+    if (i < curDates.length) return curDates[i];
+    if (tf === 'W') {
+      const d = new Date(curDates[curDates.length - 1] + 'T00:00:00Z');
+      d.setUTCDate(d.getUTCDate() + (i - (curDates.length - 1)) * 7);
+      return d.toISOString().slice(0, 10);
+    }
+    return addWeekdaysLocal(curDates[curDates.length - 1], i - (curDates.length - 1));
+  }
+
+  // ---------- [차트 작업대] 전용 보조지표 5종 상태 & 계산 ----------
+  const KEY_IND = 'cr_wb_indicators_v1';
+  const KEY_IND_FOLD = 'cr_wb_ind_fold_v1';
+  const KEY_WL_COLLAPSED = 'cr_wb_wl_collapsed_v1';
+  const IND_DEFS = [
+    { id: 'stoch5',  label: 'Stoch (5,3,3)',    kind: 'stoch', n: 5,  sk: 3,  sd: 3,  defaultOn: true },
+    { id: 'stoch10', label: 'Stoch (10,6,6)',   kind: 'stoch', n: 10, sk: 6,  sd: 6,  defaultOn: true },
+    { id: 'stoch20', label: 'Stoch (20,12,12)', kind: 'stoch', n: 20, sk: 12, sd: 12, defaultOn: true },
+    { id: 'rsi14',   label: 'RSI (14)',         kind: 'rsi',   n: 14, defaultOn: false },
+    { id: 'bb20',    label: 'BB (20,2)',        kind: 'bb',    n: 20, mult: 2, defaultOn: false },
+  ];
+  const OSC_IDS = ['stoch5', 'stoch10', 'stoch20', 'rsi14'];
+
+  function loadIndState() {
+    const def = Object.fromEntries(IND_DEFS.map(d => [d.id, d.defaultOn]));
+    try {
+      const raw = JSON.parse(localStorage.getItem(KEY_IND) || 'null');
+      if (raw && typeof raw === 'object') {
+        for (const d of IND_DEFS) if (typeof raw[d.id] === 'boolean') def[d.id] = raw[d.id];
+      }
+    } catch (_) {}
+    return def;
+  }
+  let indState = loadIndState();
+  let indCollapsed = localStorage.getItem(KEY_IND_FOLD) === '1';
+  let wlCollapsed = (() => { try { return JSON.parse(localStorage.getItem(KEY_WL_COLLAPSED) || '{}') || {}; } catch { return {}; } })();
+  let visibleWatchTickers = [];
+
+  const oscPanes = {}; // id -> { el, lblEl, chart, kSeries, dSeries, bandHi, bandLo, guideHi, guideLo, guideMid }
+  let indMaps = { stoch5: {}, stoch10: {}, stoch20: {}, rsi14: {}, bb20: {} };
+  let bbSeriesData = []; // [{time, upper, basis, lower}]
+  let syncingRange = false, syncingCross = false;
+  let lastHoverBar = null;
+
+  function saveIndState() {
+    try { localStorage.setItem(KEY_IND, JSON.stringify(indState)); } catch (_) {}
+  }
+
+  function calcSMA(vals, period) {
+    const out = new Array(vals.length).fill(null);
+    let sum = 0, cnt = 0;
+    for (let i = 0; i < vals.length; i++) {
+      if (vals[i] !== null && !isNaN(vals[i])) { sum += vals[i]; cnt++; }
+      if (i >= period) {
+        const prev = vals[i - period];
+        if (prev !== null && !isNaN(prev)) { sum -= prev; cnt--; }
+      }
+      if (i + 1 >= period && cnt === period) out[i] = sum / period;
+    }
+    return out;
+  }
+
+  function calcStochSlow(bars, period, smoothK, smoothD) {
+    const n = bars.length;
+    const fastK = new Array(n).fill(null);
+    for (let i = period - 1; i < n; i++) {
+      let hh = -Infinity, ll = Infinity;
+      for (let j = i - period + 1; j <= i; j++) {
+        if (bars[j].high > hh) hh = bars[j].high;
+        if (bars[j].low < ll) ll = bars[j].low;
+      }
+      const den = hh - ll;
+      fastK[i] = den > 0 ? ((bars[i].close - ll) / den) * 100 : 50;
+    }
+    const slowK = calcSMA(fastK, smoothK);
+    const slowD = calcSMA(slowK, smoothD);
+    const kArr = [], dArr = [], map = {};
+    for (let i = 0; i < n; i++) {
+      const t = bars[i].time;
+      const kv = slowK[i] !== null ? +slowK[i].toFixed(2) : null;
+      const dv = slowD[i] !== null ? +slowD[i].toFixed(2) : null;
+      if (kv !== null) kArr.push({ time: t, value: kv });
+      if (dv !== null) dArr.push({ time: t, value: dv });
+      if (kv !== null || dv !== null) map[t] = { k: kv, d: dv };
+    }
+    return { kArr, dArr, map };
+  }
+
+  // 트레이딩뷰 ta.rsi(close, 14)와 동일한 Wilder's RMA
+  function calcRSI(bars, period = 14) {
+    const n = bars.length;
+    const arr = [], map = {};
+    if (n <= period) return { arr, map };
+    let sumG = 0, sumL = 0;
+    for (let i = 1; i <= period; i++) {
+      const diff = bars[i].close - bars[i - 1].close;
+      if (diff > 0) sumG += diff; else sumL += -diff;
+    }
+    let avgG = sumG / period;
+    let avgL = sumL / period;
+    const pushAt = (i, ag, al) => {
+      const rsi = al === 0 ? (ag === 0 ? 50 : 100) : 100 - 100 / (1 + ag / al);
+      const val = +rsi.toFixed(2);
+      arr.push({ time: bars[i].time, value: val });
+      map[bars[i].time] = val;
+    };
+    pushAt(period, avgG, avgL);
+    for (let i = period + 1; i < n; i++) {
+      const diff = bars[i].close - bars[i - 1].close;
+      const g = diff > 0 ? diff : 0;
+      const l = diff < 0 ? -diff : 0;
+      avgG = (avgG * (period - 1) + g) / period;
+      avgL = (avgL * (period - 1) + l) / period;
+      pushAt(i, avgG, avgL);
+    }
+    return { arr, map };
+  }
+
+  // 트레이딩뷰 ta.bb(close, 20, 2)와 동일한 SMA(20) ± 2 * Population StdDev(20)
+  function calcBB(bars, period = 20, mult = 2) {
+    const n = bars.length;
+    const upper = [], basis = [], lower = [], rows = [], map = {};
+    for (let i = period - 1; i < n; i++) {
+      let sum = 0;
+      for (let j = i - period + 1; j <= i; j++) sum += bars[j].close;
+      const mean = sum / period;
+      let sq = 0;
+      for (let j = i - period + 1; j <= i; j++) {
+        const d = bars[j].close - mean;
+        sq += d * d;
+      }
+      const sd = Math.sqrt(sq / period);
+      const t = bars[i].time;
+      const u = mean + mult * sd, b = mean, l = mean - mult * sd;
+      upper.push({ time: t, value: u });
+      basis.push({ time: t, value: b });
+      lower.push({ time: t, value: l });
+      rows.push({ time: t, upper: u, basis: b, lower: l });
+      map[t] = { upper: u, basis: b, lower: l };
+    }
+    return { upper, basis, lower, rows, map };
+  }
 
   const TV_BLUE = E.TV_BLUE || '#2962FF';
   const COLORS = [TV_BLUE, '#1E3A5F', '#1D6F42', '#991B1B', '#9A6B2F', '#6B6B66', '#8B5FD6', '#191918'];
@@ -70,10 +309,303 @@
     candle.applyOptions({ upColor: c.up, downColor: c.down, wickUpColor: c.up, wickDownColor: c.down });
     ma20s.applyOptions({ color: c.ma20 }); ma50s.applyOptions({ color: c.ma50 });
     ma100s.applyOptions({ color: c.ma100 }); ma200s.applyOptions({ color: c.ma200 });
+    for (const oid of OSC_IDS) {
+      const p = oscPanes[oid];
+      if (!p) continue;
+      p.chart.applyOptions({
+        layout: { background: { type: 'solid', color: c.bg }, textColor: c.text },
+        grid: { vertLines: { color: c.grid }, horzLines: { color: c.grid } },
+        rightPriceScale: { borderColor: c.border },
+        timeScale: { borderColor: c.border },
+        crosshair: { vertLine: { color: c.cross }, horzLine: { color: c.cross } },
+      });
+      p.bandLo?.applyOptions({ topColor: c.bg, bottomColor: c.bg });
+    }
     if (curBars.length) {
       volSeries.setData(curBars.map(b => ({ time: b.time, value: b.volume, color: b.close >= b.open ? c.volUp : c.volDn })));
-      updateOhlcBar(curBars[curBars.length - 1]);
+      updateOhlcBar(lastHoverBar || curBars[curBars.length - 1]);
     }
+  }
+
+  // ---------- 하단 초슬림 오실레이터 생성 · 동기화 · 높이 제한 ----------
+  function initOscillators() {
+    const c = themeColors();
+    for (const oid of OSC_IDS) {
+      const def = IND_DEFS.find(d => d.id === oid);
+      const paneEl = document.getElementById('oscPane-' + oid);
+      const chartEl = document.getElementById('oscChart-' + oid);
+      const lblEl = document.getElementById('oscLbl-' + oid);
+      if (!paneEl || !chartEl) continue;
+
+      const oc = LWC.createChart(chartEl, {
+        autoSize: true,
+        layout: { background: { type: 'solid', color: c.bg }, textColor: c.text, fontFamily: 'Pretendard, Malgun Gothic, Apple SD Gothic Neo, sans-serif', fontSize: 10 },
+        grid: { vertLines: { color: c.grid }, horzLines: { visible: false } },
+        rightPriceScale: {
+          borderColor: c.border,
+          minimumWidth: 72,
+          scaleMargins: { top: 0.08, bottom: 0.08 },
+          autoScale: false,
+        },
+        timeScale: { borderColor: c.border, rightOffset: 10, timeVisible: false, visible: false },
+        crosshair: { mode: 0, vertLine: { color: c.cross, style: 2 }, horzLine: { color: c.cross, style: 2 } },
+        localization: { locale: 'ko-KR' },
+        handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
+        handleScale: { axisPressedMouseMove: { time: true, price: false }, mouseWheel: true, pinch: true },
+      });
+
+      const isRsi = def.kind === 'rsi';
+      const hiLv = isRsi ? 70 : 80;
+      const loLv = isRsi ? 30 : 20;
+      const bandColor = isRsi ? 'rgba(126, 87, 194, 0.09)' : 'rgba(41, 98, 255, 0.06)';
+      const lineColK = isRsi ? '#7E57C2' : '#2962FF';
+      const lineColD = '#C27A2C';
+
+      // 고정 0~100 범위 및 20~80(또는 30~70) 은은한 음영 밴드
+      const bandHi = oc.addAreaSeries({
+        topColor: bandColor, bottomColor: bandColor, lineColor: 'transparent', lineWidth: 0,
+        priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false,
+        autoscaleInfoProvider: () => ({ priceRange: { minValue: 0, maxValue: 100 } }),
+      });
+      const bandLo = oc.addAreaSeries({
+        topColor: c.bg, bottomColor: c.bg, lineColor: 'transparent', lineWidth: 0,
+        priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false,
+      });
+
+      const kSeries = oc.addLineSeries({
+        color: lineColK, lineWidth: 1.4,
+        priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: true,
+        autoscaleInfoProvider: () => ({ priceRange: { minValue: 0, maxValue: 100 } }),
+      });
+      let dSeries = null;
+      if (!isRsi) {
+        dSeries = oc.addLineSeries({
+          color: lineColD, lineWidth: 1.2,
+          priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false,
+        });
+      }
+
+      // 80/20 또는 70/30 점선 기준선
+      kSeries.createPriceLine({ price: hiLv, color: isRsi ? 'rgba(126,87,194,0.45)' : 'rgba(120,123,134,0.45)', lineWidth: 1, lineStyle: 2, axisLabelVisible: false, title: '' });
+      kSeries.createPriceLine({ price: loLv, color: isRsi ? 'rgba(126,87,194,0.45)' : 'rgba(120,123,134,0.45)', lineWidth: 1, lineStyle: 2, axisLabelVisible: false, title: '' });
+
+      oc.timeScale().subscribeVisibleLogicalRangeChange((rng) => syncLogicalRange(oid, rng));
+      oc.subscribeCrosshairMove((param) => syncCrosshair(oid, param));
+
+      oscPanes[oid] = { el: paneEl, lblEl, chart: oc, kSeries, dSeries, bandHi, bandLo, hiLv, loLv, isRsi };
+    }
+
+    // 메인 차트 시간축 → 모든 오실레이터 동기화
+    chart.timeScale().subscribeVisibleLogicalRangeChange((rng) => syncLogicalRange('main', rng));
+  }
+
+  function syncLogicalRange(srcId, rng) {
+    if (syncingRange || !rng) return;
+    syncingRange = true;
+    try {
+      if (srcId !== 'main' && chart) chart.timeScale().setVisibleLogicalRange(rng);
+      for (const oid of OSC_IDS) {
+        if (oid === srcId || !indState[oid] || !oscPanes[oid]) continue;
+        oscPanes[oid].chart.timeScale().setVisibleLogicalRange(rng);
+      }
+    } catch (_) {}
+    syncingRange = false;
+  }
+
+  function syncCrosshair(srcId, param) {
+    if (syncingCross) return;
+    syncingCross = true;
+    try {
+      const t = param && param.time ? param.time : null;
+      if (t) {
+        const b = curBars.find(x => x.time === t);
+        if (b) {
+          lastHoverBar = b;
+          updateOhlcBar(b);
+        }
+        if (srcId !== 'main' && chart && b) {
+          chart.setCrosshairPosition?.(b.close, t, candle);
+        }
+        for (const oid of OSC_IDS) {
+          if (oid === srcId || !indState[oid] || !oscPanes[oid]) continue;
+          const p = oscPanes[oid];
+          const v = p.isRsi ? indMaps.rsi14[t] : indMaps[oid][t]?.k;
+          if (v !== undefined && v !== null) p.chart.setCrosshairPosition?.(v, t, p.kSeries);
+        }
+      } else {
+        if (srcId !== 'main' && chart) chart.clearCrosshairPosition?.();
+        for (const oid of OSC_IDS) {
+          if (oid === srcId || !oscPanes[oid]) continue;
+          oscPanes[oid].chart.clearCrosshairPosition?.();
+        }
+        if (curBars.length) {
+          lastHoverBar = curBars[curBars.length - 1];
+          updateOhlcBar(lastHoverBar);
+        }
+      }
+    } catch (_) {}
+    syncingCross = false;
+  }
+
+  function layoutChartPanes() {
+    const area = document.getElementById('tvChartArea');
+    const stack = document.getElementById('tvOscStack');
+    if (!area || !stack || !chart) return;
+    const activeOsc = OSC_IDS.filter(id => indState[id] && oscPanes[id]);
+    const availH = Math.max(320, area.clientHeight || 560);
+    // 초슬림 높이 비율 엄수: 3종=28%(30% 이내), 4종=34%(36% 이내)
+    const ratioByCnt = { 0: 0, 1: 0.14, 2: 0.21, 3: 0.28, 4: 0.34 };
+    const totalOscH = activeOsc.length ? Math.floor(availH * (ratioByCnt[activeOsc.length] || 0.28)) : 0;
+    const extraAxisH = activeOsc.length ? 16 : 0;
+    const basePaneH = activeOsc.length ? Math.max(36, Math.floor((totalOscH - extraAxisH) / activeOsc.length)) : 0;
+
+    // 하단 오실레이터가 1개라도 켜져 있으면 메인 차트 X축 숨기고 맨 아래 오실레이터만 X축 표시
+    chart.applyOptions({ timeScale: { visible: activeOsc.length === 0 } });
+    stack.style.height = totalOscH ? `${totalOscH}px` : '0px';
+
+    let usedH = 0;
+    for (const oid of OSC_IDS) {
+      const p = oscPanes[oid];
+      if (!p) continue;
+      const idx = activeOsc.indexOf(oid);
+      const on = idx >= 0;
+      p.el.classList.toggle('is-hidden', !on);
+      if (on) {
+        const isBottom = idx === activeOsc.length - 1;
+        const h = isBottom ? Math.max(44, totalOscH - usedH) : basePaneH;
+        usedH += h;
+        p.el.style.height = `${h}px`;
+        p.chart.applyOptions({ timeScale: { visible: isBottom } });
+      }
+    }
+
+    requestAnimationFrame(() => {
+      const w = area.clientWidth;
+      if (w > 40 && wrap && wrap.clientHeight > 40) {
+        chart.resize(w, wrap.clientHeight);
+      }
+      const curRng = chart.timeScale().getVisibleLogicalRange();
+      for (const oid of activeOsc) {
+        const p = oscPanes[oid];
+        if (!p) continue;
+        const ph = p.el.clientHeight;
+        if (w > 40 && ph > 20) p.chart.resize(w, ph);
+        if (curRng) {
+          try { p.chart.timeScale().setVisibleLogicalRange(curRng); } catch (_) {}
+        }
+      }
+    });
+  }
+
+  function updateIndicatorsData() {
+    const tc = themeColors();
+    // 1) Stoch Slow 3종 + RSI 14
+    const timesAll = curBars.map(b => b.time);
+    for (const def of IND_DEFS) {
+      if (def.kind === 'stoch') {
+        const res = calcStochSlow(curBars, def.n, def.sk, def.sd);
+        indMaps[def.id] = res.map;
+        const p = oscPanes[def.id];
+        if (p) {
+          p.bandHi.applyOptions({ topColor: 'rgba(41,98,255,0.06)', bottomColor: 'rgba(41,98,255,0.06)' });
+          p.bandLo.applyOptions({ topColor: tc.bg, bottomColor: tc.bg });
+          p.bandHi.setData(timesAll.map(t => ({ time: t, value: 80 })));
+          p.bandLo.setData(timesAll.map(t => ({ time: t, value: 20 })));
+          p.kSeries.setData(res.kArr);
+          p.dSeries.setData(res.dArr);
+        }
+      } else if (def.kind === 'rsi') {
+        const res = calcRSI(curBars, def.n);
+        indMaps.rsi14 = res.map;
+        const p = oscPanes.rsi14;
+        if (p) {
+          p.bandHi.applyOptions({ topColor: 'rgba(126,87,194,0.09)', bottomColor: 'rgba(126,87,194,0.09)' });
+          p.bandLo.applyOptions({ topColor: tc.bg, bottomColor: tc.bg });
+          p.bandHi.setData(timesAll.map(t => ({ time: t, value: 70 })));
+          p.bandLo.setData(timesAll.map(t => ({ time: t, value: 30 })));
+          p.kSeries.setData(res.arr);
+        }
+      } else if (def.kind === 'bb') {
+        const res = calcBB(curBars, def.n, def.mult);
+        indMaps.bb20 = res.map;
+        bbSeriesData = res.rows;
+        if (bbUpperS && bbBasisS && bbLowerS) {
+          bbUpperS.setData(res.upper);
+          bbBasisS.setData(res.basis);
+          bbLowerS.setData(res.lower);
+          const vis = !!indState.bb20;
+          bbUpperS.applyOptions({ visible: vis });
+          bbBasisS.applyOptions({ visible: vis });
+          bbLowerS.applyOptions({ visible: vis });
+        }
+      }
+    }
+    layoutChartPanes();
+    renderIndicatorLegend(lastHoverBar || curBars[curBars.length - 1]);
+  }
+
+  const EYE_ON_SVG = '<svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const EYE_OFF_SVG = '<svg viewBox="0 0 24 24"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.77 21.77 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 7 11 7a21.8 21.8 0 0 1-3.22 4.3"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+
+  function renderIndicatorLegend(bar) {
+    const rowsEl = document.getElementById('tvIndRows');
+    const stackEl = document.getElementById('tvLegendStack');
+    const colBtn = document.getElementById('btnIndCollapse');
+    if (stackEl) stackEl.classList.toggle('is-collapsed', indCollapsed);
+    if (colBtn) {
+      colBtn.textContent = indCollapsed ? 'v' : '^';
+      colBtn.setAttribute('aria-expanded', String(!indCollapsed));
+    }
+    if (!rowsEl) return;
+    const t = bar ? bar.time : (curDates[curDates.length - 1] || '');
+    const d = dec(ticker);
+
+    rowsEl.innerHTML = IND_DEFS.map(def => {
+      const on = !!indState[def.id];
+      let valsHtml = '';
+      if (def.kind === 'stoch') {
+        const v = indMaps[def.id][t];
+        const ks = v && v.k !== null ? v.k.toFixed(1) : '-';
+        const ds = v && v.d !== null ? v.d.toFixed(1) : '-';
+        valsHtml = `<span style="color:#2962FF">K ${ks}</span><span style="color:#C27A2C">D ${ds}</span>`;
+        const lbl = oscPanes[def.id]?.lblEl;
+        if (lbl) lbl.innerHTML = `${def.label} <span style="color:#2962FF;margin-left:4px">${ks}</span> <span style="color:#C27A2C">${ds}</span>`;
+      } else if (def.kind === 'rsi') {
+        const v = indMaps.rsi14[t];
+        const rs = v !== undefined && v !== null ? v.toFixed(1) : '-';
+        valsHtml = `<span style="color:#7E57C2">${rs}</span>`;
+        const lbl = oscPanes.rsi14?.lblEl;
+        if (lbl) lbl.innerHTML = `${def.label} <span style="color:#7E57C2;margin-left:4px">${rs}</span>`;
+      } else if (def.kind === 'bb') {
+        const v = indMaps.bb20[t];
+        if (v) {
+          valsHtml = `<span style="color:#2962FF">${E.fmtNum(v.upper, d)}</span><span>${E.fmtNum(v.basis, d)}</span><span style="color:#2962FF">${E.fmtNum(v.lower, d)}</span>`;
+        } else {
+          valsHtml = '<span>-</span>';
+        }
+      }
+      return `
+        <div class="tv-ind-row ${on ? '' : 'is-off'}" data-ind-toggle="${def.id}" title="${def.label} ${on ? '숨기기' : '표시'}">
+          <button type="button" class="tv-eye-btn" aria-label="${def.label} 토글">${on ? EYE_ON_SVG : EYE_OFF_SVG}</button>
+          <span class="tv-ind-name">${def.label}</span>
+          <span class="tv-ind-vals">${valsHtml}</span>
+        </div>`;
+    }).join('');
+  }
+
+  function toggleIndicator(id) {
+    if (!(id in indState)) return;
+    indState[id] = !indState[id];
+    saveIndState();
+    if (id === 'bb20' && bbUpperS && bbBasisS && bbLowerS) {
+      const vis = !!indState.bb20;
+      bbUpperS.applyOptions({ visible: vis });
+      bbBasisS.applyOptions({ visible: vis });
+      bbLowerS.applyOptions({ visible: vis });
+    } else {
+      layoutChartPanes();
+    }
+    renderIndicatorLegend(lastHoverBar || curBars[curBars.length - 1]);
   }
 
   // ---------- 초기화 ----------
@@ -88,7 +620,7 @@
       autoSize: true,
       layout: { background: { type: 'solid', color: c.bg }, textColor: c.text, fontFamily: 'Pretendard, Malgun Gothic, Apple SD Gothic Neo, sans-serif', fontSize: 12 },
       grid: { vertLines: { color: c.grid }, horzLines: { color: c.grid } },
-      rightPriceScale: { mode: logMode ? 1 : 0, borderColor: c.border, scaleMargins: { top: 0.05, bottom: 0.14 } },
+      rightPriceScale: { mode: logMode ? 1 : 0, borderColor: c.border, minimumWidth: 72, scaleMargins: { top: 0.05, bottom: 0.14 } },
       timeScale: { borderColor: c.border, rightOffset: 10, timeVisible: false },
       crosshair: { mode: 0, vertLine: { color: c.cross, style: 2 }, horzLine: { color: c.cross, style: 2 } },
       localization: { locale: 'ko-KR' },
@@ -106,6 +638,41 @@
     ma50s  = chart.addLineSeries(maOpt(c.ma50));
     ma100s = chart.addLineSeries(maOpt(c.ma100));
     ma200s = chart.addLineSeries(maOpt(c.ma200));
+
+    // 볼린저 밴드(20, 2) 메인 오버레이 시리즈 (기본 OFF)
+    bbUpperS = chart.addLineSeries({ color: 'rgba(41,98,255,0.72)', lineWidth: 1.1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, visible: !!indState.bb20 });
+    bbBasisS = chart.addLineSeries({ color: 'rgba(41,98,255,0.55)', lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, visible: !!indState.bb20 });
+    bbLowerS = chart.addLineSeries({ color: 'rgba(41,98,255,0.72)', lineWidth: 1.1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, visible: !!indState.bb20 });
+
+    initOscillators();
+
+    // 레전드 눈 아이콘 토글 & 접기/펼치기 (차트 포인터 이벤트와 충돌 차단)
+    const legendStack = document.getElementById('tvLegendStack');
+    if (legendStack) {
+      legendStack.addEventListener('pointerdown', (e) => e.stopPropagation());
+    }
+    const indRowsEl = document.getElementById('tvIndRows');
+    if (indRowsEl) {
+      indRowsEl.addEventListener('click', (e) => {
+        const row = e.target.closest('[data-ind-toggle]');
+        if (row) { e.stopPropagation(); toggleIndicator(row.dataset.indToggle); }
+      });
+    }
+    const btnIndCol = document.getElementById('btnIndCollapse');
+    if (btnIndCol) {
+      btnIndCol.addEventListener('click', (e) => {
+        e.stopPropagation();
+        indCollapsed = !indCollapsed;
+        try { localStorage.setItem(KEY_IND_FOLD, indCollapsed ? '1' : '0'); } catch (_) {}
+        renderIndicatorLegend(lastHoverBar || curBars[curBars.length - 1]);
+      });
+    }
+
+    // 차트 영역 리사이즈 시 초슬림 비율 자동 재계산
+    const chartArea = document.getElementById('tvChartArea');
+    if (chartArea && typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(() => layoutChartPanes()).observe(chartArea);
+    }
 
     // 트레이딩뷰 방식: 포인터 캡처로 도형 선택·핸들 드래그·몸통 이동 처리
     wrap.addEventListener('pointerdown', onPointerDown, true);
@@ -153,9 +720,7 @@
     // 종목 목록 접기/펼치기 & 전체화면 집중 모드 (리사이즈 즉시 강제 반영)
     const forceChartResize = () => {
       const doResize = () => {
-        if (chart && wrap && wrap.clientWidth > 40 && wrap.clientHeight > 40) {
-          chart.resize(wrap.clientWidth, wrap.clientHeight);
-        }
+        layoutChartPanes();
         window.dispatchEvent(new Event('resize'));
       };
       requestAnimationFrame(() => { doResize(); setTimeout(doResize, 70); });
@@ -250,16 +815,30 @@
       if ((e.key === 'Delete' || e.key === 'Backspace') && selectedId) {
         e.preventDefault();
         deleteShape(selectedId);
+        return;
       }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault();
         undo();
+        return;
+      }
+      // 키보드 고속 종목 전환 (↓ / Space = 다음 종목, ↑ = 이전 종목, 접힌 섹션 자동 건너뜀)
+      if (e.key === 'ArrowDown' || e.key === ' ' || e.key === 'ArrowUp') {
+        if (!visibleWatchTickers.length) return;
+        e.preventDefault();
+        const curIdx = visibleWatchTickers.indexOf(ticker);
+        const step = e.key === 'ArrowUp' ? -1 : 1;
+        const nextIdx = curIdx < 0
+          ? (step > 0 ? 0 : visibleWatchTickers.length - 1)
+          : (curIdx + step + visibleWatchTickers.length) % visibleWatchTickers.length;
+        setTicker(visibleWatchTickers[nextIdx], { keepWatchOpen: true, scrollRow: true });
       }
     });
 
     initFloatBar();
     initDialog();
     setTicker(ticker);
+    ensure4yBars();
   }
 
   function pushUndo() {
@@ -318,27 +897,32 @@
     setTimeout(() => el.classList.remove('flash'), 900);
   }
 
-  function setTicker(t) {
+  function setTicker(t, opts = {}) {
     t = E.resolveSymbol(t);
     if (!S.UNIVERSE[t]) return;
     ticker = t; pending = []; measureBox = null; selectShape(null);
     document.querySelectorAll('[data-qsym]').forEach(b => b.classList.toggle('active', b.dataset.qsym === t));
     // 태블릿 세로·모바일에서 목록에서 종목을 고르면 자동으로 목록을 접어 차트를 크게 확보
-    if (window.innerWidth <= 900 && !document.body.classList.contains('tv-watch-hidden')) {
+    if (!opts.keepWatchOpen && window.innerWidth <= 900 && !document.body.classList.contains('tv-watch-hidden')) {
       document.body.classList.add('tv-watch-hidden');
       const bw = document.getElementById('btnWatchToggle');
       if (bw) { bw.classList.remove('active'); bw.textContent = '목록'; }
     }
     loadSeries();
     renderWatchlist();
+    renderMiniVerdict();
     renderHeader();
     refresh();
+    if (opts.scrollRow) {
+      const row = document.querySelector(`#tvWatchList .tv-wrow[data-wt="${CSS.escape(t)}"]`);
+      row?.scrollIntoView({ block: 'nearest' });
+    }
   }
 
   function loadSeries() {
     // 이전 종목의 수평 가격선(예: ES=F 7450)이 새 종목(예: HYG/IEF 0.84) Y축에 끼지 않게 먼저 제거!
     priceLines.forEach(pl => candle.removePriceLine(pl)); priceLines = [];
-    curBars = tf === 'W' ? E.weeklyBars(ticker) : S.BARS[ticker];
+    curBars = tf === 'W' ? getWorkbenchWeeklyBars(ticker) : getDailyBars(ticker);
     curDates = curBars.map(b => b.time);
     const d = dec(ticker), tc = themeColors();
     const canLog = curBars.length > 0 && curBars.every(b => b.low > 0);
@@ -357,15 +941,20 @@
       200: Object.fromEntries(s200.map(x => [x.time, x.value])),
     };
     applySwing();
+    updateIndicatorsData();
     const n = curBars.length;
     const isNarrow = window.innerWidth <= 640;
-    const span = tf === 'W' ? Math.min(n, 65) : Math.min(n, isNarrow ? 75 : 115);
-    chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - span), to: n + 10 });
+    // 4년치(약 1,000봉)에서도 캔들이 납작해지지 않게 최근 6~9개월(약 165봉) 기본 확대 뷰 유지
+    const span = tf === 'W' ? Math.min(n, 75) : Math.min(n, isNarrow ? 95 : 165);
+    const rng = { from: Math.max(0, n - span), to: n + 10 };
+    chart.timeScale().setVisibleLogicalRange(rng);
+    syncLogicalRange('main', rng);
     // 정밀도·가격대가 크게 바뀐 직후 한 프레임 뒤에 한 번 더 Y축 자동 정렬 보장
     requestAnimationFrame(() => {
       chart.priceScale('right').applyOptions({ autoScale: true, mode: (logMode && canLog) ? 1 : 0 });
     });
-    updateOhlcBar(curBars[n - 1]);
+    lastHoverBar = curBars[n - 1] || null;
+    updateOhlcBar(lastHoverBar);
   }
 
   function applySwing() {
@@ -543,14 +1132,14 @@
       }
       pr = best;
     }
-    return { idx, time: E.dateForIdx(idx, curDates), price: roundP(ticker, pr), x: pt.x, y: pt.y };
+    return { idx, time: dateForCurIdx(idx), price: roundP(ticker, pr), x: pt.x, y: pt.y };
   }
 
   // ---------- 핸들(조절점) 계산 및 히트 판정 ----------
   function getHandles(l) {
     const ts = chart.timeScale();
     const paneW = ts.width();
-    const X = (d) => ts.logicalToCoordinate(E.idxForDate(d, curDates));
+    const X = (d) => ts.logicalToCoordinate(idxForCurDate(d));
     const Y = (p) => candle.priceToCoordinate(p);
     if (l.type === 'hline') {
       const y = Y(l.price);
@@ -616,7 +1205,7 @@
 
   function hitTest(px, py, maxD = 10) {
     const ts = chart.timeScale(), paneW = ts.width();
-    const X = (d) => ts.logicalToCoordinate(E.idxForDate(d, curDates));
+    const X = (d) => ts.logicalToCoordinate(idxForCurDate(d));
     const Y = (p) => candle.priceToCoordinate(p);
     let best = null, bestD = maxD;
 
@@ -736,7 +1325,7 @@
     const canLogShift = logMode && drag.startPt.price > 0 && cur.price > 0;
     const mult = canLogShift ? (cur.price / drag.startPt.price) : 1;
     const shiftPrice = (p) => roundP(ticker, canLogShift && p > 0 ? p * mult : p + dPrice);
-    const shiftTime = (t) => E.dateForIdx(E.idxForDate(t, curDates) + dIdx, curDates);
+    const shiftTime = (t) => dateForCurIdx(idxForCurDate(t) + dIdx);
 
     if (drag.mode === 'handle') {
       if (d.type === 'hline') {
@@ -748,7 +1337,7 @@
         if (drag.key === 'p1') d.p1 = { time: cur.time, price: cur.price };
         else if (drag.key === 'p2') d.p2 = { time: cur.time, price: cur.price };
         else if (drag.key === 'off' || drag.key === 'off2') {
-          const i1 = E.idxForDate(d.p1.time, curDates), i2 = E.idxForDate(d.p2.time, curDates);
+          const i1 = idxForCurDate(d.p1.time), i2 = idxForCurDate(d.p2.time);
           const isLog = useLogMath(d.p1.price, d.p2.price);
           const base = interpBasePrice(d.p1.price, d.p2.price, i1, i2, cur.idx, isLog);
           if (drag.key === 'off2') {
@@ -898,10 +1487,7 @@
 
   function onCrosshair(param) {
     hover = param.point ? toPoint(param.point, true) : null;
-    if (param.time) {
-      const b = curBars.find(x => x.time === param.time);
-      if (b) updateOhlcBar(b);
-    } else if (curBars.length) updateOhlcBar(curBars[curBars.length - 1]);
+    syncCrosshair('main', param);
   }
 
   // ---------- 상단 정보 바 & 관심종목 ----------
@@ -946,50 +1532,205 @@
     document.getElementById('tvMaLegend').innerHTML = [
       ['20일', m20, tc.ma20], ['50일', m50, tc.ma50], ['100일', m100, tc.ma100], ['200일', m200, tc.ma200],
     ].map(([lb, v, c]) => `<span style="color:${c}">${lb} ${v !== undefined ? E.fmtNum(v, dec(ticker)) : '-'}</span>`).join('');
+    renderIndicatorLegend(bar);
+  }
+
+  function getPortfolioTickers() {
+    try {
+      const pf = JSON.parse(localStorage.getItem('cr_portfolio_v2_mig') || 'null') || S.DEFAULT_PORTFOLIO;
+      const hs = Array.isArray(pf?.holdings) ? pf.holdings : [];
+      return hs.map(h => E.resolveSymbol(h.ticker)).filter(t => t && S.UNIVERSE[t]);
+    } catch { return []; }
+  }
+
+  function buildDynamicWatchSections() {
+    const ledger = S.LEDGER || {};
+    const theses = ledger.theses || [];
+    const judgments = ledger.stock_role_judgments || [];
+    const jBySym = Object.fromEntries(judgments.map(j => [String(j.symbol || '').toUpperCase(), j]));
+    const sections = [];
+    const placedInPrimary = new Set();
+
+    // 1) 보유 포트폴리오 (실제 로컬 보유 종목)
+    const pfTks = [...new Set(getPortfolioTickers())];
+    if (pfTks.length) {
+      sections.push({ id: 'sec_portfolio', title: '보유 포트폴리오', items: pfTks });
+    }
+
+    // 2) 활성 방향성 시나리오별 관찰 후보 (ledger.json theses 기반 동적 생성 — 하드코딩 없음)
+    const dirLabel = { LONG: '롱', SHORT: '숏', NEUTRAL: '관망' };
+    for (const th of theses) {
+      if (th.role === 'WATCH_AXIS') continue;
+      const tks = [];
+      for (const st of (th.target_stocks || [])) {
+        const sym = E.resolveSymbol(st.ticker);
+        if (sym && S.UNIVERSE[sym] && !tks.includes(sym)) tks.push(sym);
+      }
+      for (const j of judgments) {
+        if (j.linked_thesis_id === th.id && (j.role_verdict === 'LONG_ACTIONABLE' || j.role_verdict === 'SHORT_ACTIONABLE')) {
+          const sym = E.resolveSymbol(j.symbol);
+          if (sym && S.UNIVERSE[sym] && !tks.includes(sym)) tks.push(sym);
+        }
+      }
+      if (tks.length) {
+        const dTag = dirLabel[th.direction] || '';
+        const title = `${th.target_scope || th.id}${dTag ? ` (${dTag})` : ''}`;
+        sections.push({ id: `sec_${th.id}`, title, items: tks });
+        tks.forEach(t => placedInPrimary.add(t));
+      }
+    }
+
+    // 3) 온도계 (stock_role_judgments 기반 동적 수집)
+    const thermoTks = judgments
+      .filter(j => j.role_verdict === 'THERMOMETER' && S.UNIVERSE[j.symbol] && !placedInPrimary.has(j.symbol))
+      .map(j => j.symbol);
+    if (thermoTks.length) {
+      sections.push({ id: 'sec_thermometer', title: '온도계', items: thermoTks });
+      thermoTks.forEach(t => placedInPrimary.add(t));
+    }
+
+    // 4) 보류 (돌파·눌림 대기)
+    const watchTks = judgments
+      .filter(j => j.role_verdict === 'WATCH_ONLY' && S.UNIVERSE[j.symbol] && !placedInPrimary.has(j.symbol))
+      .map(j => j.symbol);
+    if (watchTks.length) {
+      sections.push({ id: 'sec_watch_only', title: '보류 (돌파·눌림 대기)', items: watchTks });
+      watchTks.forEach(t => placedInPrimary.add(t));
+    }
+
+    // 5) 거시 · 해외선물 및 미분류 종목 (S.UNIVERSE 나머지)
+    const restByGroup = {};
+    for (const [t, u] of Object.entries(S.UNIVERSE)) {
+      if (placedInPrimary.has(t)) continue;
+      if (jBySym[t]?.role_verdict === 'PRUNE') continue;
+      const g = u.group || '기타';
+      (restByGroup[g] = restByGroup[g] || []).push(t);
+    }
+    for (const [g, ts] of Object.entries(restByGroup)) {
+      sections.push({ id: `sec_u_${g}`, title: g, items: ts });
+    }
+    return sections;
   }
 
   function renderWatchlist() {
     const lines = api.getLines();
     const counts = {};
     lines.forEach(l => counts[l.ticker] = (counts[l.ticker] || 0) + 1);
-    const funnel = E.runFunnel(lines);
-    const secPass = Object.fromEntries(funnel.sectors.map(s => [s.sector, `${s.peers.filter(p => p.pass).length}/${s.peers.length} 통과`]));
 
-    const groups = {};
-    for (const [t, u] of Object.entries(S.UNIVERSE)) {
-      if (searchQuery && !t.toLowerCase().includes(searchQuery) && !u.name.toLowerCase().includes(searchQuery)) continue;
-      (groups[u.group] = groups[u.group] || []).push(t);
-    }
+    const sections = buildDynamicWatchSections();
+    const navOrder = [];
+    const navSeen = new Set();
 
-    const html = Object.entries(groups).map(([g, ts]) => `
-      <div class="tv-wgroup">
-        <div class="tv-wgroup-head">
-          <span>${esc(g)}</span>
-          ${secPass[g] ? `<span class="tv-gpill">${secPass[g]}</span>` : `<span class="tv-gpill">${ts.length}종</span>`}
-        </div>
-        ${ts.map(t => {
-          const u = S.UNIVERSE[t], st = E.stockStats(t), cnt = counts[t] || 0;
-          return `
-          <div class="tv-wrow ${t === ticker ? 'active' : ''}" data-wt="${esc(t)}">
-            <div class="tv-wleft">
-              <div class="tv-wtk">
-                <b>${esc(t)}</b>
-                ${u.badge ? `<span class="tv-mbadge">${esc(u.badge)}</span>` : ''}
-                ${cnt ? `<span class="tv-lcnt" title="내가 그은 선 ${cnt}개">${cnt}</span>` : ''}
+    const html = sections.map(sec => {
+      const ts = sec.items.filter(t => {
+        const u = S.UNIVERSE[t];
+        if (!u) return false;
+        if (!searchQuery) return true;
+        return t.toLowerCase().includes(searchQuery) || (u.name || '').toLowerCase().includes(searchQuery);
+      });
+      if (!ts.length) return '';
+      const isCol = !searchQuery && !!wlCollapsed[sec.id];
+      if (!isCol) {
+        for (const t of ts) {
+          if (!navSeen.has(t)) { navSeen.add(t); navOrder.push(t); }
+        }
+      }
+      return `
+      <div class="tv-wgroup ${isCol ? 'is-collapsed' : ''}" data-sec="${esc(sec.id)}">
+        <button type="button" class="tv-wgroup-head" data-sec-toggle="${esc(sec.id)}">
+          <span class="tv-wgroup-left">
+            <span class="tv-wgroup-chev">⌄</span>
+            <span class="tv-wgroup-title">${esc(sec.title)}</span>
+          </span>
+          <span class="tv-gpill">${ts.length}</span>
+        </button>
+        <div class="tv-wgroup-body">
+          ${ts.map(t => {
+            const u = S.UNIVERSE[t];
+            const bs = getDailyBars(t);
+            const last = bs[bs.length - 1], prev = bs[bs.length - 2] || last;
+            const close = last ? last.close : 0;
+            const diff = last && prev ? (last.close - prev.close) : 0;
+            const chg = prev && prev.close ? (diff / prev.close) * 100 : 0;
+            const d = dec(t);
+            const cnt = counts[t] || 0;
+            const tone = diff >= 0 ? 'up' : 'down';
+            const diffStr = `${diff > 0 ? '+' : ''}${E.fmtNum(diff, Math.min(d, 2))}`;
+            const pxStr = E.fmtNum(close, d);
+            return `
+            <div class="tv-wrow ${t === ticker ? 'active' : ''}" data-wt="${esc(t)}">
+              <div class="tv-wleft">
+                <div class="tv-wtk">
+                  <b>${esc(t)}</b>
+                  ${cnt ? `<i class="tv-blue-dot" title="내 작도 ${cnt}개"></i>` : ''}
+                </div>
+                <div class="tv-wname">${esc(u.name)}</div>
               </div>
-              <div class="tv-wname">${esc(u.name)}</div>
-            </div>
-            <div class="tv-wright">
-              <div class="tv-wp">${E.fmtPrice(t, st.close)}</div>
-              <div class="tv-wc ${st.chg1d >= 0 ? 'up' : 'down'}">${E.fmtPct(st.chg1d, 2)}</div>
-            </div>
-          </div>`;
-        }).join('')}
-      </div>`).join('');
+              <div class="tv-wcell tv-wp">${pxStr}</div>
+              <div class="tv-wcell tv-wchg ${tone}">${diffStr}</div>
+              <div class="tv-wcell tv-wc ${tone}">${E.fmtPct(chg, 2)}</div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+    }).join('');
 
+    visibleWatchTickers = navOrder;
     const el = document.getElementById('tvWatchList');
     el.innerHTML = html || '<div class="muted small" style="padding:14px">검색 결과가 없어요.</div>';
+    el.querySelectorAll('[data-sec-toggle]').forEach(btn => btn.addEventListener('click', () => {
+      const sid = btn.dataset.secToggle;
+      wlCollapsed[sid] = !wlCollapsed[sid];
+      try { localStorage.setItem(KEY_WL_COLLAPSED, JSON.stringify(wlCollapsed)); } catch (_) {}
+      renderWatchlist();
+    }));
     el.querySelectorAll('[data-wt]').forEach(r => r.addEventListener('click', () => setTicker(r.dataset.wt)));
+  }
+
+  function renderMiniVerdict() {
+    const el = document.getElementById('tvMiniVerdict');
+    if (!el) return;
+    const u = S.UNIVERSE[ticker];
+    if (!u) { el.innerHTML = ''; return; }
+    const bs = getDailyBars(ticker);
+    const last = bs[bs.length - 1], prev = bs[bs.length - 2] || last;
+    const close = last ? last.close : 0;
+    const chg = prev && prev.close ? (close / prev.close - 1) * 100 : 0;
+    const tone = chg >= 0 ? 'up' : 'down';
+
+    const ledger = S.LEDGER || {};
+    const j = (ledger.stock_role_judgments || []).find(x => String(x.symbol || '').toUpperCase() === ticker);
+    const th = j?.linked_thesis_id ? (ledger.theses || []).find(t => t.id === j.linked_thesis_id) : null;
+
+    let badgeHtml = '';
+    let ruleLabel = '기준';
+    let ruleText = '';
+    if (j) {
+      badgeHtml = U.roleBadge ? U.roleBadge(j.role_verdict) : `<span class="chip">${esc(j.role_verdict)}</span>`;
+      if (j.role_verdict === 'LONG_ACTIONABLE' || j.role_verdict === 'SHORT_ACTIONABLE') {
+        ruleLabel = '철회 조건:';
+        ruleText = j.downgrade_trigger || j.role_reason || '';
+      } else {
+        ruleLabel = '승격 조건:';
+        ruleText = j.upgrade_trigger || j.signal_link || j.role_reason || '';
+      }
+    } else {
+      badgeHtml = `<span class="role-badge rb-thermo">${esc(u.badge || '거시/선물')}</span>`;
+      ruleLabel = '추적 축:';
+      const thHit = (ledger.theses || []).find(t => (t.target_stocks || []).some(st => st.ticker === ticker));
+      ruleText = thHit ? thHit.invalidation_rule : `${u.group || '거시·선물'} 기준 지표 — 상단·하단 핵심 선 반응 추적`;
+    }
+
+    el.innerHTML = `
+      <div class="tv-mv-top">
+        <div class="tv-mv-sym"><b>${esc(ticker)}</b><span>${esc(u.name)}</span></div>
+        <div class="tv-mv-px">${E.fmtPrice(ticker, close)} <span class="${tone}">${E.fmtPct(chg, 2)}</span></div>
+      </div>
+      <div class="tv-mv-meta">
+        ${badgeHtml}
+        ${th ? `<span class="tv-mv-thesis" title="${esc(th.title || th.id)}">${esc(th.target_scope || th.id)}</span>` : `<span class="tv-mv-thesis">${esc(u.group || '')}</span>`}
+      </div>
+      <div class="tv-mv-rule" title="${esc(ruleText)}"><b>${ruleLabel}</b>${esc(ruleText)}</div>`;
   }
 
   // ---------- 캔버스 오버레이 렌더링 ----------
@@ -1013,9 +1754,29 @@
     ctx.save();
     ctx.beginPath(); ctx.rect(0, 0, paneW, paneH); ctx.clip();
     const Xi = (i) => ts.logicalToCoordinate(i);
-    const Xd = (d) => ts.logicalToCoordinate(E.idxForDate(d, curDates));
+    const Xd = (d) => ts.logicalToCoordinate(idxForCurDate(d));
     const Y  = (p) => candle.priceToCoordinate(p);
     ctx.font = '12px Pretendard, Malgun Gothic, sans-serif';
+
+    // 볼린저 밴드(20,2) 켜져 있을 때 은은한 반투명 파란 채움 (사용자 작도 뒤쪽 레이어)
+    if (indState.bb20 && bbSeriesData.length >= 2) {
+      const ptsU = [], ptsL = [];
+      for (const r of bbSeriesData) {
+        const x = Xd(r.time);
+        if (x === null || x < -30 || x > paneW + 30) continue;
+        const yu = Y(r.upper), yl = Y(r.lower);
+        if (yu !== null && yl !== null) { ptsU.push([x, yu]); ptsL.push([x, yl]); }
+      }
+      if (ptsU.length >= 2) {
+        ctx.fillStyle = 'rgba(41, 98, 255, 0.07)';
+        ctx.beginPath();
+        ctx.moveTo(ptsU[0][0], ptsU[0][1]);
+        for (let i = 1; i < ptsU.length; i++) ctx.lineTo(ptsU[i][0], ptsU[i][1]);
+        for (let i = ptsL.length - 1; i >= 0; i--) ctx.lineTo(ptsL[i][0], ptsL[i][1]);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
 
     for (const l of tickerLines()) {
       const col = shapeColor(l);
@@ -1193,6 +1954,7 @@
       priceLines.push(candle.createPriceLine({ price: l.price, color: shapeColor(l), lineWidth: 2, lineStyle: 0, axisLabelVisible: true, title: E.roleShort(l.role) }));
     }
     renderWatchlist();
+    renderMiniVerdict();
     renderHeader();
     renderDrawer();
     syncFloatBar();

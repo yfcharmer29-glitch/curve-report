@@ -1379,6 +1379,20 @@ def main():
                 facts_doc=facts_doc,
                 allow_fetch=(not args.offline),
             )
+            if not args.offline and os.path.exists(BUNDLE_PATH):
+                try:
+                    import collect as daily_collect
+                    b_raw2 = open(BUNDLE_PATH, "r", encoding="utf-8").read()
+                    bm2 = re.search(r"window\.CR_SAMPLE\s*=\s*(\{.*\})\s*;?\s*$", b_raw2, re.S)
+                    if bm2:
+                        b_obj2 = json.loads(bm2.group(1))
+                        daily_collect.sync_workbench_bars_4y(
+                            b_obj2.get("UNIVERSE", {}),
+                            fallback_bars=b_obj2.get("BARS", {}),
+                            only_missing=True,
+                        )
+                except Exception:
+                    pass
 
         ex = stats["exclusivity"]
         sc = stats["scorecard"]

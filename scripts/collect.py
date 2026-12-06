@@ -26,6 +26,7 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(ROOT, "data")
 BUNDLE_PATH = os.path.join(ROOT, "app", "data", "sample_bundle.js")
+WORKBENCH_4Y_PATH = os.path.join(ROOT, "app", "data", "workbench_bars_4y.json")
 INDEX_HTML_PATH = os.path.join(ROOT, "app", "index.html")
 
 CORE_YF_SYMBOLS = [
@@ -881,6 +882,164 @@ def fetch_track_d_candidates(limit_rank=30, min_mcap=20_000_000_000):
     return hits
 
 
+def _compact_bar_row(b, dec=2):
+    return [
+        b["time"],
+        round(float(b["open"]), dec),
+        round(float(b["high"]), dec),
+        round(float(b["low"]), dec),
+        round(float(b["close"]), dec),
+        int(b.get("volume") or 0),
+    ]
+
+
+def _expand_bar_rows(rows):
+    out = []
+    for r in (rows or []):
+        if isinstance(r, list) and len(r) >= 5:
+            out.append({
+                "time": str(r[0]),
+                "open": float(r[1]),
+                "high": float(r[2]),
+                "low": float(r[3]),
+                "close": float(r[4]),
+                "volume": int(r[5]) if len(r) > 5 and r[5] is not None else 0,
+            })
+        elif isinstance(r, dict) and r.get("time"):
+            out.append(r)
+    return out
+
+
+def sync_workbench_bars_4y(universe_map, fred_map=None, fallback_bars=None, only_missing=False, max_len=1050):
+    """
+    [차트 작업대] 전용 4년치 일봉 OHLCV(period='4y')를 병렬 수집해
+    압축 배열 포맷({"SYM": [["YYYY-MM-DD", o, h, l, c, v], ...]})으로
+    app/data/workbench_bars_4y.json에 저장해요.
+    (sample_bundle.js 및 AI writer_context.json 토큰에는 0 영향)
+    """
+    existing_raw = load_json(WORKBENCH_4Y_PATH, {})
+    if not isinstance(existing_raw, dict):
+        existing_raw = {}
+    existing_bars = {k: _expand_bar_rows(v) for k, v in existing_raw.items() if isinstance(v, list)}
+    fb = fallback_bars or {}
+
+    target_syms = list((universe_map or {}).keys())
+    if not target_syms:
+        return {"symbols": 0, "size_bytes": 0}
+
+    # 병렬 4년치 수집 대상 (HYG/IEF는 HYG·IEF 합성, US02Y는 FRED DGS2 활용)
+    need_fetch = []
+    for sym in target_syms:
+        if sym in SKIP_DIRECT_YF:
+            continue
+        if only_missing and len(existing_bars.get(sym, [])) >= 400:
+            continue
+        yf_sym = UNIVERSE_YF_MAP.get(sym, sym)
+        need_fetch.append((yf_sym, sym))
+
+    # HYG/IEF 합성을 위해 HYG·IEF 보장
+    if "HYG/IEF" in target_syms:
+        for req_s in ("HYG", "IEF"):
+            if not any(k == req_s for _, k in need_fetch) and (not only_missing or len(existing_bars.get(req_s, [])) < 400):
+                need_fetch.append((req_s, req_s))
+
+    fetched = {}
+    if need_fetch:
+        with ThreadPoolExecutor(max_workers=8) as ex:
+            futs = {ex.submit(fetch_yahoo_bars, yf_s, sym, "4y"): (yf_s, sym) for yf_s, sym in need_fetch}
+            for fut in as_completed(futs):
+                yf_s, sym = futs[fut]
+                try:
+                    bars = fut.result()
+                    if bars:
+                        fetched[sym] = bars
+                except Exception as e:
+                    print(f"[경고] 4Y 수집 실패 {yf_s}({sym}): {e}", file=sys.stderr)
+
+    # US02Y 4년치 (FRED DGS2 CSV)
+    if "US02Y" in target_syms:
+        dgs2 = (fred_map or {}).get("DGS2")
+        if not dgs2 and (not only_missing or len(existing_bars.get("US02Y", [])) < 400):
+            try:
+                dgs2 = fetch_fred_csv("DGS2")
+            except Exception as e:
+                print(f"[경고] 4Y FRED DGS2 수집 실패: {e}", file=sys.stderr)
+        if dgs2:
+            cutoff = (datetime.date.today() - datetime.timedelta(days=365 * 4 + 30)).isoformat()
+            dgs2_4y = [pt for pt in dgs2 if pt["t"] >= cutoff] or dgs2[-max_len:]
+            us2_bars = []
+            prev_v = dgs2_4y[0]["v"]
+            for pt in dgs2_4y:
+                v = round(pt["v"], 3)
+                o = round(prev_v, 3)
+                us2_bars.append({"time": pt["t"], "open": o, "high": max(o, v), "low": min(o, v), "close": v, "volume": 0})
+                prev_v = v
+            fetched["US02Y"] = us2_bars
+
+    # 심볼별 병합 (기존 4y + 신규 4y + fallback 1y)
+    merged_full = {}
+    for sym in target_syms:
+        if sym == "HYG/IEF":
+            continue
+        base = existing_bars.get(sym) or fb.get(sym) or []
+        nb = fetched.get(sym) or []
+        # IGV 등 비정상 구시세 교체 방지: 4y 전체를 정상 수집했으면 우선 사용
+        if nb and len(nb) >= max(10, len(base) // 2):
+            merged = merge_bars(base, nb, max_len=max_len)
+        elif nb:
+            merged = merge_bars(base, nb, max_len=max_len)
+        else:
+            merged = base[-max_len:]
+        if merged:
+            merged_full[sym] = merged
+
+    # HYG/IEF 4년치 합성
+    if "HYG/IEF" in target_syms:
+        hyg_b = merged_full.get("HYG") or fetched.get("HYG") or existing_bars.get("HYG") or []
+        ief_b = merged_full.get("IEF") or fetched.get("IEF") or existing_bars.get("IEF") or []
+        if hyg_b and ief_b:
+            hb = {b["time"]: b for b in hyg_b}
+            ib = {b["time"]: b for b in ief_b}
+            ratio_bars = [
+                {
+                    "time": t,
+                    "open": round(hb[t]["open"] / ib[t]["open"], 4),
+                    "high": round(hb[t]["high"] / max(ib[t]["low"], 1e-6), 4),
+                    "low": round(hb[t]["low"] / max(ib[t]["high"], 1e-6), 4),
+                    "close": round(hb[t]["close"] / ib[t]["close"], 4),
+                    "volume": hb[t]["volume"],
+                }
+                for t in sorted(set(hb) & set(ib))
+                if ib[t]["close"] > 0 and ib[t]["open"] > 0
+            ]
+            if ratio_bars:
+                merged_full["HYG/IEF"] = ratio_bars[-max_len:]
+        elif existing_bars.get("HYG/IEF") or fb.get("HYG/IEF"):
+            merged_full["HYG/IEF"] = (existing_bars.get("HYG/IEF") or fb.get("HYG/IEF"))[-max_len:]
+
+    # 압축 배열 직렬화
+    compact = {}
+    for sym in target_syms:
+        bs = merged_full.get(sym)
+        if not bs:
+            continue
+        dec = int((universe_map.get(sym) or {}).get("dec", 2))
+        dec = max(2, min(4, dec))
+        compact[sym] = [_compact_bar_row(b, dec=dec) for b in bs[-max_len:]]
+
+    os.makedirs(os.path.dirname(WORKBENCH_4Y_PATH), exist_ok=True)
+    with open(WORKBENCH_4Y_PATH, "w", encoding="utf-8") as f:
+        json.dump(compact, f, ensure_ascii=False, separators=(",", ":"))
+    size_bytes = os.path.getsize(WORKBENCH_4Y_PATH)
+    lens = [len(v) for v in compact.values()]
+    return {
+        "symbols": len(compact),
+        "size_bytes": size_bytes,
+        "min_bars": min(lens) if lens else 0,
+        "max_bars": max(lens) if lens else 0,
+    }
+
+
 def sync_bundle_facts(macro_atlas, line_hits=None, futures_hits=None, market_date=None, report_date=None, futures_regime=None, yf_bars=None, replace_syms=None, track_d=None, ipo_metrics=None, chart_line_signals=None):
     """app/data/sample_bundle.js의 FACTS_STATIC(날짜·macro_atlas·line_hits)와 최신 시세(BARS)를 동기화해요."""
     if not os.path.exists(BUNDLE_PATH):
@@ -921,14 +1080,14 @@ def sync_bundle_facts(macro_atlas, line_hits=None, futures_hits=None, market_dat
                 continue
             if sym in uni:
                 if sym in rep:
-                    bars_dict[sym] = nb[-520:]
+                    bars_dict[sym] = nb[-260:]
                     if sym == "IGV":
                         uni["IGV"]["name"] = "소프트웨어 ETF (IGV)"
                 else:
-                    bars_dict[sym] = merge_bars(bars_dict.get(sym, []), nb, max_len=520)
+                    bars_dict[sym] = merge_bars(bars_dict.get(sym, []), nb, max_len=260)
             elif track_d and sym not in pruned_set and any(td["ticker"] == sym for td in track_d):
                 td_item = next(td for td in track_d if td["ticker"] == sym)
-                bars_dict[sym] = merge_bars(bars_dict.get(sym, []), nb, max_len=520)
+                bars_dict[sym] = merge_bars(bars_dict.get(sym, []), nb, max_len=260)
                 uni[sym] = {
                     "name": td_item.get("name") or sym,
                     "group": "트랙 D · 대형 IPO 온도계",
@@ -949,6 +1108,7 @@ def sync_bundle_facts(macro_atlas, line_hits=None, futures_hits=None, market_dat
 def main():
     parser = argparse.ArgumentParser(description="Curve Report v2.2 1단계 수집·계산관")
     parser.add_argument("--offline", action="store_true", help="외부 수집 없이 로컬 번들로 선 판정만 계산")
+    parser.add_argument("--workbench-4y-only", action="store_true", help="차트 작업대 4년치 일봉(workbench_bars_4y.json)만 갱신")
     args = parser.parse_args()
 
     lines_doc = load_json(os.path.join(DATA_DIR, "lines.json"), {"lines": []})
@@ -963,6 +1123,14 @@ def main():
         bundle_bars = bundle.get("BARS", {})
         bundle_uni = bundle.get("UNIVERSE", {})
         bundle_atlas = bundle.get("FACTS_STATIC", {}).get("macro_atlas")
+
+    if args.workbench_4y_only:
+        wb_info = sync_workbench_bars_4y(bundle_uni, fallback_bars=bundle_bars, only_missing=False)
+        print(
+            f"WORKBENCH 4Y OK: {wb_info['symbols']}종 | {wb_info['size_bytes']/1024/1024:.2f} MB "
+            f"({wb_info['size_bytes']:,} bytes) | bars={wb_info['min_bars']}~{wb_info['max_bars']}"
+        )
+        return
 
     replace_syms = set()
     track_d_candidates = []
@@ -1134,12 +1302,17 @@ def main():
         chart_line_signals=chart_line_signals,
     )
 
+    wb_info = None
+    if not args.offline:
+        wb_info = sync_workbench_bars_4y(bundle_uni, fred_map=fred_map, fallback_bars=bars_map, only_missing=False)
+
     box_counts = {}
     for h in line_hits:
         bs = h.get("box_state")
         if bs:
             box_counts[bs] = box_counts.get(bs, 0) + 1
-    print(f"COLLECT OK: macro_atlas={macro_atlas['count'] if macro_atlas else 0}/16, futures={list(futures_summary.keys())}, line_hits={len(line_hits)}, track_d={[x['ticker'] for x in track_d_candidates]}, ipo_metrics={list(ipo_metrics.keys())}, box_states={box_counts}")
+    wb_msg = f", wb_4y={wb_info['symbols']}종({wb_info['size_bytes']/1024/1024:.2f}MB)" if wb_info else ""
+    print(f"COLLECT OK: macro_atlas={macro_atlas['count'] if macro_atlas else 0}/16, futures={list(futures_summary.keys())}, line_hits={len(line_hits)}, track_d={[x['ticker'] for x in track_d_candidates]}, ipo_metrics={list(ipo_metrics.keys())}, box_states={box_counts}{wb_msg}")
     if macro_atlas:
         for it in macro_atlas["items"]:
             print(f"  [{it['axis']:8s}] {it['id']:8s} {it['name']:22s} = {it['value']}{it['unit']} (1M {it['chg_1m']:+}{it['chg_1m_unit']}, 3M위치 {it['pos_3m_pct']}%, pts={len(it['history'])}) | {it['sub_label']}: {it['sub_value']}")

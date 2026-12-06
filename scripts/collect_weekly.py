@@ -862,12 +862,14 @@ def main():
     ledger_doc = load_json(os.path.join(DATA_DIR, "ledger.json"), {})
 
     bundle_bars = {}
+    bundle_uni = {}
     bundle_fds = {}
     bundle_atlas = None
     if os.path.exists(BUNDLE_PATH):
         raw = open(BUNDLE_PATH, "r", encoding="utf-8").read()
         bundle = json.loads(raw.split("window.CR_SAMPLE = ", 1)[1].rstrip().rstrip(";"))
         bundle_bars = bundle.get("BARS", {})
+        bundle_uni = bundle.get("UNIVERSE", {})
         bundle_fds = bundle.get("FACTS_STATIC", {}).get("fundamentals", {})
         bundle_atlas = bundle.get("FACTS_STATIC", {}).get("macro_atlas")
 
@@ -993,13 +995,25 @@ def main():
     }
     out_path = os.path.join(WEEKLY_DIR, f"facts_{asof}.json")
     save_json(out_path, weekly_facts)
+    wb_msg = ""
+    if not args.offline and bundle_uni:
+        try:
+            wb_info = daily_collect.sync_workbench_bars_4y(
+                bundle_uni,
+                fred_map=fred_map if "fred_map" in locals() else None,
+                fallback_bars=bars_map,
+                only_missing=False,
+            )
+            wb_msg = f" | wb_4y={wb_info['symbols']}종({wb_info['size_bytes']/1024/1024:.2f}MB)"
+        except Exception as e:
+            print(f"[경고] 주간 4Y 작업대 캔들 동기화 실패: {e}", file=sys.stderr)
     print(
         f"WEEKLY COLLECT OK ({asof}, market_asof={market_asof}): "
         f"macro={macro_weekly['count'] if macro_weekly else 0}/16 | "
         f"indices={len(indices_weekly)} | box_events={len(ledger_weekly['box_events'])} | "
         f"tv_scanned={scanner_data.get('scanned_count', 0)} (passed={scanner_data.get('funnel_passed_count', 0)}) | "
         f"supp_bars={len(supp_bars)}, supp_fds={len(supp_fds)} | "
-        f"wpreds_graded={wpred_scorecard['graded']}/{wpred_scorecard['total']}"
+        f"wpreds_graded={wpred_scorecard['graded']}/{wpred_scorecard['total']}{wb_msg}"
     )
 
 

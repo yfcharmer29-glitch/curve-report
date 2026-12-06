@@ -12,7 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="icon.svg">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-  <link rel="stylesheet" href="css/style.css?v=202612070625">
+  <link rel="stylesheet" href="css/style.css?v=202612070655">
 </head>
 <body>
   <header class="topbar">
@@ -40,20 +40,6 @@
     <!-- 트레이딩뷰 스타일 차트 작업대 (에디토리얼 라이트 테마) -->
     <section id="tab-chart" class="tab tab-chart-full">
       <div class="tv-shell">
-        <aside class="tv-watch" id="tvWatch">
-          <div class="tv-watch-head">
-            <div>
-              <b>관심종목</b>
-              <div class="tv-watch-sub">주식 · 해외선물 · 금리 · HYG/IEF</div>
-            </div>
-            <button class="btn xs" id="btnDrawerToggle" title="내 선 목록 및 lines.json">선 목록</button>
-          </div>
-          <div class="tv-search-wrap">
-            <input id="tvSearch" type="text" placeholder="종목·매크로 검색 (HYG, US10Y, NVDA)">
-          </div>
-          <div class="tv-watch-list" id="tvWatchList"></div>
-        </aside>
-
         <div class="tv-main">
           <div class="tv-header">
             <div class="tv-quickbar" aria-label="빠른 선택">
@@ -70,12 +56,12 @@
             </div>
             <div class="tv-header-top">
               <div class="tv-title">
-                <b id="tvTicker">NVDA</b>
-                <span id="tvName" class="muted">엔비디아</span>
+                <b id="tvTicker">PANW</b>
+                <span id="tvName" class="muted">팔로알토 네트웍스</span>
                 <span id="tvBadge" class="chip"></span>
               </div>
               <div class="tv-controls">
-                <button type="button" class="tv-pill" id="btnWatchToggle" title="종목 목록 열기/접기 (차트 가로 넓히기)">목록</button>
+                <button type="button" class="tv-pill" id="btnWatchToggle" title="우측 Watchlist 열기/접기 (차트 가로 넓히기)">목록</button>
                 <div class="tv-seg">
                   <button type="button" class="tv-pill active" data-tf="D">일</button>
                   <button type="button" class="tv-pill" data-tf="W">주</button>
@@ -84,7 +70,7 @@
                 <button type="button" class="tv-pill active" id="btnMA" title="20·50·100·200일 이동평균선">이평선</button>
                 <button type="button" class="tv-pill active" id="btnSwing" title="스윙 고점·저점 신호점">스윙점</button>
                 <button type="button" class="tv-pill active" id="btnMagnet" title="자석: 클릭한 점을 가까운 캔들 고가·저가에 자동 맞춤">자석</button>
-                <button type="button" class="tv-pill" id="btnFit" title="전체 2년(520봉) 보기">전체</button>
+                <button type="button" class="tv-pill" id="btnFit" title="전체 4년 보기">전체</button>
                 <button type="button" class="tv-pill" id="btnMaximize" title="차트만 크게 보기 (전체화면 집중 모드 · Esc 종료)">크게</button>
                 <span class="tv-saved" id="tvSaved"><i></i>저장됨</span>
               </div>
@@ -134,17 +120,43 @@
               </button>
             </div>
 
-            <div class="tv-stage">
-              <div class="tv-ma-legend" id="tvMaLegend"></div>
+            <div class="tv-stage" id="tvStage">
+              <div class="tv-legend-stack" id="tvLegendStack">
+                <div class="tv-legend-top">
+                  <div class="tv-ma-legend" id="tvMaLegend"></div>
+                  <button type="button" class="tv-ind-collapse" id="btnIndCollapse" title="보조지표 레전드 접기/펼치기" aria-expanded="true">^</button>
+                </div>
+                <div class="tv-ind-rows" id="tvIndRows"></div>
+              </div>
               <div class="tv-mode-banner" id="tvModeBanner"></div>
-              <div class="chart-wrap" id="chartWrap">
-                <div id="chart"></div>
-                <canvas id="overlay"></canvas>
+              <div class="tv-chart-area" id="tvChartArea">
+                <div class="chart-wrap" id="chartWrap">
+                  <div id="chart"></div>
+                  <canvas id="overlay"></canvas>
+                </div>
+                <div class="tv-osc-stack" id="tvOscStack">
+                  <div class="tv-osc-pane" id="oscPane-stoch5" data-osc="stoch5">
+                    <div class="tv-osc-label" id="oscLbl-stoch5">Stoch (5,3,3)</div>
+                    <div class="tv-osc-chart" id="oscChart-stoch5"></div>
+                  </div>
+                  <div class="tv-osc-pane" id="oscPane-stoch10" data-osc="stoch10">
+                    <div class="tv-osc-label" id="oscLbl-stoch10">Stoch (10,6,6)</div>
+                    <div class="tv-osc-chart" id="oscChart-stoch10"></div>
+                  </div>
+                  <div class="tv-osc-pane" id="oscPane-stoch20" data-osc="stoch20">
+                    <div class="tv-osc-label" id="oscLbl-stoch20">Stoch (20,12,12)</div>
+                    <div class="tv-osc-chart" id="oscChart-stoch20"></div>
+                  </div>
+                  <div class="tv-osc-pane" id="oscPane-rsi14" data-osc="rsi14">
+                    <div class="tv-osc-label" id="oscLbl-rsi14">RSI (14)</div>
+                    <div class="tv-osc-chart" id="oscChart-rsi14"></div>
+                  </div>
+                </div>
               </div>
               <!-- 차트 아래 고정 편집 바 (차트·도형을 절대 가리지 않고 위치 이동도 없음) -->
               <div class="tv-bottom-bar" id="tvBottomBar">
                 <div class="tv-foot-hint" id="tvFootHint">
-                  도형을 클릭해 선택한 뒤 끝점(원)이나 몸통을 끌어 위치·각도를 바로 수정하세요. 더블클릭 = 상세 편집 · Delete = 삭제 · Ctrl+Z = 되돌리기.
+                  도형을 클릭해 선택한 뒤 끝점(원)이나 몸통을 끌어 위치·각도를 바로 수정하세요. ↑/↓/Space = 종목 빠른 전환 · Delete = 삭제 · Ctrl+Z = 되돌리기.
                 </div>
                 <div class="tv-floatbar" id="tvFloatBar" aria-label="선택된 도형 편집">
                   <span class="fb-type" id="fbType">사선</span>
@@ -189,6 +201,27 @@
             </aside>
           </div>
         </div>
+
+        <aside class="tv-watch" id="tvWatch">
+          <div class="tv-watch-head">
+            <div>
+              <b>Watchlist</b>
+              <div class="tv-watch-sub" id="tvWatchSub">↑/↓/Space 빠른 전환</div>
+            </div>
+            <button class="btn xs" id="btnDrawerToggle" title="내 선 목록 및 lines.json">선 목록</button>
+          </div>
+          <div class="tv-search-wrap">
+            <input id="tvSearch" type="text" placeholder="심볼·종목 검색 (PANW, NQ, US10Y)">
+          </div>
+          <div class="tv-wl-cols" aria-hidden="true">
+            <span>심볼</span>
+            <span class="r">현재가</span>
+            <span class="r">변동</span>
+            <span class="r">변동%</span>
+          </div>
+          <div class="tv-watch-list" id="tvWatchList"></div>
+          <div class="tv-mini-verdict" id="tvMiniVerdict"></div>
+        </aside>
       </div>
     </section>
 
@@ -238,13 +271,13 @@
   <div id="toast" class="toast"></div>
 
   <script src="vendor/lightweight-charts.js?v=202612051535"></script>
-  <script src="vendor/chart.js?v=202612051535"></script>
-  <script src="data/sample_bundle.js?v=202612070625"></script>
+  <script src="vendor/chart.js?v=202612070655"></script>
+  <script src="data/sample_bundle.js?v=202612070655"></script>
   <script src="data/macro_dictionary.js?v=202612051535"></script>
   <script src="js/engine.js?v=202612070140"></script>
   <script src="js/components.js?v=202612070240"></script>
   <script src="js/report.js?v=202612070625"></script>
-  <script src="js/chart.js?v=202612070140"></script>
+  <script src="js/chart.js?v=202612070655"></script>
   <script src="js/portfolio.js?v=202612051535"></script>
   <script src="js/app.js?v=202612051535"></script>
 </body>
