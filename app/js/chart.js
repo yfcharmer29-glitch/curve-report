@@ -16,7 +16,7 @@
   let logMode = true, showMA = true, showSwing = true, magnet = true;
   let curBars = [], curDates = [], maMaps = { 20: {}, 50: {}, 100: {}, 200: {} };
   let pending = [], hover = null, measureBox = null;
-  let selectedId = null, highlightId = null;
+  let selectedId = null, highlightId = null, hoverShapeId = null;
   let drag = null, dragDraft = null, lastTap = { id: null, t: 0 };
   let priceLines = [], rafId = null, running = false, dlgState = null;
   let undoStack = [], searchQuery = '';
@@ -137,8 +137,17 @@
   const KEY_WL_COLLAPSED = 'cr_wb_wl_collapsed_v1';
   const KEY_OSC_RATIO = 'cr_wb_osc_ratio_v1';
   const KEY_WL_WIDTH = 'cr_wb_wl_width_v1';
+  const KEY_MV_HEIGHT = 'cr_wb_mv_height_v1';
+  const KEY_MV_COLLAPSED = 'cr_wb_mv_collapsed_v1';
+  const KEY_SHOW_LABELS = 'cr_wb_show_labels_v1';
   const KEY_DELETED_LINES = 'curve_deleted_line_ids';
   const KEY_DELETED_LINES_OLD = 'cr_deleted_line_ids_v1';
+  let mvHeight = (() => {
+    const v = parseInt(localStorage.getItem(KEY_MV_HEIGHT) || '', 10);
+    return (!isNaN(v) && v >= 100 && v <= 560) ? v : 210;
+  })();
+  let mvCollapsed = localStorage.getItem(KEY_MV_COLLAPSED) === '1';
+  let showLabels = localStorage.getItem(KEY_SHOW_LABELS) !== '0';
 
   // v1 이관(D/draw.json) 시절 좀비 선 핀셋 제거 목록 (최근 브라우저에서 사용자가 직접 그린 선은 100% 보존)
   const PURGE_LEGACY_LINE_IDS = [
@@ -466,13 +475,15 @@
     priceLines = [];
     for (const l of tickerLines()) {
       if (l.type !== 'hline') continue;
+      const col = shapeColor(l);
+      const isAct = l.id === selectedId || l.id === highlightId || l.id === hoverShapeId;
       priceLines.push(candle.createPriceLine({
         price: Number(l.price),
-        color: shapeColor(l),
-        lineWidth: 2,
+        color: isAct ? col : hexA(col, 0.6),
+        lineWidth: isAct ? 2 : 1,
         lineStyle: 0,
         axisLabelVisible: true,
-        title: E.roleShort(l.role),
+        title: showLabels ? E.roleShort(l.role) : '',
       }));
     }
   }
@@ -873,6 +884,44 @@
         renderWatchlist();
       });
     }
+
+    // 4) 우측 Watchlist ↔ 하단 미니 판정 카드 세로 높이 드래그 스플리터 (100px ~ 65% · localStorage 저장)
+    const mvEl = document.getElementById('tvMiniVerdict');
+    const mvSplit = document.getElementById('tvMvSplit');
+    const watchEl = document.getElementById('tvWatch');
+    if (mvEl) {
+      mvEl.style.setProperty('--mv-h', `${mvHeight}px`);
+      mvEl.classList.toggle('is-collapsed', mvCollapsed);
+    }
+    if (mvSplit) mvSplit.classList.toggle('is-hidden', mvCollapsed);
+    if (mvSplit && mvEl && watchEl) {
+      mvSplit.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 || mvCollapsed) return;
+        e.preventDefault();
+        mvSplit.classList.add('is-dragging');
+        try { mvSplit.setPointerCapture?.(e.pointerId); } catch (_) {}
+        const onMove = (ev) => {
+          const rect = watchEl.getBoundingClientRect();
+          if (rect.height < 200) return;
+          const maxH = Math.max(140, Math.floor(rect.height * 0.65));
+          mvHeight = Math.max(100, Math.min(maxH, Math.round(rect.bottom - ev.clientY)));
+          mvEl.style.setProperty('--mv-h', `${mvHeight}px`);
+        };
+        const onUp = () => {
+          mvSplit.classList.remove('is-dragging');
+          try { localStorage.setItem(KEY_MV_HEIGHT, String(mvHeight)); } catch (_) {}
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+      });
+      mvSplit.addEventListener('dblclick', () => {
+        mvHeight = 210;
+        mvEl.style.setProperty('--mv-h', '210px');
+        try { localStorage.removeItem(KEY_MV_HEIGHT); } catch (_) {}
+      });
+    }
   }
 
   // ---------- 초기화 ----------
@@ -944,6 +993,10 @@
 
     // 트레이딩뷰 방식: 포인터 캡처로 도형 선택·핸들 드래그·몸통 이동 처리
     wrap.addEventListener('pointerdown', onPointerDown, true);
+    wrap.addEventListener('pointerleave', () => {
+      hoverShapeId = null;
+      hideShapeTip();
+    });
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerup', onPointerUp);
 
@@ -985,6 +1038,16 @@
       magnet = !magnet;
       e.currentTarget.classList.toggle('active', magnet);
     });
+    const btnLabels = document.getElementById('btnLabels');
+    if (btnLabels) {
+      btnLabels.classList.toggle('active', showLabels);
+      btnLabels.addEventListener('click', () => {
+        showLabels = !showLabels;
+        btnLabels.classList.toggle('active', showLabels);
+        try { localStorage.setItem(KEY_SHOW_LABELS, showLabels ? '1' : '0'); } catch (_) {}
+        rebuildPriceLines();
+      });
+    }
     // 종목 목록 접기/펼치기 & 전체화면 집중 모드 (리사이즈 즉시 강제 반영)
     const forceChartResize = () => {
       const doResize = () => {
@@ -1575,9 +1638,27 @@
     if (selectedId) selectShape(null);
   }
 
+  function hideShapeTip() {
+    const tip = document.getElementById('tvShapeTip');
+    if (tip) tip.classList.remove('show');
+  }
+  function showShapeTip(l, pt) {
+    const tip = document.getElementById('tvShapeTip');
+    if (!tip || !l || !wrap) return;
+    const desc = E.shapeDescription(l);
+    const rLbl = E.roleLabel ? E.roleLabel(l.role) : E.roleShort(l.role);
+    tip.innerHTML = `<div class="st-role">[${esc(rLbl)}] ${esc(U.TYPE_LABEL[l.type] || l.type)}</div>${desc ? `<div class="st-desc">${esc(desc)}</div>` : ''}`;
+    tip.classList.add('show');
+    const maxL = Math.max(8, wrap.clientWidth - tip.offsetWidth - 12);
+    const maxT = Math.max(8, wrap.clientHeight - tip.offsetHeight - 12);
+    tip.style.left = `${Math.max(8, Math.min(maxL, pt.x + 14))}px`;
+    tip.style.top = `${Math.max(8, Math.min(maxT, pt.y - tip.offsetHeight - 10))}px`;
+  }
+
   function onPointerMove(e) {
     const pt = localPt(e);
     if (drag) {
+      hideShapeTip();
       const dist = Math.hypot(pt.x - drag.startX, pt.y - drag.startY);
       if (dist > 3) drag.moved = true;
       if (!drag.moved) return;
@@ -1586,12 +1667,14 @@
       applyDrag(cur);
       return;
     }
-    if (tool !== 'none' || !wrap) return;
-    if (!inPane(pt)) { wrap.style.cursor = ''; return; }
+    if (tool !== 'none' || !wrap) { hoverShapeId = null; hideShapeTip(); return; }
+    if (!inPane(pt)) { wrap.style.cursor = ''; hoverShapeId = null; hideShapeTip(); return; }
     const hh = hitHandle(pt.x, pt.y);
-    if (hh) { wrap.style.cursor = hh.handle.cursor; return; }
+    if (hh) { wrap.style.cursor = hh.handle.cursor; hoverShapeId = hh.line.id; showShapeTip(hh.line, pt); return; }
     const hit = hitTest(pt.x, pt.y);
+    hoverShapeId = hit ? hit.id : null;
     wrap.style.cursor = hit ? (hit.type === 'hline' ? 'ns-resize' : 'move') : '';
+    if (hit) showShapeTip(hit, pt); else hideShapeTip();
   }
 
   function applyDrag(cur) {
@@ -1983,8 +2066,10 @@
     let badgeHtml = '';
     let ruleLabel = '기준';
     let ruleText = '';
+    let reasonText = '';
     if (j) {
       badgeHtml = U.roleBadge ? U.roleBadge(j.role_verdict) : `<span class="chip">${esc(j.role_verdict)}</span>`;
+      reasonText = j.role_reason || '';
       if (j.role_verdict === 'LONG_ACTIONABLE' || j.role_verdict === 'SHORT_ACTIONABLE') {
         ruleLabel = '철회 조건:';
         ruleText = j.downgrade_trigger || j.role_reason || '';
@@ -1996,19 +2081,37 @@
       badgeHtml = `<span class="role-badge rb-thermo">${esc(u.badge || '거시/선물')}</span>`;
       ruleLabel = '추적 축:';
       const thHit = (ledger.theses || []).find(t => (t.target_stocks || []).some(st => st.ticker === ticker));
-      ruleText = thHit ? thHit.invalidation_rule : `${u.group || '거시·선물'} 기준 지표 — 상단·하단 핵심 선 반응 추적`;
+      reasonText = thHit ? (thHit.premise || '') : `${u.group || '거시·선물'} 기준 지표로 시장 국면과 방향을 판독해요.`;
+      ruleText = thHit ? thHit.invalidation_rule : '주요 지지·저항 가격선 돌파/이탈 여부를 추적해요.';
     }
 
+    el.classList.toggle('is-collapsed', mvCollapsed);
+    el.style.setProperty('--mv-h', `${mvHeight}px`);
+    const mvSplit = document.getElementById('tvMvSplit');
+    if (mvSplit) mvSplit.classList.toggle('is-hidden', mvCollapsed);
+
     el.innerHTML = `
-      <div class="tv-mv-top">
+      <div class="tv-mv-head">
         <div class="tv-mv-sym"><b>${esc(ticker)}</b><span>${esc(u.name)}</span></div>
-        <div class="tv-mv-px">${E.fmtPrice(ticker, close)} <span class="${tone}">${E.fmtPct(chg, 2)}</span></div>
+        <div class="tv-mv-hright">
+          <div class="tv-mv-px">${E.fmtPrice(ticker, close)} <span class="${tone}">${E.fmtPct(chg, 2)}</span></div>
+          <button type="button" class="tv-mv-toggle" id="btnMvCollapse" title="${mvCollapsed ? '판정 카드 펼치기' : '판정 카드 접기'}">${mvCollapsed ? '▴' : '▾'}</button>
+        </div>
       </div>
-      <div class="tv-mv-meta">
-        ${badgeHtml}
-        ${th ? `<span class="tv-mv-thesis" title="${esc(th.title || th.id)}">${esc(th.target_scope || th.id)}</span>` : `<span class="tv-mv-thesis">${esc(u.group || '')}</span>`}
-      </div>
-      <div class="tv-mv-rule" title="${esc(ruleText)}"><b>${ruleLabel}</b>${esc(ruleText)}</div>`;
+      <div class="tv-mv-body">
+        <div class="tv-mv-meta">
+          ${badgeHtml}
+          ${th ? `<span class="tv-mv-thesis" title="${esc(th.title || th.id)}">${esc(th.target_scope || th.id)}</span>` : `<span class="tv-mv-thesis">${esc(u.group || '')}</span>`}
+        </div>
+        ${reasonText ? `<p class="tv-mv-reason">${esc(reasonText)}</p>` : ''}
+        <div class="tv-mv-rule"><b>${ruleLabel}</b>${esc(ruleText)}</div>
+      </div>`;
+
+    document.getElementById('btnMvCollapse')?.addEventListener('click', () => {
+      mvCollapsed = !mvCollapsed;
+      try { localStorage.setItem(KEY_MV_COLLAPSED, mvCollapsed ? '1' : '0'); } catch (_) {}
+      renderMiniVerdict();
+    });
   }
 
   // ---------- 캔버스 오버레이 렌더링 ----------
@@ -2058,72 +2161,74 @@
 
     for (const l of tickerLines()) {
       const col = shapeColor(l);
-      const sel = l.id === selectedId || l.id === highlightId;
-      ctx.lineWidth = sel ? 2.6 : 2;
-      ctx.strokeStyle = col; ctx.setLineDash([]);
+      const active = l.id === selectedId || l.id === highlightId || l.id === hoverShapeId;
+      const strokeCol = active ? col : hexA(col, 0.6);
+      const fillAlpha = active ? 0.14 : 0.06;
+      ctx.lineWidth = active ? 2 : 1.5;
+      ctx.strokeStyle = strokeCol; ctx.setLineDash([]);
       const lblTxt = E.shapeDescription(l);
+      const shortSummary = lblTxt ? `[${E.roleShort(l.role)}] ${lblTxt.length > 18 ? lblTxt.slice(0, 18) + '…' : lblTxt}` : `[${E.roleShort(l.role)}]`;
 
       if (l.type === 'hline') {
         const y = Y(l.price); if (y === null) continue;
-        // 드래그 중이거나 선택 중이면 캔버스에도 즉시 그려서 실시간 이동 표시
-        if (sel || (dragDraft && dragDraft.id === l.id)) {
+        if (active || (dragDraft && dragDraft.id === l.id)) {
           ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(paneW, y); ctx.stroke();
         }
-        const tag = (dragDraft && dragDraft.id === l.id) ? E.fmtPrice(ticker, l.price) : (lblTxt || E.roleShort(l.role));
-        label(tag, 8, y - 6, col);
+        if (dragDraft && dragDraft.id === l.id) {
+          label(E.fmtPrice(ticker, l.price), 8, y - 6, col, true);
+        } else if (showLabels) {
+          label(shortSummary, 8, y - 6, col, active);
+        }
       } else if (l.type === 'trend' || l.type === 'ray') {
         const x1 = Xd(l.p1.time), y1 = Y(l.p1.price), x2 = Xd(l.p2.time), y2 = Y(l.p2.price);
         if ([x1, y1, x2, y2].some(v => v === null)) continue;
         let xe = x2, ye = y2;
         if ((l.type === 'ray' || l.extend) && x2 !== x1) { xe = paneW; ye = y1 + (y2 - y1) * (xe - x1) / (x2 - x1); }
         ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(xe, ye); ctx.stroke();
-        if (lblTxt) label(lblTxt, x2 + 6, y2 - 8, col);
+        if (showLabels && lblTxt) label(shortSummary, x2 + 6, y2 - 8, col, active);
       } else if (l.type === 'channel' || l.type === 'channel2') {
         const g = channelGeom(l, Xd, Y, paneW);
         if (!g) continue;
-        // 1단 채널 채움 및 경계선
-        ctx.fillStyle = hexA(col, sel ? 0.18 : 0.12);
+        ctx.fillStyle = hexA(col, fillAlpha);
         ctx.beginPath(); ctx.moveTo(g.x1, g.y1); ctx.lineTo(g.xe, g.ye); ctx.lineTo(g.xe, g.yeb); ctx.lineTo(g.x1, g.y1b); ctx.closePath(); ctx.fill();
         ctx.beginPath(); ctx.moveTo(g.x1, g.y1); ctx.lineTo(g.xe, g.ye); ctx.moveTo(g.x1, g.y1b); ctx.lineTo(g.xe, g.yeb); ctx.stroke();
-        // 1단 채널 중앙선 (로그 차트에서 픽셀 중앙 = 정확한 기하평균)
-        ctx.setLineDash([4, 4]); ctx.globalAlpha = 0.55;
+        ctx.setLineDash([4, 4]); ctx.globalAlpha = active ? 0.55 : 0.35;
         ctx.beginPath(); ctx.moveTo(g.x1, (g.y1 + g.y1b) / 2); ctx.lineTo(g.xe, (g.ye + g.yeb) / 2); ctx.stroke();
         ctx.setLineDash([]); ctx.globalAlpha = 1;
 
-        // 이중 평행 채널(channel2): 2단 채널을 위/아래로 동일 비율 이어붙임!
         if (l.type === 'channel2' && g.y1c !== undefined) {
-          ctx.fillStyle = hexA(col, sel ? 0.12 : 0.06);
+          ctx.fillStyle = hexA(col, active ? 0.09 : 0.04);
           ctx.beginPath(); ctx.moveTo(g.x1, g.y1b); ctx.lineTo(g.xe, g.yeb); ctx.lineTo(g.xe, g.yec); ctx.lineTo(g.x1, g.y1c); ctx.closePath(); ctx.fill();
           ctx.beginPath(); ctx.moveTo(g.x1, g.y1c); ctx.lineTo(g.xe, g.yec); ctx.stroke();
-          ctx.setLineDash([4, 4]); ctx.globalAlpha = 0.5;
+          ctx.setLineDash([4, 4]); ctx.globalAlpha = active ? 0.5 : 0.3;
           ctx.beginPath(); ctx.moveTo(g.x1, (g.y1b + g.y1c) / 2); ctx.lineTo(g.xe, (g.yeb + g.yec) / 2); ctx.stroke();
           ctx.setLineDash([]); ctx.globalAlpha = 1;
         }
         const topLblY = l.type === 'channel2' && g.y2c !== undefined ? Math.min(g.y2, g.y2b, g.y2c) : Math.min(g.y2, g.y2b);
-        if (lblTxt) label(lblTxt, g.x2 + 6, topLblY - 6, col);
+        if (showLabels && lblTxt) label(shortSummary, g.x2 + 6, topLblY - 6, col, active);
       } else if (l.type === 'zone') {
         const x1 = Xd(l.t1), x2r = Xd(l.t2), yT = Y(Math.max(l.top, l.bottom)), yB = Y(Math.min(l.top, l.bottom));
         if ([x1, x2r, yT, yB].some(v => v === null)) continue;
         const x2 = l.extend ? paneW : x2r;
-        ctx.fillStyle = hexA(col, sel ? 0.20 : 0.12);
+        ctx.fillStyle = hexA(col, fillAlpha);
         ctx.fillRect(x1, yT, x2 - x1, yB - yT);
         ctx.setLineDash([6, 4]); ctx.strokeRect(x1, yT, x2 - x1, yB - yT); ctx.setLineDash([]);
-        if (lblTxt) label(lblTxt, x1 + 6, yT + 15, col);
+        if (showLabels && lblTxt) label(shortSummary, x1 + 6, yT + 15, col, active);
       } else if (l.type === 'triangle' && Array.isArray(l.points) && l.points.length >= 3) {
         const pts = l.points.slice(0, 3).map(p => ({ x: Xd(p.time), y: Y(p.price) }));
         if (pts.some(p => p.x === null || p.y === null)) continue;
-        ctx.fillStyle = hexA(col, sel ? 0.20 : 0.12);
+        ctx.fillStyle = hexA(col, fillAlpha);
         ctx.beginPath();
         ctx.moveTo(pts[0].x, pts[0].y); ctx.lineTo(pts[1].x, pts[1].y); ctx.lineTo(pts[2].x, pts[2].y);
         ctx.closePath(); ctx.fill(); ctx.stroke();
         pts.forEach(p => {
-          ctx.beginPath(); ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2);
-          ctx.fillStyle = col; ctx.fill();
+          ctx.beginPath(); ctx.arc(p.x, p.y, active ? 3.2 : 2.4, 0, Math.PI * 2);
+          ctx.fillStyle = strokeCol; ctx.fill();
         });
-        if (lblTxt) {
+        if (showLabels && lblTxt) {
           const cx = (pts[0].x + pts[1].x + pts[2].x) / 3;
           const topY = Math.min(pts[0].y, pts[1].y, pts[2].y);
-          label(lblTxt, Math.max(8, cx - 40), topY - 8, col);
+          label(shortSummary, Math.max(8, cx - 40), topY - 8, col, active);
         }
       } else if (l.type === 'fib') {
         const x1 = Xd(l.p1.time), x2 = Xd(l.p2.time);
@@ -2132,11 +2237,18 @@
         for (const lv of FIB_LEVELS) {
           const pr = l.p2.price + (l.p1.price - l.p2.price) * lv;
           const y = Y(pr); if (y === null) continue;
-          ctx.strokeStyle = lv === 0.618 || lv === 0.382 ? '#9A6B2F' : col;
-          ctx.lineWidth = lv === 0 || lv === 1 || lv === 0.618 ? 1.6 : 1;
+          const baseCol = lv === 0.618 || lv === 0.382 ? '#9A6B2F' : col;
+          ctx.strokeStyle = active ? baseCol : hexA(baseCol, 0.6);
+          ctx.lineWidth = lv === 0 || lv === 1 || lv === 0.618 ? (active ? 1.8 : 1.4) : 1;
           ctx.beginPath(); ctx.moveTo(lx, y); ctx.lineTo(rx, y); ctx.stroke();
-          ctx.fillStyle = ctx.strokeStyle;
-          ctx.fillText(`${lv} (${E.fmtPrice(ticker, pr)})`, lx + 4, y - 3);
+          if (showLabels) {
+            ctx.save();
+            ctx.globalAlpha = active ? 1 : 0.68;
+            ctx.font = '10.5px Pretendard, Malgun Gothic, sans-serif';
+            ctx.fillStyle = baseCol;
+            ctx.fillText(`${lv} (${E.fmtPrice(ticker, pr)})`, lx + 4, y - 3);
+            ctx.restore();
+          }
         }
       }
 
@@ -2214,14 +2326,24 @@
     ctx.restore();
   }
 
-  function label(text, x, y, col) {
+  function label(text, x, y, col, active = false) {
     const tc = themeColors();
-    const t = text.length > 32 ? text.slice(0, 31) + '…' : text;
-    const w = ctx.measureText(t).width + 12;
-    const yy = Math.max(18, y);
-    ctx.fillStyle = tc.lblBg; ctx.fillRect(x - 2, yy - 13, w, 18);
-    ctx.strokeStyle = tc.lblBd; ctx.lineWidth = 1; ctx.strokeRect(x - 2, yy - 13, w, 18);
-    ctx.fillStyle = col; ctx.fillText(t, x + 4, yy);
+    const t = text.length > 26 ? text.slice(0, 25) + '…' : text;
+    ctx.save();
+    ctx.font = '10.5px Pretendard, Malgun Gothic, sans-serif';
+    ctx.globalAlpha = active ? 1.0 : 0.68;
+    const w = ctx.measureText(t).width + 10;
+    const yy = Math.max(16, y);
+    ctx.fillStyle = isDark()
+      ? (active ? 'rgba(23,24,27,0.92)' : 'rgba(23,24,27,0.62)')
+      : (active ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.68)');
+    ctx.fillRect(x - 2, yy - 12, w, 16);
+    ctx.strokeStyle = tc.lblBd;
+    ctx.lineWidth = active ? 1 : 0.6;
+    ctx.strokeRect(x - 2, yy - 12, w, 16);
+    ctx.fillStyle = col;
+    ctx.fillText(t, x + 3, yy - 1);
+    ctx.restore();
   }
 
   // ---------- 가격축 라벨 + 서랍 목록 ----------

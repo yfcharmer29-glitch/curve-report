@@ -1186,28 +1186,79 @@ body.mode-chart .foot { display: none; }
 .tv-wchg.up, .tv-wc.up { color: var(--up); }
 .tv-wchg.down, .tv-wc.down { color: var(--down); }
 
-/* 우측 하단 미니 판정 요약 카드 (트레이딩뷰 심볼 요약 스타일) */
-.tv-mini-verdict {
-  flex: none; border-top: 1px solid var(--border); background: var(--surface);
-  padding: 9px 11px 10px; display: flex; flex-direction: column; gap: 5px;
-  min-width: 0;
+/* 우측 Watchlist ↔ 하단 미니 판정 카드 세로 높이 드래그 스플리터 */
+.tv-mv-split {
+  flex: none; height: 5px; width: 100%; cursor: row-resize; background: var(--border);
+  position: relative; transition: background .12s; touch-action: none; user-select: none;
 }
-.tv-mv-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; font-variant-numeric: tabular-nums; }
-.tv-mv-sym { display: flex; align-items: baseline; gap: 5px; min-width: 0; }
-.tv-mv-sym b { font-size: 13px; font-weight: 700; color: var(--text); }
-.tv-mv-sym span { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tv-mv-px { font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.tv-mv-split::before {
+  content: ""; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 30px; height: 2px; border-radius: 2px; background: var(--caption); opacity: 0.6;
+}
+.tv-mv-split::after { content: ""; position: absolute; inset: -3px 0; }
+.tv-mv-split:hover, .tv-mv-split.is-dragging { background: #2962FF; }
+.tv-mv-split:hover::before, .tv-mv-split.is-dragging::before { background: #FFFFFF; opacity: 0.9; }
+.tv-mv-split.is-hidden { display: none; }
+
+/* 우측 하단 미니 판정 요약 카드 (기본 210px 확대 · 내부 스크롤 · 하단 56px 워터마크 안전 여백) */
+.tv-mini-verdict {
+  flex: none; height: var(--mv-h, 210px); min-height: 100px; max-height: 65%;
+  background: var(--surface); display: flex; flex-direction: column;
+  min-width: 0; overflow: hidden;
+}
+.tv-mini-verdict.is-collapsed {
+  height: auto !important; min-height: 0 !important;
+}
+.tv-mini-verdict.is-collapsed .tv-mv-body { display: none; }
+.tv-mv-head {
+  flex: none; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 7px 11px 6px; border-bottom: 1px solid var(--border-row);
+  background: var(--bg); font-variant-numeric: tabular-nums;
+}
+.tv-mv-sym { display: flex; align-items: baseline; gap: 5px; min-width: 0; overflow: hidden; }
+.tv-mv-sym b { font-size: 13.5px; font-weight: 700; color: var(--text); white-space: nowrap; }
+.tv-mv-sym span { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv-mv-hright { display: flex; align-items: center; gap: 6px; flex: none; }
+.tv-mv-px { font-size: 12px; font-weight: 600; white-space: nowrap; }
 .tv-mv-px .up { color: var(--up); }
 .tv-mv-px .down { color: var(--down); }
-.tv-mv-meta { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; min-width: 0; }
-.tv-mv-thesis { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tv-mv-rule {
-  font-size: 11px; line-height: 1.45; color: var(--text);
-  background: var(--bg); border: 1px solid var(--border); border-radius: 5px;
-  padding: 5px 7px; word-break: keep-all; overflow-wrap: anywhere;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+.tv-mv-toggle {
+  width: 22px; height: 20px; border-radius: 4px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--muted); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  font: inherit; font-size: 11px; line-height: 1; padding: 0;
 }
-.tv-mv-rule b { color: var(--accent); font-weight: 600; margin-right: 3px; }
+.tv-mv-toggle:hover { color: var(--text); border-color: var(--accent); }
+.tv-mv-body {
+  flex: 1 1 0; min-height: 0; overflow-y: auto;
+  padding: 9px 12px 56px;
+  display: flex; flex-direction: column; gap: 7px;
+  scrollbar-width: thin; scrollbar-color: #D6D5CE transparent;
+}
+.tv-mv-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
+.tv-mv-thesis { font-size: 12px; font-weight: 500; color: var(--muted); word-break: keep-all; }
+.tv-mv-reason {
+  font-size: 12.5px; line-height: 1.5; color: var(--text);
+  word-break: keep-all; overflow-wrap: anywhere; margin: 0;
+}
+.tv-mv-rule {
+  font-size: 12.5px; line-height: 1.5; color: var(--text);
+  background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+  padding: 7px 9px; word-break: keep-all; overflow-wrap: anywhere;
+}
+.tv-mv-rule b { color: var(--accent); font-weight: 600; margin-right: 4px; }
+
+/* 차트 위 작도 호버 툴팁 (개체 설명 OFF일 때도 호버 시 전체 메모 확인) */
+.tv-shape-tip {
+  display: none; position: absolute; z-index: 12; pointer-events: none;
+  max-width: 280px; padding: 6px 9px; border-radius: 6px;
+  background: var(--surface); color: var(--text);
+  border: 1px solid var(--border); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  font-size: 11.5px; line-height: 1.48; word-break: keep-all; overflow-wrap: anywhere;
+}
+.tv-shape-tip.show { display: block; }
+.tv-shape-tip .st-role { display: inline-block; font-size: 10.5px; font-weight: 700; color: #2962FF; margin-bottom: 2px; }
+.tv-shape-tip .st-desc { color: var(--text); }
 
 /* 슬림 상단 종목 헤더 (기존 대비 절반 높이 → 메인 캔들 세로 공간 극대화) */
 .tv-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--surface); }

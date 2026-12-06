@@ -12,7 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="icon.svg">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-  <link rel="stylesheet" href="css/style.css?v=202612070724">
+  <link rel="stylesheet" href="css/style.css?v=202612070741">
 </head>
 <body>
   <header class="topbar">
@@ -70,6 +70,7 @@
                 <button type="button" class="tv-pill active" id="btnMA" title="20·50·100·200일 이동평균선">이평선</button>
                 <button type="button" class="tv-pill active" id="btnSwing" title="스윙 고점·저점 신호점">스윙점</button>
                 <button type="button" class="tv-pill active" id="btnMagnet" title="자석: 클릭한 점을 가까운 캔들 고가·저가에 자동 맞춤">자석</button>
+                <button type="button" class="tv-pill active" id="btnLabels" title="차트 위 작도 개체 설명 라벨 보이기/숨기기">개체 설명</button>
                 <button type="button" class="tv-pill" id="btnFit" title="전체 4년 보기">전체</button>
                 <button type="button" class="tv-pill" id="btnMaximize" title="차트만 크게 보기 (전체화면 집중 모드 · Esc 종료)">크게</button>
                 <span class="tv-saved" id="tvSaved"><i></i>저장됨</span>
@@ -135,6 +136,7 @@
                 <div class="chart-wrap" id="chartWrap">
                   <div id="chart"></div>
                   <canvas id="overlay"></canvas>
+                  <div class="tv-shape-tip" id="tvShapeTip"></div>
                 </div>
                 <div class="tv-hsplit" id="tvHSplit" title="위아래로 끌어 보조지표 높이 조절 (더블클릭 초기화)"></div>
                 <div class="tv-osc-stack" id="tvOscStack">
@@ -227,6 +229,7 @@
             <span class="r">변동%</span>
           </div>
           <div class="tv-watch-list" id="tvWatchList"></div>
+          <div class="tv-mv-split" id="tvMvSplit" title="위아래로 끌어 미니 판정 카드 높이 조절 (더블클릭 초기화)"></div>
           <div class="tv-mini-verdict" id="tvMiniVerdict"></div>
         </aside>
       </div>
@@ -278,13 +281,13 @@
   <div id="toast" class="toast"></div>
 
   <script src="vendor/lightweight-charts.js?v=202612051535"></script>
-  <script src="vendor/chart.js?v=202612070724"></script>
+  <script src="vendor/chart.js?v=202612070741"></script>
   <script src="data/sample_bundle.js?v=202612070724"></script>
   <script src="data/macro_dictionary.js?v=202612051535"></script>
   <script src="js/engine.js?v=202612070140"></script>
   <script src="js/components.js?v=202612070240"></script>
   <script src="js/report.js?v=202612070625"></script>
-  <script src="js/chart.js?v=202612070724"></script>
+  <script src="js/chart.js?v=202612070741"></script>
   <script src="js/portfolio.js?v=202612051535"></script>
   <script src="js/app.js?v=202612051535"></script>
 </body>
