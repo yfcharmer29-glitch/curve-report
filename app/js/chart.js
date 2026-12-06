@@ -81,8 +81,12 @@
         wb4yState = 'ready';
         if (chart && ticker) {
           loadSeries();
+          rebuildPriceLines();
           renderWatchlist();
           renderMiniVerdict();
+          renderDrawer();
+          syncFloatBar();
+          draw();
         }
       })
       .catch(() => { wb4yState = 'failed'; });
@@ -131,6 +135,89 @@
   const KEY_IND = 'cr_wb_indicators_v1';
   const KEY_IND_FOLD = 'cr_wb_ind_fold_v1';
   const KEY_WL_COLLAPSED = 'cr_wb_wl_collapsed_v1';
+  const KEY_OSC_RATIO = 'cr_wb_osc_ratio_v1';
+  const KEY_WL_WIDTH = 'cr_wb_wl_width_v1';
+  const KEY_DELETED_LINES = 'cr_deleted_line_ids_v1';
+  let userOscRatio = (() => {
+    const v = parseFloat(localStorage.getItem(KEY_OSC_RATIO) || '');
+    return (!isNaN(v) && v >= 0.15 && v <= 0.65) ? v : null;
+  })();
+  let wlWidth = (() => {
+    const v = parseInt(localStorage.getItem(KEY_WL_WIDTH) || '', 10);
+    return (!isNaN(v) && v >= 220 && v <= 520) ? v : 292;
+  })();
+
+  // 옛 도형 스키마(box/rect/line/trendline · Unix초 · 색상 누락) 완벽 정규화
+  const LEGACY_TYPE_MAP = { box: 'zone', rect: 'zone', rectangle: 'zone', fvg: 'zone', line: 'hline', horizontal: 'hline', trendline: 'trend' };
+  function normalizeTimeVal(v) {
+    if (v === null || v === undefined) return '';
+    if (typeof v === 'number' && isFinite(v)) {
+      const ms = v > 1e12 ? v : v * 1000;
+      return new Date(ms).toISOString().slice(0, 10);
+    }
+    const s = String(v).trim();
+    if (/^\d{9,13}$/.test(s)) {
+      const num = Number(s);
+      return new Date(num > 1e12 ? num : num * 1000).toISOString().slice(0, 10);
+    }
+    return s.slice(0, 10);
+  }
+  function normalizeLine(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const l = { ...raw };
+    l.ticker = E.resolveSymbol(l.ticker);
+    const tLow = String(l.type || '').toLowerCase();
+    l.type = LEGACY_TYPE_MAP[tLow] || tLow || 'hline';
+    l.color = l.color || TV_BLUE;
+    if (l.p1 && typeof l.p1 === 'object') l.p1 = { ...l.p1, time: normalizeTimeVal(l.p1.time), price: Number(l.p1.price) };
+    if (l.p2 && typeof l.p2 === 'object') l.p2 = { ...l.p2, time: normalizeTimeVal(l.p2.time), price: Number(l.p2.price) };
+    if (l.t1 !== undefined) l.t1 = normalizeTimeVal(l.t1);
+    if (l.t2 !== undefined) l.t2 = normalizeTimeVal(l.t2);
+    if (l.type === 'zone') {
+      if (l.t1 === undefined && l.p1) l.t1 = l.p1.time;
+      if (l.t2 === undefined && l.p2) l.t2 = l.p2.time;
+      if (l.top === undefined && l.p1 && l.p2) l.top = Math.max(l.p1.price, l.p2.price);
+      if (l.bottom === undefined && l.p1 && l.p2) l.bottom = Math.min(l.p1.price, l.p2.price);
+    }
+    if (Array.isArray(l.points)) {
+      l.points = l.points.map(pt => ({ time: normalizeTimeVal(pt.time), price: Number(pt.price) }));
+    }
+    return l;
+  }
+
+  // id 기준 안전한 localStorage 병합: 배포 시 사용자 작도를 절대 덮어쓰지 않으면서 누락/복구된 기본 선만 보강
+  function loadDeletedIds() {
+    try { return new Set(JSON.parse(localStorage.getItem(KEY_DELETED_LINES) || '[]') || []); } catch { return new Set(); }
+  }
+  function markDeletedId(id) {
+    if (!id) return;
+    const s = loadDeletedIds();
+    s.add(id);
+    try { localStorage.setItem(KEY_DELETED_LINES, JSON.stringify([...s].slice(-200))); } catch (_) {}
+  }
+  function mergeDefaultLinesSafely() {
+    const existing = (api.getLines() || []).map(normalizeLine).filter(Boolean);
+    const defs = ((S.DEFAULT_LINES && Array.isArray(S.DEFAULT_LINES.lines)) ? S.DEFAULT_LINES.lines : []).map(normalizeLine).filter(Boolean);
+    const deleted = loadDeletedIds();
+    const byId = new Set(existing.map(l => l.id).filter(Boolean));
+    let changed = false;
+    for (const dl of defs) {
+      if (!dl.id || byId.has(dl.id) || deleted.has(dl.id)) continue;
+      existing.push(clone(dl));
+      byId.add(dl.id);
+      changed = true;
+    }
+    if (changed) {
+      try {
+        localStorage.setItem('cr_lines_v2_mig', JSON.stringify({ version: 2, updated_at: new Date().toISOString(), lines: existing }));
+      } catch (_) {}
+      const curArr = api.getLines();
+      if (Array.isArray(curArr)) {
+        curArr.length = 0;
+        existing.forEach(x => curArr.push(x));
+      }
+    }
+  }
   const IND_DEFS = [
     { id: 'stoch5',  label: 'Stoch (5,3,3)',    kind: 'stoch', n: 5,  sk: 3,  sd: 3,  defaultOn: true },
     { id: 'stoch10', label: 'Stoch (10,6,6)',   kind: 'stoch', n: 10, sk: 6,  sd: 6,  defaultOn: true },
@@ -285,9 +372,45 @@
   };
   const dec = (t) => S.UNIVERSE[t]?.dec ?? 2;
   const roundP = (t, v) => { const f = Math.pow(10, dec(t)); return Math.round(v * f) / f; };
-  const tickerLines = () => api.getLines().filter(l => l.ticker === ticker).map(l => (dragDraft && dragDraft.id === l.id ? dragDraft : l));
-  const findLine = (id) => api.getLines().find(l => l.id === id);
+  const tickerLines = () => (api.getLines() || [])
+    .map(normalizeLine)
+    .filter(l => l && l.ticker === ticker)
+    .map(l => (dragDraft && dragDraft.id === l.id ? normalizeLine(dragDraft) : l));
+  const findLine = (id) => {
+    const found = (api.getLines() || []).find(l => l.id === id);
+    return found ? normalizeLine(found) : null;
+  };
   const shapeColor = (l) => l.color || TV_BLUE;
+
+  // 핵심 수정: 메인 차트 timeScale.visible=false일 때 LWC v4가 ts.width()=0을 반환하는 버그 원천 차단!
+  function getPaneDims() {
+    const w = wrap ? wrap.clientWidth : 0;
+    const h = wrap ? wrap.clientHeight : 0;
+    const ts = chart ? chart.timeScale() : null;
+    const tsW = ts ? ts.width() : 0;
+    const tsH = ts ? ts.height() : 0;
+    const rpsW = chart?.priceScale?.('right')?.width?.() || 72;
+    const paneW = tsW > 0 ? tsW : Math.max(0, w - rpsW);
+    const paneH = Math.max(0, h - tsH);
+    return { w, h, paneW, paneH, ts };
+  }
+
+  function rebuildPriceLines() {
+    if (!candle) return;
+    priceLines.forEach(pl => { try { candle.removePriceLine(pl); } catch (_) {} });
+    priceLines = [];
+    for (const l of tickerLines()) {
+      if (l.type !== 'hline') continue;
+      priceLines.push(candle.createPriceLine({
+        price: Number(l.price),
+        color: shapeColor(l),
+        lineWidth: 2,
+        lineStyle: 0,
+        axisLabelVisible: true,
+        title: E.roleShort(l.role),
+      }));
+    }
+  }
 
   const isDark = () => document.documentElement.dataset.theme === 'dark';
   function themeColors() {
@@ -339,7 +462,7 @@
 
       const oc = LWC.createChart(chartEl, {
         autoSize: true,
-        layout: { background: { type: 'solid', color: c.bg }, textColor: c.text, fontFamily: 'Pretendard, Malgun Gothic, Apple SD Gothic Neo, sans-serif', fontSize: 10 },
+        layout: { background: { type: 'solid', color: c.bg }, textColor: c.text, attributionLogo: false, fontFamily: 'Pretendard, Malgun Gothic, Apple SD Gothic Neo, sans-serif', fontSize: 10 },
         grid: { vertLines: { color: c.grid }, horzLines: { visible: false } },
         rightPriceScale: {
           borderColor: c.border,
@@ -359,7 +482,6 @@
       const loLv = isRsi ? 30 : 20;
       const bandColor = isRsi ? 'rgba(126, 87, 194, 0.09)' : 'rgba(41, 98, 255, 0.06)';
       const lineColK = isRsi ? '#7E57C2' : '#2962FF';
-      const lineColD = '#C27A2C';
 
       // 고정 0~100 범위 및 20~80(또는 30~70) 은은한 음영 밴드
       const bandHi = oc.addAreaSeries({
@@ -372,18 +494,12 @@
         priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false,
       });
 
+      // 스토캐스틱 3종은 %D 이평선 없이 Slow %K 단일 파동만 깔끔하게 렌더링
       const kSeries = oc.addLineSeries({
-        color: lineColK, lineWidth: 1.4,
+        color: lineColK, lineWidth: 1.5,
         priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: true,
         autoscaleInfoProvider: () => ({ priceRange: { minValue: 0, maxValue: 100 } }),
       });
-      let dSeries = null;
-      if (!isRsi) {
-        dSeries = oc.addLineSeries({
-          color: lineColD, lineWidth: 1.2,
-          priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false,
-        });
-      }
 
       // 80/20 또는 70/30 점선 기준선
       kSeries.createPriceLine({ price: hiLv, color: isRsi ? 'rgba(126,87,194,0.45)' : 'rgba(120,123,134,0.45)', lineWidth: 1, lineStyle: 2, axisLabelVisible: false, title: '' });
@@ -392,7 +508,7 @@
       oc.timeScale().subscribeVisibleLogicalRangeChange((rng) => syncLogicalRange(oid, rng));
       oc.subscribeCrosshairMove((param) => syncCrosshair(oid, param));
 
-      oscPanes[oid] = { el: paneEl, lblEl, chart: oc, kSeries, dSeries, bandHi, bandLo, hiLv, loLv, isRsi };
+      oscPanes[oid] = { el: paneEl, lblEl, chart: oc, kSeries, bandHi, bandLo, hiLv, loLv, isRsi };
     }
 
     // 메인 차트 시간축 → 모든 오실레이터 동기화
@@ -450,15 +566,20 @@
   function layoutChartPanes() {
     const area = document.getElementById('tvChartArea');
     const stack = document.getElementById('tvOscStack');
+    const hsplit = document.getElementById('tvHSplit');
     if (!area || !stack || !chart) return;
     const activeOsc = OSC_IDS.filter(id => indState[id] && oscPanes[id]);
     const availH = Math.max(320, area.clientHeight || 560);
-    // 초슬림 높이 비율 엄수: 3종=28%(30% 이내), 4종=34%(36% 이내)
+    // 기본 초슬림 비율(3종=28%, 4종=34%) 또는 사용자가 스플리터로 조절한 비율(15~65%) 적용
     const ratioByCnt = { 0: 0, 1: 0.14, 2: 0.21, 3: 0.28, 4: 0.34 };
-    const totalOscH = activeOsc.length ? Math.floor(availH * (ratioByCnt[activeOsc.length] || 0.28)) : 0;
+    const ratio = activeOsc.length
+      ? (userOscRatio !== null ? Math.max(0.15, Math.min(0.65, userOscRatio)) : (ratioByCnt[activeOsc.length] || 0.28))
+      : 0;
+    const totalOscH = activeOsc.length ? Math.floor(availH * ratio) : 0;
     const extraAxisH = activeOsc.length ? 16 : 0;
-    const basePaneH = activeOsc.length ? Math.max(36, Math.floor((totalOscH - extraAxisH) / activeOsc.length)) : 0;
+    const basePaneH = activeOsc.length ? Math.max(34, Math.floor((totalOscH - extraAxisH) / activeOsc.length)) : 0;
 
+    if (hsplit) hsplit.classList.toggle('is-hidden', activeOsc.length === 0);
     // 하단 오실레이터가 1개라도 켜져 있으면 메인 차트 X축 숨기고 맨 아래 오실레이터만 X축 표시
     chart.applyOptions({ timeScale: { visible: activeOsc.length === 0 } });
     stack.style.height = totalOscH ? `${totalOscH}px` : '0px';
@@ -512,7 +633,6 @@
           p.bandHi.setData(timesAll.map(t => ({ time: t, value: 80 })));
           p.bandLo.setData(timesAll.map(t => ({ time: t, value: 20 })));
           p.kSeries.setData(res.kArr);
-          p.dSeries.setData(res.dArr);
         }
       } else if (def.kind === 'rsi') {
         const res = calcRSI(curBars, def.n);
@@ -566,10 +686,9 @@
       if (def.kind === 'stoch') {
         const v = indMaps[def.id][t];
         const ks = v && v.k !== null ? v.k.toFixed(1) : '-';
-        const ds = v && v.d !== null ? v.d.toFixed(1) : '-';
-        valsHtml = `<span style="color:#2962FF">K ${ks}</span><span style="color:#C27A2C">D ${ds}</span>`;
+        valsHtml = `<span style="color:#2962FF">${ks}</span>`;
         const lbl = oscPanes[def.id]?.lblEl;
-        if (lbl) lbl.innerHTML = `${def.label} <span style="color:#2962FF;margin-left:4px">${ks}</span> <span style="color:#C27A2C">${ds}</span>`;
+        if (lbl) lbl.innerHTML = `${def.label} <span style="color:#2962FF;margin-left:4px">${ks}</span>`;
       } else if (def.kind === 'rsi') {
         const v = indMaps.rsi14[t];
         const rs = v !== undefined && v !== null ? v.toFixed(1) : '-';
@@ -608,9 +727,93 @@
     renderIndicatorLegend(lastHoverBar || curBars[curBars.length - 1]);
   }
 
+  function initSplitters() {
+    const shell = document.querySelector('.tv-shell');
+    if (shell) shell.style.setProperty('--wl-w', `${wlWidth}px`);
+
+    // 1) 수평 스플리터 (하단 보조지표 영역 위아래 높이 드래그 · 15~65% · localStorage 저장)
+    const hsplit = document.getElementById('tvHSplit');
+    if (hsplit) {
+      hsplit.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        const area = document.getElementById('tvChartArea');
+        if (!area) return;
+        e.preventDefault();
+        hsplit.classList.add('is-dragging');
+        try { hsplit.setPointerCapture?.(e.pointerId); } catch (_) {}
+        const onMove = (ev) => {
+          const rect = area.getBoundingClientRect();
+          if (rect.height < 120) return;
+          const distFromBottom = rect.bottom - ev.clientY;
+          userOscRatio = Math.max(0.15, Math.min(0.65, distFromBottom / rect.height));
+          layoutChartPanes();
+        };
+        const onUp = () => {
+          hsplit.classList.remove('is-dragging');
+          if (userOscRatio !== null) {
+            try { localStorage.setItem(KEY_OSC_RATIO, userOscRatio.toFixed(3)); } catch (_) {}
+          }
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+      });
+      hsplit.addEventListener('dblclick', () => {
+        userOscRatio = null;
+        try { localStorage.removeItem(KEY_OSC_RATIO); } catch (_) {}
+        layoutChartPanes();
+      });
+    }
+
+    // 2) 수직 스플리터 (우측 Watchlist 좌우 폭 드래그 · 220~520px · localStorage 저장)
+    const vsplit = document.getElementById('tvVSplit');
+    if (vsplit && shell) {
+      vsplit.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        vsplit.classList.add('is-dragging');
+        try { vsplit.setPointerCapture?.(e.pointerId); } catch (_) {}
+        const onMove = (ev) => {
+          const rect = shell.getBoundingClientRect();
+          wlWidth = Math.max(220, Math.min(520, Math.round(rect.right - ev.clientX)));
+          shell.style.setProperty('--wl-w', `${wlWidth}px`);
+          layoutChartPanes();
+        };
+        const onUp = () => {
+          vsplit.classList.remove('is-dragging');
+          try { localStorage.setItem(KEY_WL_WIDTH, String(wlWidth)); } catch (_) {}
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+      });
+      vsplit.addEventListener('dblclick', () => {
+        wlWidth = 292;
+        shell.style.setProperty('--wl-w', '292px');
+        try { localStorage.removeItem(KEY_WL_WIDTH); } catch (_) {}
+        layoutChartPanes();
+      });
+    }
+
+    // 3) Watchlist 섹션 일괄 접기/펼치기 버튼
+    const btnFoldAll = document.getElementById('btnFoldAll');
+    if (btnFoldAll) {
+      btnFoldAll.addEventListener('click', () => {
+        const secs = buildDynamicWatchSections();
+        const allCollapsed = secs.length > 0 && secs.every(s => !!wlCollapsed[s.id]);
+        for (const s of secs) wlCollapsed[s.id] = !allCollapsed;
+        try { localStorage.setItem(KEY_WL_COLLAPSED, JSON.stringify(wlCollapsed)); } catch (_) {}
+        renderWatchlist();
+      });
+    }
+  }
+
   // ---------- 초기화 ----------
   function init(_api) {
     api = _api;
+    mergeDefaultLinesSafely();
     wrap = document.getElementById('chartWrap');
     canvas = document.getElementById('overlay');
     ctx = canvas.getContext('2d');
@@ -618,7 +821,7 @@
 
     chart = LWC.createChart(document.getElementById('chart'), {
       autoSize: true,
-      layout: { background: { type: 'solid', color: c.bg }, textColor: c.text, fontFamily: 'Pretendard, Malgun Gothic, Apple SD Gothic Neo, sans-serif', fontSize: 12 },
+      layout: { background: { type: 'solid', color: c.bg }, textColor: c.text, attributionLogo: false, fontFamily: 'Pretendard, Malgun Gothic, Apple SD Gothic Neo, sans-serif', fontSize: 12 },
       grid: { vertLines: { color: c.grid }, horzLines: { color: c.grid } },
       rightPriceScale: { mode: logMode ? 1 : 0, borderColor: c.border, minimumWidth: 72, scaleMargins: { top: 0.05, bottom: 0.14 } },
       timeScale: { borderColor: c.border, rightOffset: 10, timeVisible: false },
@@ -835,6 +1038,7 @@
       }
     });
 
+    initSplitters();
     initFloatBar();
     initDialog();
     setTicker(ticker);
@@ -859,6 +1063,7 @@
   }
   function deleteShape(id) {
     pushUndo();
+    markDeletedId(id);
     if (selectedId === id) selectShape(null);
     api.saveLines(api.getLines().filter(l => l.id !== id));
   }
@@ -955,6 +1160,7 @@
     });
     lastHoverBar = curBars[n - 1] || null;
     updateOhlcBar(lastHoverBar);
+    rebuildPriceLines();
   }
 
   function applySwing() {
@@ -1115,8 +1321,8 @@
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   }
   function inPane(pt) {
-    const ts = chart.timeScale();
-    return pt.x >= 0 && pt.x <= ts.width() && pt.y >= 0 && pt.y <= wrap.clientHeight - ts.height();
+    const { paneW, paneH } = getPaneDims();
+    return pt.x >= 0 && pt.x <= paneW && pt.y >= 0 && pt.y <= paneH;
   }
   function toPoint(pt, useMagnet = true) {
     const lg = chart.timeScale().coordinateToLogical(pt.x);
@@ -1137,8 +1343,7 @@
 
   // ---------- 핸들(조절점) 계산 및 히트 판정 ----------
   function getHandles(l) {
-    const ts = chart.timeScale();
-    const paneW = ts.width();
+    const { paneW, ts } = getPaneDims();
     const X = (d) => ts.logicalToCoordinate(idxForCurDate(d));
     const Y = (p) => candle.priceToCoordinate(p);
     if (l.type === 'hline') {
@@ -1204,7 +1409,7 @@
   }
 
   function hitTest(px, py, maxD = 10) {
-    const ts = chart.timeScale(), paneW = ts.width();
+    const { paneW, ts } = getPaneDims();
     const X = (d) => ts.logicalToCoordinate(idxForCurDate(d));
     const Y = (p) => candle.priceToCoordinate(p);
     let best = null, bestD = maxD;
@@ -1505,12 +1710,9 @@
       badge.className = 'chip';
       badge.textContent = u.group;
     }
-    const arrange = st.ma50 > st.ma200 ? '50일선이 200일선 위 (정배열)' : '50일선이 200일선 아래 (역배열)';
     document.getElementById('tvStats').innerHTML = `
-      <span>52주 고점 대비 <b class="${st.fromHigh52 >= -5 ? 'up' : 'down'}">${E.fmtPct(st.fromHigh52)}</b></span>
-      <span>200일선 대비 <b class="${st.vs200 >= 0 ? 'up' : 'down'}">${E.fmtPct(st.vs200)}</b></span>
-      <span>이평선 배열 <b>${arrange}</b></span>
-      <span>가격 기준일 <b>${curDates[curDates.length - 1] || S.END}</b></span>`;
+      <span>52주고 <b class="${st.fromHigh52 >= -5 ? 'up' : 'down'}">${E.fmtPct(st.fromHigh52)}</b></span>
+      <span>200일선 <b class="${st.vs200 >= 0 ? 'up' : 'down'}">${E.fmtPct(st.vs200)}</b></span>`;
   }
 
   function updateOhlcBar(bar) {
@@ -1676,6 +1878,11 @@
     }).join('');
 
     visibleWatchTickers = navOrder;
+    const btnFold = document.getElementById('btnFoldAll');
+    if (btnFold) {
+      const allCol = sections.length > 0 && sections.every(s => !!wlCollapsed[s.id]);
+      btnFold.textContent = allCol ? '모두 펼치기' : '모두 접기';
+    }
     const el = document.getElementById('tvWatchList');
     el.innerHTML = html || '<div class="muted small" style="padding:14px">검색 결과가 없어요.</div>';
     el.querySelectorAll('[data-sec-toggle]').forEach(btn => btn.addEventListener('click', () => {
@@ -1740,15 +1947,15 @@
 
   function draw() {
     const dpr = window.devicePixelRatio || 1;
-    const w = wrap.clientWidth, h = wrap.clientHeight;
+    const { w, h, paneW, paneH, ts } = getPaneDims();
+    if (w <= 0 || h <= 0) return;
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
       canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
       canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
-    const ts = chart.timeScale(), paneW = ts.width(), paneH = h - ts.height();
-    if (paneW <= 0 || paneH <= 0) return;
+    if (paneW <= 0 || paneH <= 0 || !ts) return;
 
     const tc = themeColors();
     ctx.save();
@@ -1948,11 +2155,7 @@
 
   // ---------- 가격축 라벨 + 서랍 목록 ----------
   function refresh() {
-    priceLines.forEach(pl => candle.removePriceLine(pl)); priceLines = [];
-    for (const l of api.getLines().filter(x => x.ticker === ticker)) {
-      if (l.type !== 'hline') continue;
-      priceLines.push(candle.createPriceLine({ price: l.price, color: shapeColor(l), lineWidth: 2, lineStyle: 0, axisLabelVisible: true, title: E.roleShort(l.role) }));
-    }
+    rebuildPriceLines();
     renderWatchlist();
     renderMiniVerdict();
     renderHeader();
