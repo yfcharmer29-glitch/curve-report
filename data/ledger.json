@@ -919,11 +919,11 @@
     {
       "id": "TH_MAIN_CYBER",
       "role": "MAIN",
-      "title": "고금리·수출 규제 속 실적 확인형 사이버보안·AI 활용주 우위",
+      "title": "고금리·수출 규제 속 실적 확인형 순수 사이버보안 우위",
       "direction": "LONG",
-      "target_scope": "사이버보안·실적 AI 소프트웨어",
+      "target_scope": "순수 사이버보안",
       "macro_stance": "HIGHER_FOR_LONGER",
-      "premise": "미 2년물 4.86%·실질금리 상승과 AI 부채 사슬 압박, 대중 반도체 규제·엔비디아 10-Q 지연이 하드웨어 변동성을 키우는 사이, 필수 보안 예산과 가벼운 현금흐름이 확인된 사이버보안·AI 활용주로 자금이 집중돼요.",
+      "premise": "미 2년물 4.86%·실질금리 상승과 대중 반도체 규제·엔비디아 10-Q 지연이 하드웨어 변동성을 키우는 사이, NSA 양자내성 경고와 필수 보안 예산 집행이 확인된 순수 사이버보안 3대장(PANW·FTNT·CRWD)으로 자금이 집중돼요. 과열 이격의 OKTA는 보류 대기, ANT·IGV는 AI 모델의 기존 SaaS 잠식 대비 보안 방어력 비교 온도계로 추적해요.",
       "target_stocks": [
         {
           "ticker": "PANW",
@@ -931,26 +931,14 @@
         },
         {
           "ticker": "FTNT",
-          "reason": "200일선 +32.3%·1M RS +38.8% 고마진 보안 피어"
+          "reason": "200일선 +32.3%·1M RS +38.8% 고마진·저이격 보안 피어"
         },
         {
           "ticker": "CRWD",
           "reason": "트랙 D 거래대금 #23·200일선 +46.9% 엔드포인트 보안 주도"
-        },
-        {
-          "ticker": "ABNB",
-          "reason": "설비투자 부담이 적은 플랫폼 현금흐름·자사주 매입 여력"
-        },
-        {
-          "ticker": "U",
-          "reason": "200일선 +48.1%·AI 광고·엔진 수익화 가속"
-        },
-        {
-          "ticker": "OKTA",
-          "reason": "200일선 +66.3%·영업이익 흑자 신원보안 강세"
         }
       ],
-      "invalidation_rule": "PANW 지지 박스($390) 2거래일 연속 종가 이탈 또는 핵심 보안주 실적 추정치 하향 시 즉시 철회해요.",
+      "invalidation_rule": "PANW 지지 박스($390) 2거래일 연속 종가 이탈 또는 핵심 보안주(PANW·FTNT·CRWD) 실적 추정치 하향 시 즉시 철회해요.",
       "linked_chart_ids": [
         "ln_panw_box"
       ],
@@ -969,7 +957,41 @@
         {
           "date": "2026-12-07",
           "status": "강화",
-          "note": "전수 대개편: PANW·FTNT·CRWD·ABNB·U·OKTA 6종 정예 롱 편제 완료"
+          "note": "최종 정예화: 순수 보안 3종(PANW·FTNT·CRWD) 압축(OKTA 초고이격 보류, ANT·IGV 비교 온도계), 플랫폼주는 TH_SUB_CASH_PLATFORM으로 분리"
+        }
+      ]
+    },
+    {
+      "id": "TH_SUB_CASH_PLATFORM",
+      "role": "SUB",
+      "title": "가벼운 설비·현금창출 플랫폼(ABNB·U) 선별 우위",
+      "direction": "LONG",
+      "target_scope": "가벼운 설비·현금창출 플랫폼",
+      "macro_stance": "HIGHER_FOR_LONGER",
+      "premise": "AI 데이터센터 대규모 설비투자·부채 부담에서 자유롭고 자체 현금흐름과 마진 레버리지로 버는 가벼운 플랫폼(ABNB·U)으로 자금이 선별 유입돼요. APP·PLTR은 200일선/50일선 돌파 확인 대기(보류), RCL은 고금리 속 미국 상위 소비·여행 체력 보조 온도계로 함께 추적해요.",
+      "target_stocks": [
+        {
+          "ticker": "ABNB",
+          "reason": "200일선 +18.0%·설비투자 부담 없는 현금흐름·자사주 매입 여력"
+        },
+        {
+          "ticker": "U",
+          "reason": "200일선 +48.1%·1M RS +18.9%·EPS 가속 +79% AI 광고·엔진 수익화"
+        }
+      ],
+      "invalidation_rule": "ABNB 50일선($172.5)·U 50일선($45.4) 동반 2거래일 연속 종가 이탈 또는 소비 체력 온도계(RCL) 급락·예약/광고 성장 둔화 공시 시 즉시 철회해요.",
+      "linked_chart_ids": [],
+      "status": "유지",
+      "started_at": "2026-12-07",
+      "asof": "2026-12-04",
+      "days_active": 1,
+      "box_state": null,
+      "box_history": [],
+      "history": [
+        {
+          "date": "2026-12-07",
+          "status": "유지",
+          "note": "TH_MAIN_CYBER에서 플랫폼 축 분리 신설: ABNB·U 롱 후보, APP·PLTR 보류 대기, RCL 소비 체력 보조 온도계 연결"
         }
       ]
     },
@@ -980,14 +1002,14 @@
       "direction": "LONG",
       "target_scope": "전력망 시공·전기 인력",
       "macro_stance": "HIGHER_FOR_LONGER",
-      "premise": "하원 송전선 인허가 개혁법(249-176) 통과가 고금리에도 전력망 시공 가시성을 열었으나, 하위 피어(STRL·FIX·MTZ)는 200일선 아래로 무너져 200일선에 안착한 대장주 PWR 중심으로 정예 추적해요.",
+      "premise": "부채 의존 네오클라우드가 아닌 인허가 개혁법(하원 249-176 통과)·북미 전력망 교체 수혜 축으로, AI 부채 사슬 하방 시나리오(TH_SUB_AI_DEBT_SHORT: CRWV·ORCL)와 수익원·재무 구조가 명확히 구분돼요. 하위 피어(STRL·FIX·MTZ)는 200일선 아래로 무너져 200일선에 안착한 대장주 PWR 단독으로 정예 추적해요.",
       "target_stocks": [
         {
           "ticker": "PWR",
           "reason": "시공 섹터 유일 200일선(+2.4%)·50일선(+5.3%) 동시 안착, 1M RS +13.9%"
         }
       ],
-      "invalidation_rule": "PWR가 200일선 논리 철회선($638.22) 아래로 2거래일 연속 종가 이탈하면 즉시 철회해요.",
+      "invalidation_rule": "PWR가 200일선($638.2) 아래로 2거래일 연속 종가 이탈하거나 AI 부채 경색이 북미 전력망 시공 발주 취소로 전이되면 즉시 철회해요.",
       "linked_chart_ids": [
         "ln_pwr_inval"
       ],
@@ -1006,7 +1028,7 @@
         {
           "date": "2026-12-07",
           "status": "유지",
-          "note": "전수 대개편: 200일선 붕괴 STRL·FIX·MTZ 제외, PWR 단독 대장주 집중(EME 보류 대기)"
+          "note": "전수 정예화: 부채 의존 네오클라우드(CRWV·ORCL 숏)와 경계선 명시, PWR 단독 집중 및 200일선($638.2)·발주 취소 전이 철회 기준 보강"
         }
       ]
     },
@@ -1169,7 +1191,7 @@
   "exclusivity_check": {
     "passed": true,
     "active_main": 1,
-    "active_sub": 3,
+    "active_sub": 4,
     "conflicts": []
   },
   "weekly_predictions": [
@@ -1272,7 +1294,7 @@
       "track": "A",
       "role_verdict": "LONG_ACTIONABLE",
       "direction": "LONG",
-      "linked_thesis_id": "TH_MAIN_CYBER",
+      "linked_thesis_id": "TH_SUB_CASH_PLATFORM",
       "role_reason": "200일선 +18.0%·1M RS +3.4%, 설비투자 부담 없는 현금흐름·자사주 매입 여력 유지",
       "signal_link": "",
       "upgrade_trigger": "이미 롱 후보",
@@ -1285,7 +1307,7 @@
       "track": "A",
       "role_verdict": "LONG_ACTIONABLE",
       "direction": "LONG",
-      "linked_thesis_id": "TH_MAIN_CYBER",
+      "linked_thesis_id": "TH_SUB_CASH_PLATFORM",
       "role_reason": "200일선 +48.1%·1M RS +18.9%·EPS 가속 +79%, AI 광고·엔진 수익화 전환 확인",
       "signal_link": "",
       "upgrade_trigger": "이미 롱 후보",
@@ -1294,28 +1316,15 @@
       "asof": "2026-12-07"
     },
     {
-      "symbol": "OKTA",
-      "track": "A",
-      "role_verdict": "LONG_ACTIONABLE",
-      "direction": "LONG",
-      "linked_thesis_id": "TH_MAIN_CYBER",
-      "role_reason": "200일선 +66.3%·1M RS +20.6%·영업이익률 +10% 흑자, 신원인증 보안 수요 급증 확인",
-      "signal_link": "",
-      "upgrade_trigger": "이미 롱 후보",
-      "downgrade_trigger": "50일선($203.4) 이탈 시 과열 소화 보류 전환",
-      "source": "주간 스캐너 통과",
-      "asof": "2026-12-07"
-    },
-    {
       "symbol": "PWR",
       "track": "A",
       "role_verdict": "LONG_ACTIONABLE",
       "direction": "LONG",
       "linked_thesis_id": "TH_SUB_POWER",
-      "role_reason": "200일선 +2.4%·50일선 +5.3%·1M RS +13.9%, 하원 송전선 인허가 개혁법 통과 속 시공 섹터 유일 200일선 안착 대장주",
+      "role_reason": "200일선 +2.4%·50일선 +5.3%·1M RS +13.9%, 부채 의존 네오클라우드가 아닌 인허가 개혁법·북미 전력망 교체 수혜 시공 대장주",
       "signal_link": "",
       "upgrade_trigger": "이미 롱 후보",
-      "downgrade_trigger": "200일선 논리 철회선($638.2) 2거래일 연속 종가 이탈 시 시나리오 철회",
+      "downgrade_trigger": "200일선($638.2) 2거래일 연속 종가 이탈 또는 AI 부채 경색의 시공 발주 취소 전이 시 즉시 철회",
       "source": "이관(시공·전기)",
       "asof": "2026-12-07"
     },
@@ -1493,12 +1502,25 @@
       "track": "A",
       "role_verdict": "THERMOMETER",
       "direction": "NEUTRAL",
-      "linked_thesis_id": null,
-      "role_reason": "200일선 +14.7%·50일선 +9.9% 강세 유지 — 고금리 속 미국 상위 소비·여행 체력 대표 온도계 1종 정예화",
-      "signal_link": "미국 소비·레저 경기 체력 온도계",
+      "linked_thesis_id": "TH_SUB_CASH_PLATFORM",
+      "role_reason": "200일선 +14.7%·50일선 +9.9% 강세 유지 — 고금리 속 현금창출 플랫폼(ABNB 등)의 미국 상위 소비·여행 체력을 점검하는 보조 온도계",
+      "signal_link": "현금창출 플랫폼(TH_SUB_CASH_PLATFORM) 소비·여행 체력 보조 온도계",
       "upgrade_trigger": "1M RS +5% 이상 돌파 및 소비 경기 확산 확인 시 LONG_ACTIONABLE 승격 검토",
       "downgrade_trigger": "50일선($299.9) 이탈 시 소비 둔화 경계",
       "source": "이관(금리 고점 후보)",
+      "asof": "2026-12-07"
+    },
+    {
+      "symbol": "OKTA",
+      "track": "A",
+      "role_verdict": "WATCH_ONLY",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": "TH_MAIN_CYBER",
+      "role_reason": "영업이익률 +10% 흑자·신원보안 수요 강세는 유효하나 200일선 +66.3% 초고이격 부담 — 보안 롱 3종(PANW·FTNT·CRWD) 압축에 따라 이격 소화 보류 대기",
+      "signal_link": "",
+      "upgrade_trigger": "50일선($203.4) 부근 눌림 지지 확인 또는 이격 소화 후 거래량 동반 재돌파 시 TH_MAIN_CYBER LONG_ACTIONABLE 승격",
+      "downgrade_trigger": "50일선($203.4) 2거래일 연속 종가 이탈 시 제외 검토",
+      "source": "주간 스캐너 통과",
       "asof": "2026-12-07"
     },
     {
@@ -1519,10 +1541,10 @@
       "track": "B",
       "role_verdict": "WATCH_ONLY",
       "direction": "NEUTRAL",
-      "linked_thesis_id": "TH_MAIN_CYBER",
+      "linked_thesis_id": "TH_SUB_CASH_PLATFORM",
       "role_reason": "1M RS +43.6%·영업이익률 78.1% 폭발적이나 200일선 -4.0% 직전 문턱 — 200일선 종가 돌파 확인 대기",
       "signal_link": "",
-      "upgrade_trigger": "200일선($403.6) 거래량 동반 종가 돌파 안착 시 TH_MAIN_CYBER LONG_ACTIONABLE 승격",
+      "upgrade_trigger": "200일선($403.6) 거래량 동반 종가 돌파 안착 시 TH_SUB_CASH_PLATFORM LONG_ACTIONABLE 승격",
       "downgrade_trigger": "50일선($322.6) 이탈 시 반등 실패로 제외 검토",
       "source": "이관·스캐너 통과",
       "asof": "2026-12-07"
@@ -1532,10 +1554,10 @@
       "track": "A",
       "role_verdict": "WATCH_ONLY",
       "direction": "NEUTRAL",
-      "linked_thesis_id": "TH_MAIN_CYBER",
+      "linked_thesis_id": "TH_SUB_CASH_PLATFORM",
       "role_reason": "200일선 +14.3%·매출 +87%·영업이익률 45.6% 우량하나 50일선 -2.1% 숨고르기 구간 — 재돌파 확인 대기",
       "signal_link": "",
-      "upgrade_trigger": "50일선($181.7) 거래량 동반 종가 재돌파 시 TH_MAIN_CYBER LONG_ACTIONABLE 승격",
+      "upgrade_trigger": "50일선($181.7) 거래량 동반 종가 재돌파 시 TH_SUB_CASH_PLATFORM LONG_ACTIONABLE 승격",
       "downgrade_trigger": "200일선($155.6) 이탈 시 보류 철회",
       "source": "주간 스캐너 통과",
       "asof": "2026-12-07"
@@ -1569,13 +1591,13 @@
     {
       "symbol": "ICLR",
       "track": "A",
-      "role_verdict": "WATCH_ONLY",
+      "role_verdict": "PRUNE",
       "direction": "NEUTRAL",
       "linked_thesis_id": null,
-      "role_reason": "200일선 +42.4%·1M RS +7.1%로 비AI 헬스케어 자금 확산 후보 — 다만 활성 시나리오 미연결로 실적 확인 대기",
+      "role_reason": "200일선 +42.4%이나 활성 시나리오 미연결 고아 종목 정리 — 옛 작도 백업 보관 후 차트 작업대 제외",
       "signal_link": "",
-      "upgrade_trigger": "헬스케어 자금 유입 지속 + 차기 수주잔고 상향 확인 시 신규 비AI SUB 시나리오 승격 검토",
-      "downgrade_trigger": "50일선($188.1) 이탈 시 제외 처리",
+      "upgrade_trigger": "헬스케어·CRO 신규 시나리오 편성 및 차기 수주잔고 상향 확인 시 재심사",
+      "downgrade_trigger": "차트 작업대 제외·옛 선 아카이브",
       "source": "이관(추가 관찰)",
       "asof": "2026-12-07"
     },
@@ -1858,7 +1880,7 @@
       "role_verdict": "PRUNE",
       "direction": "NEUTRAL",
       "linked_thesis_id": null,
-      "role_reason": "1M RS -1.7% 둔화, 동일 CRO 섹터 ICLR 1종으로 정예화",
+      "role_reason": "1M RS -1.7% 둔화 및 활성 시나리오 미연결 CRO 섹터 정리",
       "signal_link": "",
       "upgrade_trigger": "RS 양전 시 재심사",
       "downgrade_trigger": "차트 작업대 제외·옛 선 아카이브",
@@ -2074,9 +2096,16 @@
     {
       "date": "2026-12-07",
       "symbol": "OKTA",
+      "from_role": "LONG_ACTIONABLE",
+      "to_role": "WATCH_ONLY",
+      "reason": "200일선 +66.3% 초고이격 부담으로 보안 롱 3종(PANW·FTNT·CRWD) 압축, 50일선 눌림·이격 소화 보류 대기"
+    },
+    {
+      "date": "2026-12-07",
+      "symbol": "ICLR",
       "from_role": "WATCH_ONLY",
-      "to_role": "LONG_ACTIONABLE",
-      "reason": "200일선 +66.3%·영업이익 흑자로 보안 롱 정식 승격"
+      "to_role": "PRUNE",
+      "reason": "활성 시나리오 미연결 고아 종목 정리 — 옛 작도 백업 보관 후 차트 작업대 제외"
     }
   ]
 }

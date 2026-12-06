@@ -193,17 +193,18 @@ def check_exclusivity(theses: list) -> dict:
     복수 시나리오 방향 배타 & 매크로 전제 충돌 검사기 (감사관 12번 규칙의 코드 강제판).
     - 금지 1: 동일 target_scope(또는 동일 대표 종목)에 LONG과 SHORT 동시 주장
     - 금지 2: 정면 충돌하는 macro_stance(매파 고금리 vs 비둘기 금리급락) 동시 전제
-    - 규칙 3: MAIN 시나리오는 최대 1개, SUB 시나리오는 최대 3개
+    - 규칙 3: MAIN 시나리오는 최대 1개, SUB 시나리오는 방향성(LONG/SHORT) 최대 3개(관망 NEUTRAL 포함 최대 4개)
     """
     active_t = [t for t in (theses or []) if t.get("status") not in ("훼손(철회)", "적중(완료)", "폐기")]
     conflicts = []
 
     mains = [t["id"] for t in active_t if t.get("role") == "MAIN"]
     subs = [t["id"] for t in active_t if t.get("role") == "SUB"]
+    dir_subs = [t["id"] for t in active_t if t.get("role") == "SUB" and str(t.get("direction", "")).upper() in ("LONG", "SHORT")]
     if len(mains) > 1:
         conflicts.append({"code": "MULTIPLE_MAIN", "message": f"대표 시나리오(MAIN)가 2개 이상입니다: {mains}"})
-    if len(subs) > 3:
-        conflicts.append({"code": "TOO_MANY_SUB", "message": f"추가 시나리오(SUB)가 3개를 초과했습니다({len(subs)}개): {subs}"})
+    if len(dir_subs) > 3 or len(subs) > 4:
+        conflicts.append({"code": "TOO_MANY_SUB", "message": f"추가 시나리오(SUB)가 허용 범위(방향성 최대 3개·관망 포함 최대 4개)를 초과했습니다({len(subs)}개): {subs}"})
 
     # 1) 동일 섹터·자산군 LONG vs SHORT 충돌 검사
     for i in range(len(active_t)):

@@ -1,7 +1,7 @@
 {
   "archived_at": "2026-12-07",
   "reason": "전수 종목 대개편 PRUNE 종목 구 작도 분리 보관",
-  "count": 13,
+  "count": 14,
   "lines": [
     {
       "id": "leg_04fhwby",
@@ -228,6 +228,25 @@
         "price": 214.49
       },
       "extend": true
+    },
+    {
+      "id": "leg_oy4nwvp",
+      "ticker": "ICLR",
+      "role": "가설검증",
+      "note": "기존 차트 작업대에서 이관된 선",
+      "color": "#2f7de1",
+      "migrated": true,
+      "type": "ray",
+      "p1": {
+        "time": "2026-03-19",
+        "price": 95.75
+      },
+      "p2": {
+        "time": "2026-10-14",
+        "price": 163.54
+      },
+      "extend": true
     }
-  ]
+  ],
+  "updated_at": "2026-12-07"
 }

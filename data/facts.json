@@ -53,15 +53,21 @@
   ],
   "sectors": [
     {
-      "sector": "사이버보안 · 실적 AI 활용 (롱)",
+      "sector": "순수 사이버보안 (롱)",
       "etf": "IGV",
       "peers": [
         "PANW",
         "FTNT",
         "CRWD",
+        "OKTA"
+      ]
+    },
+    {
+      "sector": "현금창출 플랫폼 (롱)",
+      "etf": null,
+      "peers": [
         "ABNB",
         "U",
-        "OKTA",
         "APP",
         "PLTR"
       ]
@@ -6894,45 +6900,6 @@
       "status": "채널 상단 돌파"
     },
     {
-      "line_id": "leg_oy4nwvp",
-      "ticker": "ICLR",
-      "type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 186.9585,
-      "close": 215.42,
-      "confirm_days": 2,
-      "box_state": null,
-      "box_state_label": null,
-      "distance_pct": 15.22,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 217.16,
-          "low": 202.69,
-          "close": 211.5
-        },
-        {
-          "time": "2026-12-03",
-          "high": 218.0,
-          "low": 209.5,
-          "close": 211.76
-        },
-        {
-          "time": "2026-12-04",
-          "high": 216.77,
-          "low": 211.14,
-          "close": 215.42
-        }
-      ],
-      "recent_events": [],
-      "status": "위에서 유지"
-    },
-    {
       "line_id": "leg_hefrqrb",
       "ticker": "MU",
       "type": "ray",
@@ -8464,25 +8431,6 @@
       "status": "채널 상단 돌파",
       "state": "BREAKOUT_UP",
       "state_label": "상단 종가 돌파",
-      "recent_events": []
-    },
-    {
-      "id": "leg_oy4nwvp",
-      "symbol": "ICLR",
-      "shape_type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 215.42,
-        "distance_pct": 15.22,
-        "level": 186.9585
-      },
-      "status": "위에서 유지",
-      "state": null,
-      "state_label": null,
       "recent_events": []
     },
     {

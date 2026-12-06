@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated_at": "2026-12-07T02:40:00+09:00",
+  "updated_at": "2026-12-07T06:16:08+09:00",
   "migrated_from": "D/draw.json (2026-12-02)",
   "lines": [
     {
@@ -186,24 +186,6 @@
       },
       "offset": -157.0297,
       "extend": false
-    },
-    {
-      "id": "leg_oy4nwvp",
-      "ticker": "ICLR",
-      "role": "가설검증",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "color": "#2f7de1",
-      "migrated": true,
-      "type": "ray",
-      "p1": {
-        "time": "2026-03-19",
-        "price": 95.75
-      },
-      "p2": {
-        "time": "2026-10-14",
-        "price": 163.54
-      },
-      "extend": true
     },
     {
       "id": "leg_hefrqrb",

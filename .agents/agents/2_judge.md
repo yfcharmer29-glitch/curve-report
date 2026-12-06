@@ -19,7 +19,7 @@ model: Gemini 4 Neon
 - **⑤ 근거 분리:** `supporting_ids`(3~5개)와 `dissenting_ids`(1~2개) 명시.
 
 ### 2. 복수 시나리오(Active Theses) 관리 & 방향 배타 자체 검수 (`thesis_updates`)
-- 특정 과거 섹터에 얽매이지 않고, 현재 매크로 + 내러티브 + **정치/정책 이해관계**상 가장 설득력 있는 **대표 시나리오(`MAIN` 1개)**와 **추가 시나리오(`SUB` 0~3개)**를 유연하게 운영한다.
+- 특정 과거 섹터에 얽매이지 않고, 현재 매크로 + 내러티브 + **정치/정책 이해관계**상 가장 설득력 있는 **대표 시나리오(`MAIN` 1개)**와 **추가 시나리오(`SUB` 방향성 0~3개, 관망 포함 최대 4개)**를 유연하게 운영한다.
 - 각 시나리오는 `id`, `role`, `title`, `direction`(`LONG`/`SHORT`/`NEUTRAL`), `target_scope`, `macro_stance`, `premise`(매크로+내러티브+정치/정책 이해관계), `target_stocks[]`, `invalidation_rule`, `linked_chart_ids[]`, `status`(`유지`/`강화`/`휩쏘 방어`/`약화`/`적중(완료)`/`훼손(철회)`)를 반드시 갖춘다.
 - **방향 배타 금지 원칙 (필수 자체 점검):**
   1) 동일 `target_scope`(섹터·자산군)에 `LONG`과 `SHORT`를 동시에 유지·추가하지 않는다.
