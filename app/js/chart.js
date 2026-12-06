@@ -2272,7 +2272,7 @@
           <span class="wl-btns"><button class="btn xs" data-edit="${l.id}">수정</button> <button class="btn xs danger" data-del="${l.id}">삭제</button></span>
         </div>
         <div class="wl-meta"><span class="wl-date">${esc(dateTag)}</span></div>
-        <div class="wl-note">${esc(desc || '(설명 없음 — 수정 버튼으로 왜 그렸는지 적어 보세요)')}</div>
+        <div class="wl-note">${esc(desc || '(작도 의도 메모 없음 — 수정 버튼으로 시나리오 메모를 적어 보세요)')}</div>
         ${l.whipsaw_rule ? `<div class="wl-rule muted small">규칙: ${esc(l.whipsaw_rule)}</div>` : ''}
         <div>${U.toneChip(j.status, j.tone)}</div>
       </div>`;

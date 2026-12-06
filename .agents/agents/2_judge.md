@@ -32,9 +32,13 @@ model: Gemini 4 Neon
   2) 활성 시나리오들끼리 `macro_stance`(매크로 전제, 예: 인플레·고금리 vs 디스인플레·금리급락)가 정면 충돌하지 않게 한다.
   - 충돌이 발생하면 기존 시나리오를 먼저 `훼손(철회)`하거나 새 주장을 기각한다.
 
-### 3. 사용자 차트 작도(선·박스·삼각형) 및 직접 설명(`description`) 1순위 인과 판독 (`chart_causal_verdict`)
-`facts.json`의 `chart_line_signals[]` 및 `line_hits[]`(7종 역할: `support` · `resistance` · `breakout` · `invalidation` · `convergence` · `liquidity_fvg` · `target`, 박스 5상태 + 삼각형 5상태: `IN_TRIANGLE` · `NEAR_APEX` · `BREAKOUT_UP` · `BREAKDOWN` · `WHIPSAW_RECOVERED`)와 사용자가 직접 적은 **`description` 원문**·`thesis_id`·`whipsaw_rule`을 기계적 이동평균선보다 **최우선 1순위 판정 기준**으로 판독한다:
-- **인과 판정 객체(`chart_causal_verdict[]`) 필수 작성:** 해당 종목·선물(`NQ=F`, `ES=F` 등)에 사용자가 `description`을 적어둔 활성 작도가 있으면 각 도형마다 `line_id`, `symbol`, `role_label`, `user_intent`(사용자 설명 핵심 요약), `market_state`(실제 기하학 판독 상태), `verdict`(`의도 적중` / `수렴 대기` / `휩쏘 방어` / `전제 무효`), `causal_reason`(매크로·뉴스 원인과 연결한 해석)을 명시한다.
+### 3. 사용자 차트 작도(선·박스·삼각형) 및 작도 의도(`description`) 교차 검증 · 시나리오 고도화 (`chart_causal_verdict`)
+`facts.json`의 `chart_line_signals[]` 및 `line_hits[]`(7종 역할: `support` · `resistance` · `breakout` · `invalidation` · `convergence` · `liquidity_fvg` · `target`, 박스 5상태 + 삼각형 5상태: `IN_TRIANGLE` · `NEAR_APEX` · `BREAKOUT_UP` · `BREAKDOWN` · `WHIPSAW_RECOVERED`)와 사용자가 적은 `description`·`thesis_id`·`whipsaw_rule`을 기계적 이동평균선보다 **최우선 1순위 판정 기준**으로 삼되, **`description`을 그대로 따라 쓰는 문장이 아니라 '전략가의 차트 구조 가설'로 대우**한다:
+- **교차 검증 & 시나리오 발전 (`chart_causal_verdict[]` 필수 작성):** 해당 종목·선물(`NQ=F`, `ES=F` 등)에 사용자가 `description`을 적어둔 활성 작도가 있으면, 이 가설을 오늘의 16대 매크로·뉴스·수급·섹터 피어 데이터와 교차 검증해 아래 항목을 반드시 도출한다:
+  - `line_id`, `symbol`, `role_label`, `user_intent`(전략가 차트 가설의 핵심 구조 요약 — 원문 단순 복붙 금지), `market_state`(실제 기하학 판독 상태), `verdict`(`의도 적중` / `수렴 대기` / `휩쏘 방어` / `전제 무효`)
+  - **`reinforcement`(보강 근거):** 사용자 가설이 오늘의 매크로·뉴스·수급·피어 데이터로 보강되는 지점
+  - **`friction_or_whipsaw`(충돌·휩쏘 위험):** 반대로 매크로·수급이 사용자 전제와 충돌하거나 가짜 돌파·휩쏘 위험을 만드는 지점
+  - **`refined_path`(정교화된 다음 시나리오 경로):** 위 교차 검증을 거쳐 한층 정교해진 다음 시나리오 경로와 구체적 분기 조건(`causal_reason`에 통합 서술)
 - **`WHIPSAW_RECOVERED`:** 장중(또는 직전일) 경계를 잠시 깼다가 종가로 즉시 복귀한 **휩쏘(유동성 스윕·개미 털기)**다. 성급하게 논리를 접지 말고 `휩쏘 방어`로 기록한다.
 - **`NEAR_APEX` / `IN_TRIANGLE`:** 삼각형 수렴 내부에서 변동성이 압축 중(`bars_to_apex`, `convergence_width_pct` 인용). 특히 꼭짓점 5거래일 이내 접근 시 방향 분출 임박 신호로 `수렴 대기` 판정한다.
 - **`BREACH_DAY1`:** 1일차 종가 이탈 경계. 사용자 규칙이 2일 연속 이탈을 요구하면 1일차 경계(`약화`)로 두고 다음 날 복귀 여부를 본다.
