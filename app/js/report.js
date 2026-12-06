@@ -164,15 +164,15 @@
       }
 
       case 'chart_grid': {
-        const cols = blk.cols === 3 ? 3 : 2;
-        const cells = (blk.items || []).map(it => {
+        // 과거 발행본 하위 호환: chart_grid 내부 차트도 1열 전체 폭(chart_single과 동일 폭·높이)으로 세로 스택 렌더링
+        const stacked = (blk.items || []).map(it => {
           const sym = it.symbol;
           const st = E.stockStats(sym);
           const myCnt = lines.filter(l => l.ticker === sym).length;
           const annsAttr = esc(JSON.stringify(it.annotations || []));
           return `
-            <div class="cgrid-cell">
-              <div class="ichart-head compact">
+            <figure class="fig sb-chart-fig">
+              <div class="ichart-head">
                 <div class="ichart-id">
                   <b class="tk-link" data-chart="${esc(sym)}">${esc(sym)}</b>
                   <span class="muted small">${esc(it.title || S.UNIVERSE[sym]?.name || '')}</span>
@@ -184,16 +184,14 @@
                 </div>
               </div>
               <div class="ichart-mount" data-sym="${esc(sym)}" data-grid="0" data-anns="${annsAttr}"></div>
-              <div class="cgrid-foot">
-                <span class="muted small">${esc(it.note || '')}</span>
-              </div>
-            </div>`;
+              ${it.note ? `<figcaption>${richText(it.note, lines, fnPrefix)}</figcaption>` : ''}
+            </figure>`;
         }).join('');
         return `
-          <figure class="fig sb-cgrid-fig">
-            <div class="cgrid cgrid-${cols}">${cells}</div>
-            ${blk.caption ? `<figcaption>${richText(blk.caption, lines)}</figcaption>` : ''}
-          </figure>`;
+          <div class="sb-cgrid-stack">
+            ${stacked}
+            ${blk.caption ? `<p class="sb-stack-cap">${richText(blk.caption, lines, fnPrefix)}</p>` : ''}
+          </div>`;
       }
 
       case 'data_table': {
@@ -325,6 +323,233 @@
       </div>`;
   }
 
+  // ---------- 공용 블록 빌더: 진행 중 시나리오 보드 / 가설 장부 / 4단계 감사표 ----------
+  const BOX_META = {
+    IN_BOX: { label: '박스 수렴 중', tone: 'neutral' },
+    BREAKOUT_UP: { label: '상단 돌파', tone: 'up' },
+    WHIPSAW_RECOVERED: { label: '휩쏘 방어', tone: 'up' },
+    BREACH_DAY1: { label: '하단 이탈 1일차 경계', tone: 'warn' },
+    INVALIDATED: { label: '이탈 확정 · 철회', tone: 'down' },
+  };
+  const GRADE_TONE = { '적중': 'up', '휩쏘 방어': 'up', '진행 중': 'neutral', '진행중': 'neutral', '틀림·철회': 'down', '오답': 'down', '조기 오답': 'down' };
+
+  function buildThesisBoardHtml(ledgerData, lines, opts = {}) {
+    const isWeekly = opts.mode === 'weekly';
+    const thesesList = ledgerData?.theses || [];
+    if (!thesesList.length) return '';
+    const claimsList = ledgerData?.claims || [];
+    const sc = ledgerData?.scorecard || { graded: 0, hit: 0, whipsaw_defended: 0, wrong_invalidated: 0, hit_rate_pct: null, small_sample: true };
+    const exChk = ledgerData?.exclusivity_check || { passed: true, conflicts: [] };
+
+    const liveBoxForThesis = (th) => {
+      const linked = lines.filter(l => (l.thesis_id && l.thesis_id === th.id) || (th.linked_chart_ids || []).includes(l.id));
+      const prio = { INVALIDATED: 5, BREACH_DAY1: 4, WHIPSAW_RECOVERED: 3, BREAKOUT_UP: 2, IN_BOX: 1 };
+      let best = null, bestLine = null;
+      for (const l of linked) {
+        const j = E.judgeLine(l);
+        if (j.box_state && (!best || (prio[j.box_state] || 0) > (prio[best.box_state] || 0))) {
+          best = j; bestLine = l;
+        }
+      }
+      if (best) return { state: best.box_state, line: bestLine, status: best.status };
+      if (th.box_state) return { state: th.box_state, line: linked[0] || null, status: th.box_summary || '' };
+      return { state: null, line: linked[0] || null, status: '' };
+    };
+
+    const showClaims = !isWeekly && claimsList.length > 0;
+    return `
+      <section class="thesis-board" ${isWeekly ? '' : 'id="thesisBoard"'}>
+        <div class="tb-head">
+          <div>
+            <div class="ch-kicker">${isWeekly ? 'ACTIVE THESES · WEEKLY OVERVIEW' : 'ACTIVE THESES &amp; DAILY SCORECARD'}</div>
+            <h2 class="tb-h2">${isWeekly ? '진행 중인 핵심 시나리오 (MAIN · SUB)' : '진행 중인 핵심 시나리오 &amp; 어제 주장 채점판'}</h2>
+          </div>
+          <div class="tb-badges">
+            ${U.toneChip(exChk.passed ? '방향 배타 검수 통과' : '방향 충돌 감지', exChk.passed ? 'up' : 'down')}
+            <span class="chip tnum">채점 ${sc.graded}건 · 방어포함 적중률 ${sc.hit_rate_pct === null ? '-' : sc.hit_rate_pct + '%'}${sc.small_sample ? ' (표본 부족 · 참고용)' : ''}</span>
+          </div>
+        </div>
+        <div class="tb-list">
+          ${thesesList.map(th => {
+            const lb = liveBoxForThesis(th);
+            const bm = lb.state ? BOX_META[lb.state] : null;
+            const liveStatus = lb.state === 'WHIPSAW_RECOVERED' ? '휩쏘 방어' : (lb.state === 'INVALIDATED' ? '훼손(철회)' : (th.status || '유지'));
+            const stTone = liveStatus === '강화' || liveStatus === '휩쏘 방어' ? 'up' : liveStatus === '약화' ? 'warn' : liveStatus === '훼손(철회)' ? 'down' : 'neutral';
+            return `
+              <div class="tb-card ${th.role === 'MAIN' ? 'is-main' : ''}">
+                <div class="tb-top">
+                  <span class="tb-role ${th.role === 'MAIN' ? 'is-main' : ''}">${esc(th.role || 'SUB')}</span>
+                  <span class="chip">${esc(th.direction || 'NEUTRAL')}</span>
+                  <span class="muted small">${esc(th.target_scope || '')}</span>
+                  <span class="tb-right">
+                    <span class="chip tnum">${th.days_active || 1}일째</span>
+                    ${bm ? U.toneChip('차트 ' + bm.label, bm.tone) : ''}
+                    ${U.toneChip(liveStatus, stTone)}
+                  </span>
+                </div>
+                <div class="tb-title">${esc(th.title || '')}</div>
+                <div class="tb-stocks">
+                  ${(th.target_stocks || []).map(st => `<button type="button" class="tb-tk" data-chart="${esc(st.ticker)}"><b>${esc(st.ticker)}</b></button>`).join('')}
+                  ${lb.line ? `<span class="muted small">· 연결 차트: <b class="tk-link" data-chart="${esc(lb.line.ticker)}">${esc(lb.line.ticker)}</b> ${esc(lb.line.role || '')}</span>` : ''}
+                </div>
+                <details class="tb-more">
+                  <summary>매크로·정치/정책 근거 · 종목 선정 이유 · 논리 철회 기준 보기</summary>
+                  <dl class="rebut-dl compact">
+                    <div><dt>핵심 근거</dt><dd>${esc(th.premise || '')}</dd></div>
+                    <div><dt>주목 종목</dt><dd>${(th.target_stocks || []).map(st => `<b class="tk-link" data-chart="${esc(st.ticker)}">${esc(st.ticker)}</b> ${esc(st.reason || '')}`).join(' / ')}</dd></div>
+                    <div><dt>논리 철회 기준</dt><dd class="rebut-trigger">${esc(th.invalidation_rule || '')}</dd></div>
+                    ${lb.line?.whipsaw_rule ? `<div><dt>내 휩쏘 규칙</dt><dd>${esc(lb.line.whipsaw_rule)}</dd></div>` : ''}
+                  </dl>
+                </details>
+              </div>`;
+          }).join('')}
+        </div>
+        ${showClaims ? `
+          <div class="tb-claims">
+            <div class="tb-subhd">어제 핵심 주장의 오늘 채점 결과 <span class="muted small tnum">(적중 ${sc.hit} · 휩쏘 방어 ${sc.whipsaw_defended} · 틀림·철회 ${sc.wrong_invalidated} · 진행 중 ${sc.in_progress})</span></div>
+            <div class="table-scroll">
+              <table class="simple">
+                <thead><tr><th>시나리오</th><th>핵심 주장</th><th>채점</th><th>확인 근거</th></tr></thead>
+                <tbody>
+                  ${claimsList.slice(0, 6).map(c => `
+                    <tr>
+                      <td class="tnum"><b>${esc(c.thesis_id || '-')}</b><br><small class="muted">${esc(c.made_at || '')}</small></td>
+                      <td>${esc(c.claim || '')}</td>
+                      <td class="verdict-cell">${U.toneChip(c.grade || '진행 중', GRADE_TONE[c.grade] || 'neutral')}</td>
+                      <td class="muted">${esc(c.evidence || '')}</td>
+                    </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>` : ''}
+      </section>`;
+  }
+
+  function buildLedgerAccordionHtml(ledgerData, NE, foldId = 'foldLedger') {
+    const activeHyps = (ledgerData?.active && ledgerData.active.length)
+      ? ledgerData.active
+      : (NE?.hypotheses || []).map(h => ({
+          id: h.id, layer: h.layer || '', title: h.title, status: h.state,
+          alert: !!h.alert, statement: h.basis, kill: '', note: h.basis, history: [],
+        }));
+    const archivedHyps = [
+      ...(ledgerData?.archived_theses || []).map(t => ({
+        id: t.id, layer: `${t.role || 'THESIS'} · ${t.direction || ''}`, title: t.title,
+        archived_at: t.archived_at || t.asof, why_broken: t.why_broken, statement: t.premise,
+        kill: t.invalidation_rule, history: t.history || [], replaced_by: t.replaced_by,
+      })),
+      ...(ledgerData?.archive || []),
+    ];
+    const renderStressTag = (st) => {
+      if (!st) return '';
+      if (st.tier === 'B') return '<span class="chip hyp-tier-b">Tier B 반박 방어</span>';
+      if (st.tier === 'A') return '<span class="chip">Tier A 참고</span>';
+      if (st.tier === 'C_NEW') return '<span class="chip hyp-tier-b">신규 교체</span>';
+      return '';
+    };
+    const activeHypHtml = activeHyps.map(h => {
+      const st = h.last_stress_test;
+      const hist = [...(h.history || [])].reverse().slice(0, 6);
+      const stressBlock = st && st.tier === 'B' ? `
+        <div class="hyp-stress">
+          <div class="hyp-stress-hd">최근 스트레스 테스트 (Tier B · ${esc(st.date || '')})</div>
+          <dl class="rebut-dl compact">
+            <div><dt>반대 신호</dt><dd>${esc(st.counter_evidence || '')}</dd></div>
+            <div><dt>논리적 반박</dt><dd>${esc(st.rebuttal || '')}</dd></div>
+            <div><dt>반박 실패 기준선</dt><dd class="rebut-trigger">${esc(st.break_trigger || '')}</dd></div>
+          </dl>
+        </div>` : (st && st.tier === 'A' && st.reference_note ? `
+        <div class="hyp-stress is-ref">
+          <div class="hyp-stress-hd">최근 참고사항 (Tier A · ${esc(st.date || '')})</div>
+          <p>${esc(st.reference_note)}</p>
+        </div>` : '');
+      const histHtml = hist.length ? `
+        <div class="hyp-hist">
+          <div class="hyp-subhd">최근 상태 변화 이력</div>
+          <ul class="hyp-hist-list">
+            ${hist.map(x => `<li><span class="tnum muted">${esc(x.date || '')}</span> <span class="chip">${esc(x.status || '')}</span>${x.tier === 'B' ? ' <span class="chip hyp-tier-b">반박</span>' : x.tier === 'A' ? ' <span class="chip">참고</span>' : ''} <span>${esc(x.note || '')}</span></li>`).join('')}
+          </ul>
+        </div>` : '';
+      return `
+        <details class="hyp-item ${st && st.tier === 'B' ? 'has-rebuttal' : ''}">
+          <summary class="hyp-sum">
+            <span class="hyp-sum-main">
+              <b class="hyp-id">${esc(h.id)}</b>
+              ${h.layer ? `<span class="hyp-layer">${esc(h.layer)}</span>` : ''}
+              <span class="hyp-title">${esc(h.title)}</span>
+            </span>
+            <span class="hyp-sum-meta">
+              <span class="chip">${esc(h.status || '유지')}</span>
+              ${renderStressTag(st)}
+              ${h.alert ? '<span class="alert">[경보]</span>' : ''}
+            </span>
+          </summary>
+          <div class="hyp-body">
+            ${h.statement ? `<div class="hyp-kv"><span class="hyp-k">핵심 전제</span><span>${esc(h.statement)}</span></div>` : ''}
+            ${h.kill ? `<div class="hyp-kv"><span class="hyp-k">깨짐 조건</span><span class="muted">${esc(h.kill)}</span></div>` : ''}
+            ${!st && h.note ? `<div class="hyp-kv"><span class="hyp-k">최신 근거</span><span>${esc(h.note)}</span></div>` : ''}
+            ${stressBlock}
+            ${histHtml}
+          </div>
+        </details>`;
+    }).join('');
+    const archiveHypHtml = archivedHyps.length ? archivedHyps.map(a => {
+      const hist = [...(a.history || [])].reverse().slice(0, 5);
+      return `
+        <details class="hyp-item is-archived">
+          <summary class="hyp-sum">
+            <span class="hyp-sum-main">
+              <b class="hyp-id">${esc(a.id)}</b>
+              ${a.layer ? `<span class="hyp-layer">${esc(a.layer)}</span>` : ''}
+              <span class="hyp-title">${esc(a.title)}</span>
+            </span>
+            <span class="hyp-sum-meta">
+              <span class="chip tnum">폐기 · ${esc(a.archived_at || a.asof || '')}</span>
+              ${a.replaced_by ? `<span class="chip">교체 → ${esc(a.replaced_by)}</span>` : ''}
+            </span>
+          </summary>
+          <div class="hyp-body">
+            <div class="hyp-kv"><span class="hyp-k">훼손 사유</span><span class="rebut-trigger">${esc(a.why_broken || a.note || '')}</span></div>
+            ${a.statement ? `<div class="hyp-kv"><span class="hyp-k">기존 전제</span><span class="muted">${esc(a.statement)}</span></div>` : ''}
+            ${a.kill ? `<div class="hyp-kv"><span class="hyp-k">깨짐 조건</span><span class="muted">${esc(a.kill)}</span></div>` : ''}
+            ${hist.length ? `<div class="hyp-hist"><div class="hyp-subhd">폐기 전 이력</div><ul class="hyp-hist-list">${hist.map(x => `<li><span class="tnum muted">${esc(x.date || '')}</span> <span class="chip">${esc(x.status || '')}</span> <span>${esc(x.note || '')}</span></li>`).join('')}</ul></div>` : ''}
+          </div>
+        </details>`;
+    }).join('') : '<p class="muted small">아직 폐기·교체된 가설 이력이 없어요.</p>';
+
+    return `
+      <details class="fold" id="${esc(foldId)}" data-ledger-fold>
+        <summary>가설 장부 — 활성 ${activeHyps.length}건 · 훼손·교체 이력 ${archivedHyps.length}건 (눌러서 각 가설 이력·반박 확인)</summary>
+        <div class="ledger-tabs" role="tablist">
+          <button type="button" class="ledger-tab active" data-ltab="active">활성 가설 (${activeHyps.length})</button>
+          <button type="button" class="ledger-tab" data-ltab="archive">훼손 · 교체 이력 (${archivedHyps.length})</button>
+        </div>
+        <div class="ledger-panel active" data-lpanel="active">${activeHypHtml}</div>
+        <div class="ledger-panel" data-lpanel="archive">${archiveHypHtml}</div>
+      </details>`;
+  }
+
+  function buildAuditAccordionHtml(A) {
+    if (!A || !Array.isArray(A.checks) || !A.checks.length) return '';
+    return `
+      <details class="fold"><summary>4단계 AI 분업 및 독립 감사 요약표 — ${A.passed ? '통과' : '불합격'}</summary>
+        <div class="checks">${A.checks.map(c => U.toneChip(c.name, c.ok ? 'up' : 'down')).join('')}</div>
+        ${Array.isArray(A.summary_table) && A.summary_table.length ? `
+          <div class="table-scroll"><table class="simple"><thead><tr><th>단계</th><th>담당</th><th>결과</th><th>특이사항</th></tr></thead><tbody>
+          ${A.summary_table.map(r => `<tr><td><b>${esc(r.stage)}</b></td><td>${esc(r.model)}</td><td>${esc(r.result)}</td><td class="muted">${esc(r.note)}</td></tr>`).join('')}
+          </tbody></table></div>` : ''}
+      </details>`;
+  }
+
+  function fmtCheckRule(chk) {
+    if (!chk || typeof chk !== 'object') return '';
+    const opMap = { '>=': '이상 (≥)', '<=': '이하 (≤)', '>ma200': '200일선 위', '<ma200': '200일선 아래' };
+    const opLbl = opMap[String(chk.op || '').toLowerCase()] || chk.op || '';
+    const tgt = (chk.target !== undefined && chk.target !== null) ? `${chk.target} ` : '';
+    const typeLbl = chk.type === 'macro' ? '매크로' : '종가';
+    return `${typeLbl} ${tgt}${opLbl}`.trim();
+  }
+
   // ================= 오늘의 리포트 (v2.2 story_blocks + 과거 데일리 아카이브 선택) =================
   function renderDaily(root, state) {
     const F = S.FACTS_STATIC, NE = S.NEON, lines = state.lines;
@@ -392,101 +617,7 @@
       </aside>`).join('') : '';
 
     // [진행 중인 핵심 시나리오 & 어제 주장 채점판] — 도입부 직하단 FT 요약 블록
-    const thesesList = ledgerData.theses || [];
-    const claimsList = ledgerData.claims || [];
-    const sc = ledgerData.scorecard || { graded: 0, hit: 0, whipsaw_defended: 0, wrong_invalidated: 0, hit_rate_pct: null, small_sample: true };
-    const exChk = ledgerData.exclusivity_check || { passed: true, conflicts: [] };
-
-    const BOX_META = {
-      IN_BOX: { label: '박스 수렴 중', tone: 'neutral' },
-      BREAKOUT_UP: { label: '상단 돌파', tone: 'up' },
-      WHIPSAW_RECOVERED: { label: '휩쏘 방어', tone: 'up' },
-      BREACH_DAY1: { label: '하단 이탈 1일차 경계', tone: 'warn' },
-      INVALIDATED: { label: '이탈 확정 · 철회', tone: 'down' },
-    };
-    const GRADE_TONE = { '적중': 'up', '휩쏘 방어': 'up', '진행 중': 'neutral', '틀림·철회': 'down', '오답': 'down' };
-
-    const liveBoxForThesis = (th) => {
-      const linked = lines.filter(l => (l.thesis_id && l.thesis_id === th.id) || (th.linked_chart_ids || []).includes(l.id));
-      const prio = { INVALIDATED: 5, BREACH_DAY1: 4, WHIPSAW_RECOVERED: 3, BREAKOUT_UP: 2, IN_BOX: 1 };
-      let best = null, bestLine = null;
-      for (const l of linked) {
-        const j = E.judgeLine(l);
-        if (j.box_state && (!best || (prio[j.box_state] || 0) > (prio[best.box_state] || 0))) {
-          best = j; bestLine = l;
-        }
-      }
-      if (best) return { state: best.box_state, line: bestLine, status: best.status };
-      if (th.box_state) return { state: th.box_state, line: linked[0] || null, status: th.box_summary || '' };
-      return { state: null, line: linked[0] || null, status: '' };
-    };
-
-    const thesisBoardHtml = thesesList.length ? `
-      <section class="thesis-board" id="thesisBoard">
-        <div class="tb-head">
-          <div>
-            <div class="ch-kicker">ACTIVE THESES &amp; DAILY SCORECARD</div>
-            <h2 class="tb-h2">진행 중인 핵심 시나리오 &amp; 어제 주장 채점판</h2>
-          </div>
-          <div class="tb-badges">
-            ${U.toneChip(exChk.passed ? '방향 배타 검수 통과' : '방향 충돌 감지', exChk.passed ? 'up' : 'down')}
-            <span class="chip tnum">채점 ${sc.graded}건 · 방어포함 적중률 ${sc.hit_rate_pct === null ? '-' : sc.hit_rate_pct + '%'}${sc.small_sample ? ' (표본 부족 · 참고용)' : ''}</span>
-          </div>
-        </div>
-        <div class="tb-list">
-          ${thesesList.map(th => {
-            const lb = liveBoxForThesis(th);
-            const bm = lb.state ? BOX_META[lb.state] : null;
-            const liveStatus = lb.state === 'WHIPSAW_RECOVERED' ? '휩쏘 방어' : (lb.state === 'INVALIDATED' ? '훼손(철회)' : (th.status || '유지'));
-            const stTone = liveStatus === '강화' || liveStatus === '휩쏘 방어' ? 'up' : liveStatus === '약화' ? 'warn' : liveStatus === '훼손(철회)' ? 'down' : 'neutral';
-            return `
-              <div class="tb-card ${th.role === 'MAIN' ? 'is-main' : ''}">
-                <div class="tb-top">
-                  <span class="tb-role ${th.role === 'MAIN' ? 'is-main' : ''}">${esc(th.role || 'SUB')}</span>
-                  <span class="chip">${esc(th.direction || 'NEUTRAL')}</span>
-                  <span class="muted small">${esc(th.target_scope || '')}</span>
-                  <span class="tb-right">
-                    <span class="chip tnum">${th.days_active || 1}일째</span>
-                    ${bm ? U.toneChip('차트 ' + bm.label, bm.tone) : ''}
-                    ${U.toneChip(liveStatus, stTone)}
-                  </span>
-                </div>
-                <div class="tb-title">${esc(th.title || '')}</div>
-                <div class="tb-stocks">
-                  ${(th.target_stocks || []).map(st => `<button type="button" class="tb-tk" data-chart="${esc(st.ticker)}"><b>${esc(st.ticker)}</b></button>`).join('')}
-                  ${lb.line ? `<span class="muted small">· 연결 차트: <b class="tk-link" data-chart="${esc(lb.line.ticker)}">${esc(lb.line.ticker)}</b> ${esc(lb.line.role || '')}</span>` : ''}
-                </div>
-                <details class="tb-more">
-                  <summary>매크로·정치/정책 근거 · 종목 선정 이유 · 논리 철회 기준 보기</summary>
-                  <dl class="rebut-dl compact">
-                    <div><dt>핵심 근거</dt><dd>${esc(th.premise || '')}</dd></div>
-                    <div><dt>주목 종목</dt><dd>${(th.target_stocks || []).map(st => `<b class="tk-link" data-chart="${esc(st.ticker)}">${esc(st.ticker)}</b> ${esc(st.reason || '')}`).join(' / ')}</dd></div>
-                    <div><dt>논리 철회 기준</dt><dd class="rebut-trigger">${esc(th.invalidation_rule || '')}</dd></div>
-                    ${lb.line?.whipsaw_rule ? `<div><dt>내 휩쏘 규칙</dt><dd>${esc(lb.line.whipsaw_rule)}</dd></div>` : ''}
-                  </dl>
-                </details>
-              </div>`;
-          }).join('')}
-        </div>
-        ${claimsList.length ? `
-          <div class="tb-claims">
-            <div class="tb-subhd">어제 핵심 주장의 오늘 채점 결과 <span class="muted small tnum">(적중 ${sc.hit} · 휩쏘 방어 ${sc.whipsaw_defended} · 틀림·철회 ${sc.wrong_invalidated} · 진행 중 ${sc.in_progress})</span></div>
-            <div class="table-scroll">
-              <table class="simple">
-                <thead><tr><th>시나리오</th><th>핵심 주장</th><th>채점</th><th>확인 근거</th></tr></thead>
-                <tbody>
-                  ${claimsList.slice(0, 6).map(c => `
-                    <tr>
-                      <td class="tnum"><b>${esc(c.thesis_id || '-')}</b><br><small class="muted">${esc(c.made_at || '')}</small></td>
-                      <td>${esc(c.claim || '')}</td>
-                      <td class="verdict-cell">${U.toneChip(c.grade || '진행 중', GRADE_TONE[c.grade] || 'neutral')}</td>
-                      <td class="muted">${esc(c.evidence || '')}</td>
-                    </tr>`).join('')}
-                </tbody>
-              </table>
-            </div>
-          </div>` : ''}
-      </section>` : '';
+    const thesisBoardHtml = buildThesisBoardHtml(ledgerData, lines, { mode: 'daily' });
 
     const thesisHtml = `
       <header class="paper-head">
@@ -566,100 +697,6 @@
     const pr = E.predictions();
     const rateText = pr.rate === null ? '-' : `${pr.rate.toFixed(0)}%`;
 
-    const activeHyps = (ledgerData.active && ledgerData.active.length)
-      ? ledgerData.active
-      : (NE.hypotheses || []).map(h => ({
-          id: h.id, layer: h.layer || '', title: h.title, status: h.state,
-          alert: !!h.alert, statement: h.basis, kill: '', note: h.basis, history: [],
-        }));
-    const archivedHyps = [
-      ...(ledgerData.archived_theses || []).map(t => ({
-        id: t.id, layer: `${t.role || 'THESIS'} · ${t.direction || ''}`, title: t.title,
-        archived_at: t.archived_at || t.asof, why_broken: t.why_broken, statement: t.premise,
-        kill: t.invalidation_rule, history: t.history || [], replaced_by: t.replaced_by,
-      })),
-      ...(ledgerData.archive || []),
-    ];
-
-    const renderStressTag = (st) => {
-      if (!st) return '';
-      if (st.tier === 'B') return '<span class="chip hyp-tier-b">Tier B 반박 방어</span>';
-      if (st.tier === 'A') return '<span class="chip">Tier A 참고</span>';
-      if (st.tier === 'C_NEW') return '<span class="chip hyp-tier-b">신규 교체</span>';
-      return '';
-    };
-
-    const activeHypHtml = activeHyps.map(h => {
-      const st = h.last_stress_test;
-      const hist = [...(h.history || [])].reverse().slice(0, 6);
-      const stressBlock = st && st.tier === 'B' ? `
-        <div class="hyp-stress">
-          <div class="hyp-stress-hd">오늘 스트레스 테스트 (Tier B · ${esc(st.date || '')})</div>
-          <dl class="rebut-dl compact">
-            <div><dt>반대 신호</dt><dd>${esc(st.counter_evidence || '')}</dd></div>
-            <div><dt>논리적 반박</dt><dd>${esc(st.rebuttal || '')}</dd></div>
-            <div><dt>반박 실패 기준선</dt><dd class="rebut-trigger">${esc(st.break_trigger || '')}</dd></div>
-          </dl>
-        </div>` : (st && st.tier === 'A' && st.reference_note ? `
-        <div class="hyp-stress is-ref">
-          <div class="hyp-stress-hd">오늘 참고사항 (Tier A · ${esc(st.date || '')})</div>
-          <p>${esc(st.reference_note)}</p>
-        </div>` : '');
-      const histHtml = hist.length ? `
-        <div class="hyp-hist">
-          <div class="hyp-subhd">최근 상태 변화 이력</div>
-          <ul class="hyp-hist-list">
-            ${hist.map(x => `<li><span class="tnum muted">${esc(x.date || '')}</span> <span class="chip">${esc(x.status || '')}</span>${x.tier === 'B' ? ' <span class="chip hyp-tier-b">반박</span>' : x.tier === 'A' ? ' <span class="chip">참고</span>' : ''} <span>${esc(x.note || '')}</span></li>`).join('')}
-          </ul>
-        </div>` : '';
-      return `
-        <details class="hyp-item ${st && st.tier === 'B' ? 'has-rebuttal' : ''}">
-          <summary class="hyp-sum">
-            <span class="hyp-sum-main">
-              <b class="hyp-id">${esc(h.id)}</b>
-              ${h.layer ? `<span class="hyp-layer">${esc(h.layer)}</span>` : ''}
-              <span class="hyp-title">${esc(h.title)}</span>
-            </span>
-            <span class="hyp-sum-meta">
-              <span class="chip">${esc(h.status || '유지')}</span>
-              ${renderStressTag(st)}
-              ${h.alert ? '<span class="alert">[경보]</span>' : ''}
-            </span>
-          </summary>
-          <div class="hyp-body">
-            ${h.statement ? `<div class="hyp-kv"><span class="hyp-k">핵심 전제</span><span>${esc(h.statement)}</span></div>` : ''}
-            ${h.kill ? `<div class="hyp-kv"><span class="hyp-k">깨짐 조건</span><span class="muted">${esc(h.kill)}</span></div>` : ''}
-            ${!st && h.note ? `<div class="hyp-kv"><span class="hyp-k">최신 근거</span><span>${esc(h.note)}</span></div>` : ''}
-            ${stressBlock}
-            ${histHtml}
-          </div>
-        </details>`;
-    }).join('');
-
-    const archiveHypHtml = archivedHyps.length ? archivedHyps.map(a => {
-      const hist = [...(a.history || [])].reverse().slice(0, 5);
-      return `
-        <details class="hyp-item is-archived">
-          <summary class="hyp-sum">
-            <span class="hyp-sum-main">
-              <b class="hyp-id">${esc(a.id)}</b>
-              ${a.layer ? `<span class="hyp-layer">${esc(a.layer)}</span>` : ''}
-              <span class="hyp-title">${esc(a.title)}</span>
-            </span>
-            <span class="hyp-sum-meta">
-              <span class="chip tnum">폐기 · ${esc(a.archived_at || a.asof || '')}</span>
-              ${a.replaced_by ? `<span class="chip">교체 → ${esc(a.replaced_by)}</span>` : ''}
-            </span>
-          </summary>
-          <div class="hyp-body">
-            <div class="hyp-kv"><span class="hyp-k">훼손 사유</span><span class="rebut-trigger">${esc(a.why_broken || a.note || '')}</span></div>
-            ${a.statement ? `<div class="hyp-kv"><span class="hyp-k">기존 전제</span><span class="muted">${esc(a.statement)}</span></div>` : ''}
-            ${a.kill ? `<div class="hyp-kv"><span class="hyp-k">깨짐 조건</span><span class="muted">${esc(a.kill)}</span></div>` : ''}
-            ${hist.length ? `<div class="hyp-hist"><div class="hyp-subhd">폐기 전 이력</div><ul class="hyp-hist-list">${hist.map(x => `<li><span class="tnum muted">${esc(x.date || '')}</span> <span class="chip">${esc(x.status || '')}</span> <span>${esc(x.note || '')}</span></li>`).join('')}</ul></div>` : ''}
-          </div>
-        </details>`;
-    }).join('') : '<p class="muted small">아직 폐기·교체된 가설 이력이 없어요.</p>';
-
     const appendixHtml = `
       <section class="chapter appendix">
         <div class="ch-kicker">APPENDIX</div>
@@ -670,15 +707,7 @@
             ${(N.citations || []).map(c => `<li id="fn-${c.id}"><span class="chip">Tier ${c.tier}</span> <b>${esc(c.source)}</b> — ${esc(c.title)} <span class="muted small tnum">(${c.date})</span></li>`).join('')}
           </ol>
         </details>
-        <details class="fold" id="foldLedger">
-          <summary>가설 장부 — 활성 ${activeHyps.length}건 · 훼손·교체 이력 ${archivedHyps.length}건 (눌러서 각 가설 이력·반박 확인)</summary>
-          <div class="ledger-tabs" role="tablist">
-            <button type="button" class="ledger-tab active" data-ltab="active">활성 가설 (${activeHyps.length})</button>
-            <button type="button" class="ledger-tab" data-ltab="archive">훼손 · 교체 이력 (${archivedHyps.length})</button>
-          </div>
-          <div class="ledger-panel active" data-lpanel="active">${activeHypHtml}</div>
-          <div class="ledger-panel" data-lpanel="archive">${archiveHypHtml}</div>
-        </details>
+        ${buildLedgerAccordionHtml(ledgerData, NE, 'foldLedger')}
         <details class="fold"><summary>새 얼굴 발굴</summary>
           ${NE.new_faces.map(n => `<div class="face"><b>${n.ticker}</b> <span class="muted">${esc(n.name)}</span><p>${esc(n.text)}</p></div>`).join('')}
         </details>
@@ -691,12 +720,7 @@
           ${pr.list.map(p => `<tr><td><b>${esc(p.ticker)}</b></td><td>${esc(p.claim)}${p.auto_grade ? ' <small class="muted">(자동 채점)</small>' : ''}${p.memo ? `<br><small class="muted">${esc(p.memo)}</small>` : ''}</td><td class="tnum">${p.prob}%</td><td class="tnum">${p.expires}</td><td><span class="res ${p.result === '적중' ? 'up' : /오답/.test(p.result) ? 'down' : ''}">${p.result}</span>${p.live ? `<br><small class="muted">${p.live}</small>` : ''}</td></tr>`).join('')}
           </tbody></table></div>
         </details>
-        <details class="fold"><summary>4단계 AI 분업 및 독립 감사 요약표 — ${A.passed ? '통과' : '불합격'}</summary>
-          <div class="checks">${A.checks.map(c => U.toneChip(c.name, c.ok ? 'up' : 'down')).join('')}</div>
-          <div class="table-scroll"><table class="simple"><thead><tr><th>단계</th><th>담당</th><th>결과</th><th>특이사항</th></tr></thead><tbody>
-          ${A.summary_table.map(r => `<tr><td><b>${esc(r.stage)}</b></td><td>${esc(r.model)}</td><td>${esc(r.result)}</td><td class="muted">${esc(r.note)}</td></tr>`).join('')}
-          </tbody></table></div>
-        </details>
+        ${buildAuditAccordionHtml(A)}
       </section>`;
 
     const atlasHtml = U.macroAtlasBoard(F.macro_atlas);
@@ -838,6 +862,8 @@
 
     const wAtlas = W.macro_atlas || S.FACTS_STATIC.macro_atlas;
     const atlasHtml = U.macroAtlasBoard(wAtlas, { mode: 'weekly' });
+    const ledgerData = S.LEDGER || { theses: [], active: [], archive: [], archived_theses: [], weekly_predictions: [] };
+    const weeklyThesisBoardHtml = buildThesisBoardHtml(ledgerData, lines, { mode: 'weekly' });
     const storyHtml = W.story_blocks.map(b => renderBlock(b, { lines, funnel, atlas: wAtlas, mode: 'weekly', fnPrefix: 'wfn-' })).join('');
     const th = W.thesis || {};
     const pv = th.narrative_pivot;
@@ -854,27 +880,88 @@
         </dl>
       </aside>` : '';
 
+    // 주간 예측 2단 구분: [지난주 예측 채점 결과(누적 적중률 포함)] + [다음 주 채점용 신규 핵심 예측]
+    const allLedgerWpreds = ledgerData.weekly_predictions || [];
+    const gradedWpreds = allLedgerWpreds.filter(p => {
+      const st = p.status || p.result || '';
+      return st === '적중' || st === '오답' || st === '조기 오답';
+    });
+    const wpSc = ledgerData.weekly_prediction_scorecard || {
+      graded: gradedWpreds.length,
+      hit: gradedWpreds.filter(p => (p.status || p.result) === '적중').length,
+      miss: gradedWpreds.filter(p => (p.status || p.result) === '오답').length,
+      early_miss: gradedWpreds.filter(p => (p.status || p.result) === '조기 오답').length,
+      hit_rate_pct: gradedWpreds.length ? Math.round((gradedWpreds.filter(p => (p.status || p.result) === '적중').length / gradedWpreds.length) * 1000) / 10 : null,
+      small_sample: gradedWpreds.length < 20,
+    };
     const wPreds = W.weekly_predictions || [];
-    const sc = S.LEDGER?.scorecard || {};
-    const predHtml = wPreds.length ? `
-      <section class="chapter">
-        <div class="ch-kicker">WEEKLY PREDICTIONS</div>
-        <h2>다음 주 채점용 핵심 예측 <small>${sc.small_sample !== false ? '(표본 부족 · 참고용)' : ''}</small></h2>
+    const wpRateTxt = wpSc.hit_rate_pct === null || wpSc.hit_rate_pct === undefined ? '-' : `${wpSc.hit_rate_pct}%`;
+
+    const gradedPredHtml = `
+      <div class="wpred-block">
+        <div class="wpred-subhd">
+          <span>지난주 예측 채점 결과</span>
+          <span class="chip tnum">누적 적중률 ${wpRateTxt} (${wpSc.hit || 0}/${wpSc.graded || 0}건${wpSc.early_miss ? ` · 조기오답 ${wpSc.early_miss}` : ''})${wpSc.small_sample !== false ? ' · 표본 부족(참고용)' : ''}</span>
+        </div>
+        ${gradedWpreds.length ? `
+          <div class="table-scroll">
+            <table class="simple">
+              <thead><tr><th>종목/지표</th><th>예측 내용 및 기준선</th><th>실제값</th><th>확률</th><th>마감일</th><th>채점</th></tr></thead>
+              <tbody>
+                ${gradedWpreds.slice(0, 10).map(p => {
+                  const sym = p.target_symbol || p.ticker || '';
+                  const st = p.status || p.result || '진행 중';
+                  const ruleTxt = fmtCheckRule(p.check);
+                  const actTxt = (p.actual_value !== undefined && p.actual_value !== null) ? String(p.actual_value) : '-';
+                  return `
+                    <tr>
+                      <td><b class="${S.BARS?.[sym] ? 'tk-link' : ''}" ${S.BARS?.[sym] ? `data-chart="${esc(sym)}"` : ''}>${esc(sym)}</b></td>
+                      <td>${esc(p.claim)}${ruleTxt ? `<br><small class="muted">${esc(ruleTxt)}</small>` : ''}${p.grade_note ? `<br><small class="muted">${esc(p.grade_note)}</small>` : ''}</td>
+                      <td class="tnum">${esc(actTxt)}</td>
+                      <td class="tnum">${p.prob}%</td>
+                      <td class="tnum">${esc(p.deadline || p.expires || '')}</td>
+                      <td class="verdict-cell">${U.toneChip(st, GRADE_TONE[st] || 'neutral')}</td>
+                    </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>` : `<p class="muted small" style="margin:6px 0 0">아직 마감일이 지난 자동 채점 완료 주간 예측이 없어요. 다음 주 금요일 종가 기준으로 자동 채점돼 여기 누적돼요.</p>`}
+      </div>`;
+
+    const nextPredHtml = wPreds.length ? `
+      <div class="wpred-block">
+        <div class="wpred-subhd">
+          <span>다음 주 채점용 신규 핵심 예측</span>
+          <span class="muted small">자동 채점 기준선 · 만기 45일 이내 · 확률 50~95%</span>
+        </div>
         <div class="table-scroll">
           <table class="simple">
             <thead><tr><th>종목/지표</th><th>예측 내용 및 기준선</th><th>확률</th><th>만기</th><th>상태</th></tr></thead>
             <tbody>
-              ${wPreds.map(p => `
-                <tr>
-                  <td><b class="tk-link" data-chart="${esc(p.ticker)}">${esc(p.ticker)}</b></td>
-                  <td>${esc(p.claim)}${p.basis ? `<br><small class="muted">${esc(p.basis)}</small>` : ''}</td>
-                  <td class="tnum">${p.prob}%</td>
-                  <td class="tnum">${esc(p.expires)}</td>
-                  <td class="verdict-cell"><span class="chip">${esc(p.result || '진행 중')}</span></td>
-                </tr>`).join('')}
+              ${wPreds.map(p => {
+                const sym = p.target_symbol || p.ticker || '';
+                const st = p.status || p.result || '진행 중';
+                const ruleTxt = fmtCheckRule(p.check);
+                return `
+                  <tr>
+                    <td><b class="${S.BARS?.[sym] ? 'tk-link' : ''}" ${S.BARS?.[sym] ? `data-chart="${esc(sym)}"` : ''}>${esc(sym)}</b></td>
+                    <td>${esc(p.claim)}${ruleTxt ? `<br><small class="muted">자동 채점 조건: ${esc(ruleTxt)}</small>` : ''}${p.basis ? `<br><small class="muted">${esc(p.basis)}</small>` : ''}</td>
+                    <td class="tnum">${p.prob}%</td>
+                    <td class="tnum">${esc(p.deadline || p.expires || '')}</td>
+                    <td class="verdict-cell">${U.toneChip(st, GRADE_TONE[st] || 'neutral')}</td>
+                  </tr>`;
+              }).join('')}
             </tbody>
           </table>
         </div>
+      </div>` : '';
+
+    const predHtml = (gradedWpreds.length || wPreds.length) ? `
+      <section class="chapter">
+        <div class="ch-kicker">WEEKLY PREDICTIONS &amp; SCORECARD</div>
+        <h2>주간 예측 채점 및 다음 주 핵심 예측</h2>
+        ${gradedPredHtml}
+        ${nextPredHtml}
       </section>` : '';
 
     const watchHtml = `
@@ -892,24 +979,32 @@
           </div>`).join('') : '<p class="muted">감시할 선이 없어요.</p>'}
       </section>`;
 
-    const proposalsHtml = (W.proposals || []).length ? `
-      <section class="chapter">
-        <div class="ch-kicker">PROPOSALS</div>
-        <h2>운영 · 관찰 개선 제안 <small>코드·포트폴리오·내 차트 선은 임의 수정 없이 아이디어만 기록해요</small></h2>
-        <ul class="closing-list">${W.proposals.map(p => `<li>${richText(p, lines, 'wfn-')}</li>`).join('')}</ul>
-      </section>` : '';
+    // 운영·관찰 개선 제안: 내용이 있을 때만 <details> 접힘 아코디언으로 표시 (비어 있으면 생략)
+    const cleanProposals = (W.proposals || []).map(p => String(p || '').trim()).filter(Boolean);
+    const proposalsFoldHtml = cleanProposals.length ? `
+      <details class="fold">
+        <summary>운영 · 관찰 개선 제안 (${cleanProposals.length}건 · 코드·포트폴리오·선 임의 수정 없이 아이디어만 기록)</summary>
+        <ul class="closing-list" style="margin:4px 0 0">${cleanProposals.map(p => `<li>${richText(p, lines, 'wfn-')}</li>`).join('')}</ul>
+      </details>` : '';
 
-    const citesHtml = (W.citations || []).length ? `
+    const weeklyAuditHtml = buildAuditAccordionHtml(W.audit);
+    const weeklyLedgerHtml = buildLedgerAccordionHtml(ledgerData, S.NEON, 'foldWeeklyLedger');
+
+    const weeklyAppendixHtml = `
       <section class="chapter appendix">
         <div class="ch-kicker">APPENDIX</div>
-        <h2>기관 리포트 및 출처 각주</h2>
-        <details class="fold" id="foldWeeklyCitations" open>
-          <summary>주간 딥리서치 출처 (${W.citations.length}건 · 무료 기관 원문 &amp; Tier 1 확인)</summary>
-          <ol class="citations">
-            ${W.citations.map(c => `<li id="wfn-${c.id}"><span class="chip">Tier ${c.tier || 1}</span> <b>${esc(c.source)}</b> — ${esc(c.title)} <span class="muted small tnum">(${esc(c.date || '')})</span></li>`).join('')}
-          </ol>
-        </details>
-      </section>` : '';
+        <h2>출처 각주 및 참고 자료</h2>
+        ${(W.citations || []).length ? `
+          <details class="fold" id="foldWeeklyCitations" open>
+            <summary>주간 딥리서치 출처 (${W.citations.length}건 · 무료 기관 원문 &amp; Tier 1 확인)</summary>
+            <ol class="citations">
+              ${W.citations.map(c => `<li id="wfn-${c.id}"><span class="chip">Tier ${c.tier || 1}</span> <b>${esc(c.source)}</b> — ${esc(c.title)} <span class="muted small tnum">(${esc(c.date || '')})</span></li>`).join('')}
+            </ol>
+          </details>` : ''}
+        ${weeklyLedgerHtml}
+        ${weeklyAuditHtml}
+        ${proposalsFoldHtml}
+      </section>`;
 
     root.innerHTML = `
       <div class="report-shell">
@@ -928,11 +1023,11 @@
           </header>
           ${pivotHtml}
           ${atlasHtml}
+          ${weeklyThesisBoardHtml}
           <div class="story-flow">${storyHtml}</div>
           ${predHtml}
           ${watchHtml}
-          ${proposalsHtml}
-          ${citesHtml}
+          ${weeklyAppendixHtml}
         </article>
         <p class="disclaimer">이 리포트는 매매 권유가 아니에요. 매매·손절선·차트 박스 결정과 책임은 본인에게 있어요.</p>
       </div>`;
@@ -950,6 +1045,13 @@
       if (fold) fold.open = true;
       const target = document.getElementById('wfn-' + a.dataset.fn);
       if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }));
+    root.querySelectorAll('.ledger-tab').forEach(btn => btn.addEventListener('click', () => {
+      const target = btn.dataset.ltab;
+      const box = btn.closest('[data-ledger-fold]');
+      if (!box) return;
+      box.querySelectorAll('.ledger-tab').forEach(b => b.classList.toggle('active', b === btn));
+      box.querySelectorAll('.ledger-panel').forEach(p => p.classList.toggle('active', p.dataset.lpanel === target));
     }));
 
     U.bindMacroAtlas(root, wAtlas);

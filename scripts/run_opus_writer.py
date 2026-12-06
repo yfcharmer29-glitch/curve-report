@@ -126,12 +126,22 @@ def validate_report_json(obj: dict, mode: str):
     blocks = obj.get("story_blocks")
     if not isinstance(blocks, list) or len(blocks) < 5:
         raise ValueError(f"story_blocks가 비어 있거나 너무 적습니다 ({0 if not isinstance(blocks, list) else len(blocks)}개)")
+    grid_cnt = sum(1 for b in blocks if isinstance(b, dict) and b.get("type") == "chart_grid")
+    if grid_cnt > 0:
+        raise ValueError(
+            f"story_blocks에 금지된 chart_grid 블록이 {grid_cnt}건 포함되어 있습니다. "
+            "모든 차트는 전체 폭 chart_single 단독 블록으로 순차 작성하세요."
+        )
     if mode == "daily":
         if not any(b.get("type") == "regime_brief" for b in blocks):
             raise ValueError("데일리 story_blocks에 01장 regime_brief 블록이 누락되었습니다.")
     elif mode == "weekly":
-        if not isinstance(obj.get("weekly_predictions"), list) or len(obj["weekly_predictions"]) < 1:
+        preds = obj.get("weekly_predictions")
+        if not isinstance(preds, list) or len(preds) < 1:
             raise ValueError("주간 리포트에 weekly_predictions가 누락되었습니다.")
+        for p in preds:
+            if not isinstance(p, dict) or not (p.get("target_symbol") or p.get("ticker")) or not p.get("claim"):
+                raise ValueError("weekly_predictions 항목에 target_symbol(또는 ticker)과 claim이 필요합니다.")
 
 
 def build_prompt(mode: str, context_path: str) -> str:
@@ -143,14 +153,17 @@ def build_prompt(mode: str, context_path: str) -> str:
     mode_task = (
         "오늘의 데일리 Curve Report 본문(`data/narr.json` 스키마)을 1턴에 완성하세요. "
         "반드시 `headline_reminder`, `thesis`(`headline` [40자 이내 1문장, 대시—·숫자 나열 금지], `headline_bullets` [정확히 3개, 각 45자 이내 핵심 수치·종목 불릿], `summary`, `changed_from_yesterday`, `narrative_pivot`), "
-        "`macro_box`, `story_blocks`(01장 `regime_brief` + 02~04장 `heading`/`paragraph`/`news_quote`/`macro_strip`/`chart_single`/`chart_grid`/`data_table`/`stock_metrics`/`callout`), "
+        "`macro_box`, `story_blocks`(01장 `regime_brief` + 02~04장 `heading`/`paragraph`/`news_quote`/`macro_strip`/`chart_single`/`data_table`/`stock_metrics`/`callout` — **`chart_grid` 절대 금지, 모든 차트는 전체 폭 `chart_single` 단독 사용**), "
         "`line_summary`, `line_feedback`, `portfolio_talk`, `closing`, `citations` 키를 정확히 갖추세요."
         if mode == "daily"
         else
         "이번 주 주간 Curve Report 본문(`data/weekly/<asof>.json` 스키마)을 1턴에 완성하세요. "
         "반드시 `asof`, `week_label`, `thesis`(`headline` [40자 이내 1문장, 대시—·숫자 나열 금지], `headline_bullets` [정확히 3개, 각 45자 이내 주간 핵심 수치 불릿], `summary`, `score_summary`, `narrative_pivot`), "
-        "`story_blocks`(01장 한 주 결산·논리 채점 → 02장 한 주간 자금 이동·기관 리포트 원문·의도적 반론 사냥 및 반박 → 03장 다음 주 전략 지도·일정표·주목 종목 차트/체력), "
-        "`weekly_predictions`(2~3개), `proposals`, `citations` 키를 정확히 갖추세요."
+        "`story_blocks`(**`chart_grid` 절대 금지, 모든 차트는 전체 폭 `chart_single` 단독 순차 소환**: "
+        "01장 한 주 결산·지난주 주간 예측 자동 채점(`graded_weekly_predictions`) 및 논리 채점 → "
+        "02장 초반 `NQ=F`·`ES=F` 각각 전체 폭 `chart_single` + 월~금 5거래일 휩쏘에서 금요일 종가로 귀결된 주간 국면 서술·자금 이동 지도·기관 리포트 원문·의도적 반론 사냥 및 반박 → "
+        "03장 다음 주 전략 지도·일정표·스캐너 주목 종목별 전체 폭 `chart_single` + `stock_metrics` + `[차트 작업대]` 작도 기준선(지지·방어 박스 / 돌파 확인선 / 논리 철회선) 구체적 숫자 필수 제시), "
+        "`weekly_predictions`(2~3개, 구조화 필드 `id`/`claim`/`target_symbol`/`ticker`/`check:{type,op,target}`/`deadline`/`expires`/`prob`/`status`/`result`/`actual_value`/`graded_at`/`basis` 포함, 동일 종목·만기 중복 금지), `proposals`, `citations` 키를 정확히 갖추세요."
     )
 
     return f"""당신은 Curve Report의 단독 수석 집필가(Opus)입니다.

@@ -192,8 +192,13 @@ def build_bounded_ledger(ledger: dict, archive: dict, asof: str) -> dict:
     all_wpreds = ledger.get("weekly_predictions", [])
     recent_wpreds = [
         p for p in all_wpreds
-        if p.get("result") in ("진행 중", "진행중", None) or (p.get("expires") or "") >= cut
-    ][:10]
+        if (p.get("status") or p.get("result")) in ("진행 중", "진행중", None)
+        or (p.get("deadline") or p.get("expires") or "") >= cut
+    ][:15]
+    graded_wpreds = [
+        p for p in all_wpreds
+        if (p.get("status") or p.get("result")) in ("적중", "오답", "조기 오답")
+    ][:15]
 
     # 3) 세부 활성 가설 (각 history 최근 5건만 + 당일 last_stress_test 전문)
     bounded_hyps = []
@@ -221,6 +226,8 @@ def build_bounded_ledger(ledger: dict, archive: dict, asof: str) -> dict:
         "exclusivity_check": ledger.get("exclusivity_check", {}),
         "active_hypotheses": bounded_hyps,
         "weekly_predictions": recent_wpreds,
+        "graded_weekly_predictions": graded_wpreds,
+        "weekly_prediction_scorecard": ledger.get("weekly_prediction_scorecard", {}),
         "recent_archive_theses_max5": trim_archive(archive.get("archived_theses")),
         "recent_archive_hypotheses_max5": trim_archive(archive.get("archived")),
     }
@@ -282,7 +289,14 @@ def build_context(mode: str, asof: str = None):
         news_md = load_text(news_path, "")
         prev_report = find_previous_weekly_report(asof)
         daily_facts_fallback = load_json(os.path.join(DATA_DIR, "facts.json"), {})
-        fundamentals = daily_facts_fallback.get("fundamentals", {})
+        fundamentals = dict(daily_facts_fallback.get("fundamentals", {}))
+        fundamentals.update(facts_raw.get("fundamentals") or {})
+        for sym, nb in (facts_raw.get("bars") or {}).items():
+            if nb:
+                bars_map[sym] = nb
+        for sym, meta in (facts_raw.get("universe_meta") or {}).items():
+            if sym not in universe and meta:
+                universe[sym] = meta
         sectors_def = daily_facts_fallback.get("sectors", [])
         macro_summary = summarize_macro_atlas(facts_raw.get("macro_atlas") or daily_facts_fallback.get("macro_atlas"))
         scanner_section = facts_raw.get("money_flow_scanner", {})
@@ -319,8 +333,9 @@ def build_context(mode: str, asof: str = None):
     pf_tickers = sorted({h["ticker"] for h in pf_clean if h.get("ticker")})
     peer_tickers = sorted({p for s in sectors_def for p in s.get("peers", [])})
 
+    scanner_tickers = [c["ticker"] for c in (scanner_section.get("candidates") or [])[:15] if c.get("ticker")]
     all_stat_tickers = []
-    for t in CORE_CONTEXT_SYMBOLS + thesis_tickers + pf_tickers + line_tickers + peer_tickers:
+    for t in CORE_CONTEXT_SYMBOLS + thesis_tickers + pf_tickers + line_tickers + peer_tickers + scanner_tickers:
         if t and t not in DUPLICATE_CANDLE_ALIASES and t not in all_stat_tickers and t in bars_map:
             all_stat_tickers.append(t)
 
@@ -348,6 +363,19 @@ def build_context(mode: str, asof: str = None):
     }
 
     bounded_ledger = build_bounded_ledger(ledger, archive, asof)
+    # 주간 facts에 방금 채점된 주간 예측이 있으면 최신 채점 결과로 우선 반영
+    facts_lr = facts_raw.get("ledger_review") or {}
+    facts_wpreds = facts_lr.get("weekly_predictions")
+    facts_wsc = facts_lr.get("weekly_prediction_scorecard")
+    if mode == "weekly" and isinstance(facts_wpreds, list):
+        graded_from_facts = [
+            p for p in facts_wpreds
+            if (p.get("status") or p.get("result")) in ("적중", "오답", "조기 오답")
+        ][:15]
+        if graded_from_facts:
+            bounded_ledger["graded_weekly_predictions"] = graded_from_facts
+        if isinstance(facts_wsc, dict) and facts_wsc:
+            bounded_ledger["weekly_prediction_scorecard"] = facts_wsc
 
     context = {
         "meta": {
@@ -376,6 +404,10 @@ def build_context(mode: str, asof: str = None):
         },
         "neon_judge_full": judge_raw,
         "ledger_bounded": bounded_ledger,
+        "graded_weekly_predictions": {
+            "scorecard": bounded_ledger.get("weekly_prediction_scorecard", {}),
+            "items": bounded_ledger.get("graded_weekly_predictions", []),
+        },
         "user_lines_full": {
             "lines": lines_doc.get("lines", []),
             "line_hits": line_hits,

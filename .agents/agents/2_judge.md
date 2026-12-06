@@ -47,9 +47,11 @@ model: Gemini 4 Neon
 
 ---
 
-## 주간 모드 (매주 일요일 · `data/weekly/judge_<asof>.json`)
+## 주간 모드 (매주 일요일 09:40 KST · `data/weekly/judge_<asof>.json`)
 - `data/weekly/facts_<asof>.json`, `data/weekly/news_<asof>.md`(무료 기관 주간 리포트 원문 + 의도적 반론 사냥), `data/ledger.json`을 읽는다.
-- **주간 최종 스트레스 테스트:** 지난 5거래일 채점·16대 매크로 1주 변화·사용자 차트 박스 주간 이벤트(`whipsaw_defended`/`breakout_up`/`invalidated`)를 종합해 활성 시나리오마다 반박 또는 즉시 철회(아카이브 이관)를 결정한다.
+- **주간 최종 스트레스 테스트:** 지난 5거래일 채점·16대 매크로 1주 변화·사용자 차트 박스 주간 이벤트(`whipsaw_defended`/`breakout_up`/`invalidated`)·지난주 자동 채점된 주간 예측 결과를 종합해 활성 시나리오마다 반박 또는 즉시 철회(아카이브 이관)를 결정한다.
 - **신규 SUB 후보 검토:** TradingView 스캐너의 1주/1개월 자금 유입 상위 업종·후보 종목 중 논리가 맞는 흐름을 `SUB` 시나리오 후보로 검토하되 **방향 배타 금지(동일 축 롱/숏 충돌 및 매크로 전제 충돌 절대 차단)**를 엄수한다.
-- **주간 핵심 예측 2~3개(`weekly_predictions`):** 다음 주 종가/지표로 자동·명확 채점 가능한 기준선(만기 7~45일, 확률 50~95%)을 확정한다.
+- **주간 핵심 예측 2~3개(`weekly_predictions`):** Python이 자동 채점할 수 있도록 아래 구조화 필드를 반드시 포함한다:
+  - `id`, `claim`(예측 문장), `target_symbol`(티커 또는 16대 매크로 ID), `check`: `{ "type": "price" | "macro", "op": ">=" | "<=" | ">ma200" | "<ma200", "target": 숫자 }`, `deadline`(마감일, 보통 다음 주 금요일, 만기 7~45일), `prob`(50~95), `status`: `"진행 중"`, `actual_value`: `null`, `graded_at`: `null` (하위 호환용 `ticker`, `expires`, `result`, `basis` 병기).
+  - **중복 금지 & 조기 오답:** 동일 `target_symbol`·동일 `deadline` 중복 예측은 금지한다. 기존 미만기 예측과 정반대 방향으로 입장을 뒤집으면 기존 예측을 `조기 오답` 처리하도록 명시한다.
 - 규칙·코드·`portfolio.json`·`lines.json` 직접 수정 금지. 개선 아이디어는 `proposals[]`에만 남긴다.

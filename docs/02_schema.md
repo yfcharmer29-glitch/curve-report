@@ -359,19 +359,9 @@
       "type": "chart_single",
       "symbol": "PANW",
       "title": "PANW — 돌파 후 20일선 이격 점검",
-      "caption": "차트 설명 및 사용자 작업대 선 자동 겹침",
+      "caption": "차트 설명 및 사용자 작업대 선 자동 겹침 (신규 리포트는 chart_grid 금지, 모든 차트를 전체 폭 chart_single로 순차 소환)",
       "annotations": [
         { "kind": "hline", "price": 345.95, "label": "20일선 지지", "tone": "accent" }
-      ]
-    },
-    {
-      "type": "chart_grid",
-      "cols": 3,
-      "caption": "Figure 설명",
-      "items": [
-        { "symbol": "US02Y", "title": "미국 2년물 금리", "note": "12/9 인상 경계", "annotations": [] },
-        { "symbol": "US10Y", "title": "미국 10년물 금리", "note": "5%대 저항", "annotations": [] },
-        { "symbol": "HYG/IEF", "title": "순수신용 (HYG/IEF)", "note": "전체 신용은 보합", "annotations": [] }
       ]
     },
     {
@@ -461,7 +451,21 @@
     { "type": "heading", "kicker": "03", "text": "다음 주 전략 지도 (어디를 볼까)" }
   ],
   "weekly_predictions": [
-    { "id": "wp_20261204_01", "ticker": "SMH", "claim": "다음 주 종가 기준 $480 저항 돌파 여부", "prob": 65, "expires": "2026-12-11", "result": "진행중", "basis": "기준선 근거" }
+    {
+      "id": "wp_20261204_01",
+      "claim": "다음 주(12/11) 종가 기준 SMH가 $480 저항선 아래에 머문다",
+      "target_symbol": "SMH",
+      "ticker": "SMH",
+      "check": { "type": "price", "op": "<=", "target": 480.0 },
+      "deadline": "2026-12-11",
+      "expires": "2026-12-11",
+      "prob": 65,
+      "status": "진행 중",
+      "result": "진행 중",
+      "actual_value": null,
+      "graded_at": null,
+      "basis": "기준선 근거"
+    }
   ],
   "proposals": ["운영·관찰 개선 아이디어 (코드·포트폴리오·선 직접 수정 금지, 제안만 기록)"],
   "citations": [
@@ -470,8 +474,14 @@
 }
 ```
 
+- `weekly_predictions[]` 자동 채점 규칙:
+  - `check.type`: `"price"`(종가·200일선 대조) 또는 `"macro"`(16대 매크로 아틀라스 최신값 대조)
+  - `check.op`: `">="` · `"<="` · `">ma200"` · `"<ma200"`
+  - `status`: `"진행 중"` · `"적중"` · `"오답"` · `"조기 오답"` (동일 종목·동일 만기 중복 금지, 방향 반전 시 기존 예측은 `"조기 오답"` 처리)
+  - 과거 데이터(`ticker`, `expires`, `result`만 있는 항목)도 하위 호환 유지
 - `data/weekly/dates.json`: `{ "updated": "2026-12-04", "dates": [{ "asof": "2026-12-04", "label": "...", "headline": "..." }] }`
 - 웹 번들 `window.CR_SAMPLE.WEEKLY_ARCHIVE`에 자동 동기화돼 `[주간 리포트]` 탭 상단 주차 선택 드롭다운으로 과거 주간판까지 모두 열람할 수 있어요.
+- 참고: 기존 과거 발행본에 남아 있는 `chart_grid` 블록은 브라우저에서 1열 전체 폭 세로 스택으로 하위 호환 렌더링하지만, **신규 리포트에서는 `chart_grid` 사용이 전면 금지**돼요.
 
 ---
 

@@ -662,6 +662,8 @@ def sync_bundle_ledger(bundle_path: str, ledger_doc: dict, archive_doc: dict, ne
         "archived_theses": archive_doc.get("archived_theses", []),
         "claims": ledger_doc.get("claims", []),
         "scorecard": ledger_doc.get("scorecard", {}),
+        "weekly_predictions": ledger_doc.get("weekly_predictions", []),
+        "weekly_prediction_scorecard": ledger_doc.get("weekly_prediction_scorecard", {}),
         "exclusivity_check": ledger_doc.get("exclusivity_check", {"passed": True, "conflicts": []}),
         "active": ledger_doc.get("active", []),
         "archive": archive_doc.get("archived", []),
@@ -791,19 +793,48 @@ def run_simulation():
     print("=== [SIMULATION v2.2] ALL ASSERTIONS PASSED ===")
 
 
-def sync_bundle_weekly(bundle_path: str, weekly_dir: str):
-    """data/weekly/dates.json과 모든 data/weekly/<asof>.json 주간 리포트를 sample_bundle.js에 동기화."""
+def extract_story_symbols(report_doc: dict) -> tuple:
+    """story_blocks에서 소환된 모든 차트 티커와 stock_metrics 티커를 추출해요."""
+    chart_syms = []
+    metric_syms = []
+    for blk in (report_doc or {}).get("story_blocks") or []:
+        if not isinstance(blk, dict):
+            continue
+        bt = blk.get("type")
+        if bt == "chart_single" and blk.get("symbol"):
+            chart_syms.append(blk["symbol"])
+        elif bt == "chart_grid":
+            for it in blk.get("items") or []:
+                if isinstance(it, dict) and it.get("symbol"):
+                    chart_syms.append(it["symbol"])
+        elif bt == "regime_brief":
+            for it in blk.get("futures") or []:
+                if isinstance(it, dict) and it.get("symbol"):
+                    chart_syms.append(it["symbol"])
+        elif bt == "stock_metrics" and blk.get("symbol"):
+            chart_syms.append(blk["symbol"])
+            metric_syms.append(blk["symbol"])
+    return list(dict.fromkeys(chart_syms)), list(dict.fromkeys(metric_syms))
+
+
+def sync_bundle_weekly(bundle_path: str, weekly_dir: str, asof: str = None, facts_doc: dict = None, allow_fetch: bool = True):
+    """
+    data/weekly/dates.json 및 모든 주간 리포트 JSON을 sample_bundle.js(WEEKLY_ARCHIVE + WEEKLY)에 동기화하고,
+    story_blocks 소환 종목 + 스캐너 후보의 BARS·fundamentals를 자동 병합(누락 시 1회 보충 수집)해요.
+    """
     if not os.path.exists(bundle_path):
         return False
     dates_path = os.path.join(weekly_dir, "dates.json")
     dates_doc = load_json(dates_path, {"dates": []})
     entries = dates_doc.get("dates", []) if isinstance(dates_doc, dict) else []
+    if not entries:
+        return False
     reports = {}
     for e in entries:
-        asof = e.get("asof") if isinstance(e, dict) else str(e)
-        rp = os.path.join(weekly_dir, f"{asof}.json")
+        ea = e.get("asof") if isinstance(e, dict) else str(e)
+        rp = os.path.join(weekly_dir, f"{ea}.json")
         if os.path.exists(rp):
-            reports[asof] = load_json(rp, {})
+            reports[ea] = load_json(rp, {})
     if not reports:
         return False
 
@@ -818,8 +849,83 @@ def sync_bundle_weekly(bundle_path: str, weekly_dir: str):
         "reports": reports,
     }
     latest_asof = entries[0]["asof"] if isinstance(entries[0], dict) else str(entries[0])
+    target_asof = asof if (asof and asof in reports) else latest_asof
     if latest_asof in reports:
         bundle["WEEKLY"] = reports[latest_asof]
+
+    # ---------- BARS · fundamentals · UNIVERSE 자동 병합 & 누락 티커 1회 보충 수집 ----------
+    sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    import collect as daily_collect
+    import collect_weekly as cw
+
+    bars_dict = bundle.setdefault("BARS", {})
+    uni_dict = bundle.setdefault("UNIVERSE", {})
+    fds_dict = bundle.setdefault("FACTS_STATIC", {}).setdefault("fundamentals", {})
+
+    if facts_doc is None and target_asof:
+        facts_doc = load_json(os.path.join(weekly_dir, f"facts_{target_asof}.json"), {})
+    facts_doc = facts_doc or {}
+
+    # 1) facts_<asof>.json에 미리 수집된 bars / fundamentals / universe_meta 병합
+    for sym, nb in (facts_doc.get("bars") or {}).items():
+        if nb:
+            bars_dict[sym] = daily_collect.merge_bars(bars_dict.get(sym, []), nb, max_len=520)
+    for sym, fd in (facts_doc.get("fundamentals") or {}).items():
+        if fd:
+            if sym in fds_dict and fds_dict[sym].get("revenue") and fd.get("quarterly_missing"):
+                continue
+            fds_dict[sym] = fd
+    for sym, meta in (facts_doc.get("universe_meta") or {}).items():
+        if sym not in uni_dict and meta:
+            uni_dict[sym] = meta
+
+    # 2) 최종 주간 리포트 story_blocks 소환 종목 + 스캐너 통과 후보(상위 15) 누락 검사 → 저장 직전 1회 보충 수집
+    target_report = reports.get(target_asof) or {}
+    story_charts, story_metrics = extract_story_symbols(target_report)
+    scanner_cands = (facts_doc.get("money_flow_scanner") or {}).get("candidates") or []
+    scanner_map = {c["ticker"]: c for c in scanner_cands if c.get("ticker")}
+    scanner_tks = list(scanner_map.keys())[:15]
+
+    all_required = list(dict.fromkeys(story_charts + story_metrics + scanner_tks))
+    alias_map = {"NAS100USD": "NQ=F", "QQQ": "NQ=F", "SPX500USD": "ES=F", "SPY": "ES=F", "US2000USD": "RTY=F", "IWM": "RTY=F", "US30USD": "YM=F"}
+    resolved_required = [alias_map.get(s, s) for s in all_required]
+
+    missing_tks = []
+    for sym in resolved_required:
+        if sym in daily_collect.SKIP_DIRECT_YF:
+            continue
+        is_eq = (sym not in cw.NON_EQUITY_SYMBOLS) and (not sym.startswith("^")) and ("=" not in sym) and ("/" not in sym)
+        need_bar = not bars_dict.get(sym) or len(bars_dict.get(sym, [])) < 30
+        need_fd = is_eq and (sym in story_metrics or sym in scanner_map) and (not fds_dict.get(sym))
+        if need_bar or need_fd:
+            missing_tks.append(sym)
+
+    if allow_fetch and missing_tks:
+        print(f"  [보충 수집] 웹 번들 누락 티커 {len(missing_tks)}개 자동 보충 중: {missing_tks}")
+        supp_bars, supp_fds, supp_uni = cw.collect_supplemental_market_data(
+            missing_tks,
+            existing_bars=bars_dict,
+            existing_fds=fds_dict,
+            scanner_map=scanner_map,
+        )
+        for sym, nb in supp_bars.items():
+            if nb:
+                bars_dict[sym] = daily_collect.merge_bars(bars_dict.get(sym, []), nb, max_len=520)
+        for sym, fd in supp_fds.items():
+            if fd:
+                fds_dict[sym] = fd
+        for sym, meta in supp_uni.items():
+            if sym not in uni_dict and meta:
+                uni_dict[sym] = meta
+        # 보충 수집 결과를 facts_<asof>.json에도 동기 기록
+        if target_asof and (supp_bars or supp_fds):
+            fp = os.path.join(weekly_dir, f"facts_{target_asof}.json")
+            if os.path.exists(fp):
+                f_on_disk = load_json(fp, {})
+                f_on_disk.setdefault("bars", {}).update(supp_bars)
+                f_on_disk.setdefault("fundamentals", {}).update(supp_fds)
+                f_on_disk.setdefault("universe_meta", {}).update(supp_uni)
+                save_json(fp, f_on_disk)
 
     header = raw[: m.start()]
     with open(bundle_path, "w", encoding="utf-8") as f:
@@ -962,6 +1068,7 @@ def main():
     parser.add_argument("--asof", type=str, default=None, help="주간 모드 기준일 (YYYY-MM-DD)")
     parser.add_argument("--simulate", action="store_true", help="배타성·박스 휩쏘·채점 누적 통합 시뮬레이션 실행")
     parser.add_argument("--no-bundle", action="store_true", help="sample_bundle.js 동기화 생략")
+    parser.add_argument("--offline", action="store_true", help="누락 티커 네트워크 보충 수집 생략")
     args = parser.parse_args()
 
     if args.simulate:
@@ -1002,14 +1109,30 @@ def main():
 
         stats = apply_stress_tests(ledger_doc, archive_doc, neon_doc, facts_doc)
 
-        # 주간 핵심 예측(weekly_predictions) 누적 기록
-        w_preds = neon_doc.get("weekly_predictions") or []
-        if w_preds:
-            existing_wp = ledger_doc.setdefault("weekly_predictions", [])
-            for p in w_preds:
-                pid = p.get("id")
-                if pid and not any(x.get("id") == pid for x in existing_wp):
-                    existing_wp.insert(0, p)
+        # 주간 핵심 예측(weekly_predictions) 자동 채점 + 중복 방지·조기 오답 병합
+        sys.path.insert(0, os.path.join(ROOT, "scripts"))
+        import collect_weekly as cw
+
+        # 번들 시세 + facts 보충 시세로 자동 채점용 시세 맵 구성
+        grade_bars = {}
+        if os.path.exists(BUNDLE_PATH):
+            b_raw = open(BUNDLE_PATH, "r", encoding="utf-8").read()
+            bm = re.search(r"window\.CR_SAMPLE\s*=\s*(\{.*\})\s*;?\s*$", b_raw, re.S)
+            if bm:
+                grade_bars = dict(json.loads(bm.group(1)).get("BARS", {}))
+        for sym, nb in (facts_doc.get("bars") or {}).items():
+            if nb:
+                grade_bars[sym] = nb
+
+        report_doc = load_json(w_report_path, {}) if os.path.exists(w_report_path) else {}
+        incoming_wp = report_doc.get("weekly_predictions") or neon_doc.get("weekly_predictions") or []
+
+        existing_wp = ledger_doc.setdefault("weekly_predictions", [])
+        graded_wp, wp_sc = cw.grade_weekly_predictions(existing_wp, grade_bars, facts_doc.get("macro_atlas"), asof)
+        merged_wp = cw.merge_weekly_predictions(graded_wp, incoming_wp, asof)
+        merged_wp, wp_sc = cw.grade_weekly_predictions(merged_wp, grade_bars, facts_doc.get("macro_atlas"), asof)
+        ledger_doc["weekly_predictions"] = merged_wp
+        ledger_doc["weekly_prediction_scorecard"] = wp_sc
 
         ledger_doc["last_weekly_asof"] = asof
         save_json(LEDGER_PATH, ledger_doc)
@@ -1017,21 +1140,27 @@ def main():
 
         dates_entries = []
         if os.path.exists(w_report_path):
-            report_doc = load_json(w_report_path, {})
             dates_entries = upsert_weekly_dates(weekly_dir, asof, report_doc)
 
         synced_l = False
         synced_w = False
         if not args.no_bundle:
             synced_l = sync_bundle_ledger(BUNDLE_PATH, ledger_doc, archive_doc, None)
-            synced_w = sync_bundle_weekly(BUNDLE_PATH, weekly_dir)
+            synced_w = sync_bundle_weekly(
+                BUNDLE_PATH,
+                weekly_dir,
+                asof=asof,
+                facts_doc=facts_doc,
+                allow_fetch=(not args.offline),
+            )
 
         ex = stats["exclusivity"]
         sc = stats["scorecard"]
         print(
             f"WEEKLY LEDGER UPDATED ({asof}): "
             f"시나리오 {len(ledger_doc['theses'])}개(MAIN {ex['active_main']}/SUB {ex['active_sub']}, 배타={'PASS' if ex['passed'] else 'FAIL'}) | "
-            f"주장 채점 {sc['graded']}건 | 주차 목록 {len(dates_entries)}건 | bundle_ledger={synced_l}, bundle_weekly={synced_w}"
+            f"주장 채점 {sc['graded']}건 | 주간예측 채점 {wp_sc['graded']}/{wp_sc['total']}건 | "
+            f"주차 목록 {len(dates_entries)}건 | bundle_ledger={synced_l}, bundle_weekly={synced_w}"
         )
         for w in stats["warnings"]:
             print(f"  [경고] {w}")

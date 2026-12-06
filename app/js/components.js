@@ -554,6 +554,42 @@
       </div>`;
   }
 
+  function weeklyTopMoversHtml(atlas) {
+    const items = (atlas?.items || []).filter(it => it.chg_1w !== undefined && it.chg_1w !== null);
+    if (!items.length) return '';
+    // 단위별 체감 변동폭 정규화 점수 (%, %p, bp, T, K 간 공정 비교)
+    const impactScore = (it) => {
+      const v = Math.abs(Number(it.chg_1w) || 0);
+      const u = it.chg_1w_unit || it.chg_1m_unit || '%';
+      if (u === '%p') return v * 25;
+      if (u === 'bp') return v * 0.25;
+      if (u === 'T') return v * 40;
+      if (u === 'K') return (v / Math.max(Math.abs(Number(it.value) || 200), 1)) * 100;
+      return v;
+    };
+    const top3 = [...items].sort((a, b) => impactScore(b) - impactScore(a)).slice(0, 3);
+    if (!top3.length) return '';
+    return `
+      <div class="ma-top3" aria-label="이번 주 가장 크게 움직인 매크로 TOP 3">
+        <span class="ma-top3-label">이번 주 가장 크게 움직인 매크로 TOP 3</span>
+        <div class="ma-top3-items">
+          ${top3.map((it, idx) => {
+            const tone = it.tone_1w || it.tone;
+            const dotCls = tone === 'up' ? 'sdot-up' : tone === 'down' ? 'sdot-down' : 'sdot-hollow';
+            const chgCls = tone === 'up' ? 'up' : tone === 'down' ? 'down' : 'muted';
+            return `
+              <button type="button" class="ma-top3-item" data-ma-jump="${esc(it.id)}">
+                <span class="ma-top3-rk tnum">${idx + 1}</span>
+                <i class="sdot ${dotCls}"></i>
+                <b class="ma-top3-name">${esc(it.name)}</b>
+                <span class="ma-top3-val tnum">${esc(fmtAtlasVal(it))}</span>
+                <span class="ma-top3-chg tnum ${chgCls}">${esc(fmtAtlasChg(it, true).replace(/^1W\s+/, ''))}</span>
+              </button>`;
+          }).join('')}
+        </div>
+      </div>`;
+  }
+
   function macroAtlasBoard(atlas, opts = {}) {
     if (!atlas || !atlas.items?.length) return '';
     const mode = opts.mode || atlas.mode || 'daily';
@@ -573,6 +609,7 @@
           <div class="ma-detail-slot" data-ma-slot="${a.key}"></div>
         </div>`;
     }).join('');
+    const top3Html = isWeekly ? weeklyTopMoversHtml(atlas) : '';
     return `
       <section class="ma-board" data-ma-board>
         <div class="ma-board-head">
@@ -585,6 +622,7 @@
             <button type="button" class="btn xs" data-ma-fold aria-expanded="true">접기</button>
           </div>
         </div>
+        ${top3Html}
         <div class="ma-board-body" data-ma-body>${groupsHtml}</div>
       </section>`;
   }
@@ -626,6 +664,21 @@
           foldBtn.setAttribute('aria-expanded', String(!closed));
         });
       }
+      // 주간 TOP 3 클릭 시 보드 펼침 + 해당 지표 상세 해설 바로 열기
+      board.querySelectorAll('[data-ma-jump]').forEach(btn => btn.addEventListener('click', () => {
+        const id = btn.dataset.maJump;
+        if (bodyEl && bodyEl.classList.contains('is-collapsed')) {
+          bodyEl.classList.remove('is-collapsed');
+          if (foldBtn) { foldBtn.textContent = '접기'; foldBtn.setAttribute('aria-expanded', 'true'); }
+        }
+        const allBtn = board.querySelector('[data-ma-filter="all"]');
+        if (allBtn) allBtn.click();
+        const card = board.querySelector(`[data-ma-card="${CSS.escape(id)}"]`);
+        if (card) {
+          if (!card.classList.contains('is-active')) card.click();
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }));
     }
 
     // 2) 카드 클릭(상단 보드 + 본문 macro_strip 공용) → 해당 구역 아래 5단 상세 해설 패널 열기/닫기

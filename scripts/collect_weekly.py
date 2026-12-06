@@ -9,11 +9,14 @@ Curve Report v2.2 — 주간 데이터 집계 · TradingView 스캐너 수집기
   python scripts/collect_weekly.py --asof 2026-12-04  # 특정 기준일 지정 실행
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import datetime as dt
 import json
 import os
 import statistics
 import sys
+import time
+import urllib.parse
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -385,8 +388,415 @@ def fetch_tradingview_scanner(spy_1m_pct: float = 0.0) -> dict:
     }
 
 
+def fetch_ticker_fundamentals(ticker: str, bars: list = None, scanner_row: dict = None) -> dict:
+    """
+    개별 종목의 분기 매출·영업이익률·FCF·EPS·52주 고저·200일선을 수집해요.
+    1순위: yfinance(설치 시), 2순위: Yahoo Finance fundamentals-timeseries 공개 JSON API,
+    3순위: TradingView 스캐너 행(scanner_row) 폴백.
+    """
+    fd = {
+        "liquidity_ok": True,
+        "ev": [1, 1, 1, 1, 0],
+        "eps_accel": 0.0,
+        "e0": None,
+        "e1": None,
+        "er_date": None,
+        "periods": [],
+        "revenue": [],
+        "op_margin": [],
+        "fcf": [],
+    }
+    if bars and len(bars) >= 2:
+        closes = [float(b["close"]) for b in bars]
+        hi52 = max(float(b["high"]) for b in bars[-252:])
+        lo52 = min(float(b["low"]) for b in bars[-252:])
+        ma200 = sum(closes[-200:]) / min(200, len(closes))
+        fd["close"] = round(closes[-1], 2)
+        fd["high52"] = round(hi52, 2)
+        fd["low52"] = round(lo52, 2)
+        fd["ma200"] = round(ma200, 2)
+
+    if scanner_row:
+        eps_yoy = scanner_row.get("eps_yoy")
+        rev_yoy = scanner_row.get("rev_yoy")
+        opm_ttm = scanner_row.get("op_margin")
+        if eps_yoy is not None:
+            fd["eps_accel"] = round(float(eps_yoy) / 100.0, 2)
+        fd["ev"] = [
+            1 if (rev_yoy is not None and rev_yoy > 5) else 0,
+            1 if (opm_ttm is not None and opm_ttm > 10) else 0,
+            1,
+            1 if (eps_yoy is not None and eps_yoy > 10) else 0,
+            1 if (rev_yoy is not None and rev_yoy > 15) else 0,
+        ]
+
+    # 1) yfinance 우선 시도 (설치된 환경)
+    got_quarterly = False
+    try:
+        import yfinance as yf  # type: ignore
+        tk = yf.Ticker(ticker)
+        inc = tk.quarterly_income_stmt
+        cf = tk.quarterly_cashflow
+        if inc is not None and not inc.empty:
+            cols = list(reversed(list(inc.columns)[:4]))
+            rev_row = next((k for k in ("Total Revenue", "Operating Revenue") if k in inc.index), None)
+            oi_row = next((k for k in ("Operating Income", "EBIT") if k in inc.index), None)
+            fcf_row = next((k for k in ("Free Cash Flow",) if cf is not None and not cf.empty and k in cf.index), None)
+            if rev_row:
+                periods, revs, opms, fcfs = [], [], [], []
+                for col in cols:
+                    dstr = col.strftime("%Y-%m-%d")
+                    q = (int(dstr[5:7]) - 1) // 3 + 1
+                    rv = inc.loc[rev_row, col]
+                    if rv is None or rv != rv or float(rv) <= 0:
+                        continue
+                    rv_b = round(float(rv) / 1e9, 2)
+                    oi = inc.loc[oi_row, col] if oi_row else None
+                    om = round((float(oi) / float(rv)) * 100.0, 1) if (oi is not None and oi == oi) else 0.0
+                    fv = cf.loc[fcf_row, col] if (fcf_row and col in cf.columns) else None
+                    fv_b = round(float(fv) / 1e9, 2) if (fv is not None and fv == fv) else 0.0
+                    periods.append(f"{dstr[2:4]}Q{q}")
+                    revs.append(rv_b)
+                    opms.append(om)
+                    fcfs.append(fv_b)
+                if len(periods) >= 2:
+                    fd["periods"], fd["revenue"], fd["op_margin"], fd["fcf"] = periods, revs, opms, fcfs
+                    got_quarterly = True
+    except Exception:
+        pass
+
+    # 2) 순수 표준 라이브러리: Yahoo Finance fundamentals-timeseries v1 API
+    if not got_quarterly:
+        try:
+            now = int(time.time())
+            p1 = now - 86400 * 540
+            types = "quarterlyTotalRevenue,quarterlyOperatingIncome,quarterlyFreeCashFlow,quarterlyDilutedEPS"
+            url = (
+                f"https://query1.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/"
+                f"{urllib.parse.quote(ticker)}?type={types}&period1={p1}&period2={now}"
+            )
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
+            raw = json.loads(urllib.request.urlopen(req, timeout=12).read().decode("utf-8"))
+            series_map = {}
+            for res in raw.get("timeseries", {}).get("result", []):
+                tlist = res.get("meta", {}).get("type") or []
+                if not tlist:
+                    continue
+                tname = tlist[0]
+                entries = res.get(tname) or []
+                series_map[tname] = {
+                    e.get("asOfDate"): e.get("reportedValue", {}).get("raw")
+                    for e in entries
+                    if e.get("asOfDate") and e.get("reportedValue", {}).get("raw") is not None
+                }
+            rev_m = series_map.get("quarterlyTotalRevenue", {})
+            oi_m = series_map.get("quarterlyOperatingIncome", {})
+            fcf_m = series_map.get("quarterlyFreeCashFlow", {})
+            eps_m = series_map.get("quarterlyDilutedEPS", {})
+            dates = sorted(rev_m.keys())[-4:]
+            if len(dates) >= 2:
+                periods, revs, opms, fcfs, eps_vals = [], [], [], [], []
+                for d in dates:
+                    rv = float(rev_m[d])
+                    if rv <= 0:
+                        continue
+                    q = (int(d[5:7]) - 1) // 3 + 1
+                    periods.append(f"{d[2:4]}Q{q}")
+                    revs.append(round(rv / 1e9, 2))
+                    oi = oi_m.get(d)
+                    opms.append(round((float(oi) / rv) * 100.0, 1) if oi is not None else 0.0)
+                    fv = fcf_m.get(d)
+                    fcfs.append(round(float(fv) / 1e9, 2) if fv is not None else 0.0)
+                    if d in eps_m:
+                        eps_vals.append(round(float(eps_m[d]), 2))
+                if len(periods) >= 2:
+                    fd["periods"] = periods
+                    fd["revenue"] = revs
+                    fd["op_margin"] = opms
+                    fd["fcf"] = fcfs
+                    if eps_vals:
+                        fd["e0"] = round(sum(eps_vals[-4:]), 2)
+                        fd["e1"] = round(eps_vals[-1] * 4, 2)
+                    # 버는 증거 5요소 자동 보강 (매출가속, 마진확대, FCF+, 이익가속, 성장성)
+                    rev_up = len(revs) >= 2 and revs[-1] > revs[0]
+                    mar_up = len(opms) >= 2 and opms[-1] >= opms[0]
+                    fcf_pos = len(fcfs) >= 1 and fcfs[-1] > 0
+                    eps_up = len(eps_vals) >= 2 and eps_vals[-1] > eps_vals[0]
+                    fd["ev"] = [
+                        1 if rev_up else 0,
+                        1 if mar_up else 0,
+                        1 if fcf_pos else 0,
+                        1 if (eps_up or fd["eps_accel"] > 0.1) else 0,
+                        1 if (revs[-1] > revs[-2] if len(revs) >= 2 else False) else 0,
+                    ]
+                    if fd["eps_accel"] == 0.0 and len(eps_vals) >= 2 and abs(eps_vals[0]) > 1e-6:
+                        fd["eps_accel"] = round((eps_vals[-1] - eps_vals[0]) / abs(eps_vals[0]), 2)
+                    got_quarterly = True
+        except Exception:
+            pass
+
+    # 3) 분기 시계열이 없는 종목(일부 ETF·ADR 등)은 스캐너/추정치 폴백으로 빈 차트 방지
+    if not got_quarterly:
+        fd["quarterly_missing"] = True
+        fd["periods"] = ["TTM"]
+        if scanner_row:
+            opm = scanner_row.get("op_margin")
+            fd["op_margin"] = [round(float(opm), 1)] if opm is not None else [0.0]
+        if fd.get("e0") is not None and fd.get("e1") is not None:
+            fd["eps_series"] = [fd["e0"], fd["e1"]]
+        else:
+            fd["eps_series"] = [0.0, 0.0]
+
+    return fd
+
+
+NON_EQUITY_SYMBOLS = {
+    "NQ=F", "ES=F", "RTY=F", "YM=F", "^GSPC", "^NDX", "^RUT",
+    "US02Y", "US10Y", "US30Y", "US03MY", "HYG/IEF", "DXY", "VIX", "MOVE",
+    "XCUUSD", "XAUUSD", "WTICOUSD", "BCOUSD", "BTCUSDT",
+}
+
+
+def collect_supplemental_market_data(
+    tickers: list,
+    existing_bars: dict = None,
+    existing_fds: dict = None,
+    scanner_map: dict = None,
+    need_bars_only: set = None,
+    force_refresh: bool = False,
+) -> tuple:
+    """
+    주간 스캐너 후보·활성 시나리오·작도·본문 소환 종목 중 번들에 없거나 최신화가 필요한 티커의
+    최근 1년 일봉 OHLCV(bars)와 분기 실적(fundamentals)을 병렬 수집해요.
+    반환: (bars_out, fds_out, uni_meta_out)
+    """
+    existing_bars = existing_bars or {}
+    existing_fds = existing_fds or {}
+    scanner_map = scanner_map or {}
+    need_bars_only = set(need_bars_only or set())
+
+    unique_tks = []
+    for t in tickers:
+        t = str(t or "").strip()
+        if t and t not in unique_tks and t not in daily_collect.SKIP_DIRECT_YF:
+            unique_tks.append(t)
+
+    bar_targets = []
+    fd_targets = []
+    for t in unique_tks:
+        cur_b = existing_bars.get(t) or []
+        if force_refresh or len(cur_b) < 200:
+            bar_targets.append(t)
+        is_eq = (t not in NON_EQUITY_SYMBOLS) and (t not in need_bars_only) and (not t.startswith("^")) and ("=" not in t) and ("/" not in t)
+        cur_fd = existing_fds.get(t)
+        if is_eq and (force_refresh or not cur_fd or (cur_fd.get("quarterly_missing") and not cur_fd.get("revenue"))):
+            fd_targets.append(t)
+
+    bars_out = {}
+    if bar_targets:
+        def _fetch_b(sym):
+            yf_sym = daily_collect.UNIVERSE_YF_MAP.get(sym, sym)
+            return sym, daily_collect.fetch_yahoo_bars(yf_sym, sym, "1y")
+
+        with ThreadPoolExecutor(max_workers=6) as ex:
+            futs = [ex.submit(_fetch_b, sym) for sym in bar_targets]
+            for fut in as_completed(futs):
+                try:
+                    sym, nb = fut.result()
+                    if nb:
+                        bars_out[sym] = nb
+                except Exception as e:
+                    print(f"[경고] 주간 보충 시세 수집 실패: {e}", file=sys.stderr)
+
+    fds_out = {}
+    if fd_targets:
+        def _fetch_f(sym):
+            b = bars_out.get(sym) or existing_bars.get(sym)
+            return sym, fetch_ticker_fundamentals(sym, bars=b, scanner_row=scanner_map.get(sym))
+
+        with ThreadPoolExecutor(max_workers=6) as ex:
+            futs = [ex.submit(_fetch_f, sym) for sym in fd_targets]
+            for fut in as_completed(futs):
+                try:
+                    sym, fd = fut.result()
+                    if fd:
+                        fds_out[sym] = fd
+                except Exception as e:
+                    print(f"[경고] 주간 펀더멘털 수집 실패: {e}", file=sys.stderr)
+
+    uni_meta_out = {}
+    for t in unique_tks:
+        sr = scanner_map.get(t)
+        if sr:
+            uni_meta_out[t] = {
+                "name": sr.get("name") or t,
+                "group": f"주간 스캐너 · {sr.get('sector') or '미국 주식'}",
+                "grade": f"스캐너 통과 (트랙 {sr.get('track', 'A')})",
+                "badge": "스캐너",
+                "unit": "$",
+                "dec": 2,
+            }
+        elif t in bars_out or t in fds_out:
+            uni_meta_out[t] = {
+                "name": t,
+                "group": "주간 관찰 종목",
+                "grade": "주간 관찰",
+                "badge": "관찰",
+                "unit": "$",
+                "dec": 2,
+            }
+    return bars_out, fds_out, uni_meta_out
+
+
+def normalize_weekly_prediction(p: dict) -> dict:
+    """과거 텍스트형(ticker/expires/result)과 신규 구조화형(target_symbol/check/deadline/status)을 양방향 호환 정규화."""
+    item = dict(p or {})
+    sym = item.get("target_symbol") or item.get("ticker") or ""
+    dl = item.get("deadline") or item.get("expires") or ""
+    st = item.get("status") or item.get("result") or "진행 중"
+    if st == "진행중":
+        st = "진행 중"
+    item["target_symbol"] = sym
+    item["ticker"] = sym
+    item["deadline"] = dl
+    item["expires"] = dl
+    item["status"] = st
+    item["result"] = st
+    item.setdefault("actual_value", None)
+    item.setdefault("graded_at", None)
+    return item
+
+
+def _check_direction(chk: dict):
+    """방향 충돌(조기 오답) 감지용 부호: 상방(+1) vs 하방(-1)."""
+    if not isinstance(chk, dict):
+        return 0
+    op = str(chk.get("op") or "").strip().lower()
+    if op in (">=", ">", ">ma200"):
+        return 1
+    if op in ("<=", "<", "<ma200"):
+        return -1
+    return 0
+
+
+def merge_weekly_predictions(existing_list: list, new_list: list, asof: str) -> list:
+    """
+    주간 예측 병합 규칙:
+      1) 동일 종목(target_symbol)·동일 만기(deadline) 중복 예측 금지.
+      2) 진행 중인 동일 종목 예측의 방향을 뒤집는 새 예측이 들어오면 기존 예측을 '조기 오답' 처리.
+    """
+    merged = [normalize_weekly_prediction(x) for x in (existing_list or [])]
+    for raw_new in (new_list or []):
+        np = normalize_weekly_prediction(raw_new)
+        pid = np.get("id")
+        sym = (np.get("target_symbol") or "").upper()
+        dl = np.get("deadline") or ""
+        new_dir = _check_direction(np.get("check"))
+
+        # 같은 ID가 이미 있으면 스킵 (이미 채점된 이력 보존)
+        if pid and any(x.get("id") == pid for x in merged):
+            continue
+
+        # 동일 종목 진행 중 예측과 충돌/중복 검사
+        duplicate = False
+        for old in merged:
+            if (old.get("target_symbol") or "").upper() != sym:
+                continue
+            old_dir = _check_direction(old.get("check"))
+            if old.get("deadline") == dl:
+                # 같은 종목·같은 만기: 방향이 반대면 기존 조기 오답 처리, 같거나 불명이면 중복 차단
+                if old.get("status") == "진행 중" and new_dir != 0 and old_dir != 0 and new_dir == -old_dir:
+                    old["status"] = "조기 오답"
+                    old["result"] = "조기 오답"
+                    old["graded_at"] = asof
+                    old["grade_note"] = f"{asof} 반대 방향 예측({pid})으로 입장 전환되어 조기 오답 처리"
+                else:
+                    duplicate = True
+                break
+            elif old.get("status") == "진행 중" and new_dir != 0 and old_dir != 0 and new_dir == -old_dir:
+                old["status"] = "조기 오답"
+                old["result"] = "조기 오답"
+                old["graded_at"] = asof
+                old["grade_note"] = f"{asof} 반대 방향 예측({pid})으로 입장 전환되어 조기 오답 처리"
+
+        if not duplicate:
+            merged.insert(0, np)
+    return merged
+
+
+def grade_weekly_predictions(preds: list, bars_map: dict, macro_atlas: dict, asof: str) -> tuple:
+    """
+    미채점 weekly_predictions를 직전 금요일 종가(bars_map) 및 16대 매크로(macro_atlas)와 대조해 자동 채점해요.
+    반환: (갱신된 예측 리스트, 성적표 scorecard dict)
+    """
+    atlas_by_id = {it["id"]: it for it in ((macro_atlas or {}).get("items") or []) if it.get("id")}
+    updated = []
+    for raw in (preds or []):
+        p = normalize_weekly_prediction(raw)
+        chk = p.get("check")
+        dl = p.get("deadline") or ""
+        if p["status"] == "진행 중" and isinstance(chk, dict) and dl and asof >= dl:
+            ctype = str(chk.get("type") or "price").lower()
+            op = str(chk.get("op") or "").strip().lower()
+            target = chk.get("target")
+            sym = p.get("target_symbol") or ""
+            actual = None
+            hit = None
+
+            if ctype == "macro":
+                it = atlas_by_id.get(sym)
+                if it and it.get("value") is not None:
+                    actual = float(it["value"])
+                    if op == ">=" and target is not None:
+                        hit = actual >= float(target)
+                    elif op == "<=" and target is not None:
+                        hit = actual <= float(target)
+            else:
+                bars = (bars_map or {}).get(sym) or []
+                # deadline 이하 마지막 거래일 종가 사용
+                elig = [b for b in bars if (b.get("time") or "") <= dl] or bars
+                if elig:
+                    closes = [float(b["close"]) for b in elig]
+                    actual = round(closes[-1], 2)
+                    ma200 = sum(closes[-200:]) / min(200, len(closes)) if closes else None
+                    if op == ">=" and target is not None:
+                        hit = actual >= float(target)
+                    elif op == "<=" and target is not None:
+                        hit = actual <= float(target)
+                    elif op == ">ma200" and ma200 is not None:
+                        hit = actual > ma200
+                    elif op == "<ma200" and ma200 is not None:
+                        hit = actual < ma200
+
+            if hit is not None:
+                p["status"] = "적중" if hit else "오답"
+                p["result"] = p["status"]
+                p["actual_value"] = actual
+                p["graded_at"] = asof
+        updated.append(p)
+
+    graded_items = [x for x in updated if x.get("status") in ("적중", "오답", "조기 오답")]
+    hit_cnt = sum(1 for x in graded_items if x.get("status") == "적중")
+    miss_cnt = sum(1 for x in graded_items if x.get("status") == "오답")
+    early_cnt = sum(1 for x in graded_items if x.get("status") == "조기 오답")
+    in_prog = sum(1 for x in updated if x.get("status") == "진행 중")
+    graded_cnt = len(graded_items)
+    rate = round((hit_cnt / graded_cnt) * 100.0, 1) if graded_cnt else None
+    scorecard = {
+        "total": len(updated),
+        "graded": graded_cnt,
+        "hit": hit_cnt,
+        "miss": miss_cnt,
+        "early_miss": early_cnt,
+        "in_progress": in_prog,
+        "hit_rate_pct": rate,
+        "small_sample": graded_cnt < 20,
+    }
+    return updated, scorecard
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Curve Report v2.2 주간 데이터 집계기")
+    parser = argparse.ArgumentParser(description="Curve Report v2.3 주간 데이터 집계기")
     parser.add_argument("--asof-only", action="store_true", help="기준 금요일 날짜 계산 및 중복 발행 여부만 확인")
     parser.add_argument("--asof", type=str, default=None, help="기준 날짜 직접 지정 (YYYY-MM-DD)")
     parser.add_argument("--offline", action="store_true", help="외부 API 호출 없이 로컬 번들로만 집계")
@@ -400,19 +810,22 @@ def main():
 
     os.makedirs(WEEKLY_DIR, exist_ok=True)
     lines_doc = load_json(os.path.join(DATA_DIR, "lines.json"), {"lines": []})
+    ledger_doc = load_json(os.path.join(DATA_DIR, "ledger.json"), {})
 
     bundle_bars = {}
+    bundle_fds = {}
     bundle_atlas = None
     if os.path.exists(BUNDLE_PATH):
         raw = open(BUNDLE_PATH, "r", encoding="utf-8").read()
         bundle = json.loads(raw.split("window.CR_SAMPLE = ", 1)[1].rstrip().rstrip(";"))
         bundle_bars = bundle.get("BARS", {})
+        bundle_fds = bundle.get("FACTS_STATIC", {}).get("fundamentals", {})
         bundle_atlas = bundle.get("FACTS_STATIC", {}).get("macro_atlas")
 
     yf_map = {}
     if args.offline:
         macro_atlas = bundle_atlas
-        bars_map = bundle_bars
+        bars_map = dict(bundle_bars)
     else:
         fred_map = {}
         for fid in daily_collect.FRED_SERIES:
@@ -451,10 +864,6 @@ def main():
     market_asof = spy_bars[-1]["time"] if spy_bars else asof
     spy_1m_pct = round((spy_bars[-1]["close"] / spy_bars[-22]["close"] - 1.0) * 100.0, 2) if len(spy_bars) >= 22 else 0.0
 
-    macro_weekly = enrich_macro_weekly(macro_atlas)
-    indices_weekly = summarize_weekly_indices(yf_map, bundle_bars)
-    ledger_weekly = summarize_weekly_ledger_and_boxes(lines_doc, bars_map)
-
     scanner_data = {"source": "offline", "scanned_count": 0, "sectors_top": [], "sectors_bottom": [], "industries_top": [], "industries_bottom": [], "candidates": []}
     if not args.offline:
         try:
@@ -462,6 +871,49 @@ def main():
         except Exception as e:
             print(f"[경고] TradingView 스캐너 호출 실패 (로컬 폴백): {e}", file=sys.stderr)
             scanner_data["error"] = str(e)
+
+    # 스캐너 상위 15 + 활성 시나리오 + 감시 종목의 1년 일봉(BARS) & 펀더멘털(fundamentals) 자동 보충 수집
+    scanner_cands = scanner_data.get("candidates") or []
+    scanner_map = {c["ticker"]: c for c in scanner_cands if c.get("ticker")}
+    thesis_tks = [
+        st["ticker"]
+        for th in (ledger_doc.get("theses") or [])
+        for st in (th.get("target_stocks") or [])
+        if st.get("ticker")
+    ]
+    line_tks = [l["ticker"] for l in (lines_doc.get("lines") or []) if l.get("ticker")]
+    pred_tks = [
+        p.get("target_symbol") or p.get("ticker")
+        for p in (ledger_doc.get("weekly_predictions") or [])
+        if (p.get("check") or {}).get("type", "price") != "macro" and (p.get("target_symbol") or p.get("ticker"))
+    ]
+    supp_tickers = list(scanner_map.keys())[:15] + thesis_tks + line_tks + pred_tks
+
+    supp_bars, supp_fds, supp_uni = ({}, {}, {})
+    if not args.offline and supp_tickers:
+        supp_bars, supp_fds, supp_uni = collect_supplemental_market_data(
+            supp_tickers,
+            existing_bars=bars_map,
+            existing_fds=bundle_fds,
+            scanner_map=scanner_map,
+        )
+        for k, v in supp_bars.items():
+            if v:
+                bars_map[k] = daily_collect.merge_bars(bars_map.get(k, []), v, max_len=520)
+
+    macro_weekly = enrich_macro_weekly(macro_atlas)
+    indices_weekly = summarize_weekly_indices(yf_map, bundle_bars)
+    ledger_weekly = summarize_weekly_ledger_and_boxes(lines_doc, bars_map)
+
+    # 미채점 주간 예측 자동 채점 (직전 금요일 종가·매크로 대조)
+    graded_wpreds, wpred_scorecard = grade_weekly_predictions(
+        ledger_doc.get("weekly_predictions") or [],
+        bars_map,
+        macro_weekly,
+        asof,
+    )
+    ledger_weekly["weekly_predictions"] = graded_wpreds
+    ledger_weekly["weekly_prediction_scorecard"] = wpred_scorecard
 
     weekly_facts = {
         "asof": asof,
@@ -472,6 +924,9 @@ def main():
         "indices": indices_weekly,
         "ledger_review": ledger_weekly,
         "money_flow_scanner": scanner_data,
+        "bars": supp_bars,
+        "fundamentals": supp_fds,
+        "universe_meta": supp_uni,
     }
     out_path = os.path.join(WEEKLY_DIR, f"facts_{asof}.json")
     save_json(out_path, weekly_facts)
@@ -479,8 +934,9 @@ def main():
         f"WEEKLY COLLECT OK ({asof}, market_asof={market_asof}): "
         f"macro={macro_weekly['count'] if macro_weekly else 0}/16 | "
         f"indices={len(indices_weekly)} | box_events={len(ledger_weekly['box_events'])} | "
-        f"tv_scanned={scanner_data.get('scanned_count', 0)} (passed={scanner_data.get('funnel_passed_count', 0)}, "
-        f"top_ind={len(scanner_data.get('industries_top', []))})"
+        f"tv_scanned={scanner_data.get('scanned_count', 0)} (passed={scanner_data.get('funnel_passed_count', 0)}) | "
+        f"supp_bars={len(supp_bars)}, supp_fds={len(supp_fds)} | "
+        f"wpreds_graded={wpred_scorecard['graded']}/{wpred_scorecard['total']}"
     )
 
 

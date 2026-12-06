@@ -29,12 +29,11 @@ model: Claude Opus 5.5
 
 1. `heading` / `paragraph` — 소제목, 본문, 앞 문단의 의문을 다음 증거로 넘기는 연결 문장(`bridge: true`).
 2. `news_quote` — 핵심 뉴스·연준 발언·컨센서스 인용 (`Tier1` 또는 `경보` 표기).
-3. `chart_single` — 단일 인터랙티브 차트 + 핵심 수평선·박스 주석 (사용자 작업대 선은 자동 겹침).
-4. `chart_grid` — 2~3분할 나란히 비교 차트 (예: `US02Y | US10Y | HYG/IEF`, `SMH | IGV`, `PANW | FTNT`).
-5. `data_table` — 경제지표 일정·컨센서스 표, 주도 섹터 자금 지도 표, 섹터 피어 통과/탈락 비교표(`kind: "peer_funnel"`).
-6. `stock_metrics` — 종목 체력 증명 (초슬림 200일선 위치 바 + Chart.js 매출·영업이익률·FCF 미니 차트).
-7. `macro_strip` — 오늘 논리의 핵심 근거가 된 매크로 지표 2~4개만 미니 스파크라인 카드로 문단 바로 아래에 인라인 소환 (`{"type": "macro_strip", "ids": [...], "caption": "..."}`).
-8. `callout` — `counterview`("반대로 볼 수도 있어요"), `rebuttal`(Tier B 반박 성공: 반대 신호 → 논리적 반박 → 반박 실패 기준선), 또는 `redteam`("[강한 의견 / 레드팀 경고]" — `invalidation_rule` 반증 기준선 필수).
+3. `chart_single` — 전체 폭 단일 인터랙티브 차트 + 핵심 수평선·박스 주석 (사용자 작업대 선은 자동 겹침). **주간·데일리 모두 `chart_grid`(2~3분할 차트) 사용을 전면 금지하며, 비교 대상 차트도 각각 전체 폭 `chart_single`로 순차 소환한다.**
+4. `data_table` — 경제지표 일정·컨센서스 표, 주도 섹터 자금 지도 표, 섹터 피어 통과/탈락 비교표(`kind: "peer_funnel"`).
+5. `stock_metrics` — 종목 체력 증명 (초슬림 200일선 위치 바 + Chart.js 매출·영업이익률·FCF 미니 차트).
+6. `macro_strip` — 오늘 논리의 핵심 근거가 된 매크로 지표 2~4개만 미니 스파크라인 카드로 문단 바로 아래에 인라인 소환 (`{"type": "macro_strip", "ids": [...], "caption": "..."}`).
+7. `callout` — `counterview`("반대로 볼 수도 있어요"), `rebuttal`(Tier B 반박 성공: 반대 신호 → 논리적 반박 → 반박 실패 기준선), 또는 `redteam`("[강한 의견 / 레드팀 경고]" — `invalidation_rule` 반증 기준선 필수).
 
 ## 스트레스 테스트 · 박스 휩쏘 · 활성 시나리오 집필 규칙 (필수)
 - **고정 vs 유연 경계:** 맨 앞 16대 매크로 보드와 탑다운 논리 전개 순서(시나리오 선언 → 매크로·정치/정책 이해관계·뉴스·수치 근거 → 섹터·주목 종목 증명 → 사용자 차트 작도 대조 → 채점 및 계승)는 고정하되, 다루는 섹터·종목은 현재 활성 시나리오(`MAIN` 1개 + `SUB` 0~3개)에 따라 유연하게 교체한다.
@@ -56,25 +55,27 @@ model: Claude Opus 5.5
    - 국면 태그 2단: 가격 구간(`상승 추세` / `상승 중 숨고르기` / `박스권 횡보` / `하락 중 기술적 반등` / `하락 추세`) × 신뢰도 톤(`확신(확산)` / `의심(좁은 반등)` / `주의(쏠림·거시 역행)` / `경계(신용 압박)`).
    - `NQ=F`·`ES=F` 선물 차트를 각각 전체 폭 1개씩 단독으로 소환 + 사용자가 작업대에 그어둔 `NQ=F`·`ES=F` 선·박스·각주 최우선 해석.
    - 미국 지수 차트(`chart_single`)는 `SPY`/`QQQ`/`IWM` 대신 반드시 선물 심볼(`ES=F`·`NQ=F`·`RTY=F`·`YM=F`)로 소환한다.
-   - **차트 분할 금지:** 리포트 본문의 모든 트레이딩뷰 차트는 2분할·3분할하지 않고 **1줄에 1개 전체 폭(`chart_single`)**으로 첨부해 캔들이 크고 선명하게 보이도록 한다.
+   - **차트 분할 전면 금지 (`chart_grid` 사용 불가):** 리포트 본문의 모든 트레이딩뷰 차트는 2분할·3분할(`chart_grid`)하지 않고 **1줄에 1개 전체 폭(`chart_single`)**으로 순차 첨부해 캔들이 크고 선명하게 보이도록 한다.
    - 내부 동력(지수를 끄는 주도 섹터 vs 상단을 누르는 저항 축) 구체 서술.
    - 실전 2단 정리(`지금 주의할 것` / `지금 기다릴 것`, 매매 권유 금지) + 02장으로 이어지는 연결 문장(`bridge_next`) 필수.
-3. **02장 · 왜 이 국면인가 (돈값·신용)**: 뉴스/발언(`news_quote`) → 3분할 비교 차트(`chart_grid`: `US02Y | US10Y | HYG/IEF`) → 일정표(`data_table`) + 반론(`callout: counterview`).
-4. **03장 · 지수 내부·섹터 이동**: 2분할 비교 차트(`chart_grid`: `SMH | IGV`) → 섹터 자금 지도(`data_table`) → 피어 기계 컷 비교표(`data_table: peer_funnel`).
-5. **04장 · 주목 종목 심층 해부 & 내 차트 선·포트폴리오**: 통과 종목 비교 차트(`chart_grid`: `PANW | FTNT`) → 핵심 종목 단일 차트(`chart_single`) + 비즈니스·고유 이유 + 체력 증명(`stock_metrics`) + 레드팀 경고(`callout: redteam`, 반증 기준 필수) + 내 차트 선·포트폴리오 대조.
+3. **02장 · 왜 이 국면인가 (돈값·신용)**: 뉴스/발언(`news_quote`) → 핵심 금리·신용 차트(전체 폭 `chart_single`: `US02Y`, `US10Y`, `HYG/IEF` 중 핵심만 순차 소환) → 일정표(`data_table`) + 반론(`callout: counterview`).
+4. **03장 · 지수 내부·섹터 이동**: 핵심 ETF 차트(전체 폭 `chart_single`: `SMH`, `IGV` 순차 소환) → 섹터 자금 지도(`data_table`) → 피어 기계 컷 비교표(`data_table: peer_funnel`).
+5. **04장 · 주목 종목 심층 해부 & 내 차트 선·포트폴리오**: 핵심 통과 종목 단일 차트(`chart_single`) + 비즈니스·고유 이유 + 체력 증명(`stock_metrics`) + 레드팀 경고(`callout: redteam`, 반증 기준 필수) + 내 차트 선·포트폴리오 대조.
 6. **05장 · 오늘의 최종 정리 (`closing`)**: 확정 시나리오 1줄 · 확인할 가격선/일정 · 예측 채점 요약.
 
 ## 금지
-- 매매 권유. PER 평가. 100점 점수표·ICT 조정 중 목록. 이모지.
+- 매매 권유. PER 평가. 100점 점수표·ICT 조정 중 목록. 이모지. **`chart_grid` 블록 사용.**
 - `redteam` 콜아웃에 `invalidation_rule` 누락. 채점 20건 미만인데 `(표본 부족 · 참고용)` 누락.
 
 ---
 
-## 주간 모드 (매주 일요일 · `data/weekly/<asof>.json`)
-- 입력은 `data/weekly/facts_<asof>.json`과 `data/weekly/judge_<asof>.json` 두 개뿐이다.
-- 데일리와 동일한 `story_blocks` 인라인 소환 엔진으로 **단일 흐름의 3막 주간 칼럼**을 집필한다:
-  - **도입(`thesis`):** 이번 주 판의 결론 3줄 + 주간 핵심 채점 요약 (철회 시 `narrative_pivot` 포함).
-  - **01장 · 한 주 결산과 논리 채점:** 이번 주 `MAIN`/`SUB` 시나리오 성적표(`data_table`), 매일 낸 주장 채점 결과, 내 차트 박스(`lines.json`)의 휩쏘 방어·돌파·훼손 복기.
-  - **02장 · 한 주간 자금 이동과 반론 검증:** `NQ=F`·`ES=F` 주간 국면 차트(각각 전체 폭 단독 `chart_single`) + 1주/1개월 업종 자금 지도 표(`data_table`) + 무료 기관 리포트 원문 인용(`news_quote`) + 우리 논리에 반하는 반대 자료와 논리적 반박(`callout: rebuttal`) + 시장 반론(`callout: counterview`).
-  - **03장 · 다음 주 전략 지도 (어디를 볼까):** 다음 주 유지·신설 `MAIN`/`SUB` 시나리오, 다음 주 핵심 경제지표·실적 일정표(`data_table`), 스캐너+뉴스+시각자료로 검증한 주목 업종·종목(`chart_single` + `stock_metrics` + 작업대에 미리 박스 쳐둘 핵심 가격 구간 제안), 다음 주 채점용 주간 예측(`weekly_predictions`), 말미 개선 제안(`proposals[]`).
+## 주간 모드 (매주 일요일 09:40 KST · `data/weekly/<asof>.json`)
+- 입력은 `scripts/build_writer_brief.py --mode weekly`가 생성한 **풀 컨텍스트 패키지(`data/weekly/writer_context_<asof>.json`)**다. (16대 매크로 주간 요약, 최근 10일 OHLCV 캔들, TradingView 스캐너 자금 지도, 지난주 주간 예측 자동 채점 결과 `graded_weekly_predictions`, `news_<asof>.md` 원문, `judge_<asof>.json`, `ledger.json`, `lines.json`, 직전 주간판 전문 포함.)
+- 데일리와 동일한 `story_blocks` 인라인 소환 엔진으로 **단일 흐름의 3막 주간 칼럼**을 집필한다 (**`chart_grid` 전면 금지, 모든 차트는 전체 폭 `chart_single` 단독 순차 소환**):
+  - **도입(`thesis`):** 이번 주 판의 결론 1문장(40자 이내) + 3줄 핵심 불릿(각 45자 이내) + 요약 문단 + 주간 핵심 채점 요약 (`score_summary`, 철회 시 `narrative_pivot` 포함).
+  - **01장 · 한 주 결산과 논리 채점:** 이번 주 `MAIN`/`SUB` 시나리오 성적표(`data_table`), **`graded_weekly_predictions`(지난주 주간 예측 자동 채점 결과 및 누적 적중률)**와 매일 낸 주장 채점 결과, 내 차트 박스(`lines.json`)의 휩쏘 방어·돌파·훼손 복기.
+  - **02장 · 한 주간 자금 이동과 반론 검증:** 초반에 `NQ=F`와 `ES=F`를 각각 전체 폭 `chart_single`(사용자 `lines.json` 자동 오버레이)로 순차 배치하고, 단순 일일 등락 요약이 아니라 **월~금 5거래일 동안의 흔들림(휩쏘)과 금요일 종가 기준 주간 국면 귀결**을 명확히 서술한다. 이어서 1주/1개월 업종 자금 지도 표(`data_table`) + 비교 ETF(`SMH`, `IGV` 등, 반드시 각각 `chart_single`) + 무료 기관 리포트 원문 인용(`news_quote`) + 우리 논리에 반하는 반대 자료와 논리적 반박(`callout: rebuttal`) + 시장 반론(`callout: counterview`).
+  - **03장 · 다음 주 전략 지도 (어디를 볼까):** 다음 주 유지·신설 `MAIN`/`SUB` 시나리오, 다음 주 핵심 경제지표·실적 일정표(`data_table`), 스캐너 2단 깔때기+뉴스+시각자료로 검증한 주목 업종·종목(각 종목별 전체 폭 `chart_single` + `stock_metrics`). **신규 발굴 종목마다 다음 주 사용자가 `[차트 작업대]`에 미리 그려둘 핵심 가격 구간(지지·방어 박스 / 돌파 확인선 / 논리 철회선)을 구체적 숫자와 함께 표 또는 요약 줄로 반드시 제시한다.**
+  - **다음 주 자동 채점용 주간 예측(`weekly_predictions`, 2~3개):** 구조화 필드(`id`, `claim`, `target_symbol`, `check: {type, op, target}`, `deadline`, `prob`, `status: "진행 중"`, 기존 호환용 `ticker`/`expires`/`result` 병기)를 반드시 채운다. 동일 종목·동일 만기 중복 금지.
+  - **말미 개선 제안(`proposals[]`):** 운영·관찰 아이디어가 있을 때만 기록(없으면 빈 배열 `[]`).
 - 매매 지시 금지. 박스·손절선 결정은 사용자 몫이며 리포트에서는 관찰 가격 구간만 차분히 제안한다.
