@@ -1,39 +1,45 @@
 {
-  "asof": "2026-12-04",
+  "asof": "2026-12-07",
   "news": [
     {
-      "headline": "미 11월 비농업 고용 -6,000명 예상 밖 감소 · 9~10월 7.8만명 하향 수정 (실업률 4.0%, 참가율 61.8%)",
-      "source": "미 노동통계국(BLS) / Reuters",
+      "headline": "블룸버그 인텔리전스, 네오클라우드 2027~2030년 설비투자(CapEx) 전망 40% 하향($1.27T → $754.8B) 및 MSFT(-11%)·AMZN(-2%) 전망 조정",
+      "source": "Bloomberg Intelligence",
       "tier": 1,
       "status": "확인"
     },
     {
-      "headline": "엔비디아 Form NT 10-Q 제출 지연 공시 및 재무보고 내부통제 '중요 취약점' 인정 — NVDA ~-7.8%, SMH $440.79 급락",
-      "source": "미 SEC 공시 / Financial Times / Reuters",
+      "headline": "코어위브(CRWV) $95억 달러 이상 자금 조달 패키지(제인 스트리트 $30억 증자·$43억 DDTL) 발표에도 희석·CapEx 우려로 -5.65%($45.23) 하락",
+      "source": "SEC 공시 / Reuters / Bloomberg",
       "tier": 1,
       "status": "확인"
     },
     {
-      "headline": "오픈AI 11월 연간 환산 매출 약 500억 달러 — 내부 4분기 목표 대비 약 20% 미달, GPT-6.2 반응 부진",
-      "source": "Wall Street Journal",
+      "headline": "JP모건, GE 버노바(GEV) 투자의견 중립 하향(목표가 $950) — GEV -6.85%($731.42)·PWR -4.91%($622.69)로 PWR 논리 철회선($638.22) 1일차 이탈",
+      "source": "Reuters / CNBC / TradingView",
       "tier": 1,
       "status": "확인"
     },
     {
-      "headline": "미시간대 12월 소비자심리지수 55.7로 두 달 연속 개선(예상 53.0 상회) · 1년 기대물가 3.5%로 하락",
-      "source": "미시간대 / Reuters",
+      "headline": "엔비디아(NVDA) 10-Q 지연 여진 및 12/10 하원 정보위 비공개(기밀) 청문회 앞두고 -5.72%($130.87) · SMH -3.96%($423.32) 추가 하락",
+      "source": "Reuters / CNBC / SEC 공시",
       "tier": 1,
       "status": "확인"
     },
     {
-      "headline": "12/8~9 FOMC 25bp 인상 컨센서스(CME FedWatch 100%) 유지 속 고용 쇼크로 국채 금리 고점 대비 소폭 하락",
-      "source": "Charles Schwab / Bloomberg / Reuters",
+      "headline": "테슬라·스페이스X(SPCX) 합병 협상 기업가치 이견으로 공식 결렬 — 12/8 SPCX 상장 180일 최종 락업 만기(~7.98억 주) 도래",
+      "source": "SEC 공시 / Reuters / CNBC",
       "tier": 1,
       "status": "확인"
     },
     {
-      "headline": "NQ=F -2.64%(26,925.0) · VIX 21.67 재급등 속에서도 시장 확산도(RSP/SPY) 30.19pt로 3개월 최고치(100%)",
-      "source": "Yahoo Finance / facts.json 확정 시세",
+      "headline": "12/8~9 FOMC 개막 앞두고 25bp 인상 확률 ~95% 및 10년물 5.01%(실질금리 2.90%) 고착 — 11월 CPI(12/10) FOMC 직후 발표 부담",
+      "source": "Reuters / Bloomberg / BLS",
+      "tier": 1,
+      "status": "확인"
+    },
+    {
+      "headline": "앤트로픽(ANT) -8.19%($115.68) 숨고르기 속 12/21 나스닥100 조기 편입 대기 (9개월 매출 $332억 · 영업현금흐름 +$66억)",
+      "source": "Nasdaq / Reuters / Bloomberg",
       "tier": 1,
       "status": "확인"
     }
@@ -45,7 +51,7 @@
       "title": "연준이 조인다",
       "state": "유지",
       "alert": false,
-      "basis": "11월 고용 -6K 충격으로 '1월 추가 인상' 탄력은 약해져 강화에서 유지로 한 단계 낮추지만, 12/9 25bp 인상 컨센서스와 2년물 4.86%·fed_gap +0.52%p는 아직 멈춤 신호(0.1 이하)와 멀어요."
+      "basis": "12/8~9 FOMC 25bp 인상 확률 ~95%와 2년물 4.79%·fed_gap +0.45%p가 멈춤 신호(0.1%p 이하)와 거리가 멀어 긴축 기조가 유지돼요."
     },
     {
       "id": "CREDIT",
@@ -53,7 +59,7 @@
       "title": "증설 자금이 빚으로 넘어갔다",
       "state": "유지",
       "alert": false,
-      "basis": "전체 하이일드 가산금리(3.48%, 5일 -29bp)는 평온하지만 AI 데이터센터 부채 고리만 선별 압박을 받는 구조가 유지돼요."
+      "basis": "전체 하이일드 가산금리(hy_oas 3.55%, HYG/IEF 0.8372)는 위기 기준(5.00%) 아래지만, 3개월 위치 80%로 올라서며 AI 인프라 차입 기업에 선별 압박이 집중돼요."
     },
     {
       "id": "FLOW",
@@ -61,7 +67,7 @@
       "title": "큰손이 덜어내는 중이다",
       "state": "유지",
       "alert": false,
-      "basis": "SMH가 $440.79(12/4 종가)로 되밀리며 $480 저항과 200일선 아래에 머물렀고, smh_rs(60.54pt)도 3개월 11% 위치로 내려앉았어요."
+      "basis": "SMH가 -3.96%($423.32) 추가 하락하며 200일선(-19.67%) 및 $480 목표선(-11.81%)과 격차가 더 벌어졌고 smh_rs(58.7pt)도 3개월 3% 위치예요."
     },
     {
       "id": "ORDERS",
@@ -69,7 +75,7 @@
       "title": "주문은 아직 살아 있다",
       "state": "약화",
       "alert": false,
-      "basis": "오픈AI 11월 매출 목표 20% 미달 보도가 수요 우려를 자극했으나 대형 클라우드 4사의 설비투자 삭감 공시는 아직 없어요."
+      "basis": "블룸버그 인텔리전스가 네오클라우드 2027~30년 CapEx 전망을 40% 하향하고 MSFT(-11%)·AMZN(-2%) 전망도 낮춰 주문 둔화 경계가 커졌으나, 하이퍼스케일러 공식 가이던스 삭감 공시는 아직 없어요."
     },
     {
       "id": "REGIME",
@@ -77,15 +83,15 @@
       "title": "값이 내려가는 긴 조정이다",
       "state": "유지",
       "alert": false,
-      "basis": "NQ=F -2.64% 급락 속에서도 동일가중 확산도(RSP/SPY)가 3개월 최고치(100%)를 찍고 hy_oas(3.48%)가 안정돼 전면 신용·침체 붕괴는 아니에요."
+      "basis": "NQ=F(-1.56%)와 RTY=F(-1.65%)가 동반 하락했지만 시장 확산도(RSP/SPY 30.2pt)는 3개월 최고치(100%)를 지키고 hy_oas(3.55%)도 신용 사고 수준이 아니에요."
     },
     {
       "id": "POWER",
       "layer": "섹터",
       "title": "전력·시공은 차트를 기다린다",
       "state": "약화",
-      "alert": false,
-      "basis": "PWR(12/3 종가 $680.28)은 200일선($638.22) 위를 지키고 있으나 오픈AI 매출 미달로 데이터센터 고객 투자 속도 둔화 경계가 남아 있어요."
+      "alert": true,
+      "basis": "JP모건의 GEV 중립 하향(-6.85%) 여파로 PWR가 -4.91%($622.69) 내려 사용자 논리 철회선($638.22)을 1일차 종가 이탈(BREACH_DAY1)해 내일 복귀 여부를 확인해야 해요."
     },
     {
       "id": "EARNERS",
@@ -93,7 +99,7 @@
       "title": "돈은 실제로 벌고 이익 추정치가 오르는 곳으로 간다",
       "state": "유지",
       "alert": false,
-      "basis": "AI 하드웨어 급락 속에서도 시장 확산도(RSP/SPY)가 3개월 100%로 올라 실제 이익·현금흐름 중심으로 자금이 분산되고 있어요."
+      "basis": "보안주 단기 차익실현 속에서도 비AI 현금창출 플랫폼 ABNB(+2.06%)·U(+0.86%)가 상승하고 시장 확산도(3M 100%)가 버텨 실제 현금흐름 선별 흐름이 이어져요."
     },
     {
       "id": "TRUST",
@@ -101,15 +107,7 @@
       "title": "AI 대장의 숫자가 의심받는다",
       "state": "강화",
       "alert": false,
-      "basis": "엔비디아가 SEC Form NT 10-Q 제출 지연과 재무보고 내부통제 중요 취약점을 공시하고 FY2026 내부통제 결론 신뢰 불가를 밝혀 경계가 다시 커졌어요."
-    },
-    {
-      "id": "ANALOG_WAIT",
-      "layer": "섹터",
-      "title": "아날로그는 병목이지만 이익률이 확인될 때까지 기다린다",
-      "state": "유지",
-      "alert": false,
-      "basis": "반도체 섹터 전반(SMH $440.79)에 매도가 출회돼 아날로그 이익률 확인까지 대기를 유지해요."
+      "basis": "10-Q 지연·내부통제 취약점 공시에 이어 12/10 하원 정보위 기밀 청문회를 앞두고 NVDA가 -5.72%($130.87, 5일 -14.21%) 급락해 신뢰 경계가 강화됐어요."
     },
     {
       "id": "AICREDIT",
@@ -117,15 +115,7 @@
       "title": "AI 빚 사슬이 먼저 흔들린다",
       "state": "강화",
       "alert": false,
-      "basis": "데이터센터 임차료의 핵심 수요처인 오픈AI의 11월 연간 환산 매출이 목표 대비 20% 미달(WSJ)해 부채 사슬 약화 압력이 커졌어요."
-    },
-    {
-      "id": "EPS",
-      "layer": "판",
-      "title": "이익 추정치가 꺾이기 시작한다",
-      "state": "유지",
-      "alert": false,
-      "basis": "구리($5.676)·원유($83.07) 약세에 고용 -6K 충격이 겹쳤지만 미시간대 소비심리(55.7)와 4분기 이익 전망이 아직 버텨 관찰을 유지해요."
+      "basis": "코어위브가 $95억 달러 이상 자금 조달을 발표했으나 주식 희석·네오클라우드 CapEx 40% 하향 속에 주가가 -5.65%($45.23) 밀렸고 오라클도 -2.79%($94.80) 하락했어요."
     },
     {
       "id": "EXPORT",
@@ -133,7 +123,15 @@
       "title": "수출 통제·안보 규제가 AI 대장을 누른다",
       "state": "유지",
       "alert": false,
-      "basis": "엔비디아 Form NT 10-Q 공시에서 대만 선적 수출통제 컴플라이언스 및 경영진 관계 조사가 언급돼 정책 압박이 이어져요."
+      "basis": "12/10 하원 정보위 기밀 청문회에서 중국향 AI 칩 유출 및 대외 안보 위협이 집중 점검될 예정이라 규제 압박이 유지돼요."
+    },
+    {
+      "id": "EPS",
+      "layer": "판",
+      "title": "이익 추정치가 꺾이기 시작한다",
+      "state": "유지",
+      "alert": false,
+      "basis": "구리($5.573, 1M -10.8%)와 WTI($81.23, 1M -10.3%) 약세가 이어지나 신규 실업수당(181.0K)과 시장 확산도(3M 100%)가 버텨 관찰을 유지해요."
     },
     {
       "id": "RATEPEAK",
@@ -141,96 +139,152 @@
       "title": "금리가 좋은 고점을 지나면 금리에 민감한 경기·중소형주가 먼저 반응한다",
       "state": "유지",
       "alert": false,
-      "basis": "고용 -6K 이후 2년물 금리 고점 통과 여부가 12/9 FOMC의 핵심 관전 포인트로 떠올랐고, 중소형 RTY=F(-0.30%)가 상대적으로 잘 버텼어요."
+      "basis": "2년물 4.79%(3M 78%)로 아직 금리 고점 통과 확인 전이라 12/9 FOMC 점도표를 기다리며 관찰해요."
     }
   ],
   "sector_board": [
     {
-      "sector": "AI로 버는 쪽 · 사이버보안",
+      "sector": "순수 사이버보안 (롱)",
       "ticker": "PANW",
       "verdict": "통과",
-      "reason_1line": "사용자 지지 박스($390~$412) 상단 돌파(12/3 $461.91) — 단, 비공개 경고 과열·기술주 조정 동반 여부 경계"
+      "reason_1line": "장중 $476 고점 뒤 -2.46%($455.14) 숨고르기 — 사용자 지지 박스 상단($412) 위 유지(BREAKOUT_UP)"
     },
     {
-      "sector": "AI로 버는 쪽 · 사이버보안",
+      "sector": "순수 사이버보안 (롱)",
       "ticker": "FTNT",
       "verdict": "통과",
-      "reason_1line": "매출·마진·FCF 5개 기준 모두 통과(12/3 $164.58) 및 상대적 저이격 추세 유지"
+      "reason_1line": "단기 급등 차익실현(-5.53%, $168.39)에도 5일 +16.6%·50일선($156.47) 위 유지"
     },
     {
-      "sector": "AI로 버는 쪽 · 플랫폼",
+      "sector": "현금창출 플랫폼 (롱)",
       "ticker": "ABNB",
       "verdict": "통과",
-      "reason_1line": "설비투자 부담 없는 현금흐름(12/3 $182.18)으로 사용자 추세선 3개 위 유지"
+      "reason_1line": "지수 하락장 역행 +2.06%($184.18) 상승 — 200일선(+20.17%)·50일선(+6.47%) 위 자금 방어"
     },
     {
-      "sector": "시공 · 전기 인력",
-      "ticker": "PWR",
+      "sector": "현금창출 플랫폼 (롱)",
+      "ticker": "U",
       "verdict": "통과",
-      "reason_1line": "사용자 논리 철회선($638.22, 200일선) 위 유지(12/3 $680.28) — 인허가 개혁법 순풍 vs AI 투자 속도 경계"
+      "reason_1line": "하락장 속 +0.86%($50.45) 상승 — 20일선($50.02)·50일선($45.55) 위 추세 생존"
     },
     {
-      "sector": "반도체 하드웨어",
+      "sector": "전력망 시공 (경계)",
+      "ticker": "PWR",
+      "verdict": "경계",
+      "reason_1line": "-4.91%($622.69) 하락으로 사용자 논리 철회선($638.22) 1일차 이탈(BREACH_DAY1) — 12/8 복귀 여부 시험"
+    },
+    {
+      "sector": "AI 부채 사슬 (숏)",
+      "ticker": "CRWV",
+      "verdict": "하방 유지",
+      "reason_1line": "$95억 자금 조달 발표에도 희석·CapEx 40% 하향으로 -5.65%($45.23) 신저가 흐름"
+    },
+    {
+      "sector": "AI 부채 사슬 (숏)",
+      "ticker": "ORCL",
+      "verdict": "하방 유지",
+      "reason_1line": "-2.79%($94.80, 5일 -14.16%) 하락 이어가며 50일선($124.45) 하회 지속"
+    },
+    {
+      "sector": "반도체 관망 축",
       "ticker": "SMH",
       "verdict": "대기",
-      "reason_1line": "12/4 종가 $440.79로 급락해 사용자 목표선($480) 대비 -8.17% 아래 눌림"
+      "reason_1line": "-3.96%($423.32) 하락으로 사용자 돌파 확인선($480) 대비 -11.81% 아래 눌림"
     }
   ],
   "line_review": [
     {
-      "line_id": "leg_moywrxy",
-      "comment": "NQ=F(26,925.0, -2.64%)는 사용자 관찰 박스 상단(26,220.7) 위(+6.69%)를 유지했으나 20일선(27,185.5)과 200일선(28,288.03) 아래로 다시 밀렸어요."
-    },
-    {
       "line_id": "es_key_top",
-      "comment": "ES=F(7,300.25, -1.55%)는 사용자 돌파 확인선 7,450 아래(-2.01%)에서 저항을 맞고 200일선(7,396.05) 아래로 내려앉았어요."
-    },
-    {
-      "line_id": "leg_gzg57zs",
-      "comment": "RTY=F(2,774.3, -0.30%)는 사용자 채널(2,614.77~2,817.60) 내부에서 20일선(2,751.13) 위를 방어하며 대형 기술주 대비 선방했어요."
-    },
-    {
-      "line_id": "ln_smh_target",
-      "comment": "SMH(12/4 $440.79)가 하루 만에 큰 폭으로 밀리며 사용자 목표선 $480 아래로 다시 벌어졌어요."
+      "comment": "ES=F(7,233.0, -0.99%)는 사용자 돌파 확인선 7,450 아래(-2.91%)에서 20일선(7,349.40)과 200일선(7,410.91) 아래 눌림을 이어갔어요."
     },
     {
       "line_id": "ln_panw_box",
-      "comment": "PANW(12/3 종가 $461.91)는 지지 박스($390~$412) 상단 돌파 상태이나 다음 장(12/4 데이터 반영 시) 박스 상단·급등 전 종가($404.58) 지지 여부를 확인해야 해요."
+      "comment": "PANW($455.14, -2.46%)는 장중 $476.0까지 오른 뒤 윗꼬리 차익실현이 나왔지만 사용자 지지 박스($390~$412) 상단 위(+10.5%) BREAKOUT_UP 상태를 지켰어요."
     },
     {
       "line_id": "ln_pwr_inval",
-      "comment": "PWR(12/3 종가 $680.28)는 200일선 논리 철회선($638.22) 위 +6.59% 구간을 지키고 있어요."
+      "comment": "PWR($622.69, -4.91%)는 JPMorgan의 GEV 하향 여파로 사용자 논리 철회선($638.22)을 1일차 종가 이탈(BREACH_DAY1, -2.43%)했어요. 12/8 종가 복귀 시 휩쏘 방어, 재차 이탈 시 2거래일 규칙에 따라 즉시 철회해요."
+    },
+    {
+      "line_id": "ln_smh_target",
+      "comment": "SMH($423.32, -3.96%)는 $480 돌파 목표선 대비 -11.81%까지 격차가 벌어져 관망 축을 유지해요."
+    }
+  ],
+  "chart_causal_verdict": [
+    {
+      "line_id": "es_key_top",
+      "symbol": "ES=F",
+      "role_label": "돌파 확인선 (트리거)",
+      "user_intent": "S&P 500 선물이 추세 전환과 매수세 확산을 증명하려면 7,450 상단 관문을 종가로 넘어서야 한다는 구조 기준이에요.",
+      "market_state": "아래에서 눌림 (7,233.0, -2.91%)",
+      "verdict": "수렴 대기",
+      "reinforcement": "10년물 실질금리(DFII10 2.90%) 상승과 강달러(DXY 104.67pt)가 대형 기술주 멀티플을 눌러 200일선(7,410.91)과 7,450 상단 회복을 막는 흐름과 정확히 맞물려요.",
+      "friction_or_whipsaw": "시장 확산도(RSP/SPY 30.2pt)가 3개월 100%에 머물러 비기술주가 하단을 받쳐주므로, FOMC 직후 2년물이 꺾이면 200일선 회복 시도가 나올 수 있어요.",
+      "refined_path": "12/9 FOMC 점도표 소화 전까지는 7,450 아래 방어·조정 국면으로 두고, 2거래일 연속 7,450 안착 시에만 상방 추세 전환을 인정해요."
+    },
+    {
+      "line_id": "ln_panw_box",
+      "symbol": "PANW",
+      "role_label": "지지선 / 방어 구간",
+      "user_intent": "사이버보안 대표주의 구조적 추세 생존을 판단하는 $390~$412 매물대 박스예요.",
+      "market_state": "BREAKOUT_UP (상단 돌파 위 $455.14)",
+      "verdict": "의도 적중",
+      "reinforcement": "12/1~2 하단 휩쏘 복귀 뒤 NSA 양자내성 경고와 필수 보안 예산 집행이 맞물리며 박스 상단($412) 위로 안착했고, 오늘(-2.46%) 기술주 동반 조정에도 +10.5% 위에서 버텼어요.",
+      "friction_or_whipsaw": "20일선($366.30) 대비 +24.25% 고이격 상태에서 장중 $476.0까지 치솟다 윗꼬리($455.14)가 달렸고, 피어 CRWD(-8.17%)·FTNT(-5.53%) 차익실현이 거세 단기 되돌림 압력이 있어요.",
+      "refined_path": "단기 변동성이 나오더라도 박스 상단 $412(또는 급등 전 종가 $404.58) 위에서 이격을 식히면 건강하고, $390 하단을 2거래일 연속 종가 이탈할 때만 시나리오를 철회해요."
+    },
+    {
+      "line_id": "ln_pwr_inval",
+      "symbol": "PWR",
+      "role_label": "논리 철회선 (무효 기준)",
+      "user_intent": "하원 인허가 개혁법 수혜가 일회성 반등이 아니라 200일선($638.22) 위 추세 전환으로 이어지는지 가르는 최후 방어선이에요.",
+      "market_state": "BREACH_DAY1 (하단 이탈 1일차 경계, $622.69, -2.43%)",
+      "verdict": "전제 무효 경계(1일차)",
+      "reinforcement": "JP모건의 GEV 중립 하향(-6.85%)과 블룸버그 인텔리전스의 네오클라우드 CapEx 40% 하향이 전력 인프라 발주 정점 우려를 자극하며 200일선 방어선 균열로 나타났어요.",
+      "friction_or_whipsaw": "하원 인허가 개혁법 통과와 북미 전력망 교체 수주잔고는 아직 훼손되지 않아, 내일(12/8) $638.22 위로 즉시 복귀하면 개미 털기(휩쏘)로 복원될 여지가 남아 있어요.",
+      "refined_path": "사용자 2일 규칙에 따라 오늘 상태는 '약화(BREACH_DAY1)'로 낮추고, 12/8 종가가 $638.22 아래에 머물면 변명 없이 TH_SUB_POWER 시나리오를 즉시 철회·아카이브해요."
+    },
+    {
+      "line_id": "ln_smh_target",
+      "symbol": "SMH",
+      "role_label": "돌파 확인선 (트리거)",
+      "user_intent": "반도체 하드웨어가 매물 소화와 규제 부담을 이겨내고 주도력을 되찾았는지 확인하는 $480 상단 저항 관문이에요.",
+      "market_state": "아래에서 눌림 ($423.32, -11.81%)",
+      "verdict": "수렴 대기",
+      "reinforcement": "엔비디아(-5.72%) 12/10 하원 정보위 청문회 압박과 10-Q 지연, 네오클라우드 CapEx 하향, smh_rs(58.7pt, 3M 3%) 동반 약세가 $480 저항 아래 눌림을 정당화해요.",
+      "friction_or_whipsaw": "12/10 청문회·10-Q 제출이 무난히 넘어가고 FOMC에서 비둘기 신호가 나오면 낙폭 과대에 따른 급격한 숏커버링 반등(가짜 돌파)이 나올 수 있어요.",
+      "refined_path": "단발 반등에 속지 않고 거래량을 동반해 $480 위에서 2거래일 종가 안착할 때까지 관망 축(WATCH_AXIS)을 유지해요."
     }
   ],
   "strong_opinions": [
     {
       "type": "강한 의견",
-      "text": "AI 하드웨어 쏠림이 깨지고 비AI·실적 확산 장세로 자금이 이동하고 있어요. NQ=F가 -2.64% 급락하고 SMH가 $440.79로 밀린 날에도 동일가중 확산도(RSP/SPY)는 3개월 최고치(100%)를 찍었고 RTY=F는 -0.30%로 20일선을 지켰어요.",
+      "text": "AI 인프라 안에서 '현금을 버는 소프트웨어·플랫폼'과 '빚으로 짓는 하드웨어·네오클라우드'의 양극화가 뚜렷해지고 있어요. NQ=F(-1.56%)와 SMH(-3.96%)가 밀린 오늘도 ABNB(+2.06%)·U(+0.86%)는 상승했고 시장 확산도(RSP/SPY)는 3개월 최고치(100%)를 유지했어요.",
       "invalidation": {
         "line_id": "ln_smh_target",
         "ticker": "SMH",
         "price": 480.0,
-        "direction": "거래량 동반 2거래일 연속 종가 돌파 안착"
+        "direction": "거래량 동반 2거래일 연속 종가 돌파 안착 시 탈반도체 순환 의견 폐기"
       }
     },
     {
       "type": "레드팀 경고",
-      "text": "[강한 의견 / 레드팀 경고] 보안주 단기 과열과 기술주 동반 차익실현 위험이에요. PANW($461.91, 12/3 기준)는 근거 비공개 NSA 경고로 급등해 20일선 이격이 매우 큰 만큼, NQ=F 급락 여파가 소프트웨어로 번지면 급등 전 종가($404.58)까지 되돌림이 빠를 수 있어요.",
+      "text": "[강한 의견 / 레드팀 경고] 전력망 시공 시나리오(TH_SUB_POWER)가 벼랑 끝에 섰어요. PWR($622.69)가 논리 철회선($638.22)을 1일차 종가 이탈했고, GEV 투자의견 하향과 네오클라우드 CapEx 40% 하향 전망이 동시에 겹쳐 내일 종가 복귀에 실패하면 즉시 시나리오를 접어야 해요.",
+      "invalidation": {
+        "line_id": "ln_pwr_inval",
+        "ticker": "PWR",
+        "price": 638.22,
+        "direction": "12/8 종가로 $638.22 위 즉시 복귀 시 휩쏘 방어로 경고 완화, 미복귀 시 시나리오 철회"
+      }
+    },
+    {
+      "type": "레드팀 경고",
+      "text": "[강한 의견 / 레드팀 경고] 사이버보안 대표주 단기 과열을 경계해요. PANW($455.14)가 20일선($366.30) 대비 +24.25% 벌어진 상태에서 장중 $476 윗꼬리가 나왔고 CRWD(-8.17%)·FTNT(-5.53%)도 동반 차익실현을 맞았어요.",
       "invalidation": {
         "line_id": "ln_panw_box",
         "ticker": "PANW",
         "price": 390.0,
-        "direction": "지지 박스 하단 $390을 2거래일 연속 종가 이탈 시 시나리오 철회 (반대로 $412 위 안착 시 경고 완화)"
-      }
-    },
-    {
-      "type": "레드팀 경고",
-      "text": "[강한 의견 / 레드팀 경고] 11월 고용 -6K 감소 뒤에도 연준이 12/9 25bp 인상을 강행하면 '좋은 고점'이 아니라 '경기 둔화 속 긴축' 우려로 지수 전체 하방 압력이 커질 수 있어요.",
-      "invalidation": {
-        "line_id": "es_key_top",
-        "ticker": "ES=F",
-        "price": 7450.0,
-        "direction": "7,450 돌파 확인선을 종가로 돌파 안착"
+        "direction": "지지 박스 하단 $390을 2거래일 연속 종가 이탈 시 메인 시나리오 폐기"
       }
     }
   ],
@@ -238,167 +292,521 @@
     {
       "action": "update",
       "id": "TH_MAIN_CYBER",
+      "status": "유지",
+      "note": "NSA 경고 급등 이후 피어 동반 차익실현(PANW -2.46%, FTNT -5.53%, CRWD -8.17%)이 나왔으나 PANW가 박스 상단($412) 위 +10.5%($455.14)에서 버티고 CRWD도 50일선($244.28)을 지켜 시나리오를 유지해요."
+    },
+    {
+      "action": "update",
+      "id": "TH_SUB_CASH_PLATFORM",
       "status": "강화",
-      "note": "12/4 AI 하드웨어 급락(SMH $440.79, 엔비디아 10-Q 지연·오픈AI 매출 미달)에도 시장 확산도(RSP/SPY 3M 100%)가 버텨 비하드웨어·실적 중심 우위 논리가 유효해요. 단, PANW/FTNT/ABNB 개별 시세는 facts.json상 12/3 종가 기준이며 다음 데이터 반영 시 $404.58·박스 상단($412) 지지 검증이 필요해요."
+      "note": "지수 하락장 속에서도 설비투자 부담 없는 현금창출 플랫폼 ABNB(+2.06%, $184.18)·U(+0.86%, $50.45)가 역행 상승해 시나리오를 강화해요."
     },
     {
       "action": "update",
       "id": "TH_SUB_POWER",
-      "status": "유지",
-      "note": "PWR 12/3 종가($680.28)는 200일선 논리 철회선($638.22) 위를 지키고 있어요. 오픈AI 매출 목표 미달 보도로 데이터센터 수요 경계가 생겼으나 인허가 개혁법 수혜 관찰을 유지해요."
+      "status": "약화",
+      "note": "JPMorgan의 GEV 하향(-6.85%)과 네오클라우드 CapEx 전망 하향 여파로 PWR($622.69)가 논리 철회선($638.22)을 1일차 종가 이탈(BREACH_DAY1)해 '약화'로 내리고 12/8 복귀 여부를 최우선 점검해요."
+    },
+    {
+      "action": "update",
+      "id": "TH_SUB_AI_DEBT_SHORT",
+      "status": "강화",
+      "note": "코어위브의 $95억 자금 조달 발표에도 주식 희석·블룸버그 인텔리전스 CapEx 40% 하향 속에 CRWV(-5.65%, $45.23)와 ORCL(-2.79%, $94.80)이 동반 하락해 하방 시나리오를 강화해요."
     },
     {
       "action": "update",
       "id": "TH_SUB_SEMI_WAIT",
       "status": "유지",
-      "note": "엔비디아 Form NT 10-Q 내부통제 취약점 공시와 오픈AI 매출 20% 미달 보도로 12/4 SMH가 $440.79까지 급락해 $480 돌파 목표선과 더 멀어졌어요. 관망 시나리오를 유지해요."
+      "note": "NVDA(-5.72%) 12/10 하원 정보위 청문회 앞두고 SMH가 $423.32(-3.96%)로 밀려 $480 돌파 목표선(-11.81%) 아래 관망 축을 유지해요."
     }
   ],
   "daily_claim_grading": [
     {
-      "id": "CL_20261203_02",
-      "grade": "적중",
-      "grade_date": "2026-12-04",
-      "evidence": "12/4 종가 기준 SMH가 $440.79로 하락해 기준가($469.17) 아래로 다시 눌린다는 주장이 적중했어요."
+      "id": "CL_20261204_02",
+      "grade": "진행 중",
+      "grade_date": null,
+      "evidence": "12/7 NQ=F가 26,517.0(-1.56%)으로 200일선 아래에 머물렀으나 하루 등락은 RTY=F(-1.65%)가 소폭 더 낮았으며(5일 누적은 NQ=F -2.15% vs RTY=F -0.94%), 12/11 만기까지 추적 중이에요."
+    },
+    {
+      "id": "CL_20261204_01",
+      "grade": "진행 중",
+      "grade_date": null,
+      "evidence": "12/7 SMH가 $423.32(-3.96%)로 하락해 사용자 목표선 $480 대비 -11.81% 아래를 유지 중이에요."
     },
     {
       "id": "CL_20261203_01",
       "grade": "진행 중",
       "grade_date": null,
-      "evidence": "만기 12/17까지 PANW가 급등 전 종가($404.58) 위를 지키는지 추적 중이에요(현재 facts.json 개별 주식 봉은 12/3 $461.91 기준)."
+      "evidence": "12/7 PANW 종가가 $455.14(-2.46%)로 급등 전 종가($404.58) 위 +12.5% 구간을 지키고 있어요."
     },
     {
-      "id": "CL_20261204_01",
-      "thesis_id": "TH_SUB_SEMI_WAIT",
-      "made_at": "2026-12-04",
-      "claim": "12/11(FOMC 주간 마감)까지 SMH가 사용자 돌파 목표선 $480 아래에 머문다",
+      "id": "CL_20261207_01",
+      "thesis_id": "TH_SUB_CASH_PLATFORM",
+      "made_at": "2026-12-07",
+      "claim": "12/11(FOMC 주간 마감)까지 ABNB는 50일선($172.98) 위를 지켜내며 자금 유입을 유지한다",
       "grade": "진행 중",
       "grade_date": null,
-      "evidence": "엔비디아 10-Q 지연·내부통제 취약점 공시로 12/4 SMH가 $440.79까지 밀려 $480 돌파까지 거리(+8.9%)가 더 벌어졌어요."
+      "evidence": "12/7 하락장 속에서도 ABNB가 +2.06%($184.18) 상승해 50일선(+6.47%)·200일선(+20.17%) 위를 지켰어요."
     },
     {
-      "id": "CL_20261204_02",
-      "thesis_id": "TH_MAIN_CYBER",
-      "made_at": "2026-12-04",
-      "claim": "12/11까지 NQ=F가 200일선(28,288.03) 아래에 머무는 동안 RTY=F 대비 약세가 이어진다",
+      "id": "CL_20261207_02",
+      "thesis_id": "TH_SUB_AI_DEBT_SHORT",
+      "made_at": "2026-12-07",
+      "claim": "12/14 오라클 실적 발표 직전까지 ORCL은 50일선($124.45) 아래 약세를 이어간다",
       "grade": "진행 중",
       "grade_date": null,
-      "evidence": "12/4 NQ=F -2.64%(26,925.0) vs RTY=F -0.30%(2,774.3)로 대형 기술주 대비 중소형·확산도(RSP/SPY 100%) 우위가 나타났어요."
+      "evidence": "12/7 ORCL 종가가 $94.80(-2.79%, 5일 -14.16%)로 50일선 대비 -23.83% 아래에 머물렀어요."
     }
   ],
   "ledger_stress_test": [
     {
-      "hypothesis_id": "FED",
+      "hypothesis_id": "POWER",
       "tier": "B",
-      "status": "유지",
-      "alert": false,
-      "counter_evidence": "12/4 발표된 11월 비농업 고용이 컨센서스(+8.6만~9.0만명)를 크게 밑도는 -6,000명 감소로 나왔고, 9~10월 수치도 합산 7.8만명 하향 수정되며 채권 금리가 고점 대비 소폭 내려왔어요.",
-      "rebuttal": "고용 둔화 충격이 분명해 기존 '강화'에서 '유지'로 한 단계 낮춰 정직하게 반영해요. 다만 12/8~9 FOMC 25bp 인상 컨센서스(CME FedWatch 100%)와 실업률 4.0%·미시간대 소비심리 55.7 반등, facts.json 기준 2년물 4.86%·fed_gap +0.52%p(멈춤 신호 0.1 이하와 괴리)가 남아 있어 가설 자체는 유지해요.",
-      "break_trigger": "12/9 FOMC에서 금리를 동결하거나 fed_gap(2년물−3개월물)이 +0.10%p 아래로 축소"
+      "status": "약화",
+      "alert": true,
+      "counter_evidence": "JP모건의 GEV 중립 하향(-6.85%, $731.42)과 블룸버그 인텔리전스의 네오클라우드 CapEx 40% 하향 여파로 PWR가 -4.91%($622.69) 하락하며 논리 철회선($638.22)을 1일차 종가 이탈(BREACH_DAY1)했어요.",
+      "rebuttal": "하원 인허가 개혁법 통과와 북미 전력망 교체 수요 자체는 유지되고 있으며 사용자 규칙이 2거래일 연속 종가 이탈을 철회 조건으로 정해 하루 경계(약화)를 유지해요. 다만 내일 복귀하지 못하면 즉시 철회해요.",
+      "break_trigger": "12/8(2거래일 연속) PWR 종가가 $638.22 아래에 머물면 변명 없이 즉시 철회·아카이브"
     },
     {
-      "hypothesis_id": "TRUST",
+      "hypothesis_id": "AICREDIT",
       "tier": "B",
       "status": "강화",
       "alert": false,
-      "counter_evidence": "엔비디아는 Form NT 10-Q 공시에서 과거 재무제표 수치 자체의 오류 수정은 없으며 5일 연장 기간 내에 10-Q를 제출하겠다고 밝혔어요.",
-      "rebuttal": "과거 실적 숫자 정정이 없더라도 10-Q 기한 내 제출 실패와 'FY2026 내부통제 결론 및 감사인 보고서를 신뢰할 수 없다'는 공식 인정은 젠슨 황 복귀로 잦아들었던 신뢰 의심(`약화`)을 다시 `강화`로 되돌리는 1차 팩트예요.",
-      "break_trigger": "5일 연장 기간 내 Form 10-Q가 추가 수정 없이 정상 제출되고 NVDA가 12/4 급락 전 주가 수준을 회복"
+      "counter_evidence": "코어위브(CRWV)가 12/7 제인 스트리트 대상 $30억 증자(주당 $60, +25% 프리미엄) 등 총 $95억 달러 이상 패키지로 2027년까지 자금 공백을 메웠다고 발표했어요.",
+      "rebuttal": "자금 조달 성공 발표에도 5,000만 주 워런트·지분 희석 부담과 블룸버그 인텔리전스의 네오클라우드 2027~30년 CapEx 40% 삭감 전망이 겹치며 CRWV 주가는 오히려 -5.65%($45.23) 하락했고, ORCL도 -2.79%($94.80)로 밀려 AI 부채 사슬 압박이 강화됐어요.",
+      "break_trigger": "CRWV($60.62)와 ORCL($124.45)이 50일선을 종가로 회복하고 5년 CDS 스프레드가 동반 축소"
     },
     {
       "hypothesis_id": "ORDERS",
       "tier": "B",
       "status": "약화",
       "alert": false,
-      "counter_evidence": "WSJ 보도로 오픈AI의 11월 연간 환산 매출(약 500억 달러)이 4분기 내부 목표보다 20% 미달했고, SMH가 $440.79로 급락했어요.",
-      "rebuttal": "최종 AI 모델 매출 성장 정체는 병목 논리의 하방 압력이라 '약화' 상태를 유지해요. 다만 대형 클라우드 4사의 공식 설비투자 삭감 공시나 한국 반도체 수출(11월 629.8억 달러)·TSMC 월매출 2개월 연속 둔화는 아직 확인되지 않았어요.",
-      "break_trigger": "대형 클라우드 4사 중 1곳 이상 설비투자 가이던스 축소 공시 또는 한국 반도체 수출·TSMC 월매출 2개월 연속 둔화"
+      "counter_evidence": "블룸버그 인텔리전스가 네오클라우드 2027~30년 CapEx 전망을 $1.27T에서 $754.8B로 40% 하향하고 마이크로소프트(-11%)·아마존(-2%) 설비투자 전망도 낮췄어요.",
+      "rebuttal": "애널리스트 기관의 중장기 전망 조정은 약화 요인을 재확인하지만, 대형 클라우드 4사의 공식 설비투자 가이던스 삭감 공시나 한국 반도체 수출 둔화는 아직 확인되지 않아 '약화' 상태에서 공식 공시를 대기해요.",
+      "break_trigger": "대형 클라우드 4사 중 1곳 이상 설비투자 가이던스 축소 공식 공시 또는 한국 반도체 수출·TSMC 월매출 2개월 연속 둔화"
+    },
+    {
+      "hypothesis_id": "FED",
+      "tier": "B",
+      "status": "유지",
+      "alert": false,
+      "counter_evidence": "트럼프 대통령의 대폭 금리 인하 요구와 므누신 전 장관의 동결 촉구 속에 11월 비농업 고용 -6,000명 냉각이 겹쳤어요.",
+      "rebuttal": "정치권 압박에도 12/8~9 FOMC 25bp 인상 확률이 ~95%로 반영돼 있고, 2년물 4.79%(3M 78%)·fed_gap +0.45%p·10년물 실질금리 2.90%가 멈춤 신호(0.1%p 이하)와 거리가 멀어 긴축 가설을 유지해요.",
+      "break_trigger": "12/9 FOMC에서 금리를 동결하거나 fed_gap(2년물−3개월물)이 +0.10%p 아래로 축소"
     },
     {
       "hypothesis_id": "REGIME",
       "tier": "B",
       "status": "유지",
       "alert": false,
-      "counter_evidence": "11월 비농업 고용 -6K 충격과 함께 NQ=F(-2.64%)·ES=F(-1.55%)가 동반 하락해 경기 침체형 하락 우려가 부각됐어요.",
-      "rebuttal": "기술 선물은 크게 밀렸지만 시장 확산도(RSP/SPY)가 30.19pt로 3개월 최고치(100%)를 찍었고, 신규 실업수당(181.0K)·미시간대 소비심리(55.7)·hy_oas(3.48%, 500bp 대비 여유)가 버텨 전면 침체나 신용 사고가 아닌 AI 밸류에이션·쏠림 조정 구간으로 유지해요.",
-      "break_trigger": "hy_oas가 500bp(5.0%)를 넘거나 breadth(RSP/SPY)가 꺾이면서 팩트셋 4분기 이익 추정치가 하향 전환"
-    },
-    {
-      "hypothesis_id": "POWER",
-      "tier": "B",
-      "status": "약화",
-      "alert": false,
-      "counter_evidence": "오픈AI 매출 목표 20% 미달 보도로 데이터센터 주요 수요처의 증설 속도 둔화 우려가 커졌어요.",
-      "rebuttal": "연구소 수익화 둔화는 손님 걱정을 남기므로 '약화' 관찰을 유지해요. 다만 하원 인허가 개혁법 통과와 GEV 2027년 수주잔고 2,500억 달러 이상 전망, PWR의 200일선($638.22) 위 유지가 하단을 받쳐요.",
-      "break_trigger": "PWR가 200일선 논리 철회선($638.22) 아래로 2거래일 연속 종가 이탈"
-    },
-    {
-      "hypothesis_id": "AICREDIT",
-      "tier": "A",
-      "status": "강화",
-      "alert": false,
-      "reference_note": "WSJ의 오픈AI 11월 매출 목표 20% 미달 보도는 데이터센터 부채 상환의 근간인 연구소 임차료 지불 능력 우려를 직접 키우므로 기존 강화 상태를 뒷받침해요."
-    },
-    {
-      "hypothesis_id": "FLOW",
-      "tier": "A",
-      "status": "유지",
-      "alert": false,
-      "reference_note": "12/4 SMH가 $440.79로 하락하며 반등 고점 $480 저항 아래에서 매물이 재차 출회돼 기존 수급 경계와 일치해요."
+      "counter_evidence": "오늘 NQ=F(-1.56%)·ES=F(-0.99%)와 함께 RTY=F(-1.65%, 2,727.6)도 20일선(2,742.88) 아래로 내려앉고 VIX가 23.26pt(+7.34%)로 올랐어요.",
+      "rebuttal": "중소형 선물 하루 낙폭이 컸지만 시장 확산도(RSP/SPY 30.2pt)는 여전히 3개월 최고치(100%)를 지켰고, hy_oas(3.55%)와 신규 실업수당(181.0K)도 신용·침체 붕괴 기준과 멀어 쏠림 조정 국면을 유지해요.",
+      "break_trigger": "hy_oas 500bp(5.0%) 돌파 또는 RSP/SPY 3개월 위치 50% 하회와 함께 4분기 이익 추정치 하향"
     },
     {
       "hypothesis_id": "EARNERS",
-      "tier": "A",
+      "tier": "B",
       "status": "유지",
       "alert": false,
-      "reference_note": "나스닥 급락 속에서도 시장 확산도(RSP/SPY 100%)가 최고치를 경신해 AI 인프라 거품보다 실제 이익·현금흐름 선별 흐름이 이어져요."
+      "counter_evidence": "지난주 급등했던 사이버보안주가 오늘 일제히 차익실현(PANW -2.46%, FTNT -5.53%, CRWD -8.17%, OKTA -8.61%)으로 밀렸어요.",
+      "rebuttal": "보안주 단기 과열 해소 속에서도 현금창출 플랫폼 ABNB(+2.06%)·U(+0.86%)·APP(+0.40%)가 상승하고 PANW($455.14)가 지지 박스 상단($412) 위를 지켜 '실제 이익·현금흐름 선별' 가설은 유효해요.",
+      "break_trigger": "PANW $390 박스 하단 2거래일 이탈 및 ABNB·U 동반 50일선 붕괴"
+    },
+    {
+      "hypothesis_id": "TRUST",
+      "tier": "A",
+      "status": "강화",
+      "alert": false,
+      "reference_note": "12/10 하원 정보위 비공개 청문회를 앞두고 NVDA가 -5.72%($130.87, 5일 -14.21%) 추가 하락해 지배구조·통제 신뢰 의심이 강화됐어요."
     },
     {
       "hypothesis_id": "EXPORT",
       "tier": "A",
       "status": "유지",
       "alert": false,
-      "reference_note": "엔비디아 Form NT 10-Q에서 대만 선적 수출통제 컴플라이언스 조사 내용이 재확인돼 기존 규제 압박 경로와 일치해요."
+      "reference_note": "12/10 하원 정보위 기밀 청문회에서 중국 AI 칩 밀수·대외 안보 위협 점검이 예정돼 수출 통제 압박 경로와 일치해요."
+    },
+    {
+      "hypothesis_id": "FLOW",
+      "tier": "A",
+      "status": "유지",
+      "alert": false,
+      "reference_note": "SMH가 -3.96%($423.32)로 내리고 smh_rs(58.7pt)가 3개월 3% 위치까지 내려 수급 이탈 흐름과 일치해요."
+    },
+    {
+      "hypothesis_id": "CREDIT",
+      "tier": "A",
+      "status": "유지",
+      "alert": false,
+      "reference_note": "hy_oas 3.55%(3M 80%, HYG/IEF 0.8372)는 전면 경색보다 AI 부채 고리 집중 압박 흐름과 부합해요."
     }
   ],
   "macro_evidence": {
     "supporting_ids": ["us02y", "us10y", "dxy", "smh_rs", "cyc_def"],
     "dissenting_ids": ["breadth", "hy_oas"],
     "cross_reads": {
-      "rate_decomp": "10년물 금리(5.08%, 1M +0.17%p) 고공행진은 기대물가(be10y 2.11%, 1M -0.19%p, 3M 위치 0%)가 아니라 실질금리(DFII10 2.95%, 1M +0.33%p)가 주도하고 있어요. 2년물(4.86%)과 fed_gap(+0.52%p), yc_10_2(+0.22%p)는 11월 고용 -6K 충격에도 12/9 FOMC 인상 부담이 아직 완전히 풀리지 않았음을 보여줘요.",
-      "liq_credit": "전체 하이일드 가산금리(hy_oas 3.48%, HYG/IEF 0.8401)는 위기 수준(500bp)과 거리가 있지만, 미 순유동성(5.77T, 3M 12%) 축소와 강달러(dxy 104.94, 3M 98%), VIX 재상승(18.46→21.67, MOVE 90.4)이 오픈AI 매출 미달과 맞물려 AI 부채 고리를 압박해요.",
-      "real_economy": "11월 비농업 고용 -6,000명(이전 두 달 -78,000명 수정)은 실물 고용 냉각 경고이지만, 신규 실업수당(181.0K, 3M 0%)과 미시간대 소비자심리(55.7)가 버티고 구리($5.676, 구리/금 1.49)·WTI($83.07) 하락이 비용 인플레 압력은 낮춰줘요.",
-      "market_internals": "NQ=F(-2.64%)와 SMH($440.79, smh_rs 60.54pt 3M 11%) 급락과 정반대로 시장 확산도(RSP/SPY)는 30.19pt로 3개월 최고치(100%)를 찍었고, 공격/방어 비율(cyc_def 1.295x)은 방어로 기울어 극명한 탈(脫)반도체 순환이 진행 중이에요."
+      "rate_decomp": "미 10년물 금리(5.01%, 1M +0.06%p) 버팀목은 기대물가(be10y 2.12%, 1M -0.14%p, 3M 3%)가 아니라 실질금리(DFII10 2.90%, 1M +0.25%p) 상승이에요. 2년물 4.79%(3M 78%)와 fed_gap +0.45%p, yc_10_2 +0.22%p는 12/9 FOMC 25bp 인상과 2027년 추가 긴축 경계를 반영하고 있어요.",
+      "liq_credit": "순유동성(5.77T, 3M 12% · 연준 $6.74T · TGA $0.96T · 역레포 소진)이 정체된 가운데 강달러(DXY 104.67pt, 3M 94%)와 VIX 상승(23.26pt, +7.34%, MOVE 94.2)이 겹쳤어요. 전체 하이일드 가산금리(hy_oas 3.55%, HYG/IEF 0.8372)는 위기 수준(500bp) 아래지만 3M 80%로 올라 코어위브·오라클 등 차입 의존 AI 기업을 압박해요.",
+      "real_economy": "구리($5.573, 1M -10.8%, 구리/금 1.46)와 WTI 원유($81.23, 1D -2.31%, 1M -10.3%)가 경기·물가 둔화 신호를 보내지만, 주간 신규 실업수당 청구(181.0K, 3M 0%)가 견조해 실물 전면 침체보다 고금리 멀티플 조정 성격이 짙어요.",
+      "market_internals": "반도체 주도력(smh_rs 58.7pt, 3M 3%)과 공격/방어 비율(cyc_def 1.269x, 3M 20%)이 하락한 반면 시장 확산도(RSP/SPY 30.2pt)는 3개월 최고치(100%)를 지키며 AI 하드웨어에서 비AI 현금창출 기업으로의 자금 분산을 보여줘요."
     }
   },
   "material_risk": {
-    "NVDA_SMH": "엔비디아 Form NT 10-Q 제출 지연 및 FY2026 내부통제 중요 취약점 공시로 반도체 신뢰가 다시 흔들리며 SMH가 $440.79로 급락했어요.",
-    "PANW": "12/3 급등($461.91)이 근거 비공개 NSA 경고 영향인 만큼, NQ=F 급락이 소프트웨어 차익실현으로 번질 경우 급등 전 종가($404.58) 이탈 여부를 최우선 점검해야 해요."
+    "PWR_GEV": "PWR가 논리 철회선($638.22)을 1일차 종가 이탈($622.69)해 내일(12/8) 복귀 실패 시 TH_SUB_POWER 즉시 철회가 필요해요.",
+    "NVDA_SMH": "12/10 하원 정보위 기밀 청문회와 5일 연장 기한 내 Form 10-Q 제출 여부를 앞두고 반도체 변동성(SMH $423.32)이 확대됐어요.",
+    "SPCX": "테슬라 합병 협상 결렬 직후 12/8 장 마감 후 180일 최종 락업(~7.98억 주) 만기가 예정돼 단기 수급 경계가 높아요."
   },
+  "stock_role_judgments": [
+    {
+      "symbol": "PANW",
+      "track": "A",
+      "role_verdict": "LONG_ACTIONABLE",
+      "direction": "LONG",
+      "linked_thesis_id": "TH_MAIN_CYBER",
+      "role_reason": "-2.46%($455.14) 숨고르기에도 5일 +12.67% · 200일선 +55.09% 추세와 사용자 지지 박스 상단($412) 위 BREAKOUT_UP을 유지했어요.",
+      "signal_link": "",
+      "upgrade_trigger": "이미 롱 후보(MAIN 대표주)",
+      "downgrade_trigger": "사용자 지지 박스 하단($390) 2거래일 연속 종가 이탈 또는 차기 가이던스 하향 시 강등·철회",
+      "industry": "Technology / Cybersecurity · Network Security"
+    },
+    {
+      "symbol": "FTNT",
+      "track": "A",
+      "role_verdict": "LONG_ACTIONABLE",
+      "direction": "LONG",
+      "linked_thesis_id": "TH_MAIN_CYBER",
+      "role_reason": "-5.53%($168.39) 단기 차익실현에도 5일 +16.6% · 50일선($156.47) +7.62% · 200일선 +24.61% 위를 유지한 고마진 보안 피어예요.",
+      "signal_link": "",
+      "upgrade_trigger": "이미 롱 후보",
+      "downgrade_trigger": "50일선($156.47) 2거래일 연속 종가 이탈 시 보류 강등",
+      "industry": "Technology / Cybersecurity · Network Security"
+    },
+    {
+      "symbol": "CRWD",
+      "track": "D",
+      "role_verdict": "LONG_ACTIONABLE",
+      "direction": "LONG",
+      "linked_thesis_id": "TH_MAIN_CYBER",
+      "role_reason": "트랙 D 거래대금 21위($3.37B) · 매출 +25.9% 엔드포인트 주도주예요. 오늘 -8.17%($245.47) 급락했으나 50일선($244.28, +0.49%)과 200일선(+34.33%) 위를 턱걸이 방어했어요.",
+      "signal_link": "",
+      "upgrade_trigger": "이미 롱 후보",
+      "downgrade_trigger": "50일선($244.28) 2거래일 연속 종가 이탈 시 WATCH_ONLY 강등",
+      "industry": "Technology / Cybersecurity · Endpoint Security"
+    },
+    {
+      "symbol": "OKTA",
+      "track": "A",
+      "role_verdict": "WATCH_ONLY",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": "TH_MAIN_CYBER",
+      "role_reason": "-8.61%($208.74) 조정으로 200일선 이격(+51.22%)을 일부 식히며 50일선($203.72, +2.46%) 지지 시험 구간에 들어왔어요.",
+      "signal_link": "",
+      "upgrade_trigger": "50일선($203.72) 지지 확인 후 거래량 동반 반등 안착 시 LONG_ACTIONABLE 승격",
+      "downgrade_trigger": "50일선($203.72) 2거래일 연속 종가 이탈 시 제외 검토",
+      "industry": "Technology / Cybersecurity · Identity Security"
+    },
+    {
+      "symbol": "ABNB",
+      "track": "A",
+      "role_verdict": "LONG_ACTIONABLE",
+      "direction": "LONG",
+      "linked_thesis_id": "TH_SUB_CASH_PLATFORM",
+      "role_reason": "하락장 속 +2.06%($184.18) 역행 상승하며 20일선($180.46)·50일선($172.98)·200일선(+20.17%) 위에서 현금창출 플랫폼 우위를 입증했어요.",
+      "signal_link": "",
+      "upgrade_trigger": "이미 롱 후보",
+      "downgrade_trigger": "50일선($172.98) 종가 이탈 및 예약 성장률 둔화 공시 시 보류 강등",
+      "industry": "Consumer Cyclical / Travel Platform · Online Lodging & Hospitality"
+    },
+    {
+      "symbol": "U",
+      "track": "A",
+      "role_verdict": "LONG_ACTIONABLE",
+      "direction": "LONG",
+      "linked_thesis_id": "TH_SUB_CASH_PLATFORM",
+      "role_reason": "하락장에서도 +0.86%($50.45) 상승하며 20일선($50.02)·50일선($45.55)·200일선(+48.62%) 위를 지켰어요.",
+      "signal_link": "",
+      "upgrade_trigger": "이미 롱 후보",
+      "downgrade_trigger": "50일선($45.55) 2거래일 연속 종가 이탈 시 보류 강등",
+      "industry": "Technology / Real-Time 3D Engine & AdTech Gaming Platform"
+    },
+    {
+      "symbol": "APP",
+      "track": "B",
+      "role_verdict": "WATCH_ONLY",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": "TH_SUB_CASH_PLATFORM",
+      "role_reason": "+0.40%($389.04) 플러스 마감으로 버텼으나 여전히 200일선($403.57, -3.60%) 문턱 아래에서 돌파 확인을 기다려요.",
+      "signal_link": "",
+      "upgrade_trigger": "200일선($403.57) 거래량 동반 종가 돌파 안착 시 LONG_ACTIONABLE 승격",
+      "downgrade_trigger": "50일선($324.27) 이탈 시 보류 철회",
+      "industry": "Technology / Mobile Advertising & AdTech Software Platform"
+    },
+    {
+      "symbol": "PLTR",
+      "track": "A",
+      "role_verdict": "WATCH_ONLY",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": "TH_SUB_CASH_PLATFORM",
+      "role_reason": "-0.20%($177.56) 보합 방어했으나 50일선($181.46, -2.15%) 회복을 앞두고 재돌파 확인 대기 중이에요.",
+      "signal_link": "",
+      "upgrade_trigger": "50일선($181.46) 거래량 동반 종가 재돌파 시 LONG_ACTIONABLE 승격",
+      "downgrade_trigger": "200일선($155.83) 이탈 시 보류 철회",
+      "industry": "Technology / Enterprise AI Software Platform"
+    },
+    {
+      "symbol": "PWR",
+      "track": "A",
+      "role_verdict": "WATCH_ONLY",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": "TH_SUB_POWER",
+      "role_reason": "-4.91%($622.69) 하락으로 사용자 논리 철회선($638.22)을 1일차 종가 이탈(BREACH_DAY1)해 12/8 복귀 확인 전까지 보류·경계로 낮춰요.",
+      "signal_link": "",
+      "upgrade_trigger": "12/8 종가로 $638.22(200일선 철회선) 즉시 복귀 안착 시 LONG_ACTIONABLE 복원",
+      "downgrade_trigger": "12/8 종가도 $638.22 아래에 머물면 2거래일 이탈 확정으로 TH_SUB_POWER 즉시 철회 및 PRUNE 전환",
+      "industry": "Industrials / Engineering & Construction · North America Grid Power Infrastructure"
+    },
+    {
+      "symbol": "CRWV",
+      "track": "C",
+      "role_verdict": "SHORT_ACTIONABLE",
+      "direction": "SHORT",
+      "linked_thesis_id": "TH_SUB_AI_DEBT_SHORT",
+      "role_reason": "$95억 자금 조달 발표에도 희석·CapEx 40% 하향 속에 -5.65%($45.23) 하락하며 50일선(-25.38%)·200일선(-47.21%) 하방 추세가 심화됐어요.",
+      "signal_link": "",
+      "upgrade_trigger": "이미 숏 후보",
+      "downgrade_trigger": "50일선($60.62) 종가 회복 및 신용 스프레드 축소 시 숏 시나리오 즉시 철회",
+      "industry": "Technology / Neocloud · AI Data Center Cloud Infrastructure"
+    },
+    {
+      "symbol": "ORCL",
+      "track": "B",
+      "role_verdict": "SHORT_ACTIONABLE",
+      "direction": "SHORT",
+      "linked_thesis_id": "TH_SUB_AI_DEBT_SHORT",
+      "role_reason": "12/14 실적 발표를 앞두고 -2.79%($94.80, 5일 -14.16%) 하락을 이어가며 50일선($124.45, -23.83%)·200일선(-37.08%) 아래 약세가 지속됐어요.",
+      "signal_link": "",
+      "upgrade_trigger": "이미 숏 후보",
+      "downgrade_trigger": "50일선($124.45) 종가 회복 및 CDS 안정 시 숏 시나리오 즉시 철회",
+      "industry": "Technology / Database & Cloud Data Center Infrastructure Software"
+    },
+    {
+      "symbol": "ANT",
+      "track": "D",
+      "role_verdict": "THERMOMETER",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": "TH_MAIN_CYBER",
+      "role_reason": "트랙 D 거래대금 4위($12.75B)·시총 $1.55T 초대형 IPO 주도주로 오늘 -8.19%($115.68) 숨고르기했으나 상장일($97.17) 대비 +19.05% 위예요. 12/21 나스닥100 편입·단기 이력 부족으로 온도계 유지해요.",
+      "signal_link": "AI 모델 상용화 현금흐름 및 기존 SaaS(IGV) 잠식 vs 보안 방어력 비교 온도계",
+      "upgrade_trigger": "12/21 나스닥100 편입 수급 소화 및 첫 분기 실적 확인 후 20일선($101.83) 위 안착·상장 고점($128.27) 돌파 시 LONG_ACTIONABLE 승격",
+      "downgrade_trigger": "상장 첫날 종가($97.17) 종가 이탈 시 AI 모델 밸류에이션 경계 상향",
+      "industry": "Technology / Frontier AI Model Lab · Software"
+    },
+    {
+      "symbol": "SPCX",
+      "track": "D",
+      "role_verdict": "THERMOMETER",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "트랙 D 거래대금 5위($10.82B)·시총 $1.74T 신규주로 테슬라 합병 협상 결렬에 -2.89%($128.20) 내렸고 12/8 180일 최종 락업 만기(~7.98억 주)를 앞둬 온도계로 추적해요.",
+      "signal_link": "초대형 성장주 위험선호 및 12/8 IPO 보호예수 소화 온도계",
+      "upgrade_trigger": "12/8 락업 물량 소화 후 50일선($144.37) 거래량 동반 종가 회복 시 LONG_ACTIONABLE 승격 검토",
+      "downgrade_trigger": "상장 후 저점($104) 이탈 시 고밸류 성장주 유동성 경색 경고",
+      "industry": "Industrials / Aerospace & Satellite Launch"
+    },
+    {
+      "symbol": "SNDK",
+      "track": "D",
+      "role_verdict": "PRUNE",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "트랙 D 거래대금 6위($10.64B)이나 1개월 -19.11%($90.83) 약세 및 EPS 이력 누락으로 메모리 온도계는 MU 1종 정예화(제외 유지)해요.",
+      "signal_link": "",
+      "upgrade_trigger": "NAND 판가 반등 및 200일선 회복 + EPS 이력 확보 시 재심사",
+      "downgrade_trigger": "작업대 제외 유지",
+      "industry": "Electronic Technology / Computer Peripherals · NAND Storage"
+    },
+    {
+      "symbol": "BE",
+      "track": "D",
+      "role_verdict": "WATCH_ONLY",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "트랙 D 거래대금 23위($2.90B)로 포착됐고 1주 +16.12%($195.27)·매출 +110.6%·영업이익률 +14.8% 흑자 전환했으나 EPS 이력 누락 및 전력 인프라 변동성으로 단독 관찰 대기해요.",
+      "signal_link": "데이터센터 현장 연료전지 전력 대안 수요 온도계",
+      "upgrade_trigger": "EPS YoY 이력 확보 및 분기 흑자 연속성 + 50일선 위 안착 확인 시 전력 인프라 편입 심사",
+      "downgrade_trigger": "전력 인프라 조정 동반 급락으로 50일선 이탈 시 제외 유지",
+      "industry": "Electronic Technology / Fuel Cell Power Generation"
+    },
+    {
+      "symbol": "SMH",
+      "track": "C",
+      "role_verdict": "THERMOMETER",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": "TH_SUB_SEMI_WAIT",
+      "role_reason": "-3.96%($423.32) 하락으로 200일선(-19.67%) 및 $480 목표선(-11.81%) 아래 눌림이 깊어져 반도체 수급 기준선 역할을 해요.",
+      "signal_link": "AI 하드웨어·반도체 섹터 주도력(SMH/SPY) 온도계",
+      "upgrade_trigger": "$480 돌파 목표선 거래량 동반 2거래일 종가 돌파 시 관망 축 종료·롱 전환 검토",
+      "downgrade_trigger": "$410 하단 지지 이탈 시 AI 하드웨어 약세 심화",
+      "industry": "ETF / Semiconductors Hardware"
+    },
+    {
+      "symbol": "IGV",
+      "track": "A",
+      "role_verdict": "THERMOMETER",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": "TH_MAIN_CYBER",
+      "role_reason": "-2.14%($98.76) 하락에도 20일선($98.51, +0.26%)·200일선($95.22, +3.72%) 위를 지켜 반도체(SMH -19.67%) 대비 소프트웨어 방어력을 보여주는 온도계예요.",
+      "signal_link": "기존 SaaS 방어력 및 AI 소프트웨어 확산 온도계",
+      "upgrade_trigger": "50일선($103.90) 종가 돌파 및 일반 SaaS 실적 상향 확산 시 소프트웨어 전반 롱 확장",
+      "downgrade_trigger": "200일선($95.22) 종가 이탈 시 AI 잠식 우려 현실화 경고",
+      "industry": "ETF / Enterprise Software"
+    },
+    {
+      "symbol": "NVDA",
+      "track": "C",
+      "role_verdict": "THERMOMETER",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": "TH_SUB_SEMI_WAIT",
+      "role_reason": "12/10 하원 정보위 비공개 청문회 및 10-Q 지연 부담으로 -5.72%($130.87, 200일선 -35.05%) 하락해 AI 하드웨어·지배구조 리스크 대표 온도계예요.",
+      "signal_link": "AI GPU 수요·수출 규제·회계/통제 신뢰도 대표 온도계",
+      "upgrade_trigger": "Form 10-Q 정상 제출 완료 + 12/10 청문회 불확실성 해소 + 50일선($192.83) 회복 시 재평가",
+      "downgrade_trigger": "10-Q 5일 연장 기한 도과 또는 추가 규제 조치 발표 시 반도체 전반 하방 압력 확대",
+      "industry": "Technology / Semiconductors · AI GPU"
+    },
+    {
+      "symbol": "AVGO",
+      "track": "C",
+      "role_verdict": "THERMOMETER",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": "TH_SUB_SEMI_WAIT",
+      "role_reason": "-2.19%($310.22) 하락으로 200일선(-15.49%) 아래에 머무르며 맞춤형 AI칩 설비투자 온도를 재는 온도계예요.",
+      "signal_link": "빅테크 자체 ASIC·AI 네트워킹 설비투자 지속성 온도계",
+      "upgrade_trigger": "50일선($336.55) 및 200일선($367.10) 순차 돌파 안착 시 LONG_ACTIONABLE 승격 검토",
+      "downgrade_trigger": "$295 직전 저점 이탈 시 빅테크 자체칩 CapEx 둔화 신호",
+      "industry": "Technology / Semiconductors · Custom ASIC & Networking"
+    },
+    {
+      "symbol": "MU",
+      "track": "C",
+      "role_verdict": "THERMOMETER",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": "TH_SUB_SEMI_WAIT",
+      "role_reason": "-6.73%($678.12) 하락해 $680 지지 기준선을 하회했고 200일선($786.74, -13.81%) 아래에서 메모리 사이클 온도계 역할을 해요.",
+      "signal_link": "HBM·메모리 가격 사이클 대표 온도계",
+      "upgrade_trigger": "200일선($786.74) 거래량 동반 종가 회복 및 NAND 판가 반등 확인 시 승격 검토",
+      "downgrade_trigger": "$650 하단 이탈 시 메모리 업황 피크아웃 경계 상향",
+      "industry": "Technology / Semiconductors · Memory & HBM"
+    },
+    {
+      "symbol": "AMD",
+      "track": "C",
+      "role_verdict": "THERMOMETER",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": "TH_SUB_SEMI_WAIT",
+      "role_reason": "-4.98%($428.69) 하락으로 기존에 버티던 200일선($441.51, -2.90%) 아래로 내려앉아 비엔비디아 대안 기대를 보류하고 온도계로 낮춰요.",
+      "signal_link": "비엔비디아 AI GPU 대안 수요 온도계",
+      "upgrade_trigger": "200일선($441.51) 및 50일선($526.86) 회복 + SMH $480 돌파 동반 시 WATCH_ONLY 복귀",
+      "downgrade_trigger": "$410 하단 이탈 시 반도체 전반 수요 둔화 신호",
+      "industry": "Technology / Semiconductors · CPU & GPU"
+    },
+    {
+      "symbol": "GEV",
+      "track": "C",
+      "role_verdict": "THERMOMETER",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": "TH_SUB_POWER",
+      "role_reason": "JP모건의 중립 하향(목표가 $950)으로 -6.85%($731.42, 200일선 -22.99%) 급락해 발전 설비 발주 정점 우려를 재는 온도계예요.",
+      "signal_link": "AI 데이터센터 발전·전력 인프라 수주 사이클 온도계",
+      "upgrade_trigger": "50일선($861.20) 및 200일선($949.76) 회복 시 전력장비 재평가",
+      "downgrade_trigger": "$700 지지선 이탈 시 전력 설비투자 둔화 경계 상향",
+      "industry": "Industrials / Power Generation & Grid Equipment"
+    },
+    {
+      "symbol": "ETN",
+      "track": "C",
+      "role_verdict": "THERMOMETER",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": "TH_SUB_POWER",
+      "role_reason": "-4.25%($328.21, 200일선 -16.86%) 하락으로 북미 송배전 장비 섹터 온도를 점검하는 온도계예요.",
+      "signal_link": "북미 송배전·전력기기 업황 대표 온도계",
+      "upgrade_trigger": "50일선($375.68) 및 200일선($394.77) 회복 시 승격 검토",
+      "downgrade_trigger": "$320 하단 이탈 시 전력기기 전반 약세 전환",
+      "industry": "Industrials / Electrical Equipment & Power Management"
+    },
+    {
+      "symbol": "TXN",
+      "track": "A",
+      "role_verdict": "THERMOMETER",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "-2.79%($274.31) 하락 속에서도 200일선($269.34, +1.85%) 위를 지켜 산업용 아날로그 재고 바닥을 재는 온도계예요.",
+      "signal_link": "실물 경기·산업/자동차 아날로그 반도체 재고 사이클 온도계",
+      "upgrade_trigger": "50일선($289.20) 회복 + 구리 반등 동반 시 승격 검토",
+      "downgrade_trigger": "200일선($269.34) 종가 이탈 시 산업 경기 둔화 경계",
+      "industry": "Technology / Semiconductors · Analog"
+    },
+    {
+      "symbol": "MPWR",
+      "track": "C",
+      "role_verdict": "THERMOMETER",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "-2.42%($1,307.28) 하락으로 200일선($1,338.24, -2.31%) 아래로 소폭 밀렸으나 50일선($1,304.54, +0.21%)은 방어하며 AI 서버 전력칩 온도계 역할을 해요.",
+      "signal_link": "AI 서버 전력관리 아날로그 반도체 온도계",
+      "upgrade_trigger": "200일선($1,338.24) 거래량 동반 종가 회복 시 WATCH_ONLY 승격",
+      "downgrade_trigger": "50일선($1,304.54) 이탈 시 아날로그 전력칩 약세 경계",
+      "industry": "Technology / Semiconductors · Analog Power Management"
+    },
+    {
+      "symbol": "DHI",
+      "track": "A",
+      "role_verdict": "THERMOMETER",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": null,
+      "role_reason": "-0.41%($149.00) 약보합으로 200일선($146.60, +1.64%)과 50일선($144.35, +3.22%) 위를 지켜 고금리 속 주택 수요 온도계예요.",
+      "signal_link": "미국 모기지 금리 압박 및 주택 실물 수요 온도계",
+      "upgrade_trigger": "10년물 금리 4.7% 하향 안정 + 1M RS 양전 시 금리 고점 통과 수혜 심사",
+      "downgrade_trigger": "200일선($146.60) 이탈 시 고금리 실물 타격 확산 경고",
+      "industry": "Consumer Cyclical / Homebuilding & Construction"
+    },
+    {
+      "symbol": "RCL",
+      "track": "A",
+      "role_verdict": "THERMOMETER",
+      "direction": "NEUTRAL",
+      "linked_thesis_id": "TH_SUB_CASH_PLATFORM",
+      "role_reason": "-1.47%($324.76) 숨고르기에도 200일선(+12.96%)·50일선(+7.68%) 위에서 상위 소비·여행 체력을 확인시켜 줘요.",
+      "signal_link": "현금창출 플랫폼(TH_SUB_CASH_PLATFORM) 소비·여행 체력 보조 온도계",
+      "upgrade_trigger": "1M RS +5% 이상 돌파 및 소비 확산 확인 시 LONG_ACTIONABLE 승격 검토",
+      "downgrade_trigger": "50일선($301.59) 이탈 시 소비 둔화 경계",
+      "industry": "Consumer Cyclical / Leisure Travel & Cruise Hospitality"
+    }
+  ],
   "new_faces": [
     {
-      "ticker": "OKTA",
-      "name": "옥타 (사이버보안·인증)",
-      "text": "[관찰] 3분기 매출 +12%·비GAAP 영업마진 27%로 연간 전망 상향 + NSA 양자내성 암호 경고 수혜."
+      "ticker": "BE",
+      "name": "블룸 에너지 (현장 연료전지 전력)",
+      "text": "[트랙 D #23] 거래대금 $2.90B, 1주 +16.12%($195.27), 매출 +110.6%, 영업이익률 +14.8%로 데이터센터 현장 전력 대안으로 부각됐으나 EPS 이력 누락으로 관찰 대기해요."
     },
     {
-      "ticker": "GEV",
-      "name": "GE 버노바 (전력 장비)",
-      "text": "[관찰] 2027년 수주잔고 2,500억 달러 이상 전망으로 전력 인프라 실적 가시성 유지."
+      "ticker": "ABNB",
+      "name": "에어비앤비 (현금창출 플랫폼)",
+      "text": "[역행 강세] NQ=F -1.56% 하락장에서도 +2.06%($184.18) 상승해 설비투자·부채 부담 없는 현금흐름 방어력을 입증했어요."
     },
     {
-      "ticker": "RSP",
-      "name": "S&P 500 동일가중 ETF (시장 확산도 대용)",
-      "text": "[지표] 12/4 AI 급락장에서도 RSP/SPY 비율이 30.19pt(3M 위치 100%)로 올라 비AI 일반 기업 확산을 증명했어요."
+      "ticker": "ANT",
+      "name": "앤트로픽 (트랙 D #4 AI 연구소)",
+      "text": "[온도계] -8.19%($115.68) 숨고르기에도 상장일($97.17) +19.05% 위를 지키며 12/21 나스닥100 조기 편입을 대기 중이에요."
     }
   ],
   "similar_regimes": [
     {
-      "period": "기존 닮은 국면 추적 (기준일 뒤 9거래일)",
-      "days": 9,
+      "period": "기존 닮은 국면 추적 (기준일 뒤 10거래일)",
+      "days": 10,
       "similarity": 0,
       "text": "아직 20거래일 미만이라 판정은 보류해요."
     }
   ],
-  "flow_svg": "<svg viewBox='0 0 640 160' xmlns='http://www.w3.org/2000/svg'><rect width='640' height='160' fill='#f8fafc' rx='8'/><text x='20' y='28' font-size='13' font-weight='700' fill='#0f172a'>12/4 돈의 흐름: AI 하드웨어 충격 → 비AI 확산·방어 이동</text><rect x='20' y='48' width='175' height='84' rx='6' fill='#fee2e2' stroke='#dc2626'/><text x='32' y='72' font-size='12' font-weight='700' fill='#991b1b'>이탈: AI 반도체·모델</text><text x='32' y='92' font-size='11' fill='#7f1d1d'>NQ=F -2.64% · SMH $440.79</text><text x='32' y='110' font-size='11' fill='#7f1d1d'>NVDA 10-Q 지연 · OpenAI -20%</text><path d='M205 90 L245 90' stroke='#334155' stroke-width='2' marker-end='url(#arr)'/><rect x='255' y='48' width='175' height='84' rx='6' fill='#fef3c7' stroke='#d97706'/><text x='267' y='72' font-size='12' font-weight='700' fill='#92400e'>거시 변수: 고용·금리</text><text x='267' y='92' font-size='11' fill='#78350f'>11월 고용 -6K (예상 하회)</text><text x='267' y='110' font-size='11' fill='#78350f'>12/9 25bp 인상 · 실질금리 2.95%</text><path d='M440 90 L480 90' stroke='#334155' stroke-width='2'/><rect x='490' y='48' width='130' height='84' rx='6' fill='#dcfce7' stroke='#16a34a'/><text x='502' y='72' font-size='12' font-weight='700' fill='#166534'>이동: 확산·보안·방어</text><text x='502' y='92' font-size='11' fill='#14532d'>RSP/SPY 3M 100%</text><text x='502' y='110' font-size='11' fill='#14532d'>RTY -0.3% · 금 $3,820</text></svg>"
+  "flow_svg": "<svg viewBox='0 0 640 165' xmlns='http://www.w3.org/2000/svg'><rect width='640' height='165' fill='#f8fafc' rx='8'/><text x='20' y='28' font-size='13' font-weight='700' fill='#0f172a'>12/7 돈의 흐름: AI CapEx 40% 하향·청문회 → 현금창출·비AI 확산 이동</text><rect x='20' y='48' width='185' height='92' rx='6' fill='#fee2e2' stroke='#dc2626'/><text x='32' y='70' font-size='12' font-weight='700' fill='#991b1b'>이탈: AI 인프라·부채·전력</text><text x='32' y='90' font-size='11' fill='#7f1d1d'>NVDA -5.72% · SMH -3.96%</text><text x='32' y='108' font-size='11' fill='#7f1d1d'>GEV -6.85% · PWR 1일차 이탈</text><text x='32' y='126' font-size='11' fill='#7f1d1d'>CRWV -5.65% · ORCL -2.79%</text><path d='M215 94 L250 94' stroke='#334155' stroke-width='2'/><rect x='255' y='48' width='175' height='92' rx='6' fill='#fef3c7' stroke='#d97706'/><text x='267' y='70' font-size='12' font-weight='700' fill='#92400e'>거시·정책 압박: FOMC</text><text x='267' y='90' font-size='11' fill='#78350f'>12/9 25bp 인상(~95%)</text><text x='267' y='108' font-size='11' fill='#78350f'>10Y 5.01% · 실질금리 2.90%</text><text x='267' y='126' font-size='11' fill='#78350f'>VIX 23.26pt · DXY 104.67</text><path d='M438 94 L473 94' stroke='#334155' stroke-width='2'/><rect x='478' y='48' width='142' height='92' rx='6' fill='#dcfce7' stroke='#16a34a'/><text x='490' y='70' font-size='12' font-weight='700' fill='#166534'>방어: 현금플랫폼·확산</text><text x='490' y='90' font-size='11' fill='#14532d'>ABNB +2.06% · U +0.86%</text><text x='490' y='108' font-size='11' fill='#14532d'>PANW 박스 상단($412) 위</text><text x='490' y='126' font-size='11' fill='#14532d'>RSP/SPY 3개월 100%</text></svg>"
 }

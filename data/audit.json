@@ -1,24 +1,32 @@
 {
   "passed": true,
-  "rewrites": 2,
-  "asof": "2026-12-04",
-  "writer_model": "neon",
+  "rewrites": 1,
+  "asof": "2026-12-07",
+  "writer_model": "opus",
   "checks": [
-    { "name": "상단 헤드라인(28자) + 핵심 근거 불릿 3줄(34·36·32자) 규격 통과", "ok": true },
-    { "name": "v2.2 story_blocks 34개 인라인 증거 블록 완비", "ok": true },
-    { "name": "수치 충돌 없음 (facts.json 12/4 선물·매크로·SMH 및 12/3 개별 주식 봉 기준 구분)", "ok": true },
-    { "name": "한 문장 숫자 2개 이하(보완 2회 후 위반 0건)", "ok": true },
-    { "name": "매매 권유 금지어 · PER 평가 · 삭제 항목 미등장", "ok": true },
-    { "name": "레드팀 경고 2건 · 강한 의견 모두 반증 차트 기준(invalidation_rule) 동봉", "ok": true },
-    { "name": "역레포 1,000억 달러 미만 '잔액 소진(해석 제외)' 적용", "ok": true },
-    { "name": "채점 20건 미만(5건) '(표본 부족 · 참고용)' 병기", "ok": true },
-    { "name": "방향 배타 검수 통과 · 확증편향 차단(FED 강화→유지 하향 · TRUST 약화→강화 복귀)", "ok": true },
-    { "name": "사용자 차트 박스·선 정합성 검증 통과 (NQ=F BREAKOUT_UP · PANW BREAKOUT_UP · PWR IN_BOX)", "ok": true }
+    { "name": "1. 수치 충돌 없음 (facts.json · sample_bundle.js 12/7 확정 종가 및 이평선 일치)", "ok": true },
+    { "name": "2. 한 문장 숫자 2개 이하 (story_blocks 38번 문장 분할 보완 1회 후 위반 0건)", "ok": true },
+    { "name": "3. 매매 권유 금지어 미등장", "ok": true },
+    { "name": "4. 반증 기준 의무 (redteam 3건 모두 invalidation_rule 완비)", "ok": true },
+    { "name": "5. 돈값→신용→수급→주문 4단계 인과 정합성", "ok": true },
+    { "name": "6. 삭제 항목(100점 점수표·ICT 조정 중·PER 평가) 미등장", "ok": true },
+    { "name": "7. 채점 20건 미만(5건) '(표본 부족 · 참고용)' 병기", "ok": true },
+    { "name": "8. 역레포 1,000억 달러 미만 '잔액 소진(해석 제외)' 표기", "ok": true },
+    { "name": "9. 연속성·밀도 (01장 regime_brief 2단 태그·선물·주의/기다릴 것·연결문장 + counterview + 종목 4요소 완비)", "ok": true },
+    { "name": "10. 16대 매크로 근거 정합 (DFII10 2.90% 실질금리 주도 · net_liq 5.77T · breadth 3M 100% 일치)", "ok": true },
+    { "name": "11. 확증 편향 차단 (PWR BREACH_DAY1 약화 하향 · CRWV $95억 조달/BI CapEx -40% Tier B 반박 통과)", "ok": true },
+    { "name": "12. 방향 배타 & 매크로 전제 충돌 없음 (MAIN 1 · SUB 3 · WATCH_AXIS 1 · 모두 HIGHER_FOR_LONGER)", "ok": true },
+    { "name": "13. 사용자 박스 휩쏘·이탈 판정 정합성 (PANW BREAKOUT_UP · PWR BREACH_DAY1 2일 규칙 준수)", "ok": true },
+    { "name": "14. 상단 헤드라인(29자, 대시 없음) + 핵심 불릿 3줄(38·30·32자) 규격 통과", "ok": true },
+    { "name": "15. 차트 전체 폭 통일 (story_blocks 내 chart_grid 0건, 64개 블록 중 전체 폭 chart_single만 사용)", "ok": true },
+    { "name": "16. 사용자 작도 의도 소화·고도화 (원문 복붙·앵무새 인용 0건, ES=F·PANW·PWR·SMH 매크로·수급 결합)", "ok": true },
+    { "name": "17. 트랙 D(ANT·SPCX·SNDK·CRWD·BE) 포착 및 동적 역할 판정(THERMOMETER 승격 조건 완비)", "ok": true },
+    { "name": "18. 시나리오 범위 일치(Scope Mismatch 0건) 및 관망 축(WATCH_AXIS) 분리 준수", "ok": true }
   ],
   "summary_table": [
-    { "stage": "1. 수집 · 계산", "model": "Python 자동 계산 (collect.py)", "result": "12/04 선물·16대 매크로·SMH($440.79) + 선 49개 판독", "note": "IN_BOX 5 · BREAKOUT_UP 4 (개별 주식 봉 12/03)" },
-    { "stage": "2. 뉴스 · 판정", "model": "Gemini 4 Neon", "result": "Tier 1 확인 6건 · 스트레스 테스트 9건 · 배타 PASS", "note": "BLS -6K · NVDA 10-Q 지연 · OpenAI 매출 -20%" },
-    { "stage": "3. 집필 (NEON 폴백)", "model": "Gemini 4 Neon (Opus/Sonnet 주간 한도 폴백)", "result": "story_blocks 34개 · writer_model='neon' 완성", "note": "claude.cmd weekly limit → NEON_FALLBACK_REQUIRED" },
-    { "stage": "4. 독립 감사 · 장부 갱신", "model": "Gemini 4 Neon + Python", "result": "통과 (2회 문장 보완) · 장부 자동 동기화", "note": "금지어 0건 · 숫자 나열 0건 · 배타 PASS" }
+    { "stage": "1. 수집 · 계산", "model": "Python 자동 계산 (collect.py)", "result": "12/7 선물 4종·16대 매크로·트랙 D 5종·선 4개 판독", "note": "PANW BREAKOUT_UP · PWR BREACH_DAY1 ($622.69 < $638.22)" },
+    { "stage": "2. 뉴스 · 판정", "model": "Gemini 4 Neon", "result": "Tier 1 확인 7건 · 스트레스 테스트 10건 · 배타/범위 PASS", "note": "BI 네오클라우드 CapEx -40% · CRWV $95억 조달 · GEV 하향" },
+    { "stage": "3. 집필", "model": "Claude Pro Opus (원샷 집필)", "result": "story_blocks 64개 · writer_model='opus' 완성 (457.1s)", "note": "1턴 원샷 생성 · 7종 블록·전체 폭 chart_single 통일" },
+    { "stage": "4. 독립 감사 · 장부 갱신", "model": "Gemini 4 Neon + Python", "result": "통과 (1회 문장 보완) · 원장·웹 번들 동기화", "note": "18개 항목 전부 PASS · 금지어/차트분할/범위오류 0건" }
   ]
 }

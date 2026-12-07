@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-07",
-  "market_date": "2026-12-04",
+  "date": "2026-12-08",
+  "market_date": "2026-12-07",
   "note": "주식은 12/3 종가, 선물·금리·코인은 12/4 봉까지",
   "benchmark": "ES=F",
   "macro": {
@@ -2294,20 +2294,20 @@
     "hit": 5
   },
   "macro_atlas": {
-    "asof": "2026-12-04",
+    "asof": "2026-12-07",
     "count": 16,
     "items": [
       {
         "id": "us02y",
         "axis": "rate",
         "name": "미 2년물 금리",
-        "asof": "2026-12-03",
-        "value": 4.86,
+        "asof": "2026-12-04",
+        "value": 4.79,
         "unit": "%",
         "dec": 2,
-        "chg_1m": 0.27,
+        "chg_1m": 0.18,
         "chg_1m_unit": "%p",
-        "pos_3m_pct": 90,
+        "pos_3m_pct": 78,
         "low_3m": 4.34,
         "high_3m": 4.92,
         "tone": "down",
@@ -2315,10 +2315,6 @@
         "sub_value": "3개월물 4.34%",
         "chart_sym": "US02Y",
         "history": [
-          {
-            "t": "2026-08-31",
-            "v": 4.34
-          },
           {
             "t": "2026-09-01",
             "v": 4.39
@@ -2574,6 +2570,10 @@
           {
             "t": "2026-12-03",
             "v": 4.86
+          },
+          {
+            "t": "2026-12-04",
+            "v": 4.79
           }
         ]
       },
@@ -2581,24 +2581,20 @@
         "id": "us10y",
         "axis": "rate",
         "name": "미 10년물 금리",
-        "asof": "2026-12-03",
-        "value": 5.08,
+        "asof": "2026-12-04",
+        "value": 5.01,
         "unit": "%",
         "dec": 2,
-        "chg_1m": 0.17,
+        "chg_1m": 0.06,
         "chg_1m_unit": "%p",
-        "pos_3m_pct": 59,
-        "low_3m": 4.75,
+        "pos_3m_pct": 44,
+        "low_3m": 4.77,
         "high_3m": 5.31,
         "tone": "down",
         "sub_label": "10년 실질금리(DFII10)",
-        "sub_value": "2.95% (1M +0.33%p)",
+        "sub_value": "2.90% (1M +0.25%p)",
         "chart_sym": "US10Y",
         "history": [
-          {
-            "t": "2026-08-31",
-            "v": 4.75
-          },
           {
             "t": "2026-09-01",
             "v": 4.79
@@ -2854,6 +2850,10 @@
           {
             "t": "2026-12-03",
             "v": 5.08
+          },
+          {
+            "t": "2026-12-04",
+            "v": 5.01
           }
         ]
       },
@@ -2861,13 +2861,13 @@
         "id": "fed_gap",
         "axis": "rate",
         "name": "연준 피벗 격차",
-        "asof": "2026-12-03",
-        "value": 0.52,
+        "asof": "2026-12-04",
+        "value": 0.45,
         "unit": "%p",
         "dec": 2,
-        "chg_1m": 0.14,
+        "chg_1m": 0.05,
         "chg_1m_unit": "%p",
-        "pos_3m_pct": 62,
+        "pos_3m_pct": 45,
         "low_3m": 0.26,
         "high_3m": 0.68,
         "tone": "down",
@@ -2875,10 +2875,6 @@
         "sub_value": "2년물 − 3개월물",
         "chart_sym": "US02Y",
         "history": [
-          {
-            "t": "2026-08-31",
-            "v": 0.43
-          },
           {
             "t": "2026-09-01",
             "v": 0.47
@@ -3134,6 +3130,10 @@
           {
             "t": "2026-12-03",
             "v": 0.52
+          },
+          {
+            "t": "2026-12-04",
+            "v": 0.45
           }
         ]
       },
@@ -3141,11 +3141,11 @@
         "id": "yc_10_2",
         "axis": "rate",
         "name": "장단기 금리차 (10Y−2Y)",
-        "asof": "2026-12-04",
+        "asof": "2026-12-07",
         "value": 0.22,
         "unit": "%p",
         "dec": 2,
-        "chg_1m": -0.12,
+        "chg_1m": -0.1,
         "chg_1m_unit": "%p",
         "pos_3m_pct": 9,
         "low_3m": 0.19,
@@ -3155,10 +3155,6 @@
         "sub_value": "정상화(+)",
         "chart_sym": "US10Y",
         "history": [
-          {
-            "t": "2026-09-01",
-            "v": 0.4
-          },
           {
             "t": "2026-09-02",
             "v": 0.4
@@ -3414,6 +3410,10 @@
           {
             "t": "2026-12-04",
             "v": 0.22
+          },
+          {
+            "t": "2026-12-07",
+            "v": 0.22
           }
         ]
       },
@@ -3421,24 +3421,20 @@
         "id": "hy_oas",
         "axis": "credit",
         "name": "하이일드 가산금리",
-        "asof": "2026-12-03",
-        "value": 3.48,
+        "asof": "2026-12-04",
+        "value": 3.55,
         "unit": "%",
         "dec": 2,
-        "chg_1m": 16.0,
+        "chg_1m": 7.0,
         "chg_1m_unit": "bp",
-        "pos_3m_pct": 74,
+        "pos_3m_pct": 80,
         "low_3m": 2.65,
         "high_3m": 3.77,
         "tone": "down",
         "sub_label": "실시간 HYG/IEF",
-        "sub_value": "0.8401 (1M -0.7%)",
+        "sub_value": "0.8372 (1M -0.4%)",
         "chart_sym": "HYG/IEF",
         "history": [
-          {
-            "t": "2026-09-04",
-            "v": 2.68
-          },
           {
             "t": "2026-09-07",
             "v": 2.68
@@ -3694,6 +3690,10 @@
           {
             "t": "2026-12-03",
             "v": 3.48
+          },
+          {
+            "t": "2026-12-04",
+            "v": 3.55
           }
         ]
       },
@@ -3825,13 +3825,13 @@
         "id": "dxy",
         "axis": "credit",
         "name": "달러 인덱스 (DXY)",
-        "asof": "2026-12-04",
-        "value": 104.9,
+        "asof": "2026-12-07",
+        "value": 104.67,
         "unit": "pt",
         "dec": 2,
-        "chg_1m": 3.3,
+        "chg_1m": 3.1,
         "chg_1m_unit": "%",
-        "pos_3m_pct": 98,
+        "pos_3m_pct": 94,
         "low_3m": 98.77,
         "high_3m": 105.04,
         "tone": "down",
@@ -3839,10 +3839,6 @@
         "sub_value": "강달러 시 위험자산 부담",
         "chart_sym": "DXY",
         "history": [
-          {
-            "t": "2026-09-03",
-            "v": 99.0
-          },
           {
             "t": "2026-09-04",
             "v": 99.16
@@ -4098,6 +4094,10 @@
           {
             "t": "2026-12-04",
             "v": 104.9
+          },
+          {
+            "t": "2026-12-07",
+            "v": 104.67
           }
         ]
       },
@@ -4105,24 +4105,20 @@
         "id": "vix",
         "axis": "credit",
         "name": "주식 변동성 (VIX)",
-        "asof": "2026-12-04",
-        "value": 21.67,
+        "asof": "2026-12-07",
+        "value": 23.26,
         "unit": "pt",
         "dec": 2,
-        "chg_1m": -23.1,
+        "chg_1m": -9.3,
         "chg_1m_unit": "%",
-        "pos_3m_pct": 34,
+        "pos_3m_pct": 42,
         "low_3m": 14.21,
         "high_3m": 35.89,
         "tone": "up",
         "sub_label": "채권 변동성(MOVE)",
-        "sub_value": "90.4",
+        "sub_value": "94.2",
         "chart_sym": "VIX",
         "history": [
-          {
-            "t": "2026-09-07",
-            "v": 15.3
-          },
           {
             "t": "2026-09-08",
             "v": 15.72
@@ -4378,6 +4374,10 @@
           {
             "t": "2026-12-04",
             "v": 21.67
+          },
+          {
+            "t": "2026-12-07",
+            "v": 23.26
           }
         ]
       },
@@ -4385,24 +4385,20 @@
         "id": "copper",
         "axis": "macro",
         "name": "구리 선물 (Dr. Copper)",
-        "asof": "2026-12-04",
-        "value": 5.655,
+        "asof": "2026-12-07",
+        "value": 5.573,
         "unit": "$",
         "dec": 3,
-        "chg_1m": -11.7,
+        "chg_1m": -10.8,
         "chg_1m_unit": "%",
-        "pos_3m_pct": 22,
+        "pos_3m_pct": 16,
         "low_3m": 5.332,
         "high_3m": 6.803,
         "tone": "down",
         "sub_label": "구리/금 비율(×1000)",
-        "sub_value": "1.49 (1M -5.1%)",
+        "sub_value": "1.46 (1M -3.9%)",
         "chart_sym": "XCUUSD",
         "history": [
-          {
-            "t": "2026-09-03",
-            "v": 6.577
-          },
           {
             "t": "2026-09-04",
             "v": 6.597
@@ -4657,7 +4653,11 @@
           },
           {
             "t": "2026-12-04",
-            "v": 5.655
+            "v": 5.578
+          },
+          {
+            "t": "2026-12-07",
+            "v": 5.573
           }
         ]
       },
@@ -4665,13 +4665,13 @@
         "id": "wti",
         "axis": "macro",
         "name": "WTI 원유",
-        "asof": "2026-12-04",
-        "value": 83.15,
+        "asof": "2026-12-07",
+        "value": 81.23,
         "unit": "$",
         "dec": 2,
-        "chg_1m": -5.6,
+        "chg_1m": -10.3,
         "chg_1m_unit": "%",
-        "pos_3m_pct": 12,
+        "pos_3m_pct": 4,
         "low_3m": 80.17,
         "high_3m": 105.83,
         "tone": "up",
@@ -4679,10 +4679,6 @@
         "sub_value": "급등 시 기대물가 자극",
         "chart_sym": "WTICOUSD",
         "history": [
-          {
-            "t": "2026-09-03",
-            "v": 91.3
-          },
           {
             "t": "2026-09-04",
             "v": 91.48
@@ -4938,6 +4934,10 @@
           {
             "t": "2026-12-04",
             "v": 83.15
+          },
+          {
+            "t": "2026-12-07",
+            "v": 81.23
           }
         ]
       },
@@ -4945,24 +4945,20 @@
         "id": "be10y",
         "axis": "macro",
         "name": "10년 기대물가",
-        "asof": "2026-12-04",
-        "value": 2.11,
+        "asof": "2026-12-07",
+        "value": 2.12,
         "unit": "%",
         "dec": 2,
-        "chg_1m": -0.19,
+        "chg_1m": -0.14,
         "chg_1m_unit": "%p",
-        "pos_3m_pct": 0,
+        "pos_3m_pct": 3,
         "low_3m": 2.11,
         "high_3m": 2.4,
         "tone": "up",
         "sub_label": "연준 목표 대비",
-        "sub_value": "+0.11%p (목표 2.0%)",
+        "sub_value": "+0.12%p (목표 2.0%)",
         "chart_sym": null,
         "history": [
-          {
-            "t": "2026-09-01",
-            "v": 2.35
-          },
           {
             "t": "2026-09-02",
             "v": 2.34
@@ -5218,6 +5214,10 @@
           {
             "t": "2026-12-04",
             "v": 2.11
+          },
+          {
+            "t": "2026-12-07",
+            "v": 2.12
           }
         ]
       },
@@ -5349,24 +5349,20 @@
         "id": "breadth",
         "axis": "rotation",
         "name": "시장 확산도 (RSP/SPY)",
-        "asof": "2026-12-04",
-        "value": 30.19,
+        "asof": "2026-12-07",
+        "value": 30.2,
         "unit": "pt",
         "dec": 2,
-        "chg_1m": 3.7,
+        "chg_1m": 2.1,
         "chg_1m_unit": "%",
         "pos_3m_pct": 100,
         "low_3m": 27.1,
-        "high_3m": 30.19,
+        "high_3m": 30.2,
         "tone": "up",
         "sub_label": "동일가중 ÷ 시총가중",
         "sub_value": "상승 = 건강한 확산",
         "chart_sym": "ES=F",
         "history": [
-          {
-            "t": "2026-09-03",
-            "v": 28.46
-          },
           {
             "t": "2026-09-04",
             "v": 28.43
@@ -5622,6 +5618,10 @@
           {
             "t": "2026-12-04",
             "v": 30.19
+          },
+          {
+            "t": "2026-12-07",
+            "v": 30.2
           }
         ]
       },
@@ -5629,13 +5629,13 @@
         "id": "cyc_def",
         "axis": "rotation",
         "name": "공격 vs 방어 (XLY/XLP)",
-        "asof": "2026-12-04",
-        "value": 1.295,
+        "asof": "2026-12-07",
+        "value": 1.269,
         "unit": "x",
         "dec": 3,
-        "chg_1m": -2.7,
+        "chg_1m": -1.6,
         "chg_1m_unit": "%",
-        "pos_3m_pct": 41,
+        "pos_3m_pct": 20,
         "low_3m": 1.243,
         "high_3m": 1.37,
         "tone": "down",
@@ -5643,10 +5643,6 @@
         "sub_value": "하락 = 방어 피신 신호",
         "chart_sym": null,
         "history": [
-          {
-            "t": "2026-09-03",
-            "v": 1.366
-          },
           {
             "t": "2026-09-04",
             "v": 1.359
@@ -5902,6 +5898,10 @@
           {
             "t": "2026-12-04",
             "v": 1.295
+          },
+          {
+            "t": "2026-12-07",
+            "v": 1.269
           }
         ]
       },
@@ -5909,13 +5909,13 @@
         "id": "smh_rs",
         "axis": "rotation",
         "name": "반도체 주도력 (SMH/SPY)",
-        "asof": "2026-12-04",
-        "value": 60.54,
+        "asof": "2026-12-07",
+        "value": 58.7,
         "unit": "pt",
         "dec": 2,
-        "chg_1m": -7.9,
+        "chg_1m": -3.9,
         "chg_1m_unit": "%",
-        "pos_3m_pct": 11,
+        "pos_3m_pct": 3,
         "low_3m": 58.0,
         "high_3m": 81.93,
         "tone": "down",
@@ -5923,10 +5923,6 @@
         "sub_value": "상승 = AI 주도장 유효",
         "chart_sym": "SMH",
         "history": [
-          {
-            "t": "2026-09-03",
-            "v": 71.47
-          },
           {
             "t": "2026-09-04",
             "v": 73.62
@@ -6182,6 +6178,10 @@
           {
             "t": "2026-12-04",
             "v": 60.54
+          },
+          {
+            "t": "2026-12-07",
+            "v": 58.7
           }
         ]
       },
@@ -6189,24 +6189,20 @@
         "id": "gold",
         "axis": "rotation",
         "name": "금 선물 (Gold)",
-        "asof": "2026-12-04",
-        "value": 3783.3,
+        "asof": "2026-12-07",
+        "value": 3813.0,
         "unit": "$",
         "dec": 1,
-        "chg_1m": -7.1,
+        "chg_1m": -7.3,
         "chg_1m_unit": "%",
-        "pos_3m_pct": 26,
+        "pos_3m_pct": 31,
         "low_3m": 3515.4,
-        "high_3m": 4539.9,
+        "high_3m": 4476.6,
         "tone": "down",
         "sub_label": "안전·화폐가치 헤지",
         "sub_value": "강세 지속 = 불확실성 반영",
         "chart_sym": "XAUUSD",
         "history": [
-          {
-            "t": "2026-09-03",
-            "v": 4539.9
-          },
           {
             "t": "2026-09-04",
             "v": 4476.6
@@ -6462,6 +6458,10 @@
           {
             "t": "2026-12-04",
             "v": 3783.3
+          },
+          {
+            "t": "2026-12-07",
+            "v": 3813.0
           }
         ]
       }
@@ -6469,1388 +6469,39 @@
   },
   "futures_regime": {
     "NQ=F": {
-      "asof": "2026-12-04",
-      "close": 26937.75,
-      "chg_1d_pct": -2.6,
-      "ma20": 27140.78,
-      "ma200": 28385.17,
+      "asof": "2026-12-07",
+      "close": 26517.0,
+      "chg_1d_pct": -1.56,
+      "ma20": 27065.9,
+      "ma200": 28392.63,
       "above_200d": false
     },
     "ES=F": {
-      "asof": "2026-12-04",
-      "close": 7305.0,
-      "chg_1d_pct": -1.49,
-      "ma20": 7366.46,
-      "ma200": 7409.19,
+      "asof": "2026-12-07",
+      "close": 7233.0,
+      "chg_1d_pct": -0.99,
+      "ma20": 7349.4,
+      "ma200": 7410.91,
       "above_200d": false
     },
     "RTY=F": {
-      "asof": "2026-12-04",
-      "close": 2773.5,
-      "chg_1d_pct": -0.33,
-      "ma20": 2748.94,
-      "ma200": 2832.05,
+      "asof": "2026-12-07",
+      "close": 2727.6,
+      "chg_1d_pct": -1.65,
+      "ma20": 2742.88,
+      "ma200": 2832.4,
       "above_200d": false
     },
     "YM=F": {
-      "asof": "2026-12-04",
-      "close": 50809.0,
-      "chg_1d_pct": -0.84,
-      "ma20": 50938.23,
-      "ma200": 51015.07,
+      "asof": "2026-12-07",
+      "close": 50470.0,
+      "chg_1d_pct": -0.67,
+      "ma20": 50836.83,
+      "ma200": 51022.69,
       "above_200d": false
     }
   },
   "line_hits": [
-    {
-      "line_id": "leg_oc48i12",
-      "ticker": "ABNB",
-      "type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 177.5048,
-      "close": 180.46,
-      "confirm_days": 2,
-      "box_state": null,
-      "box_state_label": null,
-      "distance_pct": 1.66,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 185.76,
-          "low": 183.024,
-          "close": 184.32
-        },
-        {
-          "time": "2026-12-03",
-          "high": 183.05,
-          "low": 179.2,
-          "close": 182.18
-        },
-        {
-          "time": "2026-12-04",
-          "high": 182.92,
-          "low": 179.135,
-          "close": 180.46
-        }
-      ],
-      "recent_events": [],
-      "status": "위에서 유지"
-    },
-    {
-      "line_id": "leg_9lwp8qg",
-      "ticker": "ABNB",
-      "type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 175.1504,
-      "close": 180.46,
-      "confirm_days": 2,
-      "box_state": null,
-      "box_state_label": null,
-      "distance_pct": 3.03,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 185.76,
-          "low": 183.024,
-          "close": 184.32
-        },
-        {
-          "time": "2026-12-03",
-          "high": 183.05,
-          "low": 179.2,
-          "close": 182.18
-        },
-        {
-          "time": "2026-12-04",
-          "high": 182.92,
-          "low": 179.135,
-          "close": 180.46
-        }
-      ],
-      "recent_events": [],
-      "status": "위에서 유지"
-    },
-    {
-      "line_id": "leg_zv2lfra",
-      "ticker": "ABNB",
-      "type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 166.449,
-      "close": 180.46,
-      "confirm_days": 2,
-      "box_state": null,
-      "box_state_label": null,
-      "distance_pct": 8.42,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 185.76,
-          "low": 183.024,
-          "close": 184.32
-        },
-        {
-          "time": "2026-12-03",
-          "high": 183.05,
-          "low": 179.2,
-          "close": 182.18
-        },
-        {
-          "time": "2026-12-04",
-          "high": 182.92,
-          "low": 179.135,
-          "close": 180.46
-        }
-      ],
-      "recent_events": [],
-      "status": "위에서 유지"
-    },
-    {
-      "line_id": "leg_oj8rnqo",
-      "ticker": "AMD",
-      "type": "channel",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 594.851,
-      "top": 702.6909,
-      "bottom": 487.0111,
-      "close": 451.14,
-      "box_state": "BREACH_DAY1",
-      "box_state_label": "하단 이탈 1일차 경계 (복귀 대기)",
-      "distance_pct": -24.16,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 469.64,
-          "low": 452.08,
-          "close": 457.75
-        },
-        {
-          "time": "2026-12-03",
-          "high": 492.77,
-          "low": 464.72,
-          "close": 490.43
-        },
-        {
-          "time": "2026-12-04",
-          "high": 466.0,
-          "low": 441.35,
-          "close": 451.14
-        }
-      ],
-      "status": "채널 하단 이탈"
-    },
-    {
-      "line_id": "leg_lzst0bi",
-      "ticker": "APP",
-      "type": "channel",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 323.6154,
-      "top": 442.8086,
-      "bottom": 204.4223,
-      "close": 387.49,
-      "box_state": "IN_BOX",
-      "box_state_label": "박스 내부 수렴 중",
-      "distance_pct": 19.74,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 433.45,
-          "low": 417.45,
-          "close": 422.37
-        },
-        {
-          "time": "2026-12-03",
-          "high": 417.53,
-          "low": 390.03,
-          "close": 400.83
-        },
-        {
-          "time": "2026-12-04",
-          "high": 408.87,
-          "low": 378.0,
-          "close": 387.49
-        }
-      ],
-      "status": "채널 안에서 움직임"
-    },
-    {
-      "line_id": "leg_kxxkoui",
-      "ticker": "AVGO",
-      "type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 353.9713,
-      "close": 317.18,
-      "confirm_days": 2,
-      "box_state": null,
-      "box_state_label": null,
-      "distance_pct": -10.39,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 343.88,
-          "low": 334.93,
-          "close": 340.36
-        },
-        {
-          "time": "2026-12-03",
-          "high": 345.67,
-          "low": 337.81,
-          "close": 344.08
-        },
-        {
-          "time": "2026-12-04",
-          "high": 328.92,
-          "low": 312.8,
-          "close": 317.18
-        }
-      ],
-      "recent_events": [],
-      "status": "아래에서 눌림"
-    },
-    {
-      "line_id": "leg_yzxehr2",
-      "ticker": "CRWV",
-      "type": "channel",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 71.2884,
-      "top": 103.0965,
-      "bottom": 39.4803,
-      "close": 47.94,
-      "box_state": "IN_BOX",
-      "box_state_label": "박스 내부 수렴 중",
-      "distance_pct": -32.75,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 53.9,
-          "low": 49.01,
-          "close": 52.11
-        },
-        {
-          "time": "2026-12-03",
-          "high": 56.93,
-          "low": 51.53,
-          "close": 54.62
-        },
-        {
-          "time": "2026-12-04",
-          "high": 50.83,
-          "low": 46.981,
-          "close": 47.94
-        }
-      ],
-      "status": "채널 안에서 움직임"
-    },
-    {
-      "line_id": "leg_vc3uny5",
-      "ticker": "ETN",
-      "type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 327.2114,
-      "close": 342.78,
-      "confirm_days": 2,
-      "box_state": null,
-      "box_state_label": null,
-      "distance_pct": 4.76,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 356.0,
-          "low": 347.66,
-          "close": 352.11
-        },
-        {
-          "time": "2026-12-03",
-          "high": 362.95,
-          "low": 352.25,
-          "close": 356.01
-        },
-        {
-          "time": "2026-12-04",
-          "high": 349.96,
-          "low": 340.94,
-          "close": 342.78
-        }
-      ],
-      "recent_events": [
-        {
-          "date": "2026-12-01",
-          "close": 351.36,
-          "level": 334.5965,
-          "event": "상향 돌파"
-        }
-      ],
-      "status": "위에서 유지"
-    },
-    {
-      "line_id": "leg_1xa72cv",
-      "ticker": "GEV",
-      "type": "trend",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 954.8028,
-      "close": 785.17,
-      "confirm_days": 2,
-      "box_state": null,
-      "box_state_label": null,
-      "distance_pct": -17.77,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 821.44,
-          "low": 787.272,
-          "close": 819.28
-        },
-        {
-          "time": "2026-12-03",
-          "high": 869.93,
-          "low": 830.03,
-          "close": 841.39
-        },
-        {
-          "time": "2026-12-04",
-          "high": 809.28,
-          "low": 772.738,
-          "close": 785.17
-        }
-      ],
-      "recent_events": [],
-      "status": "아래에서 눌림"
-    },
-    {
-      "line_id": "leg_137cwtf",
-      "ticker": "GEV",
-      "type": "channel",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 688.0957,
-      "top": 743.5485,
-      "bottom": 632.6429,
-      "close": 785.17,
-      "box_state": "BREAKOUT_UP",
-      "box_state_label": "상단 종가 돌파",
-      "distance_pct": 14.11,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 821.44,
-          "low": 787.272,
-          "close": 819.28
-        },
-        {
-          "time": "2026-12-03",
-          "high": 869.93,
-          "low": 830.03,
-          "close": 841.39
-        },
-        {
-          "time": "2026-12-04",
-          "high": 809.28,
-          "low": 772.738,
-          "close": 785.17
-        }
-      ],
-      "status": "채널 상단 돌파"
-    },
-    {
-      "line_id": "leg_hefrqrb",
-      "ticker": "MU",
-      "type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 644.2573,
-      "close": 727.08,
-      "confirm_days": 2,
-      "box_state": null,
-      "box_state_label": null,
-      "distance_pct": 12.86,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 759.72,
-          "low": 712.93,
-          "close": 719.51
-        },
-        {
-          "time": "2026-12-03",
-          "high": 774.8,
-          "low": 736.01,
-          "close": 761.1
-        },
-        {
-          "time": "2026-12-04",
-          "high": 743.43,
-          "low": 705.61,
-          "close": 727.08
-        }
-      ],
-      "recent_events": [
-        {
-          "date": "2026-11-30",
-          "close": 690.46,
-          "level": 688.2771,
-          "event": "상향 돌파"
-        }
-      ],
-      "status": "위에서 유지"
-    },
-    {
-      "line_id": "leg_moywrxy",
-      "ticker": "NQ=F",
-      "type": "zone",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "top": 26220.7,
-      "bottom": 24250.47,
-      "close": 26937.75,
-      "confirm_days": 2,
-      "box_state": "BREAKOUT_UP",
-      "box_state_label": "상단 종가 돌파",
-      "distance_pct": 6.75,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 27553.0,
-          "low": 27233.75,
-          "close": 27415.0
-        },
-        {
-          "time": "2026-12-03",
-          "high": 27792.75,
-          "low": 27012.0,
-          "close": 27656.5
-        },
-        {
-          "time": "2026-12-04",
-          "high": 27737.0,
-          "low": 26818.75,
-          "close": 26937.75
-        }
-      ],
-      "recent_events": [
-        {
-          "date": "2026-11-30",
-          "close": 27100.5,
-          "event": "상단 위 유지"
-        },
-        {
-          "date": "2026-12-01",
-          "close": 27563.25,
-          "event": "상단 위 유지"
-        },
-        {
-          "date": "2026-12-02",
-          "close": 27415.0,
-          "event": "상단 위 유지"
-        },
-        {
-          "date": "2026-12-03",
-          "close": 27656.5,
-          "event": "상단 위 유지"
-        },
-        {
-          "date": "2026-12-04",
-          "close": 26937.75,
-          "event": "상단 위 유지"
-        }
-      ],
-      "status": "박스 상단 위 유지"
-    },
-    {
-      "line_id": "leg_tys0d5n",
-      "ticker": "PANW",
-      "type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 352.4309,
-      "close": 466.61,
-      "confirm_days": 2,
-      "box_state": null,
-      "box_state_label": null,
-      "distance_pct": 32.4,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 407.05,
-          "low": 386.45,
-          "close": 404.58
-        },
-        {
-          "time": "2026-12-03",
-          "high": 474.29,
-          "low": 444.91,
-          "close": 461.91
-        },
-        {
-          "time": "2026-12-04",
-          "high": 473.95,
-          "low": 455.07,
-          "close": 466.61
-        }
-      ],
-      "recent_events": [],
-      "status": "위에서 유지"
-    },
-    {
-      "line_id": "leg_frf1l6v",
-      "ticker": "PANW",
-      "type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 352.7717,
-      "close": 466.61,
-      "confirm_days": 2,
-      "box_state": null,
-      "box_state_label": null,
-      "distance_pct": 32.27,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 407.05,
-          "low": 386.45,
-          "close": 404.58
-        },
-        {
-          "time": "2026-12-03",
-          "high": 474.29,
-          "low": 444.91,
-          "close": 461.91
-        },
-        {
-          "time": "2026-12-04",
-          "high": 473.95,
-          "low": 455.07,
-          "close": 466.61
-        }
-      ],
-      "recent_events": [],
-      "status": "위에서 유지"
-    },
-    {
-      "line_id": "leg_b5zm24k",
-      "ticker": "PWR",
-      "type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 638.1014,
-      "close": 654.85,
-      "confirm_days": 2,
-      "box_state": null,
-      "box_state_label": null,
-      "distance_pct": 2.62,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 689.95,
-          "low": 644.0,
-          "close": 679.75
-        },
-        {
-          "time": "2026-12-03",
-          "high": 701.33,
-          "low": 678.16,
-          "close": 680.28
-        },
-        {
-          "time": "2026-12-04",
-          "high": 674.91,
-          "low": 644.26,
-          "close": 654.85
-        }
-      ],
-      "recent_events": [
-        {
-          "date": "2026-12-01",
-          "close": 652.43,
-          "level": 640.8675,
-          "event": "상향 돌파"
-        }
-      ],
-      "status": "위에서 유지"
-    },
-    {
-      "line_id": "leg_9v8hqvu",
-      "ticker": "PWR",
-      "type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 591.374,
-      "close": 654.85,
-      "confirm_days": 2,
-      "box_state": null,
-      "box_state_label": null,
-      "distance_pct": 10.73,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 689.95,
-          "low": 644.0,
-          "close": 679.75
-        },
-        {
-          "time": "2026-12-03",
-          "high": 701.33,
-          "low": 678.16,
-          "close": 680.28
-        },
-        {
-          "time": "2026-12-04",
-          "high": 674.91,
-          "low": 644.26,
-          "close": 654.85
-        }
-      ],
-      "recent_events": [
-        {
-          "date": "2026-12-01",
-          "close": 652.43,
-          "level": 599.7197,
-          "event": "상향 돌파"
-        }
-      ],
-      "status": "위에서 유지"
-    },
-    {
-      "line_id": "leg_iyyhlsp",
-      "ticker": "SMH",
-      "type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 430.5867,
-      "close": 440.79,
-      "confirm_days": 2,
-      "box_state": null,
-      "box_state_label": null,
-      "distance_pct": 2.37,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 462.4,
-          "low": 449.31,
-          "close": 455.42
-        },
-        {
-          "time": "2026-12-03",
-          "high": 473.93,
-          "low": 454.44,
-          "close": 469.17
-        },
-        {
-          "time": "2026-12-04",
-          "high": 448.0,
-          "low": 437.07,
-          "close": 440.79
-        }
-      ],
-      "recent_events": [
-        {
-          "date": "2026-11-30",
-          "close": 449.22,
-          "level": 449.6953,
-          "event": "장중 터치"
-        },
-        {
-          "date": "2026-12-01",
-          "close": 467.13,
-          "level": 444.8401,
-          "event": "상향 돌파"
-        }
-      ],
-      "status": "위에서 유지"
-    },
-    {
-      "line_id": "leg_keg8z7v",
-      "ticker": "TXN",
-      "type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 289.9576,
-      "close": 282.19,
-      "confirm_days": 2,
-      "box_state": null,
-      "box_state_label": null,
-      "distance_pct": -2.68,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 292.66,
-          "low": 283.91,
-          "close": 284.85
-        },
-        {
-          "time": "2026-12-03",
-          "high": 297.61,
-          "low": 283.8,
-          "close": 294.63
-        },
-        {
-          "time": "2026-12-04",
-          "high": 288.98,
-          "low": 281.62,
-          "close": 282.19
-        }
-      ],
-      "recent_events": [
-        {
-          "date": "2026-11-30",
-          "close": 284.44,
-          "level": 287.1482,
-          "event": "장중 터치"
-        },
-        {
-          "date": "2026-12-01",
-          "close": 295.0,
-          "level": 287.848,
-          "event": "상향 돌파"
-        },
-        {
-          "date": "2026-12-02",
-          "close": 284.85,
-          "level": 288.5495,
-          "event": "하향 이탈"
-        },
-        {
-          "date": "2026-12-03",
-          "close": 294.63,
-          "level": 289.2527,
-          "event": "상향 돌파"
-        },
-        {
-          "date": "2026-12-04",
-          "close": 282.19,
-          "level": 289.9576,
-          "event": "하향 이탈"
-        }
-      ],
-      "status": "오늘 하향 이탈"
-    },
-    {
-      "line_id": "leg_77kmq16",
-      "ticker": "TXN",
-      "type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 309.7551,
-      "close": 282.19,
-      "confirm_days": 2,
-      "box_state": null,
-      "box_state_label": null,
-      "distance_pct": -8.9,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 292.66,
-          "low": 283.91,
-          "close": 284.85
-        },
-        {
-          "time": "2026-12-03",
-          "high": 297.61,
-          "low": 283.8,
-          "close": 294.63
-        },
-        {
-          "time": "2026-12-04",
-          "high": 288.98,
-          "low": 281.62,
-          "close": 282.19
-        }
-      ],
-      "recent_events": [],
-      "status": "아래에서 눌림"
-    },
-    {
-      "line_id": "leg_9crbdu3",
-      "ticker": "U",
-      "type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 46.2085,
-      "close": 50.02,
-      "confirm_days": 2,
-      "box_state": null,
-      "box_state_label": null,
-      "distance_pct": 8.25,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 53.965,
-          "low": 51.9,
-          "close": 53.06
-        },
-        {
-          "time": "2026-12-03",
-          "high": 52.285,
-          "low": 49.05,
-          "close": 50.52
-        },
-        {
-          "time": "2026-12-04",
-          "high": 51.73,
-          "low": 48.51,
-          "close": 50.02
-        }
-      ],
-      "recent_events": [],
-      "status": "위에서 유지"
-    },
-    {
-      "line_id": "leg_amcwy8a",
-      "ticker": "U",
-      "type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 43.0473,
-      "close": 50.02,
-      "confirm_days": 2,
-      "box_state": null,
-      "box_state_label": null,
-      "distance_pct": 16.2,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 53.965,
-          "low": 51.9,
-          "close": 53.06
-        },
-        {
-          "time": "2026-12-03",
-          "high": 52.285,
-          "low": 49.05,
-          "close": 50.52
-        },
-        {
-          "time": "2026-12-04",
-          "high": 51.73,
-          "low": 48.51,
-          "close": 50.02
-        }
-      ],
-      "recent_events": [],
-      "status": "위에서 유지"
-    },
-    {
-      "line_id": "leg_2wvqgep",
-      "ticker": "U",
-      "type": "hline",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 50.1749,
-      "close": 50.02,
-      "confirm_days": 2,
-      "box_state": null,
-      "box_state_label": null,
-      "distance_pct": -0.31,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 53.965,
-          "low": 51.9,
-          "close": 53.06
-        },
-        {
-          "time": "2026-12-03",
-          "high": 52.285,
-          "low": 49.05,
-          "close": 50.52
-        },
-        {
-          "time": "2026-12-04",
-          "high": 51.73,
-          "low": 48.51,
-          "close": 50.02
-        }
-      ],
-      "recent_events": [
-        {
-          "date": "2026-11-30",
-          "close": 51.32,
-          "level": 50.1749,
-          "event": "장중 터치"
-        },
-        {
-          "date": "2026-12-03",
-          "close": 50.52,
-          "level": 50.1749,
-          "event": "장중 터치"
-        },
-        {
-          "date": "2026-12-04",
-          "close": 50.02,
-          "level": 50.1749,
-          "event": "하향 이탈"
-        }
-      ],
-      "status": "오늘 하향 이탈"
-    },
-    {
-      "line_id": "leg_e3svvsw",
-      "ticker": "U",
-      "type": "fib",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "box_state": null,
-      "box_state_label": null,
-      "status": "참고 도형",
-      "recent_events": []
-    },
-    {
-      "line_id": "leg_jjr6zoa",
-      "ticker": "US10Y",
-      "type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 5.0736,
-      "close": 5.022,
-      "confirm_days": 2,
-      "box_state": null,
-      "box_state_label": null,
-      "distance_pct": -1.02,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 5.089,
-          "low": 5.044,
-          "close": 5.076
-        },
-        {
-          "time": "2026-12-03",
-          "high": 5.097,
-          "low": 5.02,
-          "close": 5.076
-        },
-        {
-          "time": "2026-12-04",
-          "high": 5.078,
-          "low": 4.996,
-          "close": 5.022
-        }
-      ],
-      "recent_events": [
-        {
-          "date": "2026-12-02",
-          "close": 5.076,
-          "level": 5.0865,
-          "event": "장중 터치"
-        },
-        {
-          "date": "2026-12-03",
-          "close": 5.076,
-          "level": 5.08,
-          "event": "장중 터치"
-        },
-        {
-          "date": "2026-12-04",
-          "close": 5.022,
-          "level": 5.0736,
-          "event": "장중 터치"
-        }
-      ],
-      "status": "장중 터치 후 아래 마감"
-    },
-    {
-      "line_id": "leg_fkx1le7",
-      "ticker": "RTY=F",
-      "type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 2612.9848,
-      "close": 2773.5,
-      "confirm_days": 2,
-      "box_state": null,
-      "box_state_label": null,
-      "distance_pct": 6.14,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 2793.7,
-          "low": 2762.8999,
-          "close": 2785.5
-        },
-        {
-          "time": "2026-12-03",
-          "high": 2788.2,
-          "low": 2752.3,
-          "close": 2782.6001
-        },
-        {
-          "time": "2026-12-04",
-          "high": 2797.3,
-          "low": 2758.5,
-          "close": 2773.5
-        }
-      ],
-      "recent_events": [],
-      "status": "위에서 유지"
-    },
-    {
-      "line_id": "leg_gzg57zs",
-      "ticker": "RTY=F",
-      "type": "channel",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 2714.4978,
-      "top": 2815.8469,
-      "bottom": 2613.1487,
-      "close": 2773.5,
-      "box_state": "IN_BOX",
-      "box_state_label": "박스 내부 수렴 중",
-      "distance_pct": 2.17,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 2793.7,
-          "low": 2762.8999,
-          "close": 2785.5
-        },
-        {
-          "time": "2026-12-03",
-          "high": 2788.2,
-          "low": 2752.3,
-          "close": 2782.6001
-        },
-        {
-          "time": "2026-12-04",
-          "high": 2797.3,
-          "low": 2758.5,
-          "close": 2773.5
-        }
-      ],
-      "status": "채널 안에서 움직임"
-    },
-    {
-      "line_id": "leg_mpsw5qx",
-      "ticker": "VIX",
-      "type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 15.3709,
-      "close": 21.67,
-      "confirm_days": 2,
-      "box_state": null,
-      "box_state_label": null,
-      "distance_pct": 40.98,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 19.93,
-          "low": 18.19,
-          "close": 18.38
-        },
-        {
-          "time": "2026-12-03",
-          "high": 21.87,
-          "low": 18.06,
-          "close": 18.46
-        },
-        {
-          "time": "2026-12-04",
-          "high": 22.42,
-          "low": 18.98,
-          "close": 21.67
-        }
-      ],
-      "recent_events": [],
-      "status": "위에서 유지"
-    },
-    {
-      "line_id": "leg_ihvzigt",
-      "ticker": "VIX",
-      "type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 25.3354,
-      "close": 21.67,
-      "confirm_days": 2,
-      "box_state": null,
-      "box_state_label": null,
-      "distance_pct": -14.47,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 19.93,
-          "low": 18.19,
-          "close": 18.38
-        },
-        {
-          "time": "2026-12-03",
-          "high": 21.87,
-          "low": 18.06,
-          "close": 18.46
-        },
-        {
-          "time": "2026-12-04",
-          "high": 22.42,
-          "low": 18.98,
-          "close": 21.67
-        }
-      ],
-      "recent_events": [],
-      "status": "아래에서 눌림"
-    },
-    {
-      "line_id": "leg_fqcp09s",
-      "ticker": "XAUUSD",
-      "type": "zone",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "top": 3450.479,
-      "bottom": 3241.249,
-      "close": 3783.3,
-      "confirm_days": 2,
-      "box_state": "BREAKOUT_UP",
-      "box_state_label": "상단 종가 돌파",
-      "distance_pct": 13.07,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 3706.0,
-          "low": 3594.8,
-          "close": 3679.5
-        },
-        {
-          "time": "2026-12-03",
-          "high": 3803.6001,
-          "low": 3662.8999,
-          "close": 3770.8999
-        },
-        {
-          "time": "2026-12-04",
-          "high": 3821.8,
-          "low": 3653.6001,
-          "close": 3783.3
-        }
-      ],
-      "recent_events": [
-        {
-          "date": "2026-11-30",
-          "close": 3665.8,
-          "event": "상단 위 유지"
-        },
-        {
-          "date": "2026-12-01",
-          "close": 3627.7,
-          "event": "상단 위 유지"
-        },
-        {
-          "date": "2026-12-02",
-          "close": 3679.5,
-          "event": "상단 위 유지"
-        },
-        {
-          "date": "2026-12-03",
-          "close": 3770.8999,
-          "event": "상단 위 유지"
-        },
-        {
-          "date": "2026-12-04",
-          "close": 3783.3,
-          "event": "상단 위 유지"
-        }
-      ],
-      "status": "박스 상단 위 유지"
-    },
-    {
-      "line_id": "leg_i4jf7i0",
-      "ticker": "XCUUSD",
-      "type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 6.4609,
-      "close": 5.6555,
-      "confirm_days": 2,
-      "box_state": null,
-      "box_state_label": null,
-      "distance_pct": -12.47,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 5.592,
-          "low": 5.5015,
-          "close": 5.589
-        },
-        {
-          "time": "2026-12-03",
-          "high": 5.6375,
-          "low": 5.5535,
-          "close": 5.618
-        },
-        {
-          "time": "2026-12-04",
-          "high": 5.7005,
-          "low": 5.4935,
-          "close": 5.6555
-        }
-      ],
-      "recent_events": [],
-      "status": "아래에서 눌림"
-    },
-    {
-      "line_id": "leg_fizz8o9",
-      "ticker": "XCUUSD",
-      "type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 5.2921,
-      "close": 5.6555,
-      "confirm_days": 2,
-      "box_state": null,
-      "box_state_label": null,
-      "distance_pct": 6.87,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 5.592,
-          "low": 5.5015,
-          "close": 5.589
-        },
-        {
-          "time": "2026-12-03",
-          "high": 5.6375,
-          "low": 5.5535,
-          "close": 5.618
-        },
-        {
-          "time": "2026-12-04",
-          "high": 5.7005,
-          "low": 5.4935,
-          "close": 5.6555
-        }
-      ],
-      "recent_events": [],
-      "status": "위에서 유지"
-    },
     {
       "line_id": "es_key_top",
       "ticker": "ES=F",
@@ -7862,18 +6513,12 @@
       "note": "S&P 500 선물 상단 돌파 확인선 (작업대에서 위치 조정 가능)",
       "whipsaw_rule": "",
       "level": 7450.0,
-      "close": 7305.0,
+      "close": 7233.0,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": -1.95,
+      "distance_pct": -2.91,
       "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 7438.25,
-          "low": 7380.5,
-          "close": 7414.75
-        },
         {
           "time": "2026-12-03",
           "high": 7432.25,
@@ -7885,6 +6530,12 @@
           "high": 7420.25,
           "low": 7278.25,
           "close": 7305.0
+        },
+        {
+          "time": "2026-12-07",
+          "high": 7241.5,
+          "low": 7232.75,
+          "close": 7233.0
         }
       ],
       "recent_events": [],
@@ -7902,18 +6553,12 @@
       "whipsaw_rule": "박스 하단($390) 장중 이탈 후 당일 또는 1거래일 내 복귀 시 휩쏘(매물 소화)로 유지, 2거래일 연속 종가 이탈 시 논리 철회",
       "top": 412.0,
       "bottom": 390.0,
-      "close": 466.61,
+      "close": 455.14,
       "confirm_days": 2,
       "box_state": "BREAKOUT_UP",
       "box_state_label": "상단 종가 돌파",
-      "distance_pct": 16.36,
+      "distance_pct": 13.5,
       "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 407.05,
-          "low": 386.45,
-          "close": 404.58
-        },
         {
           "time": "2026-12-03",
           "high": 474.29,
@@ -7925,14 +6570,15 @@
           "high": 473.95,
           "low": 455.07,
           "close": 466.61
+        },
+        {
+          "time": "2026-12-07",
+          "high": 476.0,
+          "low": 445.46,
+          "close": 455.14
         }
       ],
       "recent_events": [
-        {
-          "date": "2026-11-30",
-          "close": 403.96,
-          "event": "하단 휩쏘 복귀"
-        },
         {
           "date": "2026-12-01",
           "close": 397.57,
@@ -7952,6 +6598,11 @@
           "date": "2026-12-04",
           "close": 466.61,
           "event": "상단 위 유지"
+        },
+        {
+          "date": "2026-12-07",
+          "close": 455.14,
+          "event": "상단 위 유지"
         }
       ],
       "status": "박스 상단 위 유지"
@@ -7967,18 +6618,12 @@
       "note": "PWR 200일선 논리 철회선 — 인허가 개혁법 반등 안착 기준",
       "whipsaw_rule": "장중 이탈 후 당일 복귀 시 휩쏘 유지, 2거래일 연속 종가 이탈 시 정책 시공 시나리오 즉시 철회",
       "level": 638.22,
-      "close": 654.85,
+      "close": 622.69,
       "confirm_days": 2,
-      "box_state": "IN_BOX",
-      "box_state_label": "박스 내부 수렴 중",
-      "distance_pct": 2.61,
+      "box_state": "BREACH_DAY1",
+      "box_state_label": "하단 이탈 1일차 경계 (복귀 대기)",
+      "distance_pct": -2.43,
       "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 689.95,
-          "low": 644.0,
-          "close": 679.75
-        },
         {
           "time": "2026-12-03",
           "high": 701.33,
@@ -7990,6 +6635,12 @@
           "high": 674.91,
           "low": 644.26,
           "close": 654.85
+        },
+        {
+          "time": "2026-12-07",
+          "high": 642.52,
+          "low": 617.61,
+          "close": 622.69
         }
       ],
       "recent_events": [
@@ -7998,9 +6649,15 @@
           "close": 652.43,
           "level": 638.22,
           "event": "상향 돌파"
+        },
+        {
+          "date": "2026-12-07",
+          "close": 622.69,
+          "level": 638.22,
+          "event": "하향 이탈"
         }
       ],
-      "status": "위에서 유지"
+      "status": "하향 이탈 1일차 경계"
     },
     {
       "line_id": "ln_smh_target",
@@ -8013,18 +6670,12 @@
       "note": "반도체 반등 저항선 $480 — 거래량 동반 종가 돌파 시 대기 시나리오 종료",
       "whipsaw_rule": "종가로 $480 돌파 안착 시 관망 시나리오 완료",
       "level": 480.0,
-      "close": 440.79,
+      "close": 423.32,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": -8.17,
+      "distance_pct": -11.81,
       "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 462.4,
-          "low": 449.31,
-          "close": 455.42
-        },
         {
           "time": "2026-12-03",
           "high": 473.93,
@@ -8036,6 +6687,12 @@
           "high": 448.0,
           "low": 437.07,
           "close": 440.79
+        },
+        {
+          "time": "2026-12-07",
+          "high": 426.25,
+          "low": 415.98,
+          "close": 423.32
         }
       ],
       "recent_events": [],
@@ -8043,150 +6700,6 @@
     }
   ],
   "futures_line_hits": [
-    {
-      "line_id": "leg_moywrxy",
-      "ticker": "NQ=F",
-      "type": "zone",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "top": 26220.7,
-      "bottom": 24250.47,
-      "close": 26937.75,
-      "confirm_days": 2,
-      "box_state": "BREAKOUT_UP",
-      "box_state_label": "상단 종가 돌파",
-      "distance_pct": 6.75,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 27553.0,
-          "low": 27233.75,
-          "close": 27415.0
-        },
-        {
-          "time": "2026-12-03",
-          "high": 27792.75,
-          "low": 27012.0,
-          "close": 27656.5
-        },
-        {
-          "time": "2026-12-04",
-          "high": 27737.0,
-          "low": 26818.75,
-          "close": 26937.75
-        }
-      ],
-      "recent_events": [
-        {
-          "date": "2026-11-30",
-          "close": 27100.5,
-          "event": "상단 위 유지"
-        },
-        {
-          "date": "2026-12-01",
-          "close": 27563.25,
-          "event": "상단 위 유지"
-        },
-        {
-          "date": "2026-12-02",
-          "close": 27415.0,
-          "event": "상단 위 유지"
-        },
-        {
-          "date": "2026-12-03",
-          "close": 27656.5,
-          "event": "상단 위 유지"
-        },
-        {
-          "date": "2026-12-04",
-          "close": 26937.75,
-          "event": "상단 위 유지"
-        }
-      ],
-      "status": "박스 상단 위 유지"
-    },
-    {
-      "line_id": "leg_fkx1le7",
-      "ticker": "RTY=F",
-      "type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 2612.9848,
-      "close": 2773.5,
-      "confirm_days": 2,
-      "box_state": null,
-      "box_state_label": null,
-      "distance_pct": 6.14,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 2793.7,
-          "low": 2762.8999,
-          "close": 2785.5
-        },
-        {
-          "time": "2026-12-03",
-          "high": 2788.2,
-          "low": 2752.3,
-          "close": 2782.6001
-        },
-        {
-          "time": "2026-12-04",
-          "high": 2797.3,
-          "low": 2758.5,
-          "close": 2773.5
-        }
-      ],
-      "recent_events": [],
-      "status": "위에서 유지"
-    },
-    {
-      "line_id": "leg_gzg57zs",
-      "ticker": "RTY=F",
-      "type": "channel",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "thesis_id": null,
-      "description": "기존 차트 작업대에서 이관된 선",
-      "note": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "level": 2714.4978,
-      "top": 2815.8469,
-      "bottom": 2613.1487,
-      "close": 2773.5,
-      "box_state": "IN_BOX",
-      "box_state_label": "박스 내부 수렴 중",
-      "distance_pct": 2.17,
-      "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 2793.7,
-          "low": 2762.8999,
-          "close": 2785.5
-        },
-        {
-          "time": "2026-12-03",
-          "high": 2788.2,
-          "low": 2752.3,
-          "close": 2782.6001
-        },
-        {
-          "time": "2026-12-04",
-          "high": 2797.3,
-          "low": 2758.5,
-          "close": 2773.5
-        }
-      ],
-      "status": "채널 안에서 움직임"
-    },
     {
       "line_id": "es_key_top",
       "ticker": "ES=F",
@@ -8198,18 +6711,12 @@
       "note": "S&P 500 선물 상단 돌파 확인선 (작업대에서 위치 조정 가능)",
       "whipsaw_rule": "",
       "level": 7450.0,
-      "close": 7305.0,
+      "close": 7233.0,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": -1.95,
+      "distance_pct": -2.91,
       "recent_3d": [
-        {
-          "time": "2026-12-02",
-          "high": 7438.25,
-          "low": 7380.5,
-          "close": 7414.75
-        },
         {
           "time": "2026-12-03",
           "high": 7432.25,
@@ -8221,6 +6728,12 @@
           "high": 7420.25,
           "low": 7278.25,
           "close": 7305.0
+        },
+        {
+          "time": "2026-12-07",
+          "high": 7241.5,
+          "low": 7232.75,
+          "close": 7233.0
         }
       ],
       "recent_events": [],
@@ -8228,768 +6741,6 @@
     }
   ],
   "chart_line_signals": [
-    {
-      "id": "leg_oc48i12",
-      "symbol": "ABNB",
-      "shape_type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 180.46,
-        "distance_pct": 1.66,
-        "level": 177.5048
-      },
-      "status": "위에서 유지",
-      "state": null,
-      "state_label": null,
-      "recent_events": []
-    },
-    {
-      "id": "leg_9lwp8qg",
-      "symbol": "ABNB",
-      "shape_type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 180.46,
-        "distance_pct": 3.03,
-        "level": 175.1504
-      },
-      "status": "위에서 유지",
-      "state": null,
-      "state_label": null,
-      "recent_events": []
-    },
-    {
-      "id": "leg_zv2lfra",
-      "symbol": "ABNB",
-      "shape_type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 180.46,
-        "distance_pct": 8.42,
-        "level": 166.449
-      },
-      "status": "위에서 유지",
-      "state": null,
-      "state_label": null,
-      "recent_events": []
-    },
-    {
-      "id": "leg_oj8rnqo",
-      "symbol": "AMD",
-      "shape_type": "channel",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 451.14,
-        "distance_pct": -24.16,
-        "level": 594.851,
-        "top": 702.6909,
-        "bottom": 487.0111
-      },
-      "status": "채널 하단 이탈",
-      "state": "BREACH_DAY1",
-      "state_label": "하단 이탈 1일차 경계 (복귀 대기)",
-      "recent_events": []
-    },
-    {
-      "id": "leg_lzst0bi",
-      "symbol": "APP",
-      "shape_type": "channel",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 387.49,
-        "distance_pct": 19.74,
-        "level": 323.6154,
-        "top": 442.8086,
-        "bottom": 204.4223
-      },
-      "status": "채널 안에서 움직임",
-      "state": "IN_BOX",
-      "state_label": "박스 내부 수렴 중",
-      "recent_events": []
-    },
-    {
-      "id": "leg_kxxkoui",
-      "symbol": "AVGO",
-      "shape_type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 317.18,
-        "distance_pct": -10.39,
-        "level": 353.9713
-      },
-      "status": "아래에서 눌림",
-      "state": null,
-      "state_label": null,
-      "recent_events": []
-    },
-    {
-      "id": "leg_yzxehr2",
-      "symbol": "CRWV",
-      "shape_type": "channel",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 47.94,
-        "distance_pct": -32.75,
-        "level": 71.2884,
-        "top": 103.0965,
-        "bottom": 39.4803
-      },
-      "status": "채널 안에서 움직임",
-      "state": "IN_BOX",
-      "state_label": "박스 내부 수렴 중",
-      "recent_events": []
-    },
-    {
-      "id": "leg_vc3uny5",
-      "symbol": "ETN",
-      "shape_type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 342.78,
-        "distance_pct": 4.76,
-        "level": 327.2114
-      },
-      "status": "위에서 유지",
-      "state": null,
-      "state_label": null,
-      "recent_events": [
-        {
-          "date": "2026-12-01",
-          "close": 351.36,
-          "level": 334.5965,
-          "event": "상향 돌파"
-        }
-      ]
-    },
-    {
-      "id": "leg_1xa72cv",
-      "symbol": "GEV",
-      "shape_type": "trend",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 785.17,
-        "distance_pct": -17.77,
-        "level": 954.8028
-      },
-      "status": "아래에서 눌림",
-      "state": null,
-      "state_label": null,
-      "recent_events": []
-    },
-    {
-      "id": "leg_137cwtf",
-      "symbol": "GEV",
-      "shape_type": "channel",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 785.17,
-        "distance_pct": 14.11,
-        "level": 688.0957,
-        "top": 743.5485,
-        "bottom": 632.6429
-      },
-      "status": "채널 상단 돌파",
-      "state": "BREAKOUT_UP",
-      "state_label": "상단 종가 돌파",
-      "recent_events": []
-    },
-    {
-      "id": "leg_hefrqrb",
-      "symbol": "MU",
-      "shape_type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 727.08,
-        "distance_pct": 12.86,
-        "level": 644.2573
-      },
-      "status": "위에서 유지",
-      "state": null,
-      "state_label": null,
-      "recent_events": [
-        {
-          "date": "2026-11-30",
-          "close": 690.46,
-          "level": 688.2771,
-          "event": "상향 돌파"
-        }
-      ]
-    },
-    {
-      "id": "leg_moywrxy",
-      "symbol": "NQ=F",
-      "shape_type": "zone",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 26937.75,
-        "distance_pct": 6.75,
-        "top": 26220.7,
-        "bottom": 24250.47
-      },
-      "status": "박스 상단 위 유지",
-      "state": "BREAKOUT_UP",
-      "state_label": "상단 종가 돌파",
-      "recent_events": [
-        {
-          "date": "2026-11-30",
-          "close": 27100.5,
-          "event": "상단 위 유지"
-        },
-        {
-          "date": "2026-12-01",
-          "close": 27563.25,
-          "event": "상단 위 유지"
-        },
-        {
-          "date": "2026-12-02",
-          "close": 27415.0,
-          "event": "상단 위 유지"
-        },
-        {
-          "date": "2026-12-03",
-          "close": 27656.5,
-          "event": "상단 위 유지"
-        },
-        {
-          "date": "2026-12-04",
-          "close": 26937.75,
-          "event": "상단 위 유지"
-        }
-      ]
-    },
-    {
-      "id": "leg_tys0d5n",
-      "symbol": "PANW",
-      "shape_type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 466.61,
-        "distance_pct": 32.4,
-        "level": 352.4309
-      },
-      "status": "위에서 유지",
-      "state": null,
-      "state_label": null,
-      "recent_events": []
-    },
-    {
-      "id": "leg_frf1l6v",
-      "symbol": "PANW",
-      "shape_type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 466.61,
-        "distance_pct": 32.27,
-        "level": 352.7717
-      },
-      "status": "위에서 유지",
-      "state": null,
-      "state_label": null,
-      "recent_events": []
-    },
-    {
-      "id": "leg_b5zm24k",
-      "symbol": "PWR",
-      "shape_type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 654.85,
-        "distance_pct": 2.62,
-        "level": 638.1014
-      },
-      "status": "위에서 유지",
-      "state": null,
-      "state_label": null,
-      "recent_events": [
-        {
-          "date": "2026-12-01",
-          "close": 652.43,
-          "level": 640.8675,
-          "event": "상향 돌파"
-        }
-      ]
-    },
-    {
-      "id": "leg_9v8hqvu",
-      "symbol": "PWR",
-      "shape_type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 654.85,
-        "distance_pct": 10.73,
-        "level": 591.374
-      },
-      "status": "위에서 유지",
-      "state": null,
-      "state_label": null,
-      "recent_events": [
-        {
-          "date": "2026-12-01",
-          "close": 652.43,
-          "level": 599.7197,
-          "event": "상향 돌파"
-        }
-      ]
-    },
-    {
-      "id": "leg_iyyhlsp",
-      "symbol": "SMH",
-      "shape_type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 440.79,
-        "distance_pct": 2.37,
-        "level": 430.5867
-      },
-      "status": "위에서 유지",
-      "state": null,
-      "state_label": null,
-      "recent_events": [
-        {
-          "date": "2026-11-30",
-          "close": 449.22,
-          "level": 449.6953,
-          "event": "장중 터치"
-        },
-        {
-          "date": "2026-12-01",
-          "close": 467.13,
-          "level": 444.8401,
-          "event": "상향 돌파"
-        }
-      ]
-    },
-    {
-      "id": "leg_keg8z7v",
-      "symbol": "TXN",
-      "shape_type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 282.19,
-        "distance_pct": -2.68,
-        "level": 289.9576
-      },
-      "status": "오늘 하향 이탈",
-      "state": null,
-      "state_label": null,
-      "recent_events": [
-        {
-          "date": "2026-11-30",
-          "close": 284.44,
-          "level": 287.1482,
-          "event": "장중 터치"
-        },
-        {
-          "date": "2026-12-01",
-          "close": 295.0,
-          "level": 287.848,
-          "event": "상향 돌파"
-        },
-        {
-          "date": "2026-12-02",
-          "close": 284.85,
-          "level": 288.5495,
-          "event": "하향 이탈"
-        },
-        {
-          "date": "2026-12-03",
-          "close": 294.63,
-          "level": 289.2527,
-          "event": "상향 돌파"
-        },
-        {
-          "date": "2026-12-04",
-          "close": 282.19,
-          "level": 289.9576,
-          "event": "하향 이탈"
-        }
-      ]
-    },
-    {
-      "id": "leg_77kmq16",
-      "symbol": "TXN",
-      "shape_type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 282.19,
-        "distance_pct": -8.9,
-        "level": 309.7551
-      },
-      "status": "아래에서 눌림",
-      "state": null,
-      "state_label": null,
-      "recent_events": []
-    },
-    {
-      "id": "leg_9crbdu3",
-      "symbol": "U",
-      "shape_type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 50.02,
-        "distance_pct": 8.25,
-        "level": 46.2085
-      },
-      "status": "위에서 유지",
-      "state": null,
-      "state_label": null,
-      "recent_events": []
-    },
-    {
-      "id": "leg_amcwy8a",
-      "symbol": "U",
-      "shape_type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 50.02,
-        "distance_pct": 16.2,
-        "level": 43.0473
-      },
-      "status": "위에서 유지",
-      "state": null,
-      "state_label": null,
-      "recent_events": []
-    },
-    {
-      "id": "leg_2wvqgep",
-      "symbol": "U",
-      "shape_type": "hline",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 50.02,
-        "distance_pct": -0.31,
-        "level": 50.1749
-      },
-      "status": "오늘 하향 이탈",
-      "state": null,
-      "state_label": null,
-      "recent_events": [
-        {
-          "date": "2026-11-30",
-          "close": 51.32,
-          "level": 50.1749,
-          "event": "장중 터치"
-        },
-        {
-          "date": "2026-12-03",
-          "close": 50.52,
-          "level": 50.1749,
-          "event": "장중 터치"
-        },
-        {
-          "date": "2026-12-04",
-          "close": 50.02,
-          "level": 50.1749,
-          "event": "하향 이탈"
-        }
-      ]
-    },
-    {
-      "id": "leg_e3svvsw",
-      "symbol": "U",
-      "shape_type": "fib",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": null,
-        "distance_pct": null
-      },
-      "status": "참고 도형",
-      "state": null,
-      "state_label": null,
-      "recent_events": []
-    },
-    {
-      "id": "leg_jjr6zoa",
-      "symbol": "US10Y",
-      "shape_type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 5.022,
-        "distance_pct": -1.02,
-        "level": 5.0736
-      },
-      "status": "장중 터치 후 아래 마감",
-      "state": null,
-      "state_label": null,
-      "recent_events": [
-        {
-          "date": "2026-12-02",
-          "close": 5.076,
-          "level": 5.0865,
-          "event": "장중 터치"
-        },
-        {
-          "date": "2026-12-03",
-          "close": 5.076,
-          "level": 5.08,
-          "event": "장중 터치"
-        },
-        {
-          "date": "2026-12-04",
-          "close": 5.022,
-          "level": 5.0736,
-          "event": "장중 터치"
-        }
-      ]
-    },
-    {
-      "id": "leg_fkx1le7",
-      "symbol": "RTY=F",
-      "shape_type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 2773.5,
-        "distance_pct": 6.14,
-        "level": 2612.9848
-      },
-      "status": "위에서 유지",
-      "state": null,
-      "state_label": null,
-      "recent_events": []
-    },
-    {
-      "id": "leg_gzg57zs",
-      "symbol": "RTY=F",
-      "shape_type": "channel",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 2773.5,
-        "distance_pct": 2.17,
-        "level": 2714.4978,
-        "top": 2815.8469,
-        "bottom": 2613.1487
-      },
-      "status": "채널 안에서 움직임",
-      "state": "IN_BOX",
-      "state_label": "박스 내부 수렴 중",
-      "recent_events": []
-    },
-    {
-      "id": "leg_mpsw5qx",
-      "symbol": "VIX",
-      "shape_type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 21.67,
-        "distance_pct": 40.98,
-        "level": 15.3709
-      },
-      "status": "위에서 유지",
-      "state": null,
-      "state_label": null,
-      "recent_events": []
-    },
-    {
-      "id": "leg_ihvzigt",
-      "symbol": "VIX",
-      "shape_type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 21.67,
-        "distance_pct": -14.47,
-        "level": 25.3354
-      },
-      "status": "아래에서 눌림",
-      "state": null,
-      "state_label": null,
-      "recent_events": []
-    },
-    {
-      "id": "leg_fqcp09s",
-      "symbol": "XAUUSD",
-      "shape_type": "zone",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 3783.3,
-        "distance_pct": 13.07,
-        "top": 3450.479,
-        "bottom": 3241.249
-      },
-      "status": "박스 상단 위 유지",
-      "state": "BREAKOUT_UP",
-      "state_label": "상단 종가 돌파",
-      "recent_events": [
-        {
-          "date": "2026-11-30",
-          "close": 3665.8,
-          "event": "상단 위 유지"
-        },
-        {
-          "date": "2026-12-01",
-          "close": 3627.7,
-          "event": "상단 위 유지"
-        },
-        {
-          "date": "2026-12-02",
-          "close": 3679.5,
-          "event": "상단 위 유지"
-        },
-        {
-          "date": "2026-12-03",
-          "close": 3770.8999,
-          "event": "상단 위 유지"
-        },
-        {
-          "date": "2026-12-04",
-          "close": 3783.3,
-          "event": "상단 위 유지"
-        }
-      ]
-    },
-    {
-      "id": "leg_i4jf7i0",
-      "symbol": "XCUUSD",
-      "shape_type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 5.6555,
-        "distance_pct": -12.47,
-        "level": 6.4609
-      },
-      "status": "아래에서 눌림",
-      "state": null,
-      "state_label": null,
-      "recent_events": []
-    },
-    {
-      "id": "leg_fizz8o9",
-      "symbol": "XCUUSD",
-      "shape_type": "ray",
-      "role": "convergence",
-      "role_label": "수렴 / 패턴 구간",
-      "description": "기존 차트 작업대에서 이관된 선",
-      "whipsaw_rule": "",
-      "thesis_id": null,
-      "current_level": {
-        "close": 5.6555,
-        "distance_pct": 6.87,
-        "level": 5.2921
-      },
-      "status": "위에서 유지",
-      "state": null,
-      "state_label": null,
-      "recent_events": []
-    },
     {
       "id": "es_key_top",
       "symbol": "ES=F",
@@ -9000,8 +6751,8 @@
       "whipsaw_rule": "",
       "thesis_id": null,
       "current_level": {
-        "close": 7305.0,
-        "distance_pct": -1.95,
+        "close": 7233.0,
+        "distance_pct": -2.91,
         "level": 7450.0
       },
       "status": "아래에서 눌림",
@@ -9019,8 +6770,8 @@
       "whipsaw_rule": "박스 하단($390) 장중 이탈 후 당일 또는 1거래일 내 복귀 시 휩쏘(매물 소화)로 유지, 2거래일 연속 종가 이탈 시 논리 철회",
       "thesis_id": "TH_MAIN_CYBER",
       "current_level": {
-        "close": 466.61,
-        "distance_pct": 16.36,
+        "close": 455.14,
+        "distance_pct": 13.5,
         "top": 412.0,
         "bottom": 390.0
       },
@@ -9028,11 +6779,6 @@
       "state": "BREAKOUT_UP",
       "state_label": "상단 종가 돌파",
       "recent_events": [
-        {
-          "date": "2026-11-30",
-          "close": 403.96,
-          "event": "하단 휩쏘 복귀"
-        },
         {
           "date": "2026-12-01",
           "close": 397.57,
@@ -9052,6 +6798,11 @@
           "date": "2026-12-04",
           "close": 466.61,
           "event": "상단 위 유지"
+        },
+        {
+          "date": "2026-12-07",
+          "close": 455.14,
+          "event": "상단 위 유지"
         }
       ]
     },
@@ -9065,19 +6816,25 @@
       "whipsaw_rule": "장중 이탈 후 당일 복귀 시 휩쏘 유지, 2거래일 연속 종가 이탈 시 정책 시공 시나리오 즉시 철회",
       "thesis_id": "TH_SUB_POWER",
       "current_level": {
-        "close": 654.85,
-        "distance_pct": 2.61,
+        "close": 622.69,
+        "distance_pct": -2.43,
         "level": 638.22
       },
-      "status": "위에서 유지",
-      "state": "IN_BOX",
-      "state_label": "박스 내부 수렴 중",
+      "status": "하향 이탈 1일차 경계",
+      "state": "BREACH_DAY1",
+      "state_label": "하단 이탈 1일차 경계 (복귀 대기)",
       "recent_events": [
         {
           "date": "2026-12-01",
           "close": 652.43,
           "level": 638.22,
           "event": "상향 돌파"
+        },
+        {
+          "date": "2026-12-07",
+          "close": 622.69,
+          "level": 638.22,
+          "event": "하향 이탈"
         }
       ]
     },
@@ -9091,8 +6848,8 @@
       "whipsaw_rule": "종가로 $480 돌파 안착 시 관망 시나리오 완료",
       "thesis_id": "TH_SUB_SEMI_WAIT",
       "current_level": {
-        "close": 440.79,
-        "distance_pct": -8.17,
+        "close": 423.32,
+        "distance_pct": -11.81,
         "level": 480.0
       },
       "status": "아래에서 눌림",
@@ -9108,33 +6865,68 @@
       "sector": "Technology Services",
       "industry": "Packaged Software",
       "track": "D_IPO_VOLUME",
-      "dv_rank": 3,
-      "close": 126.0,
-      "market_cap_bn": 1684.2,
-      "dollar_vol_bn": 23.88,
-      "perf_1w": 48.25,
-      "perf_1m": 13.0,
+      "dv_rank": 4,
+      "close": 115.68,
+      "market_cap_bn": 1546.3,
+      "dollar_vol_bn": 12.75,
+      "perf_1w": 19.73,
+      "perf_1m": 3.75,
       "has_sma50": false,
       "has_sma200": false,
       "rev_yoy": null,
       "op_margin": -11.6,
       "eps_yoy": null,
-      "track_d_reason": "상장 1년 미만(200일/50일선 부재) + 재무 이력 누락(기존 1차 컷 사각지대) · 거래대금 #3",
+      "track_d_reason": "상장 1년 미만(200일/50일선 부재) + 재무 이력 누락(기존 1차 컷 사각지대) · 거래대금 #4",
       "ipo_metrics": {
         "ipo_date": "2026-11-19",
-        "bars_count": 11,
+        "bars_count": 12,
         "first_day_close": 97.17,
-        "last_close": 126.0,
-        "chg_from_first_day_pct": 29.67,
+        "last_close": 115.68,
+        "chg_from_first_day_pct": 19.05,
         "post_ipo_high": 128.27,
-        "drawdown_from_post_ipo_high_pct": -1.77,
-        "ma5": 115.21,
-        "ma10": 100.92,
-        "ma20": 100.58,
-        "vs_ma5_pct": 9.37,
-        "vs_ma10_pct": 24.86,
-        "vs_ma20_pct": 25.28,
-        "avg_daily_dollar_vol_usd_bn": 29.52
+        "drawdown_from_post_ipo_high_pct": -9.82,
+        "ma5": 117.05,
+        "ma10": 103.59,
+        "ma20": 101.83,
+        "vs_ma5_pct": -1.17,
+        "vs_ma10_pct": 11.67,
+        "vs_ma20_pct": 13.6,
+        "avg_daily_dollar_vol_usd_bn": 28.12
+      }
+    },
+    {
+      "ticker": "SPCX",
+      "name": "Space Exploration Technologies Corp",
+      "sector": "Communications",
+      "industry": "Specialty Telecommunications",
+      "track": "D_IPO_VOLUME",
+      "dv_rank": 5,
+      "close": 128.2,
+      "market_cap_bn": 1741.1,
+      "dollar_vol_bn": 10.82,
+      "perf_1w": -2.46,
+      "perf_1m": -2.09,
+      "has_sma50": true,
+      "has_sma200": false,
+      "rev_yoy": null,
+      "op_margin": null,
+      "eps_yoy": null,
+      "track_d_reason": "상장 1년 미만(200일/50일선 부재) + 재무 이력 누락(기존 1차 컷 사각지대) · 거래대금 #5",
+      "ipo_metrics": {
+        "ipo_date": "2026-06-12",
+        "bars_count": 123,
+        "first_day_close": 160.95,
+        "last_close": 128.2,
+        "chg_from_first_day_pct": -20.35,
+        "post_ipo_high": 225.64,
+        "drawdown_from_post_ipo_high_pct": -43.18,
+        "ma5": 135.26,
+        "ma10": 133.44,
+        "ma20": 136.36,
+        "vs_ma5_pct": -5.22,
+        "vs_ma10_pct": -3.93,
+        "vs_ma20_pct": -5.98,
+        "avg_daily_dollar_vol_usd_bn": 12.63
       }
     },
     {
@@ -9143,72 +6935,18 @@
       "sector": "Electronic Technology",
       "industry": "Computer Peripherals",
       "track": "D_IPO_VOLUME",
-      "dv_rank": 4,
-      "close": 102.46,
-      "market_cap_bn": 116.6,
-      "dollar_vol_bn": 15.94,
-      "perf_1w": 28.2,
-      "perf_1m": -14.82,
+      "dv_rank": 6,
+      "close": 90.83,
+      "market_cap_bn": 103.4,
+      "dollar_vol_bn": 10.64,
+      "perf_1w": 0.03,
+      "perf_1m": -19.11,
       "has_sma50": true,
       "has_sma200": true,
       "rev_yoy": 272.4,
       "op_margin": 72.7,
       "eps_yoy": null,
-      "track_d_reason": "재무 이력 누락(기존 1차 컷 사각지대) · 거래대금 #4"
-    },
-    {
-      "ticker": "SPCX",
-      "name": "Space Exploration Technologies Corp",
-      "sector": "Communications",
-      "industry": "Specialty Telecommunications",
-      "track": "D_IPO_VOLUME",
-      "dv_rank": 10,
-      "close": 132.01,
-      "market_cap_bn": 1792.8,
-      "dollar_vol_bn": 9.5,
-      "perf_1w": 0.63,
-      "perf_1m": 0.51,
-      "has_sma50": true,
-      "has_sma200": false,
-      "rev_yoy": null,
-      "op_margin": null,
-      "eps_yoy": null,
-      "track_d_reason": "상장 1년 미만(200일/50일선 부재) + 재무 이력 누락(기존 1차 컷 사각지대) · 거래대금 #10",
-      "ipo_metrics": {
-        "ipo_date": "2026-06-12",
-        "bars_count": 122,
-        "first_day_close": 160.95,
-        "last_close": 132.01,
-        "chg_from_first_day_pct": -17.98,
-        "post_ipo_high": 225.64,
-        "drawdown_from_post_ipo_high_pct": -41.5,
-        "ma5": 137.21,
-        "ma10": 133.4,
-        "ma20": 136.66,
-        "vs_ma5_pct": -3.79,
-        "vs_ma10_pct": -1.04,
-        "vs_ma20_pct": -3.4,
-        "avg_daily_dollar_vol_usd_bn": 12.86
-      }
-    },
-    {
-      "ticker": "BE",
-      "name": "Bloom Energy Corporation",
-      "sector": "Electronic Technology",
-      "industry": "Electronic Production Equipment",
-      "track": "D_IPO_VOLUME",
-      "dv_rank": 22,
-      "close": 215.51,
-      "market_cap_bn": 63.7,
-      "dollar_vol_bn": 3.31,
-      "perf_1w": 33.57,
-      "perf_1m": 14.63,
-      "has_sma50": true,
-      "has_sma200": true,
-      "rev_yoy": 110.6,
-      "op_margin": 14.8,
-      "eps_yoy": null,
-      "track_d_reason": "재무 이력 누락(기존 1차 컷 사각지대) · 거래대금 #22"
+      "track_d_reason": "재무 이력 누락(기존 1차 컷 사각지대) · 거래대금 #6"
     },
     {
       "ticker": "CRWD",
@@ -9216,16 +6954,35 @@
       "sector": "Technology Services",
       "industry": "Packaged Software",
       "track": "D_IPO_VOLUME",
-      "dv_rank": 23,
-      "close": 267.31,
-      "market_cap_bn": 275.5,
-      "dollar_vol_bn": 3.14,
-      "perf_1w": 26.87,
-      "perf_1m": 15.27,
+      "dv_rank": 21,
+      "close": 245.47,
+      "market_cap_bn": 253.0,
+      "dollar_vol_bn": 3.37,
+      "perf_1w": 10.27,
+      "perf_1m": 6.41,
       "has_sma50": true,
       "has_sma200": true,
       "rev_yoy": 25.9,
       "op_margin": -0.5,
+      "eps_yoy": null,
+      "track_d_reason": "재무 이력 누락(기존 1차 컷 사각지대) · 거래대금 #21"
+    },
+    {
+      "ticker": "BE",
+      "name": "Bloom Energy Corporation",
+      "sector": "Electronic Technology",
+      "industry": "Electronic Production Equipment",
+      "track": "D_IPO_VOLUME",
+      "dv_rank": 23,
+      "close": 195.27,
+      "market_cap_bn": 57.7,
+      "dollar_vol_bn": 2.9,
+      "perf_1w": 16.12,
+      "perf_1m": 6.52,
+      "has_sma50": true,
+      "has_sma200": true,
+      "rev_yoy": 110.6,
+      "op_margin": 14.8,
       "eps_yoy": null,
       "track_d_reason": "재무 이력 누락(기존 1차 컷 사각지대) · 거래대금 #23"
     }
@@ -9233,35 +6990,35 @@
   "ipo_metrics": {
     "ANT": {
       "ipo_date": "2026-11-19",
-      "bars_count": 11,
+      "bars_count": 12,
       "first_day_close": 97.17,
-      "last_close": 126.0,
-      "chg_from_first_day_pct": 29.67,
+      "last_close": 115.68,
+      "chg_from_first_day_pct": 19.05,
       "post_ipo_high": 128.27,
-      "drawdown_from_post_ipo_high_pct": -1.77,
-      "ma5": 115.21,
-      "ma10": 100.92,
-      "ma20": 100.58,
-      "vs_ma5_pct": 9.37,
-      "vs_ma10_pct": 24.86,
-      "vs_ma20_pct": 25.28,
-      "avg_daily_dollar_vol_usd_bn": 29.52
+      "drawdown_from_post_ipo_high_pct": -9.82,
+      "ma5": 117.05,
+      "ma10": 103.59,
+      "ma20": 101.83,
+      "vs_ma5_pct": -1.17,
+      "vs_ma10_pct": 11.67,
+      "vs_ma20_pct": 13.6,
+      "avg_daily_dollar_vol_usd_bn": 28.12
     },
     "SPCX": {
       "ipo_date": "2026-06-12",
-      "bars_count": 122,
+      "bars_count": 123,
       "first_day_close": 160.95,
-      "last_close": 132.01,
-      "chg_from_first_day_pct": -17.98,
+      "last_close": 128.2,
+      "chg_from_first_day_pct": -20.35,
       "post_ipo_high": 225.64,
-      "drawdown_from_post_ipo_high_pct": -41.5,
-      "ma5": 137.21,
-      "ma10": 133.4,
-      "ma20": 136.66,
-      "vs_ma5_pct": -3.79,
-      "vs_ma10_pct": -1.04,
-      "vs_ma20_pct": -3.4,
-      "avg_daily_dollar_vol_usd_bn": 12.86
+      "drawdown_from_post_ipo_high_pct": -43.18,
+      "ma5": 135.26,
+      "ma10": 133.44,
+      "ma20": 136.36,
+      "vs_ma5_pct": -5.22,
+      "vs_ma10_pct": -3.93,
+      "vs_ma20_pct": -5.98,
+      "avg_daily_dollar_vol_usd_bn": 12.63
     }
   }
 }
