@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-08",
-  "market_date": "2026-12-07",
+  "date": "2026-12-09",
+  "market_date": "2026-12-08",
   "note": "주식은 12/3 종가, 선물·금리·코인은 12/4 봉까지",
   "benchmark": "ES=F",
   "macro": {
@@ -2294,31 +2294,27 @@
     "hit": 5
   },
   "macro_atlas": {
-    "asof": "2026-12-07",
+    "asof": "2026-12-08",
     "count": 16,
     "items": [
       {
         "id": "us02y",
         "axis": "rate",
         "name": "미 2년물 금리",
-        "asof": "2026-12-04",
+        "asof": "2026-12-07",
         "value": 4.79,
         "unit": "%",
         "dec": 2,
-        "chg_1m": 0.18,
+        "chg_1m": 0.21,
         "chg_1m_unit": "%p",
         "pos_3m_pct": 78,
         "low_3m": 4.34,
         "high_3m": 4.92,
         "tone": "down",
         "sub_label": "정책금리 선행",
-        "sub_value": "3개월물 4.34%",
+        "sub_value": "3개월물 4.37%",
         "chart_sym": "US02Y",
         "history": [
-          {
-            "t": "2026-09-01",
-            "v": 4.39
-          },
           {
             "t": "2026-09-02",
             "v": 4.39
@@ -2574,6 +2570,10 @@
           {
             "t": "2026-12-04",
             "v": 4.79
+          },
+          {
+            "t": "2026-12-07",
+            "v": 4.79
           }
         ]
       },
@@ -2581,24 +2581,20 @@
         "id": "us10y",
         "axis": "rate",
         "name": "미 10년물 금리",
-        "asof": "2026-12-04",
+        "asof": "2026-12-07",
         "value": 5.01,
         "unit": "%",
         "dec": 2,
-        "chg_1m": 0.06,
+        "chg_1m": 0.11,
         "chg_1m_unit": "%p",
         "pos_3m_pct": 44,
         "low_3m": 4.77,
         "high_3m": 5.31,
         "tone": "down",
         "sub_label": "10년 실질금리(DFII10)",
-        "sub_value": "2.90% (1M +0.25%p)",
+        "sub_value": "2.89% (1M +0.25%p)",
         "chart_sym": "US10Y",
         "history": [
-          {
-            "t": "2026-09-01",
-            "v": 4.79
-          },
           {
             "t": "2026-09-02",
             "v": 4.79
@@ -2854,6 +2850,10 @@
           {
             "t": "2026-12-04",
             "v": 5.01
+          },
+          {
+            "t": "2026-12-07",
+            "v": 5.01
           }
         ]
       },
@@ -2861,13 +2861,13 @@
         "id": "fed_gap",
         "axis": "rate",
         "name": "연준 피벗 격차",
-        "asof": "2026-12-04",
-        "value": 0.45,
+        "asof": "2026-12-07",
+        "value": 0.42,
         "unit": "%p",
         "dec": 2,
         "chg_1m": 0.05,
         "chg_1m_unit": "%p",
-        "pos_3m_pct": 45,
+        "pos_3m_pct": 38,
         "low_3m": 0.26,
         "high_3m": 0.68,
         "tone": "down",
@@ -2875,10 +2875,6 @@
         "sub_value": "2년물 − 3개월물",
         "chart_sym": "US02Y",
         "history": [
-          {
-            "t": "2026-09-01",
-            "v": 0.47
-          },
           {
             "t": "2026-09-02",
             "v": 0.47
@@ -3134,6 +3130,10 @@
           {
             "t": "2026-12-04",
             "v": 0.45
+          },
+          {
+            "t": "2026-12-07",
+            "v": 0.42
           }
         ]
       },
@@ -3141,24 +3141,20 @@
         "id": "yc_10_2",
         "axis": "rate",
         "name": "장단기 금리차 (10Y−2Y)",
-        "asof": "2026-12-07",
-        "value": 0.22,
+        "asof": "2026-12-08",
+        "value": 0.18,
         "unit": "%p",
         "dec": 2,
-        "chg_1m": -0.1,
+        "chg_1m": -0.2,
         "chg_1m_unit": "%p",
-        "pos_3m_pct": 9,
-        "low_3m": 0.19,
+        "pos_3m_pct": 0,
+        "low_3m": 0.18,
         "high_3m": 0.51,
         "tone": "down",
         "sub_label": "곡선 상태",
         "sub_value": "정상화(+)",
         "chart_sym": "US10Y",
         "history": [
-          {
-            "t": "2026-09-02",
-            "v": 0.4
-          },
           {
             "t": "2026-09-03",
             "v": 0.43
@@ -3414,6 +3410,10 @@
           {
             "t": "2026-12-07",
             "v": 0.22
+          },
+          {
+            "t": "2026-12-08",
+            "v": 0.18
           }
         ]
       },
@@ -3421,24 +3421,20 @@
         "id": "hy_oas",
         "axis": "credit",
         "name": "하이일드 가산금리",
-        "asof": "2026-12-04",
-        "value": 3.55,
+        "asof": "2026-12-07",
+        "value": 3.63,
         "unit": "%",
         "dec": 2,
-        "chg_1m": 7.0,
+        "chg_1m": 21.0,
         "chg_1m_unit": "bp",
-        "pos_3m_pct": 80,
+        "pos_3m_pct": 87,
         "low_3m": 2.65,
         "high_3m": 3.77,
         "tone": "down",
         "sub_label": "실시간 HYG/IEF",
-        "sub_value": "0.8372 (1M -0.4%)",
+        "sub_value": "0.8387 (1M -0.2%)",
         "chart_sym": "HYG/IEF",
         "history": [
-          {
-            "t": "2026-09-07",
-            "v": 2.68
-          },
           {
             "t": "2026-09-08",
             "v": 2.67
@@ -3694,6 +3690,10 @@
           {
             "t": "2026-12-04",
             "v": 3.55
+          },
+          {
+            "t": "2026-12-07",
+            "v": 3.63
           }
         ]
       },
@@ -3825,13 +3825,13 @@
         "id": "dxy",
         "axis": "credit",
         "name": "달러 인덱스 (DXY)",
-        "asof": "2026-12-07",
-        "value": 104.67,
+        "asof": "2026-12-08",
+        "value": 104.75,
         "unit": "pt",
         "dec": 2,
-        "chg_1m": 3.1,
+        "chg_1m": 2.4,
         "chg_1m_unit": "%",
-        "pos_3m_pct": 94,
+        "pos_3m_pct": 95,
         "low_3m": 98.77,
         "high_3m": 105.04,
         "tone": "down",
@@ -3839,10 +3839,6 @@
         "sub_value": "강달러 시 위험자산 부담",
         "chart_sym": "DXY",
         "history": [
-          {
-            "t": "2026-09-04",
-            "v": 99.16
-          },
           {
             "t": "2026-09-08",
             "v": 98.84
@@ -4097,7 +4093,11 @@
           },
           {
             "t": "2026-12-07",
-            "v": 104.67
+            "v": 104.64
+          },
+          {
+            "t": "2026-12-08",
+            "v": 104.75
           }
         ]
       },
@@ -4105,24 +4105,20 @@
         "id": "vix",
         "axis": "credit",
         "name": "주식 변동성 (VIX)",
-        "asof": "2026-12-07",
-        "value": 23.26,
+        "asof": "2026-12-08",
+        "value": 21.83,
         "unit": "pt",
         "dec": 2,
-        "chg_1m": -9.3,
+        "chg_1m": 9.6,
         "chg_1m_unit": "%",
-        "pos_3m_pct": 42,
+        "pos_3m_pct": 35,
         "low_3m": 14.21,
         "high_3m": 35.89,
-        "tone": "up",
+        "tone": "down",
         "sub_label": "채권 변동성(MOVE)",
-        "sub_value": "94.2",
+        "sub_value": "93.5",
         "chart_sym": "VIX",
         "history": [
-          {
-            "t": "2026-09-08",
-            "v": 15.72
-          },
           {
             "t": "2026-09-09",
             "v": 16.46
@@ -4378,6 +4374,10 @@
           {
             "t": "2026-12-07",
             "v": 23.26
+          },
+          {
+            "t": "2026-12-08",
+            "v": 21.83
           }
         ]
       },
@@ -4385,24 +4385,20 @@
         "id": "copper",
         "axis": "macro",
         "name": "구리 선물 (Dr. Copper)",
-        "asof": "2026-12-07",
-        "value": 5.573,
+        "asof": "2026-12-08",
+        "value": 5.572,
         "unit": "$",
         "dec": 3,
-        "chg_1m": -10.8,
+        "chg_1m": -10.4,
         "chg_1m_unit": "%",
         "pos_3m_pct": 16,
         "low_3m": 5.332,
         "high_3m": 6.803,
         "tone": "down",
         "sub_label": "구리/금 비율(×1000)",
-        "sub_value": "1.46 (1M -3.9%)",
+        "sub_value": "1.48 (1M -3.3%)",
         "chart_sym": "XCUUSD",
         "history": [
-          {
-            "t": "2026-09-04",
-            "v": 6.597
-          },
           {
             "t": "2026-09-08",
             "v": 6.739
@@ -4657,7 +4653,11 @@
           },
           {
             "t": "2026-12-07",
-            "v": 5.573
+            "v": 5.469
+          },
+          {
+            "t": "2026-12-08",
+            "v": 5.572
           }
         ]
       },
@@ -4665,13 +4665,13 @@
         "id": "wti",
         "axis": "macro",
         "name": "WTI 원유",
-        "asof": "2026-12-07",
-        "value": 81.23,
+        "asof": "2026-12-08",
+        "value": 82.12,
         "unit": "$",
         "dec": 2,
-        "chg_1m": -10.3,
+        "chg_1m": -9.6,
         "chg_1m_unit": "%",
-        "pos_3m_pct": 4,
+        "pos_3m_pct": 8,
         "low_3m": 80.17,
         "high_3m": 105.83,
         "tone": "up",
@@ -4679,10 +4679,6 @@
         "sub_value": "급등 시 기대물가 자극",
         "chart_sym": "WTICOUSD",
         "history": [
-          {
-            "t": "2026-09-04",
-            "v": 91.48
-          },
           {
             "t": "2026-09-08",
             "v": 93.03
@@ -4937,7 +4933,11 @@
           },
           {
             "t": "2026-12-07",
-            "v": 81.23
+            "v": 81.59
+          },
+          {
+            "t": "2026-12-08",
+            "v": 82.12
           }
         ]
       },
@@ -4945,24 +4945,20 @@
         "id": "be10y",
         "axis": "macro",
         "name": "10년 기대물가",
-        "asof": "2026-12-07",
-        "value": 2.12,
+        "asof": "2026-12-08",
+        "value": 2.13,
         "unit": "%",
         "dec": 2,
-        "chg_1m": -0.14,
+        "chg_1m": -0.11,
         "chg_1m_unit": "%p",
-        "pos_3m_pct": 3,
+        "pos_3m_pct": 7,
         "low_3m": 2.11,
         "high_3m": 2.4,
         "tone": "up",
         "sub_label": "연준 목표 대비",
-        "sub_value": "+0.12%p (목표 2.0%)",
+        "sub_value": "+0.13%p (목표 2.0%)",
         "chart_sym": null,
         "history": [
-          {
-            "t": "2026-09-02",
-            "v": 2.34
-          },
           {
             "t": "2026-09-03",
             "v": 2.35
@@ -5218,6 +5214,10 @@
           {
             "t": "2026-12-07",
             "v": 2.12
+          },
+          {
+            "t": "2026-12-08",
+            "v": 2.13
           }
         ]
       },
@@ -5349,13 +5349,13 @@
         "id": "breadth",
         "axis": "rotation",
         "name": "시장 확산도 (RSP/SPY)",
-        "asof": "2026-12-07",
-        "value": 30.2,
+        "asof": "2026-12-08",
+        "value": 30.07,
         "unit": "pt",
         "dec": 2,
-        "chg_1m": 2.1,
+        "chg_1m": 2.3,
         "chg_1m_unit": "%",
-        "pos_3m_pct": 100,
+        "pos_3m_pct": 96,
         "low_3m": 27.1,
         "high_3m": 30.2,
         "tone": "up",
@@ -5363,10 +5363,6 @@
         "sub_value": "상승 = 건강한 확산",
         "chart_sym": "ES=F",
         "history": [
-          {
-            "t": "2026-09-04",
-            "v": 28.43
-          },
           {
             "t": "2026-09-08",
             "v": 28.3
@@ -5622,6 +5618,10 @@
           {
             "t": "2026-12-07",
             "v": 30.2
+          },
+          {
+            "t": "2026-12-08",
+            "v": 30.07
           }
         ]
       },
@@ -5629,13 +5629,13 @@
         "id": "cyc_def",
         "axis": "rotation",
         "name": "공격 vs 방어 (XLY/XLP)",
-        "asof": "2026-12-07",
-        "value": 1.269,
+        "asof": "2026-12-08",
+        "value": 1.274,
         "unit": "x",
         "dec": 3,
-        "chg_1m": -1.6,
+        "chg_1m": -2.4,
         "chg_1m_unit": "%",
-        "pos_3m_pct": 20,
+        "pos_3m_pct": 24,
         "low_3m": 1.243,
         "high_3m": 1.37,
         "tone": "down",
@@ -5643,10 +5643,6 @@
         "sub_value": "하락 = 방어 피신 신호",
         "chart_sym": null,
         "history": [
-          {
-            "t": "2026-09-04",
-            "v": 1.359
-          },
           {
             "t": "2026-09-08",
             "v": 1.357
@@ -5902,6 +5898,10 @@
           {
             "t": "2026-12-07",
             "v": 1.269
+          },
+          {
+            "t": "2026-12-08",
+            "v": 1.274
           }
         ]
       },
@@ -5909,13 +5909,13 @@
         "id": "smh_rs",
         "axis": "rotation",
         "name": "반도체 주도력 (SMH/SPY)",
-        "asof": "2026-12-07",
-        "value": 58.7,
+        "asof": "2026-12-08",
+        "value": 58.38,
         "unit": "pt",
         "dec": 2,
-        "chg_1m": -3.9,
+        "chg_1m": -7.5,
         "chg_1m_unit": "%",
-        "pos_3m_pct": 3,
+        "pos_3m_pct": 2,
         "low_3m": 58.0,
         "high_3m": 81.93,
         "tone": "down",
@@ -5923,10 +5923,6 @@
         "sub_value": "상승 = AI 주도장 유효",
         "chart_sym": "SMH",
         "history": [
-          {
-            "t": "2026-09-04",
-            "v": 73.62
-          },
           {
             "t": "2026-09-08",
             "v": 74.9
@@ -6182,6 +6178,10 @@
           {
             "t": "2026-12-07",
             "v": 58.7
+          },
+          {
+            "t": "2026-12-08",
+            "v": 58.38
           }
         ]
       },
@@ -6189,24 +6189,20 @@
         "id": "gold",
         "axis": "rotation",
         "name": "금 선물 (Gold)",
-        "asof": "2026-12-07",
-        "value": 3813.0,
+        "asof": "2026-12-08",
+        "value": 3776.5,
         "unit": "$",
         "dec": 1,
         "chg_1m": -7.3,
         "chg_1m_unit": "%",
-        "pos_3m_pct": 31,
+        "pos_3m_pct": 28,
         "low_3m": 3515.4,
-        "high_3m": 4476.6,
+        "high_3m": 4460.7,
         "tone": "down",
         "sub_label": "안전·화폐가치 헤지",
         "sub_value": "강세 지속 = 불확실성 반영",
         "chart_sym": "XAUUSD",
         "history": [
-          {
-            "t": "2026-09-04",
-            "v": 4476.6
-          },
           {
             "t": "2026-09-08",
             "v": 4439.0
@@ -6461,7 +6457,11 @@
           },
           {
             "t": "2026-12-07",
-            "v": 3813.0
+            "v": 3784.8
+          },
+          {
+            "t": "2026-12-08",
+            "v": 3776.5
           }
         ]
       }
@@ -6469,35 +6469,35 @@
   },
   "futures_regime": {
     "NQ=F": {
-      "asof": "2026-12-07",
-      "close": 26517.0,
-      "chg_1d_pct": -1.56,
-      "ma20": 27065.9,
-      "ma200": 28392.63,
+      "asof": "2026-12-08",
+      "close": 26630.0,
+      "chg_1d_pct": 0.53,
+      "ma20": 27004.33,
+      "ma200": 28401.87,
       "above_200d": false
     },
     "ES=F": {
-      "asof": "2026-12-07",
-      "close": 7233.0,
-      "chg_1d_pct": -0.99,
-      "ma20": 7349.4,
-      "ma200": 7410.91,
+      "asof": "2026-12-08",
+      "close": 7244.0,
+      "chg_1d_pct": 0.18,
+      "ma20": 7334.3,
+      "ma200": 7413.0,
       "above_200d": false
     },
     "RTY=F": {
-      "asof": "2026-12-07",
-      "close": 2727.6,
-      "chg_1d_pct": -1.65,
-      "ma20": 2742.88,
-      "ma200": 2832.4,
+      "asof": "2026-12-08",
+      "close": 2714.0,
+      "chg_1d_pct": -0.55,
+      "ma20": 2737.21,
+      "ma200": 2832.92,
       "above_200d": false
     },
     "YM=F": {
-      "asof": "2026-12-07",
-      "close": 50470.0,
-      "chg_1d_pct": -0.67,
-      "ma20": 50836.83,
-      "ma200": 51022.69,
+      "asof": "2026-12-08",
+      "close": 50661.0,
+      "chg_1d_pct": 0.36,
+      "ma20": 50754.68,
+      "ma200": 51033.25,
       "above_200d": false
     }
   },
@@ -6513,18 +6513,12 @@
       "note": "S&P 500 선물 상단 돌파 확인선 (작업대에서 위치 조정 가능)",
       "whipsaw_rule": "",
       "level": 7450.0,
-      "close": 7233.0,
+      "close": 7244.0,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": -2.91,
+      "distance_pct": -2.77,
       "recent_3d": [
-        {
-          "time": "2026-12-03",
-          "high": 7432.25,
-          "low": 7315.5,
-          "close": 7415.5
-        },
         {
           "time": "2026-12-04",
           "high": 7420.25,
@@ -6533,9 +6527,15 @@
         },
         {
           "time": "2026-12-07",
-          "high": 7241.5,
-          "low": 7232.75,
-          "close": 7233.0
+          "high": 7331.0,
+          "low": 7209.5,
+          "close": 7231.25
+        },
+        {
+          "time": "2026-12-08",
+          "high": 7253.5,
+          "low": 7241.5,
+          "close": 7244.0
         }
       ],
       "recent_events": [],
@@ -6553,18 +6553,12 @@
       "whipsaw_rule": "박스 하단($390) 장중 이탈 후 당일 또는 1거래일 내 복귀 시 휩쏘(매물 소화)로 유지, 2거래일 연속 종가 이탈 시 논리 철회",
       "top": 412.0,
       "bottom": 390.0,
-      "close": 455.14,
+      "close": 471.11,
       "confirm_days": 2,
       "box_state": "BREAKOUT_UP",
       "box_state_label": "상단 종가 돌파",
-      "distance_pct": 13.5,
+      "distance_pct": 17.48,
       "recent_3d": [
-        {
-          "time": "2026-12-03",
-          "high": 474.29,
-          "low": 444.91,
-          "close": 461.91
-        },
         {
           "time": "2026-12-04",
           "high": 473.95,
@@ -6576,14 +6570,15 @@
           "high": 476.0,
           "low": 445.46,
           "close": 455.14
+        },
+        {
+          "time": "2026-12-08",
+          "high": 481.24,
+          "low": 458.0,
+          "close": 471.11
         }
       ],
       "recent_events": [
-        {
-          "date": "2026-12-01",
-          "close": 397.57,
-          "event": "하단 휩쏘 복귀"
-        },
         {
           "date": "2026-12-02",
           "close": 404.58,
@@ -6603,6 +6598,11 @@
           "date": "2026-12-07",
           "close": 455.14,
           "event": "상단 위 유지"
+        },
+        {
+          "date": "2026-12-08",
+          "close": 471.11,
+          "event": "상단 위 유지"
         }
       ],
       "status": "박스 상단 위 유지"
@@ -6618,18 +6618,12 @@
       "note": "PWR 200일선 논리 철회선 — 인허가 개혁법 반등 안착 기준",
       "whipsaw_rule": "장중 이탈 후 당일 복귀 시 휩쏘 유지, 2거래일 연속 종가 이탈 시 정책 시공 시나리오 즉시 철회",
       "level": 638.22,
-      "close": 622.69,
+      "close": 621.05,
       "confirm_days": 2,
-      "box_state": "BREACH_DAY1",
-      "box_state_label": "하단 이탈 1일차 경계 (복귀 대기)",
-      "distance_pct": -2.43,
+      "box_state": "INVALIDATED",
+      "box_state_label": "이탈 확정 (논리 철회)",
+      "distance_pct": -2.69,
       "recent_3d": [
-        {
-          "time": "2026-12-03",
-          "high": 701.33,
-          "low": 678.16,
-          "close": 680.28
-        },
         {
           "time": "2026-12-04",
           "high": 674.91,
@@ -6639,17 +6633,17 @@
         {
           "time": "2026-12-07",
           "high": 642.52,
-          "low": 617.61,
+          "low": 617.46,
           "close": 622.69
+        },
+        {
+          "time": "2026-12-08",
+          "high": 628.99,
+          "low": 614.27,
+          "close": 621.05
         }
       ],
       "recent_events": [
-        {
-          "date": "2026-12-01",
-          "close": 652.43,
-          "level": 638.22,
-          "event": "상향 돌파"
-        },
         {
           "date": "2026-12-07",
           "close": 622.69,
@@ -6657,7 +6651,7 @@
           "event": "하향 이탈"
         }
       ],
-      "status": "하향 이탈 1일차 경계"
+      "status": "이탈 확정 — 논리 철회선 연속 종가 이탈"
     },
     {
       "line_id": "ln_smh_target",
@@ -6670,18 +6664,12 @@
       "note": "반도체 반등 저항선 $480 — 거래량 동반 종가 돌파 시 대기 시나리오 종료",
       "whipsaw_rule": "종가로 $480 돌파 안착 시 관망 시나리오 완료",
       "level": 480.0,
-      "close": 423.32,
+      "close": 422.91,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": -11.81,
+      "distance_pct": -11.89,
       "recent_3d": [
-        {
-          "time": "2026-12-03",
-          "high": 473.93,
-          "low": 454.44,
-          "close": 469.17
-        },
         {
           "time": "2026-12-04",
           "high": 448.0,
@@ -6691,8 +6679,14 @@
         {
           "time": "2026-12-07",
           "high": 426.25,
-          "low": 415.98,
+          "low": 415.88,
           "close": 423.32
+        },
+        {
+          "time": "2026-12-08",
+          "high": 430.85,
+          "low": 418.72,
+          "close": 422.91
         }
       ],
       "recent_events": [],
@@ -6711,18 +6705,12 @@
       "note": "S&P 500 선물 상단 돌파 확인선 (작업대에서 위치 조정 가능)",
       "whipsaw_rule": "",
       "level": 7450.0,
-      "close": 7233.0,
+      "close": 7244.0,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": -2.91,
+      "distance_pct": -2.77,
       "recent_3d": [
-        {
-          "time": "2026-12-03",
-          "high": 7432.25,
-          "low": 7315.5,
-          "close": 7415.5
-        },
         {
           "time": "2026-12-04",
           "high": 7420.25,
@@ -6731,9 +6719,15 @@
         },
         {
           "time": "2026-12-07",
-          "high": 7241.5,
-          "low": 7232.75,
-          "close": 7233.0
+          "high": 7331.0,
+          "low": 7209.5,
+          "close": 7231.25
+        },
+        {
+          "time": "2026-12-08",
+          "high": 7253.5,
+          "low": 7241.5,
+          "close": 7244.0
         }
       ],
       "recent_events": [],
@@ -6751,8 +6745,8 @@
       "whipsaw_rule": "",
       "thesis_id": null,
       "current_level": {
-        "close": 7233.0,
-        "distance_pct": -2.91,
+        "close": 7244.0,
+        "distance_pct": -2.77,
         "level": 7450.0
       },
       "status": "아래에서 눌림",
@@ -6770,8 +6764,8 @@
       "whipsaw_rule": "박스 하단($390) 장중 이탈 후 당일 또는 1거래일 내 복귀 시 휩쏘(매물 소화)로 유지, 2거래일 연속 종가 이탈 시 논리 철회",
       "thesis_id": "TH_MAIN_CYBER",
       "current_level": {
-        "close": 455.14,
-        "distance_pct": 13.5,
+        "close": 471.11,
+        "distance_pct": 17.48,
         "top": 412.0,
         "bottom": 390.0
       },
@@ -6779,11 +6773,6 @@
       "state": "BREAKOUT_UP",
       "state_label": "상단 종가 돌파",
       "recent_events": [
-        {
-          "date": "2026-12-01",
-          "close": 397.57,
-          "event": "하단 휩쏘 복귀"
-        },
         {
           "date": "2026-12-02",
           "close": 404.58,
@@ -6803,6 +6792,11 @@
           "date": "2026-12-07",
           "close": 455.14,
           "event": "상단 위 유지"
+        },
+        {
+          "date": "2026-12-08",
+          "close": 471.11,
+          "event": "상단 위 유지"
         }
       ]
     },
@@ -6816,20 +6810,14 @@
       "whipsaw_rule": "장중 이탈 후 당일 복귀 시 휩쏘 유지, 2거래일 연속 종가 이탈 시 정책 시공 시나리오 즉시 철회",
       "thesis_id": "TH_SUB_POWER",
       "current_level": {
-        "close": 622.69,
-        "distance_pct": -2.43,
+        "close": 621.05,
+        "distance_pct": -2.69,
         "level": 638.22
       },
-      "status": "하향 이탈 1일차 경계",
-      "state": "BREACH_DAY1",
-      "state_label": "하단 이탈 1일차 경계 (복귀 대기)",
+      "status": "이탈 확정 — 논리 철회선 연속 종가 이탈",
+      "state": "INVALIDATED",
+      "state_label": "이탈 확정 (논리 철회)",
       "recent_events": [
-        {
-          "date": "2026-12-01",
-          "close": 652.43,
-          "level": 638.22,
-          "event": "상향 돌파"
-        },
         {
           "date": "2026-12-07",
           "close": 622.69,
@@ -6848,8 +6836,8 @@
       "whipsaw_rule": "종가로 $480 돌파 안착 시 관망 시나리오 완료",
       "thesis_id": "TH_SUB_SEMI_WAIT",
       "current_level": {
-        "close": 423.32,
-        "distance_pct": -11.81,
+        "close": 422.91,
+        "distance_pct": -11.89,
         "level": 480.0
       },
       "status": "아래에서 눌림",
@@ -6865,33 +6853,33 @@
       "sector": "Technology Services",
       "industry": "Packaged Software",
       "track": "D_IPO_VOLUME",
-      "dv_rank": 4,
-      "close": 115.68,
-      "market_cap_bn": 1546.3,
-      "dollar_vol_bn": 12.75,
-      "perf_1w": 19.73,
-      "perf_1m": 3.75,
+      "dv_rank": 6,
+      "close": 116.8,
+      "market_cap_bn": 1561.2,
+      "dollar_vol_bn": 11.5,
+      "perf_1w": 11.35,
+      "perf_1m": 4.75,
       "has_sma50": false,
       "has_sma200": false,
       "rev_yoy": null,
       "op_margin": -11.6,
       "eps_yoy": null,
-      "track_d_reason": "상장 1년 미만(200일/50일선 부재) + 재무 이력 누락(기존 1차 컷 사각지대) · 거래대금 #4",
+      "track_d_reason": "상장 1년 미만(200일/50일선 부재) + 재무 이력 누락(기존 1차 컷 사각지대) · 거래대금 #6",
       "ipo_metrics": {
         "ipo_date": "2026-11-19",
-        "bars_count": 12,
+        "bars_count": 13,
         "first_day_close": 97.17,
-        "last_close": 115.68,
-        "chg_from_first_day_pct": 19.05,
+        "last_close": 116.8,
+        "chg_from_first_day_pct": 20.2,
         "post_ipo_high": 128.27,
-        "drawdown_from_post_ipo_high_pct": -9.82,
-        "ma5": 117.05,
-        "ma10": 103.59,
-        "ma20": 101.83,
-        "vs_ma5_pct": -1.17,
-        "vs_ma10_pct": 11.67,
-        "vs_ma20_pct": 13.6,
-        "avg_daily_dollar_vol_usd_bn": 28.12
+        "drawdown_from_post_ipo_high_pct": -8.94,
+        "ma5": 118.26,
+        "ma10": 106.51,
+        "ma20": 102.99,
+        "vs_ma5_pct": -1.23,
+        "vs_ma10_pct": 9.66,
+        "vs_ma20_pct": 13.41,
+        "avg_daily_dollar_vol_usd_bn": 26.86
       }
     },
     {
@@ -6900,33 +6888,33 @@
       "sector": "Communications",
       "industry": "Specialty Telecommunications",
       "track": "D_IPO_VOLUME",
-      "dv_rank": 5,
-      "close": 128.2,
-      "market_cap_bn": 1741.1,
-      "dollar_vol_bn": 10.82,
-      "perf_1w": -2.46,
-      "perf_1m": -2.09,
+      "dv_rank": 8,
+      "close": 135.12,
+      "market_cap_bn": 1835.1,
+      "dollar_vol_bn": 10.8,
+      "perf_1w": -2.92,
+      "perf_1m": 3.2,
       "has_sma50": true,
       "has_sma200": false,
       "rev_yoy": null,
       "op_margin": null,
       "eps_yoy": null,
-      "track_d_reason": "상장 1년 미만(200일/50일선 부재) + 재무 이력 누락(기존 1차 컷 사각지대) · 거래대금 #5",
+      "track_d_reason": "상장 1년 미만(200일/50일선 부재) + 재무 이력 누락(기존 1차 컷 사각지대) · 거래대금 #8",
       "ipo_metrics": {
         "ipo_date": "2026-06-12",
-        "bars_count": 123,
+        "bars_count": 124,
         "first_day_close": 160.95,
-        "last_close": 128.2,
-        "chg_from_first_day_pct": -20.35,
+        "last_close": 135.12,
+        "chg_from_first_day_pct": -16.05,
         "post_ipo_high": 225.64,
-        "drawdown_from_post_ipo_high_pct": -43.18,
-        "ma5": 135.26,
-        "ma10": 133.44,
-        "ma20": 136.36,
-        "vs_ma5_pct": -5.22,
-        "vs_ma10_pct": -3.93,
-        "vs_ma20_pct": -5.98,
-        "avg_daily_dollar_vol_usd_bn": 12.63
+        "drawdown_from_post_ipo_high_pct": -40.11,
+        "ma5": 134.79,
+        "ma10": 133.62,
+        "ma20": 136.01,
+        "vs_ma5_pct": 0.25,
+        "vs_ma10_pct": 1.13,
+        "vs_ma20_pct": -0.65,
+        "avg_daily_dollar_vol_usd_bn": 12.44
       }
     },
     {
@@ -6935,18 +6923,18 @@
       "sector": "Electronic Technology",
       "industry": "Computer Peripherals",
       "track": "D_IPO_VOLUME",
-      "dv_rank": 6,
-      "close": 90.83,
-      "market_cap_bn": 103.4,
-      "dollar_vol_bn": 10.64,
-      "perf_1w": 0.03,
-      "perf_1m": -19.11,
+      "dv_rank": 11,
+      "close": 89.6,
+      "market_cap_bn": 102.0,
+      "dollar_vol_bn": 8.05,
+      "perf_1w": 0.04,
+      "perf_1m": -20.2,
       "has_sma50": true,
       "has_sma200": true,
       "rev_yoy": 272.4,
       "op_margin": 72.7,
       "eps_yoy": null,
-      "track_d_reason": "재무 이력 누락(기존 1차 컷 사각지대) · 거래대금 #6"
+      "track_d_reason": "재무 이력 누락(기존 1차 컷 사각지대) · 거래대금 #11"
     },
     {
       "ticker": "CRWD",
@@ -6955,11 +6943,11 @@
       "industry": "Packaged Software",
       "track": "D_IPO_VOLUME",
       "dv_rank": 21,
-      "close": 245.47,
-      "market_cap_bn": 253.0,
-      "dollar_vol_bn": 3.37,
-      "perf_1w": 10.27,
-      "perf_1m": 6.41,
+      "close": 257.23,
+      "market_cap_bn": 265.1,
+      "dollar_vol_bn": 3.46,
+      "perf_1w": 11.77,
+      "perf_1m": 11.5,
       "has_sma50": true,
       "has_sma200": true,
       "rev_yoy": 25.9,
@@ -6973,52 +6961,52 @@
       "sector": "Electronic Technology",
       "industry": "Electronic Production Equipment",
       "track": "D_IPO_VOLUME",
-      "dv_rank": 23,
-      "close": 195.27,
-      "market_cap_bn": 57.7,
-      "dollar_vol_bn": 2.9,
-      "perf_1w": 16.12,
-      "perf_1m": 6.52,
+      "dv_rank": 28,
+      "close": 188.74,
+      "market_cap_bn": 55.8,
+      "dollar_vol_bn": 2.31,
+      "perf_1w": -10.58,
+      "perf_1m": 2.96,
       "has_sma50": true,
       "has_sma200": true,
       "rev_yoy": 110.6,
       "op_margin": 14.8,
       "eps_yoy": null,
-      "track_d_reason": "재무 이력 누락(기존 1차 컷 사각지대) · 거래대금 #23"
+      "track_d_reason": "재무 이력 누락(기존 1차 컷 사각지대) · 거래대금 #28"
     }
   ],
   "ipo_metrics": {
     "ANT": {
       "ipo_date": "2026-11-19",
-      "bars_count": 12,
+      "bars_count": 13,
       "first_day_close": 97.17,
-      "last_close": 115.68,
-      "chg_from_first_day_pct": 19.05,
+      "last_close": 116.8,
+      "chg_from_first_day_pct": 20.2,
       "post_ipo_high": 128.27,
-      "drawdown_from_post_ipo_high_pct": -9.82,
-      "ma5": 117.05,
-      "ma10": 103.59,
-      "ma20": 101.83,
-      "vs_ma5_pct": -1.17,
-      "vs_ma10_pct": 11.67,
-      "vs_ma20_pct": 13.6,
-      "avg_daily_dollar_vol_usd_bn": 28.12
+      "drawdown_from_post_ipo_high_pct": -8.94,
+      "ma5": 118.26,
+      "ma10": 106.51,
+      "ma20": 102.99,
+      "vs_ma5_pct": -1.23,
+      "vs_ma10_pct": 9.66,
+      "vs_ma20_pct": 13.41,
+      "avg_daily_dollar_vol_usd_bn": 26.86
     },
     "SPCX": {
       "ipo_date": "2026-06-12",
-      "bars_count": 123,
+      "bars_count": 124,
       "first_day_close": 160.95,
-      "last_close": 128.2,
-      "chg_from_first_day_pct": -20.35,
+      "last_close": 135.12,
+      "chg_from_first_day_pct": -16.05,
       "post_ipo_high": 225.64,
-      "drawdown_from_post_ipo_high_pct": -43.18,
-      "ma5": 135.26,
-      "ma10": 133.44,
-      "ma20": 136.36,
-      "vs_ma5_pct": -5.22,
-      "vs_ma10_pct": -3.93,
-      "vs_ma20_pct": -5.98,
-      "avg_daily_dollar_vol_usd_bn": 12.63
+      "drawdown_from_post_ipo_high_pct": -40.11,
+      "ma5": 134.79,
+      "ma10": 133.62,
+      "ma20": 136.01,
+      "vs_ma5_pct": 0.25,
+      "vs_ma10_pct": 1.13,
+      "vs_ma20_pct": -0.65,
+      "avg_daily_dollar_vol_usd_bn": 12.44
     }
   }
 }

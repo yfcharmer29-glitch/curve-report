@@ -1,11 +1,11 @@
 {
   "passed": true,
   "rewrites": 1,
-  "asof": "2026-12-07",
+  "asof": "2026-12-08",
   "writer_model": "opus",
   "checks": [
-    { "name": "1. 수치 충돌 없음 (facts.json · sample_bundle.js 12/7 확정 종가 및 이평선 일치)", "ok": true },
-    { "name": "2. 한 문장 숫자 2개 이하 (story_blocks 38번 문장 분할 보완 1회 후 위반 0건)", "ok": true },
+    { "name": "1. 수치 충돌 없음 (facts.json · sample_bundle.js 12/8 확정 종가 및 이평선·매크로 전수 일치)", "ok": true },
+    { "name": "2. 한 문장 숫자 2개 이하 (PLTR 1문장 분할 보완 1회 후 위반 0건)", "ok": true },
     { "name": "3. 매매 권유 금지어 미등장", "ok": true },
     { "name": "4. 반증 기준 의무 (redteam 3건 모두 invalidation_rule 완비)", "ok": true },
     { "name": "5. 돈값→신용→수급→주문 4단계 인과 정합성", "ok": true },
@@ -13,20 +13,20 @@
     { "name": "7. 채점 20건 미만(5건) '(표본 부족 · 참고용)' 병기", "ok": true },
     { "name": "8. 역레포 1,000억 달러 미만 '잔액 소진(해석 제외)' 표기", "ok": true },
     { "name": "9. 연속성·밀도 (01장 regime_brief 2단 태그·선물·주의/기다릴 것·연결문장 + counterview + 종목 4요소 완비)", "ok": true },
-    { "name": "10. 16대 매크로 근거 정합 (DFII10 2.90% 실질금리 주도 · net_liq 5.77T · breadth 3M 100% 일치)", "ok": true },
-    { "name": "11. 확증 편향 차단 (PWR BREACH_DAY1 약화 하향 · CRWV $95억 조달/BI CapEx -40% Tier B 반박 통과)", "ok": true },
-    { "name": "12. 방향 배타 & 매크로 전제 충돌 없음 (MAIN 1 · SUB 3 · WATCH_AXIS 1 · 모두 HIGHER_FOR_LONGER)", "ok": true },
-    { "name": "13. 사용자 박스 휩쏘·이탈 판정 정합성 (PANW BREAKOUT_UP · PWR BREACH_DAY1 2일 규칙 준수)", "ok": true },
-    { "name": "14. 상단 헤드라인(29자, 대시 없음) + 핵심 불릿 3줄(38·30·32자) 규격 통과", "ok": true },
-    { "name": "15. 차트 전체 폭 통일 (story_blocks 내 chart_grid 0건, 64개 블록 중 전체 폭 chart_single만 사용)", "ok": true },
+    { "name": "10. 16대 매크로 근거 정합 (DFII10 2.89% 실질금리 주도 · net_liq 5.77T · breadth 3M 96% · hy_oas 3.63% 일치)", "ok": true },
+    { "name": "11. 확증 편향 차단 (PWR 2거래일 이탈 확정 Tier C 즉시 철회 · APP 공매도/CRWV 자금 확보 Tier B 반박 통과)", "ok": true },
+    { "name": "12. 방향 배타 & 매크로 전제 충돌 없음 (MAIN 1 · SUB 2 · WATCH_AXIS 1 · 모두 HIGHER_FOR_LONGER)", "ok": true },
+    { "name": "13. 사용자 박스 휩쏘·이탈 판정 정합성 (PANW BREAKOUT_UP · PWR INVALIDATED 즉시 철회 준수)", "ok": true },
+    { "name": "14. 상단 헤드라인(32자, 대시 없음) + 핵심 불릿 3줄(42·27·35자) 규격 통과", "ok": true },
+    { "name": "15. 차트 전체 폭 통일 (story_blocks 내 chart_grid 0건, 65개 블록 중 전체 폭 chart_single만 사용)", "ok": true },
     { "name": "16. 사용자 작도 의도 소화·고도화 (원문 복붙·앵무새 인용 0건, ES=F·PANW·PWR·SMH 매크로·수급 결합)", "ok": true },
-    { "name": "17. 트랙 D(ANT·SPCX·SNDK·CRWD·BE) 포착 및 동적 역할 판정(THERMOMETER 승격 조건 완비)", "ok": true },
+    { "name": "17. 트랙 D(ANT·SPCX·SNDK·CRWD·BE) 포착 및 동적 역할 판정(APP·PLTR 승격, PWR·EME 제외, 온도계 승격 조건 완비)", "ok": true },
     { "name": "18. 시나리오 범위 일치(Scope Mismatch 0건) 및 관망 축(WATCH_AXIS) 분리 준수", "ok": true }
   ],
   "summary_table": [
-    { "stage": "1. 수집 · 계산", "model": "Python 자동 계산 (collect.py)", "result": "12/7 선물 4종·16대 매크로·트랙 D 5종·선 4개 판독", "note": "PANW BREAKOUT_UP · PWR BREACH_DAY1 ($622.69 < $638.22)" },
-    { "stage": "2. 뉴스 · 판정", "model": "Gemini 4 Neon", "result": "Tier 1 확인 7건 · 스트레스 테스트 10건 · 배타/범위 PASS", "note": "BI 네오클라우드 CapEx -40% · CRWV $95억 조달 · GEV 하향" },
-    { "stage": "3. 집필", "model": "Claude Pro Opus (원샷 집필)", "result": "story_blocks 64개 · writer_model='opus' 완성 (457.1s)", "note": "1턴 원샷 생성 · 7종 블록·전체 폭 chart_single 통일" },
-    { "stage": "4. 독립 감사 · 장부 갱신", "model": "Gemini 4 Neon + Python", "result": "통과 (1회 문장 보완) · 원장·웹 번들 동기화", "note": "18개 항목 전부 PASS · 금지어/차트분할/범위오류 0건" }
+    { "stage": "1. 수집 · 계산", "model": "Python 자동 계산 (collect.py)", "result": "12/8 선물 4종·16대 매크로·트랙 D 5종·선 4개 판독", "note": "PANW BREAKOUT_UP(+17.48%) · PWR INVALIDATED ($621.05 < $638.22 2일 이탈)" },
+    { "stage": "2. 뉴스 · 판정", "model": "Gemini 4 Neon", "result": "Tier 1 확인 6건 · 스트레스 테스트 10건(Tier C 1건) · 배타/범위 PASS", "note": "TH_SUB_POWER(PWR) 즉시 철회 · APP/PLTR 롱 후보 승격" },
+    { "stage": "3. 집필", "model": "Claude Pro Opus (원샷 집필)", "result": "story_blocks 65개 · writer_model='opus' 완성 (434.6s)", "note": "1턴 원샷 생성 · 7종 블록·전체 폭 chart_single 통일 · narrative_pivot 작성" },
+    { "stage": "4. 독립 감사 · 장부 갱신", "model": "Gemini 4 Neon + Python", "result": "통과 (1회 문장 보완) · 원장·날짜별 보관함·웹 번들 동기화", "note": "18개 항목 전부 PASS · 금지어/차트분할/범위오류 0건" }
   ]
 }
