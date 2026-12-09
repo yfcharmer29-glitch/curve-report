@@ -1280,6 +1280,13 @@ body.mode-chart .foot { display: none; }
 .tv-seg .tv-pill { border: 0; background: transparent; padding: 1px 7px; }
 .tv-pill:hover { color: var(--text); }
 .tv-pill.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.tv-back-btn {
+  flex: none; white-space: nowrap;
+  color: var(--accent); border-color: var(--accent);
+  background: var(--bg); font-weight: 600;
+  padding: 2px 8px;
+}
+.tv-back-btn:hover { background: var(--accent); color: var(--accent-text); }
 .tv-saved { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; color: var(--caption); margin-left: 3px; }
 .tv-saved i { width: 5px; height: 5px; border-radius: 50%; background: var(--up); display: inline-block; }
 .tv-saved.flash { color: var(--up); }

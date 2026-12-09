@@ -24,8 +24,14 @@
   // ---------- 4년치 지연 로딩 캐시 (작업대 전용 · 최초 1회 fetch) ----------
   const WB_4Y_URL = 'data/workbench_bars_4y.json?v=20261207';
   const wb4yCache = {};
+  const wb4yDatesCache = {};
   let wb4yState = 'idle'; // 'idle' | 'loading' | 'ready' | 'failed'
   const wbWeeklyCache = {};
+
+  function get4yDates(sym) {
+    const k = E.resolveSymbol(sym);
+    return wb4yDatesCache[k] || null;
+  }
 
   function getDailyBars(sym) {
     const k = E.resolveSymbol(sym);
@@ -72,11 +78,13 @@
         if (!data || typeof data !== 'object') throw new Error('Invalid 4y JSON');
         for (const [sym, rows] of Object.entries(data)) {
           if (!Array.isArray(rows) || !rows.length) continue;
-          wb4yCache[sym] = rows.map(r => ({
+          const mapped = rows.map(r => ({
             time: String(r[0]),
             open: +r[1], high: +r[2], low: +r[3], close: +r[4],
             volume: r[5] != null ? +r[5] : 0,
           }));
+          wb4yCache[sym] = mapped;
+          wb4yDatesCache[sym] = mapped.map(b => b.time);
         }
         wb4yState = 'ready';
         if (chart && ticker) {
@@ -92,36 +100,99 @@
       .catch(() => { wb4yState = 'failed'; });
   }
 
-  // 4년치 일봉/주봉 공용 날짜 ↔ 인덱스 변환 (미래 연장 추세선 포함 100% 정합)
+  // 4년치·1년치 일봉/주봉 공용 날짜 ↔ 논리 인덱스 변환 (차트 좌측 경계 이전·휴장일·미래 연장선 100% 정합)
+  function parseUtcMs(dateStr) {
+    if (!dateStr) return NaN;
+    const p = String(dateStr).slice(0, 10).split('-');
+    if (p.length !== 3) return NaN;
+    return Date.UTC(+p[0], +p[1] - 1, +p[2]);
+  }
   function addWeekdaysLocal(dateStr, n) {
     const d = new Date(dateStr + 'T00:00:00Z');
     let k = 0;
     while (k < n) { d.setUTCDate(d.getUTCDate() + 1); const w = d.getUTCDay(); if (w !== 0 && w !== 6) k++; }
     return d.toISOString().slice(0, 10);
   }
-  function idxForCurDate(date) {
-    if (!curDates.length) return 0;
-    const last = curDates[curDates.length - 1];
-    if (date > last) {
-      if (tf === 'W') {
-        const diffDays = (new Date(date + 'T00:00:00Z') - new Date(last + 'T00:00:00Z')) / 86400000;
-        return curDates.length - 1 + Math.round(diffDays / 7);
-      }
-      let i = curDates.length - 1, d = last;
-      while (d < date && i < curDates.length + 2000) { d = addWeekdaysLocal(d, 1); i++; }
-      return i;
+  function countWeekdaysBetween(startStr, endStr) {
+    const sMs = parseUtcMs(startStr), eMs = parseUtcMs(endStr);
+    if (!isFinite(sMs) || !isFinite(eMs) || eMs <= sMs) return 0;
+    const totalDays = Math.round((eMs - sMs) / 86400000);
+    const fullWeeks = Math.floor(totalDays / 7);
+    const rem = totalDays % 7;
+    const startDow = new Date(sMs).getUTCDay();
+    let extra = 0;
+    for (let i = 1; i <= rem; i++) {
+      const dow = (startDow + i) % 7;
+      if (dow !== 0 && dow !== 6) extra++;
     }
-    let lo = 0, hi = curDates.length - 1;
+    return fullWeeks * 5 + extra;
+  }
+  function interpInSortedDates(d, dates) {
+    let lo = 0, hi = dates.length - 1;
     while (lo < hi) {
       const mid = (lo + hi) >> 1;
-      if (curDates[mid] < date) lo = mid + 1; else hi = mid;
+      if (dates[mid] < d) lo = mid + 1; else hi = mid;
+    }
+    if (dates[lo] === d || lo === 0) return lo;
+    const t0 = parseUtcMs(dates[lo - 1]), t1 = parseUtcMs(dates[lo]), td = parseUtcMs(d);
+    if (isFinite(t0) && isFinite(t1) && isFinite(td) && t1 > t0) {
+      return (lo - 1) + Math.max(0, Math.min(1, (td - t0) / (t1 - t0)));
     }
     return lo;
+  }
+  function dateToLogical(date, dates, isWeekly = false, sym = '') {
+    if (!dates || !dates.length) return 0;
+    const d = normalizeTimeVal(date);
+    if (!d) return 0;
+    const first = dates[0], last = dates[dates.length - 1];
+    // 1) 차트 좌측 경계 이전(예: 4년 작업대에서 그린 1년 이전 시작점) → 음수 논리 인덱스로 정확한 기울기 유지
+    if (d < first) {
+      if (!isWeekly && sym) {
+        const full = get4yDates(sym);
+        if (full && full.length && full[0] <= first) {
+          const iFirst = interpInSortedDates(first, full);
+          if (d >= full[0]) {
+            return interpInSortedDates(d, full) - iFirst;
+          }
+          const bdExtra = countWeekdaysBetween(d, full[0]);
+          return -iFirst - (bdExtra <= 15 ? bdExtra : bdExtra * (252 / 261));
+        }
+      }
+      if (isWeekly) {
+        const diffDays = (parseUtcMs(d) - parseUtcMs(first)) / 86400000;
+        return isFinite(diffDays) ? diffDays / 7 : 0;
+      }
+      const bd = countWeekdaysBetween(d, first);
+      return -(bd <= 15 ? bd : bd * (252 / 261));
+    }
+    // 2) 차트 우측 경계 이후(미래 연장선·삼각형 꼭짓점)
+    if (d > last) {
+      if (isWeekly) {
+        const diffDays = (parseUtcMs(d) - parseUtcMs(last)) / 86400000;
+        return dates.length - 1 + (isFinite(diffDays) ? diffDays / 7 : 0);
+      }
+      return dates.length - 1 + countWeekdaysBetween(last, d);
+    }
+    // 3) 차트 범위 내 (정확 일치 또는 휴장일 선형 보간)
+    return interpInSortedDates(d, dates);
+  }
+  function idxForCurDate(date) {
+    return dateToLogical(date, curDates, tf === 'W', ticker);
   }
   function dateForCurIdx(i) {
     i = Math.round(i);
     if (!curDates.length) return S.END || '';
-    if (i < 0) return curDates[0];
+    if (i < 0) {
+      if (tf === 'W') {
+        const d = new Date(curDates[0] + 'T00:00:00Z');
+        d.setUTCDate(d.getUTCDate() + i * 7);
+        return d.toISOString().slice(0, 10);
+      }
+      const d = new Date(curDates[0] + 'T00:00:00Z');
+      let k = 0, need = -i;
+      while (k < need) { d.setUTCDate(d.getUTCDate() - 1); const w = d.getUTCDay(); if (w !== 0 && w !== 6) k++; }
+      return d.toISOString().slice(0, 10);
+    }
     if (i < curDates.length) return curDates[i];
     if (tf === 'W') {
       const d = new Date(curDates[curDates.length - 1] + 'T00:00:00Z');
@@ -1414,10 +1485,11 @@
     }
     return 1;
   }
-  function channelGeom(l, X, Y, paneW) {
+  function channelGeom(l, X, Y, paneW, isLogAllowed = logMode) {
+    if (!l.p1 || !l.p2) return null;
     const x1 = X(l.p1.time), y1 = Y(l.p1.price), x2 = X(l.p2.time), y2 = Y(l.p2.price);
-    if ([x1, y1, x2, y2].some(v => v === null)) return null;
-    const isLog = useLogMath(l.p1.price, l.p2.price);
+    if ([x1, y1, x2, y2].some(v => v === null || !isFinite(v))) return null;
+    const isLog = !!(isLogAllowed && l.p1.price > 0 && l.p2.price > 0);
     const ratio = channelMultiplier(l, isLog);
     const off = (l.offset !== undefined && l.offset !== null)
       ? l.offset
@@ -1426,7 +1498,7 @@
     const p1b = isLog ? l.p1.price * ratio : l.p1.price + off;
     const p2b = isLog ? l.p2.price * ratio : l.p2.price + off;
     const y1b = Y(p1b), y2b = Y(p2b);
-    if (y1b === null || y2b === null) return null;
+    if (y1b === null || y2b === null || !isFinite(y1b) || !isFinite(y2b)) return null;
 
     let xe = x2, ye = y2, yeb = y2b;
     if (l.extend && x2 !== x1) {
@@ -1440,7 +1512,7 @@
       const p1c = isLog ? l.p1.price * ratio * ratio : l.p1.price + off * 2;
       const p2c = isLog ? l.p2.price * ratio * ratio : l.p2.price + off * 2;
       const y1c = Y(p1c), y2c = Y(p2c);
-      if (y1c !== null && y2c !== null) {
+      if (y1c !== null && y2c !== null && isFinite(y1c) && isFinite(y2c)) {
         let yec = y2c;
         if (l.extend && x2 !== x1) yec = y1c + (y2c - y1c) * (xe - x1) / (x2 - x1);
         g.y1c = y1c; g.y2c = y2c; g.yec = yec;
@@ -1542,25 +1614,29 @@
     return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
   }
 
-  function hitTest(px, py, maxD = 10) {
-    const { paneW, ts } = getPaneDims();
-    const X = (d) => ts.logicalToCoordinate(idxForCurDate(d));
-    const Y = (p) => candle.priceToCoordinate(p);
+  function hitTestShapes(px, py, opts) {
+    const {
+      lines = [], ticker: sym = '', dates = [], isWeekly = false,
+      ts, candle: candleS, paneW = 0, canLog = true, maxD = 10,
+    } = opts || {};
+    if (!lines.length || !ts || !candleS || paneW <= 0) return null;
+    const X = (d) => ts.logicalToCoordinate(dateToLogical(d, dates, isWeekly, sym));
+    const Y = (p) => candleS.priceToCoordinate(p);
     let best = null, bestD = maxD;
 
-    for (const l of tickerLines()) {
+    for (const l of lines) {
       let d = 999;
       if (l.type === 'hline') {
-        const y = Y(l.price); if (y !== null) d = Math.abs(py - y);
-      } else if (l.type === 'trend' || l.type === 'ray') {
+        const y = Y(l.price); if (y !== null && isFinite(y)) d = Math.abs(py - y);
+      } else if ((l.type === 'trend' || l.type === 'ray') && l.p1 && l.p2) {
         const x1 = X(l.p1.time), y1 = Y(l.p1.price), x2 = X(l.p2.time), y2 = Y(l.p2.price);
-        if (![x1, y1, x2, y2].some(v => v === null)) {
+        if (![x1, y1, x2, y2].some(v => v === null || !isFinite(v))) {
           let xe = x2, ye = y2;
           if ((l.type === 'ray' || l.extend) && x2 !== x1) { xe = paneW; ye = y1 + (y2 - y1) * (xe - x1) / (x2 - x1); }
           d = ptSegDist(px, py, x1, y1, xe, ye);
         }
       } else if (l.type === 'channel' || l.type === 'channel2') {
-        const g = channelGeom(l, X, Y, paneW);
+        const g = channelGeom(l, X, Y, paneW, canLog);
         if (g) {
           d = Math.min(ptSegDist(px, py, g.x1, g.y1, g.xe, g.ye), ptSegDist(px, py, g.x1, g.y1b, g.xe, g.yeb));
           if (l.type === 'channel2' && g.y1c !== undefined) {
@@ -1569,13 +1645,13 @@
         }
       } else if (l.type === 'zone') {
         const x1 = X(l.t1), x2r = X(l.t2), yT = Y(Math.max(l.top, l.bottom)), yB = Y(Math.min(l.top, l.bottom));
-        if (![x1, x2r, yT, yB].some(v => v === null)) {
+        if (![x1, x2r, yT, yB].some(v => v === null || !isFinite(v))) {
           const x2 = l.extend ? paneW : x2r;
           if (px >= Math.min(x1, x2) - 4 && px <= Math.max(x1, x2) + 4 && py >= yT - 4 && py <= yB + 4) d = 5;
         }
       } else if (l.type === 'triangle' && Array.isArray(l.points) && l.points.length >= 3) {
         const pts = l.points.slice(0, 3).map(p => ({ x: X(p.time), y: Y(p.price) }));
-        if (!pts.some(p => p.x === null || p.y === null)) {
+        if (!pts.some(p => p.x === null || p.y === null || !isFinite(p.x) || !isFinite(p.y))) {
           const eD = Math.min(
             ptSegDist(px, py, pts[0].x, pts[0].y, pts[1].x, pts[1].y),
             ptSegDist(px, py, pts[1].x, pts[1].y, pts[2].x, pts[2].y),
@@ -1588,18 +1664,29 @@
           const inside = !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
           d = inside ? Math.min(eD, 5) : eD;
         }
-      } else if (l.type === 'fib') {
+      } else if (l.type === 'fib' && l.p1 && l.p2) {
         const x1 = X(l.p1.time), x2 = X(l.p2.time);
-        if (x1 !== null && x2 !== null && px >= Math.min(x1, x2) - 4 && px <= Math.max(x1, x2) + 4) {
-          for (const lv of FIB_LEVELS) {
-            const y = Y(l.p2.price + (l.p1.price - l.p2.price) * lv);
-            if (y !== null) d = Math.min(d, Math.abs(py - y));
+        if (x1 !== null && x2 !== null && isFinite(x1) && isFinite(x2)) {
+          const lx = Math.min(x1, x2), rx = l.extend ? paneW : Math.max(x1, x2);
+          if (px >= lx - 4 && px <= rx + 4) {
+            for (const lv of FIB_LEVELS) {
+              const y = Y(l.p2.price + (l.p1.price - l.p2.price) * lv);
+              if (y !== null && isFinite(y)) d = Math.min(d, Math.abs(py - y));
+            }
           }
         }
       }
       if (d < bestD) { bestD = d; best = l; }
     }
     return best;
+  }
+
+  function hitTest(px, py, maxD = 10) {
+    const { paneW, ts } = getPaneDims();
+    return hitTestShapes(px, py, {
+      lines: tickerLines(), ticker, dates: curDates, isWeekly: tf === 'W',
+      ts, candle, paneW, canLog: logMode, maxD,
+    });
   }
 
   // ---------- 포인터 드래그 (선택 · 끝점 수정 · 몸통 이동) ----------
@@ -2114,6 +2201,150 @@
     });
   }
 
+  // ---------- 공용 작도 렌더러 (Single Source of Truth · 작업대 & 본문 chart_single 100% 동일) ----------
+  function drawLabelOn(c2d, text, x, y, col, active = false, darkFlag = isDark(), tc = themeColors()) {
+    const t = text.length > 26 ? text.slice(0, 25) + '…' : text;
+    c2d.save();
+    c2d.font = '10.5px Pretendard, Malgun Gothic, sans-serif';
+    c2d.globalAlpha = active ? 1.0 : 0.68;
+    const w = c2d.measureText(t).width + 10;
+    const yy = Math.max(16, y);
+    c2d.fillStyle = darkFlag
+      ? (active ? 'rgba(23,24,27,0.92)' : 'rgba(23,24,27,0.62)')
+      : (active ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.68)');
+    c2d.fillRect(x - 2, yy - 12, w, 16);
+    c2d.strokeStyle = tc.lblBd || tc.border || '#E6E5E0';
+    c2d.lineWidth = active ? 1 : 0.6;
+    c2d.strokeRect(x - 2, yy - 12, w, 16);
+    c2d.fillStyle = col;
+    c2d.fillText(t, x + 3, yy - 1);
+    c2d.restore();
+  }
+
+  function renderShapesToCanvas(c2d, opts) {
+    const {
+      lines = [], ticker: sym = '', dates = [], isWeekly = false,
+      ts, candle: candleS, paneW = 0, paneH = 0, canLog = true,
+      selectedId: selId = null, highlightId: hiId = null, hoverId: hovId = null,
+      dragDraft: draftObj = null, showLabels: lblOn = false,
+      isDark: darkFlag = isDark(), themeColors: tc = themeColors(),
+      getHandlesFn = null,
+    } = opts || {};
+    if (!c2d || !lines.length || !ts || !candleS || paneW <= 0 || paneH <= 0) return;
+
+    const Xd = (d) => ts.logicalToCoordinate(dateToLogical(d, dates, isWeekly, sym));
+    const Y  = (p) => candleS.priceToCoordinate(p);
+    const drawLbl = (txt, lx, ly, col, act) => drawLabelOn(c2d, txt, lx, ly, col, act, darkFlag, tc);
+
+    for (const l of lines) {
+      const col = shapeColor(l);
+      const active = l.id === selId || l.id === hiId || l.id === hovId;
+      const strokeCol = active ? col : hexA(col, 0.6);
+      const fillAlpha = active ? 0.14 : 0.06;
+      c2d.lineWidth = active ? 2 : 1.5;
+      c2d.strokeStyle = strokeCol;
+      c2d.setLineDash([]);
+      const lblTxt = E.shapeDescription(l);
+      const shortSummary = lblTxt ? `[${E.roleShort(l.role)}] ${lblTxt.length > 18 ? lblTxt.slice(0, 18) + '…' : lblTxt}` : `[${E.roleShort(l.role)}]`;
+
+      if (l.type === 'hline') {
+        const y = Y(l.price); if (y === null || !isFinite(y)) continue;
+        if (active || (draftObj && draftObj.id === l.id)) {
+          c2d.beginPath(); c2d.moveTo(0, y); c2d.lineTo(paneW, y); c2d.stroke();
+        }
+        if (draftObj && draftObj.id === l.id) {
+          drawLbl(E.fmtPrice(sym, l.price), 8, y - 6, col, true);
+        } else if (lblOn) {
+          drawLbl(shortSummary, 8, y - 6, col, active);
+        }
+      } else if ((l.type === 'trend' || l.type === 'ray') && l.p1 && l.p2) {
+        const x1 = Xd(l.p1.time), y1 = Y(l.p1.price), x2 = Xd(l.p2.time), y2 = Y(l.p2.price);
+        if ([x1, y1, x2, y2].some(v => v === null || !isFinite(v))) continue;
+        let xe = x2, ye = y2;
+        if ((l.type === 'ray' || l.extend) && x2 !== x1) { xe = paneW; ye = y1 + (y2 - y1) * (xe - x1) / (x2 - x1); }
+        c2d.beginPath(); c2d.moveTo(x1, y1); c2d.lineTo(xe, ye); c2d.stroke();
+        if (lblOn && lblTxt) drawLbl(shortSummary, Math.max(8, x2 + 6), y2 - 8, col, active);
+      } else if (l.type === 'channel' || l.type === 'channel2') {
+        const g = channelGeom(l, Xd, Y, paneW, canLog);
+        if (!g) continue;
+        c2d.fillStyle = hexA(col, fillAlpha);
+        c2d.beginPath(); c2d.moveTo(g.x1, g.y1); c2d.lineTo(g.xe, g.ye); c2d.lineTo(g.xe, g.yeb); c2d.lineTo(g.x1, g.y1b); c2d.closePath(); c2d.fill();
+        c2d.beginPath(); c2d.moveTo(g.x1, g.y1); c2d.lineTo(g.xe, g.ye); c2d.moveTo(g.x1, g.y1b); c2d.lineTo(g.xe, g.yeb); c2d.stroke();
+        c2d.setLineDash([4, 4]); c2d.globalAlpha = active ? 0.55 : 0.35;
+        c2d.beginPath(); c2d.moveTo(g.x1, (g.y1 + g.y1b) / 2); c2d.lineTo(g.xe, (g.ye + g.yeb) / 2); c2d.stroke();
+        c2d.setLineDash([]); c2d.globalAlpha = 1;
+
+        if (l.type === 'channel2' && g.y1c !== undefined) {
+          c2d.fillStyle = hexA(col, active ? 0.09 : 0.04);
+          c2d.beginPath(); c2d.moveTo(g.x1, g.y1b); c2d.lineTo(g.xe, g.yeb); c2d.lineTo(g.xe, g.yec); c2d.lineTo(g.x1, g.y1c); c2d.closePath(); c2d.fill();
+          c2d.beginPath(); c2d.moveTo(g.x1, g.y1c); c2d.lineTo(g.xe, g.yec); c2d.stroke();
+          c2d.setLineDash([4, 4]); c2d.globalAlpha = active ? 0.5 : 0.3;
+          c2d.beginPath(); c2d.moveTo(g.x1, (g.y1b + g.y1c) / 2); c2d.lineTo(g.xe, (g.yeb + g.yec) / 2); c2d.stroke();
+          c2d.setLineDash([]); c2d.globalAlpha = 1;
+        }
+        const topLblY = l.type === 'channel2' && g.y2c !== undefined ? Math.min(g.y2, g.y2b, g.y2c) : Math.min(g.y2, g.y2b);
+        if (lblOn && lblTxt) drawLbl(shortSummary, Math.max(8, g.x2 + 6), topLblY - 6, col, active);
+      } else if (l.type === 'zone') {
+        const x1 = Xd(l.t1), x2r = Xd(l.t2), yT = Y(Math.max(l.top, l.bottom)), yB = Y(Math.min(l.top, l.bottom));
+        if ([x1, x2r, yT, yB].some(v => v === null || !isFinite(v))) continue;
+        const x2 = l.extend ? paneW : x2r;
+        const rxL = Math.min(x1, x2), rxW = Math.abs(x2 - x1);
+        c2d.fillStyle = hexA(col, fillAlpha);
+        c2d.fillRect(rxL, yT, rxW, yB - yT);
+        c2d.setLineDash([6, 4]); c2d.strokeRect(rxL, yT, rxW, yB - yT); c2d.setLineDash([]);
+        if (lblOn && lblTxt) drawLbl(shortSummary, Math.max(8, rxL + 6), yT + 15, col, active);
+      } else if (l.type === 'triangle' && Array.isArray(l.points) && l.points.length >= 3) {
+        const pts = l.points.slice(0, 3).map(p => ({ x: Xd(p.time), y: Y(p.price) }));
+        if (pts.some(p => p.x === null || p.y === null || !isFinite(p.x) || !isFinite(p.y))) continue;
+        c2d.fillStyle = hexA(col, fillAlpha);
+        c2d.beginPath();
+        c2d.moveTo(pts[0].x, pts[0].y); c2d.lineTo(pts[1].x, pts[1].y); c2d.lineTo(pts[2].x, pts[2].y);
+        c2d.closePath(); c2d.fill(); c2d.stroke();
+        pts.forEach(p => {
+          c2d.beginPath(); c2d.arc(p.x, p.y, active ? 3.2 : 2.4, 0, Math.PI * 2);
+          c2d.fillStyle = strokeCol; c2d.fill();
+        });
+        if (lblOn && lblTxt) {
+          const cx = (pts[0].x + pts[1].x + pts[2].x) / 3;
+          const topY = Math.min(pts[0].y, pts[1].y, pts[2].y);
+          drawLbl(shortSummary, Math.max(8, cx - 40), topY - 8, col, active);
+        }
+      } else if (l.type === 'fib' && l.p1 && l.p2) {
+        const x1 = Xd(l.p1.time), x2 = Xd(l.p2.time);
+        if (x1 === null || x2 === null || !isFinite(x1) || !isFinite(x2)) continue;
+        const lx = Math.min(x1, x2), rx = l.extend ? paneW : Math.max(x1, x2);
+        for (const lv of FIB_LEVELS) {
+          const pr = l.p2.price + (l.p1.price - l.p2.price) * lv;
+          const y = Y(pr); if (y === null || !isFinite(y)) continue;
+          const baseCol = lv === 0.618 || lv === 0.382 ? '#9A6B2F' : col;
+          c2d.strokeStyle = active ? baseCol : hexA(baseCol, 0.6);
+          c2d.lineWidth = lv === 0 || lv === 1 || lv === 0.618 ? (active ? 1.8 : 1.4) : 1;
+          c2d.beginPath(); c2d.moveTo(lx, y); c2d.lineTo(rx, y); c2d.stroke();
+          if (lblOn) {
+            c2d.save();
+            c2d.globalAlpha = active ? 1 : 0.68;
+            c2d.font = '10.5px Pretendard, Malgun Gothic, sans-serif';
+            c2d.fillStyle = baseCol;
+            c2d.fillText(`${lv} (${E.fmtPrice(sym, pr)})`, Math.max(4, lx + 4), y - 3);
+            c2d.restore();
+          }
+        }
+      }
+
+      if (selId && l.id === selId && typeof getHandlesFn === 'function') {
+        for (const hd of getHandlesFn(l)) {
+          c2d.beginPath();
+          c2d.arc(hd.x, hd.y, 5, 0, Math.PI * 2);
+          c2d.fillStyle = tc.handleFill || '#FFFFFF';
+          c2d.fill();
+          c2d.lineWidth = 2;
+          c2d.strokeStyle = col;
+          c2d.stroke();
+        }
+      }
+    }
+  }
+
   // ---------- 캔버스 오버레이 렌더링 ----------
   function frame() { if (!running) return; draw(); rafId = requestAnimationFrame(frame); }
   function start() { if (!running) { running = true; frame(); } }
@@ -2159,112 +2390,25 @@
       }
     }
 
-    for (const l of tickerLines()) {
-      const col = shapeColor(l);
-      const active = l.id === selectedId || l.id === highlightId || l.id === hoverShapeId;
-      const strokeCol = active ? col : hexA(col, 0.6);
-      const fillAlpha = active ? 0.14 : 0.06;
-      ctx.lineWidth = active ? 2 : 1.5;
-      ctx.strokeStyle = strokeCol; ctx.setLineDash([]);
-      const lblTxt = E.shapeDescription(l);
-      const shortSummary = lblTxt ? `[${E.roleShort(l.role)}] ${lblTxt.length > 18 ? lblTxt.slice(0, 18) + '…' : lblTxt}` : `[${E.roleShort(l.role)}]`;
-
-      if (l.type === 'hline') {
-        const y = Y(l.price); if (y === null) continue;
-        if (active || (dragDraft && dragDraft.id === l.id)) {
-          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(paneW, y); ctx.stroke();
-        }
-        if (dragDraft && dragDraft.id === l.id) {
-          label(E.fmtPrice(ticker, l.price), 8, y - 6, col, true);
-        } else if (showLabels) {
-          label(shortSummary, 8, y - 6, col, active);
-        }
-      } else if (l.type === 'trend' || l.type === 'ray') {
-        const x1 = Xd(l.p1.time), y1 = Y(l.p1.price), x2 = Xd(l.p2.time), y2 = Y(l.p2.price);
-        if ([x1, y1, x2, y2].some(v => v === null)) continue;
-        let xe = x2, ye = y2;
-        if ((l.type === 'ray' || l.extend) && x2 !== x1) { xe = paneW; ye = y1 + (y2 - y1) * (xe - x1) / (x2 - x1); }
-        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(xe, ye); ctx.stroke();
-        if (showLabels && lblTxt) label(shortSummary, x2 + 6, y2 - 8, col, active);
-      } else if (l.type === 'channel' || l.type === 'channel2') {
-        const g = channelGeom(l, Xd, Y, paneW);
-        if (!g) continue;
-        ctx.fillStyle = hexA(col, fillAlpha);
-        ctx.beginPath(); ctx.moveTo(g.x1, g.y1); ctx.lineTo(g.xe, g.ye); ctx.lineTo(g.xe, g.yeb); ctx.lineTo(g.x1, g.y1b); ctx.closePath(); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(g.x1, g.y1); ctx.lineTo(g.xe, g.ye); ctx.moveTo(g.x1, g.y1b); ctx.lineTo(g.xe, g.yeb); ctx.stroke();
-        ctx.setLineDash([4, 4]); ctx.globalAlpha = active ? 0.55 : 0.35;
-        ctx.beginPath(); ctx.moveTo(g.x1, (g.y1 + g.y1b) / 2); ctx.lineTo(g.xe, (g.ye + g.yeb) / 2); ctx.stroke();
-        ctx.setLineDash([]); ctx.globalAlpha = 1;
-
-        if (l.type === 'channel2' && g.y1c !== undefined) {
-          ctx.fillStyle = hexA(col, active ? 0.09 : 0.04);
-          ctx.beginPath(); ctx.moveTo(g.x1, g.y1b); ctx.lineTo(g.xe, g.yeb); ctx.lineTo(g.xe, g.yec); ctx.lineTo(g.x1, g.y1c); ctx.closePath(); ctx.fill();
-          ctx.beginPath(); ctx.moveTo(g.x1, g.y1c); ctx.lineTo(g.xe, g.yec); ctx.stroke();
-          ctx.setLineDash([4, 4]); ctx.globalAlpha = active ? 0.5 : 0.3;
-          ctx.beginPath(); ctx.moveTo(g.x1, (g.y1b + g.y1c) / 2); ctx.lineTo(g.xe, (g.yeb + g.yec) / 2); ctx.stroke();
-          ctx.setLineDash([]); ctx.globalAlpha = 1;
-        }
-        const topLblY = l.type === 'channel2' && g.y2c !== undefined ? Math.min(g.y2, g.y2b, g.y2c) : Math.min(g.y2, g.y2b);
-        if (showLabels && lblTxt) label(shortSummary, g.x2 + 6, topLblY - 6, col, active);
-      } else if (l.type === 'zone') {
-        const x1 = Xd(l.t1), x2r = Xd(l.t2), yT = Y(Math.max(l.top, l.bottom)), yB = Y(Math.min(l.top, l.bottom));
-        if ([x1, x2r, yT, yB].some(v => v === null)) continue;
-        const x2 = l.extend ? paneW : x2r;
-        ctx.fillStyle = hexA(col, fillAlpha);
-        ctx.fillRect(x1, yT, x2 - x1, yB - yT);
-        ctx.setLineDash([6, 4]); ctx.strokeRect(x1, yT, x2 - x1, yB - yT); ctx.setLineDash([]);
-        if (showLabels && lblTxt) label(shortSummary, x1 + 6, yT + 15, col, active);
-      } else if (l.type === 'triangle' && Array.isArray(l.points) && l.points.length >= 3) {
-        const pts = l.points.slice(0, 3).map(p => ({ x: Xd(p.time), y: Y(p.price) }));
-        if (pts.some(p => p.x === null || p.y === null)) continue;
-        ctx.fillStyle = hexA(col, fillAlpha);
-        ctx.beginPath();
-        ctx.moveTo(pts[0].x, pts[0].y); ctx.lineTo(pts[1].x, pts[1].y); ctx.lineTo(pts[2].x, pts[2].y);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-        pts.forEach(p => {
-          ctx.beginPath(); ctx.arc(p.x, p.y, active ? 3.2 : 2.4, 0, Math.PI * 2);
-          ctx.fillStyle = strokeCol; ctx.fill();
-        });
-        if (showLabels && lblTxt) {
-          const cx = (pts[0].x + pts[1].x + pts[2].x) / 3;
-          const topY = Math.min(pts[0].y, pts[1].y, pts[2].y);
-          label(shortSummary, Math.max(8, cx - 40), topY - 8, col, active);
-        }
-      } else if (l.type === 'fib') {
-        const x1 = Xd(l.p1.time), x2 = Xd(l.p2.time);
-        if (x1 === null || x2 === null) continue;
-        const lx = Math.min(x1, x2), rx = Math.max(x1, x2);
-        for (const lv of FIB_LEVELS) {
-          const pr = l.p2.price + (l.p1.price - l.p2.price) * lv;
-          const y = Y(pr); if (y === null) continue;
-          const baseCol = lv === 0.618 || lv === 0.382 ? '#9A6B2F' : col;
-          ctx.strokeStyle = active ? baseCol : hexA(baseCol, 0.6);
-          ctx.lineWidth = lv === 0 || lv === 1 || lv === 0.618 ? (active ? 1.8 : 1.4) : 1;
-          ctx.beginPath(); ctx.moveTo(lx, y); ctx.lineTo(rx, y); ctx.stroke();
-          if (showLabels) {
-            ctx.save();
-            ctx.globalAlpha = active ? 1 : 0.68;
-            ctx.font = '10.5px Pretendard, Malgun Gothic, sans-serif';
-            ctx.fillStyle = baseCol;
-            ctx.fillText(`${lv} (${E.fmtPrice(ticker, pr)})`, lx + 4, y - 3);
-            ctx.restore();
-          }
-        }
-      }
-
-      // 선택된 도형에 트레이딩뷰 스타일 하얀 원형 조절점(핸들) 표시!
-      if (l.id === selectedId) {
-        for (const hd of getHandles(l)) {
-          ctx.beginPath();
-          ctx.arc(hd.x, hd.y, 5, 0, Math.PI * 2);
-          ctx.fillStyle = tc.handleFill;
-          ctx.fill();
-          ctx.lineWidth = 2;
-          ctx.strokeStyle = col;
-          ctx.stroke();
-        }
-      }
-    }
+    renderShapesToCanvas(ctx, {
+      lines: tickerLines(),
+      ticker,
+      dates: curDates,
+      isWeekly: tf === 'W',
+      ts,
+      candle,
+      paneW,
+      paneH,
+      canLog: logMode,
+      selectedId,
+      highlightId,
+      hoverId: hoverShapeId,
+      dragDraft,
+      showLabels,
+      isDark: isDark(),
+      themeColors: tc,
+      getHandlesFn: getHandles,
+    });
 
     // 구간 측정 박스
     const mb = measureBox || (tool === 'measure' && pending.length === 1 && hover ? { a: pending[0], b: hover } : null);
@@ -2327,23 +2471,7 @@
   }
 
   function label(text, x, y, col, active = false) {
-    const tc = themeColors();
-    const t = text.length > 26 ? text.slice(0, 25) + '…' : text;
-    ctx.save();
-    ctx.font = '10.5px Pretendard, Malgun Gothic, sans-serif';
-    ctx.globalAlpha = active ? 1.0 : 0.68;
-    const w = ctx.measureText(t).width + 10;
-    const yy = Math.max(16, y);
-    ctx.fillStyle = isDark()
-      ? (active ? 'rgba(23,24,27,0.92)' : 'rgba(23,24,27,0.62)')
-      : (active ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.68)');
-    ctx.fillRect(x - 2, yy - 12, w, 16);
-    ctx.strokeStyle = tc.lblBd;
-    ctx.lineWidth = active ? 1 : 0.6;
-    ctx.strokeRect(x - 2, yy - 12, w, 16);
-    ctx.fillStyle = col;
-    ctx.fillText(t, x + 3, yy - 1);
-    ctx.restore();
+    drawLabelOn(ctx, text, x, y, col, active, isDark(), themeColors());
   }
 
   // ---------- 가격축 라벨 + 서랍 목록 ----------
@@ -2539,5 +2667,18 @@
     rd.readAsText(f);
   }
 
-  window.CR_CHART = { init, setTicker, refresh, applyTheme, start, stop, get ready() { return !!chart; } };
+  window.CR_CHART = {
+    init, setTicker, refresh, applyTheme, start, stop,
+    get ready() { return !!chart; },
+    // Single Source of Truth 공용 작도 API (본문 chart_single과 100% 동일 엔진)
+    TV_BLUE,
+    hexA,
+    normalizeLine,
+    normalizeTimeVal,
+    dateToLogical,
+    get4yDates,
+    channelGeom,
+    renderShapesToCanvas,
+    hitTestShapes,
+  };
 })();

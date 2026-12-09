@@ -90,11 +90,26 @@
     </div>`;
   }
 
-  // ---------- ③ 매출 · 영업이익률 · FCF 미니 차트 (Chart.js) ----------
-  let chartInstances = [];
-  function destroyMiniCharts() {
-    chartInstances.forEach(c => c.destroy());
-    chartInstances = [];
+  // ---------- ③ 매출 · 영업이익률 · FCF 미니 차트 (Chart.js · 컨테이너별 독립 수명주기) ----------
+  const miniChartsByContainer = new Map();
+  function destroyMiniCharts(container) {
+    if (container) {
+      const list = miniChartsByContainer.get(container) || [];
+      list.forEach(c => { try { c.destroy(); } catch {} });
+      miniChartsByContainer.delete(container);
+      return;
+    }
+    for (const list of miniChartsByContainer.values()) {
+      list.forEach(c => { try { c.destroy(); } catch {} });
+    }
+    miniChartsByContainer.clear();
+  }
+  function hasMountedMiniCharts(container) {
+    if (!container) return false;
+    const targets = container.querySelectorAll('canvas[data-mc-ticker]');
+    if (!targets.length) return true;
+    const list = miniChartsByContainer.get(container) || [];
+    return list.length > 0 && Array.from(targets).every(cv => cv.dataset.mcMounted === '1');
   }
 
   function miniChartsPlaceholder(ticker) {
@@ -136,8 +151,10 @@
   }
 
   function mountMiniCharts(container) {
-    destroyMiniCharts();
-    if (!window.Chart) return;
+    if (!window.Chart || !container) return;
+    if (container.offsetParent === null && container.clientWidth < 40) return;
+    destroyMiniCharts(container);
+    const list = [];
     const isDark = document.documentElement.dataset.theme === 'dark';
     const cPrior  = isDark ? '#34363D' : '#D6D5CE';
     const cMain   = isDark ? '#ECEBE6' : '#191918';
@@ -216,8 +233,10 @@
           },
         },
       };
-      chartInstances.push(new window.Chart(cv.getContext('2d'), cfg));
+      list.push(new window.Chart(cv.getContext('2d'), cfg));
+      cv.dataset.mcMounted = '1';
     });
+    miniChartsByContainer.set(container, list);
   }
 
   // ---------- ④ 섹터 피어 비교표 (파이낸셜 타임즈 스타일) ----------
@@ -255,34 +274,82 @@
     </div>`;
   }
 
-  // ---------- 본문 임베디드 Lightweight Charts (chart_single / chart_grid) ----------
-  let inlineCharts = [];
-  function destroyInlineCharts() {
-    inlineCharts.forEach(item => {
-      try { item.cleanup?.(); } catch {}
-      try { item.ro?.disconnect(); } catch {}
-      try { item.chart?.remove(); } catch {}
+  // ---------- 본문 임베디드 Lightweight Charts (chart_single · 작업대와 100% 동일 작도 엔진) ----------
+  const inlineChartsByContainer = new Map();
+  function destroyInlineCharts(container) {
+    if (container) {
+      const list = inlineChartsByContainer.get(container) || [];
+      list.forEach(item => {
+        try { item.cleanup?.(); } catch {}
+        try { item.ro?.disconnect(); } catch {}
+        try { item.chart?.remove(); } catch {}
+      });
+      inlineChartsByContainer.delete(container);
+      return;
+    }
+    for (const list of inlineChartsByContainer.values()) {
+      list.forEach(item => {
+        try { item.cleanup?.(); } catch {}
+        try { item.ro?.disconnect(); } catch {}
+        try { item.chart?.remove(); } catch {}
+      });
+    }
+    inlineChartsByContainer.clear();
+  }
+
+  function hasMountedInlineCharts(container) {
+    if (!container) return false;
+    const nodes = container.querySelectorAll('.ichart-mount[data-sym]');
+    if (!nodes.length) return true;
+    const list = inlineChartsByContainer.get(container) || [];
+    return list.length >= nodes.length && Array.from(nodes).every(n => n.dataset.ichMounted === '1');
+  }
+
+  function normalizeUserLines(userLines) {
+    const norm = window.CR_CHART?.normalizeLine;
+    const arr = Array.isArray(userLines) ? userLines : [];
+    return norm ? arr.map(norm).filter(Boolean) : arr.map(l => ({ ...l, ticker: E.resolveSymbol(l.ticker), color: l.color || TV_BLUE }));
+  }
+
+  function refreshInlineOverlays(container, userLines) {
+    if (!container) return;
+    const list = inlineChartsByContainer.get(container) || [];
+    if (!list.length) return;
+    const normalized = normalizeUserLines(userLines);
+    list.forEach(item => {
+      try { item.updateLines(normalized); } catch {}
+      try { item.resizeIfNeeded(); } catch {}
     });
-    inlineCharts = [];
   }
 
   function mountInlineCharts(container, userLines) {
-    destroyInlineCharts();
     const LWC = window.LightweightCharts;
     const S = window.CR_SAMPLE;
     if (!LWC || !container) return;
+    // 숨겨진 탭(display:none)에서는 0px로 깨진 차트를 만들지 않고, 탭이 보일 때 정확히 마운트
+    if (container.offsetParent === null && container.clientWidth < 40) return;
+
+    destroyInlineCharts(container);
+    const list = [];
+    const normalizedAll = normalizeUserLines(userLines);
 
     const isDark = document.documentElement.dataset.theme === 'dark';
     const tc = isDark
-      ? { bg: '#17181B', text: '#9A9993', grid: '#1E2025', border: '#26272B', up: '#3A9D68', down: '#D15A5A', ma20: '#6C92BF', ma200: '#6E6D68', warn: '#C28F47', accent: '#6C92BF', lblBg: 'rgba(23,24,27,0.9)' }
-      : { bg: '#FFFFFF', text: '#6B6B66', grid: '#F3F2EE', border: '#E6E5E0', up: '#1D6F42', down: '#B43B3B', ma20: '#1E3A5F', ma200: '#9B9A94', warn: '#9A6B2F', accent: '#1E3A5F', lblBg: 'rgba(255,255,255,0.9)' };
+      ? { bg: '#17181B', text: '#9A9993', grid: '#1E2025', border: '#26272B', lblBd: '#26272B', up: '#3A9D68', down: '#D15A5A', ma20: '#6C92BF', ma200: '#6E6D68', warn: '#C28F47', accent: '#6C92BF', lblBg: 'rgba(23,24,27,0.9)' }
+      : { bg: '#FFFFFF', text: '#6B6B66', grid: '#F3F2EE', border: '#E6E5E0', lblBd: '#E6E5E0', up: '#1D6F42', down: '#B43B3B', ma20: '#1E3A5F', ma200: '#9B9A94', warn: '#9A6B2F', accent: '#1E3A5F', lblBg: 'rgba(255,255,255,0.9)' };
     const toneColor = (t) => t === 'up' ? tc.up : t === 'down' ? tc.down : t === 'warn' ? tc.warn : tc.accent;
 
     container.querySelectorAll('.ichart-mount[data-sym]').forEach(el => {
       const sym = E.resolveSymbol(el.dataset.sym);
-      const isGrid = el.dataset.grid === '1';
       const barsAll = S.BARS[sym];
-      if (!barsAll || !barsAll.length) { el.innerHTML = '<div class="muted small" style="padding:12px">시세 데이터가 없어요.</div>'; return; }
+      if (!barsAll || !barsAll.length) {
+        el.innerHTML = '<div class="muted small" style="padding:12px">시세 데이터가 없어요.</div>';
+        el.dataset.ichMounted = '1';
+        return;
+      }
+
+      const cwNow = el.clientWidth;
+      if (cwNow < 40) return;
 
       const isNarrow = window.innerWidth <= 640;
       const visibleN = isNarrow ? 85 : 130;
@@ -290,13 +357,13 @@
       const bDates = bars.map(b => b.time);
       const dec = S.UNIVERSE[sym]?.dec ?? 2;
       const h = isNarrow ? 310 : 380;
-      const w = Math.max(el.clientWidth || 300, 120);
+      const w = Math.max(cwNow, 120);
 
       const canLog = bars.every(b => b.low > 0);
       el.innerHTML = '';
       const chart = LWC.createChart(el, {
         width: w, height: h,
-        layout: { background: { type: 'solid', color: tc.bg }, textColor: tc.text, fontFamily: 'Pretendard, Malgun Gothic, sans-serif', fontSize: 12 },
+        layout: { background: { type: 'solid', color: tc.bg }, textColor: tc.text, fontFamily: 'Pretendard, Malgun Gothic, sans-serif', fontSize: 12, attributionLogo: false },
         grid: { vertLines: { color: tc.grid }, horzLines: { color: tc.grid } },
         rightPriceScale: { mode: canLog ? 1 : 0, borderColor: tc.border, scaleMargins: { top: 0.06, bottom: 0.08 } },
         timeScale: { borderColor: tc.border, rightOffset: 6, timeVisible: false },
@@ -329,37 +396,61 @@
         }
       });
 
-      // 사용자가 [차트 작업대]에 그려둔 선/추세선/채널/박스/삼각형/피보나치 자동 겹침 (기본색 TradingView 블루 #2962FF, 선 위 고정 텍스트 미표시 → 호버/탭 툴팁)
-      const myLines = (userLines || []).filter(l => l.ticker === sym);
-      myLines.forEach(l => {
-        if (l.type === 'hline') {
-          candle.createPriceLine({ price: l.price, color: l.color || TV_BLUE, lineWidth: 2, lineStyle: 0, axisLabelVisible: true, title: '' });
-        }
-      });
+      // 사용자가 [차트 작업대]에 그려둔 선/추세선/채널/박스/삼각형/피보나치 (작업대와 100% 동일 렌더러 & 톤 다운 스타일)
+      let myLines = normalizedAll.filter(l => l.ticker === sym);
+      let userPriceLines = [];
+      let hoverId = null;
 
-      // 사선/연장선/채널/박스/삼각형/피보나치는 투명 오버레이 캔버스에 X·Y 배율 실시간 동기화 렌더링
-      const nonH = myLines.filter(l => l.type !== 'hline');
-      let cv = null, tipEl = null;
+      const syncHlines = () => {
+        userPriceLines.forEach(pl => { try { candle.removePriceLine(pl); } catch {} });
+        userPriceLines = [];
+        const hexAFn = window.CR_CHART?.hexA || hexA;
+        myLines.forEach(l => {
+          if (l.type === 'hline' && isFinite(l.price)) {
+            const col = l.color || TV_BLUE;
+            userPriceLines.push(candle.createPriceLine({
+              price: l.price,
+              color: hexAFn(col, 0.6),
+              lineWidth: 1,
+              lineStyle: 0,
+              axisLabelVisible: true,
+              title: '',
+            }));
+          }
+        });
+      };
+      syncHlines();
+
+      // 투명 오버레이 캔버스 + 호버 툴팁은 항상 장착 (작업대에서 새 선을 추가하고 돌아왔을 때 즉시 반영)
+      const cv = document.createElement('canvas');
+      cv.className = 'ichart-ov';
+      el.appendChild(cv);
+      const tipEl = document.createElement('div');
+      tipEl.className = 'ichart-tip';
+      el.appendChild(tipEl);
+
       let syncRaf = null, syncUntil = 0, pointerDown = false;
       const cleanupFns = [];
 
-      const ptSegDist = (px, py, x1, y1, x2, y2) => {
-        const dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy;
-        if (!l2) return Math.hypot(px - x1, py - y1);
-        const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / l2));
-        return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
-      };
-      const ptInTri = (px, py, ax, ay, bx, by, cx, cy) => {
-        const s = (x1, y1, x2, y2, x3, y3) => (x1 - x3) * (y2 - y3) - (x2 - x3) * (y1 - y3);
-        const d1 = s(px, py, ax, ay, bx, by), d2 = s(px, py, bx, by, cx, cy), d3 = s(px, py, cx, cy, ax, ay);
-        return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+      const getPaneSize = () => {
+        const cw = el.clientWidth, ch = el.clientHeight;
+        const ts = chart.timeScale();
+        const tsW = ts.width();
+        let rightW = 68;
+        try {
+          const pw = chart.priceScale('right')?.width?.();
+          if (pw > 20 && pw < cw) rightW = pw;
+        } catch (_) {}
+        const paneW = tsW > 0 ? tsW : Math.max(0, cw - rightW);
+        const tsH = ts.height();
+        const paneH = Math.max(0, ch - (tsH > 0 ? tsH : 26));
+        return { cw, ch, paneW, paneH, ts };
       };
 
       const drawUserOverlay = () => {
-        if (!cv || !nonH.length) return;
-        const dpr = window.devicePixelRatio || 1;
-        const cw = el.clientWidth, ch = el.clientHeight;
+        const { cw, ch, paneW, paneH, ts } = getPaneSize();
         if (!cw || !ch) return;
+        const dpr = window.devicePixelRatio || 1;
         const tw = Math.round(cw * dpr), th = Math.round(ch * dpr);
         if (cv.width !== tw || cv.height !== th) {
           cv.width = tw; cv.height = th;
@@ -368,134 +459,47 @@
         const ctx = cv.getContext('2d');
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, cw, ch);
-        const ts = chart.timeScale();
-        const paneW = ts.width(), paneH = ch - ts.height();
-        if (paneW <= 0 || paneH <= 0) return;
-        ctx.save(); ctx.beginPath(); ctx.rect(0, 0, paneW, paneH); ctx.clip();
+        if (!myLines.length || paneW <= 0 || paneH <= 0) return;
 
-        const Xd = (d) => ts.logicalToCoordinate(E.idxForDate(d, bDates));
-        const Y = (p) => candle.priceToCoordinate(p);
-        const FIB_LEVELS = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, paneW, paneH);
+        ctx.clip();
 
-        for (const l of nonH) {
-          const col = l.color || TV_BLUE;
-          ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.setLineDash([]);
-          if (l.type === 'trend' || l.type === 'ray') {
-            const x1 = Xd(l.p1.time), y1 = Y(l.p1.price), x2 = Xd(l.p2.time), y2 = Y(l.p2.price);
-            if ([x1, y1, x2, y2].some(v => v === null)) continue;
-            let xe = x2, ye = y2;
-            if ((l.type === 'ray' || l.extend) && x2 !== x1) { xe = paneW; ye = y1 + (y2 - y1) * (xe - x1) / (x2 - x1); }
-            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(xe, ye); ctx.stroke();
-          } else if (l.type === 'channel' || l.type === 'channel2') {
-            const x1 = Xd(l.p1.time), y1 = Y(l.p1.price), x2 = Xd(l.p2.time), y2 = Y(l.p2.price);
-            if ([x1, y1, x2, y2].some(v => v === null)) continue;
-            const useLog = canLog && l.p1.price > 0 && l.p2.price > 0;
-            const ratio = (l.ratio && l.ratio > 0)
-              ? l.ratio
-              : (useLog ? Math.max(0.05, (l.p1.price + (l.offset || 0)) / l.p1.price) : null);
-            const p1b = useLog ? l.p1.price * ratio : l.p1.price + (l.offset || 0);
-            const p2b = useLog ? l.p2.price * ratio : l.p2.price + (l.offset || 0);
-            const y1b = Y(p1b), y2b = Y(p2b);
-            if (y1b === null || y2b === null) continue;
-            let xe = x2, ye = y2, yeb = y2b;
-            if (l.extend && x2 !== x1) { xe = paneW; ye = y1 + (y2 - y1) * (xe - x1) / (x2 - x1); yeb = y1b + (y2b - y1b) * (xe - x1) / (x2 - x1); }
-            ctx.fillStyle = hexA(col, 0.12);
-            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(xe, ye); ctx.lineTo(xe, yeb); ctx.lineTo(x1, y1b); ctx.closePath(); ctx.fill();
-            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(xe, ye); ctx.moveTo(x1, y1b); ctx.lineTo(xe, yeb); ctx.stroke();
-            if (l.type === 'channel2') {
-              const p1c = useLog ? l.p1.price * ratio * ratio : l.p1.price + (l.offset || 0) * 2;
-              const p2c = useLog ? l.p2.price * ratio * ratio : l.p2.price + (l.offset || 0) * 2;
-              const y1c = Y(p1c), y2c = Y(p2c);
-              if (y1c !== null && y2c !== null) {
-                let yec = y2c;
-                if (l.extend && x2 !== x1) yec = y1c + (y2c - y1c) * (xe - x1) / (x2 - x1);
-                ctx.fillStyle = hexA(col, 0.07);
-                ctx.beginPath(); ctx.moveTo(x1, y1b); ctx.lineTo(xe, yeb); ctx.lineTo(xe, yec); ctx.lineTo(x1, y1c); ctx.closePath(); ctx.fill();
-                ctx.beginPath(); ctx.moveTo(x1, y1c); ctx.lineTo(xe, yec); ctx.stroke();
-              }
-            }
-          } else if (l.type === 'zone') {
-            const x1 = Xd(l.t1), x2r = Xd(l.t2), yT = Y(Math.max(l.top, l.bottom)), yB = Y(Math.min(l.top, l.bottom));
-            if ([x1, x2r, yT, yB].some(v => v === null)) continue;
-            const x2 = l.extend ? paneW : x2r;
-            ctx.fillStyle = hexA(col, 0.12);
-            ctx.fillRect(x1, yT, x2 - x1, yB - yT);
-            ctx.setLineDash([5, 4]); ctx.strokeRect(x1, yT, x2 - x1, yB - yT); ctx.setLineDash([]);
-          } else if (l.type === 'triangle' && Array.isArray(l.points) && l.points.length >= 3) {
-            const pts = l.points.slice(0, 3).map(p => ({ x: Xd(p.time), y: Y(p.price) }));
-            if (pts.some(p => p.x === null || p.y === null)) continue;
-            ctx.fillStyle = hexA(col, 0.12);
-            ctx.beginPath();
-            ctx.moveTo(pts[0].x, pts[0].y); ctx.lineTo(pts[1].x, pts[1].y); ctx.lineTo(pts[2].x, pts[2].y);
-            ctx.closePath(); ctx.fill(); ctx.stroke();
-            pts.forEach(p => {
-              ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
-              ctx.fillStyle = col; ctx.fill();
-            });
-          } else if (l.type === 'fib') {
-            const x1 = Xd(l.p1.time), x2 = Xd(l.p2.time);
-            if (x1 === null || x2 === null) continue;
-            const lx = Math.min(x1, x2), rx = l.extend ? paneW : Math.max(x1, x2);
-            const lo = Math.min(l.p1.price, l.p2.price), hi = Math.max(l.p1.price, l.p2.price);
-            const useLog = canLog && lo > 0 && hi > 0;
-            FIB_LEVELS.forEach(r => {
-              const p = useLog ? Math.exp(Math.log(lo) + (Math.log(hi) - Math.log(lo)) * r) : lo + (hi - lo) * r;
-              const y = Y(p);
-              if (y === null) return;
-              ctx.setLineDash(r === 0 || r === 1 ? [] : [4, 3]);
-              ctx.beginPath(); ctx.moveTo(lx, y); ctx.lineTo(rx, y); ctx.stroke();
-            });
-            ctx.setLineDash([]);
-          }
+        if (window.CR_CHART?.renderShapesToCanvas) {
+          window.CR_CHART.renderShapesToCanvas(ctx, {
+            lines: myLines,
+            ticker: sym,
+            dates: bDates,
+            isWeekly: false,
+            ts,
+            candle,
+            paneW,
+            paneH,
+            canLog,
+            hoverId,
+            showLabels: false, // 본문 차트는 선 설명 텍스트 없이 깔끔하게 유지 (호버/탭 시 툴팁 표시)
+            isDark,
+            themeColors: tc,
+          });
         }
         ctx.restore();
       };
 
-      // 본문 차트 도형 호버/탭 시 역할 라벨 + 사용자 설명 툴팁 표시
       const hitUserShape = (px, py, maxD = 12) => {
-        if (!myLines.length) return null;
-        const ts = chart.timeScale(), paneW = ts.width();
-        const Xd = (d) => ts.logicalToCoordinate(E.idxForDate(d, bDates));
-        const Y = (p) => candle.priceToCoordinate(p);
-        let best = null, bestD = maxD;
-        for (const l of myLines) {
-          let d = 999;
-          if (l.type === 'hline') {
-            const y = Y(l.price); if (y !== null) d = Math.abs(py - y);
-          } else if (l.type === 'trend' || l.type === 'ray') {
-            const x1 = Xd(l.p1.time), y1 = Y(l.p1.price), x2 = Xd(l.p2.time), y2 = Y(l.p2.price);
-            if (![x1, y1, x2, y2].some(v => v === null)) {
-              let xe = x2, ye = y2;
-              if ((l.type === 'ray' || l.extend) && x2 !== x1) { xe = paneW; ye = y1 + (y2 - y1) * (xe - x1) / (x2 - x1); }
-              d = ptSegDist(px, py, x1, y1, xe, ye);
-            }
-          } else if (l.type === 'zone') {
-            const x1 = Xd(l.t1), x2r = Xd(l.t2), yT = Y(Math.max(l.top, l.bottom)), yB = Y(Math.min(l.top, l.bottom));
-            if (![x1, x2r, yT, yB].some(v => v === null)) {
-              const x2 = l.extend ? paneW : x2r;
-              if (px >= Math.min(x1, x2) - 4 && px <= Math.max(x1, x2) + 4 && py >= yT - 4 && py <= yB + 4) d = 5;
-            }
-          } else if (l.type === 'triangle' && Array.isArray(l.points) && l.points.length >= 3) {
-            const pts = l.points.slice(0, 3).map(p => ({ x: Xd(p.time), y: Y(p.price) }));
-            if (!pts.some(p => p.x === null || p.y === null)) {
-              const eD = Math.min(
-                ptSegDist(px, py, pts[0].x, pts[0].y, pts[1].x, pts[1].y),
-                ptSegDist(px, py, pts[1].x, pts[1].y, pts[2].x, pts[2].y),
-                ptSegDist(px, py, pts[2].x, pts[2].y, pts[0].x, pts[0].y),
-              );
-              d = ptInTri(px, py, pts[0].x, pts[0].y, pts[1].x, pts[1].y, pts[2].x, pts[2].y) ? Math.min(eD, 5) : eD;
-            }
-          } else if (l.type === 'channel' || l.type === 'channel2') {
-            const x1 = Xd(l.p1.time), y1 = Y(l.p1.price), x2 = Xd(l.p2.time), y2 = Y(l.p2.price);
-            if (![x1, y1, x2, y2].some(v => v === null)) {
-              let xe = x2, ye = y2;
-              if (l.extend && x2 !== x1) { xe = paneW; ye = y1 + (y2 - y1) * (xe - x1) / (x2 - x1); }
-              d = ptSegDist(px, py, x1, y1, xe, ye);
-            }
-          }
-          if (d < bestD) { bestD = d; best = l; }
-        }
-        return best;
+        if (!myLines.length || !window.CR_CHART?.hitTestShapes) return null;
+        const { paneW, ts } = getPaneSize();
+        return window.CR_CHART.hitTestShapes(px, py, {
+          lines: myLines,
+          ticker: sym,
+          dates: bDates,
+          isWeekly: false,
+          ts,
+          candle,
+          paneW,
+          canLog,
+          maxD,
+        });
       };
 
       const showTip = (l, px, py) => {
@@ -517,32 +521,6 @@
         tipEl.style.top = Math.max(8, top) + 'px';
       };
 
-      if (myLines.length) {
-        tipEl = document.createElement('div');
-        tipEl.className = 'ichart-tip';
-        el.appendChild(tipEl);
-        const onTipMove = (e) => {
-          if (pointerDown) { tipEl.classList.remove('show'); return; }
-          const r = el.getBoundingClientRect();
-          const px = e.clientX - r.left, py = e.clientY - r.top;
-          const hit = hitUserShape(px, py, e.pointerType === 'touch' ? 18 : 12);
-          showTip(hit, px, py);
-        };
-        const onTipLeave = () => tipEl?.classList.remove('show');
-        el.addEventListener('pointermove', onTipMove);
-        el.addEventListener('pointerleave', onTipLeave);
-        el.addEventListener('click', (e) => {
-          const r = el.getBoundingClientRect();
-          const px = e.clientX - r.left, py = e.clientY - r.top;
-          const hit = hitUserShape(px, py, 16);
-          showTip(hit, px, py);
-        });
-        cleanupFns.push(() => {
-          el.removeEventListener('pointermove', onTipMove);
-          el.removeEventListener('pointerleave', onTipLeave);
-        });
-      }
-
       const runSyncFrame = () => {
         drawUserOverlay();
         if (pointerDown || performance.now() < syncUntil) {
@@ -556,54 +534,102 @@
         if (!syncRaf) syncRaf = requestAnimationFrame(runSyncFrame);
       };
 
-      if (nonH.length) {
-        cv = document.createElement('canvas');
-        cv.className = 'ichart-ov';
-        el.appendChild(cv);
-        // X축 줌/스크롤 + Y축(우측 가격축) 드래그/더블클릭/핀치 모두 프레임 단위로 실시간 동기화
-        chart.timeScale().subscribeVisibleLogicalRangeChange(() => kickSync(260));
-        const onDown = () => { pointerDown = true; kickSync(300); };
-        const onMove = () => { if (pointerDown) kickSync(200); };
-        const onUp = () => { if (pointerDown) { pointerDown = false; kickSync(350); } };
-        const onTouchMove = () => kickSync(260);
-        const onWheel = () => kickSync(260);
-        const onDbl = () => kickSync(400);
-        el.addEventListener('pointerdown', onDown, true);
-        el.addEventListener('pointermove', onMove, true);
-        el.addEventListener('touchstart', onDown, { passive: true, capture: true });
-        el.addEventListener('touchmove', onTouchMove, { passive: true, capture: true });
-        el.addEventListener('wheel', onWheel, { passive: true, capture: true });
-        el.addEventListener('dblclick', onDbl, true);
-        window.addEventListener('pointerup', onUp, true);
-        window.addEventListener('pointercancel', onUp, true);
-        window.addEventListener('touchend', onUp, { passive: true, capture: true });
-        cleanupFns.push(() => {
-          if (syncRaf) cancelAnimationFrame(syncRaf);
-          el.removeEventListener('pointerdown', onDown, true);
-          el.removeEventListener('pointermove', onMove, true);
-          el.removeEventListener('touchstart', onDown, true);
-          el.removeEventListener('touchmove', onTouchMove, true);
-          el.removeEventListener('wheel', onWheel, true);
-          el.removeEventListener('dblclick', onDbl, true);
-          window.removeEventListener('pointerup', onUp, true);
-          window.removeEventListener('pointercancel', onUp, true);
-          window.removeEventListener('touchend', onUp, true);
-        });
-      }
+      const onTipMove = (e) => {
+        if (pointerDown) { tipEl.classList.remove('show'); return; }
+        if (!myLines.length) return;
+        const r = el.getBoundingClientRect();
+        const px = e.clientX - r.left, py = e.clientY - r.top;
+        const hit = hitUserShape(px, py, e.pointerType === 'touch' ? 18 : 12);
+        const nextHover = hit ? hit.id : null;
+        if (nextHover !== hoverId) { hoverId = nextHover; drawUserOverlay(); }
+        showTip(hit, px, py);
+      };
+      const onTipLeave = () => {
+        tipEl.classList.remove('show');
+        if (hoverId !== null) { hoverId = null; drawUserOverlay(); }
+      };
+      const onTipClick = (e) => {
+        if (!myLines.length) return;
+        const r = el.getBoundingClientRect();
+        const px = e.clientX - r.left, py = e.clientY - r.top;
+        const hit = hitUserShape(px, py, 16);
+        const nextHover = hit ? hit.id : null;
+        if (nextHover !== hoverId) { hoverId = nextHover; drawUserOverlay(); }
+        showTip(hit, px, py);
+      };
+      el.addEventListener('pointermove', onTipMove);
+      el.addEventListener('pointerleave', onTipLeave);
+      el.addEventListener('click', onTipClick);
+
+      // X축 줌/스크롤 + Y축(우측 가격축) 드래그/더블클릭/핀치 모두 프레임 단위로 실시간 동기화
+      chart.timeScale().subscribeVisibleLogicalRangeChange(() => kickSync(260));
+      const onDown = () => { pointerDown = true; kickSync(300); };
+      const onMove = () => { if (pointerDown) kickSync(200); };
+      const onUp = () => { if (pointerDown) { pointerDown = false; kickSync(350); } };
+      const onTouchMove = () => kickSync(260);
+      const onWheel = () => kickSync(260);
+      const onDbl = () => kickSync(400);
+      el.addEventListener('pointerdown', onDown, true);
+      el.addEventListener('pointermove', onMove, true);
+      el.addEventListener('touchstart', onDown, { passive: true, capture: true });
+      el.addEventListener('touchmove', onTouchMove, { passive: true, capture: true });
+      el.addEventListener('wheel', onWheel, { passive: true, capture: true });
+      el.addEventListener('dblclick', onDbl, true);
+      window.addEventListener('pointerup', onUp, true);
+      window.addEventListener('pointercancel', onUp, true);
+      window.addEventListener('touchend', onUp, { passive: true, capture: true });
+      cleanupFns.push(() => {
+        if (syncRaf) cancelAnimationFrame(syncRaf);
+        el.removeEventListener('pointermove', onTipMove);
+        el.removeEventListener('pointerleave', onTipLeave);
+        el.removeEventListener('click', onTipClick);
+        el.removeEventListener('pointerdown', onDown, true);
+        el.removeEventListener('pointermove', onMove, true);
+        el.removeEventListener('touchstart', onDown, true);
+        el.removeEventListener('touchmove', onTouchMove, true);
+        el.removeEventListener('wheel', onWheel, true);
+        el.removeEventListener('dblclick', onDbl, true);
+        window.removeEventListener('pointerup', onUp, true);
+        window.removeEventListener('pointercancel', onUp, true);
+        window.removeEventListener('touchend', onUp, true);
+      });
 
       chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, bars.length - visibleN), to: bars.length + 5 });
-      kickSync(320);
+      kickSync(360);
 
-      const ro = new ResizeObserver(() => {
+      let lastW = w;
+      const resizeIfNeeded = () => {
         const nw = el.clientWidth;
-        if (nw > 40) {
+        if (nw > 40 && nw !== lastW) {
+          lastW = nw;
           chart.applyOptions({ width: nw, height: h });
-          kickSync(220);
+          kickSync(240);
+        } else if (nw > 40) {
+          kickSync(120);
         }
-      });
+      };
+
+      const ro = new ResizeObserver(resizeIfNeeded);
       ro.observe(el);
-      inlineCharts.push({ chart, ro, cleanup: () => cleanupFns.forEach(fn => fn()) });
+      el.dataset.ichMounted = '1';
+
+      list.push({
+        sym,
+        el,
+        chart,
+        ro,
+        resizeIfNeeded,
+        updateLines(nextNormalizedAll) {
+          myLines = nextNormalizedAll.filter(l => l.ticker === sym);
+          hoverId = null;
+          tipEl.classList.remove('show');
+          syncHlines();
+          kickSync(240);
+        },
+        cleanup: () => cleanupFns.forEach(fn => fn()),
+      });
     });
+    inlineChartsByContainer.set(container, list);
   }
 
   // ---------- 상단 1줄 신호등 (얇은 흰색 바 + 6px 점) ----------
@@ -917,8 +943,8 @@
 
   window.CR_UI = {
     esc, ROLE_COLOR, TYPE_LABEL, roleTag, toneChip, moneyFlow, posBar,
-    miniChartsPlaceholder, mountMiniCharts, destroyMiniCharts,
-    mountInlineCharts, destroyInlineCharts,
+    miniChartsPlaceholder, mountMiniCharts, destroyMiniCharts, hasMountedMiniCharts,
+    mountInlineCharts, destroyInlineCharts, hasMountedInlineCharts, refreshInlineOverlays,
     macroAtlasBoard, macroStripHtml, bindMacroAtlas,
     peerTable, signalBar, macroCards, EV_NAMES,
   };

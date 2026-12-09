@@ -813,6 +813,7 @@
           } catch (_) { /* 정적 오프라인 환경에서는 번들 데이터 폴백 */ }
         }
         renderDaily(root, state);
+        window.CR_APP?.resetTabScroll?.('daily');
       });
     }
     const btnLatestDaily = root.querySelector('#btnLatestDaily');
@@ -820,6 +821,7 @@
       btnLatestDaily.addEventListener('click', () => {
         state.selectedDaily = latestDailyAsof;
         renderDaily(root, state);
+        window.CR_APP?.resetTabScroll?.('daily');
       });
     }
 
@@ -913,6 +915,7 @@
         oldPicker.addEventListener('change', (e) => {
           state.selectedWeek = e.target.value;
           renderWeekly(root, state);
+          window.CR_APP?.resetTabScroll?.('weekly');
         });
       }
       return;
@@ -1095,6 +1098,7 @@
       picker.addEventListener('change', (e) => {
         state.selectedWeek = e.target.value;
         renderWeekly(root, state);
+        window.CR_APP?.resetTabScroll?.('weekly');
       });
     }
     root.querySelectorAll('[data-fn]').forEach(a => a.addEventListener('click', (e) => {
