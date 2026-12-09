@@ -133,7 +133,68 @@ def sanitize_bars(bars, sym):
         last = cleaned[-1]
         if last["volume"] == 0 and last["open"] == last["high"] == last["low"] == last["close"]:
             cleaned.pop()
+    if sym in YIELD_SPIKE_SYMS:
+        cleaned = sanitize_yield_spikes(cleaned, sym)
     return cleaned
+
+
+YIELD_SPIKE_SYMS = {"US02Y", "US10Y", "US30Y", "US03MY"}
+
+
+def sanitize_yield_spikes(bars, sym: str, fred_series=None, abs_thresh: float = 1.0, rel_thresh: float = 0.20):
+    """
+    금리 지표(US02Y·US10Y·US30Y·US03MY) 일봉 OHLC 중 직전·직후 정상 종가 중앙값(또는 FRED 공식 종가) 대비
+    ±1.0%p 또는 ±20% 이상 비정상적으로 튀는 스파이크 값을 자동 감지·보정해요.
+    """
+    if sym not in YIELD_SPIKE_SYMS or not bars:
+        return bars
+    fred_by_t = {str(pt["t"])[:10]: float(pt["v"]) for pt in (fred_series or []) if pt.get("t") and pt.get("v") is not None}
+    closes = [float(b["close"]) for b in bars]
+    n = len(bars)
+
+    def _is_spike(val: float, ref: float) -> bool:
+        if ref <= 0:
+            return False
+        return abs(val - ref) >= abs_thresh or (abs(val - ref) / ref) >= rel_thresh
+
+    def _neighbor_median(idx: int) -> float:
+        win = [closes[j] for j in range(max(0, idx - 3), min(n, idx + 4)) if j != idx and closes[j] > 0]
+        if not win:
+            return closes[idx]
+        win.sort()
+        m = len(win)
+        return win[m // 2] if m % 2 == 1 else (win[m // 2 - 1] + win[m // 2]) / 2.0
+
+    out = []
+    prev_clean_close = None
+    for i, b in enumerate(bars):
+        t = str(b["time"])[:10]
+        o = float(b["open"])
+        h = float(b["high"])
+        l = float(b["low"])
+        c = float(b["close"])
+        med = _neighbor_median(i)
+        ref = fred_by_t.get(t, med)
+        if _is_spike(c, ref):
+            c = round(ref, 3)
+        if _is_spike(o, ref):
+            o = round(prev_clean_close if prev_clean_close is not None else c, 3)
+        if _is_spike(h, ref):
+            h = round(max(o, c), 3)
+        if _is_spike(l, ref):
+            l = round(min(o, c), 3)
+        h = max(h, o, c)
+        l = min(l, o, c)
+        out.append({
+            "time": t,
+            "open": round(o, 4),
+            "high": round(h, 4),
+            "low": round(l, 4),
+            "close": round(c, 4),
+            "volume": int(b.get("volume") or 0),
+        })
+        prev_clean_close = c
+    return out
 
 
 def fetch_yahoo_bars(yf_sym: str, key: str, range_str: str = "1y"):
@@ -991,6 +1052,9 @@ def sync_workbench_bars_4y(universe_map, fred_map=None, fallback_bars=None, only
         else:
             merged = base[-max_len:]
         if merged:
+            if sym in YIELD_SPIKE_SYMS:
+                fred_key = {"US02Y": "DGS2", "US10Y": "DGS10", "US03MY": "DGS3MO"}.get(sym)
+                merged = sanitize_yield_spikes(merged, sym, fred_series=(fred_map or {}).get(fred_key) if fred_key else None)
             merged_full[sym] = merged
 
     # HYG/IEF 4년치 합성
@@ -1085,6 +1149,8 @@ def sync_bundle_facts(macro_atlas, line_hits=None, futures_hits=None, market_dat
                         uni["IGV"]["name"] = "소프트웨어 ETF (IGV)"
                 else:
                     bars_dict[sym] = merge_bars(bars_dict.get(sym, []), nb, max_len=260)
+                if sym in YIELD_SPIKE_SYMS:
+                    bars_dict[sym] = sanitize_yield_spikes(bars_dict[sym], sym)
             elif track_d and sym not in pruned_set and any(td["ticker"] == sym for td in track_d):
                 td_item = next(td for td in track_d if td["ticker"] == sym)
                 bars_dict[sym] = merge_bars(bars_dict.get(sym, []), nb, max_len=260)
@@ -1196,17 +1262,18 @@ def main():
                 for t in sorted(set(hb) & set(ib)) if ib[t]["close"] > 0 and ib[t]["open"] > 0
             ]
 
-        # US02Y 일봉을 FRED DGS2 최신값으로 보강
+        # US02Y 일봉을 FRED DGS2 최신값으로 보강 (tail 직전 거래일 종가로 open 초기화 — 1976년 dgs2[0] 7.26% 오염 원천 차단)
         dgs2 = fred_map.get("DGS2") or []
         if dgs2:
             us2_bars = []
-            prev_v = dgs2[0]["v"]
-            for pt in dgs2[-30:]:
+            tail = dgs2[-30:]
+            prev_v = dgs2[-31]["v"] if len(dgs2) > 30 else tail[0]["v"]
+            for pt in tail:
                 v = round(pt["v"], 3)
                 o = round(prev_v, 3)
                 us2_bars.append({"time": pt["t"], "open": o, "high": max(o, v), "low": min(o, v), "close": v, "volume": 0})
                 prev_v = v
-            yf_map["US02Y"] = us2_bars
+            yf_map["US02Y"] = sanitize_yield_spikes(us2_bars, "US02Y", fred_series=dgs2)
 
         macro_atlas = build_macro_atlas(fred_map, yf_map)
         # FRED 일시 장애·주말 점검으로 일부 지표가 빠진 경우 직전 정상 지표로 보강해 16/16 유지
@@ -1229,7 +1296,11 @@ def main():
         bars_map = {**bundle_bars}
         for sym, nb in yf_map.items():
             if nb:
-                bars_map[sym] = nb[-520:] if sym in replace_syms else merge_bars(bundle_bars.get(sym, []), nb, max_len=520)
+                merged_b = nb[-520:] if sym in replace_syms else merge_bars(bundle_bars.get(sym, []), nb, max_len=520)
+                if sym in YIELD_SPIKE_SYMS:
+                    fred_key = {"US02Y": "DGS2", "US10Y": "DGS10", "US03MY": "DGS3MO"}.get(sym)
+                    merged_b = sanitize_yield_spikes(merged_b, sym, fred_series=fred_map.get(fred_key) if fred_key else None)
+                bars_map[sym] = merged_b
 
     # 선물 요약 + 사용자 선 5상태 정밀 판정
     futures_summary = {}

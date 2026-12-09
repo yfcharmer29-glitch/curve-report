@@ -429,37 +429,75 @@
       tipEl.className = 'ichart-tip';
       el.appendChild(tipEl);
 
-      let syncRaf = null, syncUntil = 0, pointerDown = false;
+      // 본문(1년치) 경계 이전 날짜가 포함된 작도가 있으면 4년치 날짜 캐시를 비동기 확보해 음수 논리 인덱스를 1거래일 오차 없이 정렬
+      const hasPreRangeShape = (arr) => {
+        if (!arr.length || !bDates.length) return false;
+        const firstD = bDates[0];
+        return arr.some(l =>
+          (l.p1?.time && l.p1.time < firstD) ||
+          (l.p2?.time && l.p2.time < firstD) ||
+          (l.t1 && l.t1 < firstD) ||
+          (l.t2 && l.t2 < firstD) ||
+          (Array.isArray(l.points) && l.points.some(pt => pt?.time && pt.time < firstD))
+        );
+      };
+
+      // Y축(가격축) 스케일 변화 실시간 감지용 기준 가격 2점 + X축 논리 인덱스 2점
+      const recentSlice = bars.slice(-visibleN);
+      const refLo = Math.min(...recentSlice.map(b => b.low));
+      const refHiRaw = Math.max(...recentSlice.map(b => b.high));
+      const refHi = refHiRaw > refLo ? refHiRaw : (refLo * 1.1 || 1);
+      const refIdxA = 0;
+      const refIdxB = Math.max(1, bars.length - 1);
+
+      let watchRaf = null, isVisible = true, pointerDown = false;
+      let lastSig = '', forceRedraw = true;
       const cleanupFns = [];
 
       const getPaneSize = () => {
         const cw = el.clientWidth, ch = el.clientHeight;
         const ts = chart.timeScale();
-        const tsW = ts.width();
-        let rightW = 68;
-        try {
-          const pw = chart.priceScale('right')?.width?.();
-          if (pw > 20 && pw < cw) rightW = pw;
-        } catch (_) {}
-        const paneW = tsW > 0 ? tsW : Math.max(0, cw - rightW);
+        let paneW = ts.width();
+        let paneH = 0;
         const tsH = ts.height();
-        const paneH = Math.max(0, ch - (tsH > 0 ? tsH : 26));
-        return { cw, ch, paneW, paneH, ts };
+        if (tsH > 0 && ch > tsH) paneH = ch - tsH;
+        // ts.width() 또는 ts.height()가 0일 때 실제 LWC 플롯 캔버스 크기를 직접 참조
+        if (paneW <= 0 || paneH <= 0) {
+          const lwcCv = el.querySelector('canvas:not(.ichart-ov)');
+          if (lwcCv && lwcCv.clientWidth > 0 && lwcCv.clientHeight > 0) {
+            if (paneW <= 0) paneW = lwcCv.clientWidth;
+            if (paneH <= 0) paneH = lwcCv.clientHeight;
+          }
+        }
+        if (paneW <= 0) {
+          let rightW = 68;
+          try {
+            const pw = chart.priceScale('right')?.width?.();
+            if (pw > 20 && pw < cw) rightW = pw;
+          } catch (_) {}
+          paneW = Math.max(0, cw - rightW);
+        }
+        if (paneH <= 0) paneH = Math.max(0, ch - 26);
+        return { cw, ch, paneW: Math.round(paneW), paneH: Math.round(paneH), ts };
       };
 
       const drawUserOverlay = () => {
-        const { cw, ch, paneW, paneH, ts } = getPaneSize();
-        if (!cw || !ch) return;
+        const { paneW, paneH, ts } = getPaneSize();
+        if (paneW <= 0 || paneH <= 0) return;
         const dpr = window.devicePixelRatio || 1;
-        const tw = Math.round(cw * dpr), th = Math.round(ch * dpr);
+        // 오버레이 캔버스를 우측 가격축·하단 시간축 제외한 순수 캔들 플롯 영역(paneW × paneH)에 정확히 일치시킴
+        const tw = Math.round(paneW * dpr), th = Math.round(paneH * dpr);
         if (cv.width !== tw || cv.height !== th) {
           cv.width = tw; cv.height = th;
-          cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
         }
+        const sw = paneW + 'px', sh = paneH + 'px';
+        if (cv.style.width !== sw) cv.style.width = sw;
+        if (cv.style.height !== sh) cv.style.height = sh;
+
         const ctx = cv.getContext('2d');
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.clearRect(0, 0, cw, ch);
-        if (!myLines.length || paneW <= 0 || paneH <= 0) return;
+        ctx.clearRect(0, 0, paneW, paneH);
+        if (!myLines.length) return;
 
         ctx.save();
         ctx.beginPath();
@@ -485,6 +523,61 @@
         }
         ctx.restore();
       };
+
+      const checkAndDraw = () => {
+        const { paneW, paneH, ts } = getPaneSize();
+        if (paneW <= 0 || paneH <= 0) return;
+        const xA = ts.logicalToCoordinate(refIdxA);
+        const xB = ts.logicalToCoordinate(refIdxB);
+        const yLo = candle.priceToCoordinate(refLo);
+        const yHi = candle.priceToCoordinate(refHi);
+        const dpr = window.devicePixelRatio || 1;
+        const f = (v) => (v === null || !isFinite(v)) ? 'n' : v.toFixed(2);
+        const sig = `${f(xA)}|${f(xB)}|${f(yLo)}|${f(yHi)}|${paneW}|${paneH}|${dpr}|${hoverId || ''}|${myLines.length}`;
+        if (forceRedraw || sig !== lastSig) {
+          lastSig = sig;
+          forceRedraw = false;
+          drawUserOverlay();
+        }
+      };
+
+      const stopWatch = () => {
+        if (watchRaf) { cancelAnimationFrame(watchRaf); watchRaf = null; }
+      };
+      const watchLoop = () => {
+        watchRaf = null;
+        if (!el.isConnected) return;
+        if (!isVisible || el.offsetParent === null || !myLines.length) return;
+        checkAndDraw();
+        watchRaf = requestAnimationFrame(watchLoop);
+      };
+      const ensureWatch = (force = false) => {
+        if (force) forceRedraw = true;
+        if (!myLines.length) {
+          stopWatch();
+          drawUserOverlay();
+          return;
+        }
+        if (isVisible && el.offsetParent !== null && !watchRaf) {
+          watchRaf = requestAnimationFrame(watchLoop);
+        }
+      };
+
+      // 화면에 보이는 차트만 실시간 rAF 좌표 변화 감지(X줌/드래그 + Y축 가격 스케일 드래그·오토스케일 0ms 동기화)
+      let io = null;
+      if ('IntersectionObserver' in window) {
+        io = new IntersectionObserver((entries) => {
+          const vis = entries.some(en => en.isIntersecting);
+          isVisible = vis;
+          if (vis) ensureWatch(true);
+          else stopWatch();
+        }, { rootMargin: '140px 0px' });
+        io.observe(el);
+      }
+
+      if (hasPreRangeShape(myLines)) {
+        window.CR_CHART?.ensure4yBars?.(() => { forceRedraw = true; checkAndDraw(); });
+      }
 
       const hitUserShape = (px, py, maxD = 12) => {
         if (!myLines.length || !window.CR_CHART?.hitTestShapes) return null;
@@ -521,19 +614,6 @@
         tipEl.style.top = Math.max(8, top) + 'px';
       };
 
-      const runSyncFrame = () => {
-        drawUserOverlay();
-        if (pointerDown || performance.now() < syncUntil) {
-          syncRaf = requestAnimationFrame(runSyncFrame);
-        } else {
-          syncRaf = null;
-        }
-      };
-      const kickSync = (ms = 260) => {
-        syncUntil = Math.max(syncUntil, performance.now() + ms);
-        if (!syncRaf) syncRaf = requestAnimationFrame(runSyncFrame);
-      };
-
       const onTipMove = (e) => {
         if (pointerDown) { tipEl.classList.remove('show'); return; }
         if (!myLines.length) return;
@@ -541,12 +621,12 @@
         const px = e.clientX - r.left, py = e.clientY - r.top;
         const hit = hitUserShape(px, py, e.pointerType === 'touch' ? 18 : 12);
         const nextHover = hit ? hit.id : null;
-        if (nextHover !== hoverId) { hoverId = nextHover; drawUserOverlay(); }
+        if (nextHover !== hoverId) { hoverId = nextHover; forceRedraw = true; checkAndDraw(); }
         showTip(hit, px, py);
       };
       const onTipLeave = () => {
         tipEl.classList.remove('show');
-        if (hoverId !== null) { hoverId = null; drawUserOverlay(); }
+        if (hoverId !== null) { hoverId = null; forceRedraw = true; checkAndDraw(); }
       };
       const onTipClick = (e) => {
         if (!myLines.length) return;
@@ -554,48 +634,54 @@
         const px = e.clientX - r.left, py = e.clientY - r.top;
         const hit = hitUserShape(px, py, 16);
         const nextHover = hit ? hit.id : null;
-        if (nextHover !== hoverId) { hoverId = nextHover; drawUserOverlay(); }
+        if (nextHover !== hoverId) { hoverId = nextHover; forceRedraw = true; checkAndDraw(); }
         showTip(hit, px, py);
       };
       el.addEventListener('pointermove', onTipMove);
       el.addEventListener('pointerleave', onTipLeave);
       el.addEventListener('click', onTipClick);
 
-      // X축 줌/스크롤 + Y축(우측 가격축) 드래그/더블클릭/핀치 모두 프레임 단위로 실시간 동기화
-      chart.timeScale().subscribeVisibleLogicalRangeChange(() => kickSync(260));
-      const onDown = () => { pointerDown = true; kickSync(300); };
-      const onMove = () => { if (pointerDown) kickSync(200); };
-      const onUp = () => { if (pointerDown) { pointerDown = false; kickSync(350); } };
-      const onTouchMove = () => kickSync(260);
-      const onWheel = () => kickSync(260);
-      const onDbl = () => kickSync(400);
+      // X축 줌/스크롤 + Y축(우측 가격축) 드래그·더블클릭·핀치·휠 즉시 동기화
+      chart.timeScale().subscribeVisibleLogicalRangeChange(() => { checkAndDraw(); ensureWatch(false); });
+      const onDown = () => { pointerDown = true; ensureWatch(true); };
+      const onWinMove = () => { if (pointerDown) checkAndDraw(); };
+      const onUp = () => { if (pointerDown) { pointerDown = false; checkAndDraw(); ensureWatch(true); } };
+      const onWheel = () => { checkAndDraw(); ensureWatch(true); };
+      const onDbl = () => { checkAndDraw(); ensureWatch(true); };
       el.addEventListener('pointerdown', onDown, true);
-      el.addEventListener('pointermove', onMove, true);
+      el.addEventListener('mousedown', onDown, true);
       el.addEventListener('touchstart', onDown, { passive: true, capture: true });
-      el.addEventListener('touchmove', onTouchMove, { passive: true, capture: true });
       el.addEventListener('wheel', onWheel, { passive: true, capture: true });
       el.addEventListener('dblclick', onDbl, true);
+      window.addEventListener('pointermove', onWinMove, true);
+      window.addEventListener('mousemove', onWinMove, true);
+      window.addEventListener('touchmove', onWinMove, { passive: true, capture: true });
       window.addEventListener('pointerup', onUp, true);
+      window.addEventListener('mouseup', onUp, true);
       window.addEventListener('pointercancel', onUp, true);
       window.addEventListener('touchend', onUp, { passive: true, capture: true });
       cleanupFns.push(() => {
-        if (syncRaf) cancelAnimationFrame(syncRaf);
+        stopWatch();
+        try { io?.disconnect(); } catch {}
         el.removeEventListener('pointermove', onTipMove);
         el.removeEventListener('pointerleave', onTipLeave);
         el.removeEventListener('click', onTipClick);
         el.removeEventListener('pointerdown', onDown, true);
-        el.removeEventListener('pointermove', onMove, true);
+        el.removeEventListener('mousedown', onDown, true);
         el.removeEventListener('touchstart', onDown, true);
-        el.removeEventListener('touchmove', onTouchMove, true);
         el.removeEventListener('wheel', onWheel, true);
         el.removeEventListener('dblclick', onDbl, true);
+        window.removeEventListener('pointermove', onWinMove, true);
+        window.removeEventListener('mousemove', onWinMove, true);
+        window.removeEventListener('touchmove', onWinMove, true);
         window.removeEventListener('pointerup', onUp, true);
+        window.removeEventListener('mouseup', onUp, true);
         window.removeEventListener('pointercancel', onUp, true);
         window.removeEventListener('touchend', onUp, true);
       });
 
       chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, bars.length - visibleN), to: bars.length + 5 });
-      kickSync(360);
+      ensureWatch(true);
 
       let lastW = w;
       const resizeIfNeeded = () => {
@@ -603,9 +689,9 @@
         if (nw > 40 && nw !== lastW) {
           lastW = nw;
           chart.applyOptions({ width: nw, height: h });
-          kickSync(240);
+          ensureWatch(true);
         } else if (nw > 40) {
-          kickSync(120);
+          ensureWatch(true);
         }
       };
 
@@ -624,7 +710,10 @@
           hoverId = null;
           tipEl.classList.remove('show');
           syncHlines();
-          kickSync(240);
+          if (hasPreRangeShape(myLines)) {
+            window.CR_CHART?.ensure4yBars?.(() => { forceRedraw = true; checkAndDraw(); });
+          }
+          ensureWatch(true);
         },
         cleanup: () => cleanupFns.forEach(fn => fn()),
       });

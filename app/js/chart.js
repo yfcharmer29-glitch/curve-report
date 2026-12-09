@@ -69,7 +69,12 @@
     return out;
   }
 
-  function ensure4yBars() {
+  const wb4yReadyCbs = [];
+  function ensure4yBars(onReady) {
+    if (typeof onReady === 'function') {
+      if (wb4yState === 'ready') { try { onReady(); } catch (_) {} }
+      else wb4yReadyCbs.push(onReady);
+    }
     if (wb4yState !== 'idle') return;
     wb4yState = 'loading';
     fetch(WB_4Y_URL)
@@ -87,6 +92,10 @@
           wb4yDatesCache[sym] = mapped.map(b => b.time);
         }
         wb4yState = 'ready';
+        while (wb4yReadyCbs.length) {
+          const cb = wb4yReadyCbs.shift();
+          try { cb(); } catch (_) {}
+        }
         if (chart && ticker) {
           loadSeries();
           rebuildPriceLines();
@@ -97,7 +106,7 @@
           draw();
         }
       })
-      .catch(() => { wb4yState = 'failed'; });
+      .catch(() => { wb4yState = 'failed'; wb4yReadyCbs.length = 0; });
   }
 
   // 4년치·1년치 일봉/주봉 공용 날짜 ↔ 논리 인덱스 변환 (차트 좌측 경계 이전·휴장일·미래 연장선 100% 정합)
@@ -2677,6 +2686,7 @@
     normalizeTimeVal,
     dateToLogical,
     get4yDates,
+    ensure4yBars,
     channelGeom,
     renderShapesToCanvas,
     hitTestShapes,
