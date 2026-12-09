@@ -19,7 +19,7 @@
     if (mapped !== l.ticker) { l.ticker = mapped; linesMigrated = true; }
     const norm = window.CR_CHART?.normalizeLine ? window.CR_CHART.normalizeLine(l) : l;
     if (!norm) return;
-    const sig = `${norm.ticker}|${norm.type}|${norm.price ?? ''}|${norm.top ?? ''}|${norm.bottom ?? ''}|${norm.p1?.time ?? ''}|${norm.p1?.price ?? ''}|${norm.p2?.time ?? ''}|${norm.p2?.price ?? ''}|${Array.isArray(norm.points) ? norm.points.map(p => `${p.time}:${p.price}`).join(',') : ''}`;
+    const sig = `${norm.ticker}|${norm.type}|${norm.price ?? ''}|${norm.top ?? ''}|${norm.bottom ?? ''}|${norm.p1?.time ?? ''}|${norm.p1?.price ?? ''}|${norm.p2?.time ?? ''}|${norm.p2?.price ?? ''}|${norm.p3?.time ?? ''}|${norm.p3?.price ?? ''}|${Array.isArray(norm.points) ? norm.points.map(p => `${p.time}:${p.price}`).join(',') : ''}`;
     if (seenKeys.has(sig)) { linesMigrated = true; return; }
     seenKeys.add(sig);
     loadedLines.push(norm);

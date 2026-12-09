@@ -349,6 +349,21 @@
       else if (last.close >= f618 && last.close <= f382) { status = '황금 되돌림 구간 (0.382~0.618)'; tone = 'up'; }
       return { status, tone, box_state: null, level: (hi + lo) / 2, distance_pct: pct(last.close, (hi + lo) / 2) };
     }
+    if (line.type === 'fibext' && line.p1 && line.p2 && line.p3) {
+      const p1 = line.p1.price, p2 = line.p2.price, p3 = line.p3.price;
+      const useLog = p1 > 0 && p2 > 0 && p3 > 0;
+      const lvl = (r) => useLog ? p3 * Math.pow(p2 / p1, r) : p3 + (p2 - p1) * r;
+      const upDir = p2 >= p1;
+      const lv100 = lvl(1), lv1618 = lvl(1.618);
+      const extRatio = useLog
+        ? (Math.log(p2 / p1) ? Math.log(Math.max(last.close, 1e-6) / p3) / Math.log(p2 / p1) : 0)
+        : ((p2 - p1) ? (last.close - p3) / (p2 - p1) : 0);
+      let status = `확장 ${extRatio.toFixed(2)} 구간`, tone = 'neutral';
+      if (upDir ? last.close >= lv1618 : last.close <= lv1618) { status = '1.618 확장 목표 도달'; tone = 'up'; }
+      else if (upDir ? last.close >= lv100 : last.close <= lv100) { status = '1.0 확장 구간 돌파'; tone = 'up'; }
+      else if (upDir ? last.close < p3 : last.close > p3) { status = '기점(0.0) 이탈'; tone = 'down'; }
+      return { status, tone, box_state: null, level: lv100, distance_pct: pct(last.close, lv100) };
+    }
     const lv = lineLevelAt(line, n, bDates), lvPrev = lineLevelAt(line, n - 1, bDates);
     const isInvalRole = roleId === 'invalidation';
     const isTargetRole = roleId === 'breakout' || roleId === 'target';

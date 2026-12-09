@@ -296,9 +296,10 @@
     l.ticker = E.resolveSymbol(l.ticker);
     const tLow = String(l.type || '').toLowerCase();
     l.type = LEGACY_TYPE_MAP[tLow] || tLow || 'hline';
-    l.color = l.color || TV_BLUE;
+    l.color = l.color || (l.type === 'fibext' ? FIB_EXT_GRAY : TV_BLUE);
     if (l.p1 && typeof l.p1 === 'object') l.p1 = { ...l.p1, time: normalizeTimeVal(l.p1.time), price: Number(l.p1.price) };
     if (l.p2 && typeof l.p2 === 'object') l.p2 = { ...l.p2, time: normalizeTimeVal(l.p2.time), price: Number(l.p2.price) };
+    if (l.p3 && typeof l.p3 === 'object') l.p3 = { ...l.p3, time: normalizeTimeVal(l.p3.time), price: Number(l.p3.price) };
     if (l.t1 !== undefined) l.t1 = normalizeTimeVal(l.t1);
     if (l.t2 !== undefined) l.t2 = normalizeTimeVal(l.t2);
     if (l.type === 'zone') {
@@ -502,8 +503,14 @@
   }
 
   const TV_BLUE = E.TV_BLUE || '#2962FF';
-  const COLORS = [TV_BLUE, '#1E3A5F', '#1D6F42', '#991B1B', '#9A6B2F', '#6B6B66', '#8B5FD6', '#191918'];
+  const FIB_EXT_GRAY = '#9B9A94';
+  const COLORS = [TV_BLUE, FIB_EXT_GRAY, '#1E3A5F', '#1D6F42', '#991B1B', '#9A6B2F', '#6B6B66', '#8B5FD6', '#191918'];
   const FIB_LEVELS = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
+  const FIB_EXT_LEVELS = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1, 1.272, 1.618, 2, 2.618];
+  const fibExtPrice = (p1p, p2p, p3p, lv, isLog) => {
+    if (isLog && p1p > 0 && p2p > 0 && p3p > 0) return p3p * Math.pow(p2p / p1p, lv);
+    return p3p + (p2p - p1p) * lv;
+  };
   const HINT = {
     none: '',
     hline: '수평선: 원하는 가격 높이를 한 번 클릭하세요. (Esc 취소)',
@@ -514,6 +521,7 @@
     zone: '구간 박스(FVG): 한쪽 모서리 → 반대쪽 모서리를 클릭하세요. (Esc 취소)',
     triangle: '삼각형 1/3: 첫 번째 꼭짓점을 클릭하세요. (총 3클릭 · Esc 취소)',
     fib: '피보나치: 시작점(저점/고점) → 끝점을 클릭하세요. (Esc 취소)',
+    fibext: '추세기반 피보나치 확장 1/3: 추세 시작점(1번 점)을 클릭하세요. (총 3클릭 · Esc 취소)',
     measure: '구간 측정: 시작점 → 끝점을 클릭하면 등락률과 봉 개수를 계산해요. (Esc 닫기)',
   };
 
@@ -534,7 +542,7 @@
     const found = (api.getLines() || []).find(l => l.id === id);
     return found ? normalizeLine(found) : null;
   };
-  const shapeColor = (l) => l.color || TV_BLUE;
+  const shapeColor = (l) => l.color || (l.type === 'fibext' ? FIB_EXT_GRAY : TV_BLUE);
 
   // 핵심 수정: 메인 차트 timeScale.visible=false일 때 LWC v4가 ts.width()=0을 반환하는 버그 원천 차단!
   function getPaneDims() {
@@ -1286,7 +1294,9 @@
     const id = 'ln_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
     const defaultRole = draft.type === 'triangle' ? 'convergence'
       : draft.type === 'zone' ? 'liquidity_fvg'
+      : draft.type === 'fibext' ? 'target'
       : 'support';
+    const defaultColor = draft.type === 'fibext' ? FIB_EXT_GRAY : TV_BLUE;
     const defaultWhipsaw = (draft.type === 'zone' || draft.type === 'triangle')
       ? '장중 이탈 후 당일 복귀는 휩쏘, 2일 연속 종가 이탈 시 무효'
       : '';
@@ -1294,7 +1304,7 @@
       id,
       created_at: new Date().toISOString().slice(0, 10),
       role: defaultRole,
-      color: TV_BLUE,
+      color: defaultColor,
       thesis_id: '',
       description: '',
       note: '',
@@ -1302,7 +1312,7 @@
       ...draft,
     };
     item.role = E.normalizeRole(item.role);
-    if (!item.color) item.color = TV_BLUE;
+    if (!item.color) item.color = defaultColor;
     if (item.description && !item.note) item.note = item.description.slice(0, 80);
     api.saveLines([...api.getLines(), item]);
     setTool('none');
@@ -1470,7 +1480,7 @@
     const col = shapeColor(l);
     bar.querySelectorAll('.fb-col').forEach(b => b.classList.toggle('active', b.dataset.fbc.toLowerCase() === col.toLowerCase()));
     const extBtn = document.getElementById('fbExtend');
-    const canExt = ['trend', 'ray', 'zone', 'channel', 'channel2'].includes(l.type);
+    const canExt = ['trend', 'ray', 'zone', 'channel', 'channel2', 'fib', 'fibext'].includes(l.type);
     extBtn.style.display = canExt ? '' : 'none';
     extBtn.classList.toggle('active', l.type === 'ray' || l.extend === true);
   }
@@ -1569,6 +1579,15 @@
       const x1 = X(l.p1.time), y1 = Y(l.p1.price), x2 = X(l.p2.time), y2 = Y(l.p2.price);
       if ([x1, y1, x2, y2].some(v => v === null)) return [];
       return [{ k: 'p1', x: x1, y: y1, cursor: 'grab' }, { k: 'p2', x: x2, y: y2, cursor: 'grab' }];
+    }
+    if (l.type === 'fibext' && l.p1 && l.p2 && l.p3) {
+      const x1 = X(l.p1.time), y1 = Y(l.p1.price), x2 = X(l.p2.time), y2 = Y(l.p2.price), x3 = X(l.p3.time), y3 = Y(l.p3.price);
+      if ([x1, y1, x2, y2, x3, y3].some(v => v === null)) return [];
+      return [
+        { k: 'p1', x: x1, y: y1, cursor: 'grab' },
+        { k: 'p2', x: x2, y: y2, cursor: 'grab' },
+        { k: 'p3', x: x3, y: y3, cursor: 'grab' },
+      ];
     }
     if (l.type === 'channel' || l.type === 'channel2') {
       const g = channelGeom(l, X, Y, paneW);
@@ -1684,6 +1703,20 @@
             }
           }
         }
+      } else if (l.type === 'fibext' && l.p1 && l.p2 && l.p3) {
+        const x1 = X(l.p1.time), y1 = Y(l.p1.price), x2 = X(l.p2.time), y2 = Y(l.p2.price), x3 = X(l.p3.time), y3 = Y(l.p3.price);
+        if (![x1, y1, x2, y2, x3, y3].some(v => v === null || !isFinite(v))) {
+          d = Math.min(ptSegDist(px, py, x1, y1, x2, y2), ptSegDist(px, py, x2, y2, x3, y3));
+          const lx = x3;
+          const rx = l.extend === false ? Math.max(x3 + 120, x1, x2, x3) : paneW;
+          if (px >= Math.min(lx, rx) - 4 && px <= Math.max(lx, rx) + 4) {
+            for (const lv of FIB_EXT_LEVELS) {
+              const pr = fibExtPrice(l.p1.price, l.p2.price, l.p3.price, lv, canLog);
+              const y = Y(pr);
+              if (y !== null && isFinite(y)) d = Math.min(d, Math.abs(py - y));
+            }
+          }
+        }
       }
       if (d < bestD) { bestD = d; best = l; }
     }
@@ -1788,6 +1821,10 @@
       } else if (d.type === 'trend' || d.type === 'ray' || d.type === 'fib') {
         if (drag.key === 'p1') d.p1 = { time: cur.time, price: cur.price };
         if (drag.key === 'p2') d.p2 = { time: cur.time, price: cur.price };
+      } else if (d.type === 'fibext') {
+        if (drag.key === 'p1') d.p1 = { time: cur.time, price: cur.price };
+        if (drag.key === 'p2') d.p2 = { time: cur.time, price: cur.price };
+        if (drag.key === 'p3') d.p3 = { time: cur.time, price: cur.price };
       } else if (d.type === 'channel' || d.type === 'channel2') {
         if (drag.key === 'p1') d.p1 = { time: cur.time, price: cur.price };
         else if (drag.key === 'p2') d.p2 = { time: cur.time, price: cur.price };
@@ -1833,9 +1870,12 @@
       // 몸통 통째로 이동 (로그 차트에서는 비율 이동으로 각도·폭 완벽 유지!)
       if (d.type === 'hline') {
         d.price = shiftPrice(o.price);
-      } else if (d.type === 'trend' || d.type === 'ray' || d.type === 'channel' || d.type === 'channel2' || d.type === 'fib') {
+      } else if (d.type === 'trend' || d.type === 'ray' || d.type === 'channel' || d.type === 'channel2' || d.type === 'fib' || d.type === 'fibext') {
         d.p1 = { time: shiftTime(o.p1.time), price: shiftPrice(o.p1.price) };
         d.p2 = { time: shiftTime(o.p2.time), price: shiftPrice(o.p2.price) };
+        if (d.type === 'fibext' && o.p3) {
+          d.p3 = { time: shiftTime(o.p3.time), price: shiftPrice(o.p3.price) };
+        }
         if ((d.type === 'channel' || d.type === 'channel2') && canLogShift && o.offset !== undefined) {
           d.offset = roundP(ticker, o.offset * mult);
         }
@@ -1896,6 +1936,25 @@
         const pts = pending.slice(0, 3).map(x => ({ time: x.time, price: x.price }));
         pending = [];
         createShape({ ticker, type: 'triangle', points: pts, role: 'convergence', color: TV_BLUE });
+      }
+      return;
+    }
+    if (tool === 'fibext') {
+      pending.push(p);
+      if (pending.length === 1) document.getElementById('tvModeBanner').textContent = '추세기반 피보나치 확장 2/3: 추세 끝점(2번 점)을 클릭하세요. (Esc 취소)';
+      else if (pending.length === 2) document.getElementById('tvModeBanner').textContent = '추세기반 피보나치 확장 3/3: 되돌림 끝점(3번 점)을 클릭하세요. (Esc 취소)';
+      else {
+        const [a, b, c] = pending; pending = [];
+        if (a.price === b.price) { alert('1번 점과 2번 점의 가격이 같으면 피보나치 확장을 계산할 수 없어요.'); return; }
+        createShape({
+          ticker, type: 'fibext',
+          p1: { time: a.time, price: a.price },
+          p2: { time: b.time, price: b.price },
+          p3: { time: c.time, price: c.price },
+          extend: true,
+          role: 'target',
+          color: FIB_EXT_GRAY,
+        });
       }
       return;
     }
@@ -2338,6 +2397,40 @@
             c2d.restore();
           }
         }
+      } else if (l.type === 'fibext' && l.p1 && l.p2 && l.p3) {
+        const x1 = Xd(l.p1.time), y1 = Y(l.p1.price);
+        const x2 = Xd(l.p2.time), y2 = Y(l.p2.price);
+        const x3 = Xd(l.p3.time), y3 = Y(l.p3.price);
+        if ([x1, y1, x2, y2, x3, y3].some(v => v === null || !isFinite(v))) continue;
+        // 1) 추세 기준선 2개 (p1 → p2 → p3) 연한 회색 점선
+        c2d.save();
+        c2d.strokeStyle = active ? col : hexA(col, 0.52);
+        c2d.lineWidth = active ? 1.4 : 1.1;
+        c2d.setLineDash([4, 3]);
+        c2d.beginPath(); c2d.moveTo(x1, y1); c2d.lineTo(x2, y2); c2d.lineTo(x3, y3); c2d.stroke();
+        c2d.setLineDash([]);
+        // 2) 확장 레벨 수평선 (기본 연한 회색 #9B9A94)
+        const lx = x3;
+        const rx = l.extend === false ? Math.max(x3 + 120, x1, x2, x3) : paneW;
+        for (const lv of FIB_EXT_LEVELS) {
+          const pr = fibExtPrice(l.p1.price, l.p2.price, l.p3.price, lv, canLog);
+          const y = Y(pr); if (y === null || !isFinite(y)) continue;
+          const isKey = lv === 0 || lv === 1 || lv === 1.618;
+          c2d.strokeStyle = active ? col : hexA(col, isKey ? 0.78 : 0.55);
+          c2d.lineWidth = isKey ? (active ? 1.7 : 1.3) : (active ? 1.3 : 1.0);
+          c2d.setLineDash(isKey ? [] : [3, 3]);
+          c2d.beginPath(); c2d.moveTo(lx, y); c2d.lineTo(rx, y); c2d.stroke();
+          if (lblOn) {
+            c2d.save();
+            c2d.setLineDash([]);
+            c2d.globalAlpha = active ? 1 : (isKey ? 0.82 : 0.68);
+            c2d.font = '10.5px Pretendard, Malgun Gothic, sans-serif';
+            c2d.fillStyle = col;
+            c2d.fillText(`${lv} (${E.fmtPrice(sym, pr)})`, Math.max(4, lx + 4), y - 3);
+            c2d.restore();
+          }
+        }
+        c2d.restore();
       }
 
       if (selId && l.id === selId && typeof getHandlesFn === 'function') {
@@ -2435,17 +2528,40 @@
       }
     }
 
-    // 새 도형 그리는 중 미리보기 (TradingView 시그니처 블루 #2962FF)
+    // 새 도형 그리는 중 미리보기 (기본 TradingView 블루 #2962FF · 피보 확장은 연한 회색 #9B9A94)
     if (hover && tool !== 'none' && tool !== 'measure') {
-      ctx.strokeStyle = TV_BLUE; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+      const prevCol = tool === 'fibext' ? FIB_EXT_GRAY : TV_BLUE;
+      ctx.strokeStyle = prevCol; ctx.lineWidth = tool === 'fibext' ? 1.5 : 2; ctx.setLineDash([5, 4]);
       const hx = Xi(hover.idx), hy = Y(hover.price);
       if (tool === 'hline' && hy !== null) { ctx.beginPath(); ctx.moveTo(0, hy); ctx.lineTo(paneW, hy); ctx.stroke(); }
       if (pending.length >= 1) {
         const a = pending[0], ax = Xi(a.idx), ay = Y(a.price);
         if (ax !== null && ay !== null && hx !== null && hy !== null) {
           if (pending.length === 1) {
-            if (tool === 'trend' || tool === 'ray' || tool === 'channel' || tool === 'channel2' || tool === 'triangle') { ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(hx, hy); ctx.stroke(); }
-            if (tool === 'zone' || tool === 'fib') { ctx.fillStyle = hexA(TV_BLUE, 0.12); ctx.fillRect(ax, ay, hx - ax, hy - ay); ctx.strokeRect(ax, ay, hx - ax, hy - ay); }
+            if (tool === 'trend' || tool === 'ray' || tool === 'channel' || tool === 'channel2' || tool === 'triangle' || tool === 'fibext') { ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(hx, hy); ctx.stroke(); }
+            if (tool === 'zone' || tool === 'fib') { ctx.fillStyle = hexA(prevCol, 0.12); ctx.fillRect(ax, ay, hx - ax, hy - ay); ctx.strokeRect(ax, ay, hx - ax, hy - ay); }
+          } else if (pending.length === 2 && tool === 'fibext') {
+            const b = pending[1], bx = Xi(b.idx), by = Y(b.price);
+            if (bx !== null && by !== null) {
+              ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.lineTo(hx, hy); ctx.stroke();
+              ctx.beginPath(); ctx.arc(bx, by, 4, 0, Math.PI * 2); ctx.fillStyle = prevCol; ctx.fill();
+              // 3번 점 이동 시 확장 레벨 실시간 미리보기
+              for (const lv of FIB_EXT_LEVELS) {
+                const pr = fibExtPrice(a.price, b.price, hover.price, lv, logMode);
+                const y = Y(pr);
+                if (y === null || !isFinite(y)) continue;
+                const isKey = lv === 0 || lv === 1 || lv === 1.618;
+                ctx.strokeStyle = hexA(prevCol, isKey ? 0.85 : 0.55);
+                ctx.lineWidth = isKey ? 1.4 : 1;
+                ctx.setLineDash(isKey ? [] : [3, 3]);
+                ctx.beginPath(); ctx.moveTo(hx, y); ctx.lineTo(paneW, y); ctx.stroke();
+                ctx.fillStyle = prevCol;
+                ctx.font = '10.5px Pretendard, Malgun Gothic, sans-serif';
+                ctx.fillText(`${lv} (${E.fmtPrice(ticker, pr)})`, Math.max(4, hx + 4), y - 3);
+              }
+              ctx.setLineDash([5, 4]);
+              ctx.strokeStyle = prevCol;
+            }
           } else if (pending.length === 2 && tool === 'triangle') {
             const b = pending[1], bx = Xi(b.idx), by = Y(b.price);
             if (bx !== null && by !== null) {
@@ -2471,7 +2587,7 @@
               }
             }
           }
-          ctx.beginPath(); ctx.arc(ax, ay, 4, 0, Math.PI * 2); ctx.fillStyle = TV_BLUE; ctx.fill();
+          ctx.beginPath(); ctx.arc(ax, ay, 4, 0, Math.PI * 2); ctx.fillStyle = prevCol; ctx.fill();
         }
       }
       ctx.setLineDash([]);
@@ -2625,6 +2741,7 @@
     document.getElementById('dlgTitle').textContent = `${state.editId ? '도형 상세 편집' : '새 ' + (U.TYPE_LABEL[d.type] || d.type)} · ${d.ticker}`;
     let desc = '';
     if (d.type === 'trend' || d.type === 'ray' || d.type === 'channel' || d.type === 'channel2' || d.type === 'fib') desc = `${d.p1.time} ${E.fmtPrice(d.ticker, d.p1.price)} → ${d.p2.time} ${E.fmtPrice(d.ticker, d.p2.price)}`;
+    if (d.type === 'fibext' && d.p1 && d.p2 && d.p3) desc = `P1(${d.p1.time} ${E.fmtPrice(d.ticker, d.p1.price)}) → P2(${d.p2.time} ${E.fmtPrice(d.ticker, d.p2.price)}) → P3(${d.p3.time} ${E.fmtPrice(d.ticker, d.p3.price)})`;
     if (d.type === 'zone') desc = `${d.t1} ~ ${d.t2} · ${E.fmtPrice(d.ticker, d.bottom)} ~ ${E.fmtPrice(d.ticker, d.top)}`;
     if (d.type === 'triangle' && Array.isArray(d.points)) desc = d.points.map((p, i) => `P${i + 1}(${p.time} ${E.fmtPrice(d.ticker, p.price)})`).join(' → ');
     document.getElementById('dlgDesc').textContent = desc;
@@ -2640,9 +2757,9 @@
     const whEl = document.getElementById('dlgWhipsaw');
     if (whEl) whEl.value = d.whipsaw_rule || '';
     document.getElementById('dlgDelete').style.display = state.editId ? '' : 'none';
-    const role = E.normalizeRole(d.role || (d.type === 'triangle' ? 'convergence' : d.type === 'zone' ? 'liquidity_fvg' : 'support'));
+    const role = E.normalizeRole(d.role || (d.type === 'triangle' ? 'convergence' : d.type === 'zone' ? 'liquidity_fvg' : d.type === 'fibext' ? 'target' : 'support'));
     dlg.querySelectorAll('input[name=role]').forEach(r => r.checked = r.value === role);
-    const col = (d.color || TV_BLUE).toUpperCase();
+    const col = (d.color || (d.type === 'fibext' ? FIB_EXT_GRAY : TV_BLUE)).toUpperCase();
     let matchedCol = false;
     dlg.querySelectorAll('input[name=color]').forEach(r => {
       const ok = r.value.toUpperCase() === col;

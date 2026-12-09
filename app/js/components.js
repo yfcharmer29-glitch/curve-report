@@ -13,7 +13,7 @@
   // 차트 작도 기본색: 트레이딩뷰 시그니처 블루 (#2962FF) + 7종 세분화 역할
   const TV_BLUE = E.TV_BLUE || '#2962FF';
   const ROLE_COLOR = Object.fromEntries((E.ROLE_DEFS || []).map(r => [r.id, r.color]));
-  const TYPE_LABEL = { hline: '수평선', trend: '추세선', ray: '연장 사선', channel: '평행 채널', channel2: '이중 채널', zone: '박스(FVG)', triangle: '삼각형', fib: '피보나치' };
+  const TYPE_LABEL = { hline: '수평선', trend: '추세선', ray: '연장 사선', channel: '평행 채널', channel2: '이중 채널', zone: '박스(FVG)', triangle: '삼각형', fib: '피보나치', fibext: '피보 확장' };
   const LIGHT_LABEL = { green: '양호', yellow: '주의', red: '경고' };
 
   const hexA = (hex, a) => {
@@ -436,6 +436,7 @@
         return arr.some(l =>
           (l.p1?.time && l.p1.time < firstD) ||
           (l.p2?.time && l.p2.time < firstD) ||
+          (l.p3?.time && l.p3.time < firstD) ||
           (l.t1 && l.t1 < firstD) ||
           (l.t2 && l.t2 < firstD) ||
           (Array.isArray(l.points) && l.points.some(pt => pt?.time && pt.time < firstD))
