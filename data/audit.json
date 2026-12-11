@@ -1,32 +1,62 @@
 {
-  "passed": true,
-  "rewrites": 1,
   "asof": "2026-12-11",
-  "writer_model": "opus",
-  "checks": [
-    { "name": "1. 수치 충돌 없음 (facts.json · sample_bundle.js 12/10 주식 종가 및 12/11 선물·매크로 전수 일치)", "ok": true },
-    { "name": "2. 한 문장 숫자 2개 이하 (1차 감사에서 7개 문장 분할 보완 후 위반 0건)", "ok": true },
-    { "name": "3. 매매 권유 금지어 미등장", "ok": true },
-    { "name": "4. 반증 기준 의무 (redteam 3건 invalidation_rule · rebuttal 5건 break_trigger 완비)", "ok": true },
-    { "name": "5. 돈값→신용→수급→주문 4단계 인과 정합성", "ok": true },
-    { "name": "6. 삭제 항목(100점 점수표·ICT 조정 중·PER 평가) 미등장", "ok": true },
-    { "name": "7. 채점 20건 미만(5건) '(표본 부족 · 참고용)' 병기", "ok": true },
-    { "name": "8. 역레포 1,000억 달러 미만 '잔액 소진(해석 제외)' 표기", "ok": true },
-    { "name": "9. 연속성·밀도 (01장 regime_brief 2단 태그·선물·주의/기다릴 것·연결문장 + counterview + 종목 4요소 완비)", "ok": true },
-    { "name": "10. 16대 매크로 근거 정합 (dxy 105.67 3M 100% · hy_oas 3.65% 3M 89% · vix 26.23 · net_liq 5.88T · breadth 3M 99% 일치)", "ok": true },
-    { "name": "11. 확증 편향 차단 (NQ=F 12/7 저점 이탈 반영 하락 추세 전환 · CRWD·PLTR WATCH_ONLY 강등 · AICREDIT·EXPORT 강화)", "ok": true },
-    { "name": "12. 방향 배타 & 매크로 전제 충돌 없음 (MAIN 1 · SUB 2 · WATCH_AXIS 1 · 모두 HIGHER_FOR_LONGER)", "ok": true },
-    { "name": "13. 사용자 박스 휩쏘·이탈 판정 정합성 (PANW BREAKOUT_UP 유지 · PWR BREACH_DAY1 1일차 경계 정확)", "ok": true },
-    { "name": "14. 상단 헤드라인(34자, 대시 없음) + 핵심 불릿 3줄(37·41·33자) 규격 통과", "ok": true },
-    { "name": "15. 차트 전체 폭 통일 (story_blocks 68개 내 chart_grid 0건, 전체 폭 chart_single 17개 순차 소환)", "ok": true },
-    { "name": "16. 사용자 작도 의도 소화·고도화 (원문 복붙·앵무새 인용 0건, ES=F·PANW·PWR·SMH 매크로·수급 결합)", "ok": true },
-    { "name": "17. 트랙 D(SPCX·ANT·SNDK·SKHY) 포착 및 동적 역할 판정(CRWD·PLTR 보류 전환 · 온도계 승격 조건 완비)", "ok": true },
-    { "name": "18. 시나리오 범위 일치(Scope Mismatch 0건) 및 관망 축(WATCH_AXIS) 분리 준수", "ok": true }
+  "audited_at": "2026-12-12T07:45:00",
+  "verdict": "PASS",
+  "passed": true,
+  "checks_ref": {
+    "market_date": "2026-12-11",
+    "narr_sha256": "79cd44e7946006df1de6bac37303b49bbbac0effd0c84da4e8c55b93c39c70cc",
+    "checked_at": "2026-12-12T07:40:15",
+    "passed": true,
+    "failures": []
+  },
+  "summary": "2026-12-11 Curve Report(data/narr.json)는 Python 기계 검사(checks.json passed=true, SHA-256 일치)와 독립 감사 17개 체크리스트를 모두 충족해 PASS 판정합니다. 모든 선물·종목·바구니·매크로 수치와 stale 날짜 표기(hy_oas 12/10, net_liq 12/09, icsa 12/05)가 facts.json·news.md와 정확히 일치하며, 새 1차 사실 없는 '강화' 억제, 사용자 작도 의도 고도화 및 휩쏘/이탈 정밀 판정(NQ=F·PANW·APP·U·PLTR·OKTA·PWR·US02Y), 방향 배타 및 업종 범위 일치가 엄격히 지켜졌습니다. 차단 사유는 없으며 문장 숫자 밀도·장부 채점 반영 시점 표기 등 비차단 경미 경고 5건만 기록합니다.",
+  "issues": [
+    {
+      "id": "AUD_W01",
+      "check_no": 2,
+      "severity": "warning",
+      "location": "story_blocks[61], story_blocks[67], story_blocks[54].break_trigger, story_blocks[69].invalidation_rule, line_feedback(8건), closing.prediction_note",
+      "detail": "본문 전체(약 200문장 이상)는 한 문장 숫자 2개 이하 원칙을 충실히 따르고 대시보드식 나열은 없으나, 본문 2문장(AVGO +8.72%·$350.80·$334.60, ANT $97.17·$128.27·-5.17%)과 다중 폐기 조건·line_feedback 툴팁 문장(종가·기준선·이격% 3개 병기)에 숫자 3개가 들어간 사례가 있습니다. 헌법 제1조 3항의 가독성 취지상 차단 사유는 아니나 향후 문장 분리 시 더 매끄러워집니다."
+    },
+    {
+      "id": "AUD_W02",
+      "check_no": 1,
+      "severity": "warning",
+      "location": "closing.prediction_note, thesis.changed_from_yesterday[3], story_blocks[15](일정표)",
+      "detail": "closing.prediction_note는 ledger.json(12/10 기준)의 Python 계산 성적('적중률 80%, 5건 중 4건 · 표본 부족 · 참고용')을 임의 재계산 없이 그대로 인용해 헌법 제5조 4항을 지켰습니다. 다만 바로 뒤 문장에서 '새로 적중 처리된 주장 2건(ABNB·SMH), 진행 중 10건'을 병기하면서 주간 예측과 달리 '아직 Python 장부 반영 전'이라는 시점 구분을 명시하지 않아 표면상 5건/11건(ledger.json)과 2건/10건의 시차가 보입니다. 또한 12/15 일정표 행에 ledger.json 진행 중 주장 CL_20261208_02(CRWD 50일선 $244.24)가 생략됐습니다."
+    },
+    {
+      "id": "AUD_W03",
+      "check_no": 1,
+      "severity": "warning",
+      "location": "story_blocks[23], line_feedback.ln_mxfupg05u80, story_blocks[41], line_feedback.ln_mxfulk79g5o",
+      "detail": "facts.json의 부호 있는 distance_pct(-5.56%, -5.90%)를 그대로 인용하면서 주어를 선으로 두어 '그 선은 지금 $452.18로, 종가보다 -5.56% 위예요' / '단기 지지선($245.92)은 종가보다 -5.90% 위로 멀어졌어요'처럼 음수 부호와 '위'가 이중 표기됐습니다. 수치는 정확하나 '종가가 그 선보다 -5.56% 아래'로 쓰는 편이 명확합니다."
+    },
+    {
+      "id": "AUD_W04",
+      "check_no": 13,
+      "severity": "warning",
+      "location": "thesis.changed_from_yesterday[2], story_blocks[65]",
+      "detail": "PWR은 TH_SUB_POWER가 12/8 이미 아카이브된 상태(linked_thesis_id: null)이며 철회선($641.08) 2거래일 연속 종가 이탈(INVALIDATED)을 명확히 인정해 시나리오를 변명·유지하지 않았습니다. 다만 changed[2]에서는 어제의 '제외 권고로 내린다' 문구를 인용한 반면 block[65]에서는 트랙 C 사용자 작도 잔존을 이유로 [보류 · 이탈 확정]을 유지하고 $574.75 이탈 시 추적 중단을 권고해 문구상 약간의 긴장이 있습니다."
+    },
+    {
+      "id": "AUD_W05",
+      "check_no": 16,
+      "severity": "warning",
+      "location": "story_blocks[67], citations[5]",
+      "detail": "facts.track_d_candidates 3종 중 거래대금 최상위 초대형주 SPCX(#3, $31.78B)와 ANT(#5, $16.77B)는 04장·자금 지도에 충실히 반영됐고, SNDK(#14, 1M -26.22%, ledger.json PRUNE)는 출처 [6]에만 언급됐습니다. 본문 04장에 SNDK PRUNE 유지 사유 1문장을 추가하면 트랙 D 3종 커버리지가 완결됩니다."
+    }
   ],
-  "summary_table": [
-    { "stage": "1. 수집 · 계산", "model": "Python 자동 계산 (collect.py)", "result": "12/10 주식·12/11 선물 4종·16대 매크로·트랙 D 3종·선 4개 판독", "note": "PANW BREAKOUT_UP(+9.51%) · PWR BREACH_DAY1 ($598.57 < $638.22)" },
-    { "stage": "2. 뉴스 · 판정", "model": "Gemini 4 Neon", "result": "Tier 1 확인 5건 · Tier 2 경보 1건 · 스트레스 테스트 13건 · 배타/범위 PASS", "note": "Nscale 8GW 중단(AICREDIT 강화) · NVDA 청문회(EXPORT 강화) · CRWD/PLTR 보류" },
-    { "stage": "3. 집필", "model": "Claude Pro Opus (원샷 집필)", "result": "story_blocks 68개 · writer_model='opus' 완성 (436.8s)", "note": "1턴 원샷 생성 · 7종 블록·전체 폭 chart_single 통일" },
-    { "stage": "4. 독립 감사 · 장부 갱신", "model": "Gemini 4 Neon + Python", "result": "통과 (1회 문장 분할 보완) · 원장·날짜별 보관함·웹 번들 동기화", "note": "18개 항목 전부 PASS · 금지어/차트분할/범위오류 0건" }
+  "verified_items": [
+    "C1~C3/Python 검사 연동: checks.json passed=true, failures=[], market_date=2026-12-11, narr.json SHA-256(79cd44e7...) 완전 일치 확인",
+    "수치 팩트 정합성(#1): 4대 선물(NQ=F 26,348.50 +1.28%, ES=F 7,082.75 +0.42%, YM=F -0.17%, RTY=F -0.18%), 자금 지도 16종목 종가·등락·SPY 초과수익, 바구니 중앙값(보안 -0.38%p/-6.46%p, 플랫폼 +1.09%p/+8.34%p), 업종 흐름(Semiconductors +4.59% $122.44B, Airlines +8.63%, XLE -4.81%, DELL -8.85%), 계산 이격률(NQ=F 200MA -7.30%, PANW 20MA +12.52%, FTNT 20MA +17.18%, APP 20MA +11.18%, AVGO→200MA +4.64%, HYG/IEF 채널 15.3%, CRWV 채널 15.5%, ANT 공모가 대비 +46.47%) 모두 facts.json·news.md와 오차 없이 일치",
+    "매크로 근거 및 stale 날짜 정합(#5, #10): 16대 아틀라스 방향·수치 일치(WTI $76.95 -6.06%/-11.07% 1M, 구리 -12.5% 1M, be10y 2.09%, us02y 4.74% 고점 -18bp, us10y 4.88%, fed_gap +0.37%p, yc_10_2 +0.14%p, VIX 23.25pt -11.36%, DXY 105.49pt, breadth 30.05pt 95%, smh_rs 60.55pt +3.01% 11%), stale 지표(hy_oas 3.76% 12/10 기준, net_liq 5.88조 달러 12/09 기준, icsa 193.0K 12/05 기준) 모든 인용 지점에 기준일 정확히 병기, 돈값→신용(빨간불)→수급(보통)→주문(빨간불)→신호판 '대기' 인과 일관",
+    "금지어·삭제 항목·역레포·표본 표기(#3, #6, #7, #8): 매매 지시·권유어 0건(사용자 규칙 적용은 사용자 몫 명시), 100점 점수표·ICT 조정 중 목록·PER 평가 0건, RRP($0.94B) '잔액 소진(해석 제외)' 표기 및 변화율 미해석, 채점 5건(<20건) 및 주간 0건에 '(표본 부족 · 참고용)' 정확히 병기",
+    "반증 기준 및 억지 반박 차단(#4, #11): redteam 3건(SMH·ABNB·APP) 모두 구체적 차트 폐기 조건(invalidation_rule) 구비, Tier B rebuttal 5건(RATEPEAK·EPS·ORDERS·CASH_PLATFORM_ACCEL·AICREDIT) 모두 counter_evidence·rebuttal·break_trigger 구비, 새 1차 사실 없는 '강화' 0건(MAIN·SUB 모두 '유지', PANW -0.10%p 약세 시 '버텼다' 왜곡 표현 없음), slowdown·ratepeak('나쁜 고점') 전제 경보 정면 반영",
+    "연속성·밀도 및 헤드라인 규격(#9, #14): 01장 regime_brief(2단 태그 '하락 중 기술적 반등' / '경계(신용 압박)', NQ=F·ES=F 전체 폭 차트, chart_grid 0건, caution 4건, wait_for 4건, 02장 연결 bridge_next), counterview 반론 + breadth/icsa macro_strip, 인용 각주 [1]~[8] 전수 매칭, thesis.headline 28자(≤40자, 대시/숫자나열 없음), headline_bullets 정확히 3개(33·34·36자, 각 ≤45자)",
+    "방향 배타·업종 범위·WATCH_AXIS 분리(#12, #17): ledger.exclusivity_check.passed=true, ledger.scope_check.passed=true(mismatches=[]), 동일 섹터 LONG/SHORT 충돌 및 매크로 전제 충돌 없음(4개 활성 축 모두 HIGHER_FOR_LONGER + 나쁜 고점 경보 공유), 관망 축 반도체(TH_SUB_SEMI_WAIT)는 WATCH_AXIS로 정상 분리",
+    "사용자 작도 의도 고도화 및 휩쏘/이탈 정합(#13, #15): NQ=F 하락 저항선(+1.54% BREAKOUT_UP)·쌍바닥 넥라인(-0.01% 문턱), ES=F 7,450(-4.93%), US02Y 대칭선(INVALIDATED/지지선), US10Y 하락 추세선, PANW 지지 박스(+4.42%)·전고점 $432.33, APP 어센딩 상단(+2.09% BREAKOUT_UP), U 삼각수렴(NEAR_APEX 5거래일·5.14%), PLTR 삼각형 BREAKDOWN(무효 인정) vs 손절선 WHIPSAW_RECOVERED(성급 철회 방지), OKTA 장기 추세선 BREACH_DAY1(2일차 확인 대기), PWR 철회선 INVALIDATED 확정 등 모든 기하학 상태를 앵무새 복붙 없이 매크로·수급 논리로 고도화",
+    "트랙 D 및 동적 역할 정합(#16): 거래대금 최상위 신규 상장주 SPCX(#3)·ANT(#5) 온도계 반영 및 승격 조건 명시, ledger.json 내 모든 THERMOMETER(15종) upgrade_trigger 누락 0건, LONG_ACTIONABLE·SHORT_ACTIONABLE 배타 충돌 0건"
   ]
 }

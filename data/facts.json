@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-11",
-  "market_date": "2026-12-10",
+  "date": "2026-12-12",
+  "market_date": "2026-12-11",
   "note": "주식은 12/3 종가, 선물·금리·코인은 12/4 봉까지",
   "benchmark": "ES=F",
   "macro": {
@@ -14,41 +14,91 @@
       "display": "잔액 소진(해석 제외)"
     },
     "inflection": {
-      "triggered": true,
-      "reasons": [
-        "11월 비농업 고용 -6,000명 역성장 · 나스닥 선물(NQ=F) -2.64% 급락",
-        "엔비디아 10-Q 제출 지연·OpenAI 매출 둔화 보도로 SMH $440.79 하락 · 시장 확산도(RSP/SPY) 3개월 100% 도달"
-      ]
+      "asof": "2026-12-11",
+      "triggered": false,
+      "reasons": [],
+      "source": "collect.py"
+    },
+    "slowdown": {
+      "on": true,
+      "label": "⚠ 경기 둔화 · 이익 하방 주의",
+      "chg_1m": {
+        "wti": -11.07,
+        "copper": -12.51,
+        "be10y": -0.11,
+        "us02y": 0.01
+      },
+      "conditions": {
+        "wti_1m_le_-10pct": true,
+        "copper_1m_le_-10pct": true,
+        "be10y_1m_down": true,
+        "us02y_1m_up": true
+      },
+      "rule": "WTI·구리 한 달 함께 −10% 이하 + 10년 기대물가 한 달 하락 + 2년물 한 달 상승 (r34 문턱 그대로)"
+    },
+    "ratepeak": {
+      "branch": "나쁜 고점",
+      "us02y_off_60d_high_bp": 18.0,
+      "us02y_60d_high": 4.92,
+      "hy_oas_1m_bp": 46.0,
+      "copper_1m_pct": -12.51,
+      "fed_turn": false,
+      "premise_alert": true,
+      "rule": "2년물이 60일 고점보다 15bp 넘게 내려오면 고점 후보 → 가산금리 축소+구리 상승=좋은 고점, 가산금리 확대+구리 하락=나쁜 고점, 그 밖=섞임. 연준 신호 '돌아섬'도 전제 경보 (r35 요약 정의 · 사용자 확인 필요)"
     }
   },
   "signals": [
     {
       "key": "rate",
       "label": "돈값",
-      "sub": "고용 -6K · 2년물",
+      "state": "보통",
+      "sub": "2년물−3개월물 +0.37%p",
+      "note": "한 달 -0.06%p · 2년물 4.74% (한 달 +1bp)",
+      "value": 0.37,
+      "basis_asof": "2026-12-11",
+      "rule": "돌아섬: 격차 0.10%p 이하 또는 2년물 한 달 −25bp 이하 / 좋아지는 중: 한 달 −0.10%p 이하 / 나빠지는 중: 한 달 +0.10%p 이상",
       "light": "yellow",
-      "note": "11월 고용 역성장 · 금리 숨고르기"
+      "asof": "2026-12-11",
+      "source": "collect.py"
     },
     {
       "key": "credit",
       "label": "신용",
-      "sub": "AI 부채·매출 경계",
-      "light": "yellow",
-      "note": "HY OAS 보합 vs AI 채권·OpenAI 경계"
+      "state": "나빠지는 중",
+      "sub": "HYG/IEF 0.8298 (-0.01%)",
+      "note": "60일 저점보다 +0.00% · 20일 평균 0.8394 · 가산금리 3.76% (12/10 기준)",
+      "value": 0.8298,
+      "basis_asof": "2026-12-11",
+      "basis": "HYG/IEF",
+      "rule": "당일 HYG÷IEF로 판정(임시 환산값): 돌아섬 = 60일 저점보다 1.1% 넘게 오르고 20일 평균 위 / 좋아지는 중 = 0.55% 넘게 / 나빠지는 중 = 저점에서 0.11% 안 또는 가산금리 5% 이상",
+      "light": "red",
+      "asof": "2026-12-11",
+      "source": "collect.py"
     },
     {
       "key": "flow",
       "label": "수급",
-      "sub": "확산도 3M 100%",
+      "state": "보통",
+      "sub": "SMH $427.03",
+      "note": "60일 종가 저점 $400.06 · 저점 뒤 반등 고점 $469.17",
+      "value": 427.03,
+      "basis_asof": "2026-12-11",
+      "rule": "돌아섬: 60일 저점 뒤 반등 고점을 종가로 넘음 / 나빠지는 중: 60일 종가 저점을 새로 씀",
       "light": "yellow",
-      "note": "반도체 급락 · 비AI 실적으로 확산"
+      "asof": "2026-12-11",
+      "source": "collect.py"
     },
     {
       "key": "order",
       "label": "주문",
-      "sub": "NVDA 10-Q 지연",
+      "state": "나빠지는 중",
+      "sub": "주문 가설 '약화'",
+      "note": "빅테크 자체 ASIC 주문은 살아 있으나 12/10 영국 Nscale의 앤트로픽 8GW 데이터센터 공사 일시 중단으로 네오클라우드·연구소 발주 ",
+      "basis_asof": "2026-12-10",
+      "rule": "나빠지는 중: 장부의 '주문은 아직 살아 있다(orders)' 가설이 약화·깨짐",
       "light": "red",
-      "note": "SMH $440.79 이탈 · 실적 검증 구간"
+      "asof": "2026-12-11",
+      "source": "collect.py"
     }
   ],
   "sectors": [
@@ -1923,376 +1973,6 @@
       "ma200": 151.31
     }
   },
-  "predictions": [
-    {
-      "id": "p1203-2",
-      "ticker": "SMH",
-      "claim": "SMH는 12/10 종가가 오늘 종가 469.17 아래예요. 12/9 인상 뒤에도 반등마다 매물이 나온다는 뜻이에요.",
-      "level": 469.17,
-      "dir": "below",
-      "prob": 55,
-      "made": "2026-12-03",
-      "expires": "2026-12-10",
-      "auto_grade": true,
-      "result": "진행중",
-      "memo": ""
-    },
-    {
-      "id": "p1203-1",
-      "ticker": "PANW",
-      "claim": "PANW는 12/17 종가가 급등 전 종가 404.58 위예요. 경고 재료가 하루치로 꺼지지는 않는다는 뜻이에요.",
-      "level": 404.58,
-      "dir": "above",
-      "prob": 60,
-      "made": "2026-12-03",
-      "expires": "2026-12-17",
-      "auto_grade": true,
-      "result": "진행중",
-      "memo": ""
-    },
-    {
-      "id": "p1202-2",
-      "ticker": "-",
-      "claim": "12/18까지 엔비디아 칩 수출을 넓게 막는 새 법안·행정 조치는 나오지 않아요.",
-      "level": null,
-      "dir": null,
-      "prob": 60,
-      "made": "2026-12-02",
-      "expires": "2026-12-18",
-      "auto_grade": false,
-      "result": "진행중",
-      "memo": ""
-    },
-    {
-      "id": "p1202-1",
-      "ticker": "PWR",
-      "claim": "PWR은 12/9 종가가 200일선 위예요. 전력·시공 반등이 하루치가 아니라는 뜻이에요.",
-      "level": null,
-      "dir": "above",
-      "prob": 60,
-      "made": "2026-12-02",
-      "expires": "2026-12-09",
-      "auto_grade": true,
-      "result": "진행중",
-      "memo": ""
-    },
-    {
-      "id": "p1201-2",
-      "ticker": "SMH",
-      "claim": "SMH는 12/18 종가가 480 아래예요. 12/9 인상 뒤에도 돈값이 반등의 천장이라는 뜻이에요.",
-      "level": 480,
-      "dir": "below",
-      "prob": 65,
-      "made": "2026-12-01",
-      "expires": "2026-12-18",
-      "auto_grade": true,
-      "result": "진행중",
-      "memo": ""
-    },
-    {
-      "id": "p1201-1",
-      "ticker": "TXN",
-      "claim": "TXN은 12/11 종가가 200일선 위예요. 아날로그 온도계는 반도체 줄다리기 속에서도 버틴다는 뜻이에요.",
-      "level": null,
-      "dir": "above",
-      "prob": 70,
-      "made": "2026-12-01",
-      "expires": "2026-12-11",
-      "auto_grade": true,
-      "result": "진행중",
-      "memo": ""
-    },
-    {
-      "id": "p1130-2",
-      "ticker": "-",
-      "claim": "12/11까지 네오클라우드·데이터센터 회사의 차입 실패나 약정 위반 보도는 나오지 않아요.",
-      "level": null,
-      "dir": null,
-      "prob": 70,
-      "made": "2026-11-30",
-      "expires": "2026-12-11",
-      "auto_grade": false,
-      "result": "진행중",
-      "memo": ""
-    },
-    {
-      "id": "p1130-1",
-      "ticker": "PANW",
-      "claim": "PANW는 12/8 종가가 오늘 종가 403.96 아래예요. 입증 안 된 재료로 오른 폭은 지키기 어렵다는 뜻이에요.",
-      "level": 403.96,
-      "dir": "below",
-      "prob": 60,
-      "made": "2026-11-30",
-      "expires": "2026-12-08",
-      "auto_grade": true,
-      "result": "진행중",
-      "memo": ""
-    },
-    {
-      "id": "w1127-3",
-      "ticker": "MU",
-      "claim": "[주간] MU는 12/11 종가가 200일선 아래예요. 메모리는 부족 폭이 줄어 반등해도 200일선이 멀다는 뜻이에요.",
-      "level": null,
-      "dir": "below",
-      "prob": 80,
-      "made": "2026-11-28",
-      "expires": "2026-12-11",
-      "auto_grade": true,
-      "result": "진행중",
-      "memo": ""
-    },
-    {
-      "id": "w1127-2",
-      "ticker": "QQQ",
-      "claim": "[주간] QQQ는 12/11 종가가 200일선 아래예요. 연준이 올리는 동안 기술주 값은 다시 매겨지는 중이라는 뜻이에요.",
-      "level": null,
-      "dir": "below",
-      "prob": 65,
-      "made": "2026-11-28",
-      "expires": "2026-12-11",
-      "auto_grade": true,
-      "result": "진행중",
-      "memo": ""
-    },
-    {
-      "id": "w1127-1",
-      "ticker": "BAMLH0A0HYM2",
-      "claim": "[주간] 하이일드 가산금리는 12/11에도 340bp 위예요. 주식이 올라도 빚의 값은 쉽게 내려오지 않는다는 뜻이에요.",
-      "level": 3.4,
-      "dir": "above",
-      "prob": 85,
-      "made": "2026-11-28",
-      "expires": "2026-12-11",
-      "auto_grade": true,
-      "result": "진행중",
-      "memo": ""
-    },
-    {
-      "id": "p1127-2",
-      "ticker": "-",
-      "claim": "스노우플레이크 12월 초 실적에서 3분기 제품 매출이 회사 범위(15.88억~15.93억 달러) 이상이에요.",
-      "level": null,
-      "dir": null,
-      "prob": 65,
-      "made": "2026-11-27",
-      "expires": "2026-12-04",
-      "auto_grade": false,
-      "result": "적중",
-      "memo": "3분기 제품매출은 16.8억 달러로 회사 범위 위였어요.[[snow_1203]]"
-    },
-    {
-      "id": "p1127-1",
-      "ticker": "SMH",
-      "claim": "SMH는 12/11 종가가 480 아래예요. 신용이 그대로인 동안 반등은 반등 고점에서 막힌다는 뜻이에요.",
-      "level": 480,
-      "dir": "below",
-      "prob": 70,
-      "made": "2026-11-27",
-      "expires": "2026-12-11",
-      "auto_grade": true,
-      "result": "진행중",
-      "memo": ""
-    },
-    {
-      "id": "p1125-2",
-      "ticker": "-",
-      "claim": "12/1 발표되는 한국 11월 반도체 수출은 1년 전보다 늘어 1~20일 흐름을 이어요.",
-      "level": null,
-      "dir": null,
-      "prob": 85,
-      "made": "2026-11-25",
-      "expires": "2026-12-01",
-      "auto_grade": false,
-      "result": "보류",
-      "memo": "11월 전체 수출 수치는 아직 확인하지 못했어요. 1~20일 반도체는 거의 4배였어요.[[orders_korea]]"
-    },
-    {
-      "id": "p1125-1",
-      "ticker": "SMH",
-      "claim": "SMH는 12/8 종가가 393.9(11/25 장중 저점) 위예요. 신용으로 번지는 길은 아직 아니라는 뜻이에요.",
-      "level": 393.9,
-      "dir": "above",
-      "prob": 65,
-      "made": "2026-11-25",
-      "expires": "2026-12-08",
-      "auto_grade": true,
-      "result": "진행중",
-      "memo": ""
-    },
-    {
-      "id": "p1124-2",
-      "ticker": "ABNB",
-      "claim": "ABNB는 12/8 종가가 손절선 164 위예요. 실제로 버는 쪽에 받치는 매수가 있다는 뜻이에요.",
-      "level": 164,
-      "dir": "above",
-      "prob": 65,
-      "made": "2026-11-24",
-      "expires": "2026-12-08",
-      "auto_grade": true,
-      "result": "진행중",
-      "memo": ""
-    },
-    {
-      "id": "p1124-1",
-      "ticker": "SMH",
-      "claim": "SMH는 12/8 종가가 오늘 종가 426.75보다 낮아요. 반등마다 매물이 나온다는 뜻이에요.",
-      "level": 426.75,
-      "dir": "below",
-      "prob": 55,
-      "made": "2026-11-24",
-      "expires": "2026-12-08",
-      "auto_grade": true,
-      "result": "진행중",
-      "memo": ""
-    },
-    {
-      "id": "p1123-2",
-      "ticker": "PWR",
-      "claim": "PWR은 12/4에도 200일선 아래에서 마감해요. 전력·시공은 반도체보다 늦게 돌아와요.",
-      "level": null,
-      "dir": "below",
-      "prob": 60,
-      "made": "2026-11-23",
-      "expires": "2026-12-04",
-      "auto_grade": true,
-      "result": "진행중",
-      "memo": ""
-    },
-    {
-      "id": "p1123-1",
-      "ticker": "SMH",
-      "claim": "SMH는 12/1 종가가 오늘 종가 460.18보다 낮아요. 오늘은 기계적 반등이었다는 뜻이에요.",
-      "level": 460.18,
-      "dir": "below",
-      "prob": 55,
-      "made": "2026-11-23",
-      "expires": "2026-12-01",
-      "auto_grade": true,
-      "result": "오답",
-      "memo": "SMH 12-01 종가 467.13 · 기준 460.18"
-    },
-    {
-      "id": "w1120-3",
-      "ticker": "BAMLH0A0HYM2",
-      "claim": "[주간] 하이일드 가산금리는 11/27에도 340bp 위예요. 주식이 반등해도 신용은 바로 좋아지지 않는다는 뜻이에요.",
-      "level": 3.4,
-      "dir": "above",
-      "prob": 75,
-      "made": "2026-11-21",
-      "expires": "2026-11-27",
-      "auto_grade": true,
-      "result": "적중",
-      "memo": "BAMLH0A0HYM2 11-27 종가 3.68 · 기준 3.40"
-    },
-    {
-      "id": "w1120-2",
-      "ticker": "VIX",
-      "claim": "[주간] VIX는 11/27 종가가 30 아래예요. 겁이 한풀 가라앉는다는 뜻이에요.",
-      "level": 30,
-      "dir": "below",
-      "prob": 60,
-      "made": "2026-11-21",
-      "expires": "2026-11-27",
-      "auto_grade": true,
-      "result": "적중",
-      "memo": "VIX 11-27 종가 23.81 · 기준 30.00"
-    },
-    {
-      "id": "w1120-1",
-      "ticker": "SMH",
-      "claim": "[주간] SMH는 11/27 종가가 금요일 종가(400.06)보다 높아요. 늘어진 뒤의 반등이 나온다는 뜻이에요.",
-      "level": 400.07,
-      "dir": "above",
-      "prob": 60,
-      "made": "2026-11-21",
-      "expires": "2026-11-27",
-      "auto_grade": true,
-      "result": "적중",
-      "memo": "SMH 11-27 종가 440.06 · 기준 400.07"
-    },
-    {
-      "id": "p1120-3",
-      "ticker": "TXN",
-      "claim": "TXN은 12/4에도 200일선 아래에서 마감해요.",
-      "level": null,
-      "dir": "below",
-      "prob": 60,
-      "made": "2026-11-20",
-      "expires": "2026-12-04",
-      "auto_grade": true,
-      "result": "진행중",
-      "memo": ""
-    },
-    {
-      "id": "p1120-2",
-      "ticker": "SMH",
-      "claim": "SMH는 12/4 종가가 금요일 종가(400.06)보다 낮아요.",
-      "level": 400.06,
-      "dir": "below",
-      "prob": 60,
-      "made": "2026-11-20",
-      "expires": "2026-12-04",
-      "auto_grade": true,
-      "result": "진행중",
-      "memo": ""
-    },
-    {
-      "id": "p1120-1",
-      "ticker": "SMH",
-      "claim": "SMH는 12/4 종가가 480 아래예요(반등해도 되돌림에 그쳐요).",
-      "level": 480,
-      "dir": "below",
-      "prob": 80,
-      "made": "2026-11-20",
-      "expires": "2026-12-04",
-      "auto_grade": true,
-      "result": "진행중",
-      "memo": ""
-    },
-    {
-      "id": "p1119-3",
-      "ticker": "-",
-      "claim": "연준은 12/9 회의에서 금리를 0.25%p 올려요.",
-      "level": null,
-      "dir": null,
-      "prob": 90,
-      "made": "2026-11-19",
-      "expires": "2026-12-09",
-      "auto_grade": false,
-      "result": "진행중",
-      "memo": ""
-    },
-    {
-      "id": "p1119-2",
-      "ticker": "TXN",
-      "claim": "TXN은 12/4에도 200일선 위에서 마감해요.",
-      "level": null,
-      "dir": "above",
-      "prob": 70,
-      "made": "2026-11-19",
-      "expires": "2026-12-04",
-      "auto_grade": true,
-      "result": "진행중",
-      "memo": ""
-    },
-    {
-      "id": "p1119-1",
-      "ticker": "SMH",
-      "claim": "SMH는 11/27 종가가 469.9(11/19 종가 +5%) 아래예요. 반등해도 매물에 막힌다는 뜻이에요.",
-      "level": 469.9,
-      "dir": "below",
-      "prob": 65,
-      "made": "2026-11-19",
-      "expires": "2026-11-27",
-      "auto_grade": true,
-      "result": "적중",
-      "memo": "SMH 11-27 종가 440.06 · 기준 469.90"
-    }
-  ],
-  "track_record": {
-    "graded": 6,
-    "hit": 5
-  },
   "macro_atlas": {
     "asof": "2026-12-11",
     "count": 16,
@@ -2301,28 +1981,20 @@
         "id": "us02y",
         "axis": "rate",
         "name": "미 2년물 금리",
-        "asof": "2026-12-09",
-        "value": 4.78,
+        "asof": "2026-12-11",
+        "value": 4.74,
         "unit": "%",
         "dec": 2,
-        "chg_1m": 0.27,
+        "chg_1m": 0.01,
         "chg_1m_unit": "%p",
-        "pos_3m_pct": 75,
-        "low_3m": 4.37,
+        "pos_3m_pct": 63,
+        "low_3m": 4.43,
         "high_3m": 4.92,
-        "tone": "down",
+        "tone": "neutral",
         "sub_label": "정책금리 선행",
-        "sub_value": "3개월물 4.38%",
+        "sub_value": "3개월물 4.37%",
         "chart_sym": "US02Y",
         "history": [
-          {
-            "t": "2026-09-04",
-            "v": 4.37
-          },
-          {
-            "t": "2026-09-08",
-            "v": 4.39
-          },
           {
             "t": "2026-09-09",
             "v": 4.43
@@ -2574,35 +2246,37 @@
           {
             "t": "2026-12-09",
             "v": 4.78
+          },
+          {
+            "t": "2026-12-10",
+            "v": 4.78
+          },
+          {
+            "t": "2026-12-11",
+            "v": 4.74
           }
-        ]
+        ],
+        "is_stale": false,
+        "asof_tag": ""
       },
       {
         "id": "us10y",
         "axis": "rate",
         "name": "미 10년물 금리",
-        "asof": "2026-12-09",
-        "value": 4.92,
+        "asof": "2026-12-11",
+        "value": 4.88,
         "unit": "%",
         "dec": 2,
-        "chg_1m": 0.06,
+        "chg_1m": -0.1,
         "chg_1m_unit": "%p",
-        "pos_3m_pct": 26,
-        "low_3m": 4.78,
+        "pos_3m_pct": 10,
+        "low_3m": 4.83,
         "high_3m": 5.31,
-        "tone": "down",
+        "tone": "up",
         "sub_label": "10년 실질금리(DFII10)",
-        "sub_value": "2.81% (1M +0.18%p)",
+        "sub_value": "2.80% (1M +0.14%p)",
         "chart_sym": "US10Y",
         "history": [
-          {
-            "t": "2026-09-04",
-            "v": 4.78
-          },
-          {
-            "t": "2026-09-08",
-            "v": 4.8
-          },
           {
             "t": "2026-09-09",
             "v": 4.83
@@ -2854,35 +2528,37 @@
           {
             "t": "2026-12-09",
             "v": 4.92
+          },
+          {
+            "t": "2026-12-10",
+            "v": 4.93
+          },
+          {
+            "t": "2026-12-11",
+            "v": 4.88
           }
-        ]
+        ],
+        "is_stale": false,
+        "asof_tag": ""
       },
       {
         "id": "fed_gap",
         "axis": "rate",
         "name": "연준 피벗 격차",
-        "asof": "2026-12-09",
-        "value": 0.4,
+        "asof": "2026-12-11",
+        "value": 0.37,
         "unit": "%p",
         "dec": 2,
-        "chg_1m": 0.08,
+        "chg_1m": -0.06,
         "chg_1m_unit": "%p",
-        "pos_3m_pct": 33,
+        "pos_3m_pct": 26,
         "low_3m": 0.26,
         "high_3m": 0.68,
-        "tone": "down",
+        "tone": "up",
         "sub_label": "공식",
         "sub_value": "2년물 − 3개월물",
         "chart_sym": "US02Y",
         "history": [
-          {
-            "t": "2026-09-04",
-            "v": 0.46
-          },
-          {
-            "t": "2026-09-08",
-            "v": 0.45
-          },
           {
             "t": "2026-09-09",
             "v": 0.48
@@ -3134,20 +2810,30 @@
           {
             "t": "2026-12-09",
             "v": 0.4
+          },
+          {
+            "t": "2026-12-10",
+            "v": 0.42
+          },
+          {
+            "t": "2026-12-11",
+            "v": 0.37
           }
-        ]
+        ],
+        "is_stale": false,
+        "asof_tag": ""
       },
       {
         "id": "yc_10_2",
         "axis": "rate",
         "name": "장단기 금리차 (10Y−2Y)",
-        "asof": "2026-12-10",
-        "value": 0.15,
+        "asof": "2026-12-11",
+        "value": 0.14,
         "unit": "%p",
         "dec": 2,
-        "chg_1m": -0.17,
+        "chg_1m": -0.11,
         "chg_1m_unit": "%p",
-        "pos_3m_pct": 3,
+        "pos_3m_pct": 0,
         "low_3m": 0.14,
         "high_3m": 0.51,
         "tone": "down",
@@ -3155,10 +2841,6 @@
         "sub_value": "정상화(+)",
         "chart_sym": "US10Y",
         "history": [
-          {
-            "t": "2026-09-08",
-            "v": 0.41
-          },
           {
             "t": "2026-09-09",
             "v": 0.4
@@ -3414,31 +3096,33 @@
           {
             "t": "2026-12-10",
             "v": 0.15
+          },
+          {
+            "t": "2026-12-11",
+            "v": 0.14
           }
-        ]
+        ],
+        "is_stale": false,
+        "asof_tag": ""
       },
       {
         "id": "hy_oas",
         "axis": "credit",
         "name": "하이일드 가산금리",
-        "asof": "2026-12-09",
-        "value": 3.65,
+        "asof": "2026-12-10",
+        "value": 3.76,
         "unit": "%",
         "dec": 2,
-        "chg_1m": 35.0,
+        "chg_1m": 46.0,
         "chg_1m_unit": "bp",
-        "pos_3m_pct": 89,
+        "pos_3m_pct": 99,
         "low_3m": 2.65,
         "high_3m": 3.77,
         "tone": "down",
         "sub_label": "실시간 HYG/IEF",
-        "sub_value": "0.8299 (1M -2.1%)",
+        "sub_value": "0.8298 (1M -2.4%)",
         "chart_sym": "HYG/IEF",
         "history": [
-          {
-            "t": "2026-09-10",
-            "v": 2.7
-          },
           {
             "t": "2026-09-11",
             "v": 2.65
@@ -3694,8 +3378,14 @@
           {
             "t": "2026-12-09",
             "v": 3.65
+          },
+          {
+            "t": "2026-12-10",
+            "v": 3.76
           }
-        ]
+        ],
+        "is_stale": true,
+        "asof_tag": "(12/10 기준)"
       },
       {
         "id": "net_liq",
@@ -3819,19 +3509,21 @@
             "t": "2026-12-09",
             "v": 5.88
           }
-        ]
+        ],
+        "is_stale": true,
+        "asof_tag": "(12/09 기준)"
       },
       {
         "id": "dxy",
         "axis": "credit",
         "name": "달러 인덱스 (DXY)",
         "asof": "2026-12-11",
-        "value": 105.67,
+        "value": 105.49,
         "unit": "pt",
         "dec": 2,
-        "chg_1m": 2.7,
+        "chg_1m": 2.5,
         "chg_1m_unit": "%",
-        "pos_3m_pct": 100,
+        "pos_3m_pct": 97,
         "low_3m": 99.12,
         "high_3m": 105.67,
         "tone": "down",
@@ -4097,32 +3789,30 @@
           },
           {
             "t": "2026-12-11",
-            "v": 105.67
+            "v": 105.49
           }
-        ]
+        ],
+        "is_stale": false,
+        "asof_tag": ""
       },
       {
         "id": "vix",
         "axis": "credit",
         "name": "주식 변동성 (VIX)",
-        "asof": "2026-12-10",
-        "value": 26.23,
+        "asof": "2026-12-11",
+        "value": 23.25,
         "unit": "pt",
         "dec": 2,
-        "chg_1m": 50.0,
+        "chg_1m": 24.3,
         "chg_1m_unit": "%",
-        "pos_3m_pct": 55,
+        "pos_3m_pct": 42,
         "low_3m": 14.21,
         "high_3m": 35.89,
         "tone": "down",
         "sub_label": "채권 변동성(MOVE)",
-        "sub_value": "86.1",
+        "sub_value": "87.6",
         "chart_sym": "VIX",
         "history": [
-          {
-            "t": "2026-09-11",
-            "v": 15.84
-          },
           {
             "t": "2026-09-14",
             "v": 17.1
@@ -4378,25 +4068,31 @@
           {
             "t": "2026-12-10",
             "v": 26.23
+          },
+          {
+            "t": "2026-12-11",
+            "v": 23.25
           }
-        ]
+        ],
+        "is_stale": false,
+        "asof_tag": ""
       },
       {
         "id": "copper",
         "axis": "macro",
         "name": "구리 선물 (Dr. Copper)",
         "asof": "2026-12-11",
-        "value": 5.485,
+        "value": 5.489,
         "unit": "$",
         "dec": 3,
-        "chg_1m": -12.6,
+        "chg_1m": -12.5,
         "chg_1m_unit": "%",
         "pos_3m_pct": 11,
         "low_3m": 5.332,
         "high_3m": 6.76,
         "tone": "down",
         "sub_label": "구리/금 비율(×1000)",
-        "sub_value": "1.49 (1M -5.1%)",
+        "sub_value": "1.46 (1M -7.0%)",
         "chart_sym": "XCUUSD",
         "history": [
           {
@@ -4657,22 +4353,24 @@
           },
           {
             "t": "2026-12-11",
-            "v": 5.485
+            "v": 5.489
           }
-        ]
+        ],
+        "is_stale": false,
+        "asof_tag": ""
       },
       {
         "id": "wti",
         "axis": "macro",
         "name": "WTI 원유",
         "asof": "2026-12-11",
-        "value": 79.84,
+        "value": 76.95,
         "unit": "$",
         "dec": 2,
-        "chg_1m": -7.7,
+        "chg_1m": -11.1,
         "chg_1m_unit": "%",
         "pos_3m_pct": 0,
-        "low_3m": 79.84,
+        "low_3m": 76.95,
         "high_3m": 105.83,
         "tone": "up",
         "sub_label": "에너지 물가 압력",
@@ -4937,32 +4635,30 @@
           },
           {
             "t": "2026-12-11",
-            "v": 79.84
+            "v": 76.95
           }
-        ]
+        ],
+        "is_stale": false,
+        "asof_tag": ""
       },
       {
         "id": "be10y",
         "axis": "macro",
         "name": "10년 기대물가",
-        "asof": "2026-12-10",
-        "value": 2.13,
+        "asof": "2026-12-11",
+        "value": 2.09,
         "unit": "%",
         "dec": 2,
-        "chg_1m": -0.09,
+        "chg_1m": -0.11,
         "chg_1m_unit": "%p",
-        "pos_3m_pct": 7,
-        "low_3m": 2.11,
+        "pos_3m_pct": 0,
+        "low_3m": 2.09,
         "high_3m": 2.4,
         "tone": "up",
         "sub_label": "연준 목표 대비",
-        "sub_value": "+0.13%p (목표 2.0%)",
+        "sub_value": "+0.09%p (목표 2.0%)",
         "chart_sym": null,
         "history": [
-          {
-            "t": "2026-09-08",
-            "v": 2.37
-          },
           {
             "t": "2026-09-09",
             "v": 2.37
@@ -5218,8 +4914,14 @@
           {
             "t": "2026-12-10",
             "v": 2.13
+          },
+          {
+            "t": "2026-12-11",
+            "v": 2.09
           }
-        ]
+        ],
+        "is_stale": false,
+        "asof_tag": ""
       },
       {
         "id": "icsa",
@@ -5343,19 +5045,21 @@
             "t": "2026-12-05",
             "v": 193.0
           }
-        ]
+        ],
+        "is_stale": true,
+        "asof_tag": "(12/05 기준)"
       },
       {
         "id": "breadth",
         "axis": "rotation",
         "name": "시장 확산도 (RSP/SPY)",
-        "asof": "2026-12-10",
-        "value": 30.17,
+        "asof": "2026-12-11",
+        "value": 30.05,
         "unit": "pt",
         "dec": 2,
-        "chg_1m": 2.4,
+        "chg_1m": 2.6,
         "chg_1m_unit": "%",
-        "pos_3m_pct": 99,
+        "pos_3m_pct": 95,
         "low_3m": 27.1,
         "high_3m": 30.2,
         "tone": "up",
@@ -5363,10 +5067,6 @@
         "sub_value": "상승 = 건강한 확산",
         "chart_sym": "ES=F",
         "history": [
-          {
-            "t": "2026-09-10",
-            "v": 28.13
-          },
           {
             "t": "2026-09-11",
             "v": 28.11
@@ -5622,20 +5322,26 @@
           {
             "t": "2026-12-10",
             "v": 30.17
+          },
+          {
+            "t": "2026-12-11",
+            "v": 30.05
           }
-        ]
+        ],
+        "is_stale": false,
+        "asof_tag": ""
       },
       {
         "id": "cyc_def",
         "axis": "rotation",
         "name": "공격 vs 방어 (XLY/XLP)",
-        "asof": "2026-12-10",
-        "value": 1.272,
+        "asof": "2026-12-11",
+        "value": 1.291,
         "unit": "x",
         "dec": 3,
-        "chg_1m": -4.4,
+        "chg_1m": -2.4,
         "chg_1m_unit": "%",
-        "pos_3m_pct": 23,
+        "pos_3m_pct": 38,
         "low_3m": 1.243,
         "high_3m": 1.37,
         "tone": "down",
@@ -5643,10 +5349,6 @@
         "sub_value": "하락 = 방어 피신 신호",
         "chart_sym": null,
         "history": [
-          {
-            "t": "2026-09-10",
-            "v": 1.347
-          },
           {
             "t": "2026-09-11",
             "v": 1.355
@@ -5902,20 +5604,26 @@
           {
             "t": "2026-12-10",
             "v": 1.272
+          },
+          {
+            "t": "2026-12-11",
+            "v": 1.291
           }
-        ]
+        ],
+        "is_stale": false,
+        "asof_tag": ""
       },
       {
         "id": "smh_rs",
         "axis": "rotation",
         "name": "반도체 주도력 (SMH/SPY)",
-        "asof": "2026-12-10",
-        "value": 58.78,
+        "asof": "2026-12-11",
+        "value": 60.55,
         "unit": "pt",
         "dec": 2,
-        "chg_1m": -8.9,
+        "chg_1m": -9.2,
         "chg_1m_unit": "%",
-        "pos_3m_pct": 3,
+        "pos_3m_pct": 11,
         "low_3m": 58.0,
         "high_3m": 81.93,
         "tone": "down",
@@ -5923,10 +5631,6 @@
         "sub_value": "상승 = AI 주도장 유효",
         "chart_sym": "SMH",
         "history": [
-          {
-            "t": "2026-09-10",
-            "v": 73.93
-          },
           {
             "t": "2026-09-11",
             "v": 74.39
@@ -6182,20 +5886,26 @@
           {
             "t": "2026-12-10",
             "v": 58.78
+          },
+          {
+            "t": "2026-12-11",
+            "v": 60.55
           }
-        ]
+        ],
+        "is_stale": false,
+        "asof_tag": ""
       },
       {
         "id": "gold",
         "axis": "rotation",
         "name": "금 선물 (Gold)",
         "asof": "2026-12-11",
-        "value": 3670.5,
+        "value": 3753.4,
         "unit": "$",
         "dec": 1,
-        "chg_1m": -8.2,
+        "chg_1m": -6.2,
         "chg_1m_unit": "%",
-        "pos_3m_pct": 17,
+        "pos_3m_pct": 26,
         "low_3m": 3515.4,
         "high_3m": 4424.9,
         "tone": "down",
@@ -6461,43 +6171,46 @@
           },
           {
             "t": "2026-12-11",
-            "v": 3670.5
+            "v": 3753.4
           }
-        ]
+        ],
+        "is_stale": false,
+        "asof_tag": ""
       }
-    ]
+    ],
+    "market_date": "2026-12-11"
   },
   "futures_regime": {
     "NQ=F": {
       "asof": "2026-12-11",
-      "close": 25872.25,
-      "chg_1d_pct": -0.55,
-      "ma20": 26702.42,
-      "ma200": 28421.9,
+      "close": 26348.5,
+      "chg_1d_pct": 1.28,
+      "ma20": 26726.24,
+      "ma200": 28424.28,
       "above_200d": false
     },
     "ES=F": {
       "asof": "2026-12-11",
-      "close": 7035.0,
-      "chg_1d_pct": -0.26,
-      "ma20": 7260.85,
-      "ma200": 7417.57,
+      "close": 7082.75,
+      "chg_1d_pct": 0.42,
+      "ma20": 7263.24,
+      "ma200": 7417.81,
       "above_200d": false
     },
     "RTY=F": {
       "asof": "2026-12-11",
-      "close": 2645.9,
-      "chg_1d_pct": -0.35,
-      "ma20": 2716.54,
-      "ma200": 2834.39,
+      "close": 2650.2,
+      "chg_1d_pct": -0.18,
+      "ma20": 2716.76,
+      "ma200": 2834.41,
       "above_200d": false
     },
     "YM=F": {
       "asof": "2026-12-11",
-      "close": 49097.0,
-      "chg_1d_pct": -0.18,
-      "ma20": 50344.98,
-      "ma200": 51057.73,
+      "close": 49102.0,
+      "chg_1d_pct": -0.17,
+      "ma20": 50345.23,
+      "ma200": 51057.76,
       "above_200d": false
     }
   },
@@ -6513,11 +6226,11 @@
       "note": "S&P 500 선물 상단 돌파 확인선 (작업대에서 위치 조정 가능)",
       "whipsaw_rule": "",
       "level": 7450.0,
-      "close": 7035.0,
+      "close": 7082.75,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": -5.57,
+      "distance_pct": -4.93,
       "recent_3d": [
         {
           "time": "2026-12-09",
@@ -6533,38 +6246,86 @@
         },
         {
           "time": "2026-12-11",
-          "high": 7056.5,
-          "low": 7015.5,
-          "close": 7035.0
+          "high": 7128.75,
+          "low": 6990.5,
+          "close": 7082.75
         }
       ],
       "recent_events": [],
       "status": "아래에서 눌림"
     },
     {
-      "line_id": "ln_panw_box",
+      "line_id": "ln_pwr_inval",
+      "ticker": "PWR",
+      "type": "hline",
+      "role": "breakout",
+      "role_label": "돌파 확인선 (트리거)",
+      "thesis_id": "TH_SUB_POWER",
+      "description": "PWR 200일선 논리 철회선 — 인허가 개혁법 반등 안착 기준",
+      "note": "PWR 200일선 논리 철회선 — 인허가 개혁법 반등 안착 기준",
+      "whipsaw_rule": "장중 이탈 후 당일 복귀 시 휩쏘 유지, 2거래일 연속 종가 이탈 시 정책 시공 시나리오 즉시 철회",
+      "level": 641.08,
+      "close": 596.07,
+      "confirm_days": 2,
+      "box_state": null,
+      "box_state_label": null,
+      "distance_pct": -7.02,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 643.03,
+          "low": 616.22,
+          "close": 640.31
+        },
+        {
+          "time": "2026-12-10",
+          "high": 635.52,
+          "low": 597.52,
+          "close": 598.57
+        },
+        {
+          "time": "2026-12-11",
+          "high": 608.95,
+          "low": 589.5,
+          "close": 596.07
+        }
+      ],
+      "recent_events": [
+        {
+          "date": "2026-12-07",
+          "close": 622.69,
+          "level": 641.08,
+          "event": "하향 이탈"
+        },
+        {
+          "date": "2026-12-09",
+          "close": 640.31,
+          "level": 641.08,
+          "event": "장중 터치"
+        }
+      ],
+      "status": "아래에서 눌림"
+    },
+    {
+      "line_id": "ln_mx8zh6algf8",
       "ticker": "PANW",
       "type": "zone",
       "role": "support",
       "role_label": "지지선 / 방어 구간",
-      "thesis_id": "TH_MAIN_CYBER",
-      "description": "사이버보안 대표주 지지·방어 박스 (깨면 안 되는 구간)",
-      "note": "사이버보안 대표주 지지·방어 박스 (깨면 안 되는 구간)",
-      "whipsaw_rule": "박스 하단($390) 장중 이탈 후 당일 또는 1거래일 내 복귀 시 휩쏘(매물 소화)로 유지, 2거래일 연속 종가 이탈 시 논리 철회",
-      "top": 412.0,
-      "bottom": 390.0,
-      "close": 439.12,
+      "thesis_id": null,
+      "description": "횡보 박스. 여기 돌파시 위든 아래든 크게 쏟음",
+      "note": "횡보 박스. 여기 돌파시 위든 아래든 크게 쏟음",
+      "whipsaw_rule": "박스 하단 장중 이탈 후 당일 또는 1거래일 내 복귀 시 휩쏘(매물 소화)로 유지, 2거래일 연속 종가 이탈 시 논리 철회",
+      "top": 422.8,
+      "bottom": 308.46,
+      "close": 439.82,
       "confirm_days": 2,
       "box_state": "BREAKOUT_UP",
       "box_state_label": "상단 종가 돌파",
-      "distance_pct": 9.51,
+      "distance_pct": 4.03,
+      "distance_basis": "top",
+      "box_pos_pct": null,
       "recent_3d": [
-        {
-          "time": "2026-12-08",
-          "high": 481.24,
-          "low": 458.0,
-          "close": 471.11
-        },
         {
           "time": "2026-12-09",
           "high": 466.98,
@@ -6576,14 +6337,15 @@
           "high": 461.15,
           "low": 437.3,
           "close": 439.12
+        },
+        {
+          "time": "2026-12-11",
+          "high": 458.42,
+          "low": 432.5,
+          "close": 439.82
         }
       ],
       "recent_events": [
-        {
-          "date": "2026-12-04",
-          "close": 466.61,
-          "event": "상단 위 유지"
-        },
         {
           "date": "2026-12-07",
           "close": 455.14,
@@ -6603,67 +6365,1260 @@
           "date": "2026-12-10",
           "close": 439.12,
           "event": "상단 위 유지"
+        },
+        {
+          "date": "2026-12-11",
+          "close": 439.82,
+          "event": "상단 위 유지"
         }
       ],
       "status": "박스 상단 위 유지"
     },
     {
-      "line_id": "ln_pwr_inval",
-      "ticker": "PWR",
-      "type": "hline",
-      "role": "invalidation",
-      "role_label": "논리 철회선 (무효 기준)",
-      "thesis_id": "TH_SUB_POWER",
-      "description": "PWR 200일선 논리 철회선 — 인허가 개혁법 반등 안착 기준",
-      "note": "PWR 200일선 논리 철회선 — 인허가 개혁법 반등 안착 기준",
-      "whipsaw_rule": "장중 이탈 후 당일 복귀 시 휩쏘 유지, 2거래일 연속 종가 이탈 시 정책 시공 시나리오 즉시 철회",
-      "level": 638.22,
-      "close": 598.57,
+      "line_id": "ln_mx8zqglngym",
+      "ticker": "PANW",
+      "type": "ray",
+      "role": "breakout",
+      "role_label": "돌파 확인선 (트리거)",
+      "thesis_id": null,
+      "description": "사이버보안 삼각수렴선 돌파시 위든 아래든 쏟을 수 있음.",
+      "note": "사이버보안 삼각수렴선 돌파시 위든 아래든 쏟을 수 있음.",
+      "whipsaw_rule": "종가로 캔들 몸통이 확실히 뚫으면 상승 확률 높음",
+      "level": 348.1382,
+      "close": 439.82,
       "confirm_days": 2,
-      "box_state": "BREACH_DAY1",
-      "box_state_label": "하단 이탈 1일차 경계 (복귀 대기)",
-      "distance_pct": -6.21,
+      "box_state": "BREAKOUT_UP",
+      "box_state_label": "상단 종가 돌파",
+      "distance_pct": 26.33,
       "recent_3d": [
         {
-          "time": "2026-12-08",
-          "high": 628.99,
-          "low": 614.27,
-          "close": 621.05
-        },
-        {
           "time": "2026-12-09",
-          "high": 643.03,
-          "low": 616.22,
-          "close": 640.31
+          "high": 466.98,
+          "low": 451.24,
+          "close": 455.87
         },
         {
           "time": "2026-12-10",
-          "high": 635.52,
-          "low": 597.52,
-          "close": 598.57
+          "high": 461.15,
+          "low": 437.3,
+          "close": 439.12
+        },
+        {
+          "time": "2026-12-11",
+          "high": 458.42,
+          "low": 432.5,
+          "close": 439.82
+        }
+      ],
+      "recent_events": [],
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "ln_mx8zvyqarmn",
+      "ticker": "PANW",
+      "type": "trend",
+      "role": "invalidation",
+      "role_label": "논리 철회선 (무효 기준)",
+      "thesis_id": null,
+      "description": "panw 삼각수렴 하단 선",
+      "note": "panw 삼각수렴 하단 선",
+      "whipsaw_rule": "이 선 아래로 휩쏘가 나울 수 있음. 종가 캔들 몸통으로 돌파시 아래로 쏟을 수 있음",
+      "level": 349.394,
+      "close": 439.82,
+      "confirm_days": 2,
+      "box_state": "IN_BOX",
+      "box_state_label": "박스 내부 수렴 중",
+      "distance_pct": 25.88,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 466.98,
+          "low": 451.24,
+          "close": 455.87
+        },
+        {
+          "time": "2026-12-10",
+          "high": 461.15,
+          "low": 437.3,
+          "close": 439.12
+        },
+        {
+          "time": "2026-12-11",
+          "high": 458.42,
+          "low": 432.5,
+          "close": 439.82
+        }
+      ],
+      "recent_events": [],
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "ln_mx904hmx6tv",
+      "ticker": "GEV",
+      "type": "ray",
+      "role": "breakout",
+      "role_label": "돌파 확인선 (트리거)",
+      "thesis_id": null,
+      "description": "GEV 2차 저항선",
+      "note": "GEV 2차 저항선",
+      "whipsaw_rule": "여기를 돌파해야 하락추세를 돌렸다고 간주",
+      "level": 918.8862,
+      "close": 684.93,
+      "confirm_days": 2,
+      "box_state": null,
+      "box_state_label": null,
+      "distance_pct": -25.46,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 747.92,
+          "low": 728.0,
+          "close": 741.49
+        },
+        {
+          "time": "2026-12-10",
+          "high": 738.27,
+          "low": 689.77,
+          "close": 691.76
+        },
+        {
+          "time": "2026-12-11",
+          "high": 700.88,
+          "low": 681.8,
+          "close": 684.93
+        }
+      ],
+      "recent_events": [],
+      "status": "아래에서 눌림"
+    },
+    {
+      "line_id": "ln_mx905r2tvbh",
+      "ticker": "GEV",
+      "type": "ray",
+      "role": "breakout",
+      "role_label": "돌파 확인선 (트리거)",
+      "thesis_id": null,
+      "description": "GEV 1차 저항선",
+      "note": "GEV 1차 저항선",
+      "whipsaw_rule": "이후 2차까지 뚫어야 하락을 돌린다 간주 할 수 있음.",
+      "level": 763.3906,
+      "close": 684.93,
+      "confirm_days": 2,
+      "box_state": null,
+      "box_state_label": null,
+      "distance_pct": -10.28,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 747.92,
+          "low": 728.0,
+          "close": 741.49
+        },
+        {
+          "time": "2026-12-10",
+          "high": 738.27,
+          "low": 689.77,
+          "close": 691.76
+        },
+        {
+          "time": "2026-12-11",
+          "high": 700.88,
+          "low": 681.8,
+          "close": 684.93
+        }
+      ],
+      "recent_events": [],
+      "status": "아래에서 눌림"
+    },
+    {
+      "line_id": "ln_mx90me4d61c",
+      "ticker": "NQ=F",
+      "type": "ray",
+      "role": "breakout",
+      "role_label": "돌파 확인선 (트리거)",
+      "thesis_id": null,
+      "description": "하락 저항선",
+      "note": "하락 저항선",
+      "whipsaw_rule": "여기를 뚫어야 하락을 멈춘것을 간주. 이후 지지받고 올라가는걸 지켜보자",
+      "level": 25948.5475,
+      "close": 26348.5,
+      "confirm_days": 2,
+      "box_state": "BREAKOUT_UP",
+      "box_state_label": "상단 종가 돌파",
+      "distance_pct": 1.54,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 27049.5,
+          "low": 26310.0,
+          "close": 26884.25
+        },
+        {
+          "time": "2026-12-10",
+          "high": 27058.0,
+          "low": 25881.5,
+          "close": 26015.0
+        },
+        {
+          "time": "2026-12-11",
+          "high": 26520.75,
+          "low": 25638.25,
+          "close": 26348.5
         }
       ],
       "recent_events": [
         {
           "date": "2026-12-07",
-          "close": 622.69,
-          "level": 638.22,
+          "close": 26490.75,
+          "level": 26421.1653,
+          "event": "장중 터치"
+        },
+        {
+          "date": "2026-12-10",
+          "close": 26015.0,
+          "level": 26065.9034,
+          "event": "하향 이탈"
+        },
+        {
+          "date": "2026-12-11",
+          "close": 26348.5,
+          "level": 25948.5475,
+          "event": "상향 돌파"
+        }
+      ],
+      "status": "오늘 상향 돌파"
+    },
+    {
+      "line_id": "ln_mx90q46c2x4",
+      "ticker": "HYG/IEF",
+      "type": "channel",
+      "role": "breakout",
+      "role_label": "돌파 확인선 (트리거)",
+      "thesis_id": null,
+      "description": "",
+      "note": "",
+      "whipsaw_rule": "",
+      "level": 0.8371,
+      "top": 0.8475,
+      "bottom": 0.8266,
+      "close": 0.8298,
+      "box_state": "IN_BOX",
+      "box_state_label": "박스 내부 수렴 중",
+      "distance_pct": 0.0,
+      "distance_basis": "inside",
+      "box_pos_pct": 15.3,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 0.8397,
+          "low": 0.8324,
+          "close": 0.8365
+        },
+        {
+          "time": "2026-12-10",
+          "high": 0.8386,
+          "low": 0.8291,
+          "close": 0.8299
+        },
+        {
+          "time": "2026-12-11",
+          "high": 0.831,
+          "low": 0.8261,
+          "close": 0.8298
+        }
+      ],
+      "status": "채널 안에서 움직임"
+    },
+    {
+      "line_id": "ln_mx90x1j6n6r",
+      "ticker": "PANW",
+      "type": "hline",
+      "role": "convergence",
+      "role_label": "수렴 / 패턴 구간",
+      "thesis_id": null,
+      "description": "전고점 수평선",
+      "note": "전고점 수평선",
+      "whipsaw_rule": "여기를 지지받아야 더 높이 갈 수 있음.",
+      "level": 432.33,
+      "close": 439.82,
+      "confirm_days": 2,
+      "box_state": null,
+      "box_state_label": null,
+      "distance_pct": 1.73,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 466.98,
+          "low": 451.24,
+          "close": 455.87
+        },
+        {
+          "time": "2026-12-10",
+          "high": 461.15,
+          "low": 437.3,
+          "close": 439.12
+        },
+        {
+          "time": "2026-12-11",
+          "high": 458.42,
+          "low": 432.5,
+          "close": 439.82
+        }
+      ],
+      "recent_events": [],
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "ln_mx97bof1913",
+      "ticker": "US02Y",
+      "type": "ray",
+      "role": "invalidation",
+      "role_label": "논리 철회선 (무효 기준)",
+      "thesis_id": null,
+      "description": "금리 하락 저항선",
+      "note": "금리 하락 저항선",
+      "whipsaw_rule": "뚫으면 금리 발작 위험",
+      "level": 4.8856,
+      "close": 4.74,
+      "confirm_days": 2,
+      "box_state": "INVALIDATED",
+      "box_state_label": "이탈 확정 (논리 철회)",
+      "distance_pct": -2.98,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 4.83,
+          "low": 4.78,
+          "close": 4.78
+        },
+        {
+          "time": "2026-12-10",
+          "high": 4.78,
+          "low": 4.78,
+          "close": 4.78
+        },
+        {
+          "time": "2026-12-11",
+          "high": 4.78,
+          "low": 4.74,
+          "close": 4.74
+        }
+      ],
+      "recent_events": [],
+      "status": "이탈 확정 — 논리 철회선 연속 종가 이탈"
+    },
+    {
+      "line_id": "ln_mx97cbzgxyx",
+      "ticker": "US02Y",
+      "type": "ray",
+      "role": "breakout",
+      "role_label": "돌파 확인선 (트리거)",
+      "thesis_id": null,
+      "description": "금리 상승지지선",
+      "note": "금리 상승지지선",
+      "whipsaw_rule": "뚫으면 하방으로 쏟을 수 있음",
+      "level": 4.6386,
+      "close": 4.74,
+      "confirm_days": 2,
+      "box_state": "BREAKOUT_UP",
+      "box_state_label": "상단 종가 돌파",
+      "distance_pct": 2.19,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 4.83,
+          "low": 4.78,
+          "close": 4.78
+        },
+        {
+          "time": "2026-12-10",
+          "high": 4.78,
+          "low": 4.78,
+          "close": 4.78
+        },
+        {
+          "time": "2026-12-11",
+          "high": 4.78,
+          "low": 4.74,
+          "close": 4.74
+        }
+      ],
+      "recent_events": [],
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "ln_mx9f87eybaj",
+      "ticker": "FTNT",
+      "type": "hline",
+      "role": "invalidation",
+      "role_label": "논리 철회선 (무효 기준)",
+      "thesis_id": null,
+      "description": "",
+      "note": "",
+      "whipsaw_rule": "",
+      "level": 139.1,
+      "close": 173.11,
+      "confirm_days": 2,
+      "box_state": "IN_BOX",
+      "box_state_label": "박스 내부 수렴 중",
+      "distance_pct": 24.45,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 182.0,
+          "low": 175.1,
+          "close": 175.81
+        },
+        {
+          "time": "2026-12-10",
+          "high": 181.12,
+          "low": 170.49,
+          "close": 171.39
+        },
+        {
+          "time": "2026-12-11",
+          "high": 181.94,
+          "low": 169.04,
+          "close": 173.11
+        }
+      ],
+      "recent_events": [],
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "ln_mx9fdunsal8",
+      "ticker": "XAUUSD",
+      "type": "ray",
+      "role": "breakout",
+      "role_label": "돌파 확인선 (트리거)",
+      "thesis_id": null,
+      "description": "하락 저항선",
+      "note": "하락 저항선",
+      "whipsaw_rule": "뜷으면 하락 종료. 금광주 매수 고려",
+      "level": 3936.1673,
+      "close": 3753.3999,
+      "confirm_days": 2,
+      "box_state": null,
+      "box_state_label": null,
+      "distance_pct": -4.64,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 3881.2,
+          "low": 3740.0,
+          "close": 3801.8
+        },
+        {
+          "time": "2026-12-10",
+          "high": 3867.1001,
+          "low": 3702.8999,
+          "close": 3745.8
+        },
+        {
+          "time": "2026-12-11",
+          "high": 3763.1001,
+          "low": 3662.3,
+          "close": 3753.3999
+        }
+      ],
+      "recent_events": [],
+      "status": "아래에서 눌림"
+    },
+    {
+      "line_id": "ln_mx9fixu14v9",
+      "ticker": "NVDA",
+      "type": "channel2",
+      "role": "support",
+      "role_label": "지지선 / 방어 구간",
+      "thesis_id": null,
+      "description": "상승 채널",
+      "note": "상승 채널",
+      "whipsaw_rule": "다시 상승 채널 복귀 하는지 관찰",
+      "level": 186.1163,
+      "top": 271.6978,
+      "bottom": 127.4919,
+      "close": 127.53,
+      "box_state": "IN_BOX",
+      "box_state_label": "박스 내부 수렴 중",
+      "distance_pct": 0.0,
+      "distance_basis": "inside",
+      "box_pos_pct": 0.0,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 134.39,
+          "low": 128.76,
+          "close": 132.82
+        },
+        {
+          "time": "2026-12-10",
+          "high": 132.89,
+          "low": 125.08,
+          "close": 125.57
+        },
+        {
+          "time": "2026-12-11",
+          "high": 128.92,
+          "low": 123.88,
+          "close": 127.53
+        }
+      ],
+      "status": "이중 채널 하단 구간"
+    },
+    {
+      "line_id": "ln_mx9fn5tmf8c",
+      "ticker": "AMD",
+      "type": "channel2",
+      "role": "breakout",
+      "role_label": "돌파 확인선 (트리거)",
+      "thesis_id": null,
+      "description": "",
+      "note": "",
+      "whipsaw_rule": "",
+      "level": 291.74,
+      "top": 409.095,
+      "bottom": 208.05,
+      "close": 420.28,
+      "box_state": "BREAKOUT_UP",
+      "box_state_label": "상단 종가 돌파",
+      "distance_pct": 2.73,
+      "distance_basis": "top",
+      "box_pos_pct": null,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 438.28,
+          "low": 414.67,
+          "close": 437.85
+        },
+        {
+          "time": "2026-12-10",
+          "high": 446.5,
+          "low": 404.1,
+          "close": 407.45
+        },
+        {
+          "time": "2026-12-11",
+          "high": 424.4,
+          "low": 402.71,
+          "close": 420.28
+        }
+      ],
+      "status": "이중 채널 최상단 돌파"
+    },
+    {
+      "line_id": "ln_mx9fsqqnd0l",
+      "ticker": "CRWV",
+      "type": "channel",
+      "role": "support",
+      "role_label": "지지선 / 방어 구간",
+      "thesis_id": null,
+      "description": "하락 채널",
+      "note": "하락 채널",
+      "whipsaw_rule": "",
+      "level": 60.1308,
+      "top": 88.256,
+      "bottom": 32.0057,
+      "close": 40.75,
+      "box_state": "IN_BOX",
+      "box_state_label": "박스 내부 수렴 중",
+      "distance_pct": 0.0,
+      "distance_basis": "inside",
+      "box_pos_pct": 15.5,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 47.8,
+          "low": 44.58,
+          "close": 46.94
+        },
+        {
+          "time": "2026-12-10",
+          "high": 47.28,
+          "low": 43.78,
+          "close": 43.93
+        },
+        {
+          "time": "2026-12-11",
+          "high": 44.64,
+          "low": 40.62,
+          "close": 40.75
+        }
+      ],
+      "status": "채널 안에서 움직임"
+    },
+    {
+      "line_id": "ln_mx9fv1q0jvo",
+      "ticker": "US30Y",
+      "type": "ray",
+      "role": "breakout",
+      "role_label": "돌파 확인선 (트리거)",
+      "thesis_id": null,
+      "description": "",
+      "note": "",
+      "whipsaw_rule": "",
+      "level": 5.4227,
+      "close": 5.267,
+      "confirm_days": 2,
+      "box_state": null,
+      "box_state_label": null,
+      "distance_pct": -2.87,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 5.363,
+          "low": 5.299,
+          "close": 5.312
+        },
+        {
+          "time": "2026-12-10",
+          "high": 5.346,
+          "low": 5.283,
+          "close": 5.303
+        },
+        {
+          "time": "2026-12-11",
+          "high": 5.301,
+          "low": 5.248,
+          "close": 5.267
+        }
+      ],
+      "recent_events": [],
+      "status": "아래에서 눌림"
+    },
+    {
+      "line_id": "ln_mx9fvqi9t4i",
+      "ticker": "WTICOUSD",
+      "type": "ray",
+      "role": "breakout",
+      "role_label": "돌파 확인선 (트리거)",
+      "thesis_id": null,
+      "description": "",
+      "note": "",
+      "whipsaw_rule": "",
+      "level": 102.4878,
+      "close": 76.95,
+      "confirm_days": 2,
+      "box_state": null,
+      "box_state_label": null,
+      "distance_pct": -24.92,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 83.34,
+          "low": 81.56,
+          "close": 82.01
+        },
+        {
+          "time": "2026-12-10",
+          "high": 83.11,
+          "low": 81.21,
+          "close": 81.91
+        },
+        {
+          "time": "2026-12-11",
+          "high": 81.39,
+          "low": 75.68,
+          "close": 76.95
+        }
+      ],
+      "recent_events": [],
+      "status": "아래에서 눌림"
+    },
+    {
+      "line_id": "ln_mx9fw0am023",
+      "ticker": "WTICOUSD",
+      "type": "ray",
+      "role": "breakout",
+      "role_label": "돌파 확인선 (트리거)",
+      "thesis_id": null,
+      "description": "",
+      "note": "",
+      "whipsaw_rule": "",
+      "level": 83.2868,
+      "close": 76.95,
+      "confirm_days": 2,
+      "box_state": null,
+      "box_state_label": null,
+      "distance_pct": -7.61,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 83.34,
+          "low": 81.56,
+          "close": 82.01
+        },
+        {
+          "time": "2026-12-10",
+          "high": 83.11,
+          "low": 81.21,
+          "close": 81.91
+        },
+        {
+          "time": "2026-12-11",
+          "high": 81.39,
+          "low": 75.68,
+          "close": 76.95
+        }
+      ],
+      "recent_events": [
+        {
+          "date": "2026-12-07",
+          "close": 81.59,
+          "level": 82.7511,
           "event": "하향 이탈"
         },
         {
           "date": "2026-12-09",
-          "close": 640.31,
-          "level": 638.22,
-          "event": "상향 돌파"
+          "close": 82.01,
+          "level": 83.0185,
+          "event": "장중 터치"
+        }
+      ],
+      "status": "아래에서 눌림"
+    },
+    {
+      "line_id": "ln_mx9g1dgo5nw",
+      "ticker": "RCL",
+      "type": "channel",
+      "role": "support",
+      "role_label": "지지선 / 방어 구간",
+      "thesis_id": null,
+      "description": "하락 채널",
+      "note": "하락 채널",
+      "whipsaw_rule": "돌파시 상승",
+      "level": 286.32,
+      "top": 340.0601,
+      "bottom": 232.58,
+      "close": 330.94,
+      "box_state": "IN_BOX",
+      "box_state_label": "박스 내부 수렴 중",
+      "distance_pct": 0.0,
+      "distance_basis": "inside",
+      "box_pos_pct": 91.5,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 337.29,
+          "low": 327.82,
+          "close": 336.33
         },
         {
-          "date": "2026-12-10",
-          "close": 598.57,
-          "level": 638.22,
+          "time": "2026-12-10",
+          "high": 334.29,
+          "low": 325.98,
+          "close": 326.47
+        },
+        {
+          "time": "2026-12-11",
+          "high": 345.635,
+          "low": 328.03,
+          "close": 330.94
+        }
+      ],
+      "status": "채널 안에서 움직임"
+    },
+    {
+      "line_id": "ln_mxah2a670dh",
+      "ticker": "ABNB",
+      "type": "ray",
+      "role": "support",
+      "role_label": "지지선 / 방어 구간",
+      "thesis_id": null,
+      "description": "상승 추세선",
+      "note": "상승 추세선",
+      "whipsaw_rule": "",
+      "level": 170.2403,
+      "close": 189.61,
+      "confirm_days": 2,
+      "box_state": null,
+      "box_state_label": null,
+      "distance_pct": 11.38,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 189.77,
+          "low": 185.19,
+          "close": 189.58
+        },
+        {
+          "time": "2026-12-10",
+          "high": 191.56,
+          "low": 182.97,
+          "close": 184.07
+        },
+        {
+          "time": "2026-12-11",
+          "high": 190.78,
+          "low": 186.61,
+          "close": 189.61
+        }
+      ],
+      "recent_events": [],
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "ln_mxbbdcx8p4c",
+      "ticker": "RTY=F",
+      "type": "ray",
+      "role": "support",
+      "role_label": "지지선 / 방어 구간",
+      "thesis_id": null,
+      "description": "",
+      "note": "",
+      "whipsaw_rule": "",
+      "level": 2597.3803,
+      "close": 2650.2,
+      "confirm_days": 2,
+      "box_state": null,
+      "box_state_label": null,
+      "distance_pct": 2.03,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 2747.1001,
+          "low": 2697.7,
+          "close": 2738.8
+        },
+        {
+          "time": "2026-12-10",
+          "high": 2747.0,
+          "low": 2648.3,
+          "close": 2655.1001
+        },
+        {
+          "time": "2026-12-11",
+          "high": 2676.3,
+          "low": 2631.3999,
+          "close": 2650.2
+        }
+      ],
+      "recent_events": [],
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "ln_mxcbfijwmi0",
+      "ticker": "OKTA",
+      "type": "ray",
+      "role": "invalidation",
+      "role_label": "논리 철회선 (무효 기준)",
+      "thesis_id": null,
+      "description": "장기 상승 추세선. 6개월간 이어진 상승 랠리의 지지선으로 이탈 시 논리 이 종목 롱 관점 철회",
+      "note": "장기 상승 추세선. 6개월간 이어진 상승 랠리의 지지선으로 이탈 시 논리 이 종목 롱 관점 철회",
+      "whipsaw_rule": "",
+      "level": 195.582,
+      "close": 195.5,
+      "confirm_days": 2,
+      "box_state": "BREACH_DAY1",
+      "box_state_label": "하단 이탈 1일차 경계 (복귀 대기)",
+      "distance_pct": -0.04,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 221.705,
+          "low": 208.25,
+          "close": 208.56
+        },
+        {
+          "time": "2026-12-10",
+          "high": 213.48,
+          "low": 194.36,
+          "close": 196.28
+        },
+        {
+          "time": "2026-12-11",
+          "high": 199.98,
+          "low": 191.3633,
+          "close": 195.5
+        }
+      ],
+      "recent_events": [
+        {
+          "date": "2026-12-11",
+          "close": 195.5,
+          "level": 195.582,
           "event": "하향 이탈"
         }
       ],
       "status": "하향 이탈 1일차 경계"
+    },
+    {
+      "line_id": "ln_mxcbhu1gov1",
+      "ticker": "OKTA",
+      "type": "hline",
+      "role": "resistance",
+      "role_label": "저항선 / 매물대",
+      "thesis_id": "TH_MAIN_CYBER",
+      "description": "전고점 저항선. 개별종목 호재나 섹터의 밸류에이션 향상을 시장이 인정 할 시 뚫을것으로 보임. 돌파매수 혹은 상승 추세선 부근에서 매수",
+      "note": "전고점 저항선. 개별종목 호재나 섹터의 밸류에이션 향상을 시장이 인정 할 시 뚫을것으로 보임. 돌파매수 혹은 상승 추세선 부근에서 매수",
+      "whipsaw_rule": "",
+      "level": 233.75,
+      "close": 195.5,
+      "confirm_days": 2,
+      "box_state": null,
+      "box_state_label": null,
+      "distance_pct": -16.36,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 221.705,
+          "low": 208.25,
+          "close": 208.56
+        },
+        {
+          "time": "2026-12-10",
+          "high": 213.48,
+          "low": 194.36,
+          "close": 196.28
+        },
+        {
+          "time": "2026-12-11",
+          "high": 199.98,
+          "low": 191.3633,
+          "close": 195.5
+        }
+      ],
+      "recent_events": [],
+      "status": "아래에서 눌림"
+    },
+    {
+      "line_id": "ln_mxcbm0kdiqh",
+      "ticker": "ORCL",
+      "type": "channel",
+      "role": "support",
+      "role_label": "지지선 / 방어 구간",
+      "thesis_id": null,
+      "description": "하락채널",
+      "note": "하락채널",
+      "whipsaw_rule": "",
+      "level": 129.3261,
+      "top": 175.6406,
+      "bottom": 83.0116,
+      "close": 97.18,
+      "box_state": "IN_BOX",
+      "box_state_label": "박스 내부 수렴 중",
+      "distance_pct": 0.0,
+      "distance_basis": "inside",
+      "box_pos_pct": 15.3,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 100.73,
+          "low": 97.13,
+          "close": 99.35
+        },
+        {
+          "time": "2026-12-10",
+          "high": 103.85,
+          "low": 96.42,
+          "close": 96.76
+        },
+        {
+          "time": "2026-12-11",
+          "high": 99.33,
+          "low": 95.525,
+          "close": 97.18
+        }
+      ],
+      "status": "채널 안에서 움직임"
+    },
+    {
+      "line_id": "ln_mxcbp7v54g8",
+      "ticker": "ANT",
+      "type": "hline",
+      "role": "breakout",
+      "role_label": "돌파 확인선 (트리거)",
+      "thesis_id": null,
+      "description": "상장 공모가. 이 선을 기준으로 당분간 강세 약세 판단",
+      "note": "상장 공모가. 이 선을 기준으로 당분간 강세 약세 판단",
+      "whipsaw_rule": "",
+      "level": 83.05,
+      "close": 121.64,
+      "confirm_days": 2,
+      "box_state": "BREAKOUT_UP",
+      "box_state_label": "상단 종가 돌파",
+      "distance_pct": 46.47,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 121.55,
+          "low": 114.36,
+          "close": 118.47
+        },
+        {
+          "time": "2026-12-10",
+          "high": 124.29,
+          "low": 115.05,
+          "close": 116.2
+        },
+        {
+          "time": "2026-12-11",
+          "high": 123.48,
+          "low": 114.55,
+          "close": 121.64
+        }
+      ],
+      "recent_events": [],
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "ln_mxcbt3xbzko",
+      "ticker": "APP",
+      "type": "channel",
+      "role": "support",
+      "role_label": "지지선 / 방어 구간",
+      "thesis_id": null,
+      "description": "하락채널",
+      "note": "하락채널",
+      "whipsaw_rule": "",
+      "level": 204.2753,
+      "top": 274.6247,
+      "bottom": 133.9259,
+      "close": 448.53,
+      "box_state": "BREAKOUT_UP",
+      "box_state_label": "상단 종가 돌파",
+      "distance_pct": 63.32,
+      "distance_basis": "top",
+      "box_pos_pct": null,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 444.53,
+          "low": 428.5,
+          "close": 437.0
+        },
+        {
+          "time": "2026-12-10",
+          "high": 454.8,
+          "low": 431.5,
+          "close": 438.37
+        },
+        {
+          "time": "2026-12-11",
+          "high": 455.9,
+          "low": 438.19,
+          "close": 448.53
+        }
+      ],
+      "status": "채널 상단 돌파"
+    },
+    {
+      "line_id": "ln_mxcbwpzsgi1",
+      "ticker": "U",
+      "type": "channel",
+      "role": "support",
+      "role_label": "지지선 / 방어 구간",
+      "thesis_id": null,
+      "description": "상승채널. 채널 하단 부근에서 매수시 손익비 좋음",
+      "note": "상승채널. 채널 하단 부근에서 매수시 손익비 좋음",
+      "whipsaw_rule": "",
+      "level": 58.0933,
+      "top": 71.993,
+      "bottom": 44.1935,
+      "close": 52.69,
+      "box_state": "IN_BOX",
+      "box_state_label": "박스 내부 수렴 중",
+      "distance_pct": 0.0,
+      "distance_basis": "inside",
+      "box_pos_pct": 30.6,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 54.31,
+          "low": 51.96,
+          "close": 54.15
+        },
+        {
+          "time": "2026-12-10",
+          "high": 56.21,
+          "low": 52.32,
+          "close": 52.49
+        },
+        {
+          "time": "2026-12-11",
+          "high": 53.5,
+          "low": 51.5,
+          "close": 52.69
+        }
+      ],
+      "status": "채널 안에서 움직임"
+    },
+    {
+      "line_id": "ln_mxccsr582od",
+      "ticker": "DHI",
+      "type": "channel",
+      "role": "support",
+      "role_label": "지지선 / 방어 구간",
+      "thesis_id": null,
+      "description": "",
+      "note": "",
+      "whipsaw_rule": "",
+      "level": 147.1673,
+      "top": 166.5388,
+      "bottom": 127.7959,
+      "close": 143.67,
+      "box_state": "IN_BOX",
+      "box_state_label": "박스 내부 수렴 중",
+      "distance_pct": 0.0,
+      "distance_basis": "inside",
+      "box_pos_pct": 41.0,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 148.73,
+          "low": 142.91,
+          "close": 148.31
+        },
+        {
+          "time": "2026-12-10",
+          "high": 146.05,
+          "low": 142.46,
+          "close": 143.23
+        },
+        {
+          "time": "2026-12-11",
+          "high": 148.205,
+          "low": 143.67,
+          "close": 143.67
+        }
+      ],
+      "status": "채널 안에서 움직임"
+    },
+    {
+      "line_id": "ln_mxcctx04irm",
+      "ticker": "PLTR",
+      "type": "zone",
+      "role": "convergence",
+      "role_label": "수렴 / 패턴 구간",
+      "thesis_id": null,
+      "description": "",
+      "note": "",
+      "whipsaw_rule": "장중 이탈 후 당일 복귀는 휩쏘, 2일 연속 종가 이탈 시 무효",
+      "top": 202.7,
+      "bottom": 154.57,
+      "close": 179.83,
+      "confirm_days": 2,
+      "box_state": "IN_BOX",
+      "box_state_label": "박스 내부 수렴 중",
+      "distance_pct": 0.0,
+      "distance_basis": "inside",
+      "box_pos_pct": 52.5,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 189.35,
+          "low": 181.69,
+          "close": 188.41
+        },
+        {
+          "time": "2026-12-10",
+          "high": 192.22,
+          "low": 180.36,
+          "close": 180.87
+        },
+        {
+          "time": "2026-12-11",
+          "high": 180.998,
+          "low": 173.11,
+          "close": 179.83
+        }
+      ],
+      "recent_events": [
+        {
+          "date": "2026-12-07",
+          "close": 177.56,
+          "event": "박스 내부"
+        },
+        {
+          "date": "2026-12-08",
+          "close": 184.42,
+          "event": "박스 내부"
+        },
+        {
+          "date": "2026-12-09",
+          "close": 188.41,
+          "event": "박스 내부"
+        },
+        {
+          "date": "2026-12-10",
+          "close": 180.87,
+          "event": "박스 내부"
+        },
+        {
+          "date": "2026-12-11",
+          "close": 179.83,
+          "event": "박스 내부"
+        }
+      ],
+      "status": "박스 내부 수렴 중"
+    },
+    {
+      "line_id": "ln_panw_box",
+      "ticker": "PANW",
+      "type": "zone",
+      "role": "support",
+      "role_label": "지지선 / 방어 구간",
+      "thesis_id": "TH_MAIN_CYBER",
+      "description": "사이버보안 대표주 지지·방어 박스 (깨면 안 되는 구간)",
+      "note": "사이버보안 대표주 지지·방어 박스 (깨면 안 되는 구간)",
+      "whipsaw_rule": "박스 하단($390) 장중 이탈 후 당일 또는 1거래일 내 복귀 시 휩쏘(매물 소화)로 유지, 2거래일 연속 종가 이탈 시 논리 철회",
+      "top": 421.22,
+      "bottom": 398.72,
+      "close": 439.82,
+      "confirm_days": 2,
+      "box_state": "BREAKOUT_UP",
+      "box_state_label": "상단 종가 돌파",
+      "distance_pct": 4.42,
+      "distance_basis": "top",
+      "box_pos_pct": null,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 466.98,
+          "low": 451.24,
+          "close": 455.87
+        },
+        {
+          "time": "2026-12-10",
+          "high": 461.15,
+          "low": 437.3,
+          "close": 439.12
+        },
+        {
+          "time": "2026-12-11",
+          "high": 458.42,
+          "low": 432.5,
+          "close": 439.82
+        }
+      ],
+      "recent_events": [
+        {
+          "date": "2026-12-07",
+          "close": 455.14,
+          "event": "상단 위 유지"
+        },
+        {
+          "date": "2026-12-08",
+          "close": 471.11,
+          "event": "상단 위 유지"
+        },
+        {
+          "date": "2026-12-09",
+          "close": 455.87,
+          "event": "상단 위 유지"
+        },
+        {
+          "date": "2026-12-10",
+          "close": 439.12,
+          "event": "상단 위 유지"
+        },
+        {
+          "date": "2026-12-11",
+          "close": 439.82,
+          "event": "상단 위 유지"
+        }
+      ],
+      "status": "박스 상단 위 유지"
     },
     {
       "line_id": "ln_smh_target",
@@ -6676,18 +7631,12 @@
       "note": "반도체 반등 저항선 $480 — 거래량 동반 종가 돌파 시 대기 시나리오 종료",
       "whipsaw_rule": "종가로 $480 돌파 안착 시 관망 시나리오 완료",
       "level": 480.0,
-      "close": 413.49,
+      "close": 427.03,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": -13.86,
+      "distance_pct": -11.04,
       "recent_3d": [
-        {
-          "time": "2026-12-08",
-          "high": 430.85,
-          "low": 418.72,
-          "close": 422.91
-        },
         {
           "time": "2026-12-09",
           "high": 436.11,
@@ -6699,10 +7648,979 @@
           "high": 439.19,
           "low": 413.11,
           "close": 413.49
+        },
+        {
+          "time": "2026-12-11",
+          "high": 430.0,
+          "low": 413.07,
+          "close": 427.03
         }
       ],
       "recent_events": [],
       "status": "아래에서 눌림"
+    },
+    {
+      "line_id": "ln_mxceuwtzhli",
+      "ticker": "ABNB",
+      "type": "hline",
+      "role": "resistance",
+      "role_label": "저항선 / 매물대",
+      "thesis_id": null,
+      "description": "전고점 저항선.",
+      "note": "전고점 저항선.",
+      "whipsaw_rule": "",
+      "level": 193.45,
+      "close": 189.61,
+      "confirm_days": 2,
+      "box_state": null,
+      "box_state_label": null,
+      "distance_pct": -1.99,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 189.77,
+          "low": 185.19,
+          "close": 189.58
+        },
+        {
+          "time": "2026-12-10",
+          "high": 191.56,
+          "low": 182.97,
+          "close": 184.07
+        },
+        {
+          "time": "2026-12-11",
+          "high": 190.78,
+          "low": 186.61,
+          "close": 189.61
+        }
+      ],
+      "recent_events": [],
+      "status": "아래에서 눌림"
+    },
+    {
+      "line_id": "ln_mxcforbppmv",
+      "ticker": "PWR",
+      "type": "channel",
+      "role": "convergence",
+      "role_label": "수렴 / 패턴 구간",
+      "thesis_id": null,
+      "description": "6개월 하락채널",
+      "note": "6개월 하락채널",
+      "whipsaw_rule": "",
+      "level": 605.2342,
+      "top": 691.9686,
+      "bottom": 518.4997,
+      "close": 596.07,
+      "box_state": "IN_BOX",
+      "box_state_label": "박스 내부 수렴 중",
+      "distance_pct": 0.0,
+      "distance_basis": "inside",
+      "box_pos_pct": 44.7,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 643.03,
+          "low": 616.22,
+          "close": 640.31
+        },
+        {
+          "time": "2026-12-10",
+          "high": 635.52,
+          "low": 597.52,
+          "close": 598.57
+        },
+        {
+          "time": "2026-12-11",
+          "high": 608.95,
+          "low": 589.5,
+          "close": 596.07
+        }
+      ],
+      "status": "채널 안에서 움직임"
+    },
+    {
+      "line_id": "ln_mxcfq2vb922",
+      "ticker": "PWR",
+      "type": "ray",
+      "role": "support",
+      "role_label": "지지선 / 방어 구간",
+      "thesis_id": null,
+      "description": "2개월 하락 추세선",
+      "note": "2개월 하락 추세선",
+      "whipsaw_rule": "",
+      "level": 574.7477,
+      "close": 596.07,
+      "confirm_days": 2,
+      "box_state": null,
+      "box_state_label": null,
+      "distance_pct": 3.71,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 643.03,
+          "low": 616.22,
+          "close": 640.31
+        },
+        {
+          "time": "2026-12-10",
+          "high": 635.52,
+          "low": 597.52,
+          "close": 598.57
+        },
+        {
+          "time": "2026-12-11",
+          "high": 608.95,
+          "low": 589.5,
+          "close": 596.07
+        }
+      ],
+      "recent_events": [],
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "ln_mxcfsvhjt14",
+      "ticker": "MPWR",
+      "type": "channel",
+      "role": "resistance",
+      "role_label": "저항선 / 매물대",
+      "thesis_id": null,
+      "description": "6월 고점 이후 하락 채널",
+      "note": "6월 고점 이후 하락 채널",
+      "whipsaw_rule": "",
+      "level": 1257.8738,
+      "top": 1440.9757,
+      "bottom": 1074.7719,
+      "close": 1361.21,
+      "box_state": "IN_BOX",
+      "box_state_label": "박스 내부 수렴 중",
+      "distance_pct": 0.0,
+      "distance_basis": "inside",
+      "box_pos_pct": 78.2,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 1359.89,
+          "low": 1287.61,
+          "close": 1357.8
+        },
+        {
+          "time": "2026-12-10",
+          "high": 1350.37,
+          "low": 1285.86,
+          "close": 1289.46
+        },
+        {
+          "time": "2026-12-11",
+          "high": 1370.63,
+          "low": 1285.0,
+          "close": 1361.21
+        }
+      ],
+      "status": "채널 안에서 움직임"
+    },
+    {
+      "line_id": "ln_mxcfwn8cmlf",
+      "ticker": "US10Y",
+      "type": "ray",
+      "role": "resistance",
+      "role_label": "저항선 / 매물대",
+      "thesis_id": null,
+      "description": "하락 추세선. 4차 돌파 시도 시에는 돌파할 위험 있음. 현재 3차",
+      "note": "하락 추세선. 4차 돌파 시도 시에는 돌파할 위험 있음. 현재 3차",
+      "whipsaw_rule": "",
+      "level": 5.0532,
+      "close": 4.883,
+      "confirm_days": 2,
+      "box_state": null,
+      "box_state_label": null,
+      "distance_pct": -3.37,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 5.0,
+          "low": 4.929,
+          "close": 4.937
+        },
+        {
+          "time": "2026-12-10",
+          "high": 4.992,
+          "low": 4.909,
+          "close": 4.929
+        },
+        {
+          "time": "2026-12-11",
+          "high": 4.909,
+          "low": 4.853,
+          "close": 4.883
+        }
+      ],
+      "recent_events": [],
+      "status": "아래에서 눌림"
+    },
+    {
+      "line_id": "ln_mxfulk79g5o",
+      "ticker": "CRWD",
+      "type": "ray",
+      "role": "support",
+      "role_label": "지지선 / 방어 구간",
+      "thesis_id": null,
+      "description": "저항선이 4차에 뚫려 지지선으로 바뀜. 단기 지지선",
+      "note": "저항선이 4차에 뚫려 지지선으로 바뀜. 단기 지지선",
+      "whipsaw_rule": "",
+      "level": 245.9171,
+      "close": 231.4,
+      "confirm_days": 2,
+      "box_state": null,
+      "box_state_label": null,
+      "distance_pct": -5.9,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 253.37,
+          "low": 245.34,
+          "close": 246.37
+        },
+        {
+          "time": "2026-12-10",
+          "high": 249.87,
+          "low": 233.32,
+          "close": 234.57
+        },
+        {
+          "time": "2026-12-11",
+          "high": 239.5,
+          "low": 229.75,
+          "close": 231.4
+        }
+      ],
+      "recent_events": [
+        {
+          "date": "2026-12-07",
+          "close": 245.47,
+          "level": 249.171,
+          "event": "하향 이탈"
+        },
+        {
+          "date": "2026-12-08",
+          "close": 257.23,
+          "level": 248.3535,
+          "event": "상향 돌파"
+        },
+        {
+          "date": "2026-12-09",
+          "close": 246.37,
+          "level": 247.5387,
+          "event": "하향 이탈"
+        },
+        {
+          "date": "2026-12-10",
+          "close": 234.57,
+          "level": 246.7266,
+          "event": "장중 터치"
+        }
+      ],
+      "status": "아래에서 눌림"
+    },
+    {
+      "line_id": "ln_mxfupg05u80",
+      "ticker": "SMH",
+      "type": "ray",
+      "role": "resistance",
+      "role_label": "저항선 / 매물대",
+      "thesis_id": null,
+      "description": "이 선을 뚫기 전까지 하락추세로 간주",
+      "note": "이 선을 뚫기 전까지 하락추세로 간주",
+      "whipsaw_rule": "",
+      "level": 452.1846,
+      "close": 427.03,
+      "confirm_days": 2,
+      "box_state": null,
+      "box_state_label": null,
+      "distance_pct": -5.56,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 436.11,
+          "low": 419.87,
+          "close": 435.76
+        },
+        {
+          "time": "2026-12-10",
+          "high": 439.19,
+          "low": 413.11,
+          "close": 413.49
+        },
+        {
+          "time": "2026-12-11",
+          "high": 430.0,
+          "low": 413.07,
+          "close": 427.03
+        }
+      ],
+      "recent_events": [],
+      "status": "아래에서 눌림"
+    },
+    {
+      "line_id": "ln_mxfurplvg1p",
+      "ticker": "TXN",
+      "type": "ray",
+      "role": "support",
+      "role_label": "지지선 / 방어 구간",
+      "thesis_id": null,
+      "description": "1년 동안 이어진 상승 추세 지지선",
+      "note": "1년 동안 이어진 상승 추세 지지선",
+      "whipsaw_rule": "",
+      "level": 280.2252,
+      "close": 275.85,
+      "confirm_days": 2,
+      "box_state": null,
+      "box_state_label": null,
+      "distance_pct": -1.56,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 284.67,
+          "low": 274.56,
+          "close": 284.52
+        },
+        {
+          "time": "2026-12-10",
+          "high": 282.26,
+          "low": 269.52,
+          "close": 269.79
+        },
+        {
+          "time": "2026-12-11",
+          "high": 279.785,
+          "low": 269.25,
+          "close": 275.85
+        }
+      ],
+      "recent_events": [
+        {
+          "date": "2026-12-07",
+          "close": 274.31,
+          "level": 277.6209,
+          "event": "하향 이탈"
+        },
+        {
+          "date": "2026-12-08",
+          "close": 276.17,
+          "level": 278.2697,
+          "event": "장중 터치"
+        },
+        {
+          "date": "2026-12-09",
+          "close": 284.52,
+          "level": 278.92,
+          "event": "상향 돌파"
+        },
+        {
+          "date": "2026-12-10",
+          "close": 269.79,
+          "level": 279.5719,
+          "event": "하향 이탈"
+        }
+      ],
+      "status": "아래에서 눌림"
+    },
+    {
+      "line_id": "ln_mxfut209dh4",
+      "ticker": "TXN",
+      "type": "ray",
+      "role": "convergence",
+      "role_label": "수렴 / 패턴 구간",
+      "thesis_id": null,
+      "description": "삼각수렴 상단 저항선",
+      "note": "삼각수렴 상단 저항선",
+      "whipsaw_rule": "",
+      "level": 312.7435,
+      "close": 275.85,
+      "confirm_days": 2,
+      "box_state": null,
+      "box_state_label": null,
+      "distance_pct": -11.8,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 284.67,
+          "low": 274.56,
+          "close": 284.52
+        },
+        {
+          "time": "2026-12-10",
+          "high": 282.26,
+          "low": 269.52,
+          "close": 269.79
+        },
+        {
+          "time": "2026-12-11",
+          "high": 279.785,
+          "low": 269.25,
+          "close": 275.85
+        }
+      ],
+      "recent_events": [],
+      "status": "아래에서 눌림"
+    },
+    {
+      "line_id": "ln_mxgi4jvozxo",
+      "ticker": "PANW",
+      "type": "fibext",
+      "role": "target",
+      "role_label": "목표가 / 익절 구간",
+      "thesis_id": "TH_MAIN_CYBER",
+      "description": "삼각수렴 후 돌파 목표가 수렴비와 1:1",
+      "note": "삼각수렴 후 돌파 목표가 수렴비와 1:1",
+      "whipsaw_rule": "",
+      "box_state": null,
+      "box_state_label": null,
+      "status": "참고 도형",
+      "recent_events": []
+    },
+    {
+      "line_id": "ln_mxgiap68ls9",
+      "ticker": "BE",
+      "type": "channel",
+      "role": "support",
+      "role_label": "지지선 / 방어 구간",
+      "thesis_id": null,
+      "description": "",
+      "note": "",
+      "whipsaw_rule": "",
+      "level": 199.5366,
+      "top": 266.4666,
+      "bottom": 132.6066,
+      "close": 175.94,
+      "box_state": "IN_BOX",
+      "box_state_label": "박스 내부 수렴 중",
+      "distance_pct": 0.0,
+      "distance_basis": "inside",
+      "box_pos_pct": 32.4,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 198.42,
+          "low": 187.68,
+          "close": 193.59
+        },
+        {
+          "time": "2026-12-10",
+          "high": 194.8,
+          "low": 179.81,
+          "close": 180.31
+        },
+        {
+          "time": "2026-12-11",
+          "high": 181.332,
+          "low": 170.91,
+          "close": 175.94
+        }
+      ],
+      "status": "채널 안에서 움직임"
+    },
+    {
+      "line_id": "ln_mxhe9iihnkg",
+      "ticker": "NQ=F",
+      "type": "hline",
+      "role": "support",
+      "role_label": "지지선 / 방어 구간",
+      "thesis_id": null,
+      "description": "쌍바닥 넥라인",
+      "note": "쌍바닥 넥라인",
+      "whipsaw_rule": "",
+      "level": 26350.8,
+      "close": 26348.5,
+      "confirm_days": 2,
+      "box_state": null,
+      "box_state_label": null,
+      "distance_pct": -0.01,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 27049.5,
+          "low": 26310.0,
+          "close": 26884.25
+        },
+        {
+          "time": "2026-12-10",
+          "high": 27058.0,
+          "low": 25881.5,
+          "close": 26015.0
+        },
+        {
+          "time": "2026-12-11",
+          "high": 26520.75,
+          "low": 25638.25,
+          "close": 26348.5
+        }
+      ],
+      "recent_events": [
+        {
+          "date": "2026-12-09",
+          "close": 26884.25,
+          "level": 26350.8,
+          "event": "장중 터치"
+        },
+        {
+          "date": "2026-12-10",
+          "close": 26015.0,
+          "level": 26350.8,
+          "event": "하향 이탈"
+        },
+        {
+          "date": "2026-12-11",
+          "close": 26348.5,
+          "level": 26350.8,
+          "event": "장중 터치"
+        }
+      ],
+      "status": "장중 터치 후 아래 마감"
+    },
+    {
+      "line_id": "ln_mxhjyk0n9ti",
+      "ticker": "APP",
+      "type": "ray",
+      "role": "convergence",
+      "role_label": "수렴 / 패턴 구간",
+      "thesis_id": null,
+      "description": "어센딩 트라이앵글 하단 지지선",
+      "note": "어센딩 트라이앵글 하단 지지선",
+      "whipsaw_rule": "",
+      "level": 398.6195,
+      "close": 448.53,
+      "confirm_days": 2,
+      "box_state": null,
+      "box_state_label": null,
+      "distance_pct": 12.52,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 444.53,
+          "low": 428.5,
+          "close": 437.0
+        },
+        {
+          "time": "2026-12-10",
+          "high": 454.8,
+          "low": 431.5,
+          "close": 438.37
+        },
+        {
+          "time": "2026-12-11",
+          "high": 455.9,
+          "low": 438.19,
+          "close": 448.53
+        }
+      ],
+      "recent_events": [
+        {
+          "date": "2026-12-07",
+          "close": 389.04,
+          "level": 383.54,
+          "event": "장중 터치"
+        },
+        {
+          "date": "2026-12-08",
+          "close": 433.38,
+          "level": 387.2555,
+          "event": "장중 터치"
+        }
+      ],
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "ln_mxhjyrrja8b",
+      "ticker": "APP",
+      "type": "ray",
+      "role": "breakout",
+      "role_label": "돌파 확인선 (트리거)",
+      "thesis_id": null,
+      "description": "어센딩 트라이앵글 상단지지선. 뚫으면 위로 쏜다",
+      "note": "어센딩 트라이앵글 상단지지선. 뚫으면 위로 쏜다",
+      "whipsaw_rule": "",
+      "level": 439.3673,
+      "close": 448.53,
+      "confirm_days": 2,
+      "box_state": "BREAKOUT_UP",
+      "box_state_label": "상단 종가 돌파",
+      "distance_pct": 2.09,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 444.53,
+          "low": 428.5,
+          "close": 437.0
+        },
+        {
+          "time": "2026-12-10",
+          "high": 454.8,
+          "low": 431.5,
+          "close": 438.37
+        },
+        {
+          "time": "2026-12-11",
+          "high": 455.9,
+          "low": 438.19,
+          "close": 448.53
+        }
+      ],
+      "recent_events": [
+        {
+          "date": "2026-12-08",
+          "close": 433.38,
+          "level": 435.8211,
+          "event": "장중 터치"
+        },
+        {
+          "date": "2026-12-09",
+          "close": 437.0,
+          "level": 437.0,
+          "event": "상향 돌파"
+        },
+        {
+          "date": "2026-12-10",
+          "close": 438.37,
+          "level": 438.1821,
+          "event": "장중 터치"
+        },
+        {
+          "date": "2026-12-11",
+          "close": 448.53,
+          "level": 439.3673,
+          "event": "장중 터치"
+        }
+      ],
+      "status": "장중 터치 후 위 마감"
+    },
+    {
+      "line_id": "ln_mxhk0m71y9d",
+      "ticker": "APP",
+      "type": "fibext",
+      "role": "target",
+      "role_label": "목표가 / 익절 구간",
+      "thesis_id": null,
+      "description": "어센딩 트라이엥글 수렴 돌파 목표가 1:1",
+      "note": "어센딩 트라이엥글 수렴 돌파 목표가 1:1",
+      "whipsaw_rule": "",
+      "box_state": null,
+      "box_state_label": null,
+      "status": "참고 도형",
+      "recent_events": []
+    },
+    {
+      "line_id": "ln_mxhk3g3mk6x",
+      "ticker": "U",
+      "type": "triangle",
+      "role": "convergence",
+      "role_label": "수렴 / 패턴 구간",
+      "thesis_id": null,
+      "description": "",
+      "note": "",
+      "whipsaw_rule": "장중 이탈 후 당일 복귀는 휩쏘, 2일 연속 종가 이탈 시 무효",
+      "upper_now": 54.0152,
+      "lower_now": 51.3063,
+      "bars_to_apex": 5,
+      "convergence_width_pct": 5.14,
+      "close": 52.69,
+      "confirm_days": 2,
+      "box_state": "NEAR_APEX",
+      "box_state_label": "꼭짓점 근접 (방향 분출 임박)",
+      "distance_pct": 0.0,
+      "distance_basis": "inside",
+      "box_pos_pct": 51.1,
+      "distance_to_upper_pct": -2.45,
+      "distance_to_lower_pct": 2.7,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 54.31,
+          "low": 51.96,
+          "close": 54.15
+        },
+        {
+          "time": "2026-12-10",
+          "high": 56.21,
+          "low": 52.32,
+          "close": 52.49
+        },
+        {
+          "time": "2026-12-11",
+          "high": 53.5,
+          "low": 51.5,
+          "close": 52.69
+        }
+      ],
+      "recent_events": [
+        {
+          "date": "2026-12-07",
+          "close": 50.45,
+          "event": "경계 휩쏘 복귀"
+        },
+        {
+          "date": "2026-12-08",
+          "close": 52.31,
+          "event": "내부 수렴"
+        },
+        {
+          "date": "2026-12-09",
+          "close": 54.15,
+          "event": "상단 돌파"
+        },
+        {
+          "date": "2026-12-10",
+          "close": 52.49,
+          "event": "경계 휩쏘 복귀"
+        },
+        {
+          "date": "2026-12-11",
+          "close": 52.69,
+          "event": "내부 수렴"
+        }
+      ],
+      "status": "꼭짓점 근접 — 잔여 5거래일, 수렴 폭 5.14% (방향 분출 임박)"
+    },
+    {
+      "line_id": "ln_mxhk3x6pz8s",
+      "ticker": "U",
+      "type": "fibext",
+      "role": "target",
+      "role_label": "목표가 / 익절 구간",
+      "thesis_id": null,
+      "description": "어센딩 트라이앵글 수렴 돌파 목표 1:!",
+      "note": "어센딩 트라이앵글 수렴 돌파 목표 1:!",
+      "whipsaw_rule": "",
+      "box_state": null,
+      "box_state_label": null,
+      "status": "참고 도형",
+      "recent_events": []
+    },
+    {
+      "line_id": "ln_mxhk5ehbda9",
+      "ticker": "PLTR",
+      "type": "triangle",
+      "role": "convergence",
+      "role_label": "수렴 / 패턴 구간",
+      "thesis_id": null,
+      "description": "",
+      "note": "",
+      "whipsaw_rule": "장중 이탈 후 당일 복귀는 휩쏘, 2일 연속 종가 이탈 시 무효",
+      "upper_now": 189.4919,
+      "lower_now": 186.6508,
+      "bars_to_apex": 1,
+      "convergence_width_pct": 1.51,
+      "close": 179.83,
+      "confirm_days": 2,
+      "box_state": "BREAKDOWN",
+      "box_state_label": "하단 종가 이탈",
+      "distance_pct": -3.65,
+      "distance_basis": "bottom",
+      "box_pos_pct": null,
+      "distance_to_upper_pct": -5.1,
+      "distance_to_lower_pct": -3.65,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 189.35,
+          "low": 181.69,
+          "close": 188.41
+        },
+        {
+          "time": "2026-12-10",
+          "high": 192.22,
+          "low": 180.36,
+          "close": 180.87
+        },
+        {
+          "time": "2026-12-11",
+          "high": 180.998,
+          "low": 173.11,
+          "close": 179.83
+        }
+      ],
+      "recent_events": [
+        {
+          "date": "2026-12-07",
+          "close": 177.56,
+          "event": "내부 수렴"
+        },
+        {
+          "date": "2026-12-08",
+          "close": 184.42,
+          "event": "내부 수렴"
+        },
+        {
+          "date": "2026-12-09",
+          "close": 188.41,
+          "event": "상단 돌파"
+        },
+        {
+          "date": "2026-12-10",
+          "close": 180.87,
+          "event": "하단 이탈"
+        },
+        {
+          "date": "2026-12-11",
+          "close": 179.83,
+          "event": "하단 이탈 유지"
+        }
+      ],
+      "status": "삼각형 하단 종가 이탈 (하단 186.6508, 종가 179.83)"
+    },
+    {
+      "line_id": "ln_mxhk5vrov9r",
+      "ticker": "PLTR",
+      "type": "fibext",
+      "role": "target",
+      "role_label": "목표가 / 익절 구간",
+      "thesis_id": null,
+      "description": "",
+      "note": "",
+      "whipsaw_rule": "",
+      "box_state": null,
+      "box_state_label": null,
+      "status": "참고 도형",
+      "recent_events": []
+    },
+    {
+      "line_id": "ln_mxhk7dmavp5",
+      "ticker": "ABNB",
+      "type": "fibext",
+      "role": "target",
+      "role_label": "목표가 / 익절 구간",
+      "thesis_id": null,
+      "description": "",
+      "note": "",
+      "whipsaw_rule": "",
+      "box_state": null,
+      "box_state_label": null,
+      "status": "참고 도형",
+      "recent_events": []
+    },
+    {
+      "line_id": "ln_mxhk8gerkn3",
+      "ticker": "CRWD",
+      "type": "ray",
+      "role": "support",
+      "role_label": "지지선 / 방어 구간",
+      "thesis_id": null,
+      "description": "하단지지선. 뚫리면 추세 의심",
+      "note": "하단지지선. 뚫리면 추세 의심",
+      "whipsaw_rule": "",
+      "level": 226.3465,
+      "close": 231.4,
+      "confirm_days": 2,
+      "box_state": null,
+      "box_state_label": null,
+      "distance_pct": 2.23,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 253.37,
+          "low": 245.34,
+          "close": 246.37
+        },
+        {
+          "time": "2026-12-10",
+          "high": 249.87,
+          "low": 233.32,
+          "close": 234.57
+        },
+        {
+          "time": "2026-12-11",
+          "high": 239.5,
+          "low": 229.75,
+          "close": 231.4
+        }
+      ],
+      "recent_events": [],
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "ln_mxhlh1nj0hw",
+      "ticker": "MU",
+      "type": "ray",
+      "role": "support",
+      "role_label": "지지선 / 방어 구간",
+      "thesis_id": null,
+      "description": "",
+      "note": "",
+      "whipsaw_rule": "",
+      "level": 563.7721,
+      "close": 756.75,
+      "confirm_days": 2,
+      "box_state": null,
+      "box_state_label": null,
+      "distance_pct": 34.23,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 739.76,
+          "low": 664.01,
+          "close": 739.08
+        },
+        {
+          "time": "2026-12-10",
+          "high": 776.73,
+          "low": 705.0,
+          "close": 709.77
+        },
+        {
+          "time": "2026-12-11",
+          "high": 764.42,
+          "low": 719.57,
+          "close": 756.75
+        }
+      ],
+      "recent_events": [],
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "ln_mxj9p5lvl1v",
+      "ticker": "PLTR",
+      "type": "hline",
+      "role": "invalidation",
+      "role_label": "논리 철회선 (무효 기준)",
+      "thesis_id": null,
+      "description": "손절선",
+      "note": "손절선",
+      "whipsaw_rule": "종가 몸통으로 뚫고 하락하면 손절",
+      "level": 173.59,
+      "close": 179.83,
+      "confirm_days": 2,
+      "box_state": "WHIPSAW_RECOVERED",
+      "box_state_label": "휩쏘 방어 (경계 이탈 후 즉시 복귀)",
+      "distance_pct": 3.59,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 189.35,
+          "low": 181.69,
+          "close": 188.41
+        },
+        {
+          "time": "2026-12-10",
+          "high": 192.22,
+          "low": 180.36,
+          "close": 180.87
+        },
+        {
+          "time": "2026-12-11",
+          "high": 180.998,
+          "low": 173.11,
+          "close": 179.83
+        }
+      ],
+      "recent_events": [
+        {
+          "date": "2026-12-11",
+          "close": 179.83,
+          "level": 173.59,
+          "event": "장중 터치"
+        }
+      ],
+      "status": "휩쏘 방어 — 철회선 장중/직전일 이탈 후 종가 복귀"
     }
   ],
   "futures_line_hits": [
@@ -6717,11 +8635,11 @@
       "note": "S&P 500 선물 상단 돌파 확인선 (작업대에서 위치 조정 가능)",
       "whipsaw_rule": "",
       "level": 7450.0,
-      "close": 7035.0,
+      "close": 7082.75,
       "confirm_days": 2,
       "box_state": null,
       "box_state_label": null,
-      "distance_pct": -5.57,
+      "distance_pct": -4.93,
       "recent_3d": [
         {
           "time": "2026-12-09",
@@ -6737,13 +8655,168 @@
         },
         {
           "time": "2026-12-11",
-          "high": 7056.5,
-          "low": 7015.5,
-          "close": 7035.0
+          "high": 7128.75,
+          "low": 6990.5,
+          "close": 7082.75
         }
       ],
       "recent_events": [],
       "status": "아래에서 눌림"
+    },
+    {
+      "line_id": "ln_mx90me4d61c",
+      "ticker": "NQ=F",
+      "type": "ray",
+      "role": "breakout",
+      "role_label": "돌파 확인선 (트리거)",
+      "thesis_id": null,
+      "description": "하락 저항선",
+      "note": "하락 저항선",
+      "whipsaw_rule": "여기를 뚫어야 하락을 멈춘것을 간주. 이후 지지받고 올라가는걸 지켜보자",
+      "level": 25948.5475,
+      "close": 26348.5,
+      "confirm_days": 2,
+      "box_state": "BREAKOUT_UP",
+      "box_state_label": "상단 종가 돌파",
+      "distance_pct": 1.54,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 27049.5,
+          "low": 26310.0,
+          "close": 26884.25
+        },
+        {
+          "time": "2026-12-10",
+          "high": 27058.0,
+          "low": 25881.5,
+          "close": 26015.0
+        },
+        {
+          "time": "2026-12-11",
+          "high": 26520.75,
+          "low": 25638.25,
+          "close": 26348.5
+        }
+      ],
+      "recent_events": [
+        {
+          "date": "2026-12-07",
+          "close": 26490.75,
+          "level": 26421.1653,
+          "event": "장중 터치"
+        },
+        {
+          "date": "2026-12-10",
+          "close": 26015.0,
+          "level": 26065.9034,
+          "event": "하향 이탈"
+        },
+        {
+          "date": "2026-12-11",
+          "close": 26348.5,
+          "level": 25948.5475,
+          "event": "상향 돌파"
+        }
+      ],
+      "status": "오늘 상향 돌파"
+    },
+    {
+      "line_id": "ln_mxbbdcx8p4c",
+      "ticker": "RTY=F",
+      "type": "ray",
+      "role": "support",
+      "role_label": "지지선 / 방어 구간",
+      "thesis_id": null,
+      "description": "",
+      "note": "",
+      "whipsaw_rule": "",
+      "level": 2597.3803,
+      "close": 2650.2,
+      "confirm_days": 2,
+      "box_state": null,
+      "box_state_label": null,
+      "distance_pct": 2.03,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 2747.1001,
+          "low": 2697.7,
+          "close": 2738.8
+        },
+        {
+          "time": "2026-12-10",
+          "high": 2747.0,
+          "low": 2648.3,
+          "close": 2655.1001
+        },
+        {
+          "time": "2026-12-11",
+          "high": 2676.3,
+          "low": 2631.3999,
+          "close": 2650.2
+        }
+      ],
+      "recent_events": [],
+      "status": "위에서 유지"
+    },
+    {
+      "line_id": "ln_mxhe9iihnkg",
+      "ticker": "NQ=F",
+      "type": "hline",
+      "role": "support",
+      "role_label": "지지선 / 방어 구간",
+      "thesis_id": null,
+      "description": "쌍바닥 넥라인",
+      "note": "쌍바닥 넥라인",
+      "whipsaw_rule": "",
+      "level": 26350.8,
+      "close": 26348.5,
+      "confirm_days": 2,
+      "box_state": null,
+      "box_state_label": null,
+      "distance_pct": -0.01,
+      "recent_3d": [
+        {
+          "time": "2026-12-09",
+          "high": 27049.5,
+          "low": 26310.0,
+          "close": 26884.25
+        },
+        {
+          "time": "2026-12-10",
+          "high": 27058.0,
+          "low": 25881.5,
+          "close": 26015.0
+        },
+        {
+          "time": "2026-12-11",
+          "high": 26520.75,
+          "low": 25638.25,
+          "close": 26348.5
+        }
+      ],
+      "recent_events": [
+        {
+          "date": "2026-12-09",
+          "close": 26884.25,
+          "level": 26350.8,
+          "event": "장중 터치"
+        },
+        {
+          "date": "2026-12-10",
+          "close": 26015.0,
+          "level": 26350.8,
+          "event": "하향 이탈"
+        },
+        {
+          "date": "2026-12-11",
+          "close": 26348.5,
+          "level": 26350.8,
+          "event": "장중 터치"
+        }
+      ],
+      "status": "장중 터치 후 아래 마감"
     }
   ],
   "chart_line_signals": [
@@ -6757,8 +8830,8 @@
       "whipsaw_rule": "",
       "thesis_id": null,
       "current_level": {
-        "close": 7035.0,
-        "distance_pct": -5.57,
+        "close": 7082.75,
+        "distance_pct": -4.93,
         "level": 7450.0
       },
       "status": "아래에서 눌림",
@@ -6767,29 +8840,57 @@
       "recent_events": []
     },
     {
-      "id": "ln_panw_box",
+      "id": "ln_pwr_inval",
+      "symbol": "PWR",
+      "shape_type": "hline",
+      "role": "breakout",
+      "role_label": "돌파 확인선 (트리거)",
+      "description": "PWR 200일선 논리 철회선 — 인허가 개혁법 반등 안착 기준",
+      "whipsaw_rule": "장중 이탈 후 당일 복귀 시 휩쏘 유지, 2거래일 연속 종가 이탈 시 정책 시공 시나리오 즉시 철회",
+      "thesis_id": "TH_SUB_POWER",
+      "current_level": {
+        "close": 596.07,
+        "distance_pct": -7.02,
+        "level": 641.08
+      },
+      "status": "아래에서 눌림",
+      "state": null,
+      "state_label": null,
+      "recent_events": [
+        {
+          "date": "2026-12-07",
+          "close": 622.69,
+          "level": 641.08,
+          "event": "하향 이탈"
+        },
+        {
+          "date": "2026-12-09",
+          "close": 640.31,
+          "level": 641.08,
+          "event": "장중 터치"
+        }
+      ]
+    },
+    {
+      "id": "ln_mx8zh6algf8",
       "symbol": "PANW",
       "shape_type": "zone",
       "role": "support",
       "role_label": "지지선 / 방어 구간",
-      "description": "사이버보안 대표주 지지·방어 박스 (깨면 안 되는 구간)",
-      "whipsaw_rule": "박스 하단($390) 장중 이탈 후 당일 또는 1거래일 내 복귀 시 휩쏘(매물 소화)로 유지, 2거래일 연속 종가 이탈 시 논리 철회",
-      "thesis_id": "TH_MAIN_CYBER",
+      "description": "횡보 박스. 여기 돌파시 위든 아래든 크게 쏟음",
+      "whipsaw_rule": "박스 하단 장중 이탈 후 당일 또는 1거래일 내 복귀 시 휩쏘(매물 소화)로 유지, 2거래일 연속 종가 이탈 시 논리 철회",
+      "thesis_id": null,
       "current_level": {
-        "close": 439.12,
-        "distance_pct": 9.51,
-        "top": 412.0,
-        "bottom": 390.0
+        "close": 439.82,
+        "distance_pct": 4.03,
+        "top": 422.8,
+        "bottom": 308.46,
+        "distance_basis": "top"
       },
       "status": "박스 상단 위 유지",
       "state": "BREAKOUT_UP",
       "state_label": "상단 종가 돌파",
       "recent_events": [
-        {
-          "date": "2026-12-04",
-          "close": 466.61,
-          "event": "상단 위 유지"
-        },
         {
           "date": "2026-12-07",
           "close": 455.14,
@@ -6809,44 +8910,692 @@
           "date": "2026-12-10",
           "close": 439.12,
           "event": "상단 위 유지"
+        },
+        {
+          "date": "2026-12-11",
+          "close": 439.82,
+          "event": "상단 위 유지"
         }
       ]
     },
     {
-      "id": "ln_pwr_inval",
-      "symbol": "PWR",
+      "id": "ln_mx8zqglngym",
+      "symbol": "PANW",
+      "shape_type": "ray",
+      "role": "breakout",
+      "role_label": "돌파 확인선 (트리거)",
+      "description": "사이버보안 삼각수렴선 돌파시 위든 아래든 쏟을 수 있음.",
+      "whipsaw_rule": "종가로 캔들 몸통이 확실히 뚫으면 상승 확률 높음",
+      "thesis_id": null,
+      "current_level": {
+        "close": 439.82,
+        "distance_pct": 26.33,
+        "level": 348.1382
+      },
+      "status": "위에서 유지",
+      "state": "BREAKOUT_UP",
+      "state_label": "상단 종가 돌파",
+      "recent_events": []
+    },
+    {
+      "id": "ln_mx8zvyqarmn",
+      "symbol": "PANW",
+      "shape_type": "trend",
+      "role": "invalidation",
+      "role_label": "논리 철회선 (무효 기준)",
+      "description": "panw 삼각수렴 하단 선",
+      "whipsaw_rule": "이 선 아래로 휩쏘가 나울 수 있음. 종가 캔들 몸통으로 돌파시 아래로 쏟을 수 있음",
+      "thesis_id": null,
+      "current_level": {
+        "close": 439.82,
+        "distance_pct": 25.88,
+        "level": 349.394
+      },
+      "status": "위에서 유지",
+      "state": "IN_BOX",
+      "state_label": "박스 내부 수렴 중",
+      "recent_events": []
+    },
+    {
+      "id": "ln_mx904hmx6tv",
+      "symbol": "GEV",
+      "shape_type": "ray",
+      "role": "breakout",
+      "role_label": "돌파 확인선 (트리거)",
+      "description": "GEV 2차 저항선",
+      "whipsaw_rule": "여기를 돌파해야 하락추세를 돌렸다고 간주",
+      "thesis_id": null,
+      "current_level": {
+        "close": 684.93,
+        "distance_pct": -25.46,
+        "level": 918.8862
+      },
+      "status": "아래에서 눌림",
+      "state": null,
+      "state_label": null,
+      "recent_events": []
+    },
+    {
+      "id": "ln_mx905r2tvbh",
+      "symbol": "GEV",
+      "shape_type": "ray",
+      "role": "breakout",
+      "role_label": "돌파 확인선 (트리거)",
+      "description": "GEV 1차 저항선",
+      "whipsaw_rule": "이후 2차까지 뚫어야 하락을 돌린다 간주 할 수 있음.",
+      "thesis_id": null,
+      "current_level": {
+        "close": 684.93,
+        "distance_pct": -10.28,
+        "level": 763.3906
+      },
+      "status": "아래에서 눌림",
+      "state": null,
+      "state_label": null,
+      "recent_events": []
+    },
+    {
+      "id": "ln_mx90me4d61c",
+      "symbol": "NQ=F",
+      "shape_type": "ray",
+      "role": "breakout",
+      "role_label": "돌파 확인선 (트리거)",
+      "description": "하락 저항선",
+      "whipsaw_rule": "여기를 뚫어야 하락을 멈춘것을 간주. 이후 지지받고 올라가는걸 지켜보자",
+      "thesis_id": null,
+      "current_level": {
+        "close": 26348.5,
+        "distance_pct": 1.54,
+        "level": 25948.5475
+      },
+      "status": "오늘 상향 돌파",
+      "state": "BREAKOUT_UP",
+      "state_label": "상단 종가 돌파",
+      "recent_events": [
+        {
+          "date": "2026-12-07",
+          "close": 26490.75,
+          "level": 26421.1653,
+          "event": "장중 터치"
+        },
+        {
+          "date": "2026-12-10",
+          "close": 26015.0,
+          "level": 26065.9034,
+          "event": "하향 이탈"
+        },
+        {
+          "date": "2026-12-11",
+          "close": 26348.5,
+          "level": 25948.5475,
+          "event": "상향 돌파"
+        }
+      ]
+    },
+    {
+      "id": "ln_mx90q46c2x4",
+      "symbol": "HYG/IEF",
+      "shape_type": "channel",
+      "role": "breakout",
+      "role_label": "돌파 확인선 (트리거)",
+      "description": "",
+      "whipsaw_rule": "",
+      "thesis_id": null,
+      "current_level": {
+        "close": 0.8298,
+        "distance_pct": 0.0,
+        "level": 0.8371,
+        "top": 0.8475,
+        "bottom": 0.8266,
+        "distance_basis": "inside",
+        "box_pos_pct": 15.3
+      },
+      "status": "채널 안에서 움직임",
+      "state": "IN_BOX",
+      "state_label": "박스 내부 수렴 중",
+      "recent_events": []
+    },
+    {
+      "id": "ln_mx90x1j6n6r",
+      "symbol": "PANW",
+      "shape_type": "hline",
+      "role": "convergence",
+      "role_label": "수렴 / 패턴 구간",
+      "description": "전고점 수평선",
+      "whipsaw_rule": "여기를 지지받아야 더 높이 갈 수 있음.",
+      "thesis_id": null,
+      "current_level": {
+        "close": 439.82,
+        "distance_pct": 1.73,
+        "level": 432.33
+      },
+      "status": "위에서 유지",
+      "state": null,
+      "state_label": null,
+      "recent_events": []
+    },
+    {
+      "id": "ln_mx97bof1913",
+      "symbol": "US02Y",
+      "shape_type": "ray",
+      "role": "invalidation",
+      "role_label": "논리 철회선 (무효 기준)",
+      "description": "금리 하락 저항선",
+      "whipsaw_rule": "뚫으면 금리 발작 위험",
+      "thesis_id": null,
+      "current_level": {
+        "close": 4.74,
+        "distance_pct": -2.98,
+        "level": 4.8856
+      },
+      "status": "이탈 확정 — 논리 철회선 연속 종가 이탈",
+      "state": "INVALIDATED",
+      "state_label": "이탈 확정 (논리 철회)",
+      "recent_events": []
+    },
+    {
+      "id": "ln_mx97cbzgxyx",
+      "symbol": "US02Y",
+      "shape_type": "ray",
+      "role": "breakout",
+      "role_label": "돌파 확인선 (트리거)",
+      "description": "금리 상승지지선",
+      "whipsaw_rule": "뚫으면 하방으로 쏟을 수 있음",
+      "thesis_id": null,
+      "current_level": {
+        "close": 4.74,
+        "distance_pct": 2.19,
+        "level": 4.6386
+      },
+      "status": "위에서 유지",
+      "state": "BREAKOUT_UP",
+      "state_label": "상단 종가 돌파",
+      "recent_events": []
+    },
+    {
+      "id": "ln_mx9f87eybaj",
+      "symbol": "FTNT",
       "shape_type": "hline",
       "role": "invalidation",
       "role_label": "논리 철회선 (무효 기준)",
-      "description": "PWR 200일선 논리 철회선 — 인허가 개혁법 반등 안착 기준",
-      "whipsaw_rule": "장중 이탈 후 당일 복귀 시 휩쏘 유지, 2거래일 연속 종가 이탈 시 정책 시공 시나리오 즉시 철회",
-      "thesis_id": "TH_SUB_POWER",
+      "description": "",
+      "whipsaw_rule": "",
+      "thesis_id": null,
       "current_level": {
-        "close": 598.57,
-        "distance_pct": -6.21,
-        "level": 638.22
+        "close": 173.11,
+        "distance_pct": 24.45,
+        "level": 139.1
+      },
+      "status": "위에서 유지",
+      "state": "IN_BOX",
+      "state_label": "박스 내부 수렴 중",
+      "recent_events": []
+    },
+    {
+      "id": "ln_mx9fdunsal8",
+      "symbol": "XAUUSD",
+      "shape_type": "ray",
+      "role": "breakout",
+      "role_label": "돌파 확인선 (트리거)",
+      "description": "하락 저항선",
+      "whipsaw_rule": "뜷으면 하락 종료. 금광주 매수 고려",
+      "thesis_id": null,
+      "current_level": {
+        "close": 3753.3999,
+        "distance_pct": -4.64,
+        "level": 3936.1673
+      },
+      "status": "아래에서 눌림",
+      "state": null,
+      "state_label": null,
+      "recent_events": []
+    },
+    {
+      "id": "ln_mx9fixu14v9",
+      "symbol": "NVDA",
+      "shape_type": "channel2",
+      "role": "support",
+      "role_label": "지지선 / 방어 구간",
+      "description": "상승 채널",
+      "whipsaw_rule": "다시 상승 채널 복귀 하는지 관찰",
+      "thesis_id": null,
+      "current_level": {
+        "close": 127.53,
+        "distance_pct": 0.0,
+        "level": 186.1163,
+        "top": 271.6978,
+        "bottom": 127.4919,
+        "distance_basis": "inside",
+        "box_pos_pct": 0.0
+      },
+      "status": "이중 채널 하단 구간",
+      "state": "IN_BOX",
+      "state_label": "박스 내부 수렴 중",
+      "recent_events": []
+    },
+    {
+      "id": "ln_mx9fn5tmf8c",
+      "symbol": "AMD",
+      "shape_type": "channel2",
+      "role": "breakout",
+      "role_label": "돌파 확인선 (트리거)",
+      "description": "",
+      "whipsaw_rule": "",
+      "thesis_id": null,
+      "current_level": {
+        "close": 420.28,
+        "distance_pct": 2.73,
+        "level": 291.74,
+        "top": 409.095,
+        "bottom": 208.05,
+        "distance_basis": "top"
+      },
+      "status": "이중 채널 최상단 돌파",
+      "state": "BREAKOUT_UP",
+      "state_label": "상단 종가 돌파",
+      "recent_events": []
+    },
+    {
+      "id": "ln_mx9fsqqnd0l",
+      "symbol": "CRWV",
+      "shape_type": "channel",
+      "role": "support",
+      "role_label": "지지선 / 방어 구간",
+      "description": "하락 채널",
+      "whipsaw_rule": "",
+      "thesis_id": null,
+      "current_level": {
+        "close": 40.75,
+        "distance_pct": 0.0,
+        "level": 60.1308,
+        "top": 88.256,
+        "bottom": 32.0057,
+        "distance_basis": "inside",
+        "box_pos_pct": 15.5
+      },
+      "status": "채널 안에서 움직임",
+      "state": "IN_BOX",
+      "state_label": "박스 내부 수렴 중",
+      "recent_events": []
+    },
+    {
+      "id": "ln_mx9fv1q0jvo",
+      "symbol": "US30Y",
+      "shape_type": "ray",
+      "role": "breakout",
+      "role_label": "돌파 확인선 (트리거)",
+      "description": "",
+      "whipsaw_rule": "",
+      "thesis_id": null,
+      "current_level": {
+        "close": 5.267,
+        "distance_pct": -2.87,
+        "level": 5.4227
+      },
+      "status": "아래에서 눌림",
+      "state": null,
+      "state_label": null,
+      "recent_events": []
+    },
+    {
+      "id": "ln_mx9fvqi9t4i",
+      "symbol": "WTICOUSD",
+      "shape_type": "ray",
+      "role": "breakout",
+      "role_label": "돌파 확인선 (트리거)",
+      "description": "",
+      "whipsaw_rule": "",
+      "thesis_id": null,
+      "current_level": {
+        "close": 76.95,
+        "distance_pct": -24.92,
+        "level": 102.4878
+      },
+      "status": "아래에서 눌림",
+      "state": null,
+      "state_label": null,
+      "recent_events": []
+    },
+    {
+      "id": "ln_mx9fw0am023",
+      "symbol": "WTICOUSD",
+      "shape_type": "ray",
+      "role": "breakout",
+      "role_label": "돌파 확인선 (트리거)",
+      "description": "",
+      "whipsaw_rule": "",
+      "thesis_id": null,
+      "current_level": {
+        "close": 76.95,
+        "distance_pct": -7.61,
+        "level": 83.2868
+      },
+      "status": "아래에서 눌림",
+      "state": null,
+      "state_label": null,
+      "recent_events": [
+        {
+          "date": "2026-12-07",
+          "close": 81.59,
+          "level": 82.7511,
+          "event": "하향 이탈"
+        },
+        {
+          "date": "2026-12-09",
+          "close": 82.01,
+          "level": 83.0185,
+          "event": "장중 터치"
+        }
+      ]
+    },
+    {
+      "id": "ln_mx9g1dgo5nw",
+      "symbol": "RCL",
+      "shape_type": "channel",
+      "role": "support",
+      "role_label": "지지선 / 방어 구간",
+      "description": "하락 채널",
+      "whipsaw_rule": "돌파시 상승",
+      "thesis_id": null,
+      "current_level": {
+        "close": 330.94,
+        "distance_pct": 0.0,
+        "level": 286.32,
+        "top": 340.0601,
+        "bottom": 232.58,
+        "distance_basis": "inside",
+        "box_pos_pct": 91.5
+      },
+      "status": "채널 안에서 움직임",
+      "state": "IN_BOX",
+      "state_label": "박스 내부 수렴 중",
+      "recent_events": []
+    },
+    {
+      "id": "ln_mxah2a670dh",
+      "symbol": "ABNB",
+      "shape_type": "ray",
+      "role": "support",
+      "role_label": "지지선 / 방어 구간",
+      "description": "상승 추세선",
+      "whipsaw_rule": "",
+      "thesis_id": null,
+      "current_level": {
+        "close": 189.61,
+        "distance_pct": 11.38,
+        "level": 170.2403
+      },
+      "status": "위에서 유지",
+      "state": null,
+      "state_label": null,
+      "recent_events": []
+    },
+    {
+      "id": "ln_mxbbdcx8p4c",
+      "symbol": "RTY=F",
+      "shape_type": "ray",
+      "role": "support",
+      "role_label": "지지선 / 방어 구간",
+      "description": "",
+      "whipsaw_rule": "",
+      "thesis_id": null,
+      "current_level": {
+        "close": 2650.2,
+        "distance_pct": 2.03,
+        "level": 2597.3803
+      },
+      "status": "위에서 유지",
+      "state": null,
+      "state_label": null,
+      "recent_events": []
+    },
+    {
+      "id": "ln_mxcbfijwmi0",
+      "symbol": "OKTA",
+      "shape_type": "ray",
+      "role": "invalidation",
+      "role_label": "논리 철회선 (무효 기준)",
+      "description": "장기 상승 추세선. 6개월간 이어진 상승 랠리의 지지선으로 이탈 시 논리 이 종목 롱 관점 철회",
+      "whipsaw_rule": "",
+      "thesis_id": null,
+      "current_level": {
+        "close": 195.5,
+        "distance_pct": -0.04,
+        "level": 195.582
       },
       "status": "하향 이탈 1일차 경계",
       "state": "BREACH_DAY1",
       "state_label": "하단 이탈 1일차 경계 (복귀 대기)",
       "recent_events": [
         {
-          "date": "2026-12-07",
-          "close": 622.69,
-          "level": 638.22,
+          "date": "2026-12-11",
+          "close": 195.5,
+          "level": 195.582,
           "event": "하향 이탈"
+        }
+      ]
+    },
+    {
+      "id": "ln_mxcbhu1gov1",
+      "symbol": "OKTA",
+      "shape_type": "hline",
+      "role": "resistance",
+      "role_label": "저항선 / 매물대",
+      "description": "전고점 저항선. 개별종목 호재나 섹터의 밸류에이션 향상을 시장이 인정 할 시 뚫을것으로 보임. 돌파매수 혹은 상승 추세선 부근에서 매수",
+      "whipsaw_rule": "",
+      "thesis_id": "TH_MAIN_CYBER",
+      "current_level": {
+        "close": 195.5,
+        "distance_pct": -16.36,
+        "level": 233.75
+      },
+      "status": "아래에서 눌림",
+      "state": null,
+      "state_label": null,
+      "recent_events": []
+    },
+    {
+      "id": "ln_mxcbm0kdiqh",
+      "symbol": "ORCL",
+      "shape_type": "channel",
+      "role": "support",
+      "role_label": "지지선 / 방어 구간",
+      "description": "하락채널",
+      "whipsaw_rule": "",
+      "thesis_id": null,
+      "current_level": {
+        "close": 97.18,
+        "distance_pct": 0.0,
+        "level": 129.3261,
+        "top": 175.6406,
+        "bottom": 83.0116,
+        "distance_basis": "inside",
+        "box_pos_pct": 15.3
+      },
+      "status": "채널 안에서 움직임",
+      "state": "IN_BOX",
+      "state_label": "박스 내부 수렴 중",
+      "recent_events": []
+    },
+    {
+      "id": "ln_mxcbp7v54g8",
+      "symbol": "ANT",
+      "shape_type": "hline",
+      "role": "breakout",
+      "role_label": "돌파 확인선 (트리거)",
+      "description": "상장 공모가. 이 선을 기준으로 당분간 강세 약세 판단",
+      "whipsaw_rule": "",
+      "thesis_id": null,
+      "current_level": {
+        "close": 121.64,
+        "distance_pct": 46.47,
+        "level": 83.05
+      },
+      "status": "위에서 유지",
+      "state": "BREAKOUT_UP",
+      "state_label": "상단 종가 돌파",
+      "recent_events": []
+    },
+    {
+      "id": "ln_mxcbt3xbzko",
+      "symbol": "APP",
+      "shape_type": "channel",
+      "role": "support",
+      "role_label": "지지선 / 방어 구간",
+      "description": "하락채널",
+      "whipsaw_rule": "",
+      "thesis_id": null,
+      "current_level": {
+        "close": 448.53,
+        "distance_pct": 63.32,
+        "level": 204.2753,
+        "top": 274.6247,
+        "bottom": 133.9259,
+        "distance_basis": "top"
+      },
+      "status": "채널 상단 돌파",
+      "state": "BREAKOUT_UP",
+      "state_label": "상단 종가 돌파",
+      "recent_events": []
+    },
+    {
+      "id": "ln_mxcbwpzsgi1",
+      "symbol": "U",
+      "shape_type": "channel",
+      "role": "support",
+      "role_label": "지지선 / 방어 구간",
+      "description": "상승채널. 채널 하단 부근에서 매수시 손익비 좋음",
+      "whipsaw_rule": "",
+      "thesis_id": null,
+      "current_level": {
+        "close": 52.69,
+        "distance_pct": 0.0,
+        "level": 58.0933,
+        "top": 71.993,
+        "bottom": 44.1935,
+        "distance_basis": "inside",
+        "box_pos_pct": 30.6
+      },
+      "status": "채널 안에서 움직임",
+      "state": "IN_BOX",
+      "state_label": "박스 내부 수렴 중",
+      "recent_events": []
+    },
+    {
+      "id": "ln_mxccsr582od",
+      "symbol": "DHI",
+      "shape_type": "channel",
+      "role": "support",
+      "role_label": "지지선 / 방어 구간",
+      "description": "",
+      "whipsaw_rule": "",
+      "thesis_id": null,
+      "current_level": {
+        "close": 143.67,
+        "distance_pct": 0.0,
+        "level": 147.1673,
+        "top": 166.5388,
+        "bottom": 127.7959,
+        "distance_basis": "inside",
+        "box_pos_pct": 41.0
+      },
+      "status": "채널 안에서 움직임",
+      "state": "IN_BOX",
+      "state_label": "박스 내부 수렴 중",
+      "recent_events": []
+    },
+    {
+      "id": "ln_mxcctx04irm",
+      "symbol": "PLTR",
+      "shape_type": "zone",
+      "role": "convergence",
+      "role_label": "수렴 / 패턴 구간",
+      "description": "",
+      "whipsaw_rule": "장중 이탈 후 당일 복귀는 휩쏘, 2일 연속 종가 이탈 시 무효",
+      "thesis_id": null,
+      "current_level": {
+        "close": 179.83,
+        "distance_pct": 0.0,
+        "top": 202.7,
+        "bottom": 154.57,
+        "distance_basis": "inside",
+        "box_pos_pct": 52.5
+      },
+      "status": "박스 내부 수렴 중",
+      "state": "IN_BOX",
+      "state_label": "박스 내부 수렴 중",
+      "recent_events": [
+        {
+          "date": "2026-12-07",
+          "close": 177.56,
+          "event": "박스 내부"
+        },
+        {
+          "date": "2026-12-08",
+          "close": 184.42,
+          "event": "박스 내부"
         },
         {
           "date": "2026-12-09",
-          "close": 640.31,
-          "level": 638.22,
-          "event": "상향 돌파"
+          "close": 188.41,
+          "event": "박스 내부"
         },
         {
           "date": "2026-12-10",
-          "close": 598.57,
-          "level": 638.22,
-          "event": "하향 이탈"
+          "close": 180.87,
+          "event": "박스 내부"
+        },
+        {
+          "date": "2026-12-11",
+          "close": 179.83,
+          "event": "박스 내부"
+        }
+      ]
+    },
+    {
+      "id": "ln_panw_box",
+      "symbol": "PANW",
+      "shape_type": "zone",
+      "role": "support",
+      "role_label": "지지선 / 방어 구간",
+      "description": "사이버보안 대표주 지지·방어 박스 (깨면 안 되는 구간)",
+      "whipsaw_rule": "박스 하단($390) 장중 이탈 후 당일 또는 1거래일 내 복귀 시 휩쏘(매물 소화)로 유지, 2거래일 연속 종가 이탈 시 논리 철회",
+      "thesis_id": "TH_MAIN_CYBER",
+      "current_level": {
+        "close": 439.82,
+        "distance_pct": 4.42,
+        "top": 421.22,
+        "bottom": 398.72,
+        "distance_basis": "top"
+      },
+      "status": "박스 상단 위 유지",
+      "state": "BREAKOUT_UP",
+      "state_label": "상단 종가 돌파",
+      "recent_events": [
+        {
+          "date": "2026-12-07",
+          "close": 455.14,
+          "event": "상단 위 유지"
+        },
+        {
+          "date": "2026-12-08",
+          "close": 471.11,
+          "event": "상단 위 유지"
+        },
+        {
+          "date": "2026-12-09",
+          "close": 455.87,
+          "event": "상단 위 유지"
+        },
+        {
+          "date": "2026-12-10",
+          "close": 439.12,
+          "event": "상단 위 유지"
+        },
+        {
+          "date": "2026-12-11",
+          "close": 439.82,
+          "event": "상단 위 유지"
         }
       ]
     },
@@ -6860,14 +9609,637 @@
       "whipsaw_rule": "종가로 $480 돌파 안착 시 관망 시나리오 완료",
       "thesis_id": "TH_SUB_SEMI_WAIT",
       "current_level": {
-        "close": 413.49,
-        "distance_pct": -13.86,
+        "close": 427.03,
+        "distance_pct": -11.04,
         "level": 480.0
       },
       "status": "아래에서 눌림",
       "state": null,
       "state_label": null,
       "recent_events": []
+    },
+    {
+      "id": "ln_mxceuwtzhli",
+      "symbol": "ABNB",
+      "shape_type": "hline",
+      "role": "resistance",
+      "role_label": "저항선 / 매물대",
+      "description": "전고점 저항선.",
+      "whipsaw_rule": "",
+      "thesis_id": null,
+      "current_level": {
+        "close": 189.61,
+        "distance_pct": -1.99,
+        "level": 193.45
+      },
+      "status": "아래에서 눌림",
+      "state": null,
+      "state_label": null,
+      "recent_events": []
+    },
+    {
+      "id": "ln_mxcforbppmv",
+      "symbol": "PWR",
+      "shape_type": "channel",
+      "role": "convergence",
+      "role_label": "수렴 / 패턴 구간",
+      "description": "6개월 하락채널",
+      "whipsaw_rule": "",
+      "thesis_id": null,
+      "current_level": {
+        "close": 596.07,
+        "distance_pct": 0.0,
+        "level": 605.2342,
+        "top": 691.9686,
+        "bottom": 518.4997,
+        "distance_basis": "inside",
+        "box_pos_pct": 44.7
+      },
+      "status": "채널 안에서 움직임",
+      "state": "IN_BOX",
+      "state_label": "박스 내부 수렴 중",
+      "recent_events": []
+    },
+    {
+      "id": "ln_mxcfq2vb922",
+      "symbol": "PWR",
+      "shape_type": "ray",
+      "role": "support",
+      "role_label": "지지선 / 방어 구간",
+      "description": "2개월 하락 추세선",
+      "whipsaw_rule": "",
+      "thesis_id": null,
+      "current_level": {
+        "close": 596.07,
+        "distance_pct": 3.71,
+        "level": 574.7477
+      },
+      "status": "위에서 유지",
+      "state": null,
+      "state_label": null,
+      "recent_events": []
+    },
+    {
+      "id": "ln_mxcfsvhjt14",
+      "symbol": "MPWR",
+      "shape_type": "channel",
+      "role": "resistance",
+      "role_label": "저항선 / 매물대",
+      "description": "6월 고점 이후 하락 채널",
+      "whipsaw_rule": "",
+      "thesis_id": null,
+      "current_level": {
+        "close": 1361.21,
+        "distance_pct": 0.0,
+        "level": 1257.8738,
+        "top": 1440.9757,
+        "bottom": 1074.7719,
+        "distance_basis": "inside",
+        "box_pos_pct": 78.2
+      },
+      "status": "채널 안에서 움직임",
+      "state": "IN_BOX",
+      "state_label": "박스 내부 수렴 중",
+      "recent_events": []
+    },
+    {
+      "id": "ln_mxcfwn8cmlf",
+      "symbol": "US10Y",
+      "shape_type": "ray",
+      "role": "resistance",
+      "role_label": "저항선 / 매물대",
+      "description": "하락 추세선. 4차 돌파 시도 시에는 돌파할 위험 있음. 현재 3차",
+      "whipsaw_rule": "",
+      "thesis_id": null,
+      "current_level": {
+        "close": 4.883,
+        "distance_pct": -3.37,
+        "level": 5.0532
+      },
+      "status": "아래에서 눌림",
+      "state": null,
+      "state_label": null,
+      "recent_events": []
+    },
+    {
+      "id": "ln_mxfulk79g5o",
+      "symbol": "CRWD",
+      "shape_type": "ray",
+      "role": "support",
+      "role_label": "지지선 / 방어 구간",
+      "description": "저항선이 4차에 뚫려 지지선으로 바뀜. 단기 지지선",
+      "whipsaw_rule": "",
+      "thesis_id": null,
+      "current_level": {
+        "close": 231.4,
+        "distance_pct": -5.9,
+        "level": 245.9171
+      },
+      "status": "아래에서 눌림",
+      "state": null,
+      "state_label": null,
+      "recent_events": [
+        {
+          "date": "2026-12-07",
+          "close": 245.47,
+          "level": 249.171,
+          "event": "하향 이탈"
+        },
+        {
+          "date": "2026-12-08",
+          "close": 257.23,
+          "level": 248.3535,
+          "event": "상향 돌파"
+        },
+        {
+          "date": "2026-12-09",
+          "close": 246.37,
+          "level": 247.5387,
+          "event": "하향 이탈"
+        },
+        {
+          "date": "2026-12-10",
+          "close": 234.57,
+          "level": 246.7266,
+          "event": "장중 터치"
+        }
+      ]
+    },
+    {
+      "id": "ln_mxfupg05u80",
+      "symbol": "SMH",
+      "shape_type": "ray",
+      "role": "resistance",
+      "role_label": "저항선 / 매물대",
+      "description": "이 선을 뚫기 전까지 하락추세로 간주",
+      "whipsaw_rule": "",
+      "thesis_id": null,
+      "current_level": {
+        "close": 427.03,
+        "distance_pct": -5.56,
+        "level": 452.1846
+      },
+      "status": "아래에서 눌림",
+      "state": null,
+      "state_label": null,
+      "recent_events": []
+    },
+    {
+      "id": "ln_mxfurplvg1p",
+      "symbol": "TXN",
+      "shape_type": "ray",
+      "role": "support",
+      "role_label": "지지선 / 방어 구간",
+      "description": "1년 동안 이어진 상승 추세 지지선",
+      "whipsaw_rule": "",
+      "thesis_id": null,
+      "current_level": {
+        "close": 275.85,
+        "distance_pct": -1.56,
+        "level": 280.2252
+      },
+      "status": "아래에서 눌림",
+      "state": null,
+      "state_label": null,
+      "recent_events": [
+        {
+          "date": "2026-12-07",
+          "close": 274.31,
+          "level": 277.6209,
+          "event": "하향 이탈"
+        },
+        {
+          "date": "2026-12-08",
+          "close": 276.17,
+          "level": 278.2697,
+          "event": "장중 터치"
+        },
+        {
+          "date": "2026-12-09",
+          "close": 284.52,
+          "level": 278.92,
+          "event": "상향 돌파"
+        },
+        {
+          "date": "2026-12-10",
+          "close": 269.79,
+          "level": 279.5719,
+          "event": "하향 이탈"
+        }
+      ]
+    },
+    {
+      "id": "ln_mxfut209dh4",
+      "symbol": "TXN",
+      "shape_type": "ray",
+      "role": "convergence",
+      "role_label": "수렴 / 패턴 구간",
+      "description": "삼각수렴 상단 저항선",
+      "whipsaw_rule": "",
+      "thesis_id": null,
+      "current_level": {
+        "close": 275.85,
+        "distance_pct": -11.8,
+        "level": 312.7435
+      },
+      "status": "아래에서 눌림",
+      "state": null,
+      "state_label": null,
+      "recent_events": []
+    },
+    {
+      "id": "ln_mxgi4jvozxo",
+      "symbol": "PANW",
+      "shape_type": "fibext",
+      "role": "target",
+      "role_label": "목표가 / 익절 구간",
+      "description": "삼각수렴 후 돌파 목표가 수렴비와 1:1",
+      "whipsaw_rule": "",
+      "thesis_id": "TH_MAIN_CYBER",
+      "current_level": {
+        "close": null,
+        "distance_pct": null
+      },
+      "status": "참고 도형",
+      "state": null,
+      "state_label": null,
+      "recent_events": []
+    },
+    {
+      "id": "ln_mxgiap68ls9",
+      "symbol": "BE",
+      "shape_type": "channel",
+      "role": "support",
+      "role_label": "지지선 / 방어 구간",
+      "description": "",
+      "whipsaw_rule": "",
+      "thesis_id": null,
+      "current_level": {
+        "close": 175.94,
+        "distance_pct": 0.0,
+        "level": 199.5366,
+        "top": 266.4666,
+        "bottom": 132.6066,
+        "distance_basis": "inside",
+        "box_pos_pct": 32.4
+      },
+      "status": "채널 안에서 움직임",
+      "state": "IN_BOX",
+      "state_label": "박스 내부 수렴 중",
+      "recent_events": []
+    },
+    {
+      "id": "ln_mxhe9iihnkg",
+      "symbol": "NQ=F",
+      "shape_type": "hline",
+      "role": "support",
+      "role_label": "지지선 / 방어 구간",
+      "description": "쌍바닥 넥라인",
+      "whipsaw_rule": "",
+      "thesis_id": null,
+      "current_level": {
+        "close": 26348.5,
+        "distance_pct": -0.01,
+        "level": 26350.8
+      },
+      "status": "장중 터치 후 아래 마감",
+      "state": null,
+      "state_label": null,
+      "recent_events": [
+        {
+          "date": "2026-12-09",
+          "close": 26884.25,
+          "level": 26350.8,
+          "event": "장중 터치"
+        },
+        {
+          "date": "2026-12-10",
+          "close": 26015.0,
+          "level": 26350.8,
+          "event": "하향 이탈"
+        },
+        {
+          "date": "2026-12-11",
+          "close": 26348.5,
+          "level": 26350.8,
+          "event": "장중 터치"
+        }
+      ]
+    },
+    {
+      "id": "ln_mxhjyk0n9ti",
+      "symbol": "APP",
+      "shape_type": "ray",
+      "role": "convergence",
+      "role_label": "수렴 / 패턴 구간",
+      "description": "어센딩 트라이앵글 하단 지지선",
+      "whipsaw_rule": "",
+      "thesis_id": null,
+      "current_level": {
+        "close": 448.53,
+        "distance_pct": 12.52,
+        "level": 398.6195
+      },
+      "status": "위에서 유지",
+      "state": null,
+      "state_label": null,
+      "recent_events": [
+        {
+          "date": "2026-12-07",
+          "close": 389.04,
+          "level": 383.54,
+          "event": "장중 터치"
+        },
+        {
+          "date": "2026-12-08",
+          "close": 433.38,
+          "level": 387.2555,
+          "event": "장중 터치"
+        }
+      ]
+    },
+    {
+      "id": "ln_mxhjyrrja8b",
+      "symbol": "APP",
+      "shape_type": "ray",
+      "role": "breakout",
+      "role_label": "돌파 확인선 (트리거)",
+      "description": "어센딩 트라이앵글 상단지지선. 뚫으면 위로 쏜다",
+      "whipsaw_rule": "",
+      "thesis_id": null,
+      "current_level": {
+        "close": 448.53,
+        "distance_pct": 2.09,
+        "level": 439.3673
+      },
+      "status": "장중 터치 후 위 마감",
+      "state": "BREAKOUT_UP",
+      "state_label": "상단 종가 돌파",
+      "recent_events": [
+        {
+          "date": "2026-12-08",
+          "close": 433.38,
+          "level": 435.8211,
+          "event": "장중 터치"
+        },
+        {
+          "date": "2026-12-09",
+          "close": 437.0,
+          "level": 437.0,
+          "event": "상향 돌파"
+        },
+        {
+          "date": "2026-12-10",
+          "close": 438.37,
+          "level": 438.1821,
+          "event": "장중 터치"
+        },
+        {
+          "date": "2026-12-11",
+          "close": 448.53,
+          "level": 439.3673,
+          "event": "장중 터치"
+        }
+      ]
+    },
+    {
+      "id": "ln_mxhk0m71y9d",
+      "symbol": "APP",
+      "shape_type": "fibext",
+      "role": "target",
+      "role_label": "목표가 / 익절 구간",
+      "description": "어센딩 트라이엥글 수렴 돌파 목표가 1:1",
+      "whipsaw_rule": "",
+      "thesis_id": null,
+      "current_level": {
+        "close": null,
+        "distance_pct": null
+      },
+      "status": "참고 도형",
+      "state": null,
+      "state_label": null,
+      "recent_events": []
+    },
+    {
+      "id": "ln_mxhk3g3mk6x",
+      "symbol": "U",
+      "shape_type": "triangle",
+      "role": "convergence",
+      "role_label": "수렴 / 패턴 구간",
+      "description": "",
+      "whipsaw_rule": "장중 이탈 후 당일 복귀는 휩쏘, 2일 연속 종가 이탈 시 무효",
+      "thesis_id": null,
+      "current_level": {
+        "close": 52.69,
+        "distance_pct": 0.0,
+        "upper_now": 54.0152,
+        "lower_now": 51.3063,
+        "bars_to_apex": 5,
+        "convergence_width_pct": 5.14,
+        "distance_to_upper_pct": -2.45,
+        "distance_to_lower_pct": 2.7,
+        "distance_basis": "inside",
+        "box_pos_pct": 51.1
+      },
+      "status": "꼭짓점 근접 — 잔여 5거래일, 수렴 폭 5.14% (방향 분출 임박)",
+      "state": "NEAR_APEX",
+      "state_label": "꼭짓점 근접 (방향 분출 임박)",
+      "recent_events": [
+        {
+          "date": "2026-12-07",
+          "close": 50.45,
+          "event": "경계 휩쏘 복귀"
+        },
+        {
+          "date": "2026-12-08",
+          "close": 52.31,
+          "event": "내부 수렴"
+        },
+        {
+          "date": "2026-12-09",
+          "close": 54.15,
+          "event": "상단 돌파"
+        },
+        {
+          "date": "2026-12-10",
+          "close": 52.49,
+          "event": "경계 휩쏘 복귀"
+        },
+        {
+          "date": "2026-12-11",
+          "close": 52.69,
+          "event": "내부 수렴"
+        }
+      ]
+    },
+    {
+      "id": "ln_mxhk3x6pz8s",
+      "symbol": "U",
+      "shape_type": "fibext",
+      "role": "target",
+      "role_label": "목표가 / 익절 구간",
+      "description": "어센딩 트라이앵글 수렴 돌파 목표 1:!",
+      "whipsaw_rule": "",
+      "thesis_id": null,
+      "current_level": {
+        "close": null,
+        "distance_pct": null
+      },
+      "status": "참고 도형",
+      "state": null,
+      "state_label": null,
+      "recent_events": []
+    },
+    {
+      "id": "ln_mxhk5ehbda9",
+      "symbol": "PLTR",
+      "shape_type": "triangle",
+      "role": "convergence",
+      "role_label": "수렴 / 패턴 구간",
+      "description": "",
+      "whipsaw_rule": "장중 이탈 후 당일 복귀는 휩쏘, 2일 연속 종가 이탈 시 무효",
+      "thesis_id": null,
+      "current_level": {
+        "close": 179.83,
+        "distance_pct": -3.65,
+        "upper_now": 189.4919,
+        "lower_now": 186.6508,
+        "bars_to_apex": 1,
+        "convergence_width_pct": 1.51,
+        "distance_to_upper_pct": -5.1,
+        "distance_to_lower_pct": -3.65,
+        "distance_basis": "bottom"
+      },
+      "status": "삼각형 하단 종가 이탈 (하단 186.6508, 종가 179.83)",
+      "state": "BREAKDOWN",
+      "state_label": "하단 종가 이탈",
+      "recent_events": [
+        {
+          "date": "2026-12-07",
+          "close": 177.56,
+          "event": "내부 수렴"
+        },
+        {
+          "date": "2026-12-08",
+          "close": 184.42,
+          "event": "내부 수렴"
+        },
+        {
+          "date": "2026-12-09",
+          "close": 188.41,
+          "event": "상단 돌파"
+        },
+        {
+          "date": "2026-12-10",
+          "close": 180.87,
+          "event": "하단 이탈"
+        },
+        {
+          "date": "2026-12-11",
+          "close": 179.83,
+          "event": "하단 이탈 유지"
+        }
+      ]
+    },
+    {
+      "id": "ln_mxhk5vrov9r",
+      "symbol": "PLTR",
+      "shape_type": "fibext",
+      "role": "target",
+      "role_label": "목표가 / 익절 구간",
+      "description": "",
+      "whipsaw_rule": "",
+      "thesis_id": null,
+      "current_level": {
+        "close": null,
+        "distance_pct": null
+      },
+      "status": "참고 도형",
+      "state": null,
+      "state_label": null,
+      "recent_events": []
+    },
+    {
+      "id": "ln_mxhk7dmavp5",
+      "symbol": "ABNB",
+      "shape_type": "fibext",
+      "role": "target",
+      "role_label": "목표가 / 익절 구간",
+      "description": "",
+      "whipsaw_rule": "",
+      "thesis_id": null,
+      "current_level": {
+        "close": null,
+        "distance_pct": null
+      },
+      "status": "참고 도형",
+      "state": null,
+      "state_label": null,
+      "recent_events": []
+    },
+    {
+      "id": "ln_mxhk8gerkn3",
+      "symbol": "CRWD",
+      "shape_type": "ray",
+      "role": "support",
+      "role_label": "지지선 / 방어 구간",
+      "description": "하단지지선. 뚫리면 추세 의심",
+      "whipsaw_rule": "",
+      "thesis_id": null,
+      "current_level": {
+        "close": 231.4,
+        "distance_pct": 2.23,
+        "level": 226.3465
+      },
+      "status": "위에서 유지",
+      "state": null,
+      "state_label": null,
+      "recent_events": []
+    },
+    {
+      "id": "ln_mxhlh1nj0hw",
+      "symbol": "MU",
+      "shape_type": "ray",
+      "role": "support",
+      "role_label": "지지선 / 방어 구간",
+      "description": "",
+      "whipsaw_rule": "",
+      "thesis_id": null,
+      "current_level": {
+        "close": 756.75,
+        "distance_pct": 34.23,
+        "level": 563.7721
+      },
+      "status": "위에서 유지",
+      "state": null,
+      "state_label": null,
+      "recent_events": []
+    },
+    {
+      "id": "ln_mxj9p5lvl1v",
+      "symbol": "PLTR",
+      "shape_type": "hline",
+      "role": "invalidation",
+      "role_label": "논리 철회선 (무효 기준)",
+      "description": "손절선",
+      "whipsaw_rule": "종가 몸통으로 뚫고 하락하면 손절",
+      "thesis_id": null,
+      "current_level": {
+        "close": 179.83,
+        "distance_pct": 3.59,
+        "level": 173.59
+      },
+      "status": "휩쏘 방어 — 철회선 장중/직전일 이탈 후 종가 복귀",
+      "state": "WHIPSAW_RECOVERED",
+      "state_label": "휩쏘 방어 (경계 이탈 후 즉시 복귀)",
+      "recent_events": [
+        {
+          "date": "2026-12-11",
+          "close": 179.83,
+          "level": 173.59,
+          "event": "장중 터치"
+        }
+      ]
     }
   ],
   "track_d_candidates": [
@@ -6877,33 +10249,33 @@
       "sector": "Communications",
       "industry": "Specialty Telecommunications",
       "track": "D_IPO_VOLUME",
-      "dv_rank": 5,
-      "close": 139.22,
-      "market_cap_bn": 1890.8,
-      "dollar_vol_bn": 13.14,
-      "perf_1w": 0.59,
-      "perf_1m": 0.04,
+      "dv_rank": 3,
+      "close": 144.76,
+      "market_cap_bn": 1966.0,
+      "dollar_vol_bn": 31.78,
+      "perf_1w": 6.36,
+      "perf_1m": 0.97,
       "has_sma50": true,
       "has_sma200": false,
       "rev_yoy": null,
       "op_margin": null,
       "eps_yoy": null,
-      "track_d_reason": "상장 1년 미만(200일/50일선 부재) + 재무 이력 누락(기존 1차 컷 사각지대) · 거래대금 #5",
+      "track_d_reason": "상장 1년 미만(200일/50일선 부재) + 재무 이력 누락(기존 1차 컷 사각지대) · 거래대금 #3",
       "ipo_metrics": {
         "ipo_date": "2026-06-12",
-        "bars_count": 126,
+        "bars_count": 127,
         "first_day_close": 160.95,
-        "last_close": 139.22,
-        "chg_from_first_day_pct": -13.5,
+        "last_close": 144.76,
+        "chg_from_first_day_pct": -10.06,
         "post_ipo_high": 225.64,
-        "drawdown_from_post_ipo_high_pct": -38.3,
-        "ma5": 134.51,
-        "ma10": 136.02,
-        "ma20": 135.73,
-        "vs_ma5_pct": 3.5,
-        "vs_ma10_pct": 2.36,
-        "vs_ma20_pct": 2.57,
-        "avg_daily_dollar_vol_usd_bn": 12.54
+        "drawdown_from_post_ipo_high_pct": -35.84,
+        "ma5": 137.06,
+        "ma10": 137.13,
+        "ma20": 135.97,
+        "vs_ma5_pct": 5.62,
+        "vs_ma10_pct": 5.56,
+        "vs_ma20_pct": 6.46,
+        "avg_daily_dollar_vol_usd_bn": 13.46
       }
     },
     {
@@ -6912,33 +10284,33 @@
       "sector": "Technology Services",
       "industry": "Packaged Software",
       "track": "D_IPO_VOLUME",
-      "dv_rank": 9,
-      "close": 116.2,
-      "market_cap_bn": 1553.2,
-      "dollar_vol_bn": 9.73,
-      "perf_1w": -0.54,
-      "perf_1m": 4.22,
+      "dv_rank": 5,
+      "close": 121.64,
+      "market_cap_bn": 1625.9,
+      "dollar_vol_bn": 16.77,
+      "perf_1w": 0.93,
+      "perf_1m": 9.09,
       "has_sma50": false,
       "has_sma200": false,
       "rev_yoy": null,
       "op_margin": -11.6,
       "eps_yoy": null,
-      "track_d_reason": "상장 1년 미만(200일/50일선 부재) + 재무 이력 누락(기존 1차 컷 사각지대) · 거래대금 #9",
+      "track_d_reason": "상장 1년 미만(200일/50일선 부재) + 재무 이력 누락(기존 1차 컷 사각지대) · 거래대금 #5",
       "ipo_metrics": {
         "ipo_date": "2026-11-19",
-        "bars_count": 15,
+        "bars_count": 16,
         "first_day_close": 97.17,
-        "last_close": 116.2,
-        "chg_from_first_day_pct": 19.58,
+        "last_close": 121.64,
+        "chg_from_first_day_pct": 25.18,
         "post_ipo_high": 128.27,
-        "drawdown_from_post_ipo_high_pct": -9.41,
-        "ma5": 118.63,
-        "ma10": 113.51,
-        "ma20": 104.9,
-        "vs_ma5_pct": -2.05,
-        "vs_ma10_pct": 2.37,
-        "vs_ma20_pct": 10.77,
-        "avg_daily_dollar_vol_usd_bn": 24.52
+        "drawdown_from_post_ipo_high_pct": -5.17,
+        "ma5": 117.76,
+        "ma10": 116.48,
+        "ma20": 105.95,
+        "vs_ma5_pct": 3.3,
+        "vs_ma10_pct": 4.43,
+        "vs_ma20_pct": 14.81,
+        "avg_daily_dollar_vol_usd_bn": 24.04
       }
     },
     {
@@ -6947,68 +10319,1364 @@
       "sector": "Electronic Technology",
       "industry": "Computer Peripherals",
       "track": "D_IPO_VOLUME",
-      "dv_rank": 13,
-      "close": 85.43,
-      "market_cap_bn": 97.2,
-      "dollar_vol_bn": 8.41,
-      "perf_1w": -8.86,
-      "perf_1m": -20.71,
+      "dv_rank": 14,
+      "close": 85.59,
+      "market_cap_bn": 97.4,
+      "dollar_vol_bn": 7.85,
+      "perf_1w": -11.47,
+      "perf_1m": -26.22,
       "has_sma50": true,
       "has_sma200": true,
       "rev_yoy": 272.4,
       "op_margin": 72.7,
       "eps_yoy": null,
-      "track_d_reason": "재무 이력 누락(기존 1차 컷 사각지대) · 거래대금 #13"
+      "track_d_reason": "재무 이력 누락(기존 1차 컷 사각지대) · 거래대금 #14"
     }
   ],
   "ipo_metrics": {
     "ANT": {
       "ipo_date": "2026-11-19",
-      "bars_count": 15,
+      "bars_count": 16,
       "first_day_close": 97.17,
-      "last_close": 116.2,
-      "chg_from_first_day_pct": 19.58,
+      "last_close": 121.64,
+      "chg_from_first_day_pct": 25.18,
       "post_ipo_high": 128.27,
-      "drawdown_from_post_ipo_high_pct": -9.41,
-      "ma5": 118.63,
-      "ma10": 113.51,
-      "ma20": 104.9,
-      "vs_ma5_pct": -2.05,
-      "vs_ma10_pct": 2.37,
-      "vs_ma20_pct": 10.77,
-      "avg_daily_dollar_vol_usd_bn": 24.52
+      "drawdown_from_post_ipo_high_pct": -5.17,
+      "ma5": 117.76,
+      "ma10": 116.48,
+      "ma20": 105.95,
+      "vs_ma5_pct": 3.3,
+      "vs_ma10_pct": 4.43,
+      "vs_ma20_pct": 14.81,
+      "avg_daily_dollar_vol_usd_bn": 24.04
     },
     "SPCX": {
       "ipo_date": "2026-06-12",
-      "bars_count": 126,
+      "bars_count": 127,
       "first_day_close": 160.95,
-      "last_close": 139.22,
-      "chg_from_first_day_pct": -13.5,
+      "last_close": 144.76,
+      "chg_from_first_day_pct": -10.06,
       "post_ipo_high": 225.64,
-      "drawdown_from_post_ipo_high_pct": -38.3,
-      "ma5": 134.51,
-      "ma10": 136.02,
-      "ma20": 135.73,
-      "vs_ma5_pct": 3.5,
-      "vs_ma10_pct": 2.36,
-      "vs_ma20_pct": 2.57,
-      "avg_daily_dollar_vol_usd_bn": 12.54
+      "drawdown_from_post_ipo_high_pct": -35.84,
+      "ma5": 137.06,
+      "ma10": 137.13,
+      "ma20": 135.97,
+      "vs_ma5_pct": 5.62,
+      "vs_ma10_pct": 5.56,
+      "vs_ma20_pct": 6.46,
+      "avg_daily_dollar_vol_usd_bn": 13.46
     },
     "SKHY": {
       "ipo_date": "2026-07-10",
-      "bars_count": 108,
+      "bars_count": 109,
       "first_day_close": 168.01,
-      "last_close": 124.62,
-      "chg_from_first_day_pct": -25.83,
+      "last_close": 128.85,
+      "chg_from_first_day_pct": -23.31,
       "post_ipo_high": 199.87,
-      "drawdown_from_post_ipo_high_pct": -37.65,
-      "ma5": 128.63,
-      "ma10": 129.59,
-      "ma20": 125.14,
-      "vs_ma5_pct": -3.12,
-      "vs_ma10_pct": -3.83,
-      "vs_ma20_pct": -0.42,
-      "avg_daily_dollar_vol_usd_bn": 2.56
+      "drawdown_from_post_ipo_high_pct": -35.53,
+      "ma5": 127.94,
+      "ma10": 130.52,
+      "ma20": 124.7,
+      "vs_ma5_pct": 0.71,
+      "vs_ma10_pct": -1.28,
+      "vs_ma20_pct": 3.33,
+      "avg_daily_dollar_vol_usd_bn": 2.57
+    }
+  },
+  "futures_snapshot": {
+    "note": "기준일 뒤에 생긴 선물 장 초반 봉이에요. 참고용이며 거리·국면·선 판정·차트 주석에 쓰지 않아요.",
+    "bars": {}
+  },
+  "signal_stage": {
+    "asof": "2026-12-11",
+    "stage": "대기",
+    "turned": 0,
+    "credit_worsening": true,
+    "rule": "돌아선 신호 0~1개 대기 · 2개 후보를 가까이 · 3개 이상 재진입 검토 · 신용이 나빠지는 중이면 무조건 대기"
+  },
+  "rel_perf": {
+    "asof": "2026-12-11",
+    "benchmark": "SPY",
+    "ok": true,
+    "spy_r1": 0.25,
+    "spy_r5": -3.13,
+    "items": {
+      "GEV": {
+        "r1": -0.99,
+        "r5": -12.77,
+        "ex_spy_1d": -1.24,
+        "ex_spy_5d": -9.64,
+        "sector_etf": "XLI",
+        "ex_sector_1d": -1.65
+      },
+      "ETN": {
+        "r1": 0.14,
+        "r5": -6.54,
+        "ex_spy_1d": -0.12,
+        "ex_spy_5d": -3.41,
+        "sector_etf": "XLI",
+        "ex_sector_1d": -0.52
+      },
+      "PWR": {
+        "r1": -0.42,
+        "r5": -8.98,
+        "ex_spy_1d": -0.67,
+        "ex_spy_5d": -5.85,
+        "sector_etf": "XLI",
+        "ex_sector_1d": -1.08
+      },
+      "EME": {
+        "r1": 1.31,
+        "r5": -4.53,
+        "ex_spy_1d": 1.05,
+        "ex_spy_5d": -1.4,
+        "sector_etf": null,
+        "ex_sector_1d": null
+      },
+      "TXN": {
+        "r1": 2.25,
+        "r5": -2.25,
+        "ex_spy_1d": 1.99,
+        "ex_spy_5d": 0.88,
+        "sector_etf": "SMH",
+        "ex_sector_1d": -1.03
+      },
+      "MPWR": {
+        "r1": 5.56,
+        "r5": 1.6,
+        "ex_spy_1d": 5.31,
+        "ex_spy_5d": 4.73,
+        "sector_etf": "SMH",
+        "ex_sector_1d": 2.29
+      },
+      "MU": {
+        "r1": 6.62,
+        "r5": 4.08,
+        "ex_spy_1d": 6.36,
+        "ex_spy_5d": 7.21,
+        "sector_etf": "SMH",
+        "ex_sector_1d": 3.34
+      },
+      "DHI": {
+        "r1": 0.31,
+        "r5": -3.98,
+        "ex_spy_1d": 0.05,
+        "ex_spy_5d": -0.85,
+        "sector_etf": "XLY",
+        "ex_sector_1d": -0.49
+      },
+      "RCL": {
+        "r1": 1.37,
+        "r5": 0.4,
+        "ex_spy_1d": 1.11,
+        "ex_spy_5d": 3.53,
+        "sector_etf": "XLY",
+        "ex_sector_1d": 0.57
+      },
+      "FTNT": {
+        "r1": 1.0,
+        "r5": -2.88,
+        "ex_spy_1d": 0.75,
+        "ex_spy_5d": 0.25,
+        "sector_etf": "IGV",
+        "ex_sector_1d": 1.66
+      },
+      "ABNB": {
+        "r1": 3.01,
+        "r5": 5.07,
+        "ex_spy_1d": 2.76,
+        "ex_spy_5d": 8.2,
+        "sector_etf": "XLY",
+        "ex_sector_1d": 2.21
+      },
+      "PANW": {
+        "r1": 0.16,
+        "r5": -5.74,
+        "ex_spy_1d": -0.1,
+        "ex_spy_5d": -2.61,
+        "sector_etf": "IGV",
+        "ex_sector_1d": 0.81
+      },
+      "U": {
+        "r1": 0.38,
+        "r5": 5.34,
+        "ex_spy_1d": 0.13,
+        "ex_spy_5d": 8.47,
+        "sector_etf": "IGV",
+        "ex_sector_1d": 1.04
+      },
+      "NVDA": {
+        "r1": 1.56,
+        "r5": -8.13,
+        "ex_spy_1d": 1.31,
+        "ex_spy_5d": -5.0,
+        "sector_etf": "SMH",
+        "ex_sector_1d": -1.71
+      },
+      "AMD": {
+        "r1": 3.15,
+        "r5": -6.84,
+        "ex_spy_1d": 2.89,
+        "ex_spy_5d": -3.71,
+        "sector_etf": "SMH",
+        "ex_sector_1d": -0.13
+      },
+      "AVGO": {
+        "r1": 8.72,
+        "r5": 10.6,
+        "ex_spy_1d": 8.47,
+        "ex_spy_5d": 13.73,
+        "sector_etf": "SMH",
+        "ex_sector_1d": 5.45
+      },
+      "CRWV": {
+        "r1": -7.24,
+        "r5": -15.0,
+        "ex_spy_1d": -7.49,
+        "ex_spy_5d": -11.87,
+        "sector_etf": "IGV",
+        "ex_sector_1d": -6.58
+      },
+      "SMH": {
+        "r1": 3.27,
+        "r5": -3.12,
+        "ex_spy_1d": 3.02,
+        "ex_spy_5d": 0.01,
+        "sector_etf": null,
+        "ex_sector_1d": null
+      },
+      "IGV": {
+        "r1": -0.65,
+        "r5": -3.8,
+        "ex_spy_1d": -0.91,
+        "ex_spy_5d": -0.66,
+        "sector_etf": null,
+        "ex_sector_1d": null
+      },
+      "CRWD": {
+        "r1": -1.35,
+        "r5": -13.43,
+        "ex_spy_1d": -1.61,
+        "ex_spy_5d": -10.3,
+        "sector_etf": "IGV",
+        "ex_sector_1d": -0.7
+      },
+      "APP": {
+        "r1": 2.32,
+        "r5": 15.75,
+        "ex_spy_1d": 2.06,
+        "ex_spy_5d": 18.88,
+        "sector_etf": "IGV",
+        "ex_sector_1d": 2.97
+      },
+      "OKTA": {
+        "r1": -0.4,
+        "r5": -14.41,
+        "ex_spy_1d": -0.65,
+        "ex_spy_5d": -11.28,
+        "sector_etf": "IGV",
+        "ex_sector_1d": 0.26
+      },
+      "PLTR": {
+        "r1": -0.57,
+        "r5": 1.07,
+        "ex_spy_1d": -0.83,
+        "ex_spy_5d": 4.2,
+        "sector_etf": "IGV",
+        "ex_sector_1d": 0.08
+      },
+      "ORCL": {
+        "r1": 0.43,
+        "r5": -0.35,
+        "ex_spy_1d": 0.18,
+        "ex_spy_5d": 2.78,
+        "sector_etf": "IGV",
+        "ex_sector_1d": 1.09
+      },
+      "ANT": {
+        "r1": 4.68,
+        "r5": -3.46,
+        "ex_spy_1d": 4.43,
+        "ex_spy_5d": -0.33,
+        "sector_etf": null,
+        "ex_sector_1d": null
+      },
+      "SPCX": {
+        "r1": 3.98,
+        "r5": 9.66,
+        "ex_spy_1d": 3.72,
+        "ex_spy_5d": 12.79,
+        "sector_etf": "XLC",
+        "ex_sector_1d": 2.66
+      },
+      "BE": {
+        "r1": -2.42,
+        "r5": -18.36,
+        "ex_spy_1d": -2.68,
+        "ex_spy_5d": -15.23,
+        "sector_etf": "XLK",
+        "ex_sector_1d": -3.64
+      },
+      "SKHY": {
+        "r1": 3.39,
+        "r5": -2.62,
+        "ex_spy_1d": 3.14,
+        "ex_spy_5d": 0.51,
+        "sector_etf": null,
+        "ex_sector_1d": null
+      },
+      "RSP": {
+        "r1": -0.16,
+        "r5": -3.58,
+        "ex_spy_1d": -0.41,
+        "ex_spy_5d": -0.45,
+        "sector_etf": null,
+        "ex_sector_1d": null
+      },
+      "XLP": {
+        "r1": -0.7,
+        "r5": -3.61,
+        "ex_spy_1d": -0.96,
+        "ex_spy_5d": -0.48,
+        "sector_etf": null,
+        "ex_sector_1d": null
+      },
+      "XLY": {
+        "r1": 0.8,
+        "r5": -3.9,
+        "ex_spy_1d": 0.54,
+        "ex_spy_5d": -0.77,
+        "sector_etf": null,
+        "ex_sector_1d": null
+      },
+      "XLK": {
+        "r1": 1.21,
+        "r5": -2.95,
+        "ex_spy_1d": 0.96,
+        "ex_spy_5d": 0.18,
+        "sector_etf": null,
+        "ex_sector_1d": null
+      },
+      "XLF": {
+        "r1": -0.66,
+        "r5": -3.79,
+        "ex_spy_1d": -0.91,
+        "ex_spy_5d": -0.66,
+        "sector_etf": null,
+        "ex_sector_1d": null
+      },
+      "XLU": {
+        "r1": -2.5,
+        "r5": -5.85,
+        "ex_spy_1d": -2.75,
+        "ex_spy_5d": -2.72,
+        "sector_etf": null,
+        "ex_sector_1d": null
+      },
+      "XLI": {
+        "r1": 0.66,
+        "r5": -4.17,
+        "ex_spy_1d": 0.4,
+        "ex_spy_5d": -1.04,
+        "sector_etf": null,
+        "ex_sector_1d": null
+      },
+      "XLE": {
+        "r1": -4.81,
+        "r5": -6.5,
+        "ex_spy_1d": -5.06,
+        "ex_spy_5d": -3.37,
+        "sector_etf": null,
+        "ex_sector_1d": null
+      },
+      "XLV": {
+        "r1": -0.1,
+        "r5": -3.19,
+        "ex_spy_1d": -0.35,
+        "ex_spy_5d": -0.06,
+        "sector_etf": null,
+        "ex_sector_1d": null
+      },
+      "XLB": {
+        "r1": 0.22,
+        "r5": -5.19,
+        "ex_spy_1d": -0.03,
+        "ex_spy_5d": -2.06,
+        "sector_etf": null,
+        "ex_sector_1d": null
+      },
+      "XLRE": {
+        "r1": 0.46,
+        "r5": -1.78,
+        "ex_spy_1d": 0.21,
+        "ex_spy_5d": 1.35,
+        "sector_etf": null,
+        "ex_sector_1d": null
+      },
+      "XLC": {
+        "r1": 1.32,
+        "r5": 2.73,
+        "ex_spy_1d": 1.07,
+        "ex_spy_5d": 5.86,
+        "sector_etf": null,
+        "ex_sector_1d": null
+      },
+      "IWM": {
+        "r1": -0.33,
+        "r5": -4.55,
+        "ex_spy_1d": -0.59,
+        "ex_spy_5d": -1.42,
+        "sector_etf": null,
+        "ex_sector_1d": null
+      },
+      "MSFT": {
+        "r1": -0.38,
+        "r5": -2.24,
+        "ex_spy_1d": -0.64,
+        "ex_spy_5d": 0.89,
+        "sector_etf": "IGV",
+        "ex_sector_1d": 0.27
+      },
+      "AAPL": {
+        "r1": -0.81,
+        "r5": -2.09,
+        "ex_spy_1d": -1.07,
+        "ex_spy_5d": 1.04,
+        "sector_etf": "XLK",
+        "ex_sector_1d": -2.03
+      },
+      "SNDK": {
+        "r1": 0.19,
+        "r5": -16.46,
+        "ex_spy_1d": -0.07,
+        "ex_spy_5d": -13.33,
+        "sector_etf": "XLK",
+        "ex_sector_1d": -1.03
+      }
+    },
+    "baskets": [
+      {
+        "sector": "순수 사이버보안 (롱)",
+        "peers": [
+          "PANW",
+          "FTNT",
+          "CRWD",
+          "OKTA"
+        ],
+        "n": 4,
+        "ex_spy_1d_med": -0.38,
+        "ex_spy_5d_med": -6.46,
+        "outperformers": [
+          "FTNT"
+        ]
+      },
+      {
+        "sector": "현금창출 플랫폼 (롱)",
+        "peers": [
+          "ABNB",
+          "U",
+          "APP",
+          "PLTR"
+        ],
+        "n": 4,
+        "ex_spy_1d_med": 1.09,
+        "ex_spy_5d_med": 8.34,
+        "outperformers": [
+          "ABNB",
+          "U",
+          "APP"
+        ]
+      },
+      {
+        "sector": "전력망 시공 · 전력 인프라",
+        "peers": [
+          "PWR",
+          "EME",
+          "GEV",
+          "ETN"
+        ],
+        "n": 4,
+        "ex_spy_1d_med": -0.4,
+        "ex_spy_5d_med": -4.63,
+        "outperformers": [
+          "EME"
+        ]
+      },
+      {
+        "sector": "AI 부채 사슬 (하방 숏)",
+        "peers": [
+          "CRWV",
+          "ORCL"
+        ],
+        "n": 2,
+        "ex_spy_1d_med": -3.66,
+        "ex_spy_5d_med": -4.54,
+        "outperformers": [
+          "ORCL"
+        ]
+      },
+      {
+        "sector": "반도체 · 아날로그 온도계",
+        "peers": [
+          "NVDA",
+          "AVGO",
+          "AMD",
+          "MU",
+          "TXN",
+          "MPWR"
+        ],
+        "n": 6,
+        "ex_spy_1d_med": 4.1,
+        "ex_spy_5d_med": 2.81,
+        "outperformers": [
+          "NVDA",
+          "AVGO",
+          "AMD",
+          "MU",
+          "TXN",
+          "MPWR"
+        ]
+      }
+    ],
+    "etfs": [
+      {
+        "etf": "SMH",
+        "r1": 3.27,
+        "ex_spy_1d": 3.02
+      },
+      {
+        "etf": "XLC",
+        "r1": 1.32,
+        "ex_spy_1d": 1.07
+      },
+      {
+        "etf": "XLK",
+        "r1": 1.21,
+        "ex_spy_1d": 0.96
+      },
+      {
+        "etf": "XLY",
+        "r1": 0.8,
+        "ex_spy_1d": 0.54
+      },
+      {
+        "etf": "XLI",
+        "r1": 0.66,
+        "ex_spy_1d": 0.4
+      },
+      {
+        "etf": "XLRE",
+        "r1": 0.46,
+        "ex_spy_1d": 0.21
+      },
+      {
+        "etf": "XLB",
+        "r1": 0.22,
+        "ex_spy_1d": -0.03
+      },
+      {
+        "etf": "XLV",
+        "r1": -0.1,
+        "ex_spy_1d": -0.35
+      },
+      {
+        "etf": "RSP",
+        "r1": -0.16,
+        "ex_spy_1d": -0.41
+      },
+      {
+        "etf": "IWM",
+        "r1": -0.33,
+        "ex_spy_1d": -0.59
+      },
+      {
+        "etf": "XLF",
+        "r1": -0.66,
+        "ex_spy_1d": -0.91
+      },
+      {
+        "etf": "IGV",
+        "r1": -0.65,
+        "ex_spy_1d": -0.91
+      },
+      {
+        "etf": "XLP",
+        "r1": -0.7,
+        "ex_spy_1d": -0.96
+      },
+      {
+        "etf": "XLU",
+        "r1": -2.5,
+        "ex_spy_1d": -2.75
+      },
+      {
+        "etf": "XLE",
+        "r1": -4.81,
+        "ex_spy_1d": -5.06
+      }
+    ],
+    "rule": "초과수익 = 종목 수익률 − SPY 수익률(%p). '버텼다·선방' 표현은 ex_spy_1d > 0일 때만 (4단계 C3 검사)"
+  },
+  "ratesens": {
+    "asof": "2026-12-11",
+    "ok": true,
+    "items": {
+      "GEV": {
+        "per_10bp_pct": 1.163,
+        "t": 2.08,
+        "days": 120,
+        "label": "금리 상승 때 강했음(이유 미확인)"
+      },
+      "ETN": {
+        "per_10bp_pct": 0.82,
+        "t": 1.7,
+        "days": 120,
+        "label": "금리 상승 때 강했음(이유 미확인)"
+      },
+      "PWR": {
+        "per_10bp_pct": 1.163,
+        "t": 2.08,
+        "days": 120,
+        "label": "금리 상승 때 강했음(이유 미확인)"
+      },
+      "EME": {
+        "per_10bp_pct": 0.538,
+        "t": 1.14,
+        "days": 120,
+        "label": "금리 상승 때 강했음(이유 미확인)"
+      },
+      "TXN": {
+        "per_10bp_pct": 0.669,
+        "t": 1.38,
+        "days": 120,
+        "label": "금리 상승 때 강했음(이유 미확인)"
+      },
+      "MPWR": {
+        "per_10bp_pct": 1.441,
+        "t": 2.13,
+        "days": 120,
+        "label": "금리 상승 때 강했음(이유 미확인)"
+      },
+      "MU": {
+        "per_10bp_pct": 2.16,
+        "t": 2.26,
+        "days": 120,
+        "label": "금리 상승 때 강했음(이유 미확인)"
+      },
+      "DHI": {
+        "per_10bp_pct": -1.227,
+        "t": -3.03,
+        "days": 120,
+        "label": "금리 하락에 유리"
+      },
+      "RCL": {
+        "per_10bp_pct": -1.087,
+        "t": -2.59,
+        "days": 120,
+        "label": "금리 하락에 유리"
+      },
+      "FTNT": {
+        "per_10bp_pct": 0.847,
+        "t": 1.43,
+        "days": 120,
+        "label": "금리 상승 때 강했음(이유 미확인)"
+      },
+      "ABNB": {
+        "per_10bp_pct": -0.768,
+        "t": -1.54,
+        "days": 120,
+        "label": "금리 하락에 유리"
+      },
+      "PANW": {
+        "per_10bp_pct": 0.853,
+        "t": 1.31,
+        "days": 120,
+        "label": "금리 상승 때 강했음(이유 미확인)"
+      },
+      "U": {
+        "per_10bp_pct": -0.761,
+        "t": -1.28,
+        "days": 120,
+        "label": "약하게 유리(통계 약함)"
+      },
+      "NVDA": {
+        "per_10bp_pct": 0.963,
+        "t": 1.7,
+        "days": 120,
+        "label": "금리 상승 때 강했음(이유 미확인)"
+      },
+      "AMD": {
+        "per_10bp_pct": 2.288,
+        "t": 2.88,
+        "days": 120,
+        "label": "금리 상승 때 강했음(이유 미확인)"
+      },
+      "AVGO": {
+        "per_10bp_pct": 1.317,
+        "t": 2.59,
+        "days": 120,
+        "label": "금리 상승 때 강했음(이유 미확인)"
+      },
+      "CRWV": {
+        "per_10bp_pct": 2.534,
+        "t": 2.37,
+        "days": 120,
+        "label": "금리 상승 때 강했음(이유 미확인)"
+      },
+      "CRWD": {
+        "per_10bp_pct": 1.283,
+        "t": 1.75,
+        "days": 120,
+        "label": "금리 상승 때 강했음(이유 미확인)"
+      },
+      "APP": {
+        "per_10bp_pct": -0.403,
+        "t": -0.46,
+        "days": 120,
+        "label": "영향 약함"
+      },
+      "ICLR": {
+        "per_10bp_pct": -0.876,
+        "t": -1.6,
+        "days": 120,
+        "label": "금리 하락에 유리"
+      },
+      "OKTA": {
+        "per_10bp_pct": 2.392,
+        "t": 2.4,
+        "days": 120,
+        "label": "금리 상승 때 강했음(이유 미확인)"
+      },
+      "PLTR": {
+        "per_10bp_pct": 1.018,
+        "t": 1.49,
+        "days": 120,
+        "label": "금리 상승 때 강했음(이유 미확인)"
+      },
+      "ORCL": {
+        "per_10bp_pct": 1.154,
+        "t": 1.71,
+        "days": 120,
+        "label": "금리 상승 때 강했음(이유 미확인)"
+      },
+      "SPCX": {
+        "per_10bp_pct": 0.902,
+        "t": 1.06,
+        "days": 106,
+        "label": "금리 상승 때 강했음(이유 미확인)"
+      },
+      "BE": {
+        "per_10bp_pct": 3.427,
+        "t": 3.08,
+        "days": 120,
+        "label": "금리 상승 때 강했음(이유 미확인)"
+      },
+      "SKHY": {
+        "per_10bp_pct": 2.809,
+        "t": 2.45,
+        "days": 92,
+        "label": "금리 상승 때 강했음(이유 미확인)"
+      },
+      "MSFT": {
+        "per_10bp_pct": -0.254,
+        "t": -0.68,
+        "days": 120,
+        "label": "영향 약함"
+      },
+      "AAPL": {
+        "per_10bp_pct": -0.184,
+        "t": -0.58,
+        "days": 120,
+        "label": "영향 약함"
+      },
+      "SNDK": {
+        "per_10bp_pct": 2.896,
+        "t": 2.35,
+        "days": 120,
+        "label": "금리 상승 때 강했음(이유 미확인)"
+      }
+    },
+    "rule": "SPY를 뺀 1일 초과수익을 2년물 10bp 변화에 회귀(120거래일). 금리 하락에 유리 = 10bp당 −0.4% 이하·t −1.5 이하 / 약하게 유리 = t −1.0 이하 / 금리 상승 때 강했음(이유 미확인) = t +1.0 이상 / 그 밖 영향 약함. 정보 표시만, 점수 미반영 (r35)"
+  },
+  "industry_flow": {
+    "asof": "2026-12-11",
+    "fetched_at_utc": "2026-12-11T22:26:57+00:00",
+    "industries_top": [
+      {
+        "sector": "Commercial Services",
+        "industry": "Miscellaneous Commercial Services",
+        "count": 11,
+        "chg_vw": 8.8,
+        "chg_med": 1.26,
+        "adv_pct": 54.5,
+        "vt_share_pct": 2.68,
+        "vt_bn": 16.6,
+        "top_by_value": [
+          {
+            "ticker": "SHOP",
+            "chg": 10.31,
+            "vt_bn": 14.11
+          },
+          {
+            "ticker": "PYPL",
+            "chg": 1.7,
+            "vt_bn": 0.46
+          },
+          {
+            "ticker": "CTAS",
+            "chg": 1.27,
+            "vt_bn": 0.41
+          }
+        ]
+      },
+      {
+        "sector": "Transportation",
+        "industry": "Airlines",
+        "count": 3,
+        "chg_vw": 8.63,
+        "chg_med": 6.84,
+        "adv_pct": 100.0,
+        "vt_share_pct": 0.36,
+        "vt_bn": 2.21,
+        "top_by_value": [
+          {
+            "ticker": "UAL",
+            "chg": 10.81,
+            "vt_bn": 1.01
+          },
+          {
+            "ticker": "DAL",
+            "chg": 6.76,
+            "vt_bn": 0.83
+          },
+          {
+            "ticker": "LUV",
+            "chg": 6.84,
+            "vt_bn": 0.37
+          }
+        ]
+      },
+      {
+        "sector": "Electronic Technology",
+        "industry": "Semiconductors",
+        "count": 24,
+        "chg_vw": 4.59,
+        "chg_med": 3.52,
+        "adv_pct": 100.0,
+        "vt_share_pct": 19.76,
+        "vt_bn": 122.44,
+        "top_by_value": [
+          {
+            "ticker": "NVDA",
+            "chg": 1.56,
+            "vt_bn": 34.65
+          },
+          {
+            "ticker": "MU",
+            "chg": 6.62,
+            "vt_bn": 32.69
+          },
+          {
+            "ticker": "AVGO",
+            "chg": 8.72,
+            "vt_bn": 20.37
+          }
+        ]
+      },
+      {
+        "sector": "Non-Energy Minerals",
+        "industry": "Construction Materials",
+        "count": 5,
+        "chg_vw": 2.55,
+        "chg_med": 2.54,
+        "adv_pct": 100.0,
+        "vt_share_pct": 0.34,
+        "vt_bn": 2.12,
+        "top_by_value": [
+          {
+            "ticker": "MLM",
+            "chg": 3.33,
+            "vt_bn": 0.7
+          },
+          {
+            "ticker": "VMC",
+            "chg": 2.52,
+            "vt_bn": 0.57
+          },
+          {
+            "ticker": "CRH",
+            "chg": 1.02,
+            "vt_bn": 0.51
+          }
+        ]
+      },
+      {
+        "sector": "Technology Services",
+        "industry": "Internet Software/Services",
+        "count": 10,
+        "chg_vw": 1.95,
+        "chg_med": 0.2,
+        "adv_pct": 50.0,
+        "vt_share_pct": 6.47,
+        "vt_bn": 40.09,
+        "top_by_value": [
+          {
+            "ticker": "META",
+            "chg": 5.85,
+            "vt_bn": 15.26
+          },
+          {
+            "ticker": "GOOGL",
+            "chg": -1.15,
+            "vt_bn": 11.43
+          },
+          {
+            "ticker": "GOOG",
+            "chg": -1.32,
+            "vt_bn": 7.71
+          }
+        ]
+      },
+      {
+        "sector": "Producer Manufacturing",
+        "industry": "Industrial Machinery",
+        "count": 17,
+        "chg_vw": 1.83,
+        "chg_med": 0.84,
+        "adv_pct": 76.5,
+        "vt_share_pct": 1.64,
+        "vt_bn": 10.14,
+        "top_by_value": [
+          {
+            "ticker": "LRCX",
+            "chg": 2.41,
+            "vt_bn": 2.19
+          },
+          {
+            "ticker": "AMAT",
+            "chg": 4.37,
+            "vt_bn": 2.18
+          },
+          {
+            "ticker": "CARR",
+            "chg": -2.01,
+            "vt_bn": 1.01
+          }
+        ]
+      },
+      {
+        "sector": "Electronic Technology",
+        "industry": "Electronic Equipment/Instruments",
+        "count": 4,
+        "chg_vw": 1.75,
+        "chg_med": 1.88,
+        "adv_pct": 75.0,
+        "vt_share_pct": 0.19,
+        "vt_bn": 1.2,
+        "top_by_value": [
+          {
+            "ticker": "KEYS",
+            "chg": 2.8,
+            "vt_bn": 0.41
+          },
+          {
+            "ticker": "EMR",
+            "chg": 1.01,
+            "vt_bn": 0.4
+          },
+          {
+            "ticker": "Q",
+            "chg": 2.76,
+            "vt_bn": 0.21
+          }
+        ]
+      },
+      {
+        "sector": "Industrial Services",
+        "industry": "Engineering & Construction",
+        "count": 5,
+        "chg_vw": 1.66,
+        "chg_med": 1.83,
+        "adv_pct": 60.0,
+        "vt_share_pct": 0.62,
+        "vt_bn": 3.83,
+        "top_by_value": [
+          {
+            "ticker": "FER",
+            "chg": 2.95,
+            "vt_bn": 1.91
+          },
+          {
+            "ticker": "PWR",
+            "chg": -0.42,
+            "vt_bn": 0.99
+          },
+          {
+            "ticker": "FIX",
+            "chg": 1.84,
+            "vt_bn": 0.58
+          }
+        ]
+      }
+    ],
+    "industries_bottom": [
+      {
+        "sector": "Electronic Technology",
+        "industry": "Computer Processing Hardware",
+        "count": 5,
+        "chg_vw": -7.1,
+        "chg_med": -3.53,
+        "adv_pct": 20.0,
+        "vt_share_pct": 1.03,
+        "vt_bn": 6.37,
+        "top_by_value": [
+          {
+            "ticker": "DELL",
+            "chg": -8.85,
+            "vt_bn": 4.37
+          },
+          {
+            "ticker": "HPE",
+            "chg": -3.7,
+            "vt_bn": 0.78
+          },
+          {
+            "ticker": "SMCI",
+            "chg": -3.53,
+            "vt_bn": 0.74
+          }
+        ]
+      },
+      {
+        "sector": "Energy Minerals",
+        "industry": "Integrated Oil",
+        "count": 13,
+        "chg_vw": -5.38,
+        "chg_med": -5.16,
+        "adv_pct": 0.0,
+        "vt_share_pct": 1.64,
+        "vt_bn": 10.14,
+        "top_by_value": [
+          {
+            "ticker": "XOM",
+            "chg": -5.26,
+            "vt_bn": 2.86
+          },
+          {
+            "ticker": "CVX",
+            "chg": -5.53,
+            "vt_bn": 2.13
+          },
+          {
+            "ticker": "DVN",
+            "chg": -5.04,
+            "vt_bn": 0.82
+          }
+        ]
+      },
+      {
+        "sector": "Utilities",
+        "industry": "Gas Distributors",
+        "count": 5,
+        "chg_vw": -4.17,
+        "chg_med": -4.24,
+        "adv_pct": 0.0,
+        "vt_share_pct": 0.35,
+        "vt_bn": 2.16,
+        "top_by_value": [
+          {
+            "ticker": "TRGP",
+            "chg": -5.46,
+            "vt_bn": 0.6
+          },
+          {
+            "ticker": "SRE",
+            "chg": -2.83,
+            "vt_bn": 0.52
+          },
+          {
+            "ticker": "OKE",
+            "chg": -5.34,
+            "vt_bn": 0.4
+          }
+        ]
+      },
+      {
+        "sector": "Industrial Services",
+        "industry": "Oil & Gas Pipelines",
+        "count": 11,
+        "chg_vw": -3.51,
+        "chg_med": -3.04,
+        "adv_pct": 0.0,
+        "vt_share_pct": 0.51,
+        "vt_bn": 3.15,
+        "top_by_value": [
+          {
+            "ticker": "LNG",
+            "chg": -3.62,
+            "vt_bn": 0.98
+          },
+          {
+            "ticker": "WMB",
+            "chg": -3.57,
+            "vt_bn": 0.7
+          },
+          {
+            "ticker": "KMI",
+            "chg": -3.12,
+            "vt_bn": 0.42
+          }
+        ]
+      },
+      {
+        "sector": "Technology Services",
+        "industry": "Information Technology Services",
+        "count": 10,
+        "chg_vw": -3.48,
+        "chg_med": -1.15,
+        "adv_pct": 20.0,
+        "vt_share_pct": 2.13,
+        "vt_bn": 13.22,
+        "top_by_value": [
+          {
+            "ticker": "NET",
+            "chg": -6.48,
+            "vt_bn": 6.53
+          },
+          {
+            "ticker": "IBM",
+            "chg": -1.11,
+            "vt_bn": 2.43
+          },
+          {
+            "ticker": "ACN",
+            "chg": -0.47,
+            "vt_bn": 1.47
+          }
+        ]
+      },
+      {
+        "sector": "Energy Minerals",
+        "industry": "Oil Refining/Marketing",
+        "count": 4,
+        "chg_vw": -3.42,
+        "chg_med": -3.78,
+        "adv_pct": 0.0,
+        "vt_share_pct": 1.29,
+        "vt_bn": 7.99,
+        "top_by_value": [
+          {
+            "ticker": "MPC",
+            "chg": -2.94,
+            "vt_bn": 3.93
+          },
+          {
+            "ticker": "PSX",
+            "chg": -3.91,
+            "vt_bn": 2.42
+          },
+          {
+            "ticker": "VLO",
+            "chg": -3.65,
+            "vt_bn": 1.34
+          }
+        ]
+      },
+      {
+        "sector": "Finance",
+        "industry": "Life/Health Insurance",
+        "count": 3,
+        "chg_vw": -2.85,
+        "chg_med": -2.88,
+        "adv_pct": 0.0,
+        "vt_share_pct": 0.08,
+        "vt_bn": 0.52,
+        "top_by_value": [
+          {
+            "ticker": "PRU",
+            "chg": -2.88,
+            "vt_bn": 0.29
+          },
+          {
+            "ticker": "RGA",
+            "chg": -3.22,
+            "vt_bn": 0.17
+          },
+          {
+            "ticker": "MFC",
+            "chg": -1.67,
+            "vt_bn": 0.06
+          }
+        ]
+      },
+      {
+        "sector": "Utilities",
+        "industry": "Electric Utilities",
+        "count": 27,
+        "chg_vw": -2.76,
+        "chg_med": -2.49,
+        "adv_pct": 0.0,
+        "vt_share_pct": 1.92,
+        "vt_bn": 11.9,
+        "top_by_value": [
+          {
+            "ticker": "CEG",
+            "chg": -3.1,
+            "vt_bn": 1.58
+          },
+          {
+            "ticker": "NEE",
+            "chg": -2.9,
+            "vt_bn": 1.1
+          },
+          {
+            "ticker": "VST",
+            "chg": -4.69,
+            "vt_bn": 0.86
+          }
+        ]
+      }
+    ],
+    "industry_count": 63,
+    "scanned_count": 600,
+    "freshness": {
+      "stale": false,
+      "checks": [
+        {
+          "ticker": "AAPL",
+          "scanner_chg": -0.81,
+          "bar_chg": -0.81,
+          "diff_pp": 0.0,
+          "ok": true
+        },
+        {
+          "ticker": "MSFT",
+          "scanner_chg": -0.38,
+          "bar_chg": -0.38,
+          "diff_pp": 0.0,
+          "ok": true
+        },
+        {
+          "ticker": "NVDA",
+          "scanner_chg": 1.56,
+          "bar_chg": 1.56,
+          "diff_pp": 0.0,
+          "ok": true
+        }
+      ],
+      "rule": "AAPL·MSFT·NVDA 스캐너 1일 등락률이 2026-12-11 일봉 등락률과 0.1%p 안이어야 당일 자료로 씀"
+    },
+    "stale": false,
+    "note": "stale이면 그날 사건의 근거로 쓰지 않아요"
+  },
+  "ticker_sectors": {
+    "AAPL": {
+      "sector": "Electronic Technology",
+      "industry": "Telecommunications Equipment"
+    },
+    "MSFT": {
+      "sector": "Technology Services",
+      "industry": "Packaged Software"
+    },
+    "NVDA": {
+      "sector": "Electronic Technology",
+      "industry": "Semiconductors"
+    },
+    "SPCX": {
+      "sector": "Communications",
+      "industry": "Specialty Telecommunications"
+    },
+    "AVGO": {
+      "sector": "Electronic Technology",
+      "industry": "Semiconductors"
+    },
+    "MU": {
+      "sector": "Electronic Technology",
+      "industry": "Semiconductors"
+    },
+    "AMD": {
+      "sector": "Electronic Technology",
+      "industry": "Semiconductors"
+    },
+    "PLTR": {
+      "sector": "Technology Services",
+      "industry": "Packaged Software"
+    },
+    "PANW": {
+      "sector": "Technology Services",
+      "industry": "Packaged Software"
+    },
+    "ORCL": {
+      "sector": "Technology Services",
+      "industry": "Packaged Software"
+    },
+    "TXN": {
+      "sector": "Electronic Technology",
+      "industry": "Semiconductors"
+    },
+    "CRWD": {
+      "sector": "Technology Services",
+      "industry": "Packaged Software"
+    },
+    "GEV": {
+      "sector": "Producer Manufacturing",
+      "industry": "Electrical Products"
+    },
+    "APP": {
+      "sector": "Technology Services",
+      "industry": "Packaged Software"
+    },
+    "FTNT": {
+      "sector": "Technology Services",
+      "industry": "Information Technology Services"
+    },
+    "ETN": {
+      "sector": "Producer Manufacturing",
+      "industry": "Electrical Products"
+    },
+    "ABNB": {
+      "sector": "Consumer Services",
+      "industry": "Hotels/Resorts/Cruise lines"
+    },
+    "SNDK": {
+      "sector": "Electronic Technology",
+      "industry": "Computer Peripherals"
+    },
+    "PWR": {
+      "sector": "Industrial Services",
+      "industry": "Engineering & Construction"
+    },
+    "RCL": {
+      "sector": "Consumer Services",
+      "industry": "Hotels/Resorts/Cruise lines"
+    },
+    "MPWR": {
+      "sector": "Electronic Technology",
+      "industry": "Semiconductors"
+    },
+    "BE": {
+      "sector": "Electronic Technology",
+      "industry": "Electronic Production Equipment"
+    },
+    "DHI": {
+      "sector": "Consumer Durables",
+      "industry": "Homebuilding"
+    },
+    "OKTA": {
+      "sector": "Technology Services",
+      "industry": "Packaged Software"
+    },
+    "U": {
+      "sector": "Technology Services",
+      "industry": "Packaged Software"
+    },
+    "CRWV": {
+      "sector": "Technology Services",
+      "industry": "Packaged Software"
+    },
+    "ICLR": {
+      "sector": "Commercial Services",
+      "industry": "Miscellaneous Commercial Services"
     }
   }
 }

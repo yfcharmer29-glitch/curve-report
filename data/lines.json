@@ -1,15 +1,804 @@
 {
   "version": 2,
-  "updated_at": "2026-12-07T07:23:01+09:00",
+  "updated_at": "2026-12-11T19:44:31.546Z",
+  "updated_by": "Windows PC",
+  "source": "yfcharmer29-glitch/curve-sync@61ec09e",
   "lines": [
     {
       "id": "es_key_top",
       "ticker": "ES=F",
       "type": "hline",
       "role": "돌파 목표선",
-      "price": 7450.0,
+      "price": 7450,
       "note": "S&P 500 선물 상단 돌파 확인선 (작업대에서 위치 조정 가능)",
       "color": "#1E3A5F"
+    },
+    {
+      "id": "ln_pwr_inval",
+      "ticker": "PWR",
+      "type": "hline",
+      "role": "breakout",
+      "thesis_id": "TH_SUB_POWER",
+      "price": 641.08,
+      "note": "PWR 200일선 논리 철회선 — 인허가 개혁법 반등 안착 기준",
+      "whipsaw_rule": "장중 이탈 후 당일 복귀 시 휩쏘 유지, 2거래일 연속 종가 이탈 시 정책 시공 시나리오 즉시 철회",
+      "color": "#991B1B",
+      "description": "PWR 200일선 논리 철회선 — 인허가 개혁법 반등 안착 기준"
+    },
+    {
+      "id": "ln_mx8zh6algf8",
+      "created_at": "2026-12-04",
+      "role": "지지/방어 박스",
+      "thesis_id": "",
+      "note": "횡보 박스. 여기 돌파시 위든 아래든 크게 쏟음",
+      "whipsaw_rule": "박스 하단 장중 이탈 후 당일 또는 1거래일 내 복귀 시 휩쏘(매물 소화)로 유지, 2거래일 연속 종가 이탈 시 논리 철회",
+      "ticker": "PANW",
+      "type": "zone",
+      "t1": "2026-06-22",
+      "t2": "2027-03-17",
+      "top": 422.8,
+      "bottom": 308.46,
+      "extend": false,
+      "color": "#2962FF"
+    },
+    {
+      "id": "ln_mx8zqglngym",
+      "created_at": "2026-12-04",
+      "role": "돌파 목표선",
+      "thesis_id": "",
+      "note": "사이버보안 삼각수렴선 돌파시 위든 아래든 쏟을 수 있음.",
+      "whipsaw_rule": "종가로 캔들 몸통이 확실히 뚫으면 상승 확률 높음",
+      "ticker": "PANW",
+      "type": "ray",
+      "p1": {
+        "time": "2026-10-06",
+        "price": 432.33
+      },
+      "p2": {
+        "time": "2026-10-28",
+        "price": 401.6
+      },
+      "extend": true,
+      "color": "#2f7de1"
+    },
+    {
+      "id": "ln_mx8zvyqarmn",
+      "created_at": "2026-12-04",
+      "role": "논리 철회선",
+      "thesis_id": "",
+      "note": "panw 삼각수렴 하단 선",
+      "whipsaw_rule": "이 선 아래로 휩쏘가 나울 수 있음. 종가 캔들 몸통으로 돌파시 아래로 쏟을 수 있음",
+      "ticker": "PANW",
+      "type": "trend",
+      "p1": {
+        "time": "2026-07-29",
+        "price": 310.46
+      },
+      "p2": {
+        "time": "2026-12-16",
+        "price": 350.7
+      },
+      "extend": false,
+      "color": "#2f7de1"
+    },
+    {
+      "id": "ln_mx904hmx6tv",
+      "created_at": "2026-12-04",
+      "role": "돌파 목표선",
+      "thesis_id": "",
+      "note": "GEV 2차 저항선",
+      "whipsaw_rule": "여기를 돌파해야 하락추세를 돌렸다고 간주",
+      "ticker": "GEV",
+      "type": "ray",
+      "p1": {
+        "time": "2026-06-30",
+        "price": 1178.2
+      },
+      "p2": {
+        "time": "2026-10-07",
+        "price": 1014.95
+      },
+      "extend": true,
+      "color": "#2962FF"
+    },
+    {
+      "id": "ln_mx905r2tvbh",
+      "created_at": "2026-12-04",
+      "role": "돌파 목표선",
+      "thesis_id": "",
+      "note": "GEV 1차 저항선",
+      "whipsaw_rule": "이후 2차까지 뚫어야 하락을 돌린다 간주 할 수 있음.",
+      "ticker": "GEV",
+      "type": "ray",
+      "p1": {
+        "time": "2026-10-06",
+        "price": 1052.78
+      },
+      "p2": {
+        "time": "2026-11-03",
+        "price": 918.2
+      },
+      "extend": true,
+      "color": "#2962FF"
+    },
+    {
+      "id": "ln_mx90me4d61c",
+      "created_at": "2026-12-04",
+      "role": "breakout",
+      "thesis_id": "",
+      "note": "하락 저항선",
+      "whipsaw_rule": "여기를 뚫어야 하락을 멈춘것을 간주. 이후 지지받고 올라가는걸 지켜보자",
+      "ticker": "NQ=F",
+      "type": "ray",
+      "p1": {
+        "time": "2026-10-28",
+        "price": 29979.5
+      },
+      "p2": {
+        "time": "2026-11-13",
+        "price": 28399.3
+      },
+      "extend": true,
+      "color": "#2962FF",
+      "description": "하락 저항선"
+    },
+    {
+      "id": "ln_mx90q46c2x4",
+      "created_at": "2026-12-04",
+      "role": "돌파 목표선",
+      "thesis_id": "",
+      "note": "",
+      "whipsaw_rule": "",
+      "ticker": "HYG/IEF",
+      "type": "channel",
+      "p1": {
+        "time": "2026-09-23",
+        "price": 0.8733
+      },
+      "p2": {
+        "time": "2026-11-13",
+        "price": 0.8562
+      },
+      "offset": -0.0216,
+      "ratio": 0.975273,
+      "logScale": true,
+      "extend": true,
+      "color": "#2962FF"
+    },
+    {
+      "id": "ln_mx90x1j6n6r",
+      "created_at": "2026-12-04",
+      "role": "가설검증",
+      "thesis_id": "",
+      "note": "전고점 수평선",
+      "whipsaw_rule": "여기를 지지받아야 더 높이 갈 수 있음.",
+      "ticker": "PANW",
+      "type": "hline",
+      "price": 432.33,
+      "color": "#2f7de1"
+    },
+    {
+      "id": "ln_mx97bof1913",
+      "created_at": "2026-12-04",
+      "role": "논리 철회선",
+      "thesis_id": "",
+      "note": "금리 하락 저항선",
+      "whipsaw_rule": "뚫으면 금리 발작 위험",
+      "ticker": "US02Y",
+      "type": "ray",
+      "p1": {
+        "time": "2026-09-28",
+        "price": 4.96
+      },
+      "p2": {
+        "time": "2026-12-10",
+        "price": 4.887
+      },
+      "extend": true,
+      "color": "#2f7de1"
+    },
+    {
+      "id": "ln_mx97cbzgxyx",
+      "created_at": "2026-12-04",
+      "role": "돌파 목표선",
+      "thesis_id": "",
+      "note": "금리 상승지지선",
+      "whipsaw_rule": "뚫으면 하방으로 쏟을 수 있음",
+      "ticker": "US02Y",
+      "type": "ray",
+      "p1": {
+        "time": "2026-03-02",
+        "price": 3.365
+      },
+      "p2": {
+        "time": "2026-11-27",
+        "price": 4.564
+      },
+      "extend": true,
+      "color": "#2f7de1"
+    },
+    {
+      "id": "ln_mx9f87eybaj",
+      "created_at": "2026-12-04",
+      "role": "논리 철회선",
+      "thesis_id": "",
+      "note": "",
+      "whipsaw_rule": "",
+      "ticker": "FTNT",
+      "type": "hline",
+      "price": 139.1,
+      "color": "#2962FF"
+    },
+    {
+      "id": "ln_mx9fdunsal8",
+      "created_at": "2026-12-04",
+      "role": "돌파 목표선",
+      "thesis_id": "",
+      "note": "하락 저항선",
+      "whipsaw_rule": "뜷으면 하락 종료. 금광주 매수 고려",
+      "ticker": "XAUUSD",
+      "type": "ray",
+      "p1": {
+        "time": "2026-08-25",
+        "price": 4697.1
+      },
+      "p2": {
+        "time": "2026-11-10",
+        "price": 4146.74
+      },
+      "extend": true,
+      "color": "#2f7de1"
+    },
+    {
+      "id": "ln_mx9fixu14v9",
+      "created_at": "2026-12-04",
+      "role": "지지/방어 박스",
+      "thesis_id": "",
+      "note": "상승 채널",
+      "whipsaw_rule": "다시 상승 채널 복귀 하는지 관찰",
+      "ticker": "NVDA",
+      "type": "channel2",
+      "p1": {
+        "time": "2025-04-04",
+        "price": 84.95
+      },
+      "p2": {
+        "time": "2026-11-23",
+        "price": 124.93
+      },
+      "offset": 39.06,
+      "ratio": 1.459828,
+      "logScale": true,
+      "extend": true,
+      "color": "#2f7de1"
+    },
+    {
+      "id": "ln_mx9fn5tmf8c",
+      "created_at": "2026-12-04",
+      "role": "돌파 목표선",
+      "thesis_id": "",
+      "note": "",
+      "whipsaw_rule": "",
+      "ticker": "AMD",
+      "type": "channel2",
+      "p1": {
+        "time": "2025-09-16",
+        "price": 197.21
+      },
+      "p2": {
+        "time": "2025-10-22",
+        "price": 208.05
+      },
+      "offset": 79.33,
+      "ratio": 1.402259,
+      "logScale": true,
+      "extend": true,
+      "color": "#2962FF"
+    },
+    {
+      "id": "ln_mx9fsqqnd0l",
+      "created_at": "2026-12-04",
+      "role": "지지/방어 박스",
+      "thesis_id": "",
+      "note": "하락 채널",
+      "whipsaw_rule": "",
+      "ticker": "CRWV",
+      "type": "channel",
+      "p1": {
+        "time": "2025-06-20",
+        "price": 187
+      },
+      "p2": {
+        "time": "2026-06-02",
+        "price": 129.96
+      },
+      "offset": -119.19,
+      "ratio": 0.362646,
+      "logScale": true,
+      "extend": true,
+      "color": "#2f7de1"
+    },
+    {
+      "id": "ln_mx9fv1q0jvo",
+      "created_at": "2026-12-04",
+      "role": "돌파 목표선",
+      "thesis_id": "",
+      "note": "",
+      "whipsaw_rule": "",
+      "ticker": "US30Y",
+      "type": "ray",
+      "p1": {
+        "time": "2026-10-07",
+        "price": 5.685
+      },
+      "p2": {
+        "time": "2026-12-10",
+        "price": 5.428
+      },
+      "extend": true,
+      "color": "#2962FF"
+    },
+    {
+      "id": "ln_mx9fvqi9t4i",
+      "created_at": "2026-12-04",
+      "role": "돌파 목표선",
+      "thesis_id": "",
+      "note": "",
+      "whipsaw_rule": "",
+      "ticker": "WTICOUSD",
+      "type": "ray",
+      "p1": {
+        "time": "2026-03-09",
+        "price": 119.544
+      },
+      "p2": {
+        "time": "2026-10-23",
+        "price": 105.315
+      },
+      "extend": true,
+      "color": "#2962FF"
+    },
+    {
+      "id": "ln_mx9fw0am023",
+      "created_at": "2026-12-04",
+      "role": "돌파 목표선",
+      "thesis_id": "",
+      "note": "",
+      "whipsaw_rule": "",
+      "ticker": "WTICOUSD",
+      "type": "ray",
+      "p1": {
+        "time": "2025-12-17",
+        "price": 55.289
+      },
+      "p2": {
+        "time": "2026-11-23",
+        "price": 81.427
+      },
+      "extend": true,
+      "color": "#2962FF"
+    },
+    {
+      "id": "ln_mx9fxbyvbey",
+      "created_at": "2026-12-04",
+      "role": "돌파 목표선",
+      "thesis_id": "",
+      "note": "하락 추세선",
+      "whipsaw_rule": "돌파시 하락 끝",
+      "ticker": "LEN",
+      "type": "ray",
+      "p1": {
+        "time": "2025-09-05",
+        "price": 144.24
+      },
+      "p2": {
+        "time": "2026-02-18",
+        "price": 123.14
+      },
+      "extend": true,
+      "color": "#2f7de1"
+    },
+    {
+      "id": "ln_mx9fxy9xwc3",
+      "created_at": "2026-12-04",
+      "role": "돌파 목표선",
+      "thesis_id": "",
+      "note": "삼각수렴 저항선",
+      "whipsaw_rule": "",
+      "ticker": "SOFI",
+      "type": "ray",
+      "p1": {
+        "time": "2025-11-12",
+        "price": 32.73
+      },
+      "p2": {
+        "time": "2026-11-04",
+        "price": 17.38
+      },
+      "extend": true,
+      "color": "#2f7de1"
+    },
+    {
+      "id": "ln_mx9fyj5jppt",
+      "created_at": "2026-12-04",
+      "role": "지지/방어 박스",
+      "thesis_id": "",
+      "note": "삼각수렴 지지선",
+      "whipsaw_rule": "",
+      "ticker": "SOFI",
+      "type": "ray",
+      "p1": {
+        "time": "2025-04-07",
+        "price": 8.74
+      },
+      "p2": {
+        "time": "2026-11-27",
+        "price": 12.35
+      },
+      "extend": true,
+      "color": "#2f7de1"
+    },
+    {
+      "id": "ln_mx9fzlaeajf",
+      "created_at": "2026-12-04",
+      "role": "지지/방어 박스",
+      "thesis_id": "",
+      "note": "",
+      "whipsaw_rule": "",
+      "ticker": "AFRM",
+      "type": "ray",
+      "p1": {
+        "time": "2025-04-04",
+        "price": 30.9
+      },
+      "p2": {
+        "time": "2026-03-30",
+        "price": 42.41
+      },
+      "extend": true,
+      "color": "#2f7de1"
+    },
+    {
+      "id": "ln_mx9g0f7xmyt",
+      "created_at": "2026-12-04",
+      "role": "돌파 목표선",
+      "thesis_id": "",
+      "note": "",
+      "whipsaw_rule": "",
+      "ticker": "AFRM",
+      "type": "ray",
+      "p1": {
+        "time": "2025-08-29",
+        "price": 100
+      },
+      "p2": {
+        "time": "2026-10-14",
+        "price": 81.5
+      },
+      "extend": true,
+      "color": "#2f7de1"
+    },
+    {
+      "id": "ln_mx9g1dgo5nw",
+      "created_at": "2026-12-04",
+      "role": "지지/방어 박스",
+      "thesis_id": "",
+      "note": "하락 채널",
+      "whipsaw_rule": "돌파시 상승",
+      "ticker": "RCL",
+      "type": "channel",
+      "p1": {
+        "time": "2025-08-29",
+        "price": 366.5
+      },
+      "p2": {
+        "time": "2026-11-09",
+        "price": 342.32
+      },
+      "offset": -115.84,
+      "ratio": 0.683938,
+      "logScale": true,
+      "extend": true,
+      "color": "#2f7de1"
+    },
+    {
+      "id": "ln_mx9g30x47ev",
+      "created_at": "2026-12-04",
+      "role": "돌파 목표선",
+      "thesis_id": "",
+      "note": "하락 횡보 채널",
+      "whipsaw_rule": "",
+      "ticker": "PHM",
+      "type": "channel",
+      "p1": {
+        "time": "2025-06-23",
+        "price": 149.61
+      },
+      "p2": {
+        "time": "2026-11-05",
+        "price": 139.87
+      },
+      "offset": -36.37,
+      "ratio": 0.758333,
+      "logScale": true,
+      "extend": true,
+      "color": "#2f7de1"
+    },
+    {
+      "id": "ln_mx9g4txabn5",
+      "created_at": "2026-12-04",
+      "role": "돌파 목표선",
+      "thesis_id": "",
+      "note": "",
+      "whipsaw_rule": "",
+      "ticker": "ADI",
+      "type": "ray",
+      "p1": {
+        "time": "2026-10-29",
+        "price": 433.39
+      },
+      "p2": {
+        "time": "2026-11-13",
+        "price": 410.09
+      },
+      "extend": true,
+      "color": "#2f7de1"
+    },
+    {
+      "id": "ln_mx9g6tuxnpc",
+      "created_at": "2026-12-04",
+      "role": "돌파 목표선",
+      "thesis_id": "",
+      "note": "",
+      "whipsaw_rule": "",
+      "ticker": "MTZ",
+      "type": "ray",
+      "p1": {
+        "time": "2026-06-30",
+        "price": 429.68
+      },
+      "p2": {
+        "time": "2026-11-12",
+        "price": 190.63
+      },
+      "extend": true,
+      "color": "#2f7de1"
+    },
+    {
+      "id": "ln_mx9g79gx9et",
+      "created_at": "2026-12-04",
+      "role": "돌파 목표선",
+      "thesis_id": "",
+      "note": "하락 저항선",
+      "whipsaw_rule": "",
+      "ticker": "HUBB",
+      "type": "ray",
+      "p1": {
+        "time": "2026-04-23",
+        "price": 565.5
+      },
+      "p2": {
+        "time": "2026-10-06",
+        "price": 492.63
+      },
+      "extend": true,
+      "color": "#2f7de1"
+    },
+    {
+      "id": "ln_mxagvislfst",
+      "created_at": "2026-12-05",
+      "role": "지지/방어 박스",
+      "thesis_id": "",
+      "note": "매물대",
+      "whipsaw_rule": "박스 하단 장중 이탈 후 당일 또는 1거래일 내 복귀 시 휩쏘(매물 소화)로 유지, 2거래일 연속 종가 이탈 시 논리 철회",
+      "ticker": "POWL",
+      "type": "zone",
+      "t1": "2026-01-14",
+      "t2": "2028-01-06",
+      "top": 187.67,
+      "bottom": 159,
+      "extend": true,
+      "color": "#9A6B2F"
+    },
+    {
+      "id": "ln_mxah2a670dh",
+      "created_at": "2026-12-05",
+      "role": "지지/방어 박스",
+      "thesis_id": "",
+      "note": "상승 추세선",
+      "whipsaw_rule": "",
+      "ticker": "ABNB",
+      "type": "ray",
+      "p1": {
+        "time": "2026-06-11",
+        "price": 127.23
+      },
+      "p2": {
+        "time": "2026-11-25",
+        "price": 166
+      },
+      "extend": true,
+      "color": "#2f7de1"
+    },
+    {
+      "id": "ln_mxbbdcx8p4c",
+      "created_at": "2026-12-06",
+      "role": "지지/방어 박스",
+      "thesis_id": "",
+      "note": "",
+      "whipsaw_rule": "",
+      "ticker": "RTY=F",
+      "type": "ray",
+      "p1": {
+        "time": "2025-11-21",
+        "price": 2296.1
+      },
+      "p2": {
+        "time": "2026-11-20",
+        "price": 2578.9
+      },
+      "extend": true,
+      "color": "#2f7de1"
+    },
+    {
+      "id": "ln_mxcbfijwmi0",
+      "created_at": "2026-12-06",
+      "role": "invalidation",
+      "color": "#2962FF",
+      "thesis_id": "",
+      "description": "장기 상승 추세선. 6개월간 이어진 상승 랠리의 지지선으로 이탈 시 논리 이 종목 롱 관점 철회",
+      "note": "장기 상승 추세선. 6개월간 이어진 상승 랠리의 지지선으로 이탈 시 논리 이 종목 롱 관점 철회",
+      "whipsaw_rule": "",
+      "ticker": "OKTA",
+      "type": "ray",
+      "p1": {
+        "time": "2026-04-10",
+        "price": 62.66
+      },
+      "p2": {
+        "time": "2026-11-17",
+        "price": 174.54
+      },
+      "extend": true
+    },
+    {
+      "id": "ln_mxcbhu1gov1",
+      "created_at": "2026-12-06",
+      "role": "resistance",
+      "color": "#2962FF",
+      "thesis_id": "TH_MAIN_CYBER",
+      "description": "전고점 저항선. 개별종목 호재나 섹터의 밸류에이션 향상을 시장이 인정 할 시 뚫을것으로 보임. 돌파매수 혹은 상승 추세선 부근에서 매수",
+      "note": "전고점 저항선. 개별종목 호재나 섹터의 밸류에이션 향상을 시장이 인정 할 시 뚫을것으로 보임. 돌파매수 혹은 상승 추세선 부근에서 매수",
+      "whipsaw_rule": "",
+      "ticker": "OKTA",
+      "type": "hline",
+      "price": 233.75
+    },
+    {
+      "id": "ln_mxcbm0kdiqh",
+      "created_at": "2026-12-06",
+      "role": "support",
+      "color": "#2962FF",
+      "thesis_id": "",
+      "description": "하락채널",
+      "note": "하락채널",
+      "whipsaw_rule": "",
+      "ticker": "ORCL",
+      "type": "channel",
+      "p1": {
+        "time": "2025-09-10",
+        "price": 345.72
+      },
+      "p2": {
+        "time": "2026-06-02",
+        "price": 249
+      },
+      "offset": -182.33,
+      "ratio": 0.472622,
+      "logScale": true,
+      "extend": true
+    },
+    {
+      "id": "ln_mxcbp7v54g8",
+      "created_at": "2026-12-06",
+      "role": "breakout",
+      "color": "#2962FF",
+      "thesis_id": "",
+      "description": "상장 공모가. 이 선을 기준으로 당분간 강세 약세 판단",
+      "note": "상장 공모가. 이 선을 기준으로 당분간 강세 약세 판단",
+      "whipsaw_rule": "",
+      "ticker": "ANT",
+      "type": "hline",
+      "price": 83.05
+    },
+    {
+      "id": "ln_mxcbt3xbzko",
+      "created_at": "2026-12-06",
+      "role": "support",
+      "color": "#2962FF",
+      "thesis_id": "",
+      "description": "하락채널",
+      "note": "하락채널",
+      "whipsaw_rule": "",
+      "ticker": "APP",
+      "type": "channel",
+      "p1": {
+        "time": "2025-07-18",
+        "price": 543.17
+      },
+      "p2": {
+        "time": "2026-04-15",
+        "price": 329.18
+      },
+      "offset": 570.64,
+      "ratio": 2.050571,
+      "logScale": true,
+      "extend": true
+    },
+    {
+      "id": "ln_mxcbwpzsgi1",
+      "created_at": "2026-12-06",
+      "role": "support",
+      "color": "#2962FF",
+      "thesis_id": "",
+      "description": "상승채널. 채널 하단 부근에서 매수시 손익비 좋음",
+      "note": "상승채널. 채널 하단 부근에서 매수시 손익비 좋음",
+      "whipsaw_rule": "",
+      "ticker": "U",
+      "type": "channel",
+      "p1": {
+        "time": "2026-03-26",
+        "price": 17.02
+      },
+      "p2": {
+        "time": "2026-11-03",
+        "price": 38.3
+      },
+      "offset": 10.71,
+      "ratio": 1.62904,
+      "logScale": true,
+      "extend": true
+    },
+    {
+      "id": "ln_mxccsr582od",
+      "created_at": "2026-12-06",
+      "role": "support",
+      "color": "#2962FF",
+      "thesis_id": "",
+      "description": "",
+      "note": "",
+      "whipsaw_rule": "",
+      "ticker": "DHI",
+      "type": "channel",
+      "p1": {
+        "time": "2025-10-06",
+        "price": 176.05
+      },
+      "p2": {
+        "time": "2026-06-25",
+        "price": 170.79
+      },
+      "offset": -40.96,
+      "ratio": 0.767364,
+      "logScale": true,
+      "extend": true
+    },
+    {
+      "id": "ln_mxcctx04irm",
+      "created_at": "2026-12-06",
+      "role": "convergence",
+      "color": "#2962FF",
+      "thesis_id": "",
+      "description": "",
+      "note": "",
+      "whipsaw_rule": "장중 이탈 후 당일 복귀는 휩쏘, 2일 연속 종가 이탈 시 무효",
+      "ticker": "PLTR",
+      "type": "zone",
+      "t1": "2026-08-04",
+      "t2": "2026-11-23",
+      "top": 202.7,
+      "bottom": 154.57,
+      "extend": true
     },
     {
       "id": "ln_panw_box",
@@ -17,25 +806,14 @@
       "type": "zone",
       "role": "지지/방어 박스",
       "thesis_id": "TH_MAIN_CYBER",
-      "t1": "2026-11-18",
-      "t2": "2026-12-02",
-      "top": 412.0,
-      "bottom": 390.0,
+      "t1": "2026-09-24",
+      "t2": "2026-10-07",
+      "top": 421.22,
+      "bottom": 398.72,
       "extend": true,
       "note": "사이버보안 대표주 지지·방어 박스 (깨면 안 되는 구간)",
       "whipsaw_rule": "박스 하단($390) 장중 이탈 후 당일 또는 1거래일 내 복귀 시 휩쏘(매물 소화)로 유지, 2거래일 연속 종가 이탈 시 논리 철회",
       "color": "#1E3A5F"
-    },
-    {
-      "id": "ln_pwr_inval",
-      "ticker": "PWR",
-      "type": "hline",
-      "role": "논리 철회선",
-      "thesis_id": "TH_SUB_POWER",
-      "price": 638.22,
-      "note": "PWR 200일선 논리 철회선 — 인허가 개혁법 반등 안착 기준",
-      "whipsaw_rule": "장중 이탈 후 당일 복귀 시 휩쏘 유지, 2거래일 연속 종가 이탈 시 정책 시공 시나리오 즉시 철회",
-      "color": "#991B1B"
     },
     {
       "id": "ln_smh_target",
@@ -43,10 +821,508 @@
       "type": "hline",
       "role": "돌파 목표선",
       "thesis_id": "TH_SUB_SEMI_WAIT",
-      "price": 480.0,
+      "price": 480,
       "note": "반도체 반등 저항선 $480 — 거래량 동반 종가 돌파 시 대기 시나리오 종료",
       "whipsaw_rule": "종가로 $480 돌파 안착 시 관망 시나리오 완료",
       "color": "#1D6F42"
+    },
+    {
+      "id": "ln_mxceuwtzhli",
+      "created_at": "2026-12-06",
+      "role": "resistance",
+      "color": "#2962FF",
+      "thesis_id": "",
+      "description": "전고점 저항선.",
+      "note": "전고점 저항선.",
+      "whipsaw_rule": "",
+      "ticker": "ABNB",
+      "type": "hline",
+      "price": 193.45
+    },
+    {
+      "id": "ln_mxcforbppmv",
+      "created_at": "2026-12-06",
+      "role": "convergence",
+      "color": "#2962FF",
+      "thesis_id": "",
+      "description": "6개월 하락채널",
+      "note": "6개월 하락채널",
+      "whipsaw_rule": "",
+      "ticker": "PWR",
+      "type": "channel",
+      "p1": {
+        "time": "2026-05-06",
+        "price": 785.24
+      },
+      "p2": {
+        "time": "2026-10-06",
+        "price": 719.56
+      },
+      "offset": -196.85,
+      "ratio": 0.749311,
+      "logScale": true,
+      "extend": true
+    },
+    {
+      "id": "ln_mxcfq2vb922",
+      "created_at": "2026-12-06",
+      "role": "support",
+      "color": "#2962FF",
+      "thesis_id": "",
+      "description": "2개월 하락 추세선",
+      "note": "2개월 하락 추세선",
+      "whipsaw_rule": "",
+      "ticker": "PWR",
+      "type": "ray",
+      "p1": {
+        "time": "2026-10-06",
+        "price": 719.56
+      },
+      "p2": {
+        "time": "2026-11-19",
+        "price": 617.48
+      },
+      "extend": true
+    },
+    {
+      "id": "ln_mxcfsvhjt14",
+      "created_at": "2026-12-06",
+      "role": "resistance",
+      "color": "#2962FF",
+      "thesis_id": "",
+      "description": "6월 고점 이후 하락 채널",
+      "note": "6월 고점 이후 하락 채널",
+      "whipsaw_rule": "",
+      "ticker": "MPWR",
+      "type": "channel",
+      "p1": {
+        "time": "2026-05-27",
+        "price": 1707.62
+      },
+      "p2": {
+        "time": "2026-11-11",
+        "price": 1478.69
+      },
+      "offset": -433.97,
+      "ratio": 0.745864,
+      "logScale": true,
+      "extend": true
+    },
+    {
+      "id": "ln_mxcfwn8cmlf",
+      "created_at": "2026-12-06",
+      "role": "resistance",
+      "color": "#2962FF",
+      "thesis_id": "",
+      "description": "하락 추세선. 4차 돌파 시도 시에는 돌파할 위험 있음. 현재 3차",
+      "note": "하락 추세선. 4차 돌파 시도 시에는 돌파할 위험 있음. 현재 3차",
+      "whipsaw_rule": "",
+      "ticker": "US10Y",
+      "type": "ray",
+      "p1": {
+        "time": "2026-10-07",
+        "price": 5.364
+      },
+      "p2": {
+        "time": "2026-11-13",
+        "price": 5.174
+      },
+      "extend": true
+    },
+    {
+      "id": "ln_mxfulk79g5o",
+      "created_at": "2026-12-09",
+      "role": "support",
+      "color": "#2962FF",
+      "thesis_id": "",
+      "description": "저항선이 4차에 뚫려 지지선으로 바뀜. 단기 지지선",
+      "note": "저항선이 4차에 뚫려 지지선으로 바뀜. 단기 지지선",
+      "whipsaw_rule": "",
+      "ticker": "CRWD",
+      "type": "ray",
+      "p1": {
+        "time": "2026-10-06",
+        "price": 286.99
+      },
+      "p2": {
+        "time": "2026-10-28",
+        "price": 272.29
+      },
+      "extend": true
+    },
+    {
+      "id": "ln_mxfupg05u80",
+      "created_at": "2026-12-09",
+      "role": "resistance",
+      "color": "#2962FF",
+      "thesis_id": "",
+      "description": "이 선을 뚫기 전까지 하락추세로 간주",
+      "note": "이 선을 뚫기 전까지 하락추세로 간주",
+      "whipsaw_rule": "",
+      "ticker": "SMH",
+      "type": "ray",
+      "p1": {
+        "time": "2026-10-06",
+        "price": 638.38
+      },
+      "p2": {
+        "time": "2026-10-28",
+        "price": 567.67
+      },
+      "extend": true
+    },
+    {
+      "id": "ln_mxfurplvg1p",
+      "created_at": "2026-12-09",
+      "role": "support",
+      "color": "#2962FF",
+      "thesis_id": "",
+      "description": "1년 동안 이어진 상승 추세 지지선",
+      "note": "1년 동안 이어진 상승 추세 지지선",
+      "whipsaw_rule": "",
+      "ticker": "TXN",
+      "type": "ray",
+      "p1": {
+        "time": "2025-11-20",
+        "price": 152.73
+      },
+      "p2": {
+        "time": "2026-03-30",
+        "price": 184.95
+      },
+      "extend": true
+    },
+    {
+      "id": "ln_mxfut209dh4",
+      "created_at": "2026-12-09",
+      "role": "convergence",
+      "color": "#2962FF",
+      "thesis_id": "",
+      "description": "삼각수렴 상단 저항선",
+      "note": "삼각수렴 상단 저항선",
+      "whipsaw_rule": "",
+      "ticker": "TXN",
+      "type": "ray",
+      "p1": {
+        "time": "2026-06-22",
+        "price": 334.03
+      },
+      "p2": {
+        "time": "2026-11-04",
+        "price": 317.2
+      },
+      "extend": true
+    },
+    {
+      "id": "ln_mxgi4jvozxo",
+      "created_at": "2026-12-09",
+      "role": "target",
+      "color": "#9B9A94",
+      "thesis_id": "TH_MAIN_CYBER",
+      "description": "삼각수렴 후 돌파 목표가 수렴비와 1:1",
+      "note": "삼각수렴 후 돌파 목표가 수렴비와 1:1",
+      "whipsaw_rule": "",
+      "ticker": "PANW",
+      "type": "fibext",
+      "p1": {
+        "time": "2026-10-20",
+        "price": 333.87
+      },
+      "p2": {
+        "time": "2026-10-06",
+        "price": 431.2
+      },
+      "p3": {
+        "time": "2026-11-13",
+        "price": 362.97
+      },
+      "extend": true
+    },
+    {
+      "id": "ln_mxgiap68ls9",
+      "created_at": "2026-12-09",
+      "role": "support",
+      "color": "#2962FF",
+      "thesis_id": "",
+      "description": "",
+      "note": "",
+      "whipsaw_rule": "",
+      "ticker": "BE",
+      "type": "channel",
+      "p1": {
+        "time": "2026-06-25",
+        "price": 346.29
+      },
+      "p2": {
+        "time": "2026-10-06",
+        "price": 295.78
+      },
+      "offset": -173.96,
+      "ratio": 0.497648,
+      "logScale": true,
+      "extend": true
+    },
+    {
+      "id": "ln_mxhe9iihnkg",
+      "created_at": "2026-12-10",
+      "role": "support",
+      "color": "#2962FF",
+      "thesis_id": "",
+      "description": "쌍바닥 넥라인",
+      "note": "쌍바닥 넥라인",
+      "whipsaw_rule": "",
+      "ticker": "NQ=F",
+      "type": "hline",
+      "price": 26350.8
+    },
+    {
+      "id": "ln_mxhjyk0n9ti",
+      "created_at": "2026-12-10",
+      "role": "convergence",
+      "color": "#2962FF",
+      "thesis_id": "",
+      "description": "어센딩 트라이앵글 하단 지지선",
+      "note": "어센딩 트라이앵글 하단 지지선",
+      "whipsaw_rule": "",
+      "ticker": "APP",
+      "type": "ray",
+      "p1": {
+        "time": "2026-11-20",
+        "price": 348.29
+      },
+      "p2": {
+        "time": "2026-12-07",
+        "price": 383.54
+      },
+      "extend": true
+    },
+    {
+      "id": "ln_mxhjyrrja8b",
+      "created_at": "2026-12-10",
+      "role": "breakout",
+      "color": "#2962FF",
+      "thesis_id": "",
+      "description": "어센딩 트라이앵글 상단지지선. 뚫으면 위로 쏜다",
+      "note": "어센딩 트라이앵글 상단지지선. 뚫으면 위로 쏜다",
+      "whipsaw_rule": "",
+      "ticker": "APP",
+      "type": "ray",
+      "p1": {
+        "time": "2026-11-09",
+        "price": 412.9
+      },
+      "p2": {
+        "time": "2026-12-09",
+        "price": 437
+      },
+      "extend": true
+    },
+    {
+      "id": "ln_mxhk0m71y9d",
+      "created_at": "2026-12-10",
+      "role": "target",
+      "color": "#9B9A94",
+      "thesis_id": "",
+      "description": "어센딩 트라이엥글 수렴 돌파 목표가 1:1",
+      "note": "어센딩 트라이엥글 수렴 돌파 목표가 1:1",
+      "whipsaw_rule": "",
+      "ticker": "APP",
+      "type": "fibext",
+      "p1": {
+        "time": "2026-11-20",
+        "price": 348.29
+      },
+      "p2": {
+        "time": "2026-11-16",
+        "price": 415.22
+      },
+      "p3": {
+        "time": "2026-12-11",
+        "price": 440.17
+      },
+      "extend": true
+    },
+    {
+      "id": "ln_mxhk3g3mk6x",
+      "created_at": "2026-12-10",
+      "role": "convergence",
+      "color": "#2962FF",
+      "thesis_id": "",
+      "description": "",
+      "note": "",
+      "whipsaw_rule": "장중 이탈 후 당일 복귀는 휩쏘, 2일 연속 종가 이탈 시 무효",
+      "ticker": "U",
+      "type": "triangle",
+      "points": [
+        {
+          "time": "2026-11-09",
+          "price": 54.27
+        },
+        {
+          "time": "2026-11-20",
+          "price": 44.55
+        },
+        {
+          "time": "2026-12-18",
+          "price": 53.96
+        }
+      ]
+    },
+    {
+      "id": "ln_mxhk3x6pz8s",
+      "created_at": "2026-12-10",
+      "role": "target",
+      "color": "#9B9A94",
+      "thesis_id": "",
+      "description": "어센딩 트라이앵글 수렴 돌파 목표 1:!",
+      "note": "어센딩 트라이앵글 수렴 돌파 목표 1:!",
+      "whipsaw_rule": "",
+      "ticker": "U",
+      "type": "fibext",
+      "p1": {
+        "time": "2026-11-20",
+        "price": 44.55
+      },
+      "p2": {
+        "time": "2026-11-09",
+        "price": 54.27
+      },
+      "p3": {
+        "time": "2026-12-11",
+        "price": 54.14
+      },
+      "extend": true
+    },
+    {
+      "id": "ln_mxhk5ehbda9",
+      "created_at": "2026-12-10",
+      "role": "convergence",
+      "color": "#2962FF",
+      "thesis_id": "",
+      "description": "",
+      "note": "",
+      "whipsaw_rule": "장중 이탈 후 당일 복귀는 휩쏘, 2일 연속 종가 이탈 시 무효",
+      "ticker": "PLTR",
+      "type": "triangle",
+      "points": [
+        {
+          "time": "2026-11-20",
+          "price": 143.49
+        },
+        {
+          "time": "2026-11-11",
+          "price": 175.41
+        },
+        {
+          "time": "2026-12-14",
+          "price": 190.19
+        }
+      ]
+    },
+    {
+      "id": "ln_mxhk5vrov9r",
+      "created_at": "2026-12-10",
+      "role": "target",
+      "color": "#9B9A94",
+      "thesis_id": "",
+      "description": "",
+      "note": "",
+      "whipsaw_rule": "",
+      "ticker": "PLTR",
+      "type": "fibext",
+      "p1": {
+        "time": "2026-11-20",
+        "price": 143.49
+      },
+      "p2": {
+        "time": "2026-11-11",
+        "price": 175.41
+      },
+      "p3": {
+        "time": "2026-12-09",
+        "price": 188.41
+      },
+      "extend": true
+    },
+    {
+      "id": "ln_mxhk7dmavp5",
+      "created_at": "2026-12-10",
+      "role": "target",
+      "color": "#9B9A94",
+      "thesis_id": "",
+      "description": "",
+      "note": "",
+      "whipsaw_rule": "",
+      "ticker": "ABNB",
+      "type": "fibext",
+      "p1": {
+        "time": "2026-09-23",
+        "price": 149.58
+      },
+      "p2": {
+        "time": "2026-08-24",
+        "price": 193.45
+      },
+      "p3": {
+        "time": "2026-12-17",
+        "price": 193.12
+      },
+      "extend": true
+    },
+    {
+      "id": "ln_mxhk8gerkn3",
+      "created_at": "2026-12-10",
+      "role": "support",
+      "color": "#2962FF",
+      "thesis_id": "",
+      "description": "하단지지선. 뚫리면 추세 의심",
+      "note": "하단지지선. 뚫리면 추세 의심",
+      "whipsaw_rule": "",
+      "ticker": "CRWD",
+      "type": "ray",
+      "p1": {
+        "time": "2026-06-09",
+        "price": 154.44
+      },
+      "p2": {
+        "time": "2026-08-26",
+        "price": 181.24
+      },
+      "extend": true
+    },
+    {
+      "id": "ln_mxhlh1nj0hw",
+      "created_at": "2026-12-10",
+      "role": "support",
+      "color": "#2962FF",
+      "thesis_id": "",
+      "description": "",
+      "note": "",
+      "whipsaw_rule": "",
+      "ticker": "MU",
+      "type": "ray",
+      "p1": {
+        "time": "2026-10-28",
+        "price": 990
+      },
+      "p2": {
+        "time": "2026-11-19",
+        "price": 740.33
+      },
+      "extend": true
+    },
+    {
+      "id": "ln_mxj9p5lvl1v",
+      "created_at": "2026-12-11",
+      "role": "invalidation",
+      "color": "#991B1B",
+      "thesis_id": "",
+      "description": "손절선",
+      "note": "손절선",
+      "whipsaw_rule": "종가 몸통으로 뚫고 하락하면 손절",
+      "ticker": "PLTR",
+      "type": "hline",
+      "price": 173.59
     }
   ]
 }
