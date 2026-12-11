@@ -23,6 +23,9 @@ import sys
 import urllib.parse
 import urllib.request
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tv_scan  # noqa: E402  (3-2 업종 스캔 공용 모듈)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(ROOT, "data")
 BUNDLE_PATH = os.path.join(ROOT, "app", "data", "sample_bundle.js")
@@ -53,6 +56,10 @@ CORE_YF_SYMBOLS = [
     ("XLP", "XLP"),
     ("SMH", "SMH"),
     ("IGV", "IGV"),
+    # 3-1 상대수익용 섹터 ETF(최상위층 · 상대수익 계산에만 씀) + 3-2 스캐너 신선도 대조용 대형주 (2026-12-12)
+    ("XLK", "XLK"), ("XLF", "XLF"), ("XLV", "XLV"), ("XLE", "XLE"), ("XLI", "XLI"), ("XLU", "XLU"),
+    ("XLB", "XLB"), ("XLRE", "XLRE"), ("XLC", "XLC"), ("IWM", "IWM"),
+    ("AAPL", "AAPL"), ("MSFT", "MSFT"),
 ]
 # UNIVERSE에 있는 추가 심볼 중 Yahoo 티커가 다른 경우 매핑 (그 외 미국 주식은 심볼 그대로 수집)
 UNIVERSE_YF_MAP = {
@@ -872,6 +879,170 @@ def merge_treasury_into_fred(fred_map, treasury, market_date):
         fred_map["T10Y2Y"] = ser + new
         added["T10Y2Y"] = new[-1]["t"]
     return added
+
+
+# ---------- 3단계 숫자 층 (2026-12-12) ----------
+SECTOR_ETFS = ("XLK", "XLF", "XLV", "XLE", "XLI", "XLY", "XLP", "XLU", "XLB", "XLRE", "XLC", "IWM", "RSP", "SMH", "IGV")
+# TradingView 섹터 → SPDR 섹터 ETF (업종 예외: 반도체 SMH, 패키지 소프트웨어 IGV)
+TV_SECTOR_ETF = {
+    "Technology Services": "XLK", "Electronic Technology": "XLK", "Finance": "XLF", "Health Technology": "XLV",
+    "Health Services": "XLV", "Energy Minerals": "XLE", "Industrial Services": "XLI", "Producer Manufacturing": "XLI",
+    "Transportation": "XLI", "Commercial Services": "XLI", "Distribution Services": "XLI", "Utilities": "XLU",
+    "Non-Energy Minerals": "XLB", "Process Industries": "XLB", "Retail Trade": "XLY", "Consumer Durables": "XLY",
+    "Consumer Services": "XLY", "Consumer Non-Durables": "XLP", "Communications": "XLC",
+}
+TV_INDUSTRY_ETF = {"Semiconductors": "SMH", "Packaged Software": "IGV"}
+NON_EQUITY = {"NQ=F", "ES=F", "RTY=F", "YM=F", "HYG/IEF", "US02Y", "US03MY", "US10Y", "US30Y", "VIX", "DXY", "MOVE",
+              "XCUUSD", "XAUUSD", "WTICOUSD", "BCOUSD", "BTCUSDT", "HYG", "IEF"}
+
+
+def _ret(bars, market_date, n):
+    bs = [b for b in (bars or []) if (b.get("time") or "") <= market_date and b.get("close")]
+    if len(bs) <= n or bs[-1]["time"] != market_date:
+        return None
+    return (bs[-1]["close"] / bs[-1 - n]["close"] - 1) * 100
+
+
+def compute_rel_perf(bars_map, market_date, sectors, ticker_meta=None):
+    """종목마다 1일·5일 수익률, SPY 대비·자기 섹터 ETF 대비 초과수익, 시나리오 바구니 중앙값 (3-1)."""
+    import statistics as _st
+    spy = bars_map.get("SPY")
+    s1, s5 = _ret(spy, market_date, 1), _ret(spy, market_date, 5)
+    if s1 is None:
+        return {"asof": market_date, "benchmark": "SPY", "ok": False, "why": "SPY 기준일 일봉 없음", "items": {}, "baskets": [], "etfs": []}
+    basket_etf = {}
+    for sec in sectors or []:
+        for t in sec.get("peers") or []:
+            if sec.get("etf"):
+                basket_etf.setdefault(t, sec["etf"])
+    meta = ticker_meta or {}
+    items = {}
+    for t, bars in bars_map.items():
+        if t in NON_EQUITY or t == "SPY":
+            continue
+        r1, r5 = _ret(bars, market_date, 1), _ret(bars, market_date, 5)
+        if r1 is None:
+            continue
+        m = meta.get(t) or {}
+        etf = basket_etf.get(t) or TV_INDUSTRY_ETF.get(m.get("industry")) or TV_SECTOR_ETF.get(m.get("sector"))
+        if t in SECTOR_ETFS:
+            etf = None
+        e1 = _ret(bars_map.get(etf), market_date, 1) if etf else None
+        items[t] = {
+            "r1": round(r1, 2), "r5": round(r5, 2) if r5 is not None else None,
+            "ex_spy_1d": round(r1 - s1, 2), "ex_spy_5d": round(r5 - s5, 2) if (r5 is not None and s5 is not None) else None,
+            "sector_etf": etf, "ex_sector_1d": round(r1 - e1, 2) if e1 is not None else None,
+        }
+    baskets = []
+    for sec in sectors or []:
+        vals = [items[t]["ex_spy_1d"] for t in sec.get("peers") or [] if t in items]
+        v5 = [items[t]["ex_spy_5d"] for t in sec.get("peers") or [] if t in items and items[t]["ex_spy_5d"] is not None]
+        baskets.append({"sector": sec.get("sector"), "peers": sec.get("peers"), "n": len(vals),
+                        "ex_spy_1d_med": round(_st.median(vals), 2) if vals else None,
+                        "ex_spy_5d_med": round(_st.median(v5), 2) if v5 else None,
+                        "outperformers": [t for t in sec.get("peers") or [] if t in items and items[t]["ex_spy_1d"] > 0]})
+    etfs = [{"etf": e, "r1": items[e]["r1"], "ex_spy_1d": items[e]["ex_spy_1d"]} for e in SECTOR_ETFS if e in items]
+    etfs.sort(key=lambda x: x["ex_spy_1d"], reverse=True)
+    return {"asof": market_date, "benchmark": "SPY", "ok": True, "spy_r1": round(s1, 2), "spy_r5": round(s5, 2) if s5 is not None else None,
+            "items": items, "baskets": baskets, "etfs": etfs,
+            "rule": "초과수익 = 종목 수익률 − SPY 수익률(%p). '버텼다·선방' 표현은 ex_spy_1d > 0일 때만 (4단계 C3 검사)"}
+
+
+def compute_ratesens(bars_map, market_date, n=120):
+    """종목별 금리 민감도 (r35 ratesens · 정보 표시만, 점수 미반영 — 사용자 12/2 원칙).
+    y = 종목 1일 수익률 − SPY 1일 수익률(%), x = 2년물 1일 변화(10bp 단위), 최근 120거래일 최소제곱 기울기와 t값."""
+    def closes(sym):
+        return {b["time"]: b["close"] for b in (bars_map.get(sym) or []) if b.get("close") and (b.get("time") or "") <= market_date}
+    spy, y2 = closes("SPY"), closes("US02Y")
+    if not spy or not y2:
+        return {"asof": market_date, "ok": False, "why": "SPY 또는 2년물 일봉 없음", "items": {}}
+    out = {}
+    for t in bars_map:
+        if t in NON_EQUITY or t == "SPY" or t in SECTOR_ETFS:
+            continue
+        c = closes(t)
+        days = sorted(set(c) & set(spy) & set(y2))[-(n + 1):]
+        if len(days) < 60:
+            continue
+        xs, ys = [], []
+        for a, b in zip(days, days[1:]):
+            xs.append((y2[b] - y2[a]) * 10)  # %p → 10bp 단위
+            ys.append(((c[b] / c[a]) - (spy[b] / spy[a])) * 100)
+        k = len(xs)
+        mx, my = sum(xs) / k, sum(ys) / k
+        sxx = sum((x - mx) ** 2 for x in xs)
+        if sxx <= 0:
+            continue
+        beta = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sxx
+        resid = [y - my - beta * (x - mx) for x, y in zip(xs, ys)]
+        se = math.sqrt(sum(r * r for r in resid) / max(1, k - 2) / sxx)
+        tval = beta / se if se > 0 else 0.0
+        if beta <= -0.4 and tval <= -1.5:
+            label = "금리 하락에 유리"
+        elif tval <= -1.0:
+            label = "약하게 유리(통계 약함)"
+        elif tval >= 1.0:
+            label = "금리 상승 때 강했음(이유 미확인)"
+        else:
+            label = "영향 약함"
+        out[t] = {"per_10bp_pct": round(beta, 3), "t": round(tval, 2), "days": k, "label": label}
+    return {"asof": market_date, "ok": True, "items": out,
+            "rule": "SPY를 뺀 1일 초과수익을 2년물 10bp 변화에 회귀(120거래일). 금리 하락에 유리 = 10bp당 −0.4% 이하·t −1.5 이하 / 약하게 유리 = t −1.0 이하 / 금리 상승 때 강했음(이유 미확인) = t +1.0 이상 / 그 밖 영향 약함. 정보 표시만, 점수 미반영 (r35)"}
+
+
+def _atlas_series(atlas, item_id):
+    it = next((x for x in (atlas or {}).get("items", []) if x.get("id") == item_id), None)
+    return [(p["t"], float(p["v"])) for p in ((it or {}).get("history") or []) if p.get("v") is not None]
+
+
+def _m1(series, n=21):
+    vals = [v for _, v in series]
+    return (vals[-1], vals[-1 - n]) if len(vals) > n else (None, None)
+
+
+def compute_slowdown(atlas):
+    """경기 둔화 교차 신호 (r34, 문턱 그대로): 원유·구리 한 달 함께 −10% 이하 + 기대물가 하락 + 2년물 상승."""
+    out = {}
+    for key, iid in (("wti", "wti"), ("copper", "copper"), ("be10y", "be10y"), ("us02y", "us02y")):
+        cur, prev = _m1(_atlas_series(atlas, iid))
+        out[key] = None if cur is None else (round((cur / prev - 1) * 100, 2) if key in ("wti", "copper") else round(cur - prev, 3))
+    conds = {
+        "wti_1m_le_-10pct": out["wti"] is not None and out["wti"] <= -10,
+        "copper_1m_le_-10pct": out["copper"] is not None and out["copper"] <= -10,
+        "be10y_1m_down": out["be10y"] is not None and out["be10y"] < 0,
+        "us02y_1m_up": out["us02y"] is not None and out["us02y"] > 0,
+    }
+    on = all(conds.values())
+    return {"on": on, "label": "⚠ 경기 둔화 · 이익 하방 주의" if on else "", "chg_1m": out, "conditions": conds,
+            "rule": "WTI·구리 한 달 함께 −10% 이하 + 10년 기대물가 한 달 하락 + 2년물 한 달 상승 (r34 문턱 그대로)"}
+
+
+def compute_ratepeak(atlas, rate_signal_state=None):
+    """금리 고점 갈래 (r35 요약 정의 · 사용자 확인 대기): 2년물 60일 고점 대비 −15bp 넘게 + 가산금리·구리 한 달 방향."""
+    y2 = _atlas_series(atlas, "us02y")
+    hy = _atlas_series(atlas, "hy_oas")
+    cu = _atlas_series(atlas, "copper")
+    vals = [v for _, v in y2][-60:]
+    if not vals:
+        return {"branch": "자료 없음", "fed_turn": False}
+    off_bp = round((max(vals) - vals[-1]) * 100, 1)
+    hy_cur, hy_prev = _m1(hy)
+    cu_cur, cu_prev = _m1(cu)
+    hy_bp = round((hy_cur - hy_prev) * 100, 1) if hy_cur is not None else None
+    cu_pct = round((cu_cur / cu_prev - 1) * 100, 2) if cu_cur is not None else None
+    if off_bp <= 15:
+        branch = "금리 고점 아님"
+    elif hy_bp is not None and cu_pct is not None and hy_bp < 0 and cu_pct > 0:
+        branch = "좋은 고점"
+    elif hy_bp is not None and cu_pct is not None and hy_bp > 0 and cu_pct < 0:
+        branch = "나쁜 고점"
+    else:
+        branch = "섞임"
+    fed_turn = rate_signal_state == "돌아섬"
+    return {"branch": branch, "us02y_off_60d_high_bp": off_bp, "us02y_60d_high": round(max(vals), 3), "hy_oas_1m_bp": hy_bp, "copper_1m_pct": cu_pct,
+            "fed_turn": fed_turn, "premise_alert": branch in ("좋은 고점", "나쁜 고점") or fed_turn,
+            "rule": "2년물이 60일 고점보다 15bp 넘게 내려오면 고점 후보 → 가산금리 축소+구리 상승=좋은 고점, 가산금리 확대+구리 하락=나쁜 고점, 그 밖=섞임. 연준 신호 '돌아섬'도 전제 경보 (r35 요약 정의 · 사용자 확인 필요)"}
+
 
 
 def box_distance(close, top, bot):
@@ -1707,6 +1878,28 @@ def main():
     ledger_now = load_json(os.path.join(DATA_DIR, "ledger.json"), {})
     signals, signal_stage, inflection = compute_signals(macro_atlas, bars_map, market_date, ledger_now, prev_signals=facts.get("signals"))
 
+    # 3-2 업종 스캔(거래대금 가중 1일 등락률) — 실시간 스냅샷이라 재현·오프라인에선 건너뜀
+    ticker_sectors = dict(facts.get("ticker_sectors") or {})
+    if args.offline or args.asof:
+        industry_flow = {"asof": market_date, "skipped": "재현·오프라인 실행이라 실시간 스캐너를 쓰지 않았어요"}
+    else:
+        try:
+            scan_rows, scan_at = tv_scan.scan_rows(extra_cols=tv_scan.DAILY_COLS)
+            fresh = tv_scan.freshness_check(scan_rows, bars_map, market_date)
+            industry_flow = {"asof": market_date, "fetched_at_utc": scan_at, **tv_scan.aggregate_daily(scan_rows), "freshness": fresh,
+                             "stale": fresh["stale"], "note": "stale이면 그날 사건의 근거로 쓰지 않아요"}
+            for r in scan_rows:
+                if r.get("name") in bars_map:
+                    ticker_sectors[r["name"]] = {"sector": r.get("sector"), "industry": r.get("industry")}
+        except Exception as e:
+            print(f"[경고] 업종 스캔 실패: {e}", file=sys.stderr)
+            industry_flow = {"asof": market_date, "skipped": f"스캐너 조회 실패: {e}"}
+    # 3-1 상대수익 · 3-3 경기 둔화 · 3-4 금리 고점 갈래
+    rel_perf = compute_rel_perf(bars_map, market_date, facts.get("sectors") or [], ticker_sectors)
+    slowdown = compute_slowdown(macro_atlas)
+    ratepeak = compute_ratepeak(macro_atlas, next((x["state"] for x in signals if x["key"] == "rate"), None))
+    ratesens = compute_ratesens(bars_map, market_date)
+
     line_hits = [judge_user_line(l, bars_map[l["ticker"]]) for l in lines_doc.get("lines", []) if l.get("ticker") in bars_map]
     chart_line_signals = [build_chart_line_signal(h) for h in line_hits]
     futures_hits = [h for h in line_hits if h["ticker"] in ("NQ=F", "ES=F", "RTY=F", "YM=F")]
@@ -1745,6 +1938,12 @@ def main():
     facts["signals"] = signals
     facts["signal_stage"] = signal_stage
     facts.setdefault("macro", {})["inflection"] = inflection
+    facts["macro"]["slowdown"] = slowdown
+    facts["macro"]["ratepeak"] = ratepeak
+    facts["rel_perf"] = rel_perf
+    facts["ratesens"] = ratesens
+    facts["industry_flow"] = industry_flow
+    facts["ticker_sectors"] = ticker_sectors
     facts["futures_regime"] = futures_summary
     facts["line_hits"] = line_hits
     facts["chart_line_signals"] = chart_line_signals
@@ -1790,6 +1989,12 @@ def main():
             box_counts[bs] = box_counts.get(bs, 0) + 1
     wb_msg = f", wb_4y={wb_info['symbols']}종({wb_info['size_bytes']/1024/1024:.2f}MB)" if wb_info else ""
     print(f"COLLECT OK: macro_atlas={macro_atlas['count'] if macro_atlas else 0}/16, futures={list(futures_summary.keys())}, line_hits={len(line_hits)}, track_d={[x['ticker'] for x in track_d_candidates]}, ipo_metrics={list(ipo_metrics.keys())}, box_states={box_counts}{wb_msg}")
+    if rel_perf.get("ok"):
+        print(f"  [상대수익] SPY {rel_perf['spy_r1']:+.2f}% · 바구니 중앙값(SPY 대비): " + " · ".join(f"{b['sector']} {b['ex_spy_1d_med']:+.2f}%p" for b in rel_perf["baskets"] if b["ex_spy_1d_med"] is not None))
+    else:
+        print(f"  [상대수익] 계산 못 함: {rel_perf.get('why')}")
+    print(f"  [경기 둔화] {'켜짐 ' + slowdown['label'] if slowdown['on'] else '꺼짐'} {slowdown['chg_1m']} · [금리 고점] {ratepeak.get('branch')} (2년물 60일 고점 대비 -{ratepeak.get('us02y_off_60d_high_bp')}bp)")
+    print(f"  [업종 스캔] " + (f"상위 {[x['industry'] for x in industry_flow.get('industries_top', [])[:3]]} · stale={industry_flow.get('stale')}" if not industry_flow.get("skipped") else industry_flow["skipped"]))
     print(f"  [신호판] 단계 {signal_stage['stage']} (돌아선 신호 {signal_stage['turned']}개) · " + " · ".join(f"{x['label']} {x['state']}({x['light']})" for x in signals) + (f" · 변곡점: {'; '.join(inflection['reasons'])}" if inflection['triggered'] else ""))
     if macro_atlas:
         for it in macro_atlas["items"]:

@@ -27,6 +27,7 @@ BUNDLE_PATH = os.path.join(ROOT, "app", "data", "sample_bundle.js")
 
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import collect as daily_collect
+import tv_scan
 
 WEEKLY_INDEX_SYMBOLS = [
     ("NQ=F", "NQ=F", "나스닥 100 선물"),
@@ -38,7 +39,7 @@ WEEKLY_INDEX_SYMBOLS = [
     ("IGV", "IGV", "소프트웨어 ETF"),
 ]
 
-TV_SCAN_URL = "https://scanner.tradingview.com/america/scan"
+TV_SCAN_URL = tv_scan.TV_SCAN_URL
 
 
 def load_json(path, default=None):
@@ -246,150 +247,11 @@ def fetch_tradingview_scanner(spy_1m_pct: float = 0.0) -> dict:
     """
     TradingView 스캐너 공개 JSON API(브라우저 불필요)로 미국 유동성 통과 종목을 조회해
     1주/1개월 업종별 자금 이동 지도 + 2단 깔때기 다음 주 후보 종목군을 자동 산출.
+    (2026-12-12: 조회·집계는 scripts/tv_scan.py 공용 모듈로 옮김 — 결과는 옮기기 전과 같음)
     """
-    cols = [
-        "name", "description", "sector", "industry", "close",
-        "Perf.W", "Perf.1M", "Perf.3M",
-        "market_cap_basic", "average_volume_30d_calc",
-        "SMA50", "SMA200",
-        "total_revenue_yoy_growth_ttm", "operating_margin",
-        "free_cash_flow_ttm", "earnings_per_share_diluted_yoy_growth_ttm",
-    ]
-    payload = {
-        "filter": [
-            {"left": "type", "operation": "in_range", "right": ["stock"]},
-            {"left": "subtype", "operation": "in_range", "right": ["common"]},
-            {"left": "exchange", "operation": "in_range", "right": ["NYSE", "NASDAQ"]},
-            {"left": "market_cap_basic", "operation": "egreater", "right": 3_000_000_000},
-            {"left": "average_volume_30d_calc", "operation": "egreater", "right": 500_000},
-            {"left": "close", "operation": "egreater", "right": 10},
-        ],
-        "options": {"lang": "en"},
-        "symbols": {"query": {"types": []}, "tickers": []},
-        "columns": cols,
-        "sort": {"sortBy": "market_cap_basic", "sortOrder": "desc"},
-        "range": [0, 600],
-    }
-    req = urllib.request.Request(
-        TV_SCAN_URL,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={
-            "Content-Type": "application/json",
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-            "Origin": "https://www.tradingview.com",
-            "Referer": "https://www.tradingview.com/",
-        },
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=20) as resp:
-        raw = json.loads(resp.read().decode("utf-8"))
-
-    rows = []
-    for item in raw.get("data", []):
-        d = item.get("d") or []
-        if len(d) < len(cols):
-            continue
-        r = dict(zip(cols, d))
-        if not r.get("sector") or not r.get("industry") or r.get("close") is None:
-            continue
-        rows.append(r)
-
-    # 1) 섹터별 1주·1개월 자금 이동 지도
-    by_sector = {}
-    by_industry = {}
-    for r in rows:
-        pw = r.get("Perf.W")
-        pm = r.get("Perf.1M")
-        if pw is None or pm is None:
-            continue
-        by_sector.setdefault(r["sector"], []).append(r)
-        by_industry.setdefault((r["sector"], r["industry"]), []).append(r)
-
-    sector_map = []
-    for sec, grp in by_sector.items():
-        if len(grp) < 4:
-            continue
-        w_vals = [g["Perf.W"] for g in grp if g.get("Perf.W") is not None]
-        m_vals = [g["Perf.1M"] for g in grp if g.get("Perf.1M") is not None]
-        adv_w = sum(1 for v in w_vals if v > 0) / len(w_vals) * 100.0
-        sector_map.append({
-            "sector": sec,
-            "count": len(grp),
-            "perf_1w_med": round(statistics.median(w_vals), 2),
-            "perf_1m_med": round(statistics.median(m_vals), 2),
-            "adv_1w_pct": round(adv_w, 1),
-            "leaders": [g["name"] for g in sorted(grp, key=lambda x: x.get("Perf.W") or -999, reverse=True)[:3]],
-        })
-    sector_map.sort(key=lambda x: x["perf_1w_med"], reverse=True)
-
-    ind_map = []
-    for (sec, ind), grp in by_industry.items():
-        if len(grp) < 3:
-            continue
-        w_vals = [g["Perf.W"] for g in grp if g.get("Perf.W") is not None]
-        m_vals = [g["Perf.1M"] for g in grp if g.get("Perf.1M") is not None]
-        adv_w = sum(1 for v in w_vals if v > 0) / len(w_vals) * 100.0
-        ind_map.append({
-            "sector": sec,
-            "industry": ind,
-            "count": len(grp),
-            "perf_1w_med": round(statistics.median(w_vals), 2),
-            "perf_1m_med": round(statistics.median(m_vals), 2),
-            "adv_1w_pct": round(adv_w, 1),
-            "leaders": [g["name"] for g in sorted(grp, key=lambda x: x.get("Perf.W") or -999, reverse=True)[:3]],
-        })
-    ind_map.sort(key=lambda x: x["perf_1w_med"], reverse=True)
-
-    # 2) 2단 깔때기 다음 주 주목 후보 종목 스크리닝 (PER 미사용! 버는 증거 + 이익가속 + 추세 + RS)
-    passed = []
-    for r in rows:
-        close = r.get("close") or 0
-        sma50 = r.get("SMA50")
-        sma200 = r.get("SMA200")
-        rev_g = r.get("total_revenue_yoy_growth_ttm")
-        opm = r.get("operating_margin")
-        fcf = r.get("free_cash_flow_ttm")
-        eps_g = r.get("earnings_per_share_diluted_yoy_growth_ttm")
-        pm = r.get("Perf.1M")
-        pw = r.get("Perf.W")
-        if None in (sma200, pm, pw):
-            continue
-        rs_1m = round(pm - spy_1m_pct, 2)
-        ev_score = sum([
-            1 if (rev_g is not None and rev_g > 5) else 0,
-            1 if (opm is not None and opm > 10) else 0,
-            1 if (fcf is not None and fcf > 0) else 0,
-            1 if (eps_g is not None and eps_g > 10) else 0,
-            1 if (rev_g is not None and rev_g > 15) else 0,
-        ])
-        track_a = close > sma200
-        track_b = (not track_a) and (sma50 is not None and close > sma50) and (rs_1m > 0)
-        if ev_score >= 3 and (track_a or track_b):
-            passed.append({
-                "ticker": r["name"],
-                "name": r.get("description", ""),
-                "sector": r["sector"],
-                "industry": r["industry"],
-                "close": round(close, 2),
-                "perf_1w": round(pw, 2),
-                "perf_1m": round(pm, 2),
-                "rs_1m": rs_1m,
-                "vs_200d_pct": round((close / sma200 - 1.0) * 100.0, 2) if sma200 else 0.0,
-                "rev_yoy": round(rev_g, 1) if rev_g is not None else None,
-                "op_margin": round(opm, 1) if opm is not None else None,
-                "eps_yoy": round(eps_g, 1) if eps_g is not None else None,
-                "ev_score": ev_score,
-                "track": "A" if track_a else "B",
-            })
-
-    # 2단계 정렬: 이익 가속(eps_yoy) 순위 + 상대강도(rs_1m) 순위 평균
-    by_eps = sorted(passed, key=lambda x: x["eps_yoy"] if x["eps_yoy"] is not None else -999, reverse=True)
-    by_rs = sorted(passed, key=lambda x: x["rs_1m"], reverse=True)
-    eps_rk = {x["ticker"]: i + 1 for i, x in enumerate(by_eps)}
-    rs_rk = {x["ticker"]: i + 1 for i, x in enumerate(by_rs)}
-    for x in passed:
-        x["rank_score"] = round((eps_rk[x["ticker"]] + rs_rk[x["ticker"]]) / 2.0, 1)
-    passed.sort(key=lambda x: x["rank_score"])
+    rows, _fetched_at = tv_scan.scan_rows()
+    agg = tv_scan.aggregate_weekly(rows, spy_1m_pct)
+    sector_map, ind_map, passed = agg["sector_map"], agg["ind_map"], agg["passed"]
 
     # 트랙 D (D_IPO_VOLUME) 병합: 200일선·실적 이력 누락 대형 주도주를 탈락시키지 않고 자동 편입
     track_d_list = []

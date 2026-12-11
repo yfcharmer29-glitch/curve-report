@@ -1,0 +1,324 @@
+"""리포트 Python 검사 3종 (4단계 · 2026-12-12) — 글쓴이가 narr.json을 쓴 직후, 감사관보다 먼저 돌아요.
+
+C1 신호판 당일성 : 신호판 4개·변곡점의 asof가 기준일이고 collect.py가 계산한 값인지 (보관본 검사 땐 보관본 신호판도)
+C2 숫자 날짜     : 하루 늦은(is_stale) 매크로 값이 본문에 나오면 같은 문장에 날짜 꼬리표가 있는지,
+                   '오늘·하루 새' 같은 당일 표현과 함께 쓰이지 않았는지, 기준일 뒤 선물 스냅샷 값이 본문에 없는지
+C3 상대수익      : '버텼다·선방·폭락장에도' 같은 표현과 함께 나온 종목은 SPY 대비 1일 초과수익이 0보다 큰지,
+                   바구니 이름과 함께 나오면 바구니 중앙값이 0보다 큰지
+
+결과는 data/checks.json: {market_date, narr_sha256, passed, failures:[{check, field, sentence, reason}]}. 불합격이면 종료 코드 1.
+단어 목록은 data/check_terms.json (코드 수정 없이 조정).
+
+사용법
+  python scripts/check_report.py                      # 오늘 narr.json + facts.json 검사 → data/checks.json
+  python scripts/check_report.py --archive-dry-run    # 보관된 데일리 리포트 전부를 검사해 표로만 보여 줌 (아무 파일도 안 씀)
+"""
+import argparse
+import datetime as dt
+import hashlib
+import json
+import os
+import re
+import statistics
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA_DIR = os.path.join(ROOT, "data")
+BUNDLE_PATH = os.path.join(ROOT, "app", "data", "sample_bundle.js")
+CHECKS_PATH = os.path.join(DATA_DIR, "checks.json")
+TERMS_PATH = os.path.join(DATA_DIR, "check_terms.json")
+FRED_ITEMS = ("us02y", "us10y", "fed_gap", "yc_10_2", "hy_oas", "be10y", "net_liq", "icsa")
+
+
+def load_json(path, default=None):
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return default
+
+
+def file_sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        h.update(f.read())
+    return h.hexdigest()
+
+
+# ---------------- 본문 문장 뽑기 ----------------
+SENT_SPLIT = re.compile(r"(?<=[.!?。])\s+|\n+")
+
+
+def iter_sentences(narr, skip_keys):
+    """narr 안의 모든 글을 (필드 경로, 문장)으로 돌려줘요. 차트 좌표·출처·날짜 같은 칸은 건너뜀."""
+    def walk(node, path):
+        if isinstance(node, dict):
+            for k, v in node.items():
+                if k in skip_keys:
+                    continue
+                yield from walk(v, f"{path}.{k}" if path else k)
+        elif isinstance(node, list):
+            for i, v in enumerate(node):
+                yield from walk(v, f"{path}[{i}]")
+        elif isinstance(node, str):
+            for s in SENT_SPLIT.split(node):
+                s = s.strip()
+                if s:
+                    yield path, s
+    yield from walk(narr, "")
+
+
+def num_pattern(v, dec=2):
+    """4.78 → '4.78'이 다른 숫자의 일부가 아닐 때만 맞는 정규식."""
+    txt = f"{v:,.{dec}f}"
+    return re.compile(r"(?<![\d.,])" + re.escape(txt) + r"(?![\d])")
+
+
+# ---------------- 검사 ----------------
+def check_c1(facts, market_date, narr=None, archive=None):
+    fails = []
+    sigs = facts.get("signals") or []
+    if len(sigs) < 4:
+        fails.append({"check": "C1", "field": "facts.signals", "sentence": "", "reason": f"신호판이 {len(sigs)}개뿐이에요(4개 필요)"})
+    for x in sigs:
+        if x.get("asof") != market_date:
+            fails.append({"check": "C1", "field": f"facts.signals[{x.get('key')}]", "sentence": x.get("sub") or "", "reason": f"신호 날짜 {x.get('asof')} ≠ 기준일 {market_date}"})
+        if x.get("source") != "collect.py":
+            fails.append({"check": "C1", "field": f"facts.signals[{x.get('key')}]", "sentence": x.get("sub") or "", "reason": "collect.py가 계산한 신호가 아니에요(예전 값 복사 의심)"})
+    infl = ((facts.get("macro") or {}).get("inflection")) or {}
+    if infl.get("asof") != market_date:
+        fails.append({"check": "C1", "field": "facts.macro.inflection", "sentence": "; ".join(infl.get("reasons") or [])[:120], "reason": f"변곡점 날짜 {infl.get('asof')} ≠ 기준일 {market_date}"})
+    if narr and narr.get("asof") and narr["asof"] != market_date:
+        fails.append({"check": "C1", "field": "narr.asof", "sentence": "", "reason": f"글 날짜 {narr['asof']} ≠ 기준일 {market_date}"})
+    if archive is not None:
+        a_sigs = archive.get("signals") or []
+        if [(x.get("key"), x.get("state"), x.get("light"), x.get("asof")) for x in a_sigs] != [(x.get("key"), x.get("state"), x.get("light"), x.get("asof")) for x in sigs]:
+            fails.append({"check": "C1", "field": "archive.signals", "sentence": "", "reason": "보관본 신호판이 그날 계산값과 달라요"})
+        for k, v in (("archive.asof", archive.get("asof")), ("archive.narr.asof", (archive.get("narr") or {}).get("asof")), ("archive.audit.asof", (archive.get("audit") or {}).get("asof"))):
+            if v and v != market_date:
+                fails.append({"check": "C1", "field": k, "sentence": "", "reason": f"{v} ≠ 기준일 {market_date}"})
+    return fails
+
+
+def check_c2(facts, market_date, narr, terms):
+    fails = []
+    items = {it.get("id"): it for it in ((facts.get("macro_atlas") or {}).get("items") or [])}
+    words = terms.get("macro_item_words") or {}
+    same_day = terms.get("same_day_words") or []
+    tags = terms.get("stale_tags") or []
+    stale = []
+    for iid, it in items.items():
+        if not it.get("is_stale") or it.get("value") is None:
+            continue
+        v = float(it["value"])
+        pats = [num_pattern(v, 2)]
+        if iid == "hy_oas":
+            pats.append(re.compile(r"(?<![\d])" + str(int(round(v * 100))) + r"\s*bp"))
+        stale.append((iid, it, pats))
+    snap = []
+    for sym, rec in (facts.get("futures_snapshot") or {}).items():
+        val = rec.get("close") if isinstance(rec, dict) else None
+        if val and (rec.get("time") or "") > market_date:
+            snap.append((sym, rec, [num_pattern(float(val), 0), num_pattern(float(val), 1), num_pattern(float(val), 2)]))
+    for field, s in iter_sentences(narr, set(terms.get("skip_keys") or [])):
+        for iid, it, pats in stale:
+            if not any(p.search(s) for p in pats):
+                continue
+            if words.get(iid) and not any(w in s for w in words[iid]):
+                continue  # 같은 숫자지만 다른 대상
+            tagged = any(t in s for t in tags)
+            sd = [w for w in same_day if w in s]
+            if not tagged:
+                fails.append({"check": "C2", "field": field, "sentence": s, "reason": f"{it.get('name')} 값은 {it.get('asof')} 기준(하루 늦은 값)인데 날짜 꼬리표가 없어요"})
+            elif sd:
+                fails.append({"check": "C2", "field": field, "sentence": s, "reason": f"하루 늦은 {it.get('name')} 값을 '{sd[0]}' 같은 당일 표현과 함께 썼어요"})
+        for sym, rec, pats in snap:
+            if any(p.search(s) for p in pats):
+                fails.append({"check": "C2", "field": field, "sentence": s, "reason": f"{sym} {rec.get('time')} 새벽 스냅샷 값({rec.get('close')})을 본문 숫자로 썼어요"})
+    return fails
+
+
+QUOTE_RE = re.compile(r"'[^']*'|‘[^’]*’|\"[^\"]*\"|“[^”]*”")
+CLAUSE_SEP = re.compile(r"\s+vs\.?\s+|\s+VS\s+|반면|하지만|그러나|지만[, ]|는데[, ]|하되\s|되,\s|고,\s|,\s")
+
+
+def split_clauses(s):
+    """문장을 대비 표현·쉼표로 나눠요. 괄호 안 쉼표(PANW, APP)는 나누지 않아요."""
+    masked, depth = [], 0
+    for ch in s:
+        if ch in "([":
+            depth += 1
+        elif ch in ")]":
+            depth = max(0, depth - 1)
+        masked.append("\x00" if (ch == "," and depth) else ch)
+    parts = CLAUSE_SEP.split("".join(masked))
+    return [p.replace("\x00", ",").strip() for p in parts if p and p.strip()]
+
+
+def _mentioned_tickers(s, universe, aliases):
+    found = set()
+    for t in universe:
+        if re.search(r"(?<![A-Za-z0-9=/])" + re.escape(t) + r"(?![A-Za-z0-9=/])", s):
+            found.add(t)
+    for t, names in (aliases or {}).items():
+        if t in universe and any(n in s for n in names):
+            found.add(t)
+    return found
+
+
+def check_c3(facts, narr, terms):
+    fails = []
+    rp = facts.get("rel_perf") or {}
+    if not rp.get("ok"):
+        return [{"check": "C3", "field": "facts.rel_perf", "sentence": "", "reason": f"상대수익 자료가 없어 검사 못 함: {rp.get('why')}"}], True
+    items = rp.get("items") or {}
+    baskets = {b["sector"]: b for b in rp.get("baskets") or []}
+    hold = terms.get("hold_words") or []
+    excl = terms.get("hold_exclude") or []
+    crash = terms.get("crash_context") or []
+    b_alias = terms.get("basket_aliases") or {}
+    for field, s in iter_sentences(narr, set(terms.get("skip_keys") or [])):
+        # 따옴표 안(가설·메모 인용)은 오늘 주가 서술이 아니라서 빼고, 대비 문장은 절마다 따로 봐요
+        for cl in split_clauses(QUOTE_RE.sub(" ", s)):
+            c_clean = cl
+            for e in excl:
+                c_clean = c_clean.replace(e, " ")
+            hw = [w for w in hold if w in c_clean] + [w for w in crash if w in cl]
+            if not hw:
+                continue
+            for t in sorted(_mentioned_tickers(cl, items.keys(), terms.get("ticker_aliases"))):
+                ex = items[t]["ex_spy_1d"]
+                if ex <= 0:
+                    fails.append({"check": "C3", "field": field, "sentence": s,
+                                  "reason": f"'{hw[0]}' 표현인데 {t}는 SPY보다 {ex:+.2f}%p (지수보다 더 빠졌거나 같아요)"})
+            for bname, names in b_alias.items():
+                if any(n in cl for n in names) and bname in baskets:
+                    med = baskets[bname].get("ex_spy_1d_med")
+                    if med is not None and med <= 0:
+                        fails.append({"check": "C3", "field": field, "sentence": s,
+                                      "reason": f"'{hw[0]}' 표현인데 '{bname}' 바구니 SPY 대비 중앙값이 {med:+.2f}%p예요"})
+    return fails, False
+
+
+def run_checks(facts, narr, terms, market_date, archive=None):
+    f1 = check_c1(facts, market_date, narr, archive)
+    f2 = check_c2(facts, market_date, narr, terms)
+    f3, c3_skipped = check_c3(facts, narr, terms)
+    fails = f1 + f2 + f3
+    # 같은 문장·같은 이유는 한 번만
+    seen, uniq = set(), []
+    for x in fails:
+        k = (x["check"], x["field"], x["sentence"], x["reason"])
+        if k not in seen:
+            seen.add(k)
+            uniq.append(x)
+    return uniq
+
+
+# ---------------- 보관본 재현 (켜기 전 시험용) ----------------
+def _bundle():
+    raw = open(BUNDLE_PATH, "r", encoding="utf-8").read()
+    m = re.search(r"window\.CR_SAMPLE\s*=\s*(\{.*\})\s*;?\s*$", raw, re.S)
+    return json.loads(m.group(1)) if m else {}
+
+
+def facts_for_archive(day, archive, bundle, facts_now):
+    """보관된 날(day)의 검사용 facts를 다시 만들어요.
+    - 신호판·변곡점: 보관본에 남은 그대로
+    - 하루 늦은 값: FRED 계열 지표는 그날 아침 기준으로 '전날 값'이 들어갔다고 보고 history에서 day 이전 마지막 값
+    - 상대수익: 번들 일봉 + SPY(번들에 없으면 SMH ÷ (SMH/SPY 비율)로 역산)"""
+    atlas_now = facts_now.get("macro_atlas") or bundle.get("FACTS_STATIC", {}).get("macro_atlas") or {}
+    items = []
+    for it in atlas_now.get("items") or []:
+        hist = [p for p in it.get("history") or [] if p.get("t", "") <= day]
+        if not hist:
+            continue
+        x = {"id": it["id"], "name": it.get("name")}
+        if it["id"] in FRED_ITEMS:
+            prev = [p for p in hist if p["t"] < day]
+            if prev:
+                x.update({"value": prev[-1]["v"], "asof": prev[-1]["t"], "is_stale": True})
+        else:
+            x.update({"value": hist[-1]["v"], "asof": hist[-1]["t"], "is_stale": hist[-1]["t"] < day})
+        items.append(x)
+    bars = dict(bundle.get("BARS") or {})
+    spy_note = "SPY 일봉"
+    if not bars.get("SPY"):
+        rs = next((it for it in atlas_now.get("items") or [] if it["id"] == "smh_rs"), None)
+        smh = {b["time"]: b["close"] for b in bars.get("SMH") or []}
+        if rs:
+            bars["SPY"] = [{"time": p["t"], "close": smh[p["t"]] * 100 / p["v"]} for p in rs["history"] if p["t"] in smh and p["v"]]
+            spy_note = "SPY 역산(SMH ÷ SMH/SPY 비율 · 근사)"
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import collect  # noqa: E402
+    rel = collect.compute_rel_perf(bars, day, facts_now.get("sectors") or [], facts_now.get("ticker_sectors") or {})
+    rel["spy_note"] = spy_note
+    sig_now = archive.get("signals") or []
+    return {
+        "market_date": day,
+        "signals": sig_now,
+        "macro": {"inflection": dict(archive.get("macro_inflection") or {})},
+        "macro_atlas": {"items": items},
+        "rel_perf": rel,
+        "sectors": facts_now.get("sectors"),
+    }
+
+
+def archive_dry_run(terms):
+    facts_now = load_json(os.path.join(DATA_DIR, "facts.json"), {})
+    bundle = _bundle()
+    daily_dir = os.path.join(DATA_DIR, "daily")
+    days = sorted(f[:-5] for f in os.listdir(daily_dir) if re.match(r"\d{4}-\d{2}-\d{2}\.json$", f))
+    print("=== 보관된 데일리 리포트 검사 (켜기 전 시험 · 아무 파일도 안 씀) ===")
+    summary = []
+    for day in days:
+        arc = load_json(os.path.join(daily_dir, f"{day}.json"), {})
+        f = facts_for_archive(day, arc, bundle, facts_now)
+        fails = run_checks(f, arc.get("narr") or {}, terms, day, archive=None)
+        by = {c: [x for x in fails if x["check"] == c] for c in ("C1", "C2", "C3")}
+        summary.append((day, len(by["C1"]), len(by["C2"]), len(by["C3"])))
+        print(f"\n## {day} 마감판 — C1 {len(by['C1'])}건 · C2 {len(by['C2'])}건 · C3 {len(by['C3'])}건 ({f['rel_perf'].get('spy_note')}, SPY {f['rel_perf'].get('spy_r1')}%)")
+        for c in ("C1", "C2", "C3"):
+            shown = by[c] if c != "C1" else by[c][:2]
+            for x in shown:
+                print(f"  [{c}] {x['field']}: {x['reason']}" + (f"\n        └ \"{x['sentence'][:160]}\"" if x["sentence"] else ""))
+            if c == "C1" and len(by[c]) > 2:
+                print(f"  [C1] … 외 {len(by[c]) - 2}건 (같은 종류)")
+    print("\n=== 요약 ===")
+    for day, a, b, c in summary:
+        print(f"  {day}: C1 {a} · C2 {b} · C3 {c} → {'불합격' if (a or b or c) else '통과'}")
+    print("  ※ 보관본 재현: 신호판은 보관본 그대로, 하루 늦은 값은 FRED 계열 지표의 '전날 값'으로 가정, 선물 스냅샷 검사는 재현 불가라 뺐어요.")
+
+
+def main():
+    ap = argparse.ArgumentParser(description="리포트 Python 검사 3종 (C1 신호판 당일성 · C2 숫자 날짜 · C3 상대수익)")
+    ap.add_argument("--archive-dry-run", action="store_true", help="보관된 데일리 리포트 전부를 검사해 표로만 보여 줌 (파일 변경 없음)")
+    args = ap.parse_args()
+    terms = load_json(TERMS_PATH, {})
+    if args.archive_dry_run:
+        archive_dry_run(terms)
+        return
+    facts = load_json(os.path.join(DATA_DIR, "facts.json"), {})
+    narr_path = os.path.join(DATA_DIR, "narr.json")
+    narr = load_json(narr_path, {})
+    md = facts.get("market_date")
+    fails = run_checks(facts, narr, terms, md)
+    doc = {
+        "market_date": md,
+        "narr_sha256": file_sha256(narr_path) if os.path.exists(narr_path) else None,
+        "checked_at": dt.datetime.now().isoformat(timespec="seconds"),
+        "passed": not fails,
+        "failures": fails,
+    }
+    with open(CHECKS_PATH, "w", encoding="utf-8") as f:
+        json.dump(doc, f, ensure_ascii=False, indent=2)
+    if fails:
+        print(f"CHECKS FAIL ({md}): {len(fails)}건")
+        for x in fails:
+            print(f"  [{x['check']}] {x['field']}: {x['reason']}" + (f" — \"{x['sentence'][:140]}\"" if x["sentence"] else ""))
+        sys.exit(1)
+    print(f"CHECKS PASS ({md}): C1·C2·C3 모두 통과")
+
+
+if __name__ == "__main__":
+    main()

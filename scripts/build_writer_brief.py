@@ -379,6 +379,12 @@ def build_context(mode: str, asof: str = None):
                 st["fundamentals"] = fundamentals[t]
             if t in ipo_metrics_map:
                 st["ipo_metrics"] = ipo_metrics_map[t]
+            rp_item = ((facts_raw.get("rel_perf") or {}).get("items") or {}).get(t)
+            if rp_item:
+                st["rel_perf"] = rp_item  # SPY·섹터 ETF 대비 초과수익 — '버텼다·선방'은 ex_spy_1d > 0일 때만
+            rs_item = ((facts_raw.get("ratesens") or {}).get("items") or {}).get(t)
+            if rs_item:
+                st["ratesens"] = rs_item  # 금리 민감도(정보 표시만, 점수·추천 근거로 쓰지 않음)
             symbol_stats[t] = st
 
     # 최근 10거래일 OHLCV 캔들 원문: 컴팩트 행 [date, O, H, L, C, V] 형식으로 용량 절감 + 100% 원문 수치 보존
@@ -443,6 +449,12 @@ def build_context(mode: str, asof: str = None):
             "macro": facts_raw.get("macro"),
             "signals": facts_raw.get("signals"),
             "signal_stage": facts_raw.get("signal_stage"),
+            "slowdown": (facts_raw.get("macro") or {}).get("slowdown"),
+            "ratepeak": (facts_raw.get("macro") or {}).get("ratepeak"),
+            "industry_flow": facts_raw.get("industry_flow"),
+            "rel_perf_baskets": (facts_raw.get("rel_perf") or {}).get("baskets"),
+            "rel_perf_etfs": (facts_raw.get("rel_perf") or {}).get("etfs"),
+            "spy_r1": (facts_raw.get("rel_perf") or {}).get("spy_r1"),
             "futures_regime": facts_raw.get("futures_regime"),
             "indices_weekly": indices_section,
         },

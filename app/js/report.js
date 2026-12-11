@@ -788,6 +788,7 @@
         <div class="sticky-signal">${U.signalBar(signals, N.headline_reminder)}</div>
         ${dailyPickerHtml}
         <article class="paper">
+          ${(archivedRec && archivedRec.audit && archivedRec.audit.override) ? `<div class="callout redteam" style="margin-bottom:16px"><b>검사 무시 발행</b> — 이 리포트는 Python 검사를 통과하지 못했지만 사용자 지시로 발행했어요. 사유: ${esc(archivedRec.audit.override.reason || '')}</div>` : ''}
           ${thesisHtml}
           ${atlasHtml}
           <div class="story-flow">${storyHtml}</div>

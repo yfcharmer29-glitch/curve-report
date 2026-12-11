@@ -1,0 +1,219 @@
+"""TradingView 미국 스캐너 공용 모듈 (2026-12-12, 3-2).
+
+collect_weekly.py에 있던 스캐너를 둘로 나눠 옮겼어요.
+  ① scan_rows()          원자료 조회 (주간·데일리 공용)
+  ② aggregate_weekly()   주간 집계 — 옮기기 전과 결과가 똑같아요 (트랙 D 병합은 collect_weekly.py에 그대로)
+  ③ aggregate_daily()    데일리 집계 — 업종별 거래대금 가중 1일 등락률 (사용자 11/19 결정)
+collect.py와 collect_weekly.py가 둘 다 여기서 가져다 써요.
+"""
+import datetime as dt
+import json
+import statistics
+import urllib.request
+
+TV_SCAN_URL = "https://scanner.tradingview.com/america/scan"
+BASE_COLS = [
+    "name", "description", "sector", "industry", "close",
+    "Perf.W", "Perf.1M", "Perf.3M",
+    "market_cap_basic", "average_volume_30d_calc",
+    "SMA50", "SMA200",
+    "total_revenue_yoy_growth_ttm", "operating_margin",
+    "free_cash_flow_ttm", "earnings_per_share_diluted_yoy_growth_ttm",
+]
+DAILY_COLS = ("change", "Value.Traded")  # 데일리용으로만 더 받는 칸 (1일 등락률 %, 거래대금 $)
+
+
+def scan_rows(extra_cols=(), urlopen=None, timeout=20):
+    """유동성 통과 미국 보통주(시총 30억$ 이상 · 30일 평균 거래량 50만 이상 · 10$ 이상) 최대 600개를 받아요.
+    돌려주는 값: (rows, fetched_at_utc)."""
+    cols = list(BASE_COLS) + [c for c in extra_cols if c not in BASE_COLS]
+    payload = {
+        "filter": [
+            {"left": "type", "operation": "in_range", "right": ["stock"]},
+            {"left": "subtype", "operation": "in_range", "right": ["common"]},
+            {"left": "exchange", "operation": "in_range", "right": ["NYSE", "NASDAQ"]},
+            {"left": "market_cap_basic", "operation": "egreater", "right": 3_000_000_000},
+            {"left": "average_volume_30d_calc", "operation": "egreater", "right": 500_000},
+            {"left": "close", "operation": "egreater", "right": 10},
+        ],
+        "options": {"lang": "en"},
+        "symbols": {"query": {"types": []}, "tickers": []},
+        "columns": cols,
+        "sort": {"sortBy": "market_cap_basic", "sortOrder": "desc"},
+        "range": [0, 600],
+    }
+    req = urllib.request.Request(
+        TV_SCAN_URL,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+            "Origin": "https://www.tradingview.com",
+            "Referer": "https://www.tradingview.com/",
+        },
+        method="POST",
+    )
+    opener = urlopen or urllib.request.urlopen
+    fetched_at = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    with opener(req, timeout=timeout) as resp:
+        raw = json.loads(resp.read().decode("utf-8"))
+
+    rows = []
+    for item in raw.get("data", []):
+        d = item.get("d") or []
+        if len(d) < len(cols):
+            continue
+        r = dict(zip(cols, d))
+        if not r.get("sector") or not r.get("industry") or r.get("close") is None:
+            continue
+        rows.append(r)
+    return rows, fetched_at
+
+
+def aggregate_weekly(rows, spy_1m_pct=0.0):
+    """주간 집계: 섹터·업종 1주/1개월 지도 + 2단 깔때기 통과 후보(정렬됨). collect_weekly 옛 코드와 같은 계산."""
+    by_sector = {}
+    by_industry = {}
+    for r in rows:
+        pw = r.get("Perf.W")
+        pm = r.get("Perf.1M")
+        if pw is None or pm is None:
+            continue
+        by_sector.setdefault(r["sector"], []).append(r)
+        by_industry.setdefault((r["sector"], r["industry"]), []).append(r)
+
+    sector_map = []
+    for sec, grp in by_sector.items():
+        if len(grp) < 4:
+            continue
+        w_vals = [g["Perf.W"] for g in grp if g.get("Perf.W") is not None]
+        m_vals = [g["Perf.1M"] for g in grp if g.get("Perf.1M") is not None]
+        adv_w = sum(1 for v in w_vals if v > 0) / len(w_vals) * 100.0
+        sector_map.append({
+            "sector": sec,
+            "count": len(grp),
+            "perf_1w_med": round(statistics.median(w_vals), 2),
+            "perf_1m_med": round(statistics.median(m_vals), 2),
+            "adv_1w_pct": round(adv_w, 1),
+            "leaders": [g["name"] for g in sorted(grp, key=lambda x: x.get("Perf.W") or -999, reverse=True)[:3]],
+        })
+    sector_map.sort(key=lambda x: x["perf_1w_med"], reverse=True)
+
+    ind_map = []
+    for (sec, ind), grp in by_industry.items():
+        if len(grp) < 3:
+            continue
+        w_vals = [g["Perf.W"] for g in grp if g.get("Perf.W") is not None]
+        m_vals = [g["Perf.1M"] for g in grp if g.get("Perf.1M") is not None]
+        adv_w = sum(1 for v in w_vals if v > 0) / len(w_vals) * 100.0
+        ind_map.append({
+            "sector": sec,
+            "industry": ind,
+            "count": len(grp),
+            "perf_1w_med": round(statistics.median(w_vals), 2),
+            "perf_1m_med": round(statistics.median(m_vals), 2),
+            "adv_1w_pct": round(adv_w, 1),
+            "leaders": [g["name"] for g in sorted(grp, key=lambda x: x.get("Perf.W") or -999, reverse=True)[:3]],
+        })
+    ind_map.sort(key=lambda x: x["perf_1w_med"], reverse=True)
+
+    passed = []
+    for r in rows:
+        close = r.get("close") or 0
+        sma50 = r.get("SMA50")
+        sma200 = r.get("SMA200")
+        rev_g = r.get("total_revenue_yoy_growth_ttm")
+        opm = r.get("operating_margin")
+        fcf = r.get("free_cash_flow_ttm")
+        eps_g = r.get("earnings_per_share_diluted_yoy_growth_ttm")
+        pm = r.get("Perf.1M")
+        pw = r.get("Perf.W")
+        if None in (sma200, pm, pw):
+            continue
+        rs_1m = round(pm - spy_1m_pct, 2)
+        ev_score = sum([
+            1 if (rev_g is not None and rev_g > 5) else 0,
+            1 if (opm is not None and opm > 10) else 0,
+            1 if (fcf is not None and fcf > 0) else 0,
+            1 if (eps_g is not None and eps_g > 10) else 0,
+            1 if (rev_g is not None and rev_g > 15) else 0,
+        ])
+        track_a = close > sma200
+        track_b = (not track_a) and (sma50 is not None and close > sma50) and (rs_1m > 0)
+        if ev_score >= 3 and (track_a or track_b):
+            passed.append({
+                "ticker": r["name"],
+                "name": r.get("description", ""),
+                "sector": r["sector"],
+                "industry": r["industry"],
+                "close": round(close, 2),
+                "perf_1w": round(pw, 2),
+                "perf_1m": round(pm, 2),
+                "rs_1m": rs_1m,
+                "vs_200d_pct": round((close / sma200 - 1.0) * 100.0, 2) if sma200 else 0.0,
+                "rev_yoy": round(rev_g, 1) if rev_g is not None else None,
+                "op_margin": round(opm, 1) if opm is not None else None,
+                "eps_yoy": round(eps_g, 1) if eps_g is not None else None,
+                "ev_score": ev_score,
+                "track": "A" if track_a else "B",
+            })
+
+    by_eps = sorted(passed, key=lambda x: x["eps_yoy"] if x["eps_yoy"] is not None else -999, reverse=True)
+    by_rs = sorted(passed, key=lambda x: x["rs_1m"], reverse=True)
+    eps_rk = {x["ticker"]: i + 1 for i, x in enumerate(by_eps)}
+    rs_rk = {x["ticker"]: i + 1 for i, x in enumerate(by_rs)}
+    for x in passed:
+        x["rank_score"] = round((eps_rk[x["ticker"]] + rs_rk[x["ticker"]]) / 2.0, 1)
+    passed.sort(key=lambda x: x["rank_score"])
+    return {"rows_count": len(rows), "sector_map": sector_map, "ind_map": ind_map, "passed": passed}
+
+
+def aggregate_daily(rows, top_n=8, min_count=3):
+    """데일리 집계: 업종별 거래대금 가중 1일 등락률·중앙값·상승 비율·거래대금 비중·거래대금 상위 3종목."""
+    use = [r for r in rows if r.get("change") is not None and (r.get("Value.Traded") or 0) > 0]
+    total_vt = sum(r["Value.Traded"] for r in use) or 1.0
+    by_ind = {}
+    for r in use:
+        by_ind.setdefault((r["sector"], r["industry"]), []).append(r)
+    out = []
+    for (sec, ind), grp in by_ind.items():
+        if len(grp) < min_count:
+            continue
+        vt = sum(g["Value.Traded"] for g in grp)
+        out.append({
+            "sector": sec,
+            "industry": ind,
+            "count": len(grp),
+            "chg_vw": round(sum(g["change"] * g["Value.Traded"] for g in grp) / vt, 2),
+            "chg_med": round(statistics.median(g["change"] for g in grp), 2),
+            "adv_pct": round(sum(1 for g in grp if g["change"] > 0) / len(grp) * 100.0, 1),
+            "vt_share_pct": round(vt / total_vt * 100.0, 2),
+            "vt_bn": round(vt / 1e9, 2),
+            "top_by_value": [{"ticker": g["name"], "chg": round(g["change"], 2), "vt_bn": round(g["Value.Traded"] / 1e9, 2)}
+                             for g in sorted(grp, key=lambda x: x["Value.Traded"], reverse=True)[:3]],
+        })
+    out.sort(key=lambda x: x["chg_vw"], reverse=True)
+    return {
+        "industries_top": out[:top_n],
+        "industries_bottom": list(reversed(out[-top_n:])) if len(out) > top_n else [],
+        "industry_count": len(out),
+        "scanned_count": len(use),
+    }
+
+
+def freshness_check(rows, bars_map, market_date, refs=("AAPL", "MSFT", "NVDA"), tol_pp=0.1):
+    """스캐너 1일 등락률(change)을 기준일 일봉 등락률과 대조해요. 0.1%p 넘게 다르면 stale."""
+    by = {r["name"]: r for r in rows}
+    checks = []
+    for t in refs:
+        bars = [b for b in (bars_map.get(t) or []) if b.get("time", "") <= market_date]
+        r = by.get(t)
+        if not r or r.get("change") is None or len(bars) < 2 or bars[-1]["time"] != market_date:
+            checks.append({"ticker": t, "ok": None, "why": "대조할 자료 없음"})
+            continue
+        bar_chg = (bars[-1]["close"] / bars[-2]["close"] - 1) * 100
+        diff = abs(bar_chg - r["change"])
+        checks.append({"ticker": t, "scanner_chg": round(r["change"], 2), "bar_chg": round(bar_chg, 2), "diff_pp": round(diff, 3), "ok": diff <= tol_pp})
+    usable = [c for c in checks if c["ok"] is not None]
+    stale = (not usable) or any(not c["ok"] for c in usable)
+    return {"stale": stale, "checks": checks, "rule": f"AAPL·MSFT·NVDA 스캐너 1일 등락률이 {market_date} 일봉 등락률과 {tol_pp}%p 안이어야 당일 자료로 씀"}

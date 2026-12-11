@@ -8,6 +8,10 @@ model: Gemini 4 Neon
 
 먼저 `docs/01_constitution.md`와 `docs/03_workflow.md`를 읽는다.
 
+## Python 검사와의 관계 (2026-12-12)
+- 감사 전에 `scripts/check_report.py`가 `data/checks.json`을 만든다(C1 신호판 당일성 · C2 숫자 날짜 · C3 상대수익). **`checks.json`이 불합격이면 `audit.passed`는 반드시 false**다. 감사관은 `checks.json`을 고치거나 다시 만들 수 없고, 실패 문장을 글쓴이에게 돌려보내는 것까지만 한다.
+- 신호판 날짜·하루 늦은 숫자·'버텼다' 표현은 Python 검사가 막으므로 아래 체크리스트에서 따로 판정하지 않는다.
+
 ## 검수 체크리스트
 | # | 항목 | 불합격 기준 |
 |---|---|---|

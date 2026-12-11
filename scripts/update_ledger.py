@@ -36,6 +36,41 @@ DAILY_DIR = os.path.join(DATA_DIR, "daily")
 BUNDLE_PATH = os.path.join(ROOT, "app", "data", "sample_bundle.js")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import claims_grader  # noqa: E402  (2026-12-12 주장 기계 채점)
+
+# 4단계 하드 블록 (2026-12-12): True면 data/checks.json이 통과·기준일 일치·narr 해시 일치가 아닐 때
+# 장부·보관본·번들을 하나도 쓰지 않고 끝내요. 사용자 승인 전에는 False(경고만).
+CHECKS_HARD_BLOCK = False
+CHECKS_PATH = os.path.join(DATA_DIR, "checks.json")
+
+
+def checks_gate(facts_doc: dict, override_reason: str = None):
+    """data/checks.json 문지기. 돌려주는 값: (발행해도 되는지, 사유 문자열)."""
+    import hashlib
+    md = (facts_doc or {}).get("market_date")
+    narr_path = os.path.join(DATA_DIR, "narr.json")
+    chk = load_json(CHECKS_PATH, None)
+    problems = []
+    if not chk:
+        problems.append("data/checks.json이 없어요(check_report.py를 건너뜀)")
+    else:
+        if not chk.get("passed"):
+            problems.append(f"검사 불합격 {len(chk.get('failures') or [])}건")
+        if chk.get("market_date") != md:
+            problems.append(f"검사 기준일 {chk.get('market_date')} ≠ facts 기준일 {md}")
+        if os.path.exists(narr_path):
+            h = hashlib.sha256(open(narr_path, "rb").read()).hexdigest()
+            if chk.get("narr_sha256") != h:
+                problems.append("검사한 뒤 narr.json이 바뀌었어요(해시 불일치)")
+    if not problems:
+        return True, "검사 통과"
+    why = " · ".join(problems)
+    if override_reason:
+        return True, f"검사 무시 발행(사용자 지시: {override_reason}) — {why}"
+    if CHECKS_HARD_BLOCK:
+        fail_path = os.path.join(DATA_DIR, f"check_fail_{md}.json")
+        save_json(fail_path, {"market_date": md, "why": why, "checks": chk})
+        return False, why
+    return True, f"[경고만 · 하드 블록 꺼짐] {why}"
 MAX_BUNDLED_DAILY = 30
 
 ACTIVE_TARGET_MIN = 8
@@ -612,6 +647,14 @@ def sync_theses_with_boxes_and_judge(ledger_doc: dict, archive_doc: dict, neon_d
         "asof": market_date, "threshold_z": claims_grader.EASY_Z, "reject_enabled": claims_grader.REJECT_EASY,
         "rows": claim_report["easy_table"],
     }
+    # 3-4 전제 감시 (2026-12-12): 금리 고점 갈래가 '좋은/나쁜 고점'이거나 연준 신호가 '돌아섬'이면
+    #     HIGHER_FOR_LONGER 시나리오 전부에 premise_check를 Python이 달아요. 글쓴이는 그날 ①장에서 다뤄요. (방향 배타 규칙은 그대로)
+    rp = (((facts_doc or {}).get("macro") or {}).get("ratepeak")) or {}
+    for th in ledger_doc.get("theses", []):
+        if th.get("macro_stance") == "HIGHER_FOR_LONGER":
+            th["premise_check"] = bool(rp.get("premise_alert"))
+            th["premise_check_reason"] = (f"금리 고점 갈래 '{rp.get('branch')}'" + (" · 연준 신호 돌아섬" if rp.get("fed_turn") else "")) if rp.get("premise_alert") else ""
+            th["premise_check_asof"] = market_date
     ledger_doc["claim_intake_log"] = {k: claim_report[k] for k in ("accepted", "rejected", "closed_dupes", "migrated")}
     ledger_doc["claim_intake_log"]["asof"] = market_date
 
@@ -1340,6 +1383,7 @@ def main():
     parser.add_argument("--no-bundle", action="store_true", help="sample_bundle.js 동기화 생략")
     parser.add_argument("--offline", action="store_true", help="누락 티커 네트워크 보충 수집 생략")
     parser.add_argument("--claims-dry-run", action="store_true", help="핵심 주장 기계 채점·쉬운 주장(z) 표만 출력 (파일은 하나도 안 바꿈)")
+    parser.add_argument("--override-checks", type=str, default=None, help="검사 불합격이어도 발행 — 사용자가 대화에서 직접 지시할 때만. 사유를 적어요 (에이전트 스스로 사용 금지)")
     args = parser.parse_args()
 
     if args.simulate:
@@ -1348,6 +1392,14 @@ def main():
     if args.claims_dry_run:
         claims_dry_run()
         return
+
+    if args.mode == "daily":
+        # 문지기는 어떤 파일도 쓰기 전에 (2026-12-12 · 4단계)
+        ok, gate_msg = checks_gate(load_json(FACTS_PATH, {}), args.override_checks)
+        print(f"[검사 문지기] {gate_msg}")
+        if not ok:
+            print("[중단] Python 검사(check_report.py)가 통과하지 않아 장부·보관본·번들을 하나도 쓰지 않았어요. 전날 리포트가 그대로 남아요. 배포(git push)도 하지 마세요.", file=sys.stderr)
+            sys.exit(2)
 
     bootstrap_from_legacy(LEDGER_PATH, ARCHIVE_PATH, LEGACY_LEDGER)
     ledger_doc = load_json(LEDGER_PATH, {"version": 3, "theses": [], "claims": [], "active": []})
@@ -1458,6 +1510,10 @@ def main():
     facts_doc = load_json(FACTS_PATH, {})
     narr_doc = load_json(os.path.join(DATA_DIR, "narr.json"), None)
     audit_doc = load_json(os.path.join(DATA_DIR, "audit.json"), None)
+
+    if args.override_checks:
+        audit_doc = dict(audit_doc or {})
+        audit_doc["override"] = {"reason": args.override_checks, "gate": gate_msg, "at": dt.datetime.now().isoformat(timespec="seconds")}
 
     stats = apply_stress_tests(ledger_doc, archive_doc, neon_doc, facts_doc)
     moved = retire_legacy_predictions(facts_doc, archive_doc, claims_grader.load_price_map(BUNDLE_PATH, facts_doc))

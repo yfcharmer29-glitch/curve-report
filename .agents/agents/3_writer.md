@@ -69,6 +69,7 @@ model: Claude Opus 5.5
 5. **04장 · 주목 종목 심층 해부 & 내 차트 선·포트폴리오**: 핵심 통과 종목 단일 차트(`chart_single`) + 비즈니스·고유 이유 + 체력 증명(`stock_metrics`) + 레드팀 경고(`callout: redteam`, 반증 기준 필수) + 내 차트 선·포트폴리오 대조.
 6. **05장 · 오늘의 최종 정리 (`closing`)**: 확정 시나리오 1줄 · 확인할 가격선/일정 · 예측 채점 요약.
    - **채점·성적은 그대로 옮긴다 (2026-12-12~):** 주장의 적중/틀림과 성적은 `ledger_bounded.claims_recent_20d[].grade·evidence`와 `ledger_bounded.scorecard.label`을 그대로 쓴다(Python이 종가로 채점함). 판정관 문서의 채점과 다르면 장부 쪽이 맞다. `claims_rejected_today`에 있는 주장은 오늘의 주장으로 쓰지 않는다.
+   - **상대수익·전제 감시 (2026-12-12~):** '버텼다·선방·방어·폭락장에도'는 `symbol_stats[].rel_perf.ex_spy_1d`(바구니는 `rel_perf_baskets[].ex_spy_1d_med`)가 0보다 클 때만 쓴다. 지수보다 더 빠진 종목은 "지수보다 더 빠졌지만 ○○ 위에 남았어요"처럼 쓴다. 시나리오에 `premise_check: true`가 붙은 날은 ①장에서 그 전제(금리 고점 갈래·연준 신호)를 다룬다. `ratesens`는 정보로만 쓰고 추천 근거로 쓰지 않는다. 글이 끝나면 `scripts/check_report.py`가 이 규칙을 검사한다.
    - **신호판·숫자 날짜:** 신호(`signals[].state`)와 단계(`signal_stage.stage`)는 `collect.py` 계산값만 쓴다. 매크로 값에 `asof_tag`가 있으면(예: "(12/09 기준)") 그 날짜를 본문에 붙이고, 그날 사건의 근거로 쓰지 않는다. 박스 거리는 `distance_basis`(top=상단 기준, bottom=하단 기준, inside=박스 안 위치)대로 적는다.
 
 ## 금지
