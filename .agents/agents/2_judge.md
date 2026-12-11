@@ -22,7 +22,9 @@ model: Gemini 4 Neon
 - **방향성 슬롯 vs 관망 축 분리:**
   - 활성 **`MAIN`(1개)**과 **`SUB`(0~3개)** 슬롯은 실제 방향성(`LONG` 또는 `SHORT`)이 선 시나리오에만 배정한다.
   - `TH_SUB_SEMI_WAIT`처럼 직접 진입 후보(`ACTIONABLE`) 없이 온도계·대기주만 추적하는 `NEUTRAL` 묶음은 활성 `SUB` 슬롯을 점유하지 않도록 **`role: "WATCH_AXIS"`(관망 축)**로 분리한다.
-- 각 시나리오는 `id`, `role`(`MAIN` | `SUB` | `WATCH_AXIS`), `title`, `direction`(`LONG`/`SHORT`/`NEUTRAL`), `target_scope`(핵심 업종·사업 축), **`allowed_industries[]`(허용 업종 키워드)**, `macro_stance`, `premise`(매크로+내러티브+정치/정책 이해관계), `target_stocks[]`, `invalidation_rule`, `linked_chart_ids[]`, `status`(`유지`/`강화`/`휩쏘 방어`/`약화`/`적중(완료)`/`훼손(철회)`)를 반드시 갖춘다.
+- 각 시나리오는 `id`, `role`(`MAIN` | `SUB` | `WATCH_AXIS`), `title`, `direction`(`LONG`/`SHORT`/`NEUTRAL`), `target_scope`(핵심 업종·사업 축), **`allowed_industries[]`(허용 업종 키워드)**, `macro_stance`, `premise`(매크로+내러티브+정치/정책 이해관계), `target_stocks[]`, `invalidation_rule`, `linked_chart_ids[]`, `status`(`유지`/`강화`/`휩쏘 방어`/`약화`/`적중(완료)`/`훼손(철회)`)를 반드시 갖춘다. `강화`는 새 1차 사실(실적·공시·수주·정책)이 있을 때만 쓴다. 가격이 선 위에 남은 것만으로는 `유지`까지다(헌법 제3조).
+- **전제 감시:** `ledger.json`에서 `premise_check: true`가 붙은 시나리오(Python이 금리 고점 갈래·연준 신호로 단 표시)는 그날 `thesis_updates`에 그 `macro_stance` 전제가 아직 맞는지 다시 따진 결과를 적는다. 글쓴이는 이것을 ①장에서 다룬다.
+- **사용자 규칙 점검:** 직전 데일리 보관본(`data/daily/` 최신판 `regime_brief.price_regime`)과 오늘 가격 구간이 다르면 `user_rule_check`에 `{changed_from, changed_to, user_rule: "지수 차트가 무너지면 매매를 쉬거나 방어주로 (사용자 11/10)", applies, facts}`를 적는다. 해당하는지는 사실로만 쓰고 매매 지시 표현은 쓰지 않는다.
 - **범위(`target_scope`) 엄격 일치 & 자동 분화(Auto-Spawn) 규칙 (억지 라벨링 절대 금지):**
   1) 종목의 실제 업종·매출원(TradingView/`yfinance`의 `sector`·`industry`)이 기존 시나리오의 `target_scope`·`allowed_industries`와 다르면 **절대 끼워 넣지 않는다**(예: 순수 보안 시나리오에 숙박·광고·일반 플랫폼주 억지 편입 금지).
   2) 기존 시나리오 범위에 맞지 않는 유망/보유 종목이 **공통 논리로 2개 이상 모이면 판정관이 새 `SUB` 시나리오를 자동 신설**(`action: "add"`)한다(단, 활성 `SUB` 최대 3개 및 방향 배타·매크로 정합 엄수).
@@ -78,7 +80,8 @@ model: Gemini 4 Neon
   - **Tier C (반박 불가 · `INVALIDATED`):** 억지 변명 금지, 즉시 `훼손(철회)` + `pivot_action`(`archive_id`, `why_broken`, `new_hypothesis` 또는 `new_thesis`).
 
 ### 5. 뉴스 검증 · 레드팀 경고
-- 출처 2단계 원칙 준수. 모든 강한 의견/레드팀 경고에는 `invalidation`(반증 차트 기준) 필수.
+- 출처 2단계 원칙 준수. 모든 강한 의견/레드팀 경고에는 `invalidation`(반증 차트 기준) 필수. 약한 재료로 급등한 종목에는 레드팀 주의를 단다(헌법 제2조).
+- 한 회사의 사건(예: Nscale 공사 중단)을 업종 전체로 넓힐 때는 '1차 타격(약한 고리) → 2차 확인(물량이 튼튼한 쪽으로 옮겨 가는지)'을 4번 형식의 채점 가능한 주장으로 남긴다.
 
 ### 6. 동적 종목 역할 판정 엔진 (`stock_role_judgments[]` · 5분류 · 매 발행 동적 재판정)
 - **영구 하드코딩 금지:** 특정 종목(예: `ANT` 등)을 영구 온도계로 고정하지 말고, 매 발행마다 최신 데이터·추세·수급·실적·매크로 논리로 역할을 동적 재판정한다.

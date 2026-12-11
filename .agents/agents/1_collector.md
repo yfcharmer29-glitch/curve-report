@@ -17,8 +17,8 @@ model: Gemini 4 Hydrogen
    - 사용자 선 판정: hline / trend(거래일 순번 직선 연장) / zone(진입·스윕·돌파)
    - 포트폴리오 수익 보호선(+10% 이상), 고이격(20일선 +15% 이상)
    - 역레포 1,000억 달러 미만이면 `잔액 소진(해석 제외)`
-   - 변곡점(`macro.inflection`) 판정
-   - 만기 도래 예측 자동 채점
+   - 신호판(`signals`)·단계·변곡점(`macro.inflection`) 계산, 상대수익(`rel_perf`), 경기 둔화·금리 고점 갈래
+   - (주장 채점은 `update_ledger.py`의 `claims_grader.py`가 종가로 한다)
 4. 결과를 `data/facts.json`에 저장한다.
 
 ## 금지

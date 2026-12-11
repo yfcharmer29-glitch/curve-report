@@ -1,6 +1,6 @@
 """리포트 Python 검사 3종 (4단계 · 2026-12-12) — 글쓴이가 narr.json을 쓴 직후, 감사관보다 먼저 돌아요.
 
-C1 신호판 당일성 : 신호판 4개·변곡점의 asof가 기준일이고 collect.py가 계산한 값인지 (보관본 검사 땐 보관본 신호판도)
+C1 신호판 당일성 : 신호판 4개·변곡점의 asof가 기준일이고 collect.py가 계산한 값인지 (보관본 검사 땐 보관본 신호판도) + chart_grid 금지
 C2 숫자 날짜     : 하루 늦은(is_stale) 매크로 값이 본문에 나오면 같은 문장에 날짜 꼬리표가 있는지,
                    '오늘·하루 새' 같은 당일 표현과 함께 쓰이지 않았는지, 기준일 뒤 선물 스냅샷 값이 본문에 없는지
 C3 상대수익      : '버텼다·선방·폭락장에도' 같은 표현과 함께 나온 종목은 SPY 대비 1일 초과수익이 0보다 큰지,
@@ -88,6 +88,9 @@ def check_c1(facts, market_date, narr=None, archive=None):
     infl = ((facts.get("macro") or {}).get("inflection")) or {}
     if infl.get("asof") != market_date:
         fails.append({"check": "C1", "field": "facts.macro.inflection", "sentence": "; ".join(infl.get("reasons") or [])[:120], "reason": f"변곡점 날짜 {infl.get('asof')} ≠ 기준일 {market_date}"})
+    grid = [i for i, b in enumerate((narr or {}).get("story_blocks") or []) if isinstance(b, dict) and b.get("type") == "chart_grid"]
+    if grid:
+        fails.append({"check": "C1", "field": f"story_blocks{grid}", "sentence": "", "reason": "금지된 chart_grid(분할 차트) 블록이 있어요 — 모든 차트는 전체 폭 chart_single"})
     if narr and narr.get("asof") and narr["asof"] != market_date:
         fails.append({"check": "C1", "field": "narr.asof", "sentence": "", "reason": f"글 날짜 {narr['asof']} ≠ 기준일 {market_date}"})
     if archive is not None:

@@ -285,11 +285,17 @@
       }
     }
   ],
+  "user_rule_check": {
+    "changed_from": "박스권 횡보", "changed_to": "하락 추세",
+    "user_rule": "지수 차트가 무너지면 매매를 쉬거나 방어주로 (사용자 11/10)",
+    "applies": true, "facts": "NQ=F가 12/7 장중 저점을 종가로 내줬고 4대 선물이 모두 200일선 아래예요"
+  },
   "flow_svg": "<svg ...>...</svg>"
 }
 ```
 
-- `hypotheses[].state` 값: `유지` · `강화` · `약화` · `폐기`. `alert: true`면 `[경보]` 태그를 붙여요.
+- `hypotheses[].state` 값: `유지` · `강화` · `약화` · `폐기`. `alert: true`면 `[경보]` 태그를 붙여요. `강화`는 새 1차 사실이 있을 때만이에요(헌법 제3조).
+- `user_rule_check`는 가격 구간이 바뀐 날에만 써요. 사실로만 적고 매매 지시 표현은 쓰지 않아요. 글쓴이가 포트폴리오 칸에 옮겨요.
 - `strong_opinions[].invalidation`은 **필수**예요. 없으면 감사관이 불합격 처리해요.
 
 ## 4-B. `ledger.json` & `ledger_archive.json` — 활성 시나리오(`theses[]`) + 매일 채점 주장(`claims[]`)
