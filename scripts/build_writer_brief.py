@@ -422,6 +422,7 @@ def build_context(mode: str, asof: str = None):
         "macro_signals_and_inflection": {
             "macro": facts_raw.get("macro"),
             "signals": facts_raw.get("signals"),
+            "signal_stage": facts_raw.get("signal_stage"),
             "futures_regime": facts_raw.get("futures_regime"),
             "indices_weekly": indices_section,
         },

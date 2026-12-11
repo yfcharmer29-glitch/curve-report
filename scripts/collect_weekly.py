@@ -884,6 +884,12 @@ def main():
                 fred_map[fid] = daily_collect.fetch_fred_csv(fid)
             except Exception as e:
                 print(f"[경고] FRED {fid} 수집 실패: {e}", file=sys.stderr)
+        # 금요일 금리는 FRED에 월요일에야 올라와요 → 재무부 일일 수익률로 금요일 값까지 채움 (2026-12-12)
+        try:
+            added = daily_collect.merge_treasury_into_fred(fred_map, daily_collect.fetch_treasury_daily(asof), asof)
+            print(f"[금리] 재무부 당일 값 보강: {added if added else '없음'}")
+        except Exception as e:
+            print(f"[경고] 재무부 일일 수익률 수집 실패 — FRED 값에 '(전날 값)' 꼬리표로 진행: {e}", file=sys.stderr)
 
         extra_yf = list(daily_collect.CORE_YF_SYMBOLS) + [
             ("^GSPC", "^GSPC"), ("^NDX", "^NDX"), ("^RUT", "^RUT"), ("IGV", "IGV"),
@@ -953,6 +959,20 @@ def main():
                 bars_map[k] = daily_collect.merge_bars(bars_map.get(k, []), v, max_len=520)
 
     macro_weekly = enrich_macro_weekly(macro_atlas)
+    # 지표 날짜가 주간 기준일보다 이르면 꼬리표 (예: 하이일드 가산금리는 하루 늦음)
+    if macro_weekly:
+        macro_weekly["market_date"] = asof
+        for it in macro_weekly.get("items") or []:
+            ia = (it.get("asof") or "")[:10]
+            it["is_stale"] = bool(ia) and ia < asof
+            it["asof_tag"] = f"({ia[5:7]}/{ia[8:10]} 기준)" if it["is_stale"] else ""
+    # 신호판도 주간 기준일로 다시 계산 (데일리와 같은 규칙)
+    try:
+        prev_facts = load_json(os.path.join(DATA_DIR, "facts.json"), {})
+        w_signals, w_stage, w_infl = daily_collect.compute_signals(macro_weekly, bars_map, asof, ledger_doc, prev_signals=prev_facts.get("signals"))
+    except Exception as e:
+        print(f"[경고] 신호판 계산 실패: {e}", file=sys.stderr)
+        w_signals, w_stage, w_infl = [], {}, {}
     indices_weekly = summarize_weekly_indices(yf_map, bundle_bars)
     ledger_weekly = summarize_weekly_ledger_and_boxes(lines_doc, bars_map)
 
@@ -983,6 +1003,9 @@ def main():
         "generated_at": dt.datetime.now().isoformat(timespec="seconds"),
         "already_published": already,
         "macro_atlas": macro_weekly,
+        "signals": w_signals,
+        "signal_stage": w_stage,
+        "signal_inflection": w_infl,
         "indices": indices_weekly,
         "ledger_review": ledger_weekly,
         "chart_line_signals": ledger_weekly.get("chart_line_signals", []),

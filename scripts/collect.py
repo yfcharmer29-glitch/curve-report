@@ -656,6 +656,221 @@ def compute_recent_events(line, bars, dates, max_days=5):
     return events
 
 
+# ---------- 신호판(조정이 끝나 가는지) · 2026-12-12 · r34·r35 규칙 그대로 옮김 (문턱은 모두 임시값) ----------
+# 예전에는 이사 때 한 번 넣은 값이 매일 복사돼 12/4부터 불빛이 멈춰 있었어요. 이제 매일 숫자로 다시 계산해요.
+SIGNAL_STAGE_LABEL = {0: "대기", 1: "대기", 2: "후보를 가까이", 3: "재진입 검토", 4: "재진입 검토"}
+SIGNAL_LIGHT = {"나빠지는 중": "red", "돌아섬": "green"}  # 그 밖(좋아지는 중·보통)은 노랑 (사용자 승인 12/12)
+
+
+def _hist(atlas, item_id):
+    it = next((x for x in (atlas or {}).get("items", []) if x.get("id") == item_id), None)
+    if not it:
+        return None, []
+    return it, [(p["t"], float(p["v"])) for p in (it.get("history") or []) if p.get("v") is not None]
+
+
+def _chg(vals, n=21):
+    return (vals[-1] - vals[-1 - n]) if len(vals) > n else None
+
+
+def compute_signals(macro_atlas, bars_map, market_date, ledger_doc, prev_signals=None):
+    """신용·큰손·연준·주문 네 신호와 단계를 계산해요. 데이터 날짜가 기준일보다 이르면 basis_asof로 밝혀요."""
+    sigs = []
+
+    # 1) 신용: 하이일드 가산금리(FRED, % 단위) — 60일 고점 대비 bp
+    it, h = _hist(macro_atlas, "hy_oas")
+    vals = [v for _, v in h][-60:]
+    hyg = bars_map.get("HYG/IEF") or []
+    hyg_note = ""
+    if len(hyg) >= 2:
+        hyg_note = f" · 당일 HYG/IEF {(hyg[-1]['close'] / hyg[-2]['close'] - 1) * 100:+.2f}% ({hyg[-1]['time'][5:].replace('-', '/')})"
+    if vals:
+        cur, hi = vals[-1], max(vals)
+        ma20 = sum(vals[-20:]) / min(20, len(vals))
+        off_bp = (hi - cur) * 100
+        if cur >= 5.0 or off_bp <= 3:
+            st = "나빠지는 중"
+        elif off_bp > 30 and cur < ma20:
+            st = "돌아섬"
+        elif off_bp > 15:
+            st = "좋아지는 중"
+        else:
+            st = "보통"
+        sigs.append({"key": "credit", "label": "신용", "state": st,
+                     "sub": f"가산금리 {cur:.2f}%",
+                     "note": f"60일 고점 {hi:.2f}%보다 {off_bp:.0f}bp 아래 · 20일 평균 {ma20:.2f}%{hyg_note}",
+                     "value": round(cur, 3), "basis_asof": h[-1][0],
+                     "rule": "돌아섬: 60일 고점보다 30bp 넘게 내려오고 20일 평균 아래 / 좋아지는 중: 15bp 넘게 / 나빠지는 중: 고점에서 3bp 안 또는 5% 이상"})
+    else:
+        sigs.append({"key": "credit", "label": "신용", "state": "자료 없음", "sub": "가산금리 없음", "note": "하이일드 가산금리를 못 받았어요", "basis_asof": None, "rule": ""})
+
+    # 2) 큰손(수급): SMH 종가
+    smh = [b for b in (bars_map.get("SMH") or []) if (b.get("time") or "") <= market_date]
+    closes = [b["close"] for b in smh][-60:]
+    if len(closes) >= 20:
+        cur = closes[-1]
+        prior = closes[:-1]
+        lo_i = min(range(len(prior)), key=lambda i: prior[i])
+        rebound_hi = max(prior[lo_i + 1:]) if lo_i + 1 < len(prior) else None
+        if cur <= min(prior):
+            st = "나빠지는 중"
+        elif rebound_hi is not None and cur > rebound_hi:
+            st = "돌아섬"
+        else:
+            st = "보통"
+        sigs.append({"key": "flow", "label": "수급", "state": st,
+                     "sub": f"SMH ${cur:,.2f}",
+                     "note": f"60일 종가 저점 ${min(closes):,.2f}" + (f" · 저점 뒤 반등 고점 ${rebound_hi:,.2f}" if rebound_hi else ""),
+                     "value": round(cur, 2), "basis_asof": smh[-1]["time"],
+                     "rule": "돌아섬: 60일 저점 뒤 반등 고점을 종가로 넘음 / 나빠지는 중: 60일 종가 저점을 새로 씀"})
+    else:
+        sigs.append({"key": "flow", "label": "수급", "state": "자료 없음", "sub": "SMH 없음", "note": "", "basis_asof": None, "rule": ""})
+
+    # 3) 연준(돈값): 2년물 − 3개월물
+    it_g, hg = _hist(macro_atlas, "fed_gap")
+    it_2, h2 = _hist(macro_atlas, "us02y")
+    gv = [v for _, v in hg]
+    v2 = [v for _, v in h2]
+    if gv:
+        gap, g1m, y1m = gv[-1], _chg(gv), _chg(v2)
+        if gap <= 0.10 or (y1m is not None and y1m <= -0.25):
+            st = "돌아섬"
+        elif g1m is not None and g1m <= -0.10:
+            st = "좋아지는 중"
+        elif g1m is not None and g1m >= 0.10:
+            st = "나빠지는 중"
+        else:
+            st = "보통"
+        sigs.append({"key": "rate", "label": "돈값", "state": st,
+                     "sub": f"2년물−3개월물 {gap:+.2f}%p",
+                     "note": (f"한 달 {g1m:+.2f}%p" if g1m is not None else "") + (f" · 2년물 {v2[-1]:.2f}% (한 달 {y1m * 100:+.0f}bp)" if y1m is not None else ""),
+                     "value": round(gap, 3), "basis_asof": hg[-1][0],
+                     "rule": "돌아섬: 격차 0.10%p 이하 또는 2년물 한 달 −25bp 이하 / 좋아지는 중: 한 달 −0.10%p 이하 / 나빠지는 중: 한 달 +0.10%p 이상"})
+    else:
+        sigs.append({"key": "rate", "label": "돈값", "state": "자료 없음", "sub": "금리 없음", "note": "", "basis_asof": None, "rule": ""})
+
+    # 4) 주문: 장부의 orders 가설 상태
+    od = next((a for a in (ledger_doc or {}).get("active", []) if str(a.get("id", "")).upper() == "ORDERS"), None)
+    ost = (od or {}).get("status") or "없음"
+    st = "나빠지는 중" if any(k in ost for k in ("약화", "깨짐", "훼손", "철회")) else ("보통" if od else "자료 없음")
+    sigs.append({"key": "order", "label": "주문", "state": st, "sub": f"주문 가설 '{ost}'",
+                 "note": ((od or {}).get("note") or "")[:80], "basis_asof": (od or {}).get("asof"),
+                 "rule": "나빠지는 중: 장부의 '주문은 아직 살아 있다(orders)' 가설이 약화·깨짐"})
+
+    order = {"rate": 0, "credit": 1, "flow": 2, "order": 3}
+    sigs.sort(key=lambda x: order.get(x["key"], 9))
+    for x in sigs:
+        x["light"] = SIGNAL_LIGHT.get(x["state"], "yellow")
+        x["asof"] = market_date
+        x["source"] = "collect.py"
+
+    turned = sum(1 for x in sigs if x["state"] == "돌아섬")
+    credit_bad = any(x["key"] == "credit" and x["state"] == "나빠지는 중" for x in sigs)
+    stage = "대기" if credit_bad else SIGNAL_STAGE_LABEL.get(min(turned, 4), "대기")
+    stage_doc = {"asof": market_date, "stage": stage, "turned": turned, "credit_worsening": credit_bad,
+                 "rule": "돌아선 신호 0~1개 대기 · 2개 후보를 가까이 · 3개 이상 재진입 검토 · 신용이 나빠지는 중이면 무조건 대기"}
+
+    # 변곡점: 어제와 신호 상태가 바뀐 것만 이유로 적어요 (전날 문장 재사용 없음)
+    prev_by = {}
+    for x in (prev_signals or []):
+        if x.get("source") == "collect.py" and x.get("state"):  # 예전 고정값(이사 때 넣은 것)과는 비교 안 함
+            prev_by[x.get("key")] = x["state"]
+    reasons = []
+    for x in sigs:
+        ps = prev_by.get(x["key"])
+        if ps and ps != x["state"]:
+            reasons.append(f"{x['label']}: {ps} → {x['state']} ({x['sub']})")
+    inflection = {"asof": market_date, "triggered": bool(reasons), "reasons": reasons, "source": "collect.py"}
+    return sigs, stage_doc, inflection
+
+
+# ---------- 금리 당일 값: 미 재무부 일일 국채 수익률 (FRED는 보통 하루 늦어요) ----------
+TREASURY_CSV = ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
+                "daily-treasury-rates.csv/{y}/all?type=daily_treasury_yield_curve&field_tdr_date_value={y}&page&_format=csv")
+
+
+def parse_treasury_csv(text):
+    """재무부 CSV → {날짜: {'3M':..,'2Y':..,'10Y':..}}. 머리줄 이름으로 열을 찾아요."""
+    import csv
+    import io
+    rows = list(csv.reader(io.StringIO(text)))
+    if not rows:
+        return {}
+    head = [h.strip().lower() for h in rows[0]]
+    def col(*names):
+        for n in names:
+            if n in head:
+                return head.index(n)
+        return None
+    ci = {"date": col("date"), "3M": col("3 mo", "3 month"), "2Y": col("2 yr", "2 year"), "10Y": col("10 yr", "10 year")}
+    if ci["date"] is None or ci["2Y"] is None:
+        return {}
+    out = {}
+    for r in rows[1:]:
+        try:
+            d = r[ci["date"]].strip()
+            if "/" in d:
+                mm, dd, yy = d.split("/")
+                d = f"{int(yy):04d}-{int(mm):02d}-{int(dd):02d}"
+            rec = {}
+            for k in ("3M", "2Y", "10Y"):
+                if ci[k] is not None and r[ci[k]].strip() not in ("", "N/A"):
+                    rec[k] = float(r[ci[k]])
+            if rec:
+                out[d] = rec
+        except Exception:
+            continue
+    return out
+
+
+def fetch_treasury_daily(market_date):
+    y = int(market_date[:4])
+    out = {}
+    for yy in ([y - 1, y] if market_date[5:7] == "01" else [y]):
+        req = urllib.request.Request(TREASURY_CSV.format(y=yy), headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
+        text = urllib.request.urlopen(req, timeout=20).read().decode("utf-8", errors="replace")
+        out.update(parse_treasury_csv(text))
+    return out
+
+
+def merge_treasury_into_fred(fred_map, treasury, market_date):
+    """FRED 마지막 날 뒤 ~ 기준일까지의 재무부 값을 DGS2·DGS10·DGS3MO·T10Y2Y 끝에 이어 붙여요."""
+    added = {}
+    for fid, key in (("DGS2", "2Y"), ("DGS10", "10Y"), ("DGS3MO", "3M")):
+        ser = fred_map.get(fid) or []
+        last = ser[-1]["t"] if ser else ""
+        new = [{"t": d, "v": treasury[d][key]} for d in sorted(treasury) if last < d <= market_date and key in treasury[d]]
+        if new:
+            fred_map[fid] = ser + new
+            added[fid] = new[-1]["t"]
+    ser = fred_map.get("T10Y2Y") or []
+    last = ser[-1]["t"] if ser else ""
+    new = [{"t": d, "v": round(treasury[d]["10Y"] - treasury[d]["2Y"], 2)} for d in sorted(treasury)
+           if last < d <= market_date and "10Y" in treasury[d] and "2Y" in treasury[d]]
+    if new:
+        fred_map["T10Y2Y"] = ser + new
+        added["T10Y2Y"] = new[-1]["t"]
+    return added
+
+
+def box_distance(close, top, bot):
+    """박스·채널·삼각형과 종가의 거리 (2026-12-12 수정).
+    박스 위면 상단 기준, 아래면 하단 기준으로 % 거리를 재고, 안이면 거리 0 + 박스 안 위치(하단 0% ~ 상단 100%)를 줘요.
+    (예전에는 박스 가운데 기준이라 PANW가 '상단보다 +9.51%'로 잘못 적혔어요 — 실제 상단 기준 +6.58%)"""
+    try:
+        top, bot, close = float(top), float(bot), float(close)
+    except (TypeError, ValueError):
+        return {"distance_pct": 0.0, "distance_basis": None, "box_pos_pct": None}
+    if top < bot:
+        top, bot = bot, top
+    if close > top and top:
+        return {"distance_pct": round((close / top - 1) * 100, 2), "distance_basis": "top", "box_pos_pct": None}
+    if close < bot and bot:
+        return {"distance_pct": round((close / bot - 1) * 100, 2), "distance_basis": "bottom", "box_pos_pct": None}
+    pos = round((close - bot) / (top - bot) * 100, 1) if top > bot else 50.0
+    return {"distance_pct": 0.0, "distance_basis": "inside", "box_pos_pct": pos}
+
+
 def judge_user_line(line, bars):
     role_code = normalize_role(line.get("role"))
     role_lbl = role_label(role_code)
@@ -722,7 +937,7 @@ def judge_user_line(line, bars):
             "confirm_days": confirm_days,
             "box_state": box_state,
             "box_state_label": BOX_STATE_LABELS[box_state],
-            "distance_pct": round((b0["close"] / mid - 1) * 100, 2) if mid else 0.0,
+            **box_distance(b0["close"], upper_now, lower_now),
             "distance_to_upper_pct": dist_upper,
             "distance_to_lower_pct": dist_lower,
             "recent_3d": recent_3d,
@@ -766,7 +981,7 @@ def judge_user_line(line, bars):
             "confirm_days": confirm_days,
             "box_state": box_state,
             "box_state_label": BOX_STATE_LABELS[box_state],
-            "distance_pct": round((b0["close"] / mid - 1) * 100, 2) if mid else 0,
+            **box_distance(b0["close"], top, bot),
             "recent_3d": recent_3d,
             "recent_events": recent_events,
             "status": status,
@@ -842,7 +1057,7 @@ def judge_user_line(line, bars):
             else:
                 box_state = "IN_BOX"
                 status = "이중 채널 상단 구간" if b0["close"] >= mid else "이중 채널 하단 구간"
-            return {**base_meta, "level": round(mid, 4), "top": round(hi, 4), "bottom": round(lo, 4), "close": b0["close"], "box_state": box_state, "box_state_label": BOX_STATE_LABELS.get(box_state), "distance_pct": round((b0["close"] / mid - 1) * 100, 2) if mid else 0, "recent_3d": recent_3d, "status": status}
+            return {**base_meta, "level": round(mid, 4), "top": round(hi, 4), "bottom": round(lo, 4), "close": b0["close"], "box_state": box_state, "box_state_label": BOX_STATE_LABELS.get(box_state), **box_distance(b0["close"], hi, lo), "recent_3d": recent_3d, "status": status}
         top, bot = max(base, l1), min(base, l1)
         mid = (top + bot) / 2.0
         if b0["close"] > top:
@@ -852,7 +1067,7 @@ def judge_user_line(line, bars):
             status = "채널 하단 이탈"
         else:
             box_state, status = "IN_BOX", "채널 안에서 움직임"
-        return {**base_meta, "level": round(mid, 4), "top": round(top, 4), "bottom": round(bot, 4), "close": b0["close"], "box_state": box_state, "box_state_label": BOX_STATE_LABELS.get(box_state), "distance_pct": round((b0["close"] / mid - 1) * 100, 2) if mid else 0, "recent_3d": recent_3d, "status": status}
+        return {**base_meta, "level": round(mid, 4), "top": round(top, 4), "bottom": round(bot, 4), "close": b0["close"], "box_state": box_state, "box_state_label": BOX_STATE_LABELS.get(box_state), **box_distance(b0["close"], top, bot), "recent_3d": recent_3d, "status": status}
 
     return {**base_meta, "box_state": None, "box_state_label": None, "status": "참고 도형", "recent_events": recent_events}
 
@@ -860,7 +1075,7 @@ def judge_user_line(line, bars):
 def build_chart_line_signal(hit):
     """judge_user_line 결과를 풍부한 chart_line_signals 표준 구조로 변환해요 (description 원문 100% 보존)."""
     cur_level = {"close": hit.get("close"), "distance_pct": hit.get("distance_pct")}
-    for k in ("level", "top", "bottom", "upper_now", "lower_now", "bars_to_apex", "convergence_width_pct", "distance_to_upper_pct", "distance_to_lower_pct"):
+    for k in ("level", "top", "bottom", "upper_now", "lower_now", "bars_to_apex", "convergence_width_pct", "distance_to_upper_pct", "distance_to_lower_pct", "distance_basis", "box_pos_pct"):
         if hit.get(k) is not None:
             cur_level[k] = hit[k]
     return {
@@ -1387,6 +1602,13 @@ def main():
         for fid in list(fred_map.keys()):
             fred_map[fid] = cut_points(fred_map[fid], market_date)
 
+        # ---- 금리 당일 값: FRED가 하루 늦으면 재무부 일일 수익률로 기준일까지 채움 (실패해도 계속, 꼬리표로 표시됨) ----
+        try:
+            added = merge_treasury_into_fred(fred_map, fetch_treasury_daily(market_date), market_date)
+            print(f"[금리] 재무부 당일 값 보강: {added if added else '없음(FRED가 이미 기준일까지 있음 또는 재무부 미발표)'}")
+        except Exception as e:
+            print(f"[경고] 재무부 일일 수익률 수집 실패 — FRED 값에 '(전날 값)' 꼬리표로 진행: {e}", file=sys.stderr)
+
         # HYG/IEF 일봉 합성
         if "HYG" in yf_map and "IEF" in yf_map:
             hb = {b["time"]: b for b in yf_map["HYG"]}
@@ -1460,6 +1682,10 @@ def main():
                 "above_200d": c[-1] > (sum(c[-200:]) / min(200, len(c))),
             }
 
+    # 신호판·단계·변곡점을 매일 다시 계산 (예전 값 복사 금지)
+    ledger_now = load_json(os.path.join(DATA_DIR, "ledger.json"), {})
+    signals, signal_stage, inflection = compute_signals(macro_atlas, bars_map, market_date, ledger_now, prev_signals=facts.get("signals"))
+
     line_hits = [judge_user_line(l, bars_map[l["ticker"]]) for l in lines_doc.get("lines", []) if l.get("ticker") in bars_map]
     chart_line_signals = [build_chart_line_signal(h) for h in line_hits]
     futures_hits = [h for h in line_hits if h["ticker"] in ("NQ=F", "ES=F", "RTY=F", "YM=F")]
@@ -1495,6 +1721,9 @@ def main():
         if tk in ipo_metrics:
             td["ipo_metrics"] = ipo_metrics[tk]
 
+    facts["signals"] = signals
+    facts["signal_stage"] = signal_stage
+    facts.setdefault("macro", {})["inflection"] = inflection
     facts["futures_regime"] = futures_summary
     facts["line_hits"] = line_hits
     facts["chart_line_signals"] = chart_line_signals
@@ -1540,6 +1769,7 @@ def main():
             box_counts[bs] = box_counts.get(bs, 0) + 1
     wb_msg = f", wb_4y={wb_info['symbols']}종({wb_info['size_bytes']/1024/1024:.2f}MB)" if wb_info else ""
     print(f"COLLECT OK: macro_atlas={macro_atlas['count'] if macro_atlas else 0}/16, futures={list(futures_summary.keys())}, line_hits={len(line_hits)}, track_d={[x['ticker'] for x in track_d_candidates]}, ipo_metrics={list(ipo_metrics.keys())}, box_states={box_counts}{wb_msg}")
+    print(f"  [신호판] 단계 {signal_stage['stage']} (돌아선 신호 {signal_stage['turned']}개) · " + " · ".join(f"{x['label']} {x['state']}({x['light']})" for x in signals) + (f" · 변곡점: {'; '.join(inflection['reasons'])}" if inflection['triggered'] else ""))
     if macro_atlas:
         for it in macro_atlas["items"]:
             print(f"  [{it['axis']:8s}] {it['id']:8s} {it['name']:22s} = {it['value']}{it['unit']} (1M {it['chg_1m']:+}{it['chg_1m_unit']}, 3M위치 {it['pos_3m_pct']}%, pts={len(it['history'])}) | {it['sub_label']}: {it['sub_value']}")
