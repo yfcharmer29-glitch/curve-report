@@ -1,0 +1,45 @@
+{
+  "enabled": false,
+  "quarter": "TEST-Q0",
+  "revision": "v1",
+  "status": "draft",
+  "published_at": "2026-12-11",
+  "active_id": "BASE",
+  "lock_sha256": null,
+  "playbooks_state": {
+    "BASE": "ACTIVE",
+    "PIVOT": "STANDBY",
+    "STRESS": "ALERT"
+  },
+  "initial_probabilities": {
+    "BASE": 55,
+    "PIVOT": 25,
+    "STRESS": 20
+  },
+  "current_probabilities": {
+    "BASE": 55,
+    "PIVOT": 25,
+    "STRESS": 20
+  },
+  "probability_history": [
+    {
+      "date": "2026-12-11",
+      "BASE": 55,
+      "PIVOT": 25,
+      "STRESS": 20,
+      "note": "발행 초기 확률"
+    }
+  ],
+  "events": [],
+  "activation_alerts": [],
+  "near_trigger_alerts": [],
+  "milestone_results": {},
+  "rationalization_alert": {
+    "triggered": false,
+    "trading_days_since": 0,
+    "consecutive_underperf_days": 0,
+    "latest_ex_spy_pp": null,
+    "reason": ""
+  },
+  "last_evaluated": null
+}

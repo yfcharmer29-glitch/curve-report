@@ -33,9 +33,13 @@ ARCHIVE_PATH = os.path.join(DATA_DIR, "ledger_archive.json")
 NEON_PATH = os.path.join(DATA_DIR, "neon_judge.json")
 FACTS_PATH = os.path.join(DATA_DIR, "facts.json")
 DAILY_DIR = os.path.join(DATA_DIR, "daily")
+QUARTERLY_DIR = os.path.join(DATA_DIR, "quarterly")
+CHECKS_Q_PATH = os.path.join(DATA_DIR, "checks_quarterly.json")
+ACTIVE_PLAYBOOK_PATH = os.path.join(QUARTERLY_DIR, "active_playbook.json")
 BUNDLE_PATH = os.path.join(ROOT, "app", "data", "sample_bundle.js")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import claims_grader  # noqa: E402  (2026-12-12 주장 기계 채점)
+import quarterly_engine  # noqa: E402  (v2.2 분기 전망 잠금·매일 규칙 엔진)
 
 # 4단계 하드 블록 (2026-12-12): True면 data/checks.json이 통과·기준일 일치·narr 해시 일치가 아닐 때
 # 장부·보관본·번들을 하나도 쓰지 않고 끝내요. 사용자 승인 전에는 False(경고만).
@@ -1375,10 +1379,175 @@ def sync_bundle_daily(bundle_path: str, daily_dir: str, max_bundled: int = MAX_B
     return True
 
 
+def quarterly_checks_gate(q_path: str, checks_q_path: str = CHECKS_Q_PATH):
+    """분기 전망 문지기: checks_quarterly.json의 passed: true AND sha256이 현재 분기 JSON과 일치해야 통과 (하드 블록)."""
+    import hashlib
+    chk = load_json(checks_q_path, None)
+    problems = []
+    if not chk:
+        problems.append("data/checks_quarterly.json이 없어요(check_quarterly.py를 먼저 실행하세요)")
+    else:
+        if not chk.get("passed"):
+            problems.append(f"분기 Python 검사 불합격 {len(chk.get('failures') or [])}건")
+        if os.path.exists(q_path):
+            h = hashlib.sha256(open(q_path, "rb").read()).hexdigest()
+            if chk.get("quarterly_sha256") != h:
+                problems.append("검사한 뒤 분기 JSON이 바뀌었어요(해시 불일치)")
+        else:
+            problems.append(f"분기 JSON 파일이 없어요({q_path})")
+    if not problems:
+        return True, "분기 검사 통과"
+    return False, " · ".join(problems)
+
+
+def upsert_quarterly_dates(quarterly_dir: str, quarter: str, q_doc: dict):
+    """data/quarterly/dates.json에 분기 아카이브 목록을 최신순으로 중복 없이 갱신."""
+    dates_path = os.path.join(quarterly_dir, "dates.json")
+    dates_doc = load_json(dates_path, {"dates": []})
+    entries = dates_doc.get("dates", []) if isinstance(dates_doc, dict) else []
+    meta = q_doc.get("meta") or {}
+    pub = meta.get("published_at") or dt.date.today().isoformat()
+    new_entry = {
+        "quarter": quarter,
+        "published_at": pub,
+        "revision": meta.get("revision", "v1"),
+        "status": meta.get("status", "draft"),
+        "title": (meta.get("title") or f"{quarter} 분기 전망")[:80],
+    }
+    entries = [e for e in entries if (e.get("quarter") if isinstance(e, dict) else str(e)) != quarter]
+    entries.append(new_entry)
+    entries.sort(key=lambda x: (x.get("published_at", ""), x.get("quarter", "")) if isinstance(x, dict) else ("", str(x)), reverse=True)
+    save_json(dates_path, {"updated": pub, "dates": entries})
+    return entries
+
+
+def sync_bundle_quarterly(bundle_path: str, quarterly_dir: str, active_playbook: dict = None):
+    """data/quarterly/dates.json, 분기 아카이브 JSON들, active_playbook.json을 sample_bundle.js에 동기화하고 index.html 캐시 버스터 갱신."""
+    if not os.path.exists(bundle_path):
+        return False
+    dates_path = os.path.join(quarterly_dir, "dates.json")
+    dates_doc = load_json(dates_path, {"dates": []})
+    entries = dates_doc.get("dates", []) if isinstance(dates_doc, dict) else []
+    reports = {}
+    for e in entries:
+        q = e.get("quarter") if isinstance(e, dict) else str(e)
+        qp = os.path.join(quarterly_dir, f"{q}.json")
+        if os.path.exists(qp):
+            reports[q] = load_json(qp, {})
+    if not reports:
+        return False
+
+    with open(bundle_path, "r", encoding="utf-8") as f:
+        raw = f.read()
+    m = re.search(r"window\.CR_SAMPLE\s*=\s*(\{.*\})\s*;?\s*$", raw, re.S)
+    if not m:
+        return False
+    bundle = json.loads(m.group(1))
+    bundle["QUARTERLY_ARCHIVE"] = {
+        "dates": entries,
+        "reports": reports,
+    }
+    latest_q = entries[0]["quarter"] if isinstance(entries[0], dict) else str(entries[0])
+    if latest_q in reports:
+        bundle["QUARTERLY"] = reports[latest_q]
+    if active_playbook is None:
+        active_playbook = load_json(os.path.join(quarterly_dir, "active_playbook.json"), None)
+    if active_playbook is not None:
+        bundle["ACTIVE_PLAYBOOK"] = active_playbook
+
+    header = raw[: m.start()]
+    with open(bundle_path, "w", encoding="utf-8") as f:
+        f.write(header)
+        f.write("window.CR_SAMPLE = ")
+        json.dump(bundle, f, ensure_ascii=False, separators=(",", ":"))
+        f.write(";\n")
+    idx_path = os.path.join(ROOT, "app", "index.html")
+    if os.path.exists(idx_path):
+        tag = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).strftime("%Y%m%d%H%M")
+        with open(idx_path, "r", encoding="utf-8") as hf:
+            html = hf.read()
+        new_html = re.sub(r'(data/sample_bundle\.js)(?:\?v=[^"]*)?', rf'\1?v={tag}', html)
+        if new_html != html:
+            with open(idx_path, "w", encoding="utf-8") as hf:
+                hf.write(new_html)
+    return True
+
+
+def run_quarterly_update(
+    quarter: str,
+    quarterly_dir: str = QUARTERLY_DIR,
+    checks_q_path: str = CHECKS_Q_PATH,
+    bundle_path: str = BUNDLE_PATH,
+    do_lock: bool = False,
+    enable_link: bool = False,
+    no_bundle: bool = False,
+):
+    """분기 전망 반영기: ① 잠금 무결성 검사(실패 시 아무 파일도 안 씀) → ② 문지기 검사 → ③ 잠금/갱신/번들 동기화."""
+    q_path = os.path.join(quarterly_dir, f"{quarter}.json")
+    q_doc = load_json(q_path, None)
+    if not q_doc:
+        print(f"[중단] 분기 JSON 파일이 없어요({q_path}).", file=sys.stderr)
+        return False
+
+    ap_path = os.path.join(quarterly_dir, "active_playbook.json")
+    existing_ap = load_json(ap_path, None)
+
+    # 1) 잠금 무결성 검사 최우선 (잠긴 분기 JSON의 조건이 변조됐으면 아무 파일도 쓰지 않고 즉시 중단!)
+    lock_ok, lock_msg = quarterly_engine.verify_lock_integrity(q_doc, existing_ap)
+    print(f"[분기 잠금 무결성] {lock_msg}")
+    if not lock_ok:
+        print("[중단] 잠긴 분기 전망의 조건이 변경됐어요. 장부·화면을 하나도 쓰지 않고 멈춰요.", file=sys.stderr)
+        return False
+
+    # 2) 분기 Python 하드 블록 문지기 검사
+    ok, gate_msg = quarterly_checks_gate(q_path, checks_q_path)
+    print(f"[분기 검사 문지기] {gate_msg}")
+    if not ok:
+        print("[중단] 분기 Python 검사(check_quarterly.py)가 통과하지 않아 아무 파일도 쓰지 않았어요.", file=sys.stderr)
+        return False
+
+    meta = q_doc.setdefault("meta", {})
+    if do_lock and not meta.get("lock_sha256"):
+        meta["lock_sha256"] = quarterly_engine.compute_lock_sha256(q_doc)
+        if enable_link:
+            meta["status"] = "published"
+        save_json(q_path, q_doc)
+        # 잠금 해시가 기록되었으므로 checks_quarterly.json의 해시도 동기화 안내
+        print(f"  [잠금 완료] lock_sha256={meta['lock_sha256'][:16]}...")
+
+    if existing_ap and existing_ap.get("quarter") == quarter and existing_ap.get("revision") == meta.get("revision", "v1"):
+        ap = copy.deepcopy(existing_ap)
+        ap["lock_sha256"] = meta.get("lock_sha256")
+        ap["status"] = meta.get("status", "draft")
+        if enable_link:
+            ap["enabled"] = True
+    else:
+        ap = quarterly_engine.init_active_playbook(q_doc, enabled=enable_link)
+
+    save_json(ap_path, ap)
+    entries = upsert_quarterly_dates(quarterly_dir, quarter, q_doc)
+
+    synced = False
+    if not no_bundle:
+        synced = sync_bundle_quarterly(bundle_path, quarterly_dir, active_playbook=ap)
+
+    print(
+        f"QUARTERLY UPDATED ({quarter}, rev={meta.get('revision', 'v1')}, status={meta.get('status', 'draft')}): "
+        f"enabled={ap.get('enabled')} | lock={str(ap.get('lock_sha256') or 'none')[:12]} | "
+        f"archive={len(entries)}건 | bundle_sync={synced}"
+    )
+    return True
+
+
 def main():
     parser = argparse.ArgumentParser(description="Curve Report v2.2 시나리오·가설 장부 자동 갱신기")
-    parser.add_argument("--mode", choices=["daily", "weekly"], default="daily", help="실행 모드 (daily 또는 weekly)")
+    parser.add_argument("--mode", choices=["daily", "weekly", "quarterly"], default="daily", help="실행 모드 (daily, weekly 또는 quarterly)")
     parser.add_argument("--asof", type=str, default=None, help="주간 모드 기준일 (YYYY-MM-DD)")
+    parser.add_argument("--quarter", type=str, default=None, help="분기 모드 대상 분기 (예: TEST-Q0, 2027-Q1)")
+    parser.add_argument("--quarterly-dir", type=str, default=QUARTERLY_DIR, help="분기 디렉터리 경로 (기본: data/quarterly)")
+    parser.add_argument("--checks-quarterly", type=str, default=CHECKS_Q_PATH, help="분기 검사 JSON 경로")
+    parser.add_argument("--lock", action="store_true", help="3단계 승인 시 조건 잠금(lock_sha256 기록)")
+    parser.add_argument("--enable-link", action="store_true", help="3단계 승인 시 데일리·주간 연동 및 배지 활성화")
     parser.add_argument("--simulate", action="store_true", help="배타성·박스 휩쏘·채점 누적 통합 시뮬레이션 실행")
     parser.add_argument("--no-bundle", action="store_true", help="sample_bundle.js 동기화 생략")
     parser.add_argument("--offline", action="store_true", help="누락 티커 네트워크 보충 수집 생략")
@@ -1392,6 +1561,21 @@ def main():
     if args.claims_dry_run:
         claims_dry_run()
         return
+    if args.mode == "quarterly":
+        quarter = args.quarter
+        if not quarter:
+            print("[오류] --mode quarterly에는 --quarter <YYYY-Qn>가 필요해요.", file=sys.stderr)
+            sys.exit(1)
+        ok = run_quarterly_update(
+            quarter=quarter,
+            quarterly_dir=args.quarterly_dir,
+            checks_q_path=args.checks_quarterly,
+            bundle_path=BUNDLE_PATH,
+            do_lock=args.lock,
+            enable_link=args.enable_link,
+            no_bundle=args.no_bundle,
+        )
+        sys.exit(0 if ok else 2)
 
     if args.mode == "daily":
         # 문지기는 어떤 파일도 쓰기 전에 (2026-12-12 · 4단계)
@@ -1516,6 +1700,23 @@ def main():
         audit_doc["override"] = {"reason": args.override_checks, "gate": gate_msg, "at": dt.datetime.now().isoformat(timespec="seconds")}
 
     stats = apply_stress_tests(ledger_doc, archive_doc, neon_doc, facts_doc)
+
+    # 7-1 분기 전망 매일 연동 (active_playbook.json의 enabled=True일 때만 동작 — 1·2단계에서는 완전히 꺼짐)
+    ap_live = load_json(ACTIVE_PLAYBOOK_PATH, None)
+    if isinstance(ap_live, dict) and ap_live.get("enabled") is True and ap_live.get("quarter"):
+        q_live_path = os.path.join(QUARTERLY_DIR, f"{ap_live['quarter']}.json")
+        q_live_doc = load_json(q_live_path, None)
+        if q_live_doc:
+            l_ok, l_msg = quarterly_engine.verify_lock_integrity(q_live_doc, ap_live)
+            if not l_ok:
+                print(f"[중단] 분기 잠금 무결성 위반: {l_msg}", file=sys.stderr)
+                sys.exit(2)
+            md_q = facts_doc.get("market_date") or dt.date.today().isoformat()
+            pm_q = claims_grader.load_price_map(BUNDLE_PATH, facts_doc)
+            ap_updated = quarterly_engine.evaluate_quarterly_daily(q_live_doc, ap_live, pm_q, md_q)
+            quarterly_engine.apply_quarterly_premise_check(ledger_doc.get("theses", []), q_live_doc, ap_updated, md_q)
+            save_json(ACTIVE_PLAYBOOK_PATH, ap_updated)
+
     moved = retire_legacy_predictions(facts_doc, archive_doc, claims_grader.load_price_map(BUNDLE_PATH, facts_doc))
     if moved:
         save_json(FACTS_PATH, facts_doc)

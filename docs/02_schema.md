@@ -574,3 +574,100 @@
   ]
 }
 ```
+
+---
+
+## 8. 분기 전망 (`data/quarterly/`) — Quarterly Outlook v2.2
+
+### 8-1. 파일 목록
+
+| 파일 | 내용 |
+|---|---|
+| `data/quarterly/<YYYY-Qn>.json` | 분기 전망 완성본 (초안 `status: "draft"` 포함) |
+| `data/quarterly/active_playbook.json` | 상태·확률 이력·사건 기록·연동 스위치(`enabled`). 3단계 승인 후 데일리·주간이 읽고 씀 |
+| `data/quarterly/dates.json` | 분기 아카이브 목록 (`updated`, `dates[]`) — 주간판과 동일 구조 |
+| `data/quarterly_facts.json` | 분기 수집 결과 (`scripts/collect_quarterly.py`) |
+| `data/quarterly_news.md` | 분기 심층 조사 메모 (출처 등급 `1차`/`기관`/`언론` + 날짜 필수) |
+| `data/quarterly_judge.json` | 2a 판정 / 2c 확정 세션 결과 |
+| `data/quarterly_redteam.json` | 2b 레드팀 독립 세션 결과 |
+| `data/checks_quarterly.json` | Python 하드 블록 검사 결과 (`scripts/check_quarterly.py`) |
+
+### 8-2. 기계 조건 공통 형식 (`kill_switch`, `activation_trigger`, `milestones.auto`)
+
+```json
+{
+  "id": "KS_BASE_01",
+  "target": "HYG/IEF",
+  "level": 0.80,
+  "direction": "below",
+  "basis": "close",
+  "days": 3,
+  "expires": "2027-03-31",
+  "grade_rule": "hold_until_expiry"
+}
+```
+
+- `target`: 종목/ETF 기호(예: `HYG/IEF`, `SMH`), FRED 시리즈(예: `DGS2`, `BAMLH0A0HYM2`), 또는 `long_axes` 바구니 `axis_id` (바구니는 **바구니 중앙값**으로 계산).
+- `direction`: `"above"` | `"below"`. `basis`: `"close"` 고정. `days`: 연속 거래일 수(`>= 1`).
+- `grade_rule`: `"hold_until_expiry"` | `"touch_by_expiry"` | `"close_at_expiry"`.
+- 위 형식을 채울 수 없는 조건은 기계 조건 칸에 넣지 않고 `event[]`로 보낸다.
+
+### 8-3. `premise_tags` 고정 열거값 및 `macro_stance` 매핑 표
+
+| `premise_tags` 키 | 허용 열거값 |
+|---|---|
+| `rates` | `HIGHER_FOR_LONGER`, `REFLATION`, `HAWKISH_TIGHTENING`, `INFLATION_REACCEL`, `DISINFLATION_CUTS`, `RECESSION_EASING`, `DOVISH_PIVOT`, `RATE_PLUNGE`, `NEUTRAL_HOLD` |
+| `credit` | `TIGHT_BENIGN`, `STRESS_WIDENING`, `CRUNCH_FREEZE`, `HEALING_NARROWING` |
+| `ai_capex` | `ACCEL_BROAD`, `SELECTIVE_EARNERS`, `PLATEAU_DIGEST`, `CONTRACTION_CUT` |
+| `earnings` | `BROAD_ACCEL`, `BIFURCATED_K`, `MARGIN_SQUEEZE`, `RECESSION_DROP` |
+| `liquidity` | `EXPANDING`, `NEUTRAL_FLAT`, `DRAINING`, `EMERGENCY_INJECT` |
+
+- `premise_tags.rates`는 기존 데일리 시나리오 `macro_stance`와 **동일한 이름 체계**를 사용한다:
+  - 매파/고금리 그룹(`HAWKISH_STANCES`): `HIGHER_FOR_LONGER`, `REFLATION`, `HAWKISH_TIGHTENING`, `INFLATION_REACCEL`
+  - 비둘기/완화 그룹(`DOVISH_STANCES`): `DISINFLATION_CUTS`, `RECESSION_EASING`, `DOVISH_PIVOT`, `RATE_PLUNGE`
+  - 중립: `NEUTRAL_HOLD`
+  - 3단계 연동 시 데일리 활성 시나리오의 `macro_stance`가 `ACTIVE` 플레이북 `premise_tags.rates`와 반대 그룹이면 Python이 `premise_check: true`를 부여한다(삭제 금지).
+- `BASE`는 `premise_tags` 키 5개 중 **1~2개**를 `core_tags[]`로 지정한다. `PIVOT`과 `STRESS`는 `BASE`의 `core_tags` 가운데 최소 1개에서 다른 값이어야 한다(Q5 검사).
+
+### 8-4. 분기 전망 JSON (`data/quarterly/<YYYY-Qn>.json`) & `EVENT_METRIC`
+
+- `meta`: `{ quarter, published_at, revision ("v1"), status ("draft"|"published"), title, subtitle, lock_sha256 (3단계 잠금 시 기록), superseded[] (v2 개정 시 옛 조건 보관) }`
+- `macro_regime_snapshot`: `{ equity_asof, fred_asof, items[] }` — 모든 항목에 `as_of_date`와 `is_stale` 포함.
+- `playbooks[]` (정확히 3개: `BASE`/`MAIN`/`ACTIVE`, `PIVOT`/`PIVOT`/`STANDBY`, `STRESS`/`STRESS`/`ALERT`; 확률 합 `100`, `ACTIVE` 1개 이하):
+  - `id`, `role`, `state` (`ACTIVE` | `STANDBY` | `ALERT` | `SUSPENDED`), `probability`, `title`, `one_liner`
+  - `macro_premise`: `{ text, premise_tags, core_tags (BASE 전용 1~2개) }`
+  - `market_view`: `{ market_believes, our_evidence, if_market_right }`
+  - `long_axes[]`: `{ axis_id, name, why, industries[], basket[] (3~8개), evidence[] (citations 번호) }`
+  - `avoid_axes[]`: `{ name, why }` (이익·현금흐름·수요 근거만, 밸류·매매지시 금지)
+  - `activation_trigger`: `{ auto[], event[] }` (`STANDBY`·`ALERT` 전용)
+  - `kill_switch`: `{ price[], auto[], event[] }` (`price`는 플레이북마다 최소 1개 필수)
+  - `milestones`: `{ auto[], event[] }` (`auto`는 플레이북마다 1~2개 필수, 만기 `horizon`: `"1M"` | `"3M"` | `"6M"`)
+  - `thermometers[]`: `{ ticker, axis_id, note }` — **관찰 편입 권한 없음. `ACTIONABLE` 필드는 아예 만들지 않음.**
+- `EVENT_METRIC` 형식:
+  `{ id, what, source_type ("실적 발표"|"가이던스"|"10-Q/10-K"|"연준"|"정부 통계"|"신용평가"), check_by, horizon, unit, expect: { BASE:[lo,hi], PIVOT:[lo,hi], STRESS:[lo,hi] } }`
+- `story_blocks[]`: `00막`(1호는 `"채점할 지난 분기 없음"`) + `01~06막`, 기존 `report.js` 블록 엔진 재사용.
+- `watchlist_suggestions[]`: `06막` `[차트 작업대]` 감시선 제안 목록 (`data/lines.json`에 쓰지 않음).
+- `redteam_estimate`: `{ BASE, PIVOT, STRESS }` (레드팀 독립 추정 확률, 화면에 최종 확률 옆 병기).
+- `citations[]`: 본문 위첨자 `[1]`, `[2]`와 연동되는 출처 목록.
+
+### 8-5. `data/quarterly/active_playbook.json`
+
+```json
+{
+  "enabled": false,
+  "quarter": "TEST-Q0",
+  "revision": "v1",
+  "status": "draft",
+  "published_at": "2026-12-11",
+  "active_id": "BASE",
+  "lock_sha256": null,
+  "playbooks_state": { "BASE": "ACTIVE", "PIVOT": "STANDBY", "STRESS": "ALERT" },
+  "initial_probabilities": { "BASE": 55, "PIVOT": 25, "STRESS": 20 },
+  "current_probabilities": { "BASE": 55, "PIVOT": 25, "STRESS": 20 },
+  "probability_history": [],
+  "events": [],
+  "near_trigger_alerts": [],
+  "rationalization_alert": { "triggered": false, "trading_days_since": 0, "consecutive_underperf_days": 0, "reason": "" }
+}
+```
+- 1단계·2단계에서는 `enabled: false`로 유지해 데일리·주간 연동과 상단 배지를 완전히 끈다. 3단계 승인 시 `update_ledger.py --mode quarterly --lock --enable-link`로 잠금과 연동을 켠다.

@@ -12,7 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="icon.svg">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-  <link rel="stylesheet" href="css/style.css?v=202612091730">
+  <link rel="stylesheet" href="css/style.css?v=202612120800">
 </head>
 <body>
   <header class="topbar">
@@ -24,6 +24,7 @@
       <nav class="tabs" aria-label="주요 메뉴">
         <button class="tabbtn" data-tab="daily">오늘의 리포트</button>
         <button class="tabbtn" data-tab="weekly">주간 리포트</button>
+        <button class="tabbtn" data-tab="quarterly">분기 전망</button>
         <button class="tabbtn" data-tab="chart">차트 작업대</button>
         <button class="tabbtn" data-tab="portfolio">내 포트폴리오</button>
       </nav>
@@ -37,6 +38,7 @@
   <main>
     <section id="tab-daily" class="tab"><div id="dailyRoot"></div></section>
     <section id="tab-weekly" class="tab"><div id="weeklyRoot"></div></section>
+    <section id="tab-quarterly" class="tab"><div id="quarterlyRoot"></div></section>
 
     <!-- 트레이딩뷰 스타일 차트 작업대 (에디토리얼 라이트 테마) -->
     <section id="tab-chart" class="tab tab-chart-full">
@@ -288,14 +290,14 @@
 
   <script src="vendor/lightweight-charts.js?v=202612051535"></script>
   <script src="vendor/chart.js?v=202612070741"></script>
-  <script src="data/sample_bundle.js?v=202612120747"></script>
+  <script src="data/sample_bundle.js?v=202612120759"></script>
   <script src="data/macro_dictionary.js?v=202612051535"></script>
   <script src="js/engine.js?v=202612100405"></script>
   <script src="js/components.js?v=202612100405"></script>
-  <script src="js/report.js?v=202612091730"></script>
+  <script src="js/report.js?v=202612120800"></script>
   <script src="js/sync.js?v=202612120500"></script>
   <script src="js/chart.js?v=202612100405"></script>
   <script src="js/portfolio.js?v=202612051535"></script>
-  <script src="js/app.js?v=202612100405"></script>
+  <script src="js/app.js?v=202612120800"></script>
 </body>
 </html>

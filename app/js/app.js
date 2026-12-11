@@ -47,11 +47,11 @@
   };
 
   // 탭별 스크롤 위치 저장·복원 (메모리 + sessionStorage) & 작업대 복귀 컨텍스트
-  const scrollPositions = Object.assign({ daily: 0, weekly: 0, portfolio: 0 }, loadSession(KEY_SCROLL, {}));
-  const renderedTabs = { daily: false, weekly: false, portfolio: false };
-  const dirtyTabs = { daily: false, weekly: false, portfolio: false };
-  const tabTheme = { daily: '', weekly: '' };
-  let returnContext = null; // { tab: 'daily' | 'weekly', scrollY: number }
+  const scrollPositions = Object.assign({ daily: 0, weekly: 0, quarterly: 0, portfolio: 0 }, loadSession(KEY_SCROLL, {}));
+  const renderedTabs = { daily: false, weekly: false, quarterly: false, portfolio: false };
+  const dirtyTabs = { daily: false, weekly: false, quarterly: false, portfolio: false };
+  const tabTheme = { daily: '', weekly: '', quarterly: '' };
+  let returnContext = null; // { tab: 'daily' | 'weekly' | 'quarterly', scrollY: number }
   let restoringScroll = false;
   let scrollSaveRaf = null;
 
@@ -72,8 +72,8 @@
   function updateBackButton() {
     const btn = document.getElementById('btnBackToReport');
     if (!btn) return;
-    if (state.tab === 'chart' && returnContext && (returnContext.tab === 'daily' || returnContext.tab === 'weekly')) {
-      btn.textContent = returnContext.tab === 'weekly' ? '← 읽던 주간판으로' : '← 읽던 리포트로';
+    if (state.tab === 'chart' && returnContext && (returnContext.tab === 'daily' || returnContext.tab === 'weekly' || returnContext.tab === 'quarterly')) {
+      btn.textContent = returnContext.tab === 'weekly' ? '← 읽던 주간판으로' : (returnContext.tab === 'quarterly' ? '← 읽던 분기 전망으로' : '← 읽던 리포트로');
       btn.style.display = '';
     } else {
       btn.style.display = 'none';
@@ -103,8 +103,9 @@
     const btn = document.getElementById('btnTheme');
     if (btn) btn.textContent = theme === 'dark' ? '라이트' : '다크';
     if (window.CR_CHART.ready) window.CR_CHART.applyTheme();
-    if (state.tab === 'daily' || state.tab === 'weekly') {
-      const el = document.getElementById(state.tab === 'daily' ? 'dailyRoot' : 'weeklyRoot');
+    if (state.tab === 'daily' || state.tab === 'weekly' || state.tab === 'quarterly') {
+      const rootId = state.tab === 'daily' ? 'dailyRoot' : (state.tab === 'weekly' ? 'weeklyRoot' : 'quarterlyRoot');
+      const el = document.getElementById(rootId);
       if (el && renderedTabs[state.tab]) {
         if (window.CR_UI?.mountMiniCharts) window.CR_UI.mountMiniCharts(el);
         if (window.CR_UI?.mountInlineCharts) window.CR_UI.mountInlineCharts(el, state.lines);
@@ -127,6 +128,12 @@
       renderedTabs.weekly = true;
       dirtyTabs.weekly = false;
       tabTheme.weekly = state.theme;
+    } else if (tab === 'quarterly') {
+      const el = document.getElementById('quarterlyRoot');
+      if (window.CR_REPORT.renderQuarterly) window.CR_REPORT.renderQuarterly(el, state);
+      renderedTabs.quarterly = true;
+      dirtyTabs.quarterly = false;
+      tabTheme.quarterly = state.theme;
     } else if (tab === 'portfolio') {
       window.CR_PORTFOLIO.render(document.getElementById('pfRoot'), state, api);
       renderedTabs.portfolio = true;
@@ -153,6 +160,7 @@
       // 숨겨진 탭 DOM은 갈아엎지 않고 dirty 표시만 해두었다가 복귀 시 정확히 동기화 + 스크롤 유지
       dirtyTabs.daily = true;
       dirtyTabs.weekly = true;
+      dirtyTabs.quarterly = true;
       dirtyTabs.portfolio = true;
       if (state.tab !== 'chart') {
         const y = window.scrollY;
@@ -173,6 +181,7 @@
       }
       dirtyTabs.daily = true;
       dirtyTabs.weekly = true;
+      dirtyTabs.quarterly = true;
       dirtyTabs.portfolio = true;
       if (window.CR_CHART.ready) window.CR_CHART.refresh();
       if (state.tab !== 'chart') {
@@ -251,12 +260,13 @@
     if (!opts.keepReturn) returnContext = null;
     updateBackButton();
 
-    if (tab === 'daily' || tab === 'weekly') {
-      const el = document.getElementById(tab === 'daily' ? 'dailyRoot' : 'weeklyRoot');
+    if (tab === 'daily' || tab === 'weekly' || tab === 'quarterly') {
+      const rootId = tab === 'daily' ? 'dailyRoot' : (tab === 'weekly' ? 'weeklyRoot' : 'quarterlyRoot');
+      const el = document.getElementById(rootId);
       if (!renderedTabs[tab] || dirtyTabs[tab]) {
         renderTabNow(tab);
       } else {
-        // 동일 날짜/주차 리포트 복귀 시 DOM 재렌더링 없이 표시만 복원 + 차트/오버레이 동기화
+        // 동일 날짜/주차/분기 리포트 복귀 시 DOM 재렌더링 없이 표시만 복원 + 차트/오버레이 동기화
         const themeChanged = tabTheme[tab] !== state.theme;
         if (themeChanged || !window.CR_UI?.hasMountedMiniCharts?.(el)) {
           window.CR_UI?.mountMiniCharts?.(el);
@@ -279,7 +289,7 @@
   function openChart(ticker) {
     const prevTab = state.tab;
     let fromReport = false;
-    if (prevTab === 'daily' || prevTab === 'weekly') {
+    if (prevTab === 'daily' || prevTab === 'weekly' || prevTab === 'quarterly') {
       const y = window.scrollY;
       saveTabScroll(prevTab, y);
       returnContext = { tab: prevTab, scrollY: y };

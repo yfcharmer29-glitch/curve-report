@@ -21,6 +21,7 @@ BASE_COLS = [
     "free_cash_flow_ttm", "earnings_per_share_diluted_yoy_growth_ttm",
 ]
 DAILY_COLS = ("change", "Value.Traded")  # 데일리용으로만 더 받는 칸 (1일 등락률 %, 거래대금 $)
+QUARTERLY_COLS = ("Perf.6M", "Perf.Y")    # 분기 전망용으로만 더 받는 칸 (6개월·1년 등락률 %)
 
 
 def scan_rows(extra_cols=(), urlopen=None, timeout=20):
@@ -217,3 +218,73 @@ def freshness_check(rows, bars_map, market_date, refs=("AAPL", "MSFT", "NVDA"), 
     usable = [c for c in checks if c["ok"] is not None]
     stale = (not usable) or any(not c["ok"] for c in usable)
     return {"stale": stale, "checks": checks, "rule": f"AAPL·MSFT·NVDA 스캐너 1일 등락률이 {market_date} 일봉 등락률과 {tol_pp}%p 안이어야 당일 자료로 씀"}
+
+
+def aggregate_quarterly(rows, spy_rets=None, min_count=3):
+    """분기 전망 집계: 업종별 1M·3M·6M·1Y 중앙값 등락률 및 SPY 대비 초과수익(ex_spy_*).
+    기존 aggregate_weekly / aggregate_daily 출력은 건드리지 않아요."""
+    spy_rets = spy_rets or {}
+    s1m = spy_rets.get("1M")
+    s3m = spy_rets.get("3M")
+    s6m = spy_rets.get("6M")
+    s1y = spy_rets.get("1Y")
+
+    by_ind = {}
+    for r in rows or []:
+        sec = r.get("sector")
+        ind = r.get("industry")
+        if not sec or not ind:
+            continue
+        by_ind.setdefault((sec, ind), []).append(r)
+
+    def _med(vals):
+        clean = [float(v) for v in vals if v is not None]
+        return round(statistics.median(clean), 2) if clean else None
+
+    def _ex(v, ref):
+        if v is None or ref is None:
+            return None
+        return round(v - float(ref), 2)
+
+    industries = []
+    for (sec, ind), grp in by_ind.items():
+        if len(grp) < min_count:
+            continue
+        m1 = _med([g.get("Perf.1M") for g in grp])
+        m3 = _med([g.get("Perf.3M") for g in grp])
+        m6 = _med([g.get("Perf.6M") for g in grp])
+        m1y = _med([g.get("Perf.Y") for g in grp])
+        if m1 is None and m3 is None:
+            continue
+        adv_3m_vals = [g.get("Perf.3M") for g in grp if g.get("Perf.3M") is not None]
+        adv_3m = round(sum(1 for v in adv_3m_vals if v > 0) / len(adv_3m_vals) * 100.0, 1) if adv_3m_vals else None
+        leaders = [
+            g["name"]
+            for g in sorted(grp, key=lambda x: x.get("Perf.3M") if x.get("Perf.3M") is not None else -9999, reverse=True)[:3]
+            if g.get("name")
+        ]
+        industries.append({
+            "sector": sec,
+            "industry": ind,
+            "count": len(grp),
+            "perf_1m_med": m1,
+            "perf_3m_med": m3,
+            "perf_6m_med": m6,
+            "perf_1y_med": m1y,
+            "ex_spy_1m": _ex(m1, s1m),
+            "ex_spy_3m": _ex(m3, s3m),
+            "ex_spy_6m": _ex(m6, s6m),
+            "ex_spy_1y": _ex(m1y, s1y),
+            "adv_3m_pct": adv_3m,
+            "leaders": leaders,
+        })
+
+    industries.sort(key=lambda x: (x["perf_3m_med"] is not None, x["perf_3m_med"] if x["perf_3m_med"] is not None else -9999), reverse=True)
+    return {
+        "rows_count": len(rows or []),
+        "industry_count": len(industries),
+        "spy_rets": {"1M": s1m, "3M": s3m, "6M": s6m, "1Y": s1y},
+        "industries": industries,
+        "industries_top_3m": industries[:10],
+        "industries_bottom_3m": list(reversed(industries[-10:])) if len(industries) >= 10 else list(reversed(industries)),
+    }

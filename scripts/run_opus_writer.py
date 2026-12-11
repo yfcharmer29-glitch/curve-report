@@ -35,6 +35,7 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(ROOT, "data")
 WEEKLY_DIR = os.path.join(DATA_DIR, "weekly")
+QUARTERLY_DIR = os.path.join(DATA_DIR, "quarterly")
 
 EXIT_OK = 0
 EXIT_NEON_FALLBACK = 2
@@ -210,15 +211,220 @@ def invoke_claude_once(claude_bin: str, model: str, prompt: str, env: dict, time
     return proc.returncode, proc.stdout or "", proc.stderr or "", elapsed
 
 
+# ================= 분기 전망(--mode quarterly): 5회 완전 분리 Opus 세션 + Python 병합 =================
+# 앞 세션의 글·추론을 뒤 세션에 넘기지 않으며, Opus 실패 시 폴백(Sonnet/Neon) 없이 즉시 중단한다.
+
+def _invoke_opus_quarterly_step(step_label: str, prompt: str, timeout: int) -> dict:
+    claude_bin = find_claude_cli()
+    if not claude_bin:
+        raise RuntimeError("Claude Code CLI(claude.cmd / claude)를 찾지 못했습니다. (분기 모드는 폴백 없음)")
+    env = build_clean_env()
+    print(f"  [분기 {step_label}] 별도 OS 프로세스 호출 (--model opus, prompt={len(prompt):,}자, timeout={timeout}s)...", flush=True)
+    rc, out, err, elapsed = invoke_claude_once(claude_bin, "opus", prompt, env, timeout)
+    if rc != 0:
+        msg = (err.strip() or out.strip() or f"exit={rc}")[:400]
+        raise RuntimeError(f"[{step_label}] Opus 호출 실패 (rc={rc}, {elapsed}s): {msg}")
+    parsed = extract_json_object(out)
+    print(f"  [분기 {step_label}] OK ({elapsed}s)")
+    return parsed
+
+
+def _build_quarterly_prompts_common():
+    constitution = load_text(os.path.join(ROOT, "docs", "01_constitution.md"))
+    schema_doc = load_text(os.path.join(ROOT, "docs", "02_schema.md"))
+    facts_text = load_text(os.path.join(DATA_DIR, "quarterly_facts.json"))
+    news_path = os.path.join(DATA_DIR, "quarterly_news.md")
+    news_text = load_text(news_path) if os.path.exists(news_path) else "(quarterly_news.md 없음)"
+    return constitution, schema_doc, facts_text, news_text
+
+
+def merge_quarterly_outputs(quarter: str, facts_doc: dict, judge_final: dict, redteam_doc: dict, acts_1_3: dict, acts_4_5: dict, prev_quarter_scorecard: dict = None) -> dict:
+    """Python 병합: 00막(1호는 안내 1줄 / 2호+ 채점표) + 01~03막 + 04~05막 + 06막(기계 조건표·감시선 제안) + citations 번호 정리."""
+    playbooks = judge_final.get("playbooks") or []
+    macro_snap = facts_doc.get("macro_regime_snapshot") or {}
+
+    # 00막 · 지난 분기 채점 (Python 생성)
+    act00 = [
+        {"type": "heading", "kicker": "00", "text": "지난 분기 채점"},
+    ]
+    if not prev_quarter_scorecard:
+        act00.append({"type": "paragraph", "text": "채점할 지난 분기 없음 (분기 전망 1호예요)."})
+    else:
+        act00.append({
+            "type": "data_table",
+            "kind": "custom",
+            "title": f"지난 분기({prev_quarter_scorecard.get('quarter', '')}) 채점 결산",
+            "columns": ["구분", "내용", "결과"],
+            "rows": prev_quarter_scorecard.get("rows") or [],
+        })
+        if prev_quarter_scorecard.get("interpretation"):
+            act00.append({"type": "paragraph", "text": prev_quarter_scorecard["interpretation"]})
+
+    # 06막 · 추적 장치 (Python 생성: 기계 조건 표 + 감시선 제안 목록 — lines.json에 쓰지 않음)
+    cond_rows = []
+    for pb in playbooks:
+        pid = pb.get("id", "")
+        for c in (pb.get("kill_switch") or {}).get("price") or []:
+            cond_rows.append([pid, "가격 킬", c.get("id", ""), f"{c.get('target')} {c.get('direction')} {c.get('level')} ({c.get('days')}일)", c.get("expires", "")])
+        for c in (pb.get("activation_trigger") or {}).get("auto") or []:
+            cond_rows.append([pid, "승격 조건", c.get("id", ""), f"{c.get('target')} {c.get('direction')} {c.get('level')} ({c.get('days')}일)", c.get("expires", "")])
+        for c in (pb.get("milestones") or {}).get("auto") or []:
+            cond_rows.append([pid, f"검증({c.get('horizon', '3M')})", c.get("id", ""), f"{c.get('target')} {c.get('direction')} {c.get('level')} ({c.get('days')}일)", c.get("expires", "")])
+
+    act06 = [
+        {"type": "heading", "kicker": "06", "text": "추적 장치 — 장부 조건과 차트 감시선 제안"},
+        {
+            "type": "data_table",
+            "kind": "custom",
+            "title": "장부에 등록할 기계 조건 목록 (Python 생성)",
+            "caption": "승인·잠금 뒤 매일 Python이 종가로 자동 판정해요.",
+            "columns": ["플레이북", "종류", "ID", "조건 (종가 기준)", "만기"],
+            "rows": cond_rows,
+        },
+    ]
+
+    # citations 병합 및 번호 재정렬
+    raw_cites = []
+    for src_obj in (acts_1_3, acts_4_5, judge_final, redteam_doc):
+        for c in (src_obj or {}).get("citations") or []:
+            if isinstance(c, dict):
+                raw_cites.append(c)
+    seen_titles, clean_cites = set(), []
+    for c in raw_cites:
+        key = (c.get("source", ""), c.get("title", ""), c.get("date", ""))
+        if key in seen_titles:
+            continue
+        seen_titles.add(key)
+        entry = dict(c)
+        entry["id"] = len(clean_cites) + 1
+        clean_cites.append(entry)
+
+    story_blocks = (
+        act00
+        + list((acts_1_3 or {}).get("story_blocks") or [])
+        + list((acts_4_5 or {}).get("story_blocks") or [])
+        + act06
+    )
+
+    meta = dict(judge_final.get("meta") or {})
+    meta.setdefault("quarter", quarter)
+    meta.setdefault("published_at", facts_doc.get("market_date") or dt.date.today().isoformat())
+    meta.setdefault("revision", "v1")
+    meta.setdefault("status", "draft")
+    meta.setdefault("title", f"{quarter} 분기 전망")
+    meta.setdefault("subtitle", "")
+    meta.setdefault("lock_sha256", None)
+    meta.setdefault("superseded", [])
+
+    return {
+        "meta": meta,
+        "macro_regime_snapshot": macro_snap,
+        "playbooks": playbooks,
+        "redteam_estimate": (redteam_doc or {}).get("redteam_estimate") or judge_final.get("redteam_estimate") or {},
+        "story_blocks": story_blocks,
+        "watchlist_suggestions": judge_final.get("watchlist_suggestions") or (acts_4_5 or {}).get("watchlist_suggestions") or [],
+        "citations": clean_cites,
+        "writer_model": "opus",
+        "writer_generated_at": dt.datetime.now().isoformat(timespec="seconds"),
+    }
+
+
+def run_quarterly_pipeline(quarter: str, timeout: int, output_path: str):
+    """5회 완전 분리 Opus 세션(2a → 2b → 2c → 3a → 3b) + Python 병합. 폴백 없음."""
+    constitution, schema_doc, facts_text, news_text = _build_quarterly_prompts_common()
+    facts_doc = json.loads(facts_text)
+
+    # 2a 판정 (Opus A): facts + news → quarterly_judge.json (초안)
+    p_2a = f"""당신은 Curve Report 분기 전망 2a 판정관(Opus A)입니다.
+오직 순수 JSON 객체 하나만 출력하세요.
+필수 키: meta(quarter='{quarter}', revision='v1', status='draft', title, subtitle), playbooks(BASE 전체, PIVOT·STRESS 뼈대, 확률 합 100), base_premises({{premise_tags, core_tags, core_claims[]}}), watchlist_suggestions[].
+금지: ACTIONABLE 필드, 싸다/비싸다/저평가/고평가/매매지시, NQ=F·ES=F 본문 수치 인용.
+
+[헌법]\n{constitution}\n\n[스키마]\n{schema_doc}\n\n[quarterly_facts.json]\n{facts_text}\n\n[quarterly_news.md]\n{news_text}"""
+    judge_draft = _invoke_opus_quarterly_step("2a 판정", p_2a, timeout)
+    save_json(os.path.join(DATA_DIR, "quarterly_judge.json"), judge_draft)
+
+    # 2b 레드팀 (Opus B — 새 OS 프로세스): facts + news + BASE 전제 목록 JSON만 전달 (2a 글·추론 차단)
+    base_premises = judge_draft.get("base_premises") or {
+        "premise_tags": (next((p for p in judge_draft.get("playbooks") or [] if p.get("id") == "BASE"), {}).get("macro_premise") or {}).get("premise_tags"),
+        "core_tags": (next((p for p in judge_draft.get("playbooks") or [] if p.get("id") == "BASE"), {}).get("macro_premise") or {}).get("core_tags"),
+        "core_claims": [],
+    }
+    p_2b = f"""당신은 Curve Report 분기 전망 2b 독립 레드팀(Opus B)입니다. 앞 세션의 추론은 제공되지 않으며, 오직 아래 BASE 전제 목록 JSON과 원자료만으로 독립 반박하세요.
+오직 순수 JSON 객체 하나만 출력하세요.
+필수 키: counterarguments(BASE를 깨는 가장 강한 반론 3개, 각 1차 출처 포함), pivot_proposal, stress_proposal, premortem("6개월 뒤 크게 졌다면 왜"), obituary(사전 사망선고서), redteam_estimate({{BASE, PIVOT, STRESS}}, 합 100), citations[].
+조건: PIVOT과 STRESS는 BASE의 core_tags 중 최소 1개에서 다른 premise_tags 값을 가져야 합니다.
+
+[헌법]\n{constitution}\n\n[BASE 전제 목록 JSON]\n{json.dumps(base_premises, ensure_ascii=False, indent=2)}\n\n[quarterly_facts.json]\n{facts_text}\n\n[quarterly_news.md]\n{news_text}"""
+    redteam_doc = _invoke_opus_quarterly_step("2b 레드팀", p_2b, timeout)
+    save_json(os.path.join(DATA_DIR, "quarterly_redteam.json"), redteam_doc)
+
+    # 2c 확정 (Opus A — 새 OS 프로세스): judge + redteam → 최종 확률·킬·승격·검증 숫자 확정
+    p_2c = f"""당신은 Curve Report 분기 전망 2c 확정 판정관(Opus A)입니다.
+2a 초안과 2b 독립 레드팀을 종합해 최종 playbooks(3개, 확률 합 100, ACTIVE 1개 이하, 각 kill_switch.price 1개+, milestones.auto 1~2개+, EVENT expect 숫자 범위, ACTIONABLE 금지)를 확정하세요.
+최종 BASE 확률이 redteam_estimate.BASE보다 15%p 넘게 높다면 probability_gap_reason을 반드시 작성하세요(02막 또는 05막에 반영).
+오직 순수 JSON 객체 하나만 출력하세요.
+
+[헌법]\n{constitution}\n\n[스키마]\n{schema_doc}\n\n[2a 초안]\n{json.dumps(judge_draft, ensure_ascii=False)}\n\n[2b 레드팀]\n{json.dumps(redteam_doc, ensure_ascii=False)}"""
+    judge_final = _invoke_opus_quarterly_step("2c 확정", p_2c, timeout)
+    save_json(os.path.join(DATA_DIR, "quarterly_judge.json"), judge_final)
+
+    # 3a 집필 1 (새 OS 프로세스): 확정 judge + facts + news만 (redteam 원문 차단) → 01~03막
+    p_3a = f"""당신은 Curve Report 분기 전망 3a 집필가(Opus)입니다.
+01막(핵심 선언), 02막(시장이 믿는 것 vs 우리의 근거 — 축마다 '시장이 맞다면' 필수), 03막(BASE 해부 — 수혜 축 vs 취약 축, 온도계)을 story_blocks[]로 작성하세요.
+오직 순수 JSON 객체({{"story_blocks": [...], "citations": [...]}})만 출력하세요.
+금지: 싸다/저평가/고평가/비싸다/착각/매매지시/chart_grid, stale FRED 값을 당일 값처럼 쓰기, SPY보다 약한 업종·종목에 '버텼다/주도/강했다' 쓰기.
+
+[헌법]\n{constitution}\n\n[확정 judge]\n{json.dumps(judge_final, ensure_ascii=False)}\n\n[quarterly_facts.json]\n{facts_text}\n\n[quarterly_news.md]\n{news_text}"""
+    acts_1_3 = _invoke_opus_quarterly_step("3a 집필1(01~03막)", p_3a, timeout)
+
+    # 3b 집필 2 (새 OS 프로세스): redteam + 확정 judge의 PIVOT·STRESS·킬 조건 + facts + news만 (01~03막 본문 차단) → 04~05막
+    ps_subset = {
+        "meta": judge_final.get("meta"),
+        "probability_gap_reason": judge_final.get("probability_gap_reason"),
+        "playbooks": [
+            {
+                "id": p.get("id"), "role": p.get("role"), "state": p.get("state"), "probability": p.get("probability"),
+                "title": p.get("title"), "macro_premise": p.get("macro_premise"), "kill_switch": p.get("kill_switch"),
+                "activation_trigger": p.get("activation_trigger"), "milestones": p.get("milestones"),
+                "long_axes": p.get("long_axes"), "avoid_axes": p.get("avoid_axes"), "thermometers": p.get("thermometers"),
+            }
+            for p in (judge_final.get("playbooks") or [])
+        ],
+    }
+    p_3b = f"""당신은 Curve Report 분기 전망 3b 집필가(Opus)입니다. 01~03막 본문은 제공되지 않습니다.
+04막(PIVOT·STRESS 플레이북)과 05막(레드팀 — BASE를 깨는 가장 강한 반론 3개 callout:redteam, 사전 부검, 사전 사망선고서)을 story_blocks[]로 작성하세요.
+오직 순수 JSON 객체({{"story_blocks": [...], "citations": [...]}})만 출력하세요.
+
+[헌법]\n{constitution}\n\n[2b 레드팀]\n{json.dumps(redteam_doc, ensure_ascii=False)}\n\n[확정 플레이북·킬 조건]\n{json.dumps(ps_subset, ensure_ascii=False)}\n\n[quarterly_facts.json]\n{facts_text}\n\n[quarterly_news.md]\n{news_text}"""
+    acts_4_5 = _invoke_opus_quarterly_step("3b 집필2(04~05막)", p_3b, timeout)
+
+    merged = merge_quarterly_outputs(quarter, facts_doc, judge_final, redteam_doc, acts_1_3, acts_4_5)
+    save_json(output_path, merged)
+    print(f"OPUS QUARTERLY OK ({quarter}): blocks={len(merged['story_blocks'])} | citations={len(merged['citations'])} | saved={os.path.relpath(output_path, ROOT)}")
+    return merged
+
+
 def main():
     parser = argparse.ArgumentParser(description="Curve Report v2.2 내 클로드 Pro Opus 원샷 집필기")
-    parser.add_argument("--mode", choices=["daily", "weekly"], default="daily", help="집필 모드 (daily 또는 weekly)")
+    parser.add_argument("--mode", choices=["daily", "weekly", "quarterly"], default="daily", help="집필 모드 (daily, weekly 또는 quarterly)")
     parser.add_argument("--asof", type=str, default=None, help="주간 모드 기준일 YYYY-MM-DD")
+    parser.add_argument("--quarter", type=str, default=None, help="분기 모드 대상 분기 (예: 2027-Q1)")
     parser.add_argument("--context", type=str, default=None, help="입력 writer_context JSON 경로 직접 지정")
     parser.add_argument("--output", type=str, default=None, help="출력 JSON 경로 직접 지정 (기본: data/narr.json 또는 data/weekly/<asof>.json)")
     parser.add_argument("--timeout", type=int, default=TIMEOUT_SEC, help="실행 타임아웃(초), 기본 600")
-    parser.add_argument("--models", type=str, default="opus,sonnet", help="폴백 모델 순서 (기본: opus,sonnet)")
+    parser.add_argument("--models", type=str, default="opus,sonnet", help="폴백 모델 순서 (기본: opus,sonnet · quarterly는 opus 단독)")
     args = parser.parse_args()
+
+    if args.mode == "quarterly":
+        quarter = args.quarter or "2027-Q1"
+        output_path = args.output or os.path.join(QUARTERLY_DIR, f"{quarter}.json")
+        try:
+            run_quarterly_pipeline(quarter, args.timeout, output_path)
+            sys.exit(EXIT_OK)
+        except Exception as e:
+            print(f"[분기 집필 중단 — 폴백 없음] {e}", file=sys.stderr)
+            sys.exit(1)
 
     # 입출력 경로 결정
     asof = args.asof
