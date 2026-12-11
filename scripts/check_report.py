@@ -39,10 +39,11 @@ def load_json(path, default=None):
 
 
 def file_sha256(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        h.update(f.read())
-    return h.hexdigest()
+    """narr.json 내용의 지문. 줄바꿈(CRLF/LF)·들여쓰기가 달라도 내용이 같으면 같은 값 (2026-12-12 · 윈도 git 줄바꿈 변환 대비)."""
+    with open(path, "r", encoding="utf-8") as f:
+        doc = json.load(f)
+    canon = json.dumps(doc, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canon.encode("utf-8")).hexdigest()
 
 
 # ---------------- 본문 문장 뽑기 ----------------

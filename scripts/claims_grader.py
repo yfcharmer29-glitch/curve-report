@@ -304,6 +304,13 @@ def ingest_and_grade(claims, incoming, price_map, market_date, lines_doc, made_d
         report["accepted"].append(cid)
 
     for c in claims:
+        # 숫자로 못 재는 옛 주장(manual)이 만기를 넘겼는데 판정관 채점이 없으면 성적에서 빼고 닫아요 (2026-12-12)
+        if (c.get("grade_rule") == "manual" and c.get("scored", True) and c.get("grade") == OPEN
+                and c.get("expires") and c["expires"] <= market_date):
+            why = "만기가 지났지만 종가로 채점할 수 없는 옛 주장이라 성적에서 빼요"
+            if c.get("evidence"):
+                c["judge_note"] = c["evidence"]
+            c.update({"grade": "채점 불가", "grade_date": market_date, "scored": False, "manual_reason": why, "evidence": why})
         grade_claim(c, price_map, market_date, whipsaw_ids)
         if c.get("grade_rule") in NEW_RULES:
             z = easy_z(c, price_map)

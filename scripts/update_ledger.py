@@ -62,7 +62,8 @@ def checks_gate(facts_doc: dict, override_reason: str = None):
         if chk.get("market_date") != md:
             problems.append(f"검사 기준일 {chk.get('market_date')} ≠ facts 기준일 {md}")
         if os.path.exists(narr_path):
-            h = hashlib.sha256(open(narr_path, "rb").read()).hexdigest()
+            canon = json.dumps(load_json(narr_path, {}), ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+            h = hashlib.sha256(canon.encode("utf-8")).hexdigest()
             if chk.get("narr_sha256") != h:
                 problems.append("검사한 뒤 narr.json이 바뀌었어요(해시 불일치)")
     if not problems:
@@ -602,8 +603,9 @@ def sync_theses_with_boxes_and_judge(ledger_doc: dict, archive_doc: dict, neon_d
                     "date": asof, "status": "휩쏘 방어",
                     "note": f"[{best_hit['ticker']} 휩쏘 방어] {th['box_summary']} — 기존 시나리오를 유지해요.",
                 })
-            elif bs == "BREAKOUT_UP" and th.get("status") == "유지":
-                th["status"] = "강화"
+            elif bs == "BREAKOUT_UP":
+                # 2026-12-12: 차트 돌파만으로 '강화'로 올리지 않아요 (헌법 제3조 — 강화는 새 1차 사실이 있을 때만, 판정관이 정함)
+                pass
             elif bs == "BREACH_DAY1" and th.get("status") in ("유지", "강화"):
                 th["status"] = "약화"
             elif bs == "INVALIDATED":

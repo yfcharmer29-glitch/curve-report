@@ -1041,7 +1041,7 @@ def compute_ratepeak(atlas, rate_signal_state=None):
     fed_turn = rate_signal_state == "돌아섬"
     return {"branch": branch, "us02y_off_60d_high_bp": off_bp, "us02y_60d_high": round(max(vals), 3), "hy_oas_1m_bp": hy_bp, "copper_1m_pct": cu_pct,
             "fed_turn": fed_turn, "premise_alert": branch in ("좋은 고점", "나쁜 고점") or fed_turn,
-            "rule": "2년물이 60일 고점보다 15bp 넘게 내려오면 고점 후보 → 가산금리 축소+구리 상승=좋은 고점, 가산금리 확대+구리 하락=나쁜 고점, 그 밖=섞임. 연준 신호 '돌아섬'도 전제 경보 (r35 요약 정의 · 사용자 확인 필요)"}
+            "rule": "2년물이 60일 고점보다 15bp 넘게 내려오면 고점 후보 → 가산금리 축소+구리 상승=좋은 고점, 가산금리 확대+구리 하락=나쁜 고점, 그 밖=섞임. 연준 신호 '돌아섬'도 전제 경보 (r35 정의 · 사용자 12/2 승인)"}
 
 
 
