@@ -20,7 +20,12 @@
     const fmtKrw = (v) => '₩' + Math.round(v).toLocaleString('ko-KR');
 
     root.innerHTML = `
-      <div class="report-meta">내 포트폴리오 · 개인정보 보호를 위해 이 기기(브라우저)에만 비공개로 저장돼요 (인터넷에 올라가지 않아요)</div>
+      <div class="report-meta">${(() => {
+        const sc = window.CR_SYNC && window.CR_SYNC.isEnabled() ? window.CR_SYNC.config() : null;
+        return sc
+          ? `내 포트폴리오 · 비공개 저장소(${esc(sc.owner)}/${esc(sc.repo)})에 저장돼 폰·아이패드·PC와 아침 리포트가 같은 내용을 써요`
+          : '내 포트폴리오 · 지금은 이 기기(브라우저)에만 저장돼요 · 위의 [동기화]를 켜면 다른 기기와 아침 리포트에도 반영돼요';
+      })()}</div>
       <div class="pf-sum">
         <div class="mcard"><small>${hasKrw ? '총 평가 금액' : '평가 금액'}</small><b class="tnum">${hasKrw ? fmtKrw(costKrw + plKrw) : '$' + valUsd.toLocaleString('en-US', { maximumFractionDigits: 0 })}</b></div>
         <div class="mcard"><small>${hasKrw ? '투자 원금' : '투자 원금'}</small><b class="tnum">${hasKrw ? fmtKrw(costKrw) : '$' + costUsd.toLocaleString('en-US', { maximumFractionDigits: 0 })}</b></div>

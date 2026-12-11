@@ -13,6 +13,7 @@ description: Curve Report v2.2 주간 리포트를 5단계(중복방지·수집 
 ---
 
 ## 1단계. 사전 체크 & 주간 데이터 집계 (`cr-collector`)
+0. 먼저 `python scripts/sync_pull.py`로 동기화 저장소의 최신 차트 선·포트폴리오를 받아 온다(위 '임의 수정 금지'의 예외 — 사용자가 작업대에서 직접 바꾼 내용을 그대로 옮기는 것). 종료 코드 4·2면 어제 데이터로 계속하되 사용자에게 알린다.
 1. 먼저 중복 발행을 막기 위해 아래 명령을 실행한다:
    ```powershell
    python scripts/collect_weekly.py --asof-only

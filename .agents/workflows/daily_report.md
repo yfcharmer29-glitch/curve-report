@@ -4,6 +4,9 @@ description: Curve Report 데일리 리포트를 네온(수집·검색·판정·
 
 # 오늘의 리포트 실행 워크플로 (v2.2 · 하이브리드 무인 자동화)
 
+0. **선·포트폴리오 받아 오기 (Python):**
+   - `python scripts/sync_pull.py`를 실행해 폰·아이패드·PC의 차트 작업대·포트폴리오가 저장된 비공개 동기화 저장소(`<아이디>/curve-sync`)에서 `data/lines.json`·`data/portfolio.json`을 최신으로 바꾼다. 작업대에서 지운 선은 여기서 빠진다.
+   - 종료 코드 4(못 받음)·2(파일 깨짐)면 data/의 어제 선·포트폴리오로 계속 진행하되, **사용자에게 그 사실과 출력 원문을 반드시 알린다.** 선·포트폴리오 파일을 손으로 고치지 않는다.
 1. **수집·계산 (`cr-collector` · Python):**
    - `python scripts/collect.py`를 실행해 16대 매크로 아틀라스·선물(`NQ=F`, `ES=F`)·사용자 차트 선 5상태 박스/휩쏘 판정을 계산해 `data/facts.json`을 확정한다. 실패 시 즉시 중단·보고한다.
    - 기준일(`market_date`)은 미국 주식 ETF(SPY 우선)의 마지막 완성 일봉 날짜이고, 모든 시리즈는 그날에서 잘린다. 기준일 뒤 선물 새벽 봉은 `facts.futures_snapshot`에만 있으며 글·판정·차트 주석에 쓰지 않는다.

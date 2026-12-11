@@ -1633,3 +1633,18 @@ body.tv-focus .tv-quickbar,
 body.tv-focus .tv-stats { display: none !important; }
 body.tv-focus .tv-header { padding: 6px 12px 5px !important; }
 body.tv-focus .tv-stage .chart-wrap { min-height: 0 !important; }
+
+/* ---------- 기기 간 동기화 버튼·창 ---------- */
+.sync-btn { display: inline-flex; align-items: center; gap: 6px; margin-right: 6px; white-space: nowrap; }
+.sync-btn .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted, #9B9A94); flex: none; }
+.sync-btn[data-state="ok"] .sync-dot { background: #1D6F42; }
+.sync-btn[data-state="pending"] .sync-dot,
+.sync-btn[data-state="syncing"] .sync-dot { background: #C28F47; animation: syncPulse 1s ease-in-out infinite; }
+.sync-btn[data-state="error"] .sync-dot { background: #B43B3B; }
+.sync-btn[data-state="error"] { border-color: #B43B3B; }
+@keyframes syncPulse { 50% { opacity: .35; } }
+#syncDlg { max-width: 420px; width: calc(100vw - 32px); }
+#syncDlg input[type=text], #syncDlg input[type=password] { width: 100%; font-size: 16px; padding: 8px 10px; margin-top: 4px; box-sizing: border-box; }
+#syncDlg .field { margin: 10px 0; }
+#syncDlg .field label { display: block; font-size: 13px; }
+@media (max-width: 720px) { .sync-btn { padding-left: 10px; padding-right: 10px; font-size: 12px; } }

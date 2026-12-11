@@ -35,3 +35,5 @@ Thumbs.db
 
 # 5. 재현(--asof) 시험 출력 — 공개 저장소에 올리지 않음
 out/
+# 6. 기기 간 동기화 저장소 사본(비공개 · scripts/sync_pull.py가 받음)
+.sync/

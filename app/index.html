@@ -27,6 +27,7 @@
         <button class="tabbtn" data-tab="chart">차트 작업대</button>
         <button class="tabbtn" data-tab="portfolio">내 포트폴리오</button>
       </nav>
+      <button class="theme-btn sync-btn" id="btnSync" data-state="off" title="폰·아이패드·PC·아침 리포트가 같은 선과 포트폴리오를 쓰게 연결해요"><span class="sync-dot"></span><span class="sync-label">동기화 꺼짐</span></button>
       <button class="theme-btn" id="btnTheme" title="라이트 / 다크 테마 전환">다크</button>
     </div>
   </header>
@@ -282,6 +283,7 @@
     </form>
   </dialog>
 
+  <dialog id="syncDlg"></dialog>
   <div id="toast" class="toast"></div>
 
   <script src="vendor/lightweight-charts.js?v=202612051535"></script>
@@ -291,6 +293,7 @@
   <script src="js/engine.js?v=202612100405"></script>
   <script src="js/components.js?v=202612100405"></script>
   <script src="js/report.js?v=202612091730"></script>
+  <script src="js/sync.js?v=202612120500"></script>
   <script src="js/chart.js?v=202612100405"></script>
   <script src="js/portfolio.js?v=202612051535"></script>
   <script src="js/app.js?v=202612100405"></script>

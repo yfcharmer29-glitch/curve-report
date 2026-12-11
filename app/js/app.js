@@ -25,7 +25,9 @@
     loadedLines.push(norm);
   });
   // 기존 저장 선을 유지하면서 새로 추가된 NQ=F / ES=F 기본 선만 없으면 자동 보강
-  ['NQ=F', 'ES=F'].forEach(sym => {
+  // (기기 간 동기화가 켜져 있으면 저장소가 정본이라 보강하지 않아요 — 지운 선이 되살아나지 않게)
+  const syncOn = !!(window.CR_SYNC && window.CR_SYNC.isEnabled());
+  if (!syncOn) ['NQ=F', 'ES=F'].forEach(sym => {
     if (!loadedLines.some(l => l.ticker === sym)) {
       S.DEFAULT_LINES.lines.filter(l => l.ticker === sym).forEach(l => {
         const nl = window.CR_CHART?.normalizeLine ? window.CR_CHART.normalizeLine(clone(l)) : clone(l);
@@ -137,9 +139,16 @@
     saveLines(lines) {
       const norm = window.CR_CHART?.normalizeLine;
       const next = norm ? (lines || []).map(norm).filter(Boolean) : (lines || []);
+      next.forEach(l => { if (l && !l.id) l.id = 'ln_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); });
       state.lines = next;
       localStorage.setItem(KEY_LINES, JSON.stringify({ version: 2, updated_at: new Date().toISOString(), lines: next }));
-      toast('선이 저장됐어요 · 리포트에 바로 반영돼요');
+      if (window.CR_SYNC?.isEnabled()) {
+        pendingSaveToast.lines = true;
+        window.CR_SYNC.notifyLocalChange('lines');
+        toast('선이 저장됐어요 · 다른 기기로 보내는 중');
+      } else {
+        toast('이 기기에만 저장됐어요 · 위의 [동기화]를 켜면 다른 기기와 아침 리포트에도 반영돼요');
+      }
       if (window.CR_CHART.ready) window.CR_CHART.refresh();
       // 숨겨진 탭 DOM은 갈아엎지 않고 dirty 표시만 해두었다가 복귀 시 정확히 동기화 + 스크롤 유지
       dirtyTabs.daily = true;
@@ -155,7 +164,13 @@
     savePortfolio(pf) {
       state.portfolio = pf;
       localStorage.setItem(KEY_PF, JSON.stringify(pf));
-      toast('포트폴리오가 저장됐어요');
+      if (window.CR_SYNC?.isEnabled()) {
+        pendingSaveToast.portfolio = true;
+        window.CR_SYNC.notifyLocalChange('portfolio');
+        toast('포트폴리오가 저장됐어요 · 다른 기기로 보내는 중');
+      } else {
+        toast('이 기기에만 저장됐어요 · 위의 [동기화]를 켜면 다른 기기와 아침 리포트에도 반영돼요');
+      }
       dirtyTabs.daily = true;
       dirtyTabs.weekly = true;
       dirtyTabs.portfolio = true;
@@ -167,6 +182,37 @@
       }
     },
   };
+
+  // 기기 간 동기화: 다른 기기에서 바뀐 선·포트폴리오를 받아 이 기기 화면에 반영 (다시 올리지 않음)
+  const pendingSaveToast = { lines: false, portfolio: false };
+  let lastErrToastAt = 0;
+  function applyRemote(kind, data) {
+    if (kind === 'lines') {
+      const norm = window.CR_CHART?.normalizeLine;
+      const next = norm ? (data || []).map(norm).filter(Boolean) : (data || []);
+      state.lines = next;
+      try { localStorage.setItem(KEY_LINES, JSON.stringify({ version: 2, updated_at: new Date().toISOString(), lines: next })); } catch (_) {}
+    } else {
+      state.portfolio = { holdings: Array.isArray(data?.holdings) ? data.holdings : [] };
+      try { localStorage.setItem(KEY_PF, JSON.stringify(state.portfolio)); } catch (_) {}
+    }
+    renderAll();
+  }
+  function onSyncEvent(type, info) {
+    if (type === 'received') {
+      toast(info.kind === 'lines' ? '다른 기기에서 바꾼 선을 받아왔어요' : '다른 기기에서 바꾼 포트폴리오를 받아왔어요');
+    } else if (type === 'sent' && pendingSaveToast[info.kind]) {
+      pendingSaveToast[info.kind] = false;
+      toast('모든 기기와 아침 리포트에 동기화됐어요');
+    } else if (type === 'error') {
+      const now = Date.now();
+      if (pendingSaveToast[info.kind] || now - lastErrToastAt > 5 * 60 * 1000) {
+        lastErrToastAt = now;
+        pendingSaveToast[info.kind] = false;
+        toast(`동기화 실패 · ${info.message} — 이 기기엔 저장돼 있고, 연결되면 다시 올려요`, 4000);
+      }
+    }
+  }
 
   function renderAll() {
     dirtyTabs.daily = true;
@@ -244,10 +290,10 @@
   }
 
   let toastTimer;
-  function toast(msg) {
+  function toast(msg, ms) {
     const t = document.getElementById('toast');
     t.textContent = msg; t.classList.add('show');
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), ms || 1800);
   }
 
   document.addEventListener('DOMContentLoaded', () => {
@@ -289,6 +335,19 @@
       window.CR_CHART.setTicker(resolvedH);
     } else {
       showTab(state.tab, { skipSave: true });
+    }
+    if (window.CR_SYNC) {
+      window.CR_SYNC.init({
+        getLocal: (kind) => kind === 'lines' ? state.lines : { holdings: state.portfolio.holdings || [] },
+        applyRemote,
+        onEvent: onSyncEvent,
+        getDefaults: (kind) => {
+          if (kind !== 'lines') return { holdings: [] };
+          const norm = window.CR_CHART?.normalizeLine;
+          const defs = (S.DEFAULT_LINES && Array.isArray(S.DEFAULT_LINES.lines)) ? JSON.parse(JSON.stringify(S.DEFAULT_LINES.lines)) : [];
+          return norm ? defs.map(norm).filter(Boolean) : defs;
+        },
+      });
     }
   });
 

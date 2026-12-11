@@ -352,7 +352,9 @@
     });
 
     // 2) sample_bundle.js의 기본 선 중 삭제 기억(curve_deleted_line_ids)·좀비 목록에 없는 항목만 안전 병합
-    const defs = ((S.DEFAULT_LINES && Array.isArray(S.DEFAULT_LINES.lines)) ? S.DEFAULT_LINES.lines : []).map(normalizeLine).filter(Boolean);
+    //    (기기 간 동기화가 켜져 있으면 저장소가 정본 — 기본 선을 끼워 넣지 않아요. 다른 기기에서 지운 선이 되살아나지 않게)
+    const syncOn = !!(window.CR_SYNC && window.CR_SYNC.isEnabled());
+    const defs = syncOn ? [] : ((S.DEFAULT_LINES && Array.isArray(S.DEFAULT_LINES.lines)) ? S.DEFAULT_LINES.lines : []).map(normalizeLine).filter(Boolean);
     const byId = new Set(existing.map(l => l.id).filter(Boolean));
     for (const dl of defs) {
       const lid = String(dl.id || '');
@@ -1203,7 +1205,11 @@
     document.getElementById('btnExport').addEventListener('click', exportLines);
     document.getElementById('fileImport').addEventListener('change', importLines);
     document.getElementById('btnReset').addEventListener('click', () => {
-      if (confirm('내가 그은 선을 모두 지우고 이관 초기 상태로 되돌릴까요?')) { pushUndo(); selectShape(null); api.resetLines(); }
+      const syncOn = !!(window.CR_SYNC && window.CR_SYNC.isEnabled());
+      const msg = syncOn
+        ? '내가 그은 선을 모두 지우고 이관 초기 상태로 되돌릴까요?\n\n동기화가 켜져 있어서 폰·아이패드·PC와 아침 리포트의 선도 모두 바뀌어요.'
+        : '내가 그은 선을 모두 지우고 이관 초기 상태로 되돌릴까요?';
+      if (confirm(msg)) { pushUndo(); selectShape(null); api.resetLines(); }
     });
 
     // 단축키: Esc(선택/도구 해제), Delete/Backspace(선택 도형 즉시 삭제), Ctrl+Z(되돌리기)
