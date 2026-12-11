@@ -34,6 +34,8 @@ NEON_PATH = os.path.join(DATA_DIR, "neon_judge.json")
 FACTS_PATH = os.path.join(DATA_DIR, "facts.json")
 DAILY_DIR = os.path.join(DATA_DIR, "daily")
 BUNDLE_PATH = os.path.join(ROOT, "app", "data", "sample_bundle.js")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import claims_grader  # noqa: E402  (2026-12-12 주장 기계 채점)
 MAX_BUNDLED_DAILY = 30
 
 ACTIVE_TARGET_MIN = 8
@@ -386,24 +388,8 @@ def compute_days_active(started_at: str, asof: str) -> int:
 
 
 def compute_scorecard(claims: list) -> dict:
-    graded_list = [c for c in (claims or []) if c.get("grade") in ("적중", "휩쏘 방어", "틀림·철회", "오답")]
-    hit = sum(1 for c in graded_list if c.get("grade") == "적중")
-    whipsaw = sum(1 for c in graded_list if c.get("grade") == "휩쏘 방어")
-    wrong = sum(1 for c in graded_list if c.get("grade") in ("틀림·철회", "오답"))
-    in_prog = sum(1 for c in (claims or []) if c.get("grade") == "진행 중")
-    # 적중률 = (적중 + 휩쏘 방어) / 채점 완료 건수 (20건 미만 표본 부족 병기)
-    graded = len(graded_list)
-    rate = round(((hit + whipsaw) / graded) * 100.0, 1) if graded else None
-    return {
-        "total": len(claims or []),
-        "graded": graded,
-        "hit": hit,
-        "whipsaw_defended": whipsaw,
-        "wrong_invalidated": wrong,
-        "in_progress": in_prog,
-        "hit_rate_pct": rate,
-        "small_sample": graded < 20,
-    }
+    """성적 계산은 claims_grader.compute_scorecard 하나로만 해요 (2026-12-12)."""
+    return claims_grader.compute_scorecard(claims)
 
 
 def upsert_history(history: list, entry: dict):
@@ -613,26 +599,21 @@ def sync_theses_with_boxes_and_judge(ledger_doc: dict, archive_doc: dict, neon_d
 
     ledger_doc["theses"] = remaining
 
-    # C. 매일 핵심 주장 채점(daily_claim_grading) 반영
-    for cg in (neon_doc.get("daily_claim_grading") or []):
-        cid = cg.get("id")
-        if not cid:
-            continue
-        existing = next((c for c in claims if c.get("id") == cid), None)
-        if existing:
-            for k in ("grade", "grade_date", "evidence", "claim", "thesis_id"):
-                if k in cg and cg[k] is not None:
-                    existing[k] = cg[k]
-        else:
-            claims.insert(0, {
-                "id": cid,
-                "thesis_id": cg.get("thesis_id"),
-                "made_at": cg.get("made_at", asof),
-                "claim": cg.get("claim", ""),
-                "grade": cg.get("grade", "진행 중"),
-                "grade_date": cg.get("grade_date"),
-                "evidence": cg.get("evidence", ""),
-            })
+    # C. 핵심 주장 (2026-12-12): 판정관이 낸 새 주장은 숫자 칸을 검사해 받고, 채점은 Python이 종가로만 해요.
+    #    판정관의 적중/틀림 판정은 숫자로 못 재는 옛 주장(manual)에만 쓰고, 나머지는 judge_note 메모로만 남겨요.
+    market_date = (facts_doc or {}).get("market_date") or (facts_doc or {}).get("market_asof") or asof
+    price_map = claims_grader.load_price_map(BUNDLE_PATH, facts_doc)
+    lines_now = load_json(os.path.join(DATA_DIR, "lines.json"), {"lines": []})
+    claim_report = claims_grader.ingest_and_grade(
+        claims, neon_doc.get("daily_claim_grading") or [], price_map, market_date, lines_now, made_default=market_date)
+    if claim_report["rejected"]:
+        ledger_doc["rejected_claims"] = (claim_report["rejected"] + (ledger_doc.get("rejected_claims") or []))[:20]
+    ledger_doc["claim_easy_check"] = {
+        "asof": market_date, "threshold_z": claims_grader.EASY_Z, "reject_enabled": claims_grader.REJECT_EASY,
+        "rows": claim_report["easy_table"],
+    }
+    ledger_doc["claim_intake_log"] = {k: claim_report[k] for k in ("accepted", "rejected", "closed_dupes", "migrated")}
+    ledger_doc["claim_intake_log"]["asof"] = market_date
 
     ledger_doc["scorecard"] = compute_scorecard(claims)
 
@@ -716,6 +697,11 @@ def apply_stress_tests(ledger_doc: dict, archive_doc: dict, neon_doc: dict, fact
     if not stats["scope_check"].get("passed", True):
         for m in stats["scope_check"].get("mismatches", []):
             stats["warnings"].append(f"[업종 범위 위반 · REJECT] {m['message']}")
+    log = ledger_doc.get("claim_intake_log") or {}
+    for r in log.get("rejected") or []:
+        stats["warnings"].append(f"[주장 받지 않음] {r['id']}: {r['reason']} — {r.get('claim') or ''}")
+    for d in log.get("closed_dupes") or []:
+        stats["warnings"].append(f"[같은 종목·같은 만기] {d['closed']} → {d['as']} (새 주장 {d['by']})")
 
     for t in tests:
         tier = str(t.get("tier", "A")).upper().replace("TIER", "").strip()
@@ -836,6 +822,29 @@ def apply_stress_tests(ledger_doc: dict, archive_doc: dict, neon_doc: dict, fact
     return stats
 
 
+def retire_legacy_predictions(facts_doc: dict, archive_doc: dict, price_map: dict) -> int:
+    """이사 전 예측 장부(facts.predictions·track_record)를 가격으로 채점해 ledger_archive.json으로 옮기고 facts에서 빼요 (2026-12-12).
+    정답 장부는 ledger.json 하나예요. 옮긴 뒤에도 만기가 남은 것은 만기가 지나면 한 번 채점해요(보관용, 성적표에는 안 넣음)."""
+    md = (facts_doc or {}).get("market_date") or dt.date.today().isoformat()
+    moved = 0
+    if (facts_doc or {}).get("predictions") is not None or "track_record" in (facts_doc or {}):
+        preds = facts_doc.get("predictions") or []
+        archive_doc["legacy_predictions"] = {
+            "moved_at": md,
+            "note": "이사 전(11/19~12/3) 확률 붙은 예측. 2026-12-12에 facts에서 빼서 보관만 해요. 성적표(ledger.scorecard)에는 넣지 않아요.",
+            "old_track_record": facts_doc.get("track_record"),
+            "items": preds,
+        }
+        facts_doc.pop("predictions", None)
+        facts_doc.pop("track_record", None)
+        moved = len(preds)
+    lp = archive_doc.get("legacy_predictions")
+    if lp and any(p.get("result") in claims_grader.PENDING_LEGACY for p in lp.get("items") or []):
+        lp["items"] = claims_grader.grade_legacy_predictions(lp["items"], price_map, (facts_doc or {}).get("macro_atlas"), md)
+        lp["last_graded"] = md
+    return moved
+
+
 def sync_bundle_ledger(bundle_path: str, ledger_doc: dict, archive_doc: dict, neon_doc: dict):
     """app/data/sample_bundle.js에 LEDGER(theses + claims + scorecard + exclusivity + active/archive) 동기화."""
     if not os.path.exists(bundle_path):
@@ -853,6 +862,9 @@ def sync_bundle_ledger(bundle_path: str, ledger_doc: dict, archive_doc: dict, ne
         "archived_theses": archive_doc.get("archived_theses", []),
         "claims": ledger_doc.get("claims", []),
         "scorecard": ledger_doc.get("scorecard", {}),
+        "rejected_claims": ledger_doc.get("rejected_claims", []),
+        "claim_easy_check": ledger_doc.get("claim_easy_check", {}),
+        "legacy_predictions": archive_doc.get("legacy_predictions", {}),
         "weekly_predictions": ledger_doc.get("weekly_predictions", []),
         "weekly_prediction_scorecard": ledger_doc.get("weekly_prediction_scorecard", {}),
         "exclusivity_check": ledger_doc.get("exclusivity_check", {"passed": True, "conflicts": []}),
@@ -873,9 +885,13 @@ def sync_bundle_ledger(bundle_path: str, ledger_doc: dict, archive_doc: dict, ne
         bundle["AUDIT"] = audit_doc
     facts_doc = load_json(FACTS_PATH, None)
     if facts_doc and isinstance(bundle.get("FACTS_STATIC"), dict):
-        for k in ("date", "market_date", "signals", "macro", "futures_regime", "macro_atlas", "line_hits", "futures_line_hits"):
+        for k in ("date", "market_date", "signals", "signal_stage", "macro", "futures_regime", "macro_atlas", "line_hits", "futures_line_hits"):
             if facts_doc.get(k) is not None:
                 bundle["FACTS_STATIC"][k] = facts_doc[k]
+        # 옛 예측 장부는 facts에서 빠졌으면 화면 묶음에서도 빼요 (화면은 LEDGER.claims·scorecard만 읽음)
+        for k in ("predictions", "track_record"):
+            if k not in facts_doc:
+                bundle["FACTS_STATIC"].pop(k, None)
         if facts_doc.get("market_date"):
             bundle["END"] = facts_doc["market_date"]
     header = raw[: m.start()]
@@ -1008,7 +1024,11 @@ def run_simulation():
         assert cyber["status"] == "휩쏘 방어", f"Expected 휩쏘 방어, got {cyber['status']}"
         assert not any(t["id"] == "TH_SUB_POWER" for t in ledger_doc["theses"]), "INVALIDATED thesis must move out of active theses"
         assert any(t["id"] == "TH_SUB_POWER" for t in archive_doc["archived_theses"]), "INVALIDATED thesis must be archived"
-        assert ledger_doc["scorecard"]["whipsaw_defended"] == 2
+        # 2026-12-12~: 판정관의 '휩쏘 방어' 판정은 숫자로 재는 주장에선 메모로만 남고, 채점은 종가로 Python이 해요
+        cl = next((c for c in ledger_doc["claims"] if c["id"] == "CL_20261202_04"), None)
+        if cl is not None:
+            assert cl.get("graded_by") == "python" and cl.get("judge_note"), "숫자 주장은 Python 채점 + 판정관 판정은 메모"
+        assert ledger_doc["scorecard"].get("graded_by") == "python"
         assert ledger_doc["exclusivity_check"]["passed"] is True
 
         # 멱등성 재실행
@@ -1017,6 +1037,29 @@ def run_simulation():
         print(f"  [PASS 4/4] 장부 자동 연동: TH_MAIN_CYBER(휩쏘 방어 유지) · TH_SUB_POWER(이탈 확정→아카이브) · 성적표({ledger_doc['scorecard']['hit_rate_pct']}%) · 멱등성 통과")
 
     print("=== [SIMULATION v2.2] ALL ASSERTIONS PASSED ===")
+
+
+def claims_dry_run():
+    """지금 장부·facts·판정관 파일로 주장 채점과 z 표를 계산해 보여만 줘요. 아무 파일도 쓰지 않아요."""
+    ledger_doc = copy.deepcopy(load_json(LEDGER_PATH, {}))
+    facts_doc = load_json(FACTS_PATH, {})
+    neon_doc = load_json(NEON_PATH, {})
+    claims = ledger_doc.get("claims") or []
+    md = facts_doc.get("market_date") or neon_doc.get("asof")
+    rep = claims_grader.ingest_and_grade(claims, neon_doc.get("daily_claim_grading") or [],
+                                         claims_grader.load_price_map(BUNDLE_PATH, facts_doc), md,
+                                         load_json(os.path.join(DATA_DIR, "lines.json"), {"lines": []}), made_default=md)
+    sc = claims_grader.compute_scorecard(claims)
+    print(f"=== 주장 기계 채점 미리보기 (기준일 {md}, 파일 변경 없음) ===")
+    for c in claims:
+        print(f"  {c['id']:15s} {str(c.get('ticker') or '-'):6s} {str(c.get('grade_rule')):18s} {c.get('grade'):6s} {'(성적 제외)' if c.get('scored') is False else ''} {c.get('evidence') or c.get('manual_reason') or ''}")
+    print(f"  성적: {sc['label']}")
+    print(f"=== 너무 쉬운 주장 표 (z > {claims_grader.EASY_Z}면 '거절 대상' · 지금 자동 거절 {'켜짐' if claims_grader.REJECT_EASY else '꺼짐'}) ===")
+    print("  id              종목   방향  기준가     기준일 종가  σ20(%)  n  z     안전한쪽  거절대상  결과")
+    for r in rep["easy_table"]:
+        print(f"  {r['id']:15s} {r['ticker']:6s} {r['direction']:5s} {r['level']:9.2f}  {r['ref_close']:9.2f}  {r['sigma20_pct']:5.2f}  {r['n_days']:2d} {r['z']:5.2f}  {'예' if r['safe_side'] else '아니오':4s}  {'예' if r['would_reject'] else '-':4s}  {r['grade']}")
+    for r in rep["rejected"]:
+        print(f"  [받지 않음] {r['id']}: {r['reason']}")
 
 
 def extract_story_symbols(report_doc: dict) -> tuple:
@@ -1218,6 +1261,7 @@ def save_daily_archive(daily_dir: str, facts_doc: dict, narr_doc: dict, audit_do
         "writer_model": writer_model,
         "narr": narr_doc,
         "signals": (facts_doc or {}).get("signals") or [],
+        "signal_stage": (facts_doc or {}).get("signal_stage") or {},
         "macro_inflection": ((facts_doc or {}).get("macro") or {}).get("inflection") or {"triggered": False, "reasons": []},
         "audit": audit_doc or {},
     }
@@ -1295,10 +1339,14 @@ def main():
     parser.add_argument("--simulate", action="store_true", help="배타성·박스 휩쏘·채점 누적 통합 시뮬레이션 실행")
     parser.add_argument("--no-bundle", action="store_true", help="sample_bundle.js 동기화 생략")
     parser.add_argument("--offline", action="store_true", help="누락 티커 네트워크 보충 수집 생략")
+    parser.add_argument("--claims-dry-run", action="store_true", help="핵심 주장 기계 채점·쉬운 주장(z) 표만 출력 (파일은 하나도 안 바꿈)")
     args = parser.parse_args()
 
     if args.simulate:
         run_simulation()
+        return
+    if args.claims_dry_run:
+        claims_dry_run()
         return
 
     bootstrap_from_legacy(LEDGER_PATH, ARCHIVE_PATH, LEGACY_LEDGER)
@@ -1412,6 +1460,10 @@ def main():
     audit_doc = load_json(os.path.join(DATA_DIR, "audit.json"), None)
 
     stats = apply_stress_tests(ledger_doc, archive_doc, neon_doc, facts_doc)
+    moved = retire_legacy_predictions(facts_doc, archive_doc, claims_grader.load_price_map(BUNDLE_PATH, facts_doc))
+    if moved:
+        save_json(FACTS_PATH, facts_doc)
+        print(f"  [정리] 이사 전 예측 {moved}건을 채점해 ledger_archive.json(legacy_predictions)으로 옮기고 facts에서 뺐어요")
     save_json(LEDGER_PATH, ledger_doc)
     save_json(ARCHIVE_PATH, archive_doc)
 
@@ -1431,7 +1483,7 @@ def main():
     print(
         f"LEDGER v3 UPDATED ({ledger_doc.get('updated')}): "
         f"시나리오 {len(ledger_doc['theses'])}개(MAIN {ex['active_main']}/SUB {ex['active_sub']}, 배타검사={'PASS' if ex['passed'] else 'FAIL'}) | "
-        f"주장 채점 {sc['graded']}건(적중 {sc['hit']}·휩쏘방어 {sc['whipsaw_defended']}·철회 {sc['wrong_invalidated']}) | "
+        f"주장 채점 {sc['graded']}건(적중 {sc['hit']}·휩쏘방어 {sc['whipsaw_defended']}·철회 {sc['wrong_invalidated']}) · {sc.get('label', '')} | "
         f"세부가설 {len(ledger_doc['active'])}개/아카이브 {len(archive_doc['archived'])}개 | "
         f"데일리보관 {len(daily_entries)}건({archived_asof}) | bundle_sync={synced}, daily_sync={synced_daily}"
     )

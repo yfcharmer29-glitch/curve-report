@@ -464,7 +464,7 @@
         </div>
         ${showClaims ? `
           <div class="tb-claims">
-            <div class="tb-subhd">어제 핵심 주장의 오늘 채점 결과 <span class="muted small tnum">(적중 ${sc.hit} · 휩쏘 방어 ${sc.whipsaw_defended} · 틀림·철회 ${sc.wrong_invalidated} · 진행 중 ${sc.in_progress})</span></div>
+            <div class="tb-subhd">어제 핵심 주장의 오늘 채점 결과 <span class="muted small tnum">(적중 ${sc.hit} · 휩쏘 방어 ${sc.whipsaw_defended} · 틀림·철회 ${sc.wrong_invalidated} · 진행 중 ${sc.in_progress})${sc.label ? ` · ${esc(sc.label)}` : ''}</span></div>
             <div class="table-scroll">
               <table class="simple">
                 <thead><tr><th>시나리오</th><th>핵심 주장</th><th>채점</th><th>확인 근거</th></tr></thead>
@@ -773,9 +773,9 @@
           ${NE.similar_regimes.map(r => `<div class="face"><b>${esc(r.period)}</b> <span class="chip tnum">${r.days}거래일</span><p>${esc(r.text)}</p></div>`).join('')}
         </details>
         <details class="fold"><summary>예측 채점표 — 적중률 ${rateText} ${pr.smallSample ? '(표본 부족 · 참고용)' : ''}</summary>
-          <p class="muted small">채점 완료 ${pr.graded}건 중 ${pr.hit}건 적중이에요.${pr.smallSample ? ' 20건이 쌓이기 전까지는 참고용으로만 봐요.' : ''}</p>
+          <p class="muted small">채점 완료 ${pr.graded}건 중 ${pr.hit}건 적중이에요${pr.whipsaw ? `(휩쏘 방어 ${pr.whipsaw}건 포함)` : ''}.${pr.brier != null ? ` Brier ${pr.brier.toFixed(2)}(0에 가까울수록 확률이 정직해요).` : ''} 채점은 종가로만 기계가 해요.${pr.smallSample ? ' 20건이 쌓이기 전까지는 참고용으로만 봐요.' : ''}</p>
           <div class="table-scroll"><table class="simple"><thead><tr><th>종목</th><th>예측</th><th>확률</th><th>만기</th><th>결과</th></tr></thead><tbody>
-          ${pr.list.map(p => `<tr><td><b>${esc(p.ticker)}</b></td><td>${esc(p.claim)}${p.auto_grade ? ' <small class="muted">(자동 채점)</small>' : ''}${p.memo ? `<br><small class="muted">${esc(p.memo)}</small>` : ''}</td><td class="tnum">${p.prob}%</td><td class="tnum">${p.expires}</td><td><span class="res ${p.result === '적중' ? 'up' : /오답/.test(p.result) ? 'down' : ''}">${p.result}</span>${p.live ? `<br><small class="muted">${p.live}</small>` : ''}</td></tr>`).join('')}
+          ${pr.list.map(p => `<tr${p.scored ? '' : ' class="muted"'}><td><b>${esc(p.ticker)}</b></td><td>${esc(p.claim)}${p.ruleText ? ` <small class="muted">(${esc(p.ruleText)})</small>` : ''}${p.memo ? `<br><small class="muted">${esc(p.memo)}</small>` : ''}</td><td class="tnum">${p.prob != null ? p.prob + '%' : '-'}</td><td class="tnum">${p.expires}</td><td><span class="res ${/적중|휩쏘/.test(p.result) ? 'up' : /오답|틀림/.test(p.result) ? 'down' : ''}">${p.result}</span>${p.live ? `<br><small class="muted">${p.live}</small>` : ''}</td></tr>`).join('')}
           </tbody></table></div>
         </details>
         ${buildAuditAccordionHtml(A)}

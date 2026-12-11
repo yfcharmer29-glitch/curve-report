@@ -68,6 +68,8 @@ model: Claude Opus 5.5
 4. **03장 · 지수 내부·섹터 이동**: 핵심 ETF 차트(전체 폭 `chart_single`: `SMH`, `IGV` 순차 소환) → 섹터 자금 지도(`data_table`) → 피어 기계 컷 비교표(`data_table: peer_funnel`).
 5. **04장 · 주목 종목 심층 해부 & 내 차트 선·포트폴리오**: 핵심 통과 종목 단일 차트(`chart_single`) + 비즈니스·고유 이유 + 체력 증명(`stock_metrics`) + 레드팀 경고(`callout: redteam`, 반증 기준 필수) + 내 차트 선·포트폴리오 대조.
 6. **05장 · 오늘의 최종 정리 (`closing`)**: 확정 시나리오 1줄 · 확인할 가격선/일정 · 예측 채점 요약.
+   - **채점·성적은 그대로 옮긴다 (2026-12-12~):** 주장의 적중/틀림과 성적은 `ledger_bounded.claims_recent_20d[].grade·evidence`와 `ledger_bounded.scorecard.label`을 그대로 쓴다(Python이 종가로 채점함). 판정관 문서의 채점과 다르면 장부 쪽이 맞다. `claims_rejected_today`에 있는 주장은 오늘의 주장으로 쓰지 않는다.
+   - **신호판·숫자 날짜:** 신호(`signals[].state`)와 단계(`signal_stage.stage`)는 `collect.py` 계산값만 쓴다. 매크로 값에 `asof_tag`가 있으면(예: "(12/09 기준)") 그 날짜를 본문에 붙이고, 그날 사건의 근거로 쓰지 않는다. 박스 거리는 `distance_basis`(top=상단 기준, bottom=하단 기준, inside=박스 안 위치)대로 적는다.
 
 ## 금지
 - 매매 권유. PER 평가. 100점 점수표·ICT 조정 중 목록. 이모지. **`chart_grid` 블록 사용.**

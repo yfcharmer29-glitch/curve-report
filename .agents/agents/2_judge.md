@@ -45,7 +45,33 @@ model: Gemini 4 Neon
 - **`INVALIDATED` / `BREAKDOWN`(논리 철회선 붕괴):** 사용자 규칙 기준 이탈 확정. 변명 없이 **그날 즉시 `전제 무효` / `훼손(철회)`** 판정하고 아카이브 이관을 지시한다.
 
 ### 4. 매일 주장 채점(`daily_claim_grading`) & 3단계 스트레스 테스트(`ledger_stress_test`)
-- 어제 리포트에서 낸 핵심 주장을 오늘 가격·팩트로 채점한다(`적중` / `진행 중` / `휩쏘 방어` / `틀림·철회`).
+- **채점은 판정관이 하지 않는다 (2026-12-12부터).** `scripts/claims_grader.py`가 종가로만 채점한다. 판정관이 적은 `grade`는 숫자로 못 재는 옛 주장(`grade_rule: "manual"`)에만 쓰이고, 나머지는 `evidence`가 `judge_note` 메모로만 남는다.
+- **오늘의 새 핵심 주장(하루 0~2개)은 아래 숫자 칸을 모두 채워 `daily_claim_grading[]`에 넣는다.** 하나라도 빠지면 `update_ledger.py`가 받지 않고 `ledger.rejected_claims`에 이유와 함께 남긴다.
+  ```json
+  {
+    "id": "CL_20261211_01",
+    "thesis_id": "TH_MAIN_CYBER",
+    "made_at": "2026-12-11",
+    "claim": "12/18 종가까지 PANW는 사용자 박스 상단($412.00) 위를 지킨다",
+    "ticker": "PANW",
+    "level": 412.0,
+    "direction": "above",
+    "grade_rule": "hold_until_expiry",
+    "expires": "2026-12-18",
+    "prob": 65,
+    "line_id": "ln_panw_box",
+    "evidence": "왜 이 주장을 내는지 한 줄"
+  }
+  ```
+  - `made_at` = 오늘 `facts.market_date`(주장의 기준 종가 날짜). `id`는 `CL_<market_date 숫자>_<번호>`.
+  - `ticker`: `facts`·번들 시세가 있는 종목만. `level`: 숫자 하나(달러). 이동평균을 기준으로 쓰면 **오늘 값으로 고정한 숫자**를 적는다(예: 50일선 $58.17 → 58.17).
+  - `direction`: `above`(위) / `below`(아래).
+  - `grade_rule`: `hold_until_expiry`(만기까지 지킨다·머문다 — 만기 종가에서만 적중, 그 전에 반대쪽 종가가 나오면 틀림) / `touch_by_expiry`(만기 전에 닿는다·밀린다 — 종가가 닿는 날 적중) / `close_at_expiry`(만기 종가 하나로 판정).
+  - `prob`: 50~95 정수. 실제로 맞을 확률을 정직하게 적는다(Brier 점수로 확률의 정직성도 채점된다).
+  - `line_id`(선택): 사용자 선에 걸린 주장이면 그 선의 id. 이때만 휩쏘 규칙(종가 1일 이탈 뒤 다음 거래일 복귀)이 적용된다.
+  - **같은 종목·같은 만기 주장은 하나만:** 같은 방향이면 옛 주장이 '대체'(성적 제외), 반대 방향이면 옛 주장이 '틀림(조기 오답)'으로 닫힌다.
+  - **이미 안전한 쪽에 멀리 떨어진 '지킨다' 주장은 내지 않는다.** `update_ledger.py`가 z = |ln(오늘 종가/기준가)| ÷ (20일 변동성 × √만기까지 거래일)을 계산해 `ledger.claim_easy_check`에 남긴다(2.0 넘으면 '너무 쉬움' 표시, 사용자 승인 뒤 자동 거절).
+  - 상대 강도·뉴스·정책처럼 한 종목 종가로 못 재는 생각은 주장이 아니라 `strong_opinions`나 시나리오 설명에 쓴다.
 - `data/ledger.json`의 모든 활성 시나리오·가설에 대해 3단계 스트레스 테스트를 의무 실행한다:
   - **Tier A (사소한 뉴스):** 상태 유지 + 짧은 `reference_note`.
   - **Tier B (반대 증거 등장):** `counter_evidence` 누락 금지 + 구체적 1차 데이터 `rebuttal` + `break_trigger` 필수. 2차 미검증 소문은 `alert: true`.

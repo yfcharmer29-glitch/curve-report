@@ -198,16 +198,20 @@
       "line_id": "ln_a77d", "ticker": "PANW", "type": "zone", "role": "지지/방어 박스",
       "thesis_id": "TH_CYBER", "whipsaw_rule": "1일 내 복귀 시 휩쏘, 2일 연속 종가 이탈 시 철회",
       "box_state": "WHIPSAW_RECOVERED", "box_state_label": "휩쏘 방어(유동성 스윕 복귀)",
-      "status": "휩쏘 방어 — 박스 하단 장중 이탈 후 종가 복귀", "distance_pct": 1.2
+      "status": "휩쏘 방어 — 박스 하단 장중 이탈 후 종가 복귀",
+      "distance_pct": 1.2, "distance_basis": "top", "box_pos_pct": null
     }
   ],
-  "predictions": [
-    { "id": "pr_001", "ticker": "NVDA", "claim": "종가 기준 $175 위 유지", "prob": 70,
-      "made": "2026-11-20", "expires": "2026-12-20", "auto_grade": true, "result": "진행중" }
+  "signals": [
+    { "key": "credit", "label": "신용", "state": "좋아지는 중", "light": "yellow", "sub": "HYG/IEF 0.7712",
+      "value": 0.7712, "rule": "…", "source": "collect.py", "asof": "2026-12-10", "basis_asof": "2026-12-10" }
   ],
-  "track_record": { "graded": 7, "hit": 5 }
+  "signal_stage": { "asof": "2026-12-10", "stage": "대기", "turned": 0, "credit_worsening": false }
 }
 ```
+
+- `distance_pct`: 박스·채널·삼각형은 위면 상단 기준, 아래면 하단 기준, 안이면 0이고 `box_pos_pct`(하단 0% ~ 상단 100%)로 위치를 줘요. `distance_basis` = `top`/`bottom`/`inside`. 수평선·추세선은 선 기준.
+- `signals`: 매일 `collect.py`가 계산(`source: "collect.py"`, `asof` = `market_date`). 불빛: 나빠지는 중 = red, 돌아섬 = green, 그 밖 = yellow. 예측 장부(`predictions`·`track_record`)는 2026-12-12부터 facts에 없어요 → `ledger.json` 참고.
 
 ### 판정 규칙 (Python이 계산)
 
@@ -320,22 +324,32 @@
   ],
   "claims": [
     {
-      "id": "CL_20261202_01",
-      "thesis_id": "TH_MACRO_MAIN",
-      "made_at": "2026-12-01",
-      "claim": "SMH는 반등 고점 $480 저항 아래서 재밀림, 보안·실적 AI가 상대적 방어",
-      "grade": "적중",
-      "grade_date": "2026-12-02",
-      "evidence": "SMH -2.5%(455.42) 재하락, ABNB 보합·보안주 추세 생존"
+      "id": "CL_20261210_01",
+      "thesis_id": "TH_MAIN_CYBER",
+      "made_at": "2026-12-10",
+      "claim": "12/18 종가까지 PANW는 사용자 지지 박스 상단($412.00) 위에서 추세를 지켜낸다",
+      "ticker": "PANW", "level": 412.0, "direction": "above",
+      "grade_rule": "hold_until_expiry", "expires": "2026-12-18", "prob": 65, "line_id": "ln_panw_box",
+      "grade": "진행 중", "grade_date": null, "graded_by": "python", "scored": true, "easy_z": 1.12,
+      "evidence": "12/10 종가 439.12 · 기준 412.00 위 유지 중 (+6.58%) · 만기 12/18",
+      "judge_note": "판정관이 적은 근거(메모로만)"
     }
   ],
-  "scorecard": { "graded": 5, "hit": 4, "whipsaw_defended": 1, "invalidated": 0, "hit_rate_pct": 80.0 },
+  "scorecard": {
+    "graded": 6, "hit": 4, "whipsaw_defended": 1, "wrong_invalidated": 1, "in_progress": 9, "excluded": 3,
+    "hit_rate_pct": 83.3, "strict_hit_rate_pct": 66.7, "brier": 0.18, "brier_n": 2, "small_sample": true,
+    "label": "적중률 83% (6건 중 5건 · 휩쏘 포함 1건) · Brier 0.18(확률 있는 2건) · 표본 부족 · 참고용",
+    "graded_by": "python"
+  },
+  "rejected_claims": [{ "id": "CL_…", "reason": "필수 칸 없음: prob", "asof": "2026-12-11" }],
+  "claim_easy_check": { "threshold_z": 2.0, "reject_enabled": false, "rows": [] },
   "exclusivity_check": { "passed": true, "active_main": 1, "active_sub": 3, "active_watch_axis": 1, "conflicts": [] },
   "scope_check": { "passed": true, "checked_links": 11, "mismatches": [] },
   "active": []
 }
 ```
 
+- **핵심 주장 채점 (2026-12-12~):** 채점·성적은 `scripts/claims_grader.py`가 종가로만 한다. 새 주장은 `ticker`·`level`·`direction`·`expires`·`prob`·`grade_rule`이 모두 있어야 받는다. 정답 장부는 `ledger.json` 하나이고, 이사 전 예측(`facts.predictions`·`track_record`)은 `ledger_archive.json`의 `legacy_predictions`에 보관만 한다. 화면·글쓴이는 `ledger.scorecard`만 읽는다.
 - **역할 슬롯 분리 (`MAIN` · `SUB` · `WATCH_AXIS`):**
   - `MAIN`(최대 1개)·`SUB`(최대 3개)은 실제 방향성(`LONG` 또는 `SHORT`)이 선 활성 시나리오에만 배정해요.
   - 직접 진입 후보 없이 온도계·대기주만 추적하는 `NEUTRAL` 묶음(예: `TH_SUB_SEMI_WAIT`)은 `role: "WATCH_AXIS"`(관망 축)로 분리해 `SUB` 슬롯을 점유하지 않게 해요.

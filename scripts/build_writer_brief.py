@@ -395,7 +395,27 @@ def build_context(mode: str, asof: str = None):
         },
     }
 
+    # 핵심 주장은 글을 쓰기 전에 오늘 종가로 미리 기계 채점해 넘겨요 (2026-12-12).
+    # update_ledger.py가 글 뒤에 같은 입력으로 같은 채점을 하므로, 글과 장부의 채점이 어긋나지 않아요.
+    try:
+        import sys as _sys
+        _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import claims_grader
+        ledger = copy.deepcopy(ledger)
+        md = facts_raw.get("market_date") or facts_raw.get("market_asof") or asof
+        pre = claims_grader.ingest_and_grade(
+            ledger.setdefault("claims", []), (judge_raw or {}).get("daily_claim_grading") or [],
+            claims_grader.load_price_map(BUNDLE_PATH, facts_raw), md, lines_doc, made_default=md)
+        ledger["scorecard"] = claims_grader.compute_scorecard(ledger["claims"])
+        if pre["rejected"]:
+            print(f"[경고] 판정관 새 주장 {len(pre['rejected'])}건이 숫자 칸 부족 등으로 장부에 못 들어가요: " + "; ".join(f"{r['id']} {r['reason']}" for r in pre["rejected"]))
+    except Exception as e:
+        pre = {"rejected": []}
+        print(f"[경고] 주장 미리 채점 실패 — 어제 장부 값으로 진행: {e}")
+
     bounded_ledger = build_bounded_ledger(ledger, archive, asof)
+    bounded_ledger["claims_rejected_today"] = pre.get("rejected") or []
+    bounded_ledger["claims_grading_rule"] = "채점은 Python이 종가로만 함(claims_grader.py). 글은 이 표의 grade·evidence·scorecard.label을 그대로 옮기고 다르게 쓰지 않는다. 받지 않은 주장(claims_rejected_today)은 오늘의 주장으로 쓰지 않는다."
     # 주간 facts에 방금 채점된 주간 예측이 있으면 최신 채점 결과로 우선 반영
     facts_lr = facts_raw.get("ledger_review") or {}
     facts_wpreds = facts_lr.get("weekly_predictions")

@@ -465,19 +465,33 @@
     return { ...h, st, pnl, checks, warns, lineCount: myLines.length, protectOn: pnl >= 10 };
   }
 
+  // 예측 채점표 = 장부(ledger.json)의 핵심 주장 하나만 봐요. 성적은 Python이 계산한 LEDGER.scorecard 그대로 (2026-12-12)
   function predictions() {
-    const list = S.FACTS_STATIC.predictions.map(p => {
+    const L = S.LEDGER || {};
+    const sc = L.scorecard || {};
+    const list = (L.claims || []).map(c => {
       let live = null;
-      if (p.result === '진행중' && p.auto_grade && S.BARS[p.ticker]) {
-        const c = stockStats(p.ticker).close;
-        const ok = p.dir === 'above' ? c > p.level : c < p.level;
-        live = ok ? '현재 충족 중' : '현재 미충족';
+      if (c.grade === '진행 중' && c.level != null && c.ticker && S.BARS[c.ticker]) {
+        const cl = stockStats(c.ticker)?.close;
+        if (cl != null) live = (c.direction === 'above' ? cl >= c.level : cl <= c.level) ? '현재 기준 충족' : '현재 기준 미충족';
       }
-      return { ...p, live };
+      const ruleText = { hold_until_expiry: '만기까지 지킴', touch_by_expiry: '만기 전 닿음', close_at_expiry: '만기 종가', manual: '수동(성적 제외)' }[c.grade_rule] || '';
+      return {
+        ticker: c.ticker || '-', claim: c.claim || '', prob: c.prob, expires: c.expires || '-',
+        result: c.grade || '진행 중', memo: c.evidence || c.manual_reason || '', live, ruleText,
+        scored: c.scored !== false && c.grade !== '대체', auto_grade: c.graded_by === 'python',
+      };
     });
-    const graded = list.filter(p => p.result !== '진행중');
-    const hit = graded.filter(p => p.result === '적중').length;
-    return { list, graded: graded.length, hit, rate: graded.length ? hit / graded.length * 100 : null, smallSample: graded.length < 20 };
+    return {
+      list,
+      graded: sc.graded || 0,
+      hit: (sc.hit || 0) + (sc.whipsaw_defended || 0),
+      whipsaw: sc.whipsaw_defended || 0,
+      rate: (sc.hit_rate_pct == null) ? null : sc.hit_rate_pct,
+      brier: sc.brier,
+      label: sc.label || '',
+      smallSample: sc.small_sample !== false,
+    };
   }
 
   function invalidationText(inv, lines, ticker) {

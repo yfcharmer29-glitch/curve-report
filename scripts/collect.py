@@ -677,14 +677,35 @@ def compute_signals(macro_atlas, bars_map, market_date, ledger_doc, prev_signals
     """신용·큰손·연준·주문 네 신호와 단계를 계산해요. 데이터 날짜가 기준일보다 이르면 basis_asof로 밝혀요."""
     sigs = []
 
-    # 1) 신용: 하이일드 가산금리(FRED, % 단위) — 60일 고점 대비 bp
+    # 1) 신용: 하이일드 가산금리(FRED, % 단위) — 60일 고점 대비 bp.
+    #    FRED 값이 기준일보다 이르면(보통 하루 늦음) 당일 HYG÷IEF로 판정해요 (지시서 2-2).
+    #    HYG÷IEF 문턱은 가산금리 문턱을 HYG 듀레이션 약 3.7년으로 환산한 임시값: 30bp≈1.1%, 15bp≈0.55%, 3bp≈0.11%.
     it, h = _hist(macro_atlas, "hy_oas")
     vals = [v for _, v in h][-60:]
-    hyg = bars_map.get("HYG/IEF") or []
-    hyg_note = ""
-    if len(hyg) >= 2:
-        hyg_note = f" · 당일 HYG/IEF {(hyg[-1]['close'] / hyg[-2]['close'] - 1) * 100:+.2f}% ({hyg[-1]['time'][5:].replace('-', '/')})"
-    if vals:
+    oas_now = vals[-1] if vals else None
+    oas_tag = f"가산금리 {oas_now:.2f}% ({h[-1][0][5:].replace('-', '/')} 기준)" if vals else "가산금리 없음"
+    hyg = [b for b in (bars_map.get("HYG/IEF") or []) if (b.get("time") or "") <= market_date]
+    rc = [b["close"] for b in hyg][-60:]
+    use_ratio = bool(hyg) and hyg[-1]["time"] == market_date and len(rc) >= 40 and (not vals or h[-1][0] < market_date)
+    if use_ratio:
+        cur, lo = rc[-1], min(rc)
+        ma20 = sum(rc[-20:]) / 20
+        up = (cur / lo - 1) * 100
+        if (oas_now is not None and oas_now >= 5.0) or up <= 0.11:
+            st = "나빠지는 중"
+        elif up > 1.1 and cur > ma20:
+            st = "돌아섬"
+        elif up > 0.55:
+            st = "좋아지는 중"
+        else:
+            st = "보통"
+        day = (rc[-1] / rc[-2] - 1) * 100 if len(rc) >= 2 else 0.0
+        sigs.append({"key": "credit", "label": "신용", "state": st,
+                     "sub": f"HYG/IEF {cur:.4f} ({day:+.2f}%)",
+                     "note": f"60일 저점보다 {up:+.2f}% · 20일 평균 {ma20:.4f} · {oas_tag}",
+                     "value": round(cur, 4), "basis_asof": hyg[-1]["time"], "basis": "HYG/IEF",
+                     "rule": "당일 HYG÷IEF로 판정(임시 환산값): 돌아섬 = 60일 저점보다 1.1% 넘게 오르고 20일 평균 위 / 좋아지는 중 = 0.55% 넘게 / 나빠지는 중 = 저점에서 0.11% 안 또는 가산금리 5% 이상"})
+    elif vals:
         cur, hi = vals[-1], max(vals)
         ma20 = sum(vals[-20:]) / min(20, len(vals))
         off_bp = (hi - cur) * 100
@@ -698,11 +719,11 @@ def compute_signals(macro_atlas, bars_map, market_date, ledger_doc, prev_signals
             st = "보통"
         sigs.append({"key": "credit", "label": "신용", "state": st,
                      "sub": f"가산금리 {cur:.2f}%",
-                     "note": f"60일 고점 {hi:.2f}%보다 {off_bp:.0f}bp 아래 · 20일 평균 {ma20:.2f}%{hyg_note}",
-                     "value": round(cur, 3), "basis_asof": h[-1][0],
+                     "note": f"60일 고점 {hi:.2f}%보다 {off_bp:.0f}bp 아래 · 20일 평균 {ma20:.2f}%",
+                     "value": round(cur, 3), "basis_asof": h[-1][0], "basis": "HY OAS",
                      "rule": "돌아섬: 60일 고점보다 30bp 넘게 내려오고 20일 평균 아래 / 좋아지는 중: 15bp 넘게 / 나빠지는 중: 고점에서 3bp 안 또는 5% 이상"})
     else:
-        sigs.append({"key": "credit", "label": "신용", "state": "자료 없음", "sub": "가산금리 없음", "note": "하이일드 가산금리를 못 받았어요", "basis_asof": None, "rule": ""})
+        sigs.append({"key": "credit", "label": "신용", "state": "자료 없음", "sub": "가산금리 없음", "note": "하이일드 가산금리·HYG/IEF를 못 받았어요", "basis_asof": None, "rule": ""})
 
     # 2) 큰손(수급): SMH 종가
     smh = [b for b in (bars_map.get("SMH") or []) if (b.get("time") or "") <= market_date]
