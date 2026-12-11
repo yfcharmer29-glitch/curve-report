@@ -13,7 +13,7 @@
   close_at_expiry    만기 종가 하나로만 판정.
   manual             숫자로 못 재는 옛 주장(이사분). 새 주장에는 쓸 수 없어요.
 
-너무 쉬운 주장(임시값 · 사용자 승인 전까지 끔)
+너무 쉬운 주장(임시값 · 2026-12-12 사용자 승인으로 켬)
   z = |ln(기준일 종가 / 기준가)| ÷ (σ20 × √n),  σ20 = 최근 20거래일 일간 로그수익률 표준편차, n = 만기까지 거래일 수
   이미 안전한 쪽에 있는 '지킨다·머문다' 주장인데 z > EASY_Z 이면 REJECT_EASY=True일 때 받지 않아요.
 """
@@ -25,8 +25,8 @@ import re
 
 REQUIRED_FIELDS = ("ticker", "level", "direction", "expires", "prob", "grade_rule")
 NEW_RULES = ("hold_until_expiry", "touch_by_expiry", "close_at_expiry")
-EASY_Z = 2.0          # 임시값 (2026-12-12 사용자 승인: 표 확인 뒤 켬)
-REJECT_EASY = False   # 사용자가 표를 보고 승인하면 True로
+EASY_Z = 2.0          # 임시값 · 2026-12-12 사용자 승인(표 확인 뒤 켬)
+REJECT_EASY = True    # 2026-12-12 사용자 승인으로 켬
 HIT = "적중"
 WHIP = "휩쏘 방어"
 WRONG = "틀림·철회"

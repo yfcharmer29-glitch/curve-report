@@ -679,7 +679,7 @@ def compute_signals(macro_atlas, bars_map, market_date, ledger_doc, prev_signals
 
     # 1) 신용: 하이일드 가산금리(FRED, % 단위) — 60일 고점 대비 bp.
     #    FRED 값이 기준일보다 이르면(보통 하루 늦음) 당일 HYG÷IEF로 판정해요 (지시서 2-2).
-    #    HYG÷IEF 문턱은 가산금리 문턱을 HYG 듀레이션 약 3.7년으로 환산한 임시값: 30bp≈1.1%, 15bp≈0.55%, 3bp≈0.11%.
+    #    HYG÷IEF 문턱은 가산금리 문턱을 HYG 듀레이션 약 3.7년으로 환산한 임시값(2026-12-12 사용자 승인): 30bp≈1.1%, 15bp≈0.55%, 3bp≈0.11%.
     it, h = _hist(macro_atlas, "hy_oas")
     vals = [v for _, v in h][-60:]
     oas_now = vals[-1] if vals else None
