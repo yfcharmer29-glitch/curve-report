@@ -74,6 +74,74 @@ FRED_SERIES = [
     "BAMLH0A0HYM2", "WALCL", "WTREGEN", "RRPONTSYD", "T10YIE", "ICSA",
 ]
 
+# ---------- 기준일(미국장 마감일) 계산 · 2026-12-12 수정 ----------
+# 예전에는 선물·매크로 날짜 중 가장 늦은 날을 기준일로 잡아서, 거의 24시간 도는 선물이
+# 다음 날 새벽 봉을 만들면 기준일 전체가 하루 앞서 나갔어요(12/10 마감판이 '12/11'로 저장됨).
+# 이제 기준일 = 미국 주식 ETF의 마지막 '완성된' 일봉 날짜이고, 모든 시리즈를 그날에서 잘라요.
+SESSION_REF_SYMS = ("SPY", "RSP", "SMH", "IGV", "XLY", "XLP")  # 주식 정규장 달력을 그대로 따르는 ETF
+FUTURES_SYMS = ("NQ=F", "ES=F", "RTY=F", "YM=F")
+SESSION_CLOSE_ET = (16, 30)  # 16:00 마감 뒤 30분이 지나야 그날 봉을 '완성'으로 봐요
+
+
+def _nth_sunday_utc(year: int, month: int, n: int, hour_utc: int) -> datetime.datetime:
+    d = datetime.datetime(year, month, 1, hour_utc, tzinfo=datetime.timezone.utc)
+    shift = (6 - d.weekday()) % 7  # 첫 일요일까지
+    return d + datetime.timedelta(days=shift + 7 * (n - 1))
+
+
+def us_eastern_now(now_utc: datetime.datetime = None) -> datetime.datetime:
+    """미국 동부 시각(서머타임 반영, tz 없는 값). Windows에서 tzdata 없이도 돌게 직접 계산해요."""
+    now_utc = now_utc or datetime.datetime.now(datetime.timezone.utc)
+    y = now_utc.year
+    dst_start = _nth_sunday_utc(y, 3, 2, 7)   # 3월 둘째 일요일 02:00 EST = 07:00 UTC
+    dst_end = _nth_sunday_utc(y, 11, 1, 6)    # 11월 첫째 일요일 02:00 EDT = 06:00 UTC
+    offset = -4 if dst_start <= now_utc < dst_end else -5
+    return (now_utc + datetime.timedelta(hours=offset)).replace(tzinfo=None)
+
+
+def kst_today_iso(now_utc: datetime.datetime = None) -> str:
+    """한국 날짜(발행일 계산용)."""
+    now_utc = now_utc or datetime.datetime.now(datetime.timezone.utc)
+    return (now_utc + datetime.timedelta(hours=9)).date().isoformat()
+
+
+def last_complete_session_date(bars, now_et: datetime.datetime):
+    """일봉 목록에서 '완성된' 마지막 날짜. 오늘(동부) 봉은 16:30 전이면 장중이라 빼요."""
+    dates = sorted({b["time"][:10] for b in (bars or []) if b.get("time") and b.get("close") is not None})
+    if not dates:
+        return None
+    today_et = now_et.date().isoformat()
+    today_done = (now_et.hour, now_et.minute) >= SESSION_CLOSE_ET
+    for d in reversed(dates):
+        if d > today_et:
+            continue
+        if d == today_et and not today_done:
+            continue
+        return d
+    return None
+
+
+def resolve_market_date(series_map: dict, now_et: datetime.datetime):
+    """주식 ETF(SPY 우선) 중 처음 구해지는 '완성된 마지막 날'을 기준일로 써요."""
+    for sym in SESSION_REF_SYMS:
+        d = last_complete_session_date(series_map.get(sym), now_et)
+        if d:
+            return d, sym
+    return None, None
+
+
+def cut_bars(bars, cutoff: str):
+    """기준일까지의 봉(kept)과 그 뒤 봉(dropped)으로 나눠요."""
+    kept, dropped = [], []
+    for b in bars or []:
+        (kept if (b.get("time") or "")[:10] <= cutoff else dropped).append(b)
+    return kept, dropped
+
+
+def cut_points(points, cutoff: str):
+    """FRED 같은 {t, v} 시리즈를 기준일까지 잘라요."""
+    return [p for p in (points or []) if (p.get("t") or "")[:10] <= cutoff]
+
 
 def load_json(path, default=None):
     if not os.path.exists(path):
@@ -1161,6 +1229,10 @@ def sync_bundle_facts(macro_atlas, line_hits=None, futures_hits=None, market_dat
                     "unit": "$",
                     "dec": 2,
                 }
+        if market_date:
+            # 예전 실행이 남긴 '기준일 뒤' 봉(선물 새벽 봉 등)을 화면 묶음에서도 지워요.
+            for sym in list(bars_dict.keys()):
+                bars_dict[sym] = [b for b in bars_dict[sym] if (b.get("time") or "")[:10] <= market_date]
         ref_bars = bars_dict.get("ES=F") or bars_dict.get("NQ=F")
         if ref_bars:
             bundle["DATES"] = [b["time"] for b in ref_bars]
@@ -1175,10 +1247,24 @@ def main():
     parser = argparse.ArgumentParser(description="Curve Report v2.2 1단계 수집·계산관")
     parser.add_argument("--offline", action="store_true", help="외부 수집 없이 로컬 번들로 선 판정만 계산")
     parser.add_argument("--workbench-4y-only", action="store_true", help="차트 작업대 4년치 일봉(workbench_bars_4y.json)만 갱신")
+    parser.add_argument("--asof", default=None, help="재현 모드: 이 날짜(YYYY-MM-DD) 미국장 마감 기준으로 다시 계산해 out/replay_<날짜>/에만 저장 (data/·app/은 건드리지 않음)")
+    parser.add_argument("--allow-same-date", action="store_true", help="새 미국장 마감이 없어도(휴장 등) 같은 기준일로 다시 계산 — 사용자가 직접 지시할 때만")
     args = parser.parse_args()
+    if args.asof:
+        try:
+            datetime.date.fromisoformat(args.asof)
+        except ValueError:
+            sys.exit(f"[중단] --asof 날짜 형식이 잘못됐어요: {args.asof} (예: 2026-12-10)")
+        if args.offline or args.workbench_4y_only:
+            sys.exit("[중단] --asof는 --offline·--workbench-4y-only와 함께 쓸 수 없어요.")
 
     lines_doc = load_json(os.path.join(DATA_DIR, "lines.json"), {"lines": []})
     facts = load_json(os.path.join(DATA_DIR, "facts.json"), {})
+    prev_market_date = facts.get("market_date")
+    prev_report_date = facts.get("date")
+    kst_today = kst_today_iso()
+    market_date = None
+    futures_snapshot = {}
 
     bundle_bars = {}
     bundle_uni = {}
@@ -1201,16 +1287,25 @@ def main():
     replace_syms = set()
     track_d_candidates = []
     if args.offline:
-        bars_map = bundle_bars
+        # 오프라인은 새 시세가 없으니 기준일을 옮기지 않고, 그 뒤 봉만 잘라 내요.
+        market_date = prev_market_date
+        if not market_date:
+            sys.exit("[중단] 오프라인인데 data/facts.json에 market_date가 없어요.")
+        bars_map = {sym: cut_bars(bs, market_date)[0] for sym, bs in bundle_bars.items()}
         macro_atlas = facts.get("macro_atlas") or bundle_atlas
         yf_map = {}
         track_d_candidates = facts.get("track_d_candidates") or []
     else:
-        try:
-            track_d_candidates = fetch_track_d_candidates(limit_rank=30, min_mcap=20_000_000_000)
-        except Exception as e:
-            print(f"[경고] 트랙 D 스캐너 조회 실패: {e}", file=sys.stderr)
-            track_d_candidates = facts.get("track_d_candidates") or []
+        if args.asof:
+            # 트랙 D는 '지금' 거래대금 순위라 과거 날짜로 되돌릴 수 없어요 → 재현 모드에선 건너뜀.
+            track_d_candidates = []
+            print("[재현] 트랙 D 스캐너는 실시간 자료라 재현 불가 → 건너뛰어요.")
+        else:
+            try:
+                track_d_candidates = fetch_track_d_candidates(limit_rank=30, min_mcap=20_000_000_000)
+            except Exception as e:
+                print(f"[경고] 트랙 D 스캐너 조회 실패: {e}", file=sys.stderr)
+                track_d_candidates = facts.get("track_d_candidates") or []
 
         fred_map = {}
         with ThreadPoolExecutor(max_workers=6) as ex:
@@ -1252,6 +1347,46 @@ def main():
                 except Exception as e:
                     print(f"[경고] Yahoo {yf_s}({k}) 수집 실패: {e}", file=sys.stderr)
 
+        # ---- 기준일 결정: 주식 ETF의 마지막 '완성된' 일봉 (선물·원자재·코인 날짜는 보지 않음) ----
+        now_et = us_eastern_now()
+        if args.asof:
+            market_date = args.asof
+            has_session = any(
+                any((b.get("time") or "")[:10] == market_date for b in (yf_map.get(s) or bundle_bars.get(s) or []))
+                for s in SESSION_REF_SYMS
+            )
+            if not has_session:
+                sys.exit(f"[중단] {market_date}에는 미국 주식 ETF 일봉이 없어요(휴장일이거나 수집 실패).")
+            ref_sym = "asof"
+        else:
+            ref_map = {s: (yf_map.get(s) or bundle_bars.get(s)) for s in SESSION_REF_SYMS}
+            market_date, ref_sym = resolve_market_date(ref_map, now_et)
+            if not market_date:
+                sys.exit("[중단] 기준일을 정할 주식 ETF 시세(SPY·RSP·SMH·IGV·XLY·XLP)를 하나도 못 받았어요.")
+            if prev_market_date:
+                if market_date < prev_market_date:
+                    sys.exit(f"[중단] 새 기준일({market_date})이 직전 기준일({prev_market_date})보다 일러요. "
+                             f"시세 수집이 덜 됐을 수 있어요 — 아무것도 저장하지 않았어요.")
+                if market_date == prev_market_date and (prev_report_date or "") < kst_today and not args.allow_same_date:
+                    print(f"[건너뜀] 직전 실행({prev_report_date}) 뒤 새 미국장 마감이 없어요(기준일 {market_date} 그대로 · 휴장일 등). "
+                          f"같은 날짜 리포트를 덮어쓰지 않도록 아무것도 저장하지 않았어요.")
+                    sys.exit(3)
+        print(f"[기준일] {market_date} (근거: {ref_sym}, 지금 미국 동부 {now_et:%Y-%m-%d %H:%M})")
+
+        # ---- 모든 시리즈를 기준일에서 자름 · 기준일 뒤 선물 봉은 참고용 스냅샷으로만 따로 둠 ----
+        for src in (yf_map, bundle_bars):
+            for sym in list(src.keys()):
+                kept, dropped = cut_bars(src[sym], market_date)
+                src[sym] = kept
+                if sym in FUTURES_SYMS and dropped and sym not in futures_snapshot:
+                    last = dropped[-1]
+                    futures_snapshot[sym] = {
+                        "time": last.get("time"), "close": last.get("close"),
+                        "high": last.get("high"), "low": last.get("low"),
+                    }
+        for fid in list(fred_map.keys()):
+            fred_map[fid] = cut_points(fred_map[fid], market_date)
+
         # HYG/IEF 일봉 합성
         if "HYG" in yf_map and "IEF" in yf_map:
             hb = {b["time"]: b for b in yf_map["HYG"]}
@@ -1277,12 +1412,14 @@ def main():
 
         macro_atlas = build_macro_atlas(fred_map, yf_map)
         # FRED 일시 장애·주말 점검으로 일부 지표가 빠진 경우 직전 정상 지표로 보강해 16/16 유지
-        prev_atlas = facts.get("macro_atlas") or bundle_atlas
+        prev_atlas = None if args.asof else (facts.get("macro_atlas") or bundle_atlas)  # 재현 모드에선 미래 값이 섞이지 않게 보강 안 함
         if prev_atlas and macro_atlas and macro_atlas.get("count", 0) < 16:
             new_by_id = {it["id"]: it for it in (macro_atlas.get("items") or []) if it.get("id")}
             merged_items = []
             for pit in (prev_atlas.get("items") or []):
                 pid = pit.get("id")
+                if pid not in new_by_id and (pit.get("asof") or "") > market_date:
+                    continue  # 기준일보다 늦은 날짜의 옛 값은 보강에 쓰지 않음
                 merged_items.append(new_by_id.get(pid, pit))
             for nit in (macro_atlas.get("items") or []):
                 if nit.get("id") and not any(x.get("id") == nit["id"] for x in merged_items):
@@ -1292,6 +1429,13 @@ def main():
                 "count": len(merged_items),
                 "items": merged_items,
             }
+        # 지표마다 실제 날짜가 기준일보다 이르면(FRED는 보통 하루 늦음) '전날 값' 꼬리표를 달아요.
+        if macro_atlas:
+            macro_atlas["market_date"] = market_date
+            for it in macro_atlas.get("items") or []:
+                ia = (it.get("asof") or "")[:10]
+                it["is_stale"] = bool(ia) and ia < market_date
+                it["asof_tag"] = f"({ia[5:7]}/{ia[8:10]} 기준)" if it["is_stale"] else ""
         # 개별 종목 차트 선까지 모두 5상태 판독할 수 있도록 번들 시세 위에 전 종목 실시간 시세를 병합
         bars_map = {**bundle_bars}
         for sym, nb in yf_map.items():
@@ -1320,23 +1464,23 @@ def main():
     chart_line_signals = [build_chart_line_signal(h) for h in line_hits]
     futures_hits = [h for h in line_hits if h["ticker"] in ("NQ=F", "ES=F", "RTY=F", "YM=F")]
 
-    # 최신 미국장 마감일(market_date) 및 KST 발행일(date) 자동 갱신 (과거 날짜 덮어쓰기 방지!)
-    date_candidates = [
-        v.get("asof") for v in futures_summary.values() if isinstance(v, dict) and v.get("asof")
-    ]
-    if macro_atlas and macro_atlas.get("asof"):
-        date_candidates.append(macro_atlas["asof"])
-    if facts.get("market_date"):
-        date_candidates.append(facts["market_date"])
-    valid_dates = [d[:10] for d in date_candidates if isinstance(d, str) and len(d) >= 10]
-    latest_market_date = max(valid_dates) if valid_dates else datetime.date.today().isoformat()
-
-    kst_today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).date().isoformat()
+    # 기준일(market_date)은 위에서 주식 ETF의 마지막 완성 일봉으로 이미 정했어요.
+    # 발행일(date)은 한국 날짜: 보통 실행한 날, 재현 모드는 기준일 다음 날.
+    latest_market_date = market_date
     next_day = (datetime.date.fromisoformat(latest_market_date) + datetime.timedelta(days=1)).isoformat()
-    report_date = max(kst_today, next_day) if not args.offline else (facts.get("date") if (facts.get("date") or "") > latest_market_date else next_day)
+    if args.asof:
+        report_date = next_day
+    elif args.offline:
+        report_date = facts.get("date") if (facts.get("date") or "") > latest_market_date else next_day
+    else:
+        report_date = max(kst_today, next_day)
 
     facts["market_date"] = latest_market_date
     facts["date"] = report_date
+    facts["futures_snapshot"] = {
+        "note": "기준일 뒤에 생긴 선물 장 초반 봉이에요. 참고용이며 거리·국면·선 판정·차트 주석에 쓰지 않아요.",
+        "bars": futures_snapshot,
+    }
     if macro_atlas:
         facts["macro_atlas"] = macro_atlas
     # 신규 상장주(200일선 부재) 전용 지표 자동 계산
@@ -1357,6 +1501,18 @@ def main():
     facts["futures_line_hits"] = futures_hits
     facts["track_d_candidates"] = track_d_candidates
     facts["ipo_metrics"] = ipo_metrics
+
+    if args.asof:
+        # 재현 모드: 보관본·화면 묶음·작업대는 건드리지 않고 결과만 따로 저장
+        out_dir = os.path.join(ROOT, "out", f"replay_{args.asof}")
+        save_json(os.path.join(out_dir, "facts.json"), facts)
+        es = (futures_summary.get("ES=F") or {})
+        nq = (futures_summary.get("NQ=F") or {})
+        print(f"REPLAY OK: market_date={latest_market_date}, date={report_date}, "
+              f"ES=F {es.get('asof')} {es.get('close')}, NQ=F {nq.get('asof')} {nq.get('close')}, "
+              f"snapshot={list(futures_snapshot.keys())} → {os.path.relpath(out_dir, ROOT)}/facts.json")
+        return
+
     save_json(os.path.join(DATA_DIR, "facts.json"), facts)
 
     sync_bundle_facts(

@@ -32,3 +32,6 @@ __pycache__/
 *.pyc
 .DS_Store
 Thumbs.db
+
+# 5. 재현(--asof) 시험 출력 — 공개 저장소에 올리지 않음
+out/
