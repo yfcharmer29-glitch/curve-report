@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updated": "2026-12-11",
+  "updated": "2026-12-10",
   "target_range": [
     8,
     12
@@ -14,12 +14,12 @@
       "kill": "APP이 200일선($403.84)을 2거래일 연속 종가 이탈하거나 ABNB·U·PLTR이 동반 50일선을 깨면 철회해요.",
       "status": "유지",
       "since": "2026-12-08",
-      "asof": "2026-12-11",
+      "asof": "2026-12-10",
       "note": "APP(+0.31%, $438.37)이 폭락장을 역행해 200일선($404.14, +8.47%) 위 안착을 굳혔고 ABNB(+5.36%)·U(+13.32%) 모두 50일선 위 우위를 지켜 롱 축이 유지돼요(PLTR만 50일선 회복 대기 보류).",
       "alert": false,
       "replaced_from": "POWER",
       "last_stress_test": {
-        "date": "2026-12-11",
+        "date": "2026-12-10",
         "tier": "B",
         "status": "유지",
         "alert": false,
@@ -42,7 +42,7 @@
           "note": "[참고] U(+3.52%)·PLTR(+2.16%)·ABNB(+2.06%)·APP(+0.84%) 4종목이 모두 올라 50일선·200일선 위 롱 축 확장 흐름이 강화됐어요."
         },
         {
-          "date": "2026-12-11",
+          "date": "2026-12-10",
           "status": "유지",
           "tier": "B",
           "alert": false,
@@ -60,12 +60,12 @@
       "statement": "물가 때문에 금리를 올리는 중이라 현금이 이자를 준다. 먼 이익에 기대는 주식일수록 값이 깎인다.",
       "kill": "12/9 회의에서 동결하거나, 2년물 − 3개월물 금리 차이가 0 근처로 좁혀진다(멈춤 신호).",
       "status": "유지",
-      "since": "2026-12-11",
-      "asof": "2026-12-11",
+      "since": "2026-12-10",
+      "asof": "2026-12-10",
       "note": "연간 헤드라인 CPI(+3.7%)·근원 CPI(+2.9%)·주거비(+0.4% MoM)가 여전히 연준 목표(2.0%)를 크게 웃돌고 있고, fed_gap +0.40%p(2년물 4.78% − 3개월물 4.38%)도 멈춤 기준(+0.10%p 미만)과 멀어 연준의 2027년 ~4.6% 점도표 긴축 경로가 유효해요.",
       "alert": false,
       "last_stress_test": {
-        "date": "2026-12-11",
+        "date": "2026-12-10",
         "tier": "B",
         "status": "유지",
         "alert": false,
@@ -174,7 +174,7 @@
           "break_trigger": "fed_gap(2년물−3개월물)이 +0.10%p 아래로 축소되거나 연준 인사가 2027년 동결 전환을 공식 시사"
         },
         {
-          "date": "2026-12-11",
+          "date": "2026-12-10",
           "status": "유지",
           "tier": "B",
           "alert": false,
@@ -193,11 +193,11 @@
       "kill": "좋은 쪽: 하이일드 가산금리가 고점을 낮춘다. 나쁜 쪽: 500bp를 넘는다(긴 조정이 아니라 신용 사고).",
       "status": "유지",
       "since": "2026-12-01",
-      "asof": "2026-12-11",
+      "asof": "2026-12-10",
       "note": "전체 채권 시장은 평온하지만 AI 데이터센터 채권 가산금리만 최근 3개월 +118bp 벌어져, 자금 압박이 AI 증설 부채 고리에 집중된 구조가 유지되고 있어요.",
       "alert": false,
       "last_stress_test": {
-        "date": "2026-12-11",
+        "date": "2026-12-10",
         "tier": "A",
         "status": "유지",
         "alert": false,
@@ -284,7 +284,7 @@
           "note": "[참고] hy_oas가 3.60%(1M +26.0bp, 3M 85%, HYG/IEF 0.8365)를 기록해 신용 경색(500bp) 아래에서 고금리 부담이 지속되는 흐름과 일치해요."
         },
         {
-          "date": "2026-12-11",
+          "date": "2026-12-10",
           "status": "유지",
           "tier": "A",
           "alert": false,
@@ -300,11 +300,11 @@
       "kill": "SMH가 직전 반등 고점을 종가로 넘는다. 또는 펀드매니저 설문에서 반도체 비중이 중립 근처로 내려온다.",
       "status": "유지",
       "since": "2026-11-27",
-      "asof": "2026-12-11",
+      "asof": "2026-12-10",
       "note": "AVGO조차 장중 고점($345.70)에서 밀려 50일선($334.46) 아래 마감했고, SMH(-5.11% $413.49)는 사용자 목표선($480) 대비 -13.86%·200일선(-21.55%) 아래이며 smh_rs(58.78pt)도 3개월 3% 바닥권이라 기관의 반도체 비중 축소가 이어지고 있어요.",
       "alert": false,
       "last_stress_test": {
-        "date": "2026-12-11",
+        "date": "2026-12-10",
         "tier": "B",
         "status": "유지",
         "alert": false,
@@ -413,7 +413,7 @@
           "break_trigger": "SMH가 $480 목표선을 거래량 동반 2거래일 연속 종가 돌파 안착"
         },
         {
-          "date": "2026-12-11",
+          "date": "2026-12-10",
           "status": "유지",
           "tier": "B",
           "alert": false,
@@ -432,11 +432,11 @@
       "kill": "앞선 신호: aicredit의 나쁜 쪽(오라클·코어위브 CDS 새 고점, 네오클라우드 차입 실패, 연구소 투자 지연)이 나오면 약화. 깨짐: 대형 클라우드가 투자 계획을 깎는다. 또는 한국 반도체 수출·TSMC 월매출 증가율이 두 달 연속 둔화한다.",
       "status": "약화",
       "since": "2026-11-30",
-      "asof": "2026-12-11",
+      "asof": "2026-12-10",
       "note": "빅테크 자체 ASIC 주문은 살아 있으나 12/10 영국 Nscale의 앤트로픽 8GW 데이터센터 공사 일시 중단으로 네오클라우드·연구소 발주 및 자금 집행 지연 위험이 현실화됐고, 12/14 오라클 실적 검증도 남아 있어 '약화' 상태를 유지해요.",
       "alert": false,
       "last_stress_test": {
-        "date": "2026-12-11",
+        "date": "2026-12-10",
         "tier": "B",
         "status": "약화",
         "alert": false,
@@ -554,7 +554,7 @@
           "break_trigger": "대형 클라우드 4사 중 1곳 이상 CapEx 가이던스 축소 공시 또는 한국 반도체 수출·TSMC 월매출 2개월 연속 둔화"
         },
         {
-          "date": "2026-12-11",
+          "date": "2026-12-10",
           "status": "약화",
           "tier": "B",
           "alert": false,
@@ -573,11 +573,11 @@
       "kill": "신용 사고 쪽: 가산금리 500bp 돌파나 투자 계획 삭감. 타박상 쪽: SMH가 200일선을 되찾고 가산금리가 내려온다.",
       "status": "유지",
       "since": "2026-11-20",
-      "asof": "2026-12-11",
+      "asof": "2026-12-10",
       "note": "4대 선물이 모두 200일선(-3.84%~-8.97%) 아래로 밀렸으나 시장 확산도(breadth RSP/SPY 30.17pt)가 3개월 99%로 버티고 신규 실업수당(193.0K)·hy_oas(3.65%, 500bp 하회)가 전면 붕괴 선 아래라 선별 조정 판을 유지해요.",
       "alert": false,
       "last_stress_test": {
-        "date": "2026-12-11",
+        "date": "2026-12-10",
         "tier": "B",
         "status": "유지",
         "alert": false,
@@ -681,7 +681,7 @@
           "break_trigger": "hy_oas 500bp 돌파 또는 RSP/SPY 3개월 위치 50% 하회와 함께 Q4 이익 추정치 하향"
         },
         {
-          "date": "2026-12-11",
+          "date": "2026-12-10",
           "status": "유지",
           "tier": "B",
           "alert": false,
@@ -700,11 +700,11 @@
       "kill": "한 달 뒤에도 관심종목(실제로 버는 쪽)이 방어주 묶음과 시장보다 못하다. 또는 이들의 이익 추정치·전망이 꺾인다.",
       "status": "유지",
       "since": "2026-11-20",
-      "asof": "2026-12-11",
+      "asof": "2026-12-10",
       "note": "S&P 500 종목 95%가 떨어진 날에도 무부채 현금창출주 APP(+0.31% $438.37)이 상승 마감했고, PANW($439.12)는 박스 상단($412) 위 +9.51%, FTNT·ABNB·U는 50일선·200일선 정배열을 지켜 실제 현금창출주 선별 우위가 유지됐어요.",
       "alert": false,
       "last_stress_test": {
-        "date": "2026-12-11",
+        "date": "2026-12-10",
         "tier": "B",
         "status": "유지",
         "alert": false,
@@ -819,7 +819,7 @@
           "break_trigger": "PANW $390 박스 하단 2거래일 이탈 및 현금창출 플랫폼(APP·ABNB·U·PLTR) 동반 50일선 붕괴"
         },
         {
-          "date": "2026-12-11",
+          "date": "2026-12-10",
           "status": "유지",
           "tier": "B",
           "alert": false,
@@ -838,11 +838,11 @@
       "kill": "좋은 쪽: 조사가 혐의 없이 끝나거나 회사가 숫자를 다시 확인해 주고, 주가가 보도 전 수준을 되찾는다. 나쁜 쪽: 실적 정정이나 다른 회사로 조사가 번진다(판 가설 깨짐).",
       "status": "유지",
       "since": "2026-12-09",
-      "asof": "2026-12-11",
+      "asof": "2026-12-10",
       "note": "숫자 정정은 없었으나 10-Q 본문에서 재무보고 내부통제 '중요 취약점'과 SEC·DOJ·상무부·주정부 조사를 공식 시인했고 12/10 하원 정보위 기밀 청문회도 남아 있어 200일선($200.87, -33.88%) 아래 신뢰 의심을 유지해요.",
       "alert": false,
       "last_stress_test": {
-        "date": "2026-12-11",
+        "date": "2026-12-10",
         "tier": "A",
         "status": "유지",
         "alert": false,
@@ -932,7 +932,7 @@
           "break_trigger": "연방 조사 무혐의 종결 확인과 함께 NVDA가 50일선($188.96) 위를 종가로 회복"
         },
         {
-          "date": "2026-12-11",
+          "date": "2026-12-10",
           "status": "유지",
           "tier": "A",
           "alert": false,
@@ -948,11 +948,11 @@
       "kill": "좋은 쪽: TXN이 200일선을 종가로 되찾고 사흘 넘게 지킨다. 나쁜 쪽: 납기 단축·가격 인하나 주문 둔화가 아날로그 실적에 나온다.",
       "status": "유지",
       "since": "2026-11-24",
-      "asof": "2026-12-11",
+      "asof": "2026-12-10",
       "note": "TXN이 −3.4%로 50일선 아래로 내려왔어요. ADI는 수주/출하가 1을 넘지만 설비투자가 늘어 이익률 확인은 아직이에요.",
       "alert": false,
       "last_stress_test": {
-        "date": "2026-12-11",
+        "date": "2026-12-10",
         "tier": "A",
         "status": "유지",
         "alert": false,
@@ -990,7 +990,7 @@
           "note": "TXN이 −3.4%로 50일선 아래로 내려왔어요. ADI는 수주/출하가 1을 넘지만 설비투자가 늘어 이익률 확인은 아직이에요."
         },
         {
-          "date": "2026-12-11",
+          "date": "2026-12-10",
           "status": "유지",
           "tier": "A",
           "alert": false,
@@ -1005,12 +1005,12 @@
       "statement": "데이터센터는 공사비의 85~95%를 빚으로 지었고, 그 빚은 오픈AI·앤트로픽 같은 연구소가 내는 임차료에 기대 있다. 신용이 깨진다면 하이일드 전체보다 이 사슬(연구소 → 네오클라우드·데이터센터 빚 → 대형 클라우드 투자)에서 먼저 보인다.",
       "kill": "나쁜 쪽(앞당긴 무효 신호): 오라클·코어위브 CDS가 새 고점을 쓰거나, 네오클라우드가 차입·약정에 실패하거나, 연구소가 투자·임차를 늦춘다고 밝힌다 → 병목 논리를 한 단계 낮춤. 좋은 쪽: 두 CDS가 고점을 낮추고 연구소 자금 조달·앤트로픽 상장이 높은 값에 된다.",
       "status": "강화",
-      "since": "2026-12-11",
-      "asof": "2026-12-11",
+      "since": "2026-12-10",
+      "asof": "2026-12-10",
       "note": "12/10 영국 네오클라우드 Nscale이 앤트로픽($45B 임차) 8GW 웨스트버지니아 데이터센터 공사를 파이낸싱 지연과 엔비디아 보증 후퇴로 일시 중단하며 AI 부채 사슬 균열이 1차 출처로 공식 확인됐어요. 같은 날 CRWV(-6.41% $43.93)·ORCL(-2.61% $96.76)이 급락하고 hy_oas가 3.65%(3M 89%)로 벌어져 가설을 강화해요.",
       "alert": false,
       "last_stress_test": {
-        "date": "2026-12-11",
+        "date": "2026-12-10",
         "tier": "B",
         "status": "강화",
         "alert": false,
@@ -1082,7 +1082,7 @@
           "break_trigger": "CRWV($59.03)와 ORCL($122.97)이 50일선을 종가로 회복하고 hy_oas·CDS 스프레드가 동반 축소"
         },
         {
-          "date": "2026-12-11",
+          "date": "2026-12-10",
           "status": "강화",
           "tier": "B",
           "alert": false,
@@ -1101,11 +1101,11 @@
       "kill": "나쁜 쪽(강화): 팩트셋 S&P500 다음 분기 이익 추정치 하향이 평소보다 크고, 브리프 E-2장의 관찰 종목 추정치 내림이 올림보다 많아지며, 기업 가이던스 하향이 이어진다 → regime을 '이익이 꺾이는 하락'으로 바꿀지 따짐. 좋은 쪽(약화): 추정치가 버티거나 오르고 구리·유가가 바닥을 다진다.",
       "status": "유지",
       "since": "2026-11-30",
-      "asof": "2026-12-11",
+      "asof": "2026-12-10",
       "note": "관찰 종목 추정치는 5일 새 올림 3·내림 0이고, 4분기 가이던스도 긍정이 더 많아요. 꺾인 숫자는 아직 없어요.",
       "alert": false,
       "last_stress_test": {
-        "date": "2026-12-11",
+        "date": "2026-12-10",
         "tier": "A",
         "status": "유지",
         "alert": false,
@@ -1125,7 +1125,7 @@
           "note": "관찰 종목 추정치는 5일 새 올림 3·내림 0이고, 4분기 가이던스도 긍정이 더 많아요. 꺾인 숫자는 아직 없어요."
         },
         {
-          "date": "2026-12-11",
+          "date": "2026-12-10",
           "status": "유지",
           "tier": "A",
           "alert": false,
@@ -1140,12 +1140,12 @@
       "statement": "엔비디아 대표의 중국 첩보 의혹으로 의회와 주정부가 칩의 중국 유출과 수출 통제를 들여다본다. 회계 의심(trust)과는 다른 길로, 중국 매출·규제 비용·정책 위험을 통해 반도체 반등을 누를 수 있다.",
       "kill": "나쁜 쪽(강화): 의회 출석 뒤 수출 규제를 넓히는 법안·행정 조치, 거래 제한 명단 추가(메가스피드 등), 소환·과징금이 이어져 엔비디아·반도체 전망이 깎인다. 좋은 쪽(약화): 출석이 결론 없이 끝나고 추가 조치가 없다.",
       "status": "강화",
-      "since": "2026-12-11",
-      "asof": "2026-12-11",
+      "since": "2026-12-10",
+      "asof": "2026-12-10",
       "note": "12/10 미 하원 정보위 비공개 청문회에서 엔비디아 AI 칩의 중국 우회 유출이 '방첩 참사'로 규정됐고, 황 CEO가 해외 클라우드 직접 소유 모델 전환과 SEC·DOJ·상무부 중대 벌금 위험을 공식 인정해 규제 압박이 한층 강화됐어요.",
       "alert": false,
       "last_stress_test": {
-        "date": "2026-12-11",
+        "date": "2026-12-10",
         "tier": "B",
         "status": "강화",
         "alert": false,
@@ -1195,7 +1195,7 @@
           "note": "[참고] NVDA Form 10-Q에서 DOJ·상무부·SEC의 수출통제·대만 선적 조사가 명시됐고 12/10 하원 정보위 청문회가 대기 중이에요."
         },
         {
-          "date": "2026-12-11",
+          "date": "2026-12-10",
           "status": "강화",
           "tier": "B",
           "alert": false,
@@ -1214,11 +1214,11 @@
       "kill": "좋은 고점 갈래가 켜진 뒤 20거래일 동안 '금리 고점 후보' 묶음이 시장보다 못하면 약화. 나쁜 고점 갈래에서 이 묶음이 시장보다 크게 빠지면 이 가설의 전제(좋은/나쁜 고점 구분)가 맞은 것.",
       "status": "유지",
       "since": "2026-12-01",
-      "asof": "2026-12-11",
+      "asof": "2026-12-10",
       "note": "갈래는 '금리 고점 아님'이에요. 2년물이 한 달 +27bp로 4.86%라 금리 고점 후보는 관찰만 해요.",
       "alert": false,
       "last_stress_test": {
-        "date": "2026-12-11",
+        "date": "2026-12-10",
         "tier": "A",
         "status": "유지",
         "alert": false,
@@ -1232,7 +1232,7 @@
           "note": "갈래는 '금리 고점 아님'이에요. 2년물이 한 달 +27bp로 4.86%라 금리 고점 후보는 관찰만 해요."
         },
         {
-          "date": "2026-12-11",
+          "date": "2026-12-10",
           "status": "유지",
           "tier": "A",
           "alert": false,
@@ -1267,7 +1267,7 @@
       ],
       "status": "강화",
       "started_at": "2026-11-27",
-      "asof": "2026-12-11",
+      "asof": "2026-12-10",
       "days_active": 15,
       "box_state": "BREAKOUT_UP",
       "box_history": [
@@ -1293,7 +1293,7 @@
           "summary": "박스 상단 위 유지"
         },
         {
-          "date": "2026-12-11",
+          "date": "2026-12-10",
           "line_id": "ln_panw_box",
           "ticker": "PANW",
           "box_state": "BREAKOUT_UP",
@@ -1322,7 +1322,7 @@
           "note": "마이클 버리 공매도 공시 및 단기 차익실현(PANW -3.23%, FTNT -4.74%, CRWD -4.22%)에도 PANW($455.87)가 지지 박스 상단($412) 위 +13.68%를 방어해 BREAKOUT_UP 구조를 유지해요."
         },
         {
-          "date": "2026-12-11",
+          "date": "2026-12-10",
           "status": "강화",
           "note": "S&P 500 종목 95%가 하락한 12/10 폭락장에서도 PANW($439.12)가 지지 박스 상단($412) 위 +9.51%(BREAKOUT_UP)를 굳건히 지키고 FTNT(-2.51%)도 선방했어요(단, 50일선을 깬 CRWD는 WATCH_ONLY로 보수적 분리)."
         }
@@ -1364,7 +1364,7 @@
       "linked_chart_ids": [],
       "status": "유지",
       "started_at": "2026-12-07",
-      "asof": "2026-12-11",
+      "asof": "2026-12-10",
       "days_active": 5,
       "box_state": null,
       "box_history": [],
@@ -1385,7 +1385,7 @@
           "note": "FOMC 금리 인상일에도 U(+3.52%, $54.15)·PLTR(+2.16%, $188.41)·ABNB(+2.06%, $189.58)·APP(+0.84%, $437.00) 4종목이 동반 상승하며 현금창출 플랫폼 우위를 강화했어요."
         },
         {
-          "date": "2026-12-11",
+          "date": "2026-12-10",
           "status": "유지",
           "note": "APP(+0.31%)이 95% 하락장에서 역행 상승하고 ABNB·U가 정배열을 지켜 시나리오를 유지하되, 50일선($181.31)을 턱밑(-0.24%) 이탈한 PLTR은 WATCH_ONLY로 한 단계 낮춰 3종 정예로 추려요."
         }
@@ -1428,7 +1428,7 @@
       "linked_chart_ids": [],
       "status": "강화",
       "started_at": "2026-12-07",
-      "asof": "2026-12-11",
+      "asof": "2026-12-10",
       "days_active": 5,
       "box_state": null,
       "box_history": [],
@@ -1449,7 +1449,7 @@
           "note": "CRWV($30억 공모 납입 완료 +4.61%, $46.94)와 ORCL(+2.23%, $99.35)이 반등했으나 두 종목 모두 50일선(-20.48%, -19.21%)·200일선(-44.89%, -33.86%) 아래 약세 추세라 하방 관찰을 유지해요."
         },
         {
-          "date": "2026-12-11",
+          "date": "2026-12-10",
           "status": "강화",
           "note": "영국 Nscale의 앤트로픽($45B) 8GW 데이터센터 공사 일시 중단 보도와 함께 CRWV(-6.41%, $43.93)·ORCL(-2.61%, $96.76)이 동반 하락하고 hy_oas가 3.65%(3M 89%)로 벌어져 하방 시나리오를 강화해요."
         }
@@ -1485,7 +1485,7 @@
       ],
       "status": "유지",
       "started_at": "2026-11-27",
-      "asof": "2026-12-11",
+      "asof": "2026-12-10",
       "days_active": 15,
       "box_state": null,
       "box_history": [],
@@ -1511,7 +1511,7 @@
           "note": "MU(+11.11%) 급등과 장 마감 후 AVGO 호실적에도 SMH($435.76, +3.04%)가 사용자 돌파 목표선($480) 대비 -9.22% 아래이고 NVDA 10-Q 내부통제 취약점 공시가 겹쳐 관망 축을 유지해요."
         },
         {
-          "date": "2026-12-11",
+          "date": "2026-12-10",
           "status": "유지",
           "note": "AVGO(+1.99%) 역행에도 NVDA(-5.46%) 청문회 충격과 AMD(-6.94%)·MU(-3.97%)·SNDK(-8.86%) 급락으로 SMH(-5.11%, $413.49)가 목표선($480) 대비 -13.86% 아래로 더 밀려 관망 축을 유지해요."
         }
@@ -1529,18 +1529,18 @@
   ],
   "claims": [
     {
-      "id": "CL_20261211_02",
+      "id": "CL_20261210_02",
       "thesis_id": "TH_SUB_AI_DEBT_SHORT",
-      "made_at": "2026-12-11",
+      "made_at": "2026-12-10",
       "claim": "12/18 종가까지 CRWV는 50일선($58.17) 아래 약세 흐름을 벗어나지 못한다",
       "grade": "진행 중",
       "grade_date": null,
       "evidence": "12/10 Nscale 캠퍼스 중단 충격으로 CRWV가 -6.41%($43.93) 하락해 50일선(-24.48%) 아래에 있어 12/18까지 추적해요."
     },
     {
-      "id": "CL_20261211_01",
+      "id": "CL_20261210_01",
       "thesis_id": "TH_MAIN_CYBER",
-      "made_at": "2026-12-11",
+      "made_at": "2026-12-10",
       "claim": "12/18 종가까지 PANW는 사용자 지지 박스 상단($412.00) 위에서 추세를 지켜낸다",
       "grade": "진행 중",
       "grade_date": null,
@@ -1757,7 +1757,7 @@
       "upgrade_trigger": "이미 롱 후보(MAIN 대표주)",
       "downgrade_trigger": "사용자 지지 박스 하단($390) 2거래일 연속 종가 이탈 또는 차기 가이던스 하향 시 강등·철회",
       "industry": "Technology / Cybersecurity · Network Security",
-      "asof": "2026-12-11"
+      "asof": "2026-12-10"
     },
     {
       "symbol": "FTNT",
@@ -1770,7 +1770,7 @@
       "upgrade_trigger": "이미 롱 후보",
       "downgrade_trigger": "50일선($156.49) 2거래일 연속 종가 이탈 시 WATCH_ONLY 강등",
       "industry": "Technology / Cybersecurity · Network Security",
-      "asof": "2026-12-11"
+      "asof": "2026-12-10"
     },
     {
       "symbol": "CRWD",
@@ -1783,7 +1783,7 @@
       "upgrade_trigger": "50일선($243.31) 거래량 동반 종가 회복 안착 시 LONG_ACTIONABLE 복귀",
       "downgrade_trigger": "20일선($234.28) 종가 이탈 연장 및 200일선($185.10) 방향 추가 훼손 시 제외 검토",
       "industry": "Technology / Cybersecurity · Endpoint Security",
-      "asof": "2026-12-11"
+      "asof": "2026-12-10"
     },
     {
       "symbol": "ABNB",
@@ -1796,7 +1796,7 @@
       "upgrade_trigger": "이미 롱 후보",
       "downgrade_trigger": "50일선($174.70) 종가 이탈 및 예약 성장률 둔화 공시 시 WATCH_ONLY 강등",
       "industry": "Consumer Cyclical / Travel Platform · Online Lodging & Hospitality",
-      "asof": "2026-12-11"
+      "asof": "2026-12-10"
     },
     {
       "symbol": "U",
@@ -1809,7 +1809,7 @@
       "upgrade_trigger": "이미 롱 후보",
       "downgrade_trigger": "50일선($46.32) 2거래일 연속 종가 이탈 시 WATCH_ONLY 강등",
       "industry": "Technology / Real-Time 3D Engine & AdTech Gaming Platform",
-      "asof": "2026-12-11"
+      "asof": "2026-12-10"
     },
     {
       "symbol": "PWR",
@@ -1822,7 +1822,7 @@
       "upgrade_trigger": "12/11 종가로 $638.22 및 200일선($640.78) 위를 즉시 되찾아 WHIPSAW_RECOVERED 형성 후 3일 안착 시 재심사",
       "downgrade_trigger": "12/11 종가 기준 $638.22 아래 마감 확정(INVALIDATED) 시 즉시 PRUNE 강등",
       "industry": "Industrials / Engineering & Construction · North America Grid Power Infrastructure",
-      "asof": "2026-12-11"
+      "asof": "2026-12-10"
     },
     {
       "symbol": "CRWV",
@@ -1835,7 +1835,7 @@
       "upgrade_trigger": "이미 숏 후보",
       "downgrade_trigger": "50일선($58.17) 종가 회복 및 신용 스프레드 동반 축소 시 숏 시나리오 즉시 철회",
       "industry": "Technology / Neocloud · AI Data Center Cloud Infrastructure",
-      "asof": "2026-12-11"
+      "asof": "2026-12-10"
     },
     {
       "symbol": "ORCL",
@@ -1848,7 +1848,7 @@
       "upgrade_trigger": "이미 숏 후보",
       "downgrade_trigger": "50일선($122.16) 종가 회복 및 12/14 실적·CDS 동반 안정 시 숏 시나리오 즉시 철회",
       "industry": "Technology / Database & Cloud Data Center Infrastructure Software",
-      "asof": "2026-12-11"
+      "asof": "2026-12-10"
     },
     {
       "symbol": "ANT",
@@ -1861,7 +1861,7 @@
       "upgrade_trigger": "12/21 나스닥100 편입 소화·첫 분기 실적 확인 후 20일선($104.90) 안착 및 상장 고점($128.27) 돌파 시 LONG_ACTIONABLE 승격",
       "downgrade_trigger": "상장 첫날 종가($97.17) 종가 이탈 시 AI 모델 밸류에이션·인프라 조달 경계 상향",
       "industry": "Technology Services / Packaged Software · Frontier AI Model Lab",
-      "asof": "2026-12-11"
+      "asof": "2026-12-10"
     },
     {
       "symbol": "SPCX",
@@ -1874,7 +1874,7 @@
       "upgrade_trigger": "50일선($143.70) 거래량 동반 종가 돌파 및 발사·매출 가이던스 확인 시 LONG_ACTIONABLE 승격 검토",
       "downgrade_trigger": "20일선($135.73) 이탈 시 고밸류 성장주 경계 상향",
       "industry": "Communications / Specialty Telecommunications · Aerospace & Satellite Launch",
-      "asof": "2026-12-11"
+      "asof": "2026-12-10"
     },
     {
       "symbol": "SMH",
@@ -1887,7 +1887,7 @@
       "upgrade_trigger": "$480 돌파 목표선 거래량 동반 2거래일 종가 돌파 시 관망 축 종료·롱 전환 검토",
       "downgrade_trigger": "$410 및 최근 저점 이탈 시 AI 하드웨어 약세 심화",
       "industry": "ETF / Semiconductors Hardware",
-      "asof": "2026-12-11"
+      "asof": "2026-12-10"
     },
     {
       "symbol": "IGV",
@@ -1900,7 +1900,7 @@
       "upgrade_trigger": "50일선($103.59) 종가 돌파 및 일반 SaaS 실적 상향 확산 시 소프트웨어 전반 롱 확장",
       "downgrade_trigger": "200일선($95.55) 종가 이탈 시 AI 잠식·금리 압박 확산 경고",
       "industry": "ETF / Enterprise Software",
-      "asof": "2026-12-11"
+      "asof": "2026-12-10"
     },
     {
       "symbol": "NVDA",
@@ -1913,7 +1913,7 @@
       "upgrade_trigger": "연방 조사 처분 종결·매출 인식 명확화 및 50일선($186.90) 회복 시 재평가",
       "downgrade_trigger": "추가 수출 제재나 거액 과징금 확정 시 반도체 전반 하방 압력 확대",
       "industry": "Technology / Semiconductors · AI GPU",
-      "asof": "2026-12-11"
+      "asof": "2026-12-10"
     },
     {
       "symbol": "AVGO",
@@ -1926,7 +1926,7 @@
       "upgrade_trigger": "50일선($334.46) 및 200일선($366.92) 순차 종가 돌파 안착 시 LONG_ACTIONABLE 승격 검토",
       "downgrade_trigger": "실적 직전 저점($306.69) 이탈 시 빅테크 CapEx 피크 우려 재점화",
       "industry": "Technology / Semiconductors · Custom ASIC & Networking",
-      "asof": "2026-12-11"
+      "asof": "2026-12-10"
     },
     {
       "symbol": "MU",
@@ -1939,7 +1939,7 @@
       "upgrade_trigger": "12/17 실적 가이던스 상향 확인과 함께 200일선($790.97) 종가 돌파 안착 시 LONG_ACTIONABLE 승격 검토",
       "downgrade_trigger": "20일선($700.30) 재이탈 시 자사주 재료 소멸 경고",
       "industry": "Technology / Semiconductors · Memory & HBM",
-      "asof": "2026-12-11"
+      "asof": "2026-12-10"
     },
     {
       "symbol": "GEV",
@@ -1952,7 +1952,7 @@
       "upgrade_trigger": "50일선($847.40) 및 200일선($947.69) 회복 시 전력장비 재평가",
       "downgrade_trigger": "$680 이탈 시 전력 설비투자 피크아웃 경계 상향",
       "industry": "Industrials / Power Generation & Grid Equipment",
-      "asof": "2026-12-11"
+      "asof": "2026-12-10"
     },
     {
       "symbol": "ETN",
@@ -1965,7 +1965,7 @@
       "upgrade_trigger": "50일선($369.50) 및 200일선($394.15) 회복 시 승격 검토",
       "downgrade_trigger": "52주 저점 부근 이탈 시 전력기기 약세 연장",
       "industry": "Industrials / Electrical Equipment & Power Management",
-      "asof": "2026-12-11"
+      "asof": "2026-12-10"
     },
     {
       "symbol": "TXN",
@@ -1978,7 +1978,7 @@
       "upgrade_trigger": "200일선($270.25) 재안착 및 50일선($289.01) 종가 돌파 + 구리 반등 확인 시 승격 검토",
       "downgrade_trigger": "200일선 아래 연속 이탈 시 산업 경기 둔화 경계",
       "industry": "Technology / Semiconductors · Analog",
-      "asof": "2026-12-11"
+      "asof": "2026-12-10"
     },
     {
       "symbol": "DHI",
@@ -1991,7 +1991,7 @@
       "upgrade_trigger": "200일선($146.35) 회복 + 10년물 금리 4.7% 하향 안정 시 금리 고점 통과 수혜 심사",
       "downgrade_trigger": "$140 이탈 시 고금리 실물 타격 확산 경고",
       "industry": "Consumer Cyclical / Homebuilding & Construction",
-      "asof": "2026-12-11"
+      "asof": "2026-12-10"
     },
     {
       "symbol": "RCL",
@@ -2004,7 +2004,7 @@
       "upgrade_trigger": "1M RS +5% 이상 돌파 및 소비 확산 확인 시 LONG_ACTIONABLE 승격 검토",
       "downgrade_trigger": "50일선($306.06) 이탈 시 소비 둔화 경계",
       "industry": "Consumer Cyclical / Leisure Travel & Cruise Hospitality",
-      "asof": "2026-12-11"
+      "asof": "2026-12-10"
     },
     {
       "symbol": "OKTA",
@@ -2017,7 +2017,7 @@
       "upgrade_trigger": "50일선($203.97) 재돌파 및 20일선 지지 안착 시 LONG_ACTIONABLE 재심사",
       "downgrade_trigger": "직전 저점 및 200일선($140.11) 방향 추가 하락 시 PRUNE 전환",
       "industry": "Technology / Cybersecurity · Identity Security",
-      "asof": "2026-12-11"
+      "asof": "2026-12-10"
     },
     {
       "symbol": "EME",
@@ -2043,7 +2043,7 @@
       "upgrade_trigger": "이미 롱 후보(현금창출 플랫폼 선두)",
       "downgrade_trigger": "200일선($404.14) 2거래일 연속 종가 이탈 시 WATCH_ONLY 강등",
       "industry": "Technology / Mobile Advertising & AdTech Software Platform",
-      "asof": "2026-12-11"
+      "asof": "2026-12-10"
     },
     {
       "symbol": "PLTR",
@@ -2056,7 +2056,7 @@
       "upgrade_trigger": "50일선($181.31) 종가 회복 안착 시 LONG_ACTIONABLE 복귀",
       "downgrade_trigger": "20일선($169.52) 종가 이탈 시 PRUNE 또는 제외 검토",
       "industry": "Technology / Enterprise AI Software Platform",
-      "asof": "2026-12-11"
+      "asof": "2026-12-10"
     },
     {
       "symbol": "AMD",
@@ -2069,7 +2069,7 @@
       "upgrade_trigger": "200일선($444.73) 및 50일선($515.60) 회복 + SMH $480 돌파 동반 시 WATCH_ONLY 복귀",
       "downgrade_trigger": "$400 심리적 지지 이탈 시 반도체 약세 심화 신호",
       "industry": "Technology / Semiconductors · CPU & GPU",
-      "asof": "2026-12-11"
+      "asof": "2026-12-10"
     },
     {
       "symbol": "MPWR",
@@ -2082,7 +2082,7 @@
       "upgrade_trigger": "200일선($1,339.79) 위 3거래일 연속 안착 시 WATCH_ONLY 승격",
       "downgrade_trigger": "직전 저점($1,250대) 이탈 시 전력칩 반등 무산 경고",
       "industry": "Technology / Semiconductors · Analog Power Management",
-      "asof": "2026-12-11"
+      "asof": "2026-12-10"
     },
     {
       "symbol": "ICLR",
@@ -2266,7 +2266,7 @@
       "upgrade_trigger": "200일선 회복 및 EPS 이력 확보 + NAND 업황 반등 확인 시 재심사",
       "downgrade_trigger": "작업대 제외 유지",
       "industry": "Electronic Technology / Computer Peripherals · NAND Storage",
-      "asof": "2026-12-11"
+      "asof": "2026-12-10"
     },
     {
       "symbol": "WDC",
@@ -2565,19 +2565,19 @@
       "upgrade_trigger": "50일선($141.88) 종가 돌파 및 SMH $480 안착·200일선 데이터 축적 시 LONG_ACTIONABLE 승격 검토",
       "downgrade_trigger": "$120 지지선 이탈 시 HBM 수급 둔화 경계 상향",
       "industry": "Electronic Technology / Semiconductors · Memory & HBM",
-      "asof": "2026-12-11"
+      "asof": "2026-12-10"
     }
   ],
   "role_changes": [
     {
-      "date": "2026-12-11",
+      "date": "2026-12-10",
       "symbol": "PLTR",
       "from_role": "LONG_ACTIONABLE",
       "to_role": "WATCH_ONLY",
       "reason": "-4.00%($180.87) 하락으로 50일선($181.31)을 턱밑(-0.24%) 이탈해 50일선 재안착 확인까지 보수적으로 WATCH_ONLY로 낮춰요."
     },
     {
-      "date": "2026-12-11",
+      "date": "2026-12-10",
       "symbol": "CRWD",
       "from_role": "LONG_ACTIONABLE",
       "to_role": "WATCH_ONLY",

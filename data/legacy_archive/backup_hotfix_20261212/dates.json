@@ -1,0 +1,54 @@
+{
+  "updated": "2026-12-11",
+  "dates": [
+    {
+      "asof": "2026-12-11",
+      "report_date": "2026-12-12",
+      "label": "2026-12-11 마감",
+      "headline": "빚으로 짓던 AI가 먼저 흔들렸고, 현금 버는 곳만 버텼어요.",
+      "writer_model": "opus"
+    },
+    {
+      "asof": "2026-12-09",
+      "report_date": "2026-12-10",
+      "label": "2026-12-09 마감",
+      "headline": "금리는 올랐어도 돈은 현금 버는 플랫폼에 머물렀어요.",
+      "writer_model": "opus"
+    },
+    {
+      "asof": "2026-12-08",
+      "report_date": "2026-12-09",
+      "label": "2026-12-08 마감",
+      "headline": "전력 시공은 접고, 돈은 보안과 현금 플랫폼으로 모였어요.",
+      "writer_model": "opus"
+    },
+    {
+      "asof": "2026-12-07",
+      "report_date": "2026-12-08",
+      "label": "2026-12-07 마감",
+      "headline": "금리 결정을 앞두고 돈은 빚 없는 실적주로 숨었어요.",
+      "writer_model": "opus"
+    },
+    {
+      "asof": "2026-12-04",
+      "report_date": "2026-12-05",
+      "label": "2026-12-04 마감",
+      "headline": "반도체가 흔들린 날 돈은 비AI 실적으로 퍼졌어요.",
+      "writer_model": "neon"
+    },
+    {
+      "asof": "2026-12-03",
+      "report_date": "2026-12-04",
+      "label": "2026-12-03 마감",
+      "headline": "정부 경고가 보안주를 밀고, 금리는 반도체를 눌러요.",
+      "writer_model": "opus"
+    },
+    {
+      "asof": "2026-12-02",
+      "report_date": "2026-12-03",
+      "label": "2026-12-02 마감",
+      "headline": "반도체에서 빠진 돈이 보안과 정책 시공으로 옮겨 갔어요.",
+      "writer_model": "opus"
+    }
+  ]
+}
