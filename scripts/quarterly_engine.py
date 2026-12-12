@@ -429,7 +429,7 @@ def evaluate_condition(cond: dict, price_map: dict, fred_map: dict, axis_baskets
             if vol_info["threshold"] is not None:
                 near_by_vol = dist_log <= vol_info["threshold"]
 
-    near_by_streak = (not triggered) and (consec >= 1)
+    near_by_streak = (not triggered) and (consec >= 1)  # 사용자 12/12 승인: 돌파 1일차 무조건 근접 경보
     near_by_half = (not triggered) and (days_req >= 2) and (consec >= math.ceil(days_req / 2))
     is_near = bool((not triggered) and (near_by_streak or near_by_vol or near_by_half))
 
@@ -735,8 +735,18 @@ def evaluate_quarterly_daily(
                     "message": f"{pid} 승격 조건({res['id']}) 발동 — ACTIVE 유지, 다음 주간판에서 전환 판정",
                 })
 
+    # 사용자 12/12 승인: 데일리 맨 위 근접 경보 = ACTIVE 킬 근접 + 대기 플레이북 승격 근접만. 대기 킬 근접은 [분기 전망] 탭 전용.
+    final_active = st.get("active_id")
+    for a in near_alerts:
+        is_top = (a.get("playbook") == final_active and a.get("kind") == "kill_switch") or (
+            a.get("playbook") != final_active and a.get("kind") == "activation_trigger"
+        )
+        a["show_in_daily_top"] = bool(is_top)
+        a["scope"] = "daily_top" if is_top else "quarterly_tab_only"
+
     st["rationalization_alert"] = evaluate_rationalization_alert(q_doc, st, price_map, market_date)
     st["near_trigger_alerts"] = near_alerts
+    st["daily_top_near_alerts"] = [a for a in near_alerts if a.get("show_in_daily_top")]
     st["activation_alerts"] = act_alerts
     st["condition_snapshots"] = cond_snapshots
     st["last_evaluated"] = market_date
@@ -744,8 +754,9 @@ def evaluate_quarterly_daily(
 
 
 def compute_condition_threshold_table(q_doc: dict, price_map: dict, fred_map: dict, market_date: str) -> list:
-    """모든 킬·승격 조건에 대해 현재값·문턱·σ20·변동성 거리 문턱(σ20×√days)·근접 경보 여부를 표로 계산해요."""
+    """모든 킬·승격 조건에 대해 현재값·문턱·σ20·변동성 거리 문턱(σ20×√days)·근접 경보 여부·표시 범위(daily_top / quarterly_tab_only)를 표로 계산해요."""
     pub = str((q_doc.get("meta") or {}).get("published_at") or (q_doc.get("meta") or {}).get("draft_asof") or market_date)[:10]
+    active_id = next((p.get("id") for p in (q_doc.get("playbooks") or []) if p.get("state") == "ACTIVE"), None)
     axis_baskets = _build_axis_baskets(q_doc)
     rows = []
     for pb in (q_doc.get("playbooks") or []):
@@ -760,6 +771,7 @@ def compute_condition_threshold_table(q_doc: dict, price_map: dict, fred_map: di
             res = evaluate_condition(c, price_map, fred_map, axis_baskets, market_date, published_at=pub)
             vt = res.get("vol_threshold") or {}
             th_val = vt.get("threshold_pct") if vt.get("kind") == "price_log" else vt.get("threshold")
+            is_top = (pid == active_id and kind == "kill_switch") or (pid != active_id and kind == "activation_trigger")
             rows.append({
                 "playbook": pid,
                 "kind": kind,
@@ -778,6 +790,8 @@ def compute_condition_threshold_table(q_doc: dict, price_map: dict, fred_map: di
                 "triggered": res.get("triggered"),
                 "near": res.get("near"),
                 "near_reason": res.get("near_reason"),
+                "show_in_daily_top": bool(res.get("near") and is_top),
+                "scope": "daily_top" if is_top else "quarterly_tab_only",
             })
     return rows
 

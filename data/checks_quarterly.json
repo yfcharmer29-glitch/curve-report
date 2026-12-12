@@ -1,8 +1,8 @@
 {
   "quarter": "2027-Q1",
   "quarterly_path": "data\\quarterly\\2027-Q1.json",
-  "quarterly_sha256": "4a4fb4b32d4f7e45788208e3759d0d8c024d82a69264c737401c798f64b6c8ee",
-  "checked_at": "2026-12-12T12:44:30",
+  "quarterly_sha256": "443fdf0aafe783d405377d97eba9d5a5429a467f2ce661a3f15a1be4dd55f491",
+  "checked_at": "2026-12-12T13:07:51",
   "passed": true,
   "failures": []
 }

@@ -259,8 +259,13 @@ _CITE_ENTITY_ALIASES = [
     ("unity", ["unity"]),
     ("quanta", ["quanta", "pwr"]),
     ("nvidia", ["nvidia", "nvda", "엔비디아"]),
+    ("amd", ["amd", "advanced micro"]),
     ("micron", ["micron", "마이크론"]),
     ("oracle", ["oracle", "오라클"]),
+    ("procter_gamble", ["procter", "p&g", "프록터"]),
+    ("coca_cola", ["coca-cola", "coca cola", "코카콜라"]),
+    ("mckesson", ["mckesson", "맥케슨"]),
+    ("cardinal_health", ["cardinal health", "카디널"]),
     ("anthropic", ["anthropic", "앤트로픽"]),
     ("factset", ["factset", "팩트셋"]),
     ("blackrock", ["blackrock", "블랙록"]),
@@ -325,8 +330,8 @@ def _remap_footnotes_in_node(node, id_map: dict):
     return node
 
 
-def _normalize_story_blocks(blocks: list) -> list:
-    """Opus가 생성한 보조 블록 타입(act_header/subheading/table/axis_compare/market_vs_evidence/axis_card/axis_split/thermometers/thermometer_list/list/playbook_overview 등)을
+def _normalize_story_blocks(blocks: list, facts_doc: dict = None) -> list:
+    """Opus가 생성한 보조 블록 타입(act_header/subheading/table/axis_compare/market_vs_evidence/top_layer_rel_table/axis_card/axis_split/thermometers/thermometer_list/condition_table/obituary/premortem/probability_compare/list/playbook_overview 등)을
     report.js renderBlock()이 100% 렌더링하는 표준 블록(heading/paragraph/data_table/chart_single/callout/news_quote/macro_strip)으로 정규화."""
     out = []
     for b in (blocks or []):
@@ -372,7 +377,7 @@ def _normalize_story_blocks(blocks: list) -> list:
             if not nb.get("variant"):
                 tone = str(nb.get("tone") or "").lower()
                 nb["variant"] = "counterview" if tone == "neutral" else "redteam"
-            for junk in ("act", "order", "tone", "tag"):
+            for junk in ("act", "order", "tone", "tag", "citations"):
                 nb.pop(junk, None)
             out.append(nb)
         elif bt in ("news_quote", "stock_metrics"):
@@ -427,19 +432,52 @@ def _normalize_story_blocks(blocks: list) -> list:
                 "rows": rows,
             })
         elif bt in ("axis_compare", "market_vs_evidence"):
-            lbl = b.get("axis_label") or b.get("axis") or "핵심 축"
+            axes_items = b.get("axes") if isinstance(b.get("axes"), list) else [b]
+            for ax in axes_items:
+                if not isinstance(ax, dict):
+                    continue
+                lbl = ax.get("axis_label") or ax.get("axis") or "핵심 축"
+                out.append({
+                    "type": "data_table", "kind": "custom",
+                    "title": f"{lbl} — 시장이 믿는 것 vs 우리의 근거 vs 시장이 맞다면",
+                    "columns": ["구분", "내용"],
+                    "rows": [
+                        ["시장이 믿는 것", ax.get("market_believes", "")],
+                        ["우리의 근거", ax.get("our_evidence", "")],
+                        ["시장이 맞다면", ax.get("if_market_right", "")],
+                    ],
+                })
+        elif bt == "top_layer_rel_table":
+            raw_etf = (facts_doc or {}).get("top_layer_etf_rel") or {}
+            if isinstance(raw_etf, dict) and isinstance(raw_etf.get("rows"), list):
+                etf_map = {str(r.get("symbol")): r for r in raw_etf["rows"] if isinstance(r, dict) and r.get("symbol")}
+            elif isinstance(raw_etf, list):
+                etf_map = {str(r.get("symbol")): r for r in raw_etf if isinstance(r, dict) and r.get("symbol")}
+            else:
+                etf_map = raw_etf if isinstance(raw_etf, dict) else {}
+            syms = b.get("symbols") or list(etf_map.keys())
+            rows = []
+            for sym in syms:
+                rec = etf_map.get(sym) or {}
+                def _fmt_pp(v):
+                    return "-" if v is None else f"{v:+.2f}%p"
+                rows.append([
+                    sym,
+                    rec.get("label") or rec.get("name") or "",
+                    _fmt_pp(rec.get("ex_spy_1m")),
+                    _fmt_pp(rec.get("ex_spy_3m")),
+                    _fmt_pp(rec.get("ex_spy_6m")),
+                    _fmt_pp(rec.get("ex_spy_1y")),
+                ])
             out.append({
                 "type": "data_table", "kind": "custom",
-                "title": f"{lbl} — 시장이 믿는 것 vs 우리의 근거 vs 시장이 맞다면",
-                "columns": ["구분", "내용"],
-                "rows": [
-                    ["시장이 믿는 것", b.get("market_believes", "")],
-                    ["우리의 근거", b.get("our_evidence", "")],
-                    ["시장이 맞다면", b.get("if_market_right", "")],
-                ],
+                "title": b.get("title") or "최상위 섹터 · 스타일 ETF 상대수익표 (SPY 대비 %p)",
+                "caption": b.get("caption") or "",
+                "columns": ["ETF", "구분", "1M", "3M", "6M", "1Y"],
+                "rows": rows,
             })
         elif bt == "axis_card":
-            side = str(b.get("side") or "").strip()
+            side = str(b.get("side") or b.get("stance") or "").strip()
             name = str(b.get("name") or b.get("title") or "").strip()
             basket = [str(x) for x in (b.get("basket") or []) if x]
             head_txt = f"{name} ({' · '.join(basket)})" if basket else name
@@ -472,12 +510,72 @@ def _normalize_story_blocks(blocks: list) -> list:
                     rows.append([it.get("ticker", ""), it.get("value", ""), it.get("note", "")])
                 else:
                     rows.append([it.get("ticker", ""), it.get("note", "")])
+            pb_lbl = b.get("playbook") or b.get("playbook_id") or ""
             out.append({
                 "type": "data_table", "kind": "custom",
-                "title": b.get("title") or f"{b.get('playbook', '')} 핵심 온도계 (관찰 편입 권한 없음)",
+                "title": b.get("title") or f"{pb_lbl} 핵심 온도계 (관찰 편입 권한 없음)".strip(),
                 "columns": ["종목/지표", "현재값", "측정 대상 및 판독 기준"] if has_val else ["종목/지표", "측정 대상 및 판독 기준"],
                 "rows": rows,
             })
+        elif bt == "condition_table":
+            rows = []
+            for r in (b.get("rows") or []):
+                if isinstance(r, dict):
+                    rows.append([str(r.get("kind", "")), str(r.get("id", "")), str(r.get("text", ""))])
+                elif isinstance(r, list):
+                    rows.append([str(x) for x in r])
+            out.append({
+                "type": "data_table", "kind": "custom",
+                "title": b.get("title") or f"{b.get('playbook_id', '')} 조건표".strip(),
+                "columns": b.get("columns") or ["구분", "ID", "조건"],
+                "rows": rows,
+            })
+        elif bt == "obituary":
+            if b.get("title"):
+                out.append({"type": "heading", "text": str(b["title"])})
+            if b.get("intro"):
+                out.append({"type": "paragraph", "text": str(b["intro"])})
+            items = b.get("items") or []
+            if items:
+                rows = []
+                for it in items:
+                    if isinstance(it, dict):
+                        rows.append([str(it.get("id", "")), str(it.get("text", ""))])
+                    else:
+                        rows.append(["", str(it)])
+                out.append({
+                    "type": "data_table", "kind": "custom",
+                    "title": "즉시 종료 선언 조건",
+                    "columns": ["조건 ID", "종료 선언 내용"],
+                    "rows": rows,
+                })
+            if b.get("closing"):
+                out.append({"type": "paragraph", "text": str(b["closing"])})
+        elif bt == "premortem":
+            if b.get("title"):
+                out.append({"type": "heading", "text": str(b["title"])})
+            for para in (b.get("paragraphs") or []):
+                if para:
+                    out.append({"type": "paragraph", "text": str(para)})
+        elif bt == "probability_compare":
+            if b.get("title"):
+                out.append({"type": "heading", "text": str(b["title"])})
+            fin = b.get("final") or {}
+            rt = b.get("redteam") or {}
+            rows = []
+            for pid in ("BASE", "PIVOT", "STRESS"):
+                fv = fin.get(pid)
+                rv = rt.get(pid)
+                gap = f"{fv - rv:+d}%p" if isinstance(fv, (int, float)) and isinstance(rv, (int, float)) else "-"
+                rows.append([pid, f"{fv}%" if fv is not None else "-", f"{rv}%" if rv is not None else "-", gap])
+            out.append({
+                "type": "data_table", "kind": "custom",
+                "title": "최종 확률 vs 레드팀 추정",
+                "columns": ["플레이북", "최종 확률", "레드팀 추정", "차이"],
+                "rows": rows,
+            })
+            if b.get("text"):
+                out.append({"type": "paragraph", "text": str(b["text"])})
         elif bt == "milestone_ref":
             if b.get("text"):
                 out.append({"type": "paragraph", "text": b["text"]})
@@ -562,12 +660,12 @@ def merge_quarterly_outputs(quarter: str, facts_doc: dict, judge_final: dict, re
                 ths.append({
                     "ticker": ac["target"],
                     "axis_id": "MACRO_CREDIT",
-                    "note": f"자동 킬 기준({ac.get('id', '')}): 종가 {ac.get('level')} {'위' if ac.get('direction') == 'above' else '아래'} {ac.get('days')}거래일 연속 마감 시 {pb.get('id')} 중단.",
+                    "note": f"자동 킬 기준({ac.get('id', '')}): 종가 {ac.get('level')} {'위' if ac.get('direction') == 'above' else '아래'} {ac.get('days')}거래일 연속 마감 시 {pb.get('id')}를 중단해요.",
                 })
                 th_tks.add(tgt)
 
-    blocks_3a = _normalize_story_blocks(_remap_footnotes_in_node((acts_1_3 or {}).get("story_blocks") or [], map_3a))
-    blocks_3b = _normalize_story_blocks(_remap_footnotes_in_node((acts_4_5 or {}).get("story_blocks") or [], map_3b))
+    blocks_3a = _normalize_story_blocks(_remap_footnotes_in_node((acts_1_3 or {}).get("story_blocks") or [], map_3a), facts_doc=facts_doc)
+    blocks_3b = _normalize_story_blocks(_remap_footnotes_in_node((acts_4_5 or {}).get("story_blocks") or [], map_3b), facts_doc=facts_doc)
 
     # 00막 · 지난 분기 채점 (Python 생성)
     act00 = [
@@ -637,7 +735,9 @@ def merge_quarterly_outputs(quarter: str, facts_doc: dict, judge_final: dict, re
 
     meta = dict(judge_final.get("meta") or {})
     meta.setdefault("quarter", quarter)
-    meta.setdefault("published_at", facts_doc.get("market_date") or dt.date.today().isoformat())
+    if "published_at" not in meta:
+        meta["published_at"] = None if meta.get("status", "draft") == "draft" else (facts_doc.get("market_date") or dt.date.today().isoformat())
+    meta.setdefault("draft_asof", facts_doc.get("market_date") or dt.date.today().isoformat())
     meta.setdefault("revision", "v1")
     meta.setdefault("status", "draft")
     meta.setdefault("title", f"{quarter} 분기 전망")
@@ -655,6 +755,94 @@ def merge_quarterly_outputs(quarter: str, facts_doc: dict, judge_final: dict, re
         "citations": clean_cites,
         "writer_model": "opus",
         "writer_generated_at": dt.datetime.now().isoformat(timespec="seconds"),
+    }
+
+
+def _snapshot_playbook_core(doc: dict) -> dict:
+    """개정 기계 비교용 핵심 칸 스냅샷(probability, premise_tags/core_tags, long_axes[].basket, kill_switch, activation_trigger, milestones, EVENT expect)."""
+    snap = {}
+    for pb in (doc.get("playbooks") or []):
+        pid = pb.get("id")
+        if not pid:
+            continue
+        snap[f"{pid}.probability"] = pb.get("probability")
+        mp = pb.get("macro_premise") or {}
+        pt = mp.get("premise_tags") or {}
+        for tk in ("rates", "credit", "ai_capex", "earnings", "liquidity"):
+            snap[f"{pid}.premise_tags.{tk}"] = pt.get(tk)
+        if "core_tags" in mp or pid == "BASE":
+            snap[f"{pid}.core_tags"] = sorted(mp.get("core_tags") or [])
+        axes_map = {}
+        for ax in (pb.get("long_axes") or []):
+            if isinstance(ax, dict) and ax.get("axis_id"):
+                axes_map[ax["axis_id"]] = list(ax.get("basket") or [])
+        for aid, bsk in sorted(axes_map.items()):
+            snap[f"{pid}.long_axes.{aid}.basket"] = bsk
+
+        def _norm_cond(c):
+            return {k: c.get(k) for k in ("target", "level", "direction", "basis", "days", "expires", "grade_rule", "horizon") if k in c}
+
+        ks = pb.get("kill_switch") or {}
+        for sub in ("price", "auto"):
+            for c in (ks.get(sub) or []):
+                if isinstance(c, dict) and c.get("id"):
+                    snap[f"{pid}.kill_switch.{sub}.{c['id']}"] = _norm_cond(c)
+        for ev in (ks.get("event") or []):
+            if isinstance(ev, dict) and ev.get("id"):
+                snap[f"{pid}.kill_switch.event.{ev['id']}.expect"] = ev.get("expect")
+
+        at = pb.get("activation_trigger") or {}
+        if at.get("auto") or "combine" in at:
+            snap[f"{pid}.activation_trigger.combine"] = at.get("combine")
+        for c in (at.get("auto") or []):
+            if isinstance(c, dict) and c.get("id"):
+                snap[f"{pid}.activation_trigger.auto.{c['id']}"] = _norm_cond(c)
+        for ev in (at.get("event") or []):
+            if isinstance(ev, dict) and ev.get("id"):
+                snap[f"{pid}.activation_trigger.event.{ev['id']}.expect"] = ev.get("expect")
+
+        ms = pb.get("milestones") or {}
+        for c in (ms.get("auto") or []):
+            if isinstance(c, dict) and c.get("id"):
+                snap[f"{pid}.milestones.auto.{c['id']}"] = _norm_cond(c)
+        for ev in (ms.get("event") or []):
+            if isinstance(ev, dict) and ev.get("id"):
+                snap[f"{pid}.milestones.event.{ev['id']}.expect"] = ev.get("expect")
+    return snap
+
+
+def compare_quarterly_revision(base_doc: dict, new_doc: dict, allowed_keys=None) -> dict:
+    """개정 입력 초안과 새 2c 결과의 핵심 칸을 기계 비교해요. 요청 목록(allowed_keys)에 없는 변경이 있으면 passed=False."""
+    before = _snapshot_playbook_core(base_doc)
+    after = _snapshot_playbook_core(new_doc)
+    allowed = set(allowed_keys or [])
+    all_keys = sorted(set(before.keys()) | set(after.keys()))
+
+    actual_changes = []
+    unrequested_changes = []
+    for k in all_keys:
+        bval = before.get(k, "__MISSING__")
+        aval = after.get(k, "__MISSING__")
+        if bval != aval:
+            is_req = k in allowed
+            rec = {
+                "key": k,
+                "before": None if bval == "__MISSING__" else bval,
+                "after": None if aval == "__MISSING__" else aval,
+                "requested": is_req,
+            }
+            actual_changes.append(rec)
+            if not is_req:
+                unrequested_changes.append(rec)
+
+    actual_keys = {c["key"] for c in actual_changes}
+    unchanged_requested = sorted(allowed - actual_keys)
+    return {
+        "passed": len(unrequested_changes) == 0,
+        "requested_keys": sorted(allowed),
+        "actual_changes": actual_changes,
+        "unrequested_changes": unrequested_changes,
+        "unchanged_requested": unchanged_requested,
     }
 
 
@@ -693,22 +881,43 @@ def _build_quarterly_guardrails(facts_doc: dict) -> str:
    - liquidity: EXPANDING | NEUTRAL_FLAT | DRAINING | EMERGENCY_INJECT
    - BASE는 core_tags로 위 5개 키 중 1~2개 지정. PIVOT과 STRESS는 각각 BASE의 core_tags 중 최소 1개에서 다른 값을 가져야 합니다.
 6. target 선택 주의:
-   - 기계 조건 target은 반드시 quarterly_facts.json의 ticker_rel_perf 또는 top_layer_etf_rel에 실재하는 심볼(예: HYG/IEF, SMH, IGV, PANW, US02Y, US10Y, VIX, RSP, IWM, XLP 등)이나 long_axes의 axis_id를 쓰세요."""
+   - 기계 조건 target은 반드시 quarterly_facts.json의 ticker_rel_perf 또는 top_layer_etf_rel에 실재하는 심볼(예: BAMLH0A0HYM2, SMH, IGV, PANW, US02Y, US10Y, VIX, RSP, IWM, XLP 등)이나 long_axes의 axis_id를 쓰세요.
+   - long_axes[].basket의 모든 종목은 해당 축의 evidence[]에 1차 등급(실적 발표·가이던스·10-Q/10-K) 출처가 1개 이상 있어야 하며, 서로 다른 플레이북 바구니에 같은 종목이 중복되면 불합격입니다."""
 
 
-def run_quarterly_pipeline(quarter: str, timeout: int, output_path: str, steps_filter=None, fix_feedback: str = None):
-    """5회 완전 분리 Opus 세션(2a → 2b → 2c → 3a → 3b) + Python 병합. 폴백 없음."""
+def run_quarterly_pipeline(
+    quarter: str,
+    timeout: int,
+    output_path: str,
+    steps_filter=None,
+    fix_feedback: str = None,
+    revise_base_path: str = None,
+    allowed_changes_path: str = None,
+):
+    """5회 완전 분리 Opus 세션(2a → 2b → 2c → 3a → 3b) + Python 병합. 폴백 없음.
+    개정 모드(revise_base_path 지정 시): 2c 입력을 2a 초안이 아닌 기존 완성 초안으로 삼고,
+    기계 비교(compare_quarterly_revision)에서 요청 외 변경이 1건이라도 있으면 병합하지 않고 중단해요."""
     constitution, schema_doc, facts_text, news_text = _build_quarterly_prompts_common()
     facts_doc = json.loads(facts_text)
     guardrails = _build_quarterly_guardrails(facts_doc)
     steps = set(steps_filter) if steps_filter else {"2a", "2b", "2c", "3a", "3b", "merge"}
-    fb_block = f"\n\n[이전 Python 검사 불합격 사유 — 반드시 모두 수정하세요]\n{fix_feedback}\n" if fix_feedback else ""
+    fb_block = f"\n\n[요청된 수정 · 결정 사항 — 아래 항목만 정확히 반영하고 요청하지 않은 값은 바꾸지 마세요]\n{fix_feedback}\n" if fix_feedback else ""
+
+    revise_base_doc = load_json(revise_base_path, None) if (revise_base_path and os.path.exists(revise_base_path)) else None
+    allowed_keys = None
+    if allowed_changes_path and os.path.exists(allowed_changes_path):
+        ac_doc = load_json(allowed_changes_path, None)
+        if isinstance(ac_doc, list):
+            allowed_keys = ac_doc
+        elif isinstance(ac_doc, dict):
+            allowed_keys = ac_doc.get("allowed_keys") or ac_doc.get("requested_keys") or []
 
     judge_draft_path = os.path.join(DATA_DIR, "quarterly_stage_2a.json")
     judge_final_path = os.path.join(DATA_DIR, "quarterly_judge.json")
     redteam_path = os.path.join(DATA_DIR, "quarterly_redteam.json")
     s3a_path = os.path.join(DATA_DIR, "quarterly_stage_3a.json")
     s3b_path = os.path.join(DATA_DIR, "quarterly_stage_3b.json")
+    rev_diff_path = os.path.join(DATA_DIR, "quarterly_revision_diff.json")
 
     # 2a 판정 (Opus A): facts + news → quarterly_judge 초안
     if "2a" in steps:
@@ -754,9 +963,31 @@ def run_quarterly_pipeline(quarter: str, timeout: int, output_path: str, steps_f
     else:
         redteam_doc = load_json(redteam_path, {})
 
-    # 2c 확정 (Opus A — 새 OS 프로세스): judge + redteam → 최종 확률·킬·승격·검증 숫자 확정
+    # 2c 확정 (Opus A — 새 OS 프로세스): 개정 모드면 기존 완성 초안(revise_base_doc) 기준, 신규면 2a+2b 기준
     if "2c" in steps:
-        p_2c = f"""당신은 Curve Report 분기 전망 2c 확정 판정관(Opus A)입니다.
+        if revise_base_doc:
+            base_compact = {
+                "meta": revise_base_doc.get("meta"),
+                "playbooks": revise_base_doc.get("playbooks"),
+                "redteam_estimate": revise_base_doc.get("redteam_estimate"),
+                "watchlist_suggestions": revise_base_doc.get("watchlist_suggestions"),
+                "citations": revise_base_doc.get("citations"),
+            }
+            p_2c = f"""당신은 Curve Report 분기 전망 2c 개정 판정관(Opus A)입니다.
+중요: 도구(파일 읽기·검색·명령 실행 등)를 절대 호출하지 마세요. 필요한 모든 자료가 아래에 포함돼 있습니다. 1턴 안에 오직 순수 JSON 객체 하나만 출력하세요.
+
+[개정 모드 절대 규칙 — 기계 비교 문지기 적용]
+- 아래 [기준 초안 JSON]이 현재 승인된 기준선입니다.
+- [요청된 수정 · 결정 사항]에 명시된 항목만 정확히 수정하세요.
+- 요청하지 않은 probability, premise_tags, core_tags, long_axes[].basket, kill_switch, activation_trigger(combine 포함), milestones, EVENT expect·source·definition, meta.published_at(null 유지)·meta.draft_asof는 단 하나도 바꾸지 말고 기준 초안과 100% 동일하게 보존하세요.
+- 요청 목록에 없는 변경이 1건이라도 검출되면 Python 기계 비교 문지기가 즉시 중단합니다.
+- 모든 EVENT의 source·definition 칸을 빠짐없이 유지하세요.
+- 새 1차 자료(AMD·PG·KO·MCK·CAH 등)를 citations[]에 추가하고 해당 축 long_axes[].evidence[]에 정확한 ID로 연결하세요.
+
+{guardrails}{fb_block}
+[헌법]\n{constitution}\n\n[스키마]\n{schema_doc}\n\n[기준 초안 JSON]\n{json.dumps(base_compact, ensure_ascii=False)}\n\n[quarterly_news.md]\n{news_text}"""
+        else:
+            p_2c = f"""당신은 Curve Report 분기 전망 2c 확정 판정관(Opus A)입니다.
 중요: 도구(파일 읽기·검색·명령 실행 등)를 절대 호출하지 마세요. 필요한 모든 자료가 아래에 포함돼 있습니다. 1턴 안에 오직 순수 JSON 객체 하나만 출력하세요.
 2a 초안과 2b 독립 레드팀을 종합해 최종 meta, playbooks(3개 완전체), redteam_estimate, watchlist_suggestions를 확정하세요.
 최종 BASE 확률이 redteam_estimate.BASE보다 15%p 넘게 높으면 probability_gap_reason을 반드시 명시하세요(02막 또는 05막에 반영).
@@ -767,6 +998,25 @@ def run_quarterly_pipeline(quarter: str, timeout: int, output_path: str, steps_f
         save_json(judge_final_path, judge_final)
     else:
         judge_final = load_json(judge_final_path, {})
+
+    # 개정 모드 기계 비교 문지기 (요청 목록 외 변경이 1건이라도 있으면 3a·3b·병합 전 즉시 중단!)
+    if revise_base_doc is not None and allowed_keys is not None:
+        diff_res = compare_quarterly_revision(revise_base_doc, judge_final, allowed_keys)
+        save_json(rev_diff_path, diff_res)
+        print(
+            f"[개정 기계 비교] 요청={len(diff_res['requested_keys'])}건 | "
+            f"실제변경={len(diff_res['actual_changes'])}건 | "
+            f"요청외변경={len(diff_res['unrequested_changes'])}건 | "
+            f"미반영요청={len(diff_res['unchanged_requested'])}건"
+        )
+        for ch in diff_res["actual_changes"]:
+            tag = "요청됨" if ch["requested"] else "요청외(!)"
+            print(f"  [{tag}] {ch['key']}: {ch['before']} -> {ch['after']}")
+        if not diff_res["passed"]:
+            raise RuntimeError(
+                f"개정 기계 비교 불합격: 요청 목록에 없는 변경 {len(diff_res['unrequested_changes'])}건 발견 — 병합하지 않고 중단해요 "
+                f"({[c['key'] for c in diff_res['unrequested_changes']]})"
+            )
 
     # 3a 집필 1 (새 OS 프로세스): 확정 judge + facts + news만 (redteam 원문 차단!) → 01~03막
     if "3a" in steps:
@@ -824,7 +1074,9 @@ def main():
     parser.add_argument("--asof", type=str, default=None, help="주간 모드 기준일 YYYY-MM-DD")
     parser.add_argument("--quarter", type=str, default=None, help="분기 모드 대상 분기 (예: 2027-Q1)")
     parser.add_argument("--steps", type=str, default=None, help="분기 모드 실행 단계 지정 (쉼표 구분, 기본: 2a,2b,2c,3a,3b,merge)")
-    parser.add_argument("--feedback-file", type=str, default=None, help="분기 모드 재작성 시 불합격 사유 파일 경로")
+    parser.add_argument("--feedback-file", type=str, default=None, help="분기 모드 재작성 시 불합격 사유/결정 사항 파일 경로")
+    parser.add_argument("--revise-base", type=str, default=None, help="분기 개정 모드: 2c 기준 초안 JSON 경로 (예: data/quarterly/2027-Q1.json)")
+    parser.add_argument("--allowed-changes", type=str, default=None, help="분기 개정 모드: 허용 변경 키 목록 JSON 경로 (요청 외 변경 시 병합 중단)")
     parser.add_argument("--context", type=str, default=None, help="입력 writer_context JSON 경로 직접 지정")
     parser.add_argument("--output", type=str, default=None, help="출력 JSON 경로 직접 지정 (기본: data/narr.json 또는 data/weekly/<asof>.json)")
     parser.add_argument("--timeout", type=int, default=TIMEOUT_SEC, help="실행 타임아웃(초), 기본 600")
@@ -837,7 +1089,15 @@ def main():
         steps_filter = [s.strip() for s in args.steps.split(",") if s.strip()] if args.steps else None
         fb_text = load_text(args.feedback_file) if (args.feedback_file and os.path.exists(args.feedback_file)) else None
         try:
-            run_quarterly_pipeline(quarter, args.timeout, output_path, steps_filter=steps_filter, fix_feedback=fb_text)
+            run_quarterly_pipeline(
+                quarter,
+                args.timeout,
+                output_path,
+                steps_filter=steps_filter,
+                fix_feedback=fb_text,
+                revise_base_path=args.revise_base,
+                allowed_changes_path=args.allowed_changes,
+            )
             sys.exit(EXIT_OK)
         except Exception as e:
             print(f"[분기 집필 중단 — 폴백 없음] {e}", file=sys.stderr)

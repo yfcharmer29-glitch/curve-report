@@ -233,6 +233,85 @@ def check_q1(q_doc):
         for j, ev in enumerate(ms.get("event") or []):
             _validate_event_metric(ev, f"playbooks[{pid}].milestones.event[{j}]", fails)
 
+    # 바구니 1차 근거 필수 + 플레이북 간 바구니 종목 중복 금지 (사용자 12/12 결정)
+    cite_by_id = {}
+    for c in (q_doc.get("citations") or []):
+        if isinstance(c, dict) and c.get("id") is not None:
+            cite_by_id[c["id"]] = c
+
+    TICKER_ALIASES = {
+        "PANW": ["panw", "palo alto", "팔로알토"],
+        "FTNT": ["ftnt", "fortinet", "포티넷"],
+        "CRWD": ["crwd", "crowdstrike", "크라우드스트라이크"],
+        "OKTA": ["okta", "옥타"],
+        "APP": ["app", "applovin", "앱러빈"],
+        "PLTR": ["pltr", "palantir", "팔란티어"],
+        "U": ["unity", "유니티"],
+        "ABNB": ["abnb", "airbnb", "에어비앤비"],
+        "AVGO": ["avgo", "broadcom", "브로드컴"],
+        "MU": ["micron", "마이크론"],
+        "AMD": ["amd", "advanced micro"],
+        "NVDA": ["nvda", "nvidia", "엔비디아"],
+        "ORCL": ["orcl", "oracle", "오라클"],
+        "PWR": ["pwr", "quanta", "콴타"],
+        "PG": ["procter", "p&g", "프록터"],
+        "KO": ["coca-cola", "coca cola", "코카콜라"],
+        "MCK": ["mck", "mckesson", "맥케슨"],
+        "CAH": ["cah", "cardinal health", "카디널"],
+        "COR": ["cor", "cencora", "센코라"],
+        "ANT": ["anthropic", "앤트로픽"],
+    }
+    PRIMARY_FILING_KWS = ("실적", "가이던스", "10-q", "10-k", "s-1", "8-k", "earnings", "guidance", "form 10", "분기 보고서")
+
+    def _cite_matches_ticker_primary(c: dict, ticker: str) -> bool:
+        if not isinstance(c, dict):
+            return False
+        grade = str(c.get("grade") or "").strip()
+        if grade and grade != "1차":
+            return False
+        if not grade and c.get("tier") != 1:
+            return False
+        blob = f"{c.get('source', '')} {c.get('title', '')}".lower()
+        if not any(kw in blob for kw in PRIMARY_FILING_KWS):
+            return False
+        tk_u = str(ticker).upper()
+        if re.search(rf"(?<![A-Za-z]){re.escape(tk_u)}(?![A-Za-z])", f"{c.get('source', '')} {c.get('title', '')}"):
+            return True
+        aliases = TICKER_ALIASES.get(tk_u, [])
+        return any(al in blob for al in aliases)
+
+    basket_owners = {}
+    for p in pbs:
+        pid = p.get("id") or ""
+        for ax_idx, ax in enumerate(p.get("long_axes") or []):
+            if not isinstance(ax, dict):
+                continue
+            aid = ax.get("axis_id") or f"axis[{ax_idx}]"
+            ev_ids = ax.get("evidence") or []
+            ev_cites = [cite_by_id[eid] for eid in ev_ids if eid in cite_by_id]
+            for tk in (ax.get("basket") or []):
+                tk_u = str(tk).upper().strip()
+                if not tk_u:
+                    continue
+                basket_owners.setdefault(tk_u, set()).add(pid)
+                if cite_by_id:
+                    if not any(_cite_matches_ticker_primary(c, tk_u) for c in ev_cites):
+                        fails.append({
+                            "check": "Q1",
+                            "field": f"playbooks[{pid}].long_axes[{aid}].basket",
+                            "sentence": "",
+                            "reason": f"{pid}.{aid} 바구니 종목 {tk_u}에 대응하는 1차 실적·10-Q·가이던스 출처가 evidence({ev_ids})에 없어요",
+                        })
+
+    for tk_u, owners in sorted(basket_owners.items()):
+        if len(owners) > 1:
+            fails.append({
+                "check": "Q1",
+                "field": "playbooks.long_axes.basket",
+                "sentence": "",
+                "reason": f"종목 {tk_u}가 서로 다른 플레이북({', '.join(sorted(owners))})의 long_axes 바구니에 동시에 들어 있어요",
+            })
+
     return fails
 
 

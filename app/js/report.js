@@ -1143,7 +1143,11 @@
     const activeId = ap.active_id;
     const rat = ap.rationalization_alert;
     const actAlerts = ap.activation_alerts || [];
-    const nearAlerts = ap.near_trigger_alerts || [];
+    // 사용자 12/12 승인: 데일리 맨 위에는 ACTIVE 킬 근접과 대기 플레이북 승격 근접만 올림 (대기 킬 근접은 분기 전망 탭 전용)
+    const rawNear = ap.near_trigger_alerts || [];
+    const nearAlerts = Array.isArray(ap.daily_top_near_alerts)
+      ? ap.daily_top_near_alerts
+      : rawNear.filter(a => (a.playbook === activeId && a.kind === 'kill_switch') || (a.playbook !== activeId && a.kind === 'activation_trigger'));
 
     let alertPart = '';
     if (rat && rat.triggered) {
@@ -1151,7 +1155,9 @@
     } else if (actAlerts.length) {
       alertPart = `<span class="qbadge-alert">⚠ ${esc(actAlerts[0].message || '대기 플레이북 승격 조건 발동')}</span>`;
     } else if (nearAlerts.length) {
-      alertPart = `<span class="qbadge-warn">근접 경보: ${esc(nearAlerts[0].playbook)} ${esc(nearAlerts[0].target)} (${nearAlerts[0].distance_pct > 0 ? '+' : ''}${nearAlerts[0].distance_pct}%)</span>`;
+      const n0 = nearAlerts[0];
+      const dTxt = n0.distance_display || `${n0.distance_pct > 0 ? '+' : ''}${n0.distance_pct}%`;
+      alertPart = `<span class="qbadge-warn">근접 경보: ${esc(n0.playbook)} ${esc(n0.target)} (${esc(dTxt)})</span>`;
     }
 
     const statusPart = activeId

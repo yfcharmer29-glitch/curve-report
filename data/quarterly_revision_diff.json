@@ -1,0 +1,81 @@
+{
+  "passed": true,
+  "requested_keys": [
+    "BASE.kill_switch.event.EV_CAPEX_CUT.expect",
+    "BASE.long_axes.AX_HEALTH_DIST.basket",
+    "BASE.milestones.event.EV_PANW_GUIDE.expect",
+    "STRESS.premise_tags.ai_capex"
+  ],
+  "actual_changes": [
+    {
+      "key": "BASE.kill_switch.event.EV_CAPEX_CUT.expect",
+      "before": {
+        "BASE": [
+          0,
+          1
+        ],
+        "STRESS": [
+          1,
+          null
+        ]
+      },
+      "after": {
+        "BASE": [
+          0,
+          2
+        ],
+        "STRESS": [
+          2,
+          null
+        ]
+      },
+      "requested": true
+    },
+    {
+      "key": "BASE.long_axes.AX_HEALTH_DIST.basket",
+      "before": [
+        "MCK",
+        "CAH",
+        "COR"
+      ],
+      "after": null,
+      "requested": true
+    },
+    {
+      "key": "BASE.milestones.event.EV_PANW_GUIDE.expect",
+      "before": {
+        "STRESS": [
+          null,
+          145.7
+        ],
+        "BASE": [
+          145.7,
+          147.5
+        ],
+        "PIVOT": [
+          147.5,
+          null
+        ]
+      },
+      "after": {
+        "STRESS": [
+          null,
+          145.7
+        ],
+        "BASE": [
+          145.7,
+          null
+        ]
+      },
+      "requested": true
+    },
+    {
+      "key": "STRESS.premise_tags.ai_capex",
+      "before": "PLATEAU_DIGEST",
+      "after": "CONTRACTION_CUT",
+      "requested": true
+    }
+  ],
+  "unrequested_changes": [],
+  "unchanged_requested": []
+}
