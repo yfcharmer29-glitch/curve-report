@@ -1714,8 +1714,9 @@ def main():
                 print(f"[중단] 분기 잠금 무결성 위반: {l_msg}", file=sys.stderr)
                 sys.exit(2)
             md_q = facts_doc.get("market_date") or dt.date.today().isoformat()
-            pm_q = claims_grader.load_price_map(BUNDLE_PATH, facts_doc)
-            ap_updated = quarterly_engine.evaluate_quarterly_daily(q_live_doc, ap_live, pm_q, md_q)
+            pm_q = quarterly_engine.ensure_spy_in_price_map(claims_grader.load_price_map(BUNDLE_PATH, facts_doc), facts_doc, BUNDLE_PATH)
+            fm_q = quarterly_engine.load_fred_map(facts_doc, BUNDLE_PATH)
+            ap_updated = quarterly_engine.evaluate_quarterly_daily(q_live_doc, ap_live, pm_q, md_q, fred_map=fm_q)
             quarterly_engine.apply_quarterly_premise_check(ledger_doc.get("theses", []), q_live_doc, ap_updated, md_q)
             save_json(ACTIVE_PLAYBOOK_PATH, ap_updated)
 

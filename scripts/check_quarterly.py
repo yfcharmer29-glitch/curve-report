@@ -130,9 +130,31 @@ def _validate_event_metric(ev, field_path, fails):
         if not isinstance(exp, dict) or not exp:
             fails.append({"check": "Q1", "field": f"{field_path}.expect", "sentence": "", "reason": "EVENT expect는 플레이북별 숫자 범위([하한, 상한])여야 해요"})
         else:
+            intervals = []
             for pk, rng in exp.items():
-                if not (isinstance(rng, (list, tuple)) and len(rng) == 2 and all(isinstance(x, (int, float)) for x in rng) and rng[0] <= rng[1]):
-                    fails.append({"check": "Q1", "field": f"{field_path}.expect.{pk}", "sentence": "", "reason": f"EVENT expect.{pk}가 숫자 범위 [하한, 상한]이 아니에요({rng})"})
+                if not (isinstance(rng, (list, tuple)) and len(rng) == 2):
+                    fails.append({"check": "Q1", "field": f"{field_path}.expect.{pk}", "sentence": "", "reason": f"EVENT expect.{pk}가 2원소 구간 [하한, 상한)이 아니에요({rng})"})
+                    continue
+                lo, hi = rng[0], rng[1]
+                lo_ok = (lo is None) or isinstance(lo, (int, float))
+                hi_ok = (hi is None) or isinstance(hi, (int, float))
+                if (not lo_ok) or (not hi_ok) or (lo is None and hi is None):
+                    fails.append({"check": "Q1", "field": f"{field_path}.expect.{pk}", "sentence": "", "reason": f"EVENT expect.{pk} 경계는 숫자(또는 외곽 열린 경계 null)여야 해요({rng})"})
+                    continue
+                if lo is not None and hi is not None and lo >= hi:
+                    fails.append({"check": "Q1", "field": f"{field_path}.expect.{pk}", "sentence": "", "reason": f"EVENT expect.{pk} 반열린 구간 [하한, 상한)은 하한 < 상한이어야 해요({rng})"})
+                    continue
+                intervals.append((pk, float("-inf") if lo is None else float(lo), float("inf") if hi is None else float(hi)))
+            # 한 EVENT 안의 플레이북 구간 [하한, 상한)이 서로 겹치면 불합격 (2026-12-12 v2)
+            for i in range(len(intervals)):
+                for j in range(i + 1, len(intervals)):
+                    p1, a1, b1 = intervals[i]
+                    p2, a2, b2 = intervals[j]
+                    if max(a1, a2) < min(b1, b2):
+                        fails.append({
+                            "check": "Q1", "field": f"{field_path}.expect", "sentence": "",
+                            "reason": f"EVENT 구간이 서로 겹쳐요: {p1}[{a1}, {b1}) vs {p2}[{a2}, {b2}) (반열린 구간으로 비중복 분리 필수)",
+                        })
     st = ev.get("source_type")
     if st and st not in VALID_SOURCE_TYPES:
         fails.append({"check": "Q1", "field": f"{field_path}.source_type", "sentence": "", "reason": f"허용되지 않은 1차 자료 유형({st})"})
@@ -191,6 +213,10 @@ def check_q1(q_doc):
             _validate_event_metric(ev, f"playbooks[{pid}].kill_switch.event[{j}]", fails)
 
         at = p.get("activation_trigger") or {}
+        if at.get("auto"):
+            comb = at.get("combine")
+            if comb not in ("all", "any"):
+                fails.append({"check": "Q1", "field": f"playbooks[{pid}].activation_trigger.combine", "sentence": "", "reason": f"{pid} activation_trigger에 combine('all'|'any') 칸이 필요해요(현재 {comb})"})
         for j, c in enumerate(at.get("auto") or []):
             _validate_machine_cond(c, f"playbooks[{pid}].activation_trigger.auto[{j}]", fails)
         for j, ev in enumerate(at.get("event") or []):

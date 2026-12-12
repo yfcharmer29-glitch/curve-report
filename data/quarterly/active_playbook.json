@@ -1,6 +1,6 @@
 {
   "enabled": false,
-  "quarter": "TEST-Q0",
+  "quarter": "2027-Q1",
   "revision": "v1",
   "status": "draft",
   "published_at": "2026-12-11",
@@ -12,21 +12,21 @@
     "STRESS": "ALERT"
   },
   "initial_probabilities": {
-    "BASE": 55,
+    "BASE": 50,
     "PIVOT": 25,
-    "STRESS": 20
+    "STRESS": 25
   },
   "current_probabilities": {
-    "BASE": 55,
+    "BASE": 50,
     "PIVOT": 25,
-    "STRESS": 20
+    "STRESS": 25
   },
   "probability_history": [
     {
       "date": "2026-12-11",
-      "BASE": 55,
+      "BASE": 50,
       "PIVOT": 25,
-      "STRESS": 20,
+      "STRESS": 25,
       "note": "발행 초기 확률"
     }
   ],

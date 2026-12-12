@@ -1302,9 +1302,10 @@
       const snap = condSnaps[c.id];
       const st = !snap && S.BARS?.[c.target] ? E.stockStats(c.target) : null;
       const curVal = snap?.current_value ?? (st ? st.close : null);
-      const dist = snap?.distance_pct ?? (curVal != null && c.level ? Math.round(((curVal - c.level) / Math.abs(c.level)) * 10000) / 100 : null);
+      const distTxt = snap?.distance_display || (curVal != null && c.level ? `${((curVal - c.level) / Math.abs(c.level) * 100 >= 0 ? '+' : '')}${(((curVal - c.level) / Math.abs(c.level)) * 100).toFixed(2)}%` : null);
       const dirTxt = c.direction === 'above' ? '이상' : '이하';
-      return `<li class="tnum"><b>${esc(c.target)}</b> ${esc(String(c.level))} ${dirTxt} (${c.days}거래일 · 만기 ${esc(c.expires)})${curVal != null ? ` <span class="muted">· 현재 ${curVal} (${dist >= 0 ? '+' : ''}${dist}%)</span>` : ''}</li>`;
+      const asofTag = snap?.asof && snap?.is_fred ? ` (${snap.asof.slice(5).replace('-', '/')} 기준)` : '';
+      return `<li class="tnum"><b>${esc(c.target)}</b> ${esc(String(c.level))} ${dirTxt} (${c.days}거래일 · 만기 ${esc(c.expires)})${curVal != null ? ` <span class="muted">· 현재 ${curVal}${asofTag} (${distTxt})</span>` : ''}</li>`;
     };
 
     const cardsHtml = `
@@ -1371,7 +1372,7 @@
                   </div>
                   ${(at.auto || []).length || (at.event || []).length ? `
                     <div class="q-sec">
-                      <div class="q-sec-lbl">승격 조건</div>
+                      <div class="q-sec-lbl">승격 조건 ${at.combine ? `<span class="chip">${at.combine === 'any' ? 'OR (하나 이상)' : 'AND (모두 충족)'}</span>` : ''}</div>
                       <ul class="q-cond-list">
                         ${(at.auto || []).map(fmtCondLine).join('')}
                         ${(at.event || []).map(e => `<li><span class="chip">EVENT</span> ${esc(e.what || '')} (${esc(e.source_type || '')} · ${esc(e.check_by || '')})</li>`).join('')}
