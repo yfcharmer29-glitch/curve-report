@@ -374,7 +374,7 @@
 
 ```json
 {
-  "headline_reminder": "상단 1줄 신호등 옆 한 줄 리마인드",
+  "headline_reminder": "상단 신호등 옆 1~2문장: 신호 색깔을 읊지 말고 '그래서 지금 어떤 때인지'",
   "thesis": {
     "headline": "40자 이내 짧은 결론 1문장 (대시—·숫자 나열 금지)",
     "headline_bullets": [
@@ -384,8 +384,9 @@
     ],
     "summary": ["핵심 결론 문단 (3~4문장)"],
     "changed_from_yesterday": {
-      "label": "어제와 달라진 점 (틀렸어요 / 고쳤어요)",
-      "items": ["어제 판단에서 맞았거나 고친 점"]
+      "label": "어제 한 말, 오늘 시장의 답",
+      "items": ["최대 3개 · 결론을 바꾸거나 굳힌 것만 · '어제 ~라고 봤어요. 오늘 ~. 그래서 ~.' · 틀린 것은 맨 위에 '틀렸어요.'로 시작 · 머리말(고쳤어요:/맞았어요:) 금지"],
+      "housekeeping": ["자료 정정 한 줄씩 (확정 종가·평단·좌표·채점 기준가 등) · 화면 맨 아래 '기록 정정' 접힘에만 나옴 · 없으면 빈 배열"]
     },
     "narrative_pivot": {
       "triggered": false,
@@ -489,9 +490,9 @@
     "ABNB": { "nature": "...", "thesis_ok": "...", "advice": "..." }
   },
   "closing": {
-    "scenario_1line": "확정·수정된 시나리오 1줄",
+    "scenario_1line": "오늘 이야기 한 문장 (시나리오 코드·상태 이름 없이)",
     "watch_points": ["당장 확인할 가격선·일정"],
-    "prediction_note": "예측 채점 현황"
+    "prediction_note": "1~2문장: 이번 채점이 우리 논리에 뜻하는 것 (성적 숫자를 쓰면 표본 부족 표기 유지)"
   },
   "citations": [
     { "id": 1, "source": "Reuters", "tier": 1, "title": "출처 제목", "date": "2026-12-02" }

@@ -55,7 +55,7 @@ flowchart LR
 | 1. 수집·계산 | Gemini 4 Hydrogen + Python | 통과 종목 수, 선 판정 수 | 데이터 누락 여부 |
 | 2. 팩트·판정·도식 | Gemini 4 Neon | 확인 뉴스 / 경보 뉴스 | 강한 의견 개수 |
 | 3. 집필 | Claude Opus 5.5 | 본문 완성 | 재작성 횟수 |
-| 3-B. Python 검사 | `check_report.py` | C1·C2·C3 통과 / 불합격 | 걸린 문장 |
+| 3-B. Python 검사 | `check_report.py` | C1·C2·C3 통과 / 불합격 (+ C4 문체 경고, 발행 영향 없음) | 걸린 문장 |
 | 4. 감사 | Gemini 4 Neon (판정관과 다른 새 세션) | 통과 / 불합격 | 지적 사항 |
 
 ## 실행 시점

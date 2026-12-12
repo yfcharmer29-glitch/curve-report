@@ -5,8 +5,10 @@ C2 숫자 날짜     : 하루 늦은(is_stale) 매크로 값이 본문에 나오
                    '오늘·하루 새' 같은 당일 표현과 함께 쓰이지 않았는지, 기준일 뒤 선물 스냅샷 값이 본문에 없는지
 C3 상대수익      : '버텼다·선방·폭락장에도' 같은 표현과 함께 나온 종목은 SPY 대비 1일 초과수익이 0보다 큰지,
                    바구니 이름과 함께 나오면 바구니 중앙값이 0보다 큰지
+C4 문체 경고     : (2026-12-12) 도구 이름·장부 동사·상태 이름 인용·잣대 없는 거래대금·'어제 한 말' 칸 모양.
+                   발행을 막지 않아요. checks.json의 style_warnings에만 남고 passed·종료 코드에 영향이 없어요.
 
-결과는 data/checks.json: {market_date, narr_sha256, passed, failures:[{check, field, sentence, reason}]}. 불합격이면 종료 코드 1.
+결과는 data/checks.json: {market_date, narr_sha256, passed, failures:[{check, field, sentence, reason}], style_warnings:[…]}. 불합격이면 종료 코드 1.
 단어 목록은 data/check_terms.json (코드 수정 없이 조정).
 
 사용법
@@ -204,6 +206,92 @@ def check_c3(facts, narr, terms):
     return fails, False
 
 
+AMOUNT_RE = re.compile(r"\$\s?[\d,]+(?:\.\d+)?\s?[BMK](?![A-Za-z])|[\d,.]+\s?(?:억|조)\s?달러")
+STATUS_QUOTE_TMPL = r"['‘\"“]\s*(?:{})\s*['’\"”]"
+
+
+def _word_re(w):
+    """영문 낱말(MAIN·SUB·facts 등)은 다른 낱말의 일부일 때 안 걸리게, 한글은 그대로 찾아요."""
+    if re.fullmatch(r"[A-Za-z_]+", w):
+        return re.compile(r"(?<![A-Za-z_])" + re.escape(w) + r"(?![A-Za-z_])")
+    return re.compile(re.escape(w))
+
+
+def check_c4(narr, terms):
+    """C4 문체 경고 (2026-12-12) — 발행을 막지 않고 보고만 해요. checks.json의 style_warnings로 남겨요.
+    ① 우리 도구·내부 이름(Python·판정관·장부·신호판·영문 상태 코드 등)이 글에 나옴, 독자를 '사용자'라고 부름
+    ② 장부 동사(~로 둬요·적어요·판정됐어요·켜졌어요 등)
+    ③ 상태 이름을 따옴표로 옮김('유지'·'강화'·'대기' 등)
+    ④ 거래대금 금액을 잣대(평소 대비·비중·기간 위치·비교) 없이 씀
+    ⑤ '어제 한 말' 칸: 제목, 3개 초과, 머리말(고쳤어요:·맞았어요: 등)"""
+    warns = []
+    skip = set(terms.get("skip_keys") or []) | set(terms.get("style_skip_keys") or [])
+    machine = [(w, _word_re(w)) for w in terms.get("style_machine_words") or []]
+    reader = terms.get("style_reader_words") or []
+    verbs = terms.get("style_ledger_verbs") or []
+    status = terms.get("style_status_words") or []
+    status_re = re.compile(STATUS_QUOTE_TMPL.format("|".join(re.escape(s) for s in status))) if status else None
+    yard = terms.get("style_yardstick_words") or []
+    for field, s in iter_sentences(narr, skip):
+        hit_m = [w for w, rx in machine if rx.search(s)]
+        if hit_m:
+            warns.append({"check": "C4", "kind": "machine", "field": field, "sentence": s,
+                          "reason": f"도구·내부 이름을 글에 썼어요: {', '.join(hit_m[:4])} → 시장 말로 바꿔요"})
+        hit_r = [w for w in reader if w in s]
+        if hit_r:
+            warns.append({"check": "C4", "kind": "reader", "field": field, "sentence": s,
+                          "reason": f"독자를 '{hit_r[0]}'라고 불렀어요 → '작업대의 ○○선', '그어 둔 박스'처럼 선 이름으로"})
+        hit_v = [v for v in verbs if v in s]
+        if hit_v:
+            warns.append({"check": "C4", "kind": "ledger_verb", "field": field, "sentence": s,
+                          "reason": f"장부 동사: '{hit_v[0].strip()}' → 판단(~예요·~라고 봐요)으로 끝내요"})
+        if status_re and status_re.search(s):
+            warns.append({"check": "C4", "kind": "status_quote", "field": field, "sentence": s,
+                          "reason": f"상태 이름을 따옴표로 옮겼어요: {status_re.search(s).group(0)} → 칩에 맡기고 이야기를 써요"})
+        if "거래대금" in s:
+            for cl in split_clauses(s):
+                if "거래대금" in cl and AMOUNT_RE.search(cl) and not any(y in cl for y in yard):
+                    warns.append({"check": "C4", "kind": "yardstick", "field": field, "sentence": s,
+                                  "reason": f"거래대금 금액에 잣대가 없어요: '{AMOUNT_RE.search(cl).group(0)}' → 평소 대비(vt_x30)·비중(vt_share_pct)으로"})
+                    break
+    # ⑤ '어제 한 말' 칸
+    cfy = ((narr.get("thesis") or {}).get("changed_from_yesterday") or {})
+    items = cfy.get("items") or []
+    want_label = terms.get("style_delta_label")
+    if want_label and cfy and cfy.get("label") != want_label:
+        warns.append({"check": "C4", "kind": "delta", "field": "thesis.changed_from_yesterday.label", "sentence": str(cfy.get("label") or ""),
+                      "reason": f"칸 제목은 '{want_label}'이에요"})
+    mx = terms.get("style_delta_max_items") or 3
+    if len(items) > mx:
+        warns.append({"check": "C4", "kind": "delta", "field": "thesis.changed_from_yesterday.items", "sentence": "",
+                      "reason": f"{len(items)}개예요(최대 {mx}개). 결론을 바꾼 것만 남기고 자료 정정은 housekeeping으로"})
+    for i, it in enumerate(items):
+        head = str(it).lstrip()
+        pre = next((p for p in terms.get("style_delta_prefixes") or [] if head.startswith(p)), None)
+        if pre:
+            warns.append({"check": "C4", "kind": "delta", "field": f"thesis.changed_from_yesterday.items[{i}]", "sentence": str(it),
+                          "reason": f"머리말 '{pre}' → '어제 ~라고 봤어요. 오늘 ~. 그래서 ~.'로 (틀린 것만 '틀렸어요.'로 시작)"})
+    return warns
+
+
+def run_style(narr, terms):
+    seen, uniq = set(), []
+    for x in check_c4(narr, terms):
+        k = (x["kind"], x["field"], x["sentence"])
+        if k not in seen:
+            seen.add(k)
+            uniq.append(x)
+    return uniq
+
+
+def style_summary(warns):
+    by = {}
+    for w in warns:
+        by[w["kind"]] = by.get(w["kind"], 0) + 1
+    names = {"machine": "도구 이름", "reader": "'사용자' 호칭", "ledger_verb": "장부 동사", "status_quote": "상태 이름 인용", "yardstick": "잣대 없는 금액", "delta": "어제 칸"}
+    return " · ".join(f"{names.get(k, k)} {v}" for k, v in by.items()) or "없음"
+
+
 def run_checks(facts, narr, terms, market_date, archive=None):
     f1 = check_c1(facts, market_date, narr, archive)
     f2 = check_c2(facts, market_date, narr, terms)
@@ -279,9 +367,10 @@ def archive_dry_run(terms):
         arc = load_json(os.path.join(daily_dir, f"{day}.json"), {})
         f = facts_for_archive(day, arc, bundle, facts_now)
         fails = run_checks(f, arc.get("narr") or {}, terms, day, archive=None)
+        style = run_style(arc.get("narr") or {}, terms)
         by = {c: [x for x in fails if x["check"] == c] for c in ("C1", "C2", "C3")}
-        summary.append((day, len(by["C1"]), len(by["C2"]), len(by["C3"])))
-        print(f"\n## {day} 마감판 — C1 {len(by['C1'])}건 · C2 {len(by['C2'])}건 · C3 {len(by['C3'])}건 ({f['rel_perf'].get('spy_note')}, SPY {f['rel_perf'].get('spy_r1')}%)")
+        summary.append((day, len(by["C1"]), len(by["C2"]), len(by["C3"]), len(style), style_summary(style)))
+        print(f"\n## {day} 마감판 — C1 {len(by['C1'])}건 · C2 {len(by['C2'])}건 · C3 {len(by['C3'])}건 · C4 경고 {len(style)}건 ({f['rel_perf'].get('spy_note')}, SPY {f['rel_perf'].get('spy_r1')}%)")
         for c in ("C1", "C2", "C3"):
             shown = by[c] if c != "C1" else by[c][:2]
             for x in shown:
@@ -289,13 +378,13 @@ def archive_dry_run(terms):
             if c == "C1" and len(by[c]) > 2:
                 print(f"  [C1] … 외 {len(by[c]) - 2}건 (같은 종류)")
     print("\n=== 요약 ===")
-    for day, a, b, c in summary:
-        print(f"  {day}: C1 {a} · C2 {b} · C3 {c} → {'불합격' if (a or b or c) else '통과'}")
+    for day, a, b, c, w, ws in summary:
+        print(f"  {day}: C1 {a} · C2 {b} · C3 {c} → {'불합격' if (a or b or c) else '통과'} · C4 경고 {w} ({ws})")
     print("  ※ 보관본 재현: 신호판은 보관본 그대로, 하루 늦은 값은 FRED 계열 지표의 '전날 값'으로 가정, 선물 스냅샷 검사는 재현 불가라 뺐어요.")
 
 
 def main():
-    ap = argparse.ArgumentParser(description="리포트 Python 검사 3종 (C1 신호판 당일성 · C2 숫자 날짜 · C3 상대수익)")
+    ap = argparse.ArgumentParser(description="리포트 Python 검사 3종 (C1 신호판 당일성 · C2 숫자 날짜 · C3 상대수익) + C4 문체 경고")
     ap.add_argument("--archive-dry-run", action="store_true", help="보관된 데일리 리포트 전부를 검사해 표로만 보여 줌 (파일 변경 없음)")
     args = ap.parse_args()
     terms = load_json(TERMS_PATH, {})
@@ -307,15 +396,24 @@ def main():
     narr = load_json(narr_path, {})
     md = facts.get("market_date")
     fails = run_checks(facts, narr, terms, md)
+    style = run_style(narr, terms)
     doc = {
         "market_date": md,
         "narr_sha256": file_sha256(narr_path) if os.path.exists(narr_path) else None,
         "checked_at": dt.datetime.now().isoformat(timespec="seconds"),
         "passed": not fails,
         "failures": fails,
+        "style_warnings": style,
+        "style_summary": style_summary(style),
     }
     with open(CHECKS_PATH, "w", encoding="utf-8") as f:
         json.dump(doc, f, ensure_ascii=False, indent=2)
+    if style:
+        print(f"C4 문체 경고 ({md}): {len(style)}건 — {style_summary(style)} (발행에는 영향 없음)")
+        for x in style[:12]:
+            print(f"  [C4·{x['kind']}] {x['field']}: {x['reason']}" + (f" — \"{x['sentence'][:120]}\"" if x["sentence"] else ""))
+        if len(style) > 12:
+            print(f"  … 외 {len(style) - 12}건 (data/checks.json의 style_warnings)")
     if fails:
         print(f"CHECKS FAIL ({md}): {len(fails)}건")
         for x in fails:

@@ -169,8 +169,30 @@ def aggregate_weekly(rows, spy_1m_pct=0.0):
     return {"rows_count": len(rows), "sector_map": sector_map, "ind_map": ind_map, "passed": passed}
 
 
+def _avg_value(r):
+    """평소 거래대금 어림값($): 30일 평균 거래량 × 오늘 종가. 자료가 없으면 None."""
+    v, c = r.get("average_volume_30d_calc"), r.get("close")
+    try:
+        return float(v) * float(c) if v and c and float(v) > 0 and float(c) > 0 else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _vt_x30(grp, min_cover=0.8):
+    """묶음의 '평소 거래대금 대비 배수'. 평소값이 있는 종목이 80% 이상일 때만, 그 종목들끼리 견줘요."""
+    pairs = [(g["Value.Traded"], _avg_value(g)) for g in grp]
+    pairs = [(vt, av) for vt, av in pairs if av]
+    if not grp or len(pairs) / len(grp) < min_cover:
+        return None
+    den = sum(av for _, av in pairs)
+    return round(sum(vt for vt, _ in pairs) / den, 2) if den > 0 else None
+
+
+VT_X30_NOTE = "vt_x30 = 오늘 거래대금 ÷ (30일 평균 거래량 × 오늘 종가). 평소 거래대금 대비 배수를 어림한 값이에요(1.0 = 평소)."
+
+
 def aggregate_daily(rows, top_n=8, min_count=3):
-    """데일리 집계: 업종별 거래대금 가중 1일 등락률·중앙값·상승 비율·거래대금 비중·거래대금 상위 3종목."""
+    """데일리 집계: 업종별 거래대금 가중 1일 등락률·중앙값·상승 비율·거래대금 비중·평소 대비 배수·거래대금 상위 3종목."""
     use = [r for r in rows if r.get("change") is not None and (r.get("Value.Traded") or 0) > 0]
     total_vt = sum(r["Value.Traded"] for r in use) or 1.0
     by_ind = {}
@@ -190,7 +212,9 @@ def aggregate_daily(rows, top_n=8, min_count=3):
             "adv_pct": round(sum(1 for g in grp if g["change"] > 0) / len(grp) * 100.0, 1),
             "vt_share_pct": round(vt / total_vt * 100.0, 2),
             "vt_bn": round(vt / 1e9, 2),
-            "top_by_value": [{"ticker": g["name"], "chg": round(g["change"], 2), "vt_bn": round(g["Value.Traded"] / 1e9, 2)}
+            "vt_x30": _vt_x30(grp),
+            "top_by_value": [{"ticker": g["name"], "chg": round(g["change"], 2), "vt_bn": round(g["Value.Traded"] / 1e9, 2),
+                              "vt_x30": _vt_x30([g], min_cover=1.0)}
                              for g in sorted(grp, key=lambda x: x["Value.Traded"], reverse=True)[:3]],
         })
     out.sort(key=lambda x: x["chg_vw"], reverse=True)
@@ -199,6 +223,9 @@ def aggregate_daily(rows, top_n=8, min_count=3):
         "industries_bottom": list(reversed(out[-top_n:])) if len(out) > top_n else [],
         "industry_count": len(out),
         "scanned_count": len(use),
+        "market_vt_x30": _vt_x30(use),
+        "universe_note": "미국 대형주(NYSE·나스닥 보통주, 시총 30억$ 이상, 시총 상위 600개) 기준이에요.",
+        "vt_x30_note": VT_X30_NOTE,
     }
 
 

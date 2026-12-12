@@ -677,16 +677,22 @@
     // [진행 중인 핵심 시나리오 & 어제 주장 채점판] — 도입부 직하단 FT 요약 블록
     const thesisBoardHtml = buildThesisBoardHtml(ledgerData, lines, { mode: 'daily' });
 
+    // '어제 한 말, 오늘 시장의 답'(최대 3줄) + 자료 정정은 부록 접힘으로 (2026-12-12)
+    const deltaCfy = (N.thesis && N.thesis.changed_from_yesterday) || {};
+    const deltaItems = Array.isArray(deltaCfy.items) ? deltaCfy.items : [];
+    const housekeeping = Array.isArray(deltaCfy.housekeeping) ? deltaCfy.housekeeping : [];
+
     const thesisHtml = `
       <header class="paper-head">
         <div class="paper-kicker tnum">CURVE REPORT · ${esc(reportDate)} · 미국장 ${esc(marketDate)} 마감 기준 · ${dataTag}${N.writer_model ? ` · 집필 ${esc(String(N.writer_model).toUpperCase())}` : ''}</div>
         <h1 class="paper-title">${esc(N.thesis.headline)}</h1>
         ${headlineBulletsHtml(N.thesis.headline_bullets, lines, 'fn-')}
         <div class="paper-lead">${paras(N.thesis.summary, lines)}</div>
+        ${deltaItems.length ? `
         <div class="delta-box">
-          <div class="delta-title">${esc(N.thesis.changed_from_yesterday.label)}</div>
-          <ul>${N.thesis.changed_from_yesterday.items.map(it => `<li>${richText(it, lines)}</li>`).join('')}</ul>
-        </div>
+          <div class="delta-title">${esc(deltaCfy.label || '어제 한 말, 오늘 시장의 답')}</div>
+          <ul>${deltaItems.map(it => `<li>${richText(it, lines)}</li>`).join('')}</ul>
+        </div>` : ''}
       </header>
       ${pivotBannerHtml}
       ${thesisBoardHtml}
@@ -765,6 +771,9 @@
             ${(N.citations || []).map(c => `<li id="fn-${c.id}"><span class="chip">Tier ${c.tier}</span> <b>${esc(c.source)}</b> — ${esc(c.title)} <span class="muted small tnum">(${c.date})</span></li>`).join('')}
           </ol>
         </details>
+        ${housekeeping.length ? `<details class="fold"><summary>기록 정정 ${housekeeping.length}건 (숫자·평단·좌표 다시 읽기)</summary>
+          <ul class="closing-list">${housekeeping.map(h => `<li>${richText(h, lines)}</li>`).join('')}</ul>
+        </details>` : ''}
         ${buildLedgerAccordionHtml(ledgerData, NE, 'foldLedger')}
         <details class="fold"><summary>새 얼굴 발굴</summary>
           ${NE.new_faces.map(n => `<div class="face"><b>${n.ticker}</b> <span class="muted">${esc(n.name)}</span><p>${esc(n.text)}</p></div>`).join('')}
