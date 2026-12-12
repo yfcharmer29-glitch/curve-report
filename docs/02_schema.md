@@ -404,6 +404,7 @@
     {
       "type": "regime_brief",
       "kicker": "01",
+      "claim": "01장 주장 1~2문장 (태그·차트 위에 굵게)",
       "title": "지금의 국면 판단: 종합 진단과 선물 차트 위치",
       "price_regime": "박스권 횡보",
       "tone_regime": "주의(쏠림·거시 역행)",
@@ -469,6 +470,27 @@
       "counter_evidence": "오늘 나온 반대 신호 (수치·출처 포함)",
       "rebuttal": "구체적 데이터·1차 출처에 근거한 논리적 반박",
       "break_trigger": "이 반박이 틀렸다고 인정할 가격선/지표 기준선"
+    },
+    { "type": "claim", "text": "장 첫머리·전환점·장 끝의 주장 1~2문장 (예: 현금 버는 플랫폼의 이야기는 멀쩡해요. 발목을 잡는 건 금리예요.)" },
+    {
+      "type": "rel_bars",
+      "symbols": ["APP", "ABNB", "U", "PANW", "CRWV"],
+      "window": "1d",
+      "title": "선택: 짧은 제목",
+      "caption": "이 그림이 보여 주는 주장 1~2문장 (숫자는 facts.rel_perf에서 화면이 그림)"
+    },
+    {
+      "type": "compare_chart",
+      "symbols": ["ABNB", "US02Y"],
+      "invert": ["US02Y"],
+      "days": 120,
+      "mode": "선택: dual(좌우 두 축, 금리·VIX·달러가 끼면 기본) | rebase(시작 = 100, 주식끼리 기본)",
+      "caption": "그림에서 실제로 보이는 관계 1~2문장"
+    },
+    {
+      "type": "ratesens_table",
+      "symbols": ["ABNB", "U", "APP", "DHI", "RCL"],
+      "caption": "표가 보여 주는 주장 1~2문장 (숫자·한 줄 뜻은 facts.ratesens에서 화면이 그림)"
     },
     {
       "type": "callout",

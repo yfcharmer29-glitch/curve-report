@@ -934,7 +934,8 @@ def sync_bundle_ledger(bundle_path: str, ledger_doc: dict, archive_doc: dict, ne
         bundle["AUDIT"] = audit_doc
     facts_doc = load_json(FACTS_PATH, None)
     if facts_doc and isinstance(bundle.get("FACTS_STATIC"), dict):
-        for k in ("date", "market_date", "signals", "signal_stage", "macro", "futures_regime", "macro_atlas", "line_hits", "futures_line_hits"):
+        for k in ("date", "market_date", "signals", "signal_stage", "macro", "futures_regime", "macro_atlas", "line_hits", "futures_line_hits",
+                  "rel_perf", "ratesens"):
             if facts_doc.get(k) is not None:
                 bundle["FACTS_STATIC"][k] = facts_doc[k]
         # 옛 예측 장부는 facts에서 빠졌으면 화면 묶음에서도 빼요 (화면은 LEDGER.claims·scorecard만 읽음)
@@ -1313,6 +1314,11 @@ def save_daily_archive(daily_dir: str, facts_doc: dict, narr_doc: dict, audit_do
         "signal_stage": (facts_doc or {}).get("signal_stage") or {},
         "macro_inflection": ((facts_doc or {}).get("macro") or {}).get("inflection") or {"triggered": False, "reasons": []},
         "audit": audit_doc or {},
+        # 주장 사슬 자료(rel_bars·ratesens_table)는 그날 숫자로 그려야 해서 보관본에 함께 남겨요 (2026-12-12)
+        "visual_data": {
+            "rel_perf": (facts_doc or {}).get("rel_perf"),
+            "ratesens": (facts_doc or {}).get("ratesens"),
+        },
     }
     os.makedirs(daily_dir, exist_ok=True)
     save_json(os.path.join(daily_dir, f"{asof}.json"), record)

@@ -719,6 +719,63 @@
         cleanup: () => cleanupFns.forEach(fn => fn()),
       });
     });
+
+    // ---- 두 시세 겹쳐 보기 (compare_chart · 2026-12-12) ----
+    // 금리·VIX·달러처럼 단위가 다르면 좌우 두 축(dual), 주식끼리는 시작 = 100으로 맞춰(rebase) 겹쳐요.
+    // invert에 든 시세는 축을 뒤집어 '위로 갈수록 낮아짐'으로 그려요(예: 금리 하락 = 위).
+    const RATE_SYM = /^(US\d+[MY]Y?|VIX|DXY|HYG\/IEF)$/;
+    container.querySelectorAll('.cmp-mount[data-cmp]').forEach(el => {
+      let spec = {};
+      try { spec = JSON.parse(el.dataset.cmp || '{}'); } catch {}
+      const days = Math.max(20, Math.min(260, Number(spec.days) || 120));
+      const invert = new Set((spec.invert || []).map(x => E.resolveSymbol(x)));
+      const series = (spec.symbols || []).slice(0, 2).map(x => {
+        const sym = E.resolveSymbol(x);
+        const bars = (S.BARS[sym] || []).filter(b => !spec.end || b.time <= spec.end);
+        return { sym, pts: bars.slice(-days).map(b => ({ time: b.time, value: b.close })) };
+      }).filter(x => x.pts.length > 5);
+      if (series.length < 2) {
+        el.innerHTML = '<div class="muted small" style="padding:12px">겹쳐 볼 시세가 없어요.</div>';
+        return;
+      }
+      const cw = el.clientWidth;
+      if (cw < 40) return;
+      const mode = spec.mode || (series.some(x => RATE_SYM.test(x.sym)) ? 'dual' : 'rebase');
+      const h = window.innerWidth <= 640 ? 240 : 300;
+      const colors = [tc.accent, tc.warn];
+      el.innerHTML = '';
+      const chart = LWC.createChart(el, {
+        width: cw, height: h,
+        layout: { background: { type: 'solid', color: tc.bg }, textColor: tc.text, fontFamily: 'Pretendard, Malgun Gothic, sans-serif', fontSize: 12, attributionLogo: false },
+        grid: { vertLines: { color: tc.grid }, horzLines: { color: tc.grid } },
+        rightPriceScale: { visible: true, borderColor: tc.border, invertScale: mode === 'dual' && invert.has(series[0].sym) },
+        leftPriceScale: { visible: mode === 'dual', borderColor: tc.border, invertScale: mode === 'dual' && invert.has(series[1].sym) },
+        timeScale: { borderColor: tc.border, rightOffset: 3, timeVisible: false },
+        crosshair: { mode: 0 },
+        handleScroll: { mouseWheel: false, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
+        handleScale: { mouseWheel: false, pinch: true, axisPressedMouseMove: true },
+        localization: { locale: 'ko-KR' },
+      });
+      series.forEach((x, i) => {
+        const opt = { color: colors[i], lineWidth: 2, priceLineVisible: false, lastValueVisible: true, crosshairMarkerVisible: true };
+        if (mode === 'dual') opt.priceScaleId = i === 0 ? 'right' : 'left';
+        let data = x.pts;
+        if (mode === 'rebase') {
+          const b0 = x.pts[0].value;
+          data = x.pts.map(p => ({ time: p.time, value: invert.has(x.sym) ? 200 - p.value / b0 * 100 : p.value / b0 * 100 }));
+        }
+        chart.addLineSeries(opt).setData(data);
+      });
+      chart.timeScale().fitContent();
+      let lastW = cw;
+      const resizeIfNeeded = () => {
+        const nw = el.clientWidth;
+        if (nw > 40 && nw !== lastW) { lastW = nw; chart.applyOptions({ width: nw, height: h }); chart.timeScale().fitContent(); }
+      };
+      const ro = new ResizeObserver(resizeIfNeeded);
+      ro.observe(el);
+      list.push({ sym: series.map(x => x.sym).join('|'), el, chart, ro, resizeIfNeeded, updateLines() {}, cleanup() {} });
+    });
     inlineChartsByContainer.set(container, list);
   }
 
@@ -943,7 +1000,7 @@
       <figure class="fig mstrip-fig" data-mstrip>
         <div class="mstrip-grid mstrip-${cols}">${list.map(it => atlasCardHtml(it, true, mode)).join('')}</div>
         <div class="ma-detail-slot"></div>
-        ${caption ? `<figcaption>${esc(caption)}</figcaption>` : ''}
+        ${caption ? `<figcaption class="claim-cap">${esc(caption)}</figcaption>` : ''}
       </figure>`;
   }
 

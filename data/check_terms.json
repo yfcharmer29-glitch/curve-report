@@ -53,5 +53,7 @@
   "style_delta_label": "어제 한 말, 오늘 시장의 답",
   "style_delta_max_items": 3,
   "style_yardstick_words": ["배", "평소", "비중", "전체", "중 ", "하나", "가장", "만에", "최고", "최저", "최대", "대비", "보다"],
-  "style_skip_keys": ["rows", "columns", "housekeeping", "label", "caption"]
+  "style_skip_keys": ["rows", "columns", "housekeeping", "label"],
+  "style_paragraph_max_sentences": 5,
+  "style_caption_desc_marks": ["Figure", "그림 ", "*자동으로 겹쳐", "*자동 오버레이"]
 }

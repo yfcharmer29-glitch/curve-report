@@ -5,7 +5,7 @@ C2 숫자 날짜     : 하루 늦은(is_stale) 매크로 값이 본문에 나오
                    '오늘·하루 새' 같은 당일 표현과 함께 쓰이지 않았는지, 기준일 뒤 선물 스냅샷 값이 본문에 없는지
 C3 상대수익      : '버텼다·선방·폭락장에도' 같은 표현과 함께 나온 종목은 SPY 대비 1일 초과수익이 0보다 큰지,
                    바구니 이름과 함께 나오면 바구니 중앙값이 0보다 큰지
-C4 문체 경고     : (2026-12-12) 도구 이름·장부 동사·상태 이름 인용·잣대 없는 거래대금·'어제 한 말' 칸 모양.
+C4 문체 경고     : (2026-12-12) 도구 이름·장부 동사·상태 이름 인용·잣대 없는 거래대금·'어제 한 말' 칸 모양·주장 사슬 모양.
                    발행을 막지 않아요. checks.json의 style_warnings에만 남고 passed·종료 코드에 영향이 없어요.
 
 결과는 data/checks.json: {market_date, narr_sha256, passed, failures:[{check, field, sentence, reason}], style_warnings:[…]}. 불합격이면 종료 코드 1.
@@ -223,7 +223,8 @@ def check_c4(narr, terms):
     ② 장부 동사(~로 둬요·적어요·판정됐어요·켜졌어요 등)
     ③ 상태 이름을 따옴표로 옮김('유지'·'강화'·'대기' 등)
     ④ 거래대금 금액을 잣대(평소 대비·비중·기간 위치·비교) 없이 씀
-    ⑤ '어제 한 말' 칸: 제목, 3개 초과, 머리말(고쳤어요:·맞았어요: 등)"""
+    ⑤ '어제 한 말' 칸: 제목, 3개 초과, 머리말(고쳤어요:·맞았어요: 등)
+    ⑥ 주장 사슬 모양: 장 첫머리 주장 블록 유무, 긴 문단(5문장 넘음), 설명형 캡션('Figure'), 자료 없이 문단 세 개 연속"""
     warns = []
     skip = set(terms.get("skip_keys") or []) | set(terms.get("style_skip_keys") or [])
     machine = [(w, _word_re(w)) for w in terms.get("style_machine_words") or []]
@@ -254,6 +255,39 @@ def check_c4(narr, terms):
                     warns.append({"check": "C4", "kind": "yardstick", "field": field, "sentence": s,
                                   "reason": f"거래대금 금액에 잣대가 없어요: '{AMOUNT_RE.search(cl).group(0)}' → 평소 대비(vt_x30)·비중(vt_share_pct)으로"})
                     break
+    # ⑥ 주장 사슬 모양 (주장 한두 문장 → 자료 → 그림이 보여 주는 것)
+    blocks = narr.get("story_blocks") or []
+    sent_n = lambda t: len([x for x in SENT_SPLIT.split(str(t or "")) if x.strip()])
+    max_sent = terms.get("style_paragraph_max_sentences") or 5
+    cap_bad = terms.get("style_caption_desc_marks") or []
+    has_claim = False
+    run = 0
+    visual_types = {"chart_single", "compare_chart", "rel_bars", "ratesens_table", "data_table", "macro_strip", "stock_metrics", "news_quote", "callout", "regime_brief"}
+    for i, b in enumerate(blocks):
+        if not isinstance(b, dict):
+            continue
+        t = b.get("type")
+        if t == "claim" or (t == "regime_brief" and b.get("claim")):
+            has_claim = True
+        paras = [b.get("text")] if t == "paragraph" else (b.get("paragraphs") or []) if t == "regime_brief" else []
+        for j, ptxt in enumerate(paras):
+            if sent_n(ptxt) > max_sent:
+                warns.append({"check": "C4", "kind": "long_para", "field": f"story_blocks[{i}]" + (f".paragraphs[{j}]" if t == "regime_brief" else ".text"),
+                              "sentence": str(ptxt)[:160], "reason": f"한 문단이 {sent_n(ptxt)}문장이에요(최대 {max_sent}). 주장 → 자료 → 그림이 보여 주는 것으로 쪼개요"})
+        cap = b.get("caption") or b.get("chart_caption")
+        if cap and any(str(cap).lstrip().startswith(m) or (m.startswith("*") and m[1:] in str(cap)) for m in cap_bad):
+            warns.append({"check": "C4", "kind": "caption", "field": f"story_blocks[{i}].caption", "sentence": str(cap)[:160],
+                          "reason": "자료 캡션이 설명이에요 → 이 그림이 보여 주는 주장 한두 문장으로"})
+        if t == "paragraph":
+            run += 1
+            if run == 3:
+                warns.append({"check": "C4", "kind": "visual_gap", "field": f"story_blocks[{i}]", "sentence": str(b.get("text") or "")[:120],
+                              "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"})
+        elif t in visual_types or t == "claim":
+            run = 0
+    if blocks and not has_claim:
+        warns.append({"check": "C4", "kind": "claim", "field": "story_blocks", "sentence": "",
+                      "reason": "장 첫머리 주장(claim 블록·regime_brief.claim)이 하나도 없어요"})
     # ⑤ '어제 한 말' 칸
     cfy = ((narr.get("thesis") or {}).get("changed_from_yesterday") or {})
     items = cfy.get("items") or []
@@ -288,7 +322,8 @@ def style_summary(warns):
     by = {}
     for w in warns:
         by[w["kind"]] = by.get(w["kind"], 0) + 1
-    names = {"machine": "도구 이름", "reader": "'사용자' 호칭", "ledger_verb": "장부 동사", "status_quote": "상태 이름 인용", "yardstick": "잣대 없는 금액", "delta": "어제 칸"}
+    names = {"machine": "도구 이름", "reader": "'사용자' 호칭", "ledger_verb": "장부 동사", "status_quote": "상태 이름 인용", "yardstick": "잣대 없는 금액", "delta": "어제 칸",
+             "long_para": "긴 문단", "caption": "설명 캡션", "visual_gap": "자료 없는 문단 줄", "claim": "주장 블록 없음"}
     return " · ".join(f"{names.get(k, k)} {v}" for k, v in by.items()) or "없음"
 
 

@@ -71,9 +71,79 @@
 
   // ---------- 7종 story_blocks 렌더러 ----------
   function renderBlock(blk, ctx) {
-    const { lines, funnel, atlas, mode = 'daily', fnPrefix = 'fn-' } = ctx;
+    const { lines, funnel, atlas, mode = 'daily', fnPrefix = 'fn-', vdata = null, asof = null } = ctx;
     const rt = (t) => richText(t, lines, fnPrefix);
     switch (blk.type) {
+      // ---- 주장 사슬용 블록 (2026-12-12) ----
+      case 'claim':
+        return `<p class="sb-claim">${rt(blk.text || '')}</p>`;
+
+      case 'compare_chart': {
+        const syms = (blk.symbols || []).slice(0, 2);
+        const inv = new Set(blk.invert || []);
+        const spec = { symbols: syms, invert: blk.invert || [], days: blk.days || 120, mode: blk.mode || null, end: asof || null };
+        const RATE = /^(US\d+[MY]Y?|VIX|DXY|HYG\/IEF)$/;
+        const dual = (blk.mode || (syms.some(x => RATE.test(x)) ? 'dual' : 'rebase')) === 'dual';
+        const nm = (x) => (S.UNIVERSE[x]?.name ? `${x} ${S.UNIVERSE[x].name}` : x);
+        const legend = syms.map((x, i) => {
+          const side = dual ? (i === 0 ? '오른쪽 축' : '왼쪽 축') : '시작 = 100';
+          const flip = inv.has(x) ? ' · 뒤집음(위로 갈수록 낮아짐)' : '';
+          return `<span class="cmp-key cmp-k${i}"><i></i>${esc(nm(x))} <small class="muted">(${side}${flip})</small></span>`;
+        }).join('');
+        return `
+          <figure class="fig sb-chart-fig">
+            ${blk.title ? `<div class="sb-fig-title">${esc(blk.title)}</div>` : ''}
+            <div class="cmp-legend">${legend}</div>
+            <div class="cmp-mount" data-cmp="${esc(JSON.stringify(spec))}"></div>
+            ${blk.caption ? `<figcaption class="claim-cap">${rt(blk.caption)}</figcaption>` : ''}
+          </figure>`;
+      }
+
+      case 'rel_bars': {
+        const rp = vdata?.rel_perf;
+        const win = blk.window === '5d' ? '5d' : '1d';
+        const key = win === '5d' ? 'r5' : 'r1';
+        const spy = rp ? (win === '5d' ? rp.spy_r5 : rp.spy_r1) : null;
+        const rows = (blk.symbols || []).map(x => ({ x, it: rp?.items?.[x] })).filter(r => r.it && r.it[key] != null);
+        if (!rows.length || spy == null) return `<p class="muted small">그날 상대 성과 자료가 없어요.</p>`;
+        const all = rows.map(r => r.it[key]).concat([spy]);
+        const mx = Math.max(1, ...all.map(v => Math.abs(v)));
+        const bar = (label, v, cls) => {
+          const wpct = Math.abs(v) / mx * 50;
+          const side = v >= 0 ? `left:50%;width:${wpct}%` : `left:${50 - wpct}%;width:${wpct}%`;
+          return `<div class="rb-row ${cls}"><span class="rb-name">${label}</span><span class="rb-track"><span class="rb-mid"></span><span class="rb-fill" style="${side}"></span></span><span class="rb-val tnum">${E.fmtPct(v, 2)}</span></div>`;
+        };
+        const body = rows.map(r => bar(`<b class="tk-link" data-chart="${esc(r.x)}">${esc(r.x)}</b>`, r.it[key], (r.it[win === '5d' ? 'ex_spy_5d' : 'ex_spy_1d'] ?? 0) > 0 ? 'beat' : 'lag')).join('');
+        return `
+          <figure class="fig sb-table-fig">
+            ${blk.title ? `<div class="sb-fig-title">${esc(blk.title)}</div>` : ''}
+            <div class="relbars">${bar('<b>SPY</b> <small class="muted">시장</small>', spy, 'bench')}${body}</div>
+            <div class="muted small">${win === '5d' ? '5거래일' : '하루'} 등락률 · 초록 = 시장(SPY)보다 나음, 빨강 = 시장보다 못함</div>
+            ${blk.caption ? `<figcaption class="claim-cap">${rt(blk.caption)}</figcaption>` : ''}
+          </figure>`;
+      }
+
+      case 'ratesens_table': {
+        const rs = vdata?.ratesens;
+        const rows = (blk.symbols || []).map(x => ({ x, it: rs?.items?.[x] })).filter(r => r.it);
+        if (!rows.length) return `<p class="muted small">그날 금리 민감도 자료가 없어요.</p>`;
+        const trust = (t) => { const a = Math.abs(t || 0); return a >= 2.5 ? '●●● 뚜렷함' : a >= 1.5 ? '●●○ 보통' : '●○○ 약함'; };
+        const days = rows[0].it.days || 120;
+        return `
+          <figure class="fig sb-table-fig">
+            ${blk.title ? `<div class="sb-fig-title">${esc(blk.title)}</div>` : ''}
+            <div class="table-scroll"><table class="simple">
+              <thead><tr><th>종목</th><th>2년물이 0.1%p 내릴 때<br><small class="muted">시장보다 더 오른 정도</small></th><th>믿을 만한 정도</th><th>한 줄 뜻</th></tr></thead>
+              <tbody>${rows.map(r => {
+                const v = -(r.it.per_10bp_pct || 0);
+                return `<tr><td class="tnum"><b class="tk-link" data-chart="${esc(r.x)}">${esc(r.x)}</b></td><td class="tnum ${v > 0 ? 'up' : v < 0 ? 'down' : ''}">${E.fmtPct(v, 2)}</td><td class="tnum">${trust(r.it.t)}</td><td>${esc(r.it.label || '')}</td></tr>`;
+              }).join('')}</tbody>
+            </table></div>
+            <div class="muted small">최근 ${days}거래일, 시장(SPY) 움직임을 뺀 뒤 2년물 금리 변화에 따라 더 오르고 내린 정도예요. 정보로만 보고 점수에는 쓰지 않아요.</div>
+            ${blk.caption ? `<figcaption class="claim-cap">${rt(blk.caption)}</figcaption>` : ''}
+          </figure>`;
+      }
+
       case 'regime_brief': {
         const futCells = (blk.futures || []).map(it => {
           const sym = it.symbol;
@@ -127,6 +197,7 @@
               ${blk.kicker ? `<div class="ch-kicker">${esc(blk.kicker)}</div>` : ''}
               <h2>${esc(blk.title || '지금의 국면 판단')}</h2>
             </div>
+            ${blk.claim ? `<p class="sb-claim">${rt(blk.claim)}</p>` : ''}
             <div class="rb-tags">
               <span class="rb-badge"><small>가격 구간</small><b>${esc(blk.price_regime || '')}</b></span>
               <span class="rb-badge rb-tone"><small>신뢰도 · 톤</small><b>${esc(blk.tone_regime || '')}</b></span>
@@ -194,7 +265,7 @@
               </div>
             </div>
             <div class="ichart-mount" data-sym="${esc(sym)}" data-grid="0" data-anns="${annsAttr}"></div>
-            ${blk.caption ? `<figcaption>${richText(blk.caption, lines)}</figcaption>` : ''}
+            ${blk.caption ? `<figcaption class="claim-cap">${richText(blk.caption, lines)}</figcaption>` : ''}
           </figure>`;
       }
 
@@ -703,7 +774,10 @@
       </details>`;
 
     // 본문 story_blocks 순차 렌더링
-    const storyHtml = (N.story_blocks || []).map(b => renderBlock(b, { lines, funnel })).join('');
+    // 주장 사슬 자료(상대 성과·금리 민감도)는 그날 보관본 값을 먼저, 없으면 오늘 자료(같은 날일 때만)
+    const vdata = (archivedRec && archivedRec.visual_data) ? archivedRec.visual_data
+      : (marketDate === F.market_date ? { rel_perf: F.rel_perf, ratesens: F.ratesens } : null);
+    const storyHtml = (N.story_blocks || []).map(b => renderBlock(b, { lines, funnel, vdata, asof: marketDate })).join('');
 
     // 04. 시장의 답장 (내 차트 선 + 내 포트폴리오)
     const order = { down: 0, up: 1, neutral: 2, muted: 3 };
@@ -941,7 +1015,7 @@
     const atlasHtml = U.macroAtlasBoard(wAtlas, { mode: 'weekly' });
     const ledgerData = S.LEDGER || { theses: [], active: [], archive: [], archived_theses: [], weekly_predictions: [] };
     const weeklyThesisBoardHtml = buildThesisBoardHtml(ledgerData, lines, { mode: 'weekly' });
-    const storyHtml = W.story_blocks.map(b => renderBlock(b, { lines, funnel, atlas: wAtlas, mode: 'weekly', fnPrefix: 'wfn-' })).join('');
+    const storyHtml = W.story_blocks.map(b => renderBlock(b, { lines, funnel, atlas: wAtlas, mode: 'weekly', fnPrefix: 'wfn-', vdata: W.visual_data || { rel_perf: S.FACTS_STATIC.rel_perf, ratesens: S.FACTS_STATIC.ratesens } })).join('');
     const th = W.thesis || {};
     const pv = th.narrative_pivot;
     const pivotHtml = pv && pv.triggered ? `
