@@ -19,6 +19,7 @@ data/quarterly/writer_context_*.json
 data/quarterly_writer_context*.json
 data/quarterly_stage_*.json
 data/quarterly_journal_*.json
+data/quarterly_v23_state/
 data/*_opus_test.json
 data/weekly/*_opus_test.json
 

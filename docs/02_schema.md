@@ -694,3 +694,12 @@
 }
 ```
 - 1단계·2단계에서는 `enabled: false`로 유지해 데일리·주간 연동과 상단 배지를 완전히 끈다. 3단계 승인 시 `update_ledger.py --mode quarterly --lock --enable-link`로 잠금과 연동을 켠다.
+
+### 8-6. 분기 전망 v2.3 확장 (`visual_snapshot` · 4갈래 `SLOWDOWN` · 새 시각 부품 15종 · `Q7~Q14`)
+- **4갈래 플레이북:** `playbooks[]`는 3~4개(`BASE`, `PIVOT`, 선택 `SLOWDOWN`, `STRESS`), 확률 합 `100`, `ACTIVE <= 1`. 동률 우선순위는 **STRESS → SLOWDOWN → BASE → PIVOT**(방어 우선). 모든 대체 갈래는 `ACTIVE`의 `core_tags` 중 최소 1개에서 달라야 한다(Q5).
+- **`visual_snapshot` (발행 시점 영구 동결):** `asof`, `rel`(1m·3m·6m·1y SPY 대비 %p + `close`/`ma200`/`vs200_pct`/`low52`/`high52`), `ratesens`, `fundamentals`(본문·플레이북 종목, `source`/`asof`/`period_end`/`report_date` 필수), `series`(asof까지 300거래일), `estimates`(추정 EPS 이력 `data/est_hist.json`), `quarters`(발행 분기 + 앞 3분기 시장 요약), `macro_atlas`. 분기 화면(`renderQuarterly`)은 오직 `visual_snapshot`만 읽는다.
+- **새 시각자료 부품 15종 (`story_blocks[]`, 모든 숫자는 `cite` 또는 `fact` 경로 필수 — Q7):**
+  - 복기(00막): `quarter_strip`, `leadership_heatmap`, `belief_vs_outcome`
+  - 해부(04~05막): `earnings_track` (`timing: "BMO"|"AMC"`, `reaction_ex_spy` Python 검증 — Q14), `supply_map`, `cash_clock`, `filing_excerpt`, `reaction_map` (Q11), `est_vs_price`
+  - 인과·전환·달력(01~08막): `causal_chain`, `scenario_map`, `threshold_gauge`, `quarter_calendar`, `event_table`, `rule_line` (Q12)
+- **`citations[].date` 필수:** 모든 출처에 발행 날짜(`YYYY-MM-DD`)를 기록한다. 복기 `'시장이 믿었던 것'` 출처는 분기 시작일 기준 `-30일 ~ +21일` 이내여야 한다(Q13).

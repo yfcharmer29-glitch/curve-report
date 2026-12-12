@@ -1,8 +1,212 @@
 {
   "quarter": "2027-Q1",
   "quarterly_path": "data\\quarterly\\2027-Q1.json",
-  "quarterly_sha256": "716229e7e6495c42d3bac4f322b6c6965dd5e10cdb24897905c0e1fd3f4e0154",
-  "checked_at": "2026-12-12T21:01:27",
+  "quarterly_sha256": "090b108ebb2b0c6c3edb33c88053871107c56a12ceefba25f9c53b82da1e2603",
+  "checked_at": "2026-12-12T22:25:40",
   "passed": true,
-  "failures": []
+  "failures": [],
+  "style_warnings": [
+    {
+      "check": "C4",
+      "kind": "status_quote",
+      "field": "story_blocks[112].text",
+      "sentence": "우리는 금리 전제를 '유지'라는 가운데 값에 두었는데, 시장은 그 가운데에 오래 머물지 않을 수 있어요.",
+      "reason": "상태 이름을 따옴표로 옮겼어요: '유지' → 칩에 맡기고 이야기를 써요"
+    },
+    {
+      "check": "C4",
+      "kind": "long_para",
+      "field": "story_blocks[8].text",
+      "sentence": "정책은 반도체 주문 숫자가 아니라 반도체가 갈 수 있는 길을 좁히고 있어요. 상무부 산업안보국(BIS)은 11월에 중국 기업이 해외 데이터센터를 거쳐 미국산 AI 칩을 빌려 쓰는 우회로를 막았어요[30]. 이어서 후면전력공급 같은 차세대 기술까지 수출 허가 대상에 넣었어요[30]. 국방",
+      "reason": "한 문단이 6문장이에요(최대 5). 주장 → 자료 → 그림이 보여 주는 것으로 쪼개요"
+    },
+    {
+      "check": "C4",
+      "kind": "visual_gap",
+      "field": "story_blocks[39]",
+      "sentence": "알렉스 카프는 주주서한에서 주권 AI 시대가 기업을 '가진 자와 못 가진 자(haves and have-nots)'로 가르고 있다고 썼어요[15]. 기업들이 오픈웨이트 모델을 사내 업무에 안전하게 심으려고 팔란티어의",
+      "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+    },
+    {
+      "check": "C4",
+      "kind": "long_para",
+      "field": "story_blocks[50].text",
+      "sentence": "약한 고리는 고객 명단이 짧다는 점이에요. AI 매출이 글로벌 AI 워크로드의 80% 이상을 쥔 미국 소수 프론티어 모델·하이퍼스케일러 5곳에 몰려 있어요[9]. 이들 중 한 곳만 CapEx를 줄여도 가이던스가 바로 흔들려요. 주가도 아직 반도체 업종의 꺾인 추세 안에 있어요. 한 달로",
+      "reason": "한 문단이 6문장이에요(최대 5). 주장 → 자료 → 그림이 보여 주는 것으로 쪼개요"
+    },
+    {
+      "check": "C4",
+      "kind": "visual_gap",
+      "field": "story_blocks[74]",
+      "sentence": "반대로 이 생각이 틀렸다는 신호도 분명해요. 만약 하이일드 가산금리가 4.75% 위로 사흘 내리 올라서면 신용이 흔들리는 길로 넘어간 거예요. 2년물 금리가 4.35% 아래로 닷새 동안 내려앉으면 고금리라는 전제가 ",
+      "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+    },
+    {
+      "check": "C4",
+      "kind": "long_para",
+      "field": "story_blocks[86].text",
+      "sentence": "이 어긋남이 가장 선명한 회사는 브로드컴이에요. AI 반도체 매출이 전년보다 245% 늘었어요[9]. 분기 설비투자는 9억 달러에 그쳐서, 번 현금이 대부분 그대로 남아요[9]. CFO는 웨이퍼·메모리 선급금을 고객 선수금으로 대부분 메운다고 밝혔어요. 빚으로 짓는 인프라와는 구조가 다",
+      "reason": "한 문단이 6문장이에요(최대 5). 주장 → 자료 → 그림이 보여 주는 것으로 쪼개요"
+    },
+    {
+      "check": "C4",
+      "kind": "visual_gap",
+      "field": "story_blocks[112]",
+      "sentence": "두 경로의 뿌리는 같아요. 우리는 금리 전제를 '유지'라는 가운데 값에 두었는데, 시장은 그 가운데에 오래 머물지 않을 수 있어요. J.P. 모건이 경고한 '양쪽 꼬리 위험이 커지는 해'가 현실이 되면, 가운데 값에",
+      "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+    },
+    {
+      "check": "C4",
+      "kind": "visual_gap",
+      "field": "story_blocks[117]",
+      "sentence": "그렇다고 그 5%p를 가볍게 보지는 않아요. 다르게 보는 쪽이 옳다면, 그들은 사모신용 손실이 공개 시장에 드러나는 속도를 우리보다 빠르게 보고 있는 거예요. 무디스의 다음 부도율 집계와 1월 연준 회의가 이 5%p",
+      "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+    }
+  ],
+  "legacy_v1_notes": [
+    {
+      "check": "Q8",
+      "field": "story_blocks[21].window",
+      "sentence": "",
+      "reason": "분기 전망 rel_bars 기간이 '5d'예요(1m·3m·6m·1y만 허용, 1d·5d 금지)"
+    },
+    {
+      "check": "Q9",
+      "field": "visual_snapshot.fundamentals.ABNB",
+      "sentence": "",
+      "reason": "ABNB 카드 결산일(['2025-12-)이 마지막 실적 발표일(2026-12-11)보다 뒤예요"
+    },
+    {
+      "check": "Q9",
+      "field": "visual_snapshot.fundamentals.AMD",
+      "sentence": "",
+      "reason": "AMD 카드 결산일(['2025-12-)이 마지막 실적 발표일(2026-12-11)보다 뒤예요"
+    },
+    {
+      "check": "Q9",
+      "field": "visual_snapshot.fundamentals.APP",
+      "sentence": "",
+      "reason": "APP 카드 결산일(['2025-12-)이 마지막 실적 발표일(2026-12-11)보다 뒤예요"
+    },
+    {
+      "check": "Q9",
+      "field": "visual_snapshot.fundamentals.AVGO",
+      "sentence": "",
+      "reason": "AVGO 카드 결산일(['2025-10-)이 마지막 실적 발표일(2026-12-11)보다 뒤예요"
+    },
+    {
+      "check": "Q9",
+      "field": "visual_snapshot.fundamentals.CAH",
+      "sentence": "",
+      "reason": "CAH 카드 결산일(['2025-12-)이 마지막 실적 발표일(2026-12-11)보다 뒤예요"
+    },
+    {
+      "check": "Q9",
+      "field": "visual_snapshot.fundamentals.CRWD",
+      "sentence": "",
+      "reason": "CRWD 카드 결산일(['2025-10-)이 마지막 실적 발표일(2026-12-11)보다 뒤예요"
+    },
+    {
+      "check": "Q9",
+      "field": "visual_snapshot.fundamentals.CRWV",
+      "sentence": "",
+      "reason": "CRWV 카드 결산일(['2025-12-)이 마지막 실적 발표일(2026-12-11)보다 뒤예요"
+    },
+    {
+      "check": "Q9",
+      "field": "visual_snapshot.fundamentals.FTNT",
+      "sentence": "",
+      "reason": "FTNT 카드 결산일(['2025-12-)이 마지막 실적 발표일(2026-12-11)보다 뒤예요"
+    },
+    {
+      "check": "Q9",
+      "field": "visual_snapshot.fundamentals.KO",
+      "sentence": "",
+      "reason": "KO 카드 결산일(['2025-12-)이 마지막 실적 발표일(2026-12-11)보다 뒤예요"
+    },
+    {
+      "check": "Q9",
+      "field": "visual_snapshot.fundamentals.MCK",
+      "sentence": "",
+      "reason": "MCK 카드 결산일(['2025-12-)이 마지막 실적 발표일(2026-12-11)보다 뒤예요"
+    },
+    {
+      "check": "Q9",
+      "field": "visual_snapshot.fundamentals.MU",
+      "sentence": "",
+      "reason": "MU 카드 결산일(['2025-11-)이 마지막 실적 발표일(2026-12-11)보다 뒤예요"
+    },
+    {
+      "check": "Q9",
+      "field": "visual_snapshot.fundamentals.NVDA",
+      "sentence": "",
+      "reason": "NVDA 카드 결산일(['2025-10-)이 마지막 실적 발표일(2026-12-11)보다 뒤예요"
+    },
+    {
+      "check": "Q9",
+      "field": "visual_snapshot.fundamentals.OKTA",
+      "sentence": "",
+      "reason": "OKTA 카드 결산일(['2025-10-)이 마지막 실적 발표일(2026-12-11)보다 뒤예요"
+    },
+    {
+      "check": "Q9",
+      "field": "visual_snapshot.fundamentals.ORCL",
+      "sentence": "",
+      "reason": "ORCL 카드 결산일(['2025-11-)이 마지막 실적 발표일(2026-12-11)보다 뒤예요"
+    },
+    {
+      "check": "Q9",
+      "field": "visual_snapshot.fundamentals.PANW",
+      "sentence": "",
+      "reason": "PANW 카드 결산일(['2026-01-)이 마지막 실적 발표일(2026-12-11)보다 뒤예요"
+    },
+    {
+      "check": "Q9",
+      "field": "visual_snapshot.fundamentals.PG",
+      "sentence": "",
+      "reason": "PG 카드 결산일(['2025-12-)이 마지막 실적 발표일(2026-12-11)보다 뒤예요"
+    },
+    {
+      "check": "Q9",
+      "field": "visual_snapshot.fundamentals.PLTR",
+      "sentence": "",
+      "reason": "PLTR 카드 결산일(['2025-12-)이 마지막 실적 발표일(2026-12-11)보다 뒤예요"
+    },
+    {
+      "check": "Q9",
+      "field": "visual_snapshot.fundamentals.U",
+      "sentence": "",
+      "reason": "U 카드 결산일(['2025-12-)이 마지막 실적 발표일(2026-12-11)보다 뒤예요"
+    },
+    {
+      "check": "Q12",
+      "field": "story_blocks[74].text",
+      "sentence": "만약 하이일드 가산금리가 4.75% 위로 사흘 내리 올라서면 신용이 흔들리는 길로 넘어간 거예요.",
+      "reason": "문단에 조건 문턱 숫자(4.75)와 전환 표현이 함께 있어요 — 전환·종료 문장은 반드시 rule_line 블록으로만 써야 해요"
+    },
+    {
+      "check": "Q12",
+      "field": "story_blocks[89].text",
+      "sentence": "2년물 금리가 4.95% 위에서 사흘 내리 마감하면, 물가가 다시 고개를 든 것으로 보고 미련 없이 접어요.",
+      "reason": "문단에 조건 문턱 숫자(4.95)와 전환 표현이 함께 있어요 — 전환·종료 문장은 반드시 rule_line 블록으로만 써야 해요"
+    },
+    {
+      "check": "Q12",
+      "field": "story_blocks[101].text",
+      "sentence": "하이일드 가산금리가 3.10% 아래로 닷새 동안 내려오면, 신용이 다시 풀렸다고 보고 미련 없이 접어요.",
+      "reason": "문단에 조건 문턱 숫자(3.1)와 전환 표현이 함께 있어요 — 전환·종료 문장은 반드시 rule_line 블록으로만 써야 해요"
+    },
+    {
+      "check": "Q12",
+      "field": "story_blocks[115].text",
+      "sentence": "하이일드 가산금리가 4.75% 위에서 사흘 내리 마감하면, 신용 전제가 무너진 것으로 보고 신용이 흔들리는 길로 넘어가요.",
+      "reason": "문단에 조건 문턱 숫자(4.75)와 전환 표현이 함께 있어요 — 전환·종료 문장은 반드시 rule_line 블록으로만 써야 해요"
+    },
+    {
+      "check": "Q12",
+      "field": "story_blocks[115].text",
+      "sentence": "2년물 금리가 4.35% 아래로 닷새 동안 내려앉으면, 금리 전제가 무너진 것으로 보고 금리가 꺾이는 길로 넘어가요.",
+      "reason": "문단에 조건 문턱 숫자(4.35)와 전환 표현이 함께 있어요 — 전환·종료 문장은 반드시 rule_line 블록으로만 써야 해요"
+    }
+  ]
 }

@@ -299,12 +299,14 @@ def fetch_tradingview_scanner(spy_1m_pct: float = 0.0) -> dict:
     }
 
 
-def fetch_ticker_fundamentals(ticker: str, bars: list = None, scanner_row: dict = None) -> dict:
+def fetch_ticker_fundamentals(ticker: str, bars: list = None, scanner_row: dict = None, asof: str = None) -> dict:
     """
     개별 종목의 분기 매출·영업이익률·FCF·EPS·52주 고저·200일선을 수집해요.
     1순위: yfinance(설치 시), 2순위: Yahoo Finance fundamentals-timeseries 공개 JSON API,
     3순위: TradingView 스캐너 행(scanner_row) 폴백.
+    v2.3 (2026-12-12): source · asof · period_end · report_date 기록 및 미래 분기(period_end > cutoff) 자동 차단.
     """
+    cutoff = str(asof or (bars[-1]["time"][:10] if bars and bars[-1].get("time") else dt.date.today().isoformat()))[:10]
     fd = {
         "liquidity_ok": True,
         "ev": [1, 1, 1, 1, 0],
@@ -313,9 +315,13 @@ def fetch_ticker_fundamentals(ticker: str, bars: list = None, scanner_row: dict 
         "e1": None,
         "er_date": None,
         "periods": [],
+        "period_end": [],
         "revenue": [],
         "op_margin": [],
         "fcf": [],
+        "source": "tv_scanner" if scanner_row else "none",
+        "asof": cutoff,
+        "report_date": None,
     }
     if bars and len(bars) >= 2:
         closes = [float(b["close"]) for b in bars]
@@ -346,17 +352,34 @@ def fetch_ticker_fundamentals(ticker: str, bars: list = None, scanner_row: dict 
     try:
         import yfinance as yf  # type: ignore
         tk = yf.Ticker(ticker)
+        # 마지막 실적 발표일 추출 (가능하면 period_end > report_date 차단 기준에 함께 사용)
+        last_rep_date = None
+        try:
+            ed = tk.earnings_dates
+            if ed is not None and not ed.empty:
+                past_ed = [idx.strftime("%Y-%m-%d") for idx in ed.index if idx.strftime("%Y-%m-%d") <= cutoff]
+                if past_ed:
+                    last_rep_date = max(past_ed)
+        except Exception:
+            pass
+        if last_rep_date:
+            fd["report_date"] = last_rep_date
+            fd["er_date"] = last_rep_date
+        date_limit = min(cutoff, last_rep_date) if last_rep_date else cutoff
+
         inc = tk.quarterly_income_stmt
         cf = tk.quarterly_cashflow
         if inc is not None and not inc.empty:
-            cols = list(reversed(list(inc.columns)[:4]))
+            cols = [c for c in reversed(list(inc.columns)) if c.strftime("%Y-%m-%d") <= date_limit][-4:]
             rev_row = next((k for k in ("Total Revenue", "Operating Revenue") if k in inc.index), None)
             oi_row = next((k for k in ("Operating Income", "EBIT") if k in inc.index), None)
             fcf_row = next((k for k in ("Free Cash Flow",) if cf is not None and not cf.empty and k in cf.index), None)
             if rev_row:
-                periods, revs, opms, fcfs = [], [], [], []
+                periods, pends, revs, opms, fcfs = [], [], [], [], []
                 for col in cols:
                     dstr = col.strftime("%Y-%m-%d")
+                    if dstr > date_limit:
+                        continue
                     q = (int(dstr[5:7]) - 1) // 3 + 1
                     rv = inc.loc[rev_row, col]
                     if rv is None or rv != rv or float(rv) <= 0:
@@ -367,11 +390,15 @@ def fetch_ticker_fundamentals(ticker: str, bars: list = None, scanner_row: dict 
                     fv = cf.loc[fcf_row, col] if (fcf_row and col in cf.columns) else None
                     fv_b = round(float(fv) / 1e9, 2) if (fv is not None and fv == fv) else 0.0
                     periods.append(f"{dstr[2:4]}Q{q}")
+                    pends.append(dstr)
                     revs.append(rv_b)
                     opms.append(om)
                     fcfs.append(fv_b)
                 if len(periods) >= 2:
-                    fd["periods"], fd["revenue"], fd["op_margin"], fd["fcf"] = periods, revs, opms, fcfs
+                    fd["periods"], fd["period_end"], fd["revenue"], fd["op_margin"], fd["fcf"] = periods, pends, revs, opms, fcfs
+                    fd["source"] = "yfinance"
+                    if not fd.get("report_date") and pends:
+                        fd["report_date"] = cutoff
                     got_quarterly = True
     except Exception:
         pass
@@ -381,7 +408,12 @@ def fetch_ticker_fundamentals(ticker: str, bars: list = None, scanner_row: dict 
         try:
             now = int(time.time())
             p1 = now - 86400 * 540
-            types = "quarterlyTotalRevenue,quarterlyOperatingIncome,quarterlyFreeCashFlow,quarterlyDilutedEPS"
+            types = (
+                "quarterlyTotalRevenue,quarterlyOperatingRevenue,"
+                "quarterlyOperatingIncome,quarterlyEBIT,"
+                "quarterlyFreeCashFlow,quarterlyOperatingCashFlow,quarterlyCapitalExpenditure,"
+                "quarterlyDilutedEPS"
+            )
             url = (
                 f"https://query1.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/"
                 f"{urllib.parse.quote(ticker)}?type={types}&period1={p1}&period2={now}"
@@ -400,34 +432,44 @@ def fetch_ticker_fundamentals(ticker: str, bars: list = None, scanner_row: dict 
                     for e in entries
                     if e.get("asOfDate") and e.get("reportedValue", {}).get("raw") is not None
                 }
-            rev_m = series_map.get("quarterlyTotalRevenue", {})
-            oi_m = series_map.get("quarterlyOperatingIncome", {})
-            fcf_m = series_map.get("quarterlyFreeCashFlow", {})
-            eps_m = series_map.get("quarterlyDilutedEPS", {})
-            dates = sorted(rev_m.keys())[-4:]
+            rev_m = series_map.get("quarterlyTotalRevenue") or series_map.get("quarterlyOperatingRevenue") or {}
+            oi_m = series_map.get("quarterlyOperatingIncome") or series_map.get("quarterlyEBIT") or {}
+            fcf_m = series_map.get("quarterlyFreeCashFlow") or {}
+            ocf_m = series_map.get("quarterlyOperatingCashFlow") or {}
+            cap_m = series_map.get("quarterlyCapitalExpenditure") or {}
+            eps_m = series_map.get("quarterlyDilutedEPS") or {}
+            dates = [d for d in sorted(rev_m.keys()) if d <= cutoff][-4:]
             if len(dates) >= 2:
-                periods, revs, opms, fcfs, eps_vals = [], [], [], [], []
+                periods, pends, revs, opms, fcfs, eps_vals = [], [], [], [], [], []
                 for d in dates:
                     rv = float(rev_m[d])
                     if rv <= 0:
                         continue
                     q = (int(d[5:7]) - 1) // 3 + 1
                     periods.append(f"{d[2:4]}Q{q}")
+                    pends.append(d)
                     revs.append(round(rv / 1e9, 2))
                     oi = oi_m.get(d)
                     opms.append(round((float(oi) / rv) * 100.0, 1) if oi is not None else 0.0)
                     fv = fcf_m.get(d)
+                    if fv is None and d in ocf_m and d in cap_m:
+                        fv = float(ocf_m[d]) + float(cap_m[d])
                     fcfs.append(round(float(fv) / 1e9, 2) if fv is not None else 0.0)
                     if d in eps_m:
                         eps_vals.append(round(float(eps_m[d]), 2))
                 if len(periods) >= 2:
                     fd["periods"] = periods
+                    fd["period_end"] = pends
                     fd["revenue"] = revs
                     fd["op_margin"] = opms
                     fd["fcf"] = fcfs
+                    fd["source"] = "yahoo_timeseries"
+                    if not fd.get("report_date"):
+                        fd["report_date"] = cutoff
                     if eps_vals:
                         fd["e0"] = round(sum(eps_vals[-4:]), 2)
                         fd["e1"] = round(eps_vals[-1] * 4, 2)
+                    got_quarterly = True
                     # 버는 증거 5요소 자동 보강 (매출가속, 마진확대, FCF+, 이익가속, 성장성)
                     rev_up = len(revs) >= 2 and revs[-1] > revs[0]
                     mar_up = len(opms) >= 2 and opms[-1] >= opms[0]

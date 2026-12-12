@@ -1518,9 +1518,49 @@ def run_quarterly_update(
         return False
 
     meta = q_doc.setdefault("meta", {})
+    facts_now = load_json(FACTS_PATH, {})
+    q_facts = load_json(os.path.join(DATA_DIR, "quarterly_facts.json"), {})
+
+    # 2-1: 초안 생성·잠금 시 또는 visual_snapshot 누락 시 발행 시점 그림 자료 영구 동결
+    need_snap = (not q_doc.get("visual_snapshot")) or (meta.get("status") != "published") or do_lock
+    if need_snap:
+        snap_asof = str(
+            (lock_asof if do_lock else None)
+            or meta.get("draft_asof")
+            or meta.get("published_at")
+            or facts_now.get("market_date")
+            or dt.date.today().isoformat()
+        )[:10]
+        b_bars, b_fds = {}, {}
+        if os.path.exists(bundle_path):
+            raw_b = open(bundle_path, "r", encoding="utf-8").read()
+            mb = re.search(r"window\.CR_SAMPLE\s*=\s*(\{.*\})\s*;?\s*$", raw_b, re.S)
+            if mb:
+                bobj = json.loads(mb.group(1))
+                b_bars = bobj.get("BARS") or {}
+                b_fds = (bobj.get("FACTS_STATIC") or {}).get("fundamentals") or {}
+        # 4y 워크벤치 바 보강(300거래일 확보)
+        wb4y = load_json(os.path.join(ROOT, "app", "data", "workbench_bars_4y.json"), {})
+        for sym, rows in (wb4y.get("bars") or wb4y or {}).items():
+            if isinstance(rows, list) and rows and isinstance(rows[0], list) and len(rows) > len(b_bars.get(sym) or []):
+                b_bars[sym] = [{"time": r[0], "open": r[1], "high": r[2], "low": r[3], "close": r[4], "volume": r[5] if len(r) > 5 else 0} for r in rows]
+        merged_fds = dict(b_fds)
+        merged_fds.update(q_facts.get("fundamentals") or {})
+        daily_arc = load_json(os.path.join(DATA_DIR, "daily", f"{snap_asof}.json"), {}) or {}
+        rs_doc = (daily_arc.get("visual_data") or {}).get("ratesens") or facts_now.get("ratesens") or {}
+        fred_map = quarterly_engine.load_fred_map(facts_now, bundle_path)
+        est_hist = load_json(os.path.join(DATA_DIR, "est_hist.json"), {})
+        qf_snap = dict(q_facts)
+        if not qf_snap.get("macro_atlas"):
+            qf_snap["macro_atlas"] = daily_arc.get("macro_atlas") or facts_now.get("macro_atlas")
+        q_doc["visual_snapshot"] = quarterly_engine.build_visual_snapshot(
+            q_doc, qf_snap, b_bars, merged_fds,
+            ratesens_doc=rs_doc, fred_map=fred_map, estimates_map=est_hist.get("items") or {}, asof=snap_asof,
+        )
+        save_json(q_path, q_doc)
+
     if do_lock and not meta.get("lock_sha256"):
         # 기준일 = 3단계 잠금일의 market_date 종가 (초안 날짜가 아님)
-        facts_now = load_json(FACTS_PATH, {})
         lock_date = (
             lock_asof
             or facts_now.get("market_date")

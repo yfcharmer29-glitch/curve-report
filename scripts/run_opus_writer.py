@@ -386,7 +386,13 @@ def _normalize_story_blocks(blocks: list, facts_doc: dict = None) -> list:
             for junk in ("act", "order", "tone", "tag", "citations"):
                 nb.pop(junk, None)
             out.append(nb)
-        elif bt in ("news_quote", "stock_metrics", "claim", "compare_chart", "rel_bars", "ratesens_table"):
+        elif bt in (
+            "news_quote", "stock_metrics", "claim", "compare_chart", "rel_bars", "ratesens_table",
+            "quarter_strip", "leadership_heatmap", "belief_vs_outcome", "earnings_track",
+            "causal_chain", "cash_clock", "supply_map", "reaction_map", "est_vs_price",
+            "filing_excerpt", "scenario_map", "threshold_gauge", "quarter_calendar",
+            "event_table", "rule_line",
+        ):
             nb = dict(b)
             if bt == "news_quote" and nb.get("quote") and not nb.get("bullets"):
                 nb["bullets"] = [str(nb.pop("quote"))]
@@ -1377,8 +1383,307 @@ def run_quarterly_journal_3split(quarter: str, timeout: int, output_path: str, s
     return None
 
 
+class V23CheckpointStore:
+    """분기 전망 v2.3 다중 Opus 세션(1b, 2a, 2b, 2c, 3a, 3b_<TICKER>, 3c, merge) 단계별 자동 저장·재개(--resume)."""
+
+    def __init__(self, quarter: str, state_root: str = None):
+        self.quarter = quarter
+        self.base_dir = os.path.join(state_root or os.path.join(DATA_DIR, "quarterly_v23_state"), quarter)
+        os.makedirs(self.base_dir, exist_ok=True)
+        self.manifest_path = os.path.join(self.base_dir, "manifest.json")
+
+    def step_path(self, step_name: str) -> str:
+        safe = re.sub(r"[^A-Za-z0-9_.-]+", "_", str(step_name))
+        return os.path.join(self.base_dir, f"{safe}.json")
+
+    def has_step(self, step_name: str) -> bool:
+        p = self.step_path(step_name)
+        if not os.path.exists(p):
+            return False
+        data = load_json(p, None)
+        return isinstance(data, dict) and bool(data)
+
+    def load_step(self, step_name: str) -> dict:
+        return load_json(self.step_path(step_name), None)
+
+    def save_step(self, step_name: str, payload: dict) -> str:
+        p = self.step_path(step_name)
+        save_json(p, payload)
+        mf = load_json(self.manifest_path, {"quarter": self.quarter, "completed": {}, "last_failed": None})
+        mf.setdefault("completed", {})[step_name] = dt.datetime.now().isoformat(timespec="seconds")
+        if mf.get("last_failed") == step_name:
+            mf["last_failed"] = None
+        save_json(self.manifest_path, mf)
+        return p
+
+    def mark_failed(self, step_name: str, error_msg: str):
+        mf = load_json(self.manifest_path, {"quarter": self.quarter, "completed": {}})
+        mf["last_failed"] = step_name
+        mf["last_error"] = str(error_msg)[:400]
+        mf["failed_at"] = dt.datetime.now().isoformat(timespec="seconds")
+        save_json(self.manifest_path, mf)
+
+
+def _merge_v23_outputs(quarter: str, facts_doc: dict, review_1b: dict, judge_2c: dict, redteam_2b: dict, acts_3a: dict, dissections_3b: dict, acts_3c: dict, revise_base: dict = None) -> dict:
+    """v2.3 병합: 00막 복기 + 01~03막 + 04~05막(기업 해부) + 06~07막 + 08막 달력/대응표 + rule_line + BMO/AMC 반응 계산."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import quarterly_engine as qe
+
+    playbooks = copy.deepcopy(judge_2c.get("playbooks") or (revise_base or {}).get("playbooks") or [])
+    clean_cites = []
+    sig_to_id = {}
+
+    def _reg_cite(c: dict) -> int:
+        sig = _citation_signature(c)
+        if sig in sig_to_id:
+            return sig_to_id[sig]
+        nid = len(clean_cites) + 1
+        entry = dict(c)
+        entry["id"] = nid
+        entry.setdefault("date", facts_doc.get("market_date") or dt.date.today().isoformat())
+        clean_cites.append(entry)
+        sig_to_id[sig] = nid
+        return nid
+
+    def _map_stage(doc):
+        mp = {}
+        for idx, c in enumerate((doc or {}).get("citations") or [], start=1):
+            if isinstance(c, dict):
+                mp[int(c.get("id") or idx)] = _reg_cite(c)
+        return mp
+
+    m_rev = _map_stage(review_1b)
+    m_j = _map_stage(judge_2c)
+    m_3a = _map_stage(acts_3a)
+    m_3c = _map_stage(acts_3c)
+    playbooks = _remap_footnotes_in_node(playbooks, m_j)
+
+    blocks = []
+    blocks.extend(_normalize_story_blocks(_remap_footnotes_in_node((review_1b or {}).get("story_blocks") or [], m_rev), facts_doc=facts_doc))
+    blocks.extend(_normalize_story_blocks(_remap_footnotes_in_node((acts_3a or {}).get("story_blocks") or [], m_3a), facts_doc=facts_doc))
+    for tk, d_doc in (dissections_3b or {}).items():
+        m_d = _map_stage(d_doc)
+        d_blks = _normalize_story_blocks(_remap_footnotes_in_node((d_doc or {}).get("story_blocks") or [], m_d), facts_doc=facts_doc)
+        for b in d_blks:
+            if isinstance(b, dict):
+                b.setdefault("dissection_ticker", tk)
+        blocks.extend(d_blks)
+    blocks.extend(_normalize_story_blocks(_remap_footnotes_in_node((acts_3c or {}).get("story_blocks") or [], m_3c), facts_doc=facts_doc))
+
+    # 08막 달력 & 변수 대응표 (Python 병합)
+    if (judge_2c or {}).get("quarter_calendar") or (judge_2c or {}).get("event_table"):
+        blocks.append({"type": "heading", "kicker": "08", "text": "분기 달력과 변수 대응표"})
+        if (judge_2c or {}).get("quarter_calendar"):
+            blocks.append({"type": "quarter_calendar", "title": "다음 호까지의 주요 일정", "events": judge_2c["quarter_calendar"]})
+        if (judge_2c or {}).get("event_table"):
+            blocks.append({"type": "event_table", "title": "핵심 변수 대응표", "rows": judge_2c["event_table"]})
+
+    # rule_line 문장 Python 자동 채움 (Q12) + earnings_track 반응 Python 자동 채움 (Q14)
+    tmp_doc = {"playbooks": playbooks}
+    bars_map = {}
+    bundle_p = os.path.join(ROOT, "app", "data", "sample_bundle.js")
+    if os.path.exists(bundle_p):
+        raw_b = open(bundle_p, "r", encoding="utf-8").read()
+        mb = re.search(r"window\.CR_SAMPLE\s*=\s*(\{.*\})\s*;?\s*$", raw_b, re.S)
+        if mb:
+            bars_map = json.loads(mb.group(1)).get("BARS") or {}
+
+    for b in blocks:
+        if not isinstance(b, dict):
+            continue
+        if b.get("type") == "rule_line":
+            b["text"] = qe.format_rule_line(tmp_doc, b.get("playbook_id", ""), b.get("kind", "kill"))
+        elif b.get("type") == "earnings_track":
+            tk = str(b.get("ticker") or "").upper()
+            for r in (b.get("reports") or []):
+                if r.get("date") and tk in bars_map and "SPY" in bars_map:
+                    rx = qe.compute_earnings_reaction(tk, str(r["date"]), r.get("timing") or "AMC", bars_map)
+                    if rx.get("ex_spy_pp") is not None:
+                        r["reaction_ex_spy"] = rx["ex_spy_pp"]
+                        r["timing"] = rx["timing"]
+
+    meta = dict((judge_2c or {}).get("meta") or {})
+    meta["quarter"] = quarter
+    meta["format"] = "v2.3"
+    meta["revision"] = "v2" if revise_base else meta.get("revision", "v1")
+    meta["status"] = "draft"
+    meta["published_at"] = None
+    meta["lock_sha256"] = None
+    meta.setdefault("draft_asof", facts_doc.get("market_date") or dt.date.today().isoformat())
+    meta.setdefault("superseded", list(((revise_base or {}).get("meta") or {}).get("superseded") or []))
+
+    return {
+        "meta": meta,
+        "macro_regime_snapshot": facts_doc.get("macro_regime_snapshot") or {},
+        "playbooks": playbooks,
+        "redteam_estimate": (redteam_2b or {}).get("redteam_estimate") or {},
+        "review_4q": (review_1b or {}).get("review_4q") or {},
+        "dissections": [
+            {"ticker": tk, "sections": (d_doc or {}).get("sections") or {}}
+            for tk, d_doc in (dissections_3b or {}).items()
+        ],
+        "story_blocks": blocks,
+        "watchlist_suggestions": (judge_2c or {}).get("watchlist_suggestions") or [],
+        "citations": clean_cites,
+        "writer_model": "opus",
+        "writer_generated_at": dt.datetime.now().isoformat(timespec="seconds"),
+    }
+
+
+def run_quarterly_v23_pipeline(
+    quarter: str,
+    timeout: int,
+    output_path: str,
+    resume: bool = True,
+    steps_filter=None,
+    revise_base_path: str = None,
+    allowed_changes_path: str = None,
+    fix_feedback: str = None,
+    runner_override=None,
+    state_root: str = None,
+):
+    """분기 전망 v2.3 8~9회 분리 Opus 세션 오케스트레이터 — 단계별 자동 저장 및 --resume 재개 지원."""
+    store = V23CheckpointStore(quarter, state_root=state_root)
+    facts_doc = load_json(os.path.join(DATA_DIR, "quarterly_facts.json"), {})
+    news_p = os.path.join(DATA_DIR, "quarterly_news.md")
+    news_md = load_text(news_p) if os.path.exists(news_p) else ""
+    rev_p = os.path.join(DATA_DIR, "quarterly_review_4q.md")
+    review_md = load_text(rev_p) if os.path.exists(rev_p) else ""
+    revise_base = load_json(revise_base_path, None) if revise_base_path else None
+    claude_bin = None if runner_override else find_claude_cli()
+    env = None if runner_override else build_clean_env()
+    if not runner_override and not claude_bin:
+        raise RuntimeError("Claude Code CLI(claude)를 찾지 못했습니다. 분기 전망은 폴백 없이 중단합니다.")
+
+    def _want(step_id: str) -> bool:
+        return (not steps_filter) or (step_id in steps_filter)
+
+    def _run_step(step_id: str, prompt_text: str) -> dict:
+        if resume and store.has_step(step_id):
+            print(f"  [RESUME SKIP] {step_id} — 기존 체크포인트 사용({os.path.relpath(store.step_path(step_id), ROOT)})", flush=True)
+            return store.load_step(step_id)
+        try:
+            if runner_override:
+                res = runner_override(step_id, prompt_text)
+            else:
+                res = _invoke_opus_strict(claude_bin, env, prompt_text, timeout, f"v2.3-{step_id}")
+            store.save_step(step_id, res)
+            print(f"  [SAVED] {step_id} -> {os.path.relpath(store.step_path(step_id), ROOT)}", flush=True)
+            return res
+        except Exception as e:
+            store.mark_failed(step_id, str(e))
+            raise RuntimeError(f"v2.3 단계 '{step_id}' 실패 (이후 --resume으로 이 단계부터 이어서 실행 가능): {e}") from e
+
+    # 1b: 네 분기 복기 (Opus R · 판정/베팅 정보 완전 차단)
+    review_1b = store.load_step("1b") if store.has_step("1b") else None
+    if _want("1b"):
+        p_1b = (
+            f"당신은 분기 전망 v2.3의 [1b 복기 세션(Opus R)]입니다. 아직 판정과 베팅이 정해지지 않았습니다.\n"
+            f"최근 4개 분기 복기 카드 4장(1~5·7칸), quarter_strip, leadership_heatmap, belief_vs_outcome 블록과 citations(date 필수)를 순수 JSON으로만 반환하세요.\n"
+            f"## 4분기 스냅샷\n{json.dumps(facts_doc.get('quarters') or [], ensure_ascii=False)}\n"
+            f"## 복기 조사 메모\n{review_md}\n"
+        )
+        review_1b = _run_step("1b", p_1b)
+
+    # 2a: 판정 초안 (Opus A)
+    judge_2a = store.load_step("2a") if store.has_step("2a") else None
+    if _want("2a"):
+        p_2a = (
+            f"당신은 분기 전망 v2.3의 [2a 판정 세션(Opus A)]입니다.\n"
+            f"네 갈래 플레이북(BASE·PIVOT·SLOWDOWN·STRESS), ACTIVE 후보, 해부 후보 4~6 → 2~3 선정표, 08막 변수 대응표 초안을 JSON으로 반환하세요.\n"
+            f"## 복기 요약\n{json.dumps(review_1b or {}, ensure_ascii=False)[:18000]}\n"
+            f"## 사실 데이터\n{json.dumps(facts_doc, ensure_ascii=False)[:22000]}\n"
+            f"## 뉴스·조사\n{news_md[:22000]}\n"
+        )
+        judge_2a = _run_step("2a", p_2a)
+
+    # 2b: 레드팀 (Opus B · A의 추론 비공개)
+    redteam_2b = store.load_step("2b") if store.has_step("2b") else None
+    if _want("2b"):
+        active_brief = {
+            "active_premise": ((judge_2a or {}).get("active_premise") or {}),
+            "dissection_one_liners": ((judge_2a or {}).get("dissection_one_liners") or []),
+        }
+        p_2b = (
+            f"당신은 분기 전망 v2.3의 [2b 레드팀 세션(Opus B)]입니다. A의 추론은 제공되지 않습니다.\n"
+            f"ACTIVE 반론 3개 이상, 해부 대상별 약세 논리(1차 출처), 대체 갈래 보강안, 위·아래 사전 부검, redteam_estimate를 JSON으로 반환하세요.\n"
+            f"## ACTIVE 전제 & 해부 주장 한 줄\n{json.dumps(active_brief, ensure_ascii=False)}\n"
+            f"## 복기 요약\n{json.dumps(review_1b or {}, ensure_ascii=False)[:12000]}\n"
+            f"## 뉴스·조사\n{news_md[:22000]}\n"
+        )
+        redteam_2b = _run_step("2b", p_2b)
+
+    # 2c: 최종 확정 (Opus A)
+    judge_2c = store.load_step("2c") if store.has_step("2c") else None
+    if _want("2c"):
+        p_2c = (
+            f"당신은 분기 전망 v2.3의 [2c 확정 세션(Opus A)]입니다.\n"
+            f"최종 확률(합 100), SLOWDOWN 조건 제안, 확정 해부 대상(dissection_targets: [ticker,...]), 08막 달력·변수 대응표를 JSON으로 반환하세요.\n"
+            f"{('## 기존 잠금 v1 조건(변경 금지)\n' + json.dumps((revise_base or {}).get('playbooks') or [], ensure_ascii=False) + '\n') if revise_base else ''}"
+            f"## 2a 초안\n{json.dumps(judge_2a or {}, ensure_ascii=False)[:18000]}\n"
+            f"## 2b 레드팀\n{json.dumps(redteam_2b or {}, ensure_ascii=False)[:18000]}\n"
+            f"{('## 사용자/감사 피드백\n' + fix_feedback + '\n') if fix_feedback else ''}"
+        )
+        judge_2c = _run_step("2c", p_2c)
+        if revise_base and allowed_changes_path:
+            allowed_keys = load_json(allowed_changes_path, [])
+            diff_res = compare_quarterly_revision(revise_base, judge_2c, allowed_keys)
+            if not diff_res["passed"]:
+                raise RuntimeError(f"2c 개정 요청 외 변경 감지: {diff_res['unexpected_changes']}")
+
+    # 3a: 00막 연결 + 01~03막 집필 (레드팀 원문 차단)
+    acts_3a = store.load_step("3a") if store.has_step("3a") else None
+    if _want("3a"):
+        p_3a = (
+            f"당신은 분기 전망 v2.3의 [3a 집필 세션]입니다. 00막 연결 문장과 01~03막(단정형 베팅, causal_chain, macro_strip, reaction_map)을 JSON으로 작성하세요.\n"
+            f"## 확정 판정(2c)\n{json.dumps(judge_2c or {}, ensure_ascii=False)[:22000]}\n"
+            f"## 복기(1b)\n{json.dumps(review_1b or {}, ensure_ascii=False)[:12000]}\n"
+        )
+        acts_3a = _run_step("3a", p_3a)
+
+    # 3b_<TICKER>: 회사마다 독립 Opus 세션으로 해부 저널 집필
+    targets = list((judge_2c or {}).get("dissection_targets") or [])
+    dissections_3b = {}
+    for tk in targets:
+        tk_u = str(tk).upper().strip()
+        step_id = f"3b_{tk_u}"
+        if store.has_step(step_id) and not _want(step_id):
+            dissections_3b[tk_u] = store.load_step(step_id)
+            continue
+        if _want(step_id) or _want("3b"):
+            dossier_p = os.path.join(DATA_DIR, "quarterly_dossier", f"{tk_u}.md")
+            dossier_txt = load_text(dossier_p) if os.path.exists(dossier_p) else ""
+            p_3b = (
+                f"당신은 분기 전망 v2.3의 [3b 기업 해부 세션: {tk_u}]입니다.\n"
+                f"6-3의 9칸 순서(한 줄 주장, 하는 일+supply_map, filing_excerpt 3~5개, earnings_track 4회, cash_clock, reaction_map/est_vs_price, callout rebuttal, 촉매, 깨지는 조건)를 모두 채운 JSON을 작성하세요.\n"
+                f"## {tk_u} 심층 조사 묶음\n{dossier_txt[:28000]}\n"
+                f"## 레드팀 약세 논리\n{json.dumps((redteam_2b or {}).get('bear_cases') or {}, ensure_ascii=False)[:10000]}\n"
+            )
+            dissections_3b[tk_u] = _run_step(step_id, p_3b)
+
+    # 3c: 06·07막 집필 (01~05막 본문 차단)
+    acts_3c = store.load_step("3c") if store.has_step("3c") else None
+    if _want("3c"):
+        p_3c = (
+            f"당신은 분기 전망 v2.3의 [3c 집필 세션]입니다. 06막(scenario_map, threshold_gauge, 대체 갈래, rule_line)과 07막(callout rebuttal 3개+, 위·아래 사전 부검)을 JSON으로 작성하세요.\n"
+            f"## 확정 판정(2c)\n{json.dumps(judge_2c or {}, ensure_ascii=False)[:20000]}\n"
+            f"## 레드팀(2b)\n{json.dumps(redteam_2b or {}, ensure_ascii=False)[:20000]}\n"
+        )
+        acts_3c = _run_step("3c", p_3c)
+
+    if _want("merge"):
+        merged = _merge_v23_outputs(
+            quarter, facts_doc, review_1b or {}, judge_2c or {}, redteam_2b or {},
+            acts_3a or {}, dissections_3b, acts_3c or {}, revise_base=revise_base,
+        )
+        save_json(output_path, merged)
+        print(f"OPUS QUARTERLY v2.3 MERGE OK ({quarter}): blocks={len(merged['story_blocks'])} | cites={len(merged['citations'])} | saved={os.path.relpath(output_path, ROOT)}")
+        return merged
+    return None
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Curve Report v2.2 내 클로드 Pro Opus 원샷 집필기")
+    parser = argparse.ArgumentParser(description="Curve Report v2.3 내 클로드 Pro Opus 원샷 집필기")
     parser.add_argument("--mode", choices=["daily", "weekly", "quarterly"], default="daily", help="집필 모드 (daily, weekly 또는 quarterly)")
     parser.add_argument("--asof", type=str, default=None, help="주간 모드 기준일 YYYY-MM-DD")
     parser.add_argument("--quarter", type=str, default=None, help="분기 모드 대상 분기 (예: 2027-Q1)")
@@ -1387,6 +1692,8 @@ def main():
     parser.add_argument("--revise-base", type=str, default=None, help="분기 개정 모드: 2c 기준 초안 JSON 경로 (예: data/quarterly/2027-Q1.json)")
     parser.add_argument("--allowed-changes", type=str, default=None, help="분기 개정 모드: 허용 변경 키 목록 JSON 경로 (요청 외 변경 시 병합 중단)")
     parser.add_argument("--journal-3split", action="store_true", help="저널 에디션 3세션 분리 집필 (3a: 01+03막 · 3b: 02막 기업 해부 · 3c: 04+05막 독립 · playbooks[] 보존)")
+    parser.add_argument("--v23-pipeline", action="store_true", help="분기 전망 v2.3 8~9세션 분리 오케스트레이터 실행 (1b, 2a, 2b, 2c, 3a, 3b_<TICKER>, 3c, merge)")
+    parser.add_argument("--resume", action="store_true", help="v2.3 파이프라인 재개: 이미 저장된 단계 체크포인트는 건너뛰고 실패/미완료 단계부터 이어서 실행")
     parser.add_argument("--context", type=str, default=None, help="입력 writer_context JSON 경로 직접 지정")
     parser.add_argument("--output", type=str, default=None, help="출력 JSON 경로 직접 지정 (기본: data/narr.json 또는 data/weekly/<asof>.json)")
     parser.add_argument("--timeout", type=int, default=TIMEOUT_SEC, help="실행 타임아웃(초), 기본 600")
@@ -1399,7 +1706,18 @@ def main():
         steps_filter = [s.strip() for s in args.steps.split(",") if s.strip()] if args.steps else None
         fb_text = load_text(args.feedback_file) if (args.feedback_file and os.path.exists(args.feedback_file)) else None
         try:
-            if args.journal_3split:
+            if args.v23_pipeline:
+                run_quarterly_v23_pipeline(
+                    quarter,
+                    args.timeout,
+                    output_path,
+                    resume=args.resume,
+                    steps_filter=steps_filter,
+                    revise_base_path=args.revise_base,
+                    allowed_changes_path=args.allowed_changes,
+                    fix_feedback=fb_text,
+                )
+            elif args.journal_3split:
                 run_quarterly_journal_3split(
                     quarter,
                     args.timeout,

@@ -61,8 +61,15 @@
   }
 
   // ---------- ② 200일선 · 52주 초슬림 위치 바 (4px 트랙 + 8px 마커) ----------
-  function posBar(ticker) {
-    const st = E.stockStats(ticker); if (!st) return '';
+  function posBar(ticker, stOverride) {
+    const st = stOverride ? {
+      close: stOverride.close,
+      ma200: stOverride.ma200,
+      low52: stOverride.low52,
+      high52: stOverride.high52,
+      vs200: stOverride.vs200_pct ?? stOverride.vs200,
+    } : E.stockStats(ticker);
+    if (!st || st.close == null || st.low52 == null || st.high52 == null || st.ma200 == null) return '';
     const lo = st.low52, hi = st.high52, span = hi - lo || 1;
     const p = (v) => Math.max(0, Math.min(100, (v - lo) / span * 100));
     const curP = p(st.close), ma200P = p(st.ma200);
@@ -112,15 +119,17 @@
     return list.length > 0 && Array.from(targets).every(cv => cv.dataset.mcMounted === '1');
   }
 
-  function miniChartsPlaceholder(ticker) {
-    const fd = window.CR_SAMPLE.FACTS_STATIC.fundamentals[ticker]; if (!fd) return '';
+  function miniChartsPlaceholder(ticker, fdOverride) {
+    const fd = fdOverride !== undefined ? fdOverride : window.CR_SAMPLE.FACTS_STATIC.fundamentals[ticker];
+    if (!fd) return '';
+    const qAttr = fdOverride ? ` data-qfund="${esc(JSON.stringify(fdOverride))}"` : '';
     if (fd.quarterly_missing) {
       const g = fd.e0 && fd.e1 ? ((fd.e1 - fd.e0) / Math.abs(fd.e0) * 100) : null;
       return `
       <div class="minicharts">
         <div class="minichart">
           <div class="minichart-head"><span>EPS 추정치</span><b class="tnum">${fd.e1 != null ? '$' + fd.e1 : '-'}</b></div>
-          <div class="minichart-box"><canvas data-mc-ticker="${ticker}" data-mc-kind="eps_series"></canvas></div>
+          <div class="minichart-box"><canvas data-mc-ticker="${ticker}" data-mc-kind="eps_series"${qAttr}></canvas></div>
         </div>
         <div class="minichart">
           <div class="minichart-head"><span>내년 이익 성장</span><b class="tnum ${g != null && g >= 0 ? 'up' : 'down'}">${g != null ? E.fmtPct(g, 0) : '-'}</b></div>
@@ -132,22 +141,28 @@
         </div>
       </div>`;
     }
-    const last = (arr) => arr[arr.length - 1];
+    const last = (arr) => (Array.isArray(arr) && arr.length ? arr[arr.length - 1] : null);
+    const revV = last(fd.revenue), opmV = last(fd.op_margin), fcfV = last(fd.fcf);
+    if (revV == null && opmV == null && fcfV == null) return '';
+    const srcMap = { yahoo_timeseries: 'Yahoo 공시 시계열', yfinance: 'Yahoo 공시 시계열' };
+    const srcLbl = fdOverride && fd.periods?.length
+      ? `<div class="mc-foot muted small tnum">최근 ${fd.periods.length}분기 (${esc(fd.periods[0])}~${esc(fd.periods[fd.periods.length - 1])})${fd.source ? ` · 출처: ${esc(srcMap[fd.source] || fd.source)}` : ''}${fd.asof ? ` (${esc(fd.asof)} 기준)` : ''}</div>`
+      : '';
     return `
     <div class="minicharts">
       <div class="minichart">
-        <div class="minichart-head"><span>매출</span><b class="tnum">$${last(fd.revenue)}B</b></div>
-        <div class="minichart-box"><canvas data-mc-ticker="${ticker}" data-mc-kind="revenue"></canvas></div>
+        <div class="minichart-head"><span>매출</span><b class="tnum">${revV != null ? '$' + revV + 'B' : '-'}</b></div>
+        <div class="minichart-box"><canvas data-mc-ticker="${ticker}" data-mc-kind="revenue"${qAttr}></canvas></div>
       </div>
       <div class="minichart">
-        <div class="minichart-head"><span>영업이익률</span><b class="tnum">${last(fd.op_margin)}%</b></div>
-        <div class="minichart-box"><canvas data-mc-ticker="${ticker}" data-mc-kind="op_margin"></canvas></div>
+        <div class="minichart-head"><span>영업이익률</span><b class="tnum">${opmV != null ? opmV + '%' : '-'}</b></div>
+        <div class="minichart-box"><canvas data-mc-ticker="${ticker}" data-mc-kind="op_margin"${qAttr}></canvas></div>
       </div>
       <div class="minichart">
-        <div class="minichart-head"><span>FCF (잉여현금)</span><b class="tnum">$${last(fd.fcf)}B</b></div>
-        <div class="minichart-box"><canvas data-mc-ticker="${ticker}" data-mc-kind="fcf"></canvas></div>
+        <div class="minichart-head"><span>FCF (잉여현금)</span><b class="tnum">${fcfV != null ? '$' + fcfV + 'B' : '-'}</b></div>
+        <div class="minichart-box"><canvas data-mc-ticker="${ticker}" data-mc-kind="fcf"${qAttr}></canvas></div>
       </div>
-    </div>`;
+    </div>${srcLbl}`;
   }
 
   function mountMiniCharts(container) {
@@ -166,7 +181,11 @@
 
     container.querySelectorAll('canvas[data-mc-ticker]').forEach(cv => {
       const ticker = cv.dataset.mcTicker, kind = cv.dataset.mcKind;
-      const fd = window.CR_SAMPLE.FACTS_STATIC.fundamentals[ticker];
+      let fd = null;
+      if (cv.dataset.qfund) {
+        try { fd = JSON.parse(cv.dataset.qfund); } catch {}
+      }
+      if (!fd) fd = window.CR_SAMPLE.FACTS_STATIC.fundamentals[ticker];
       if (!fd) return;
       const vals = fd[kind];
       if (!vals) return;
@@ -341,7 +360,27 @@
 
     container.querySelectorAll('.ichart-mount[data-sym]').forEach(el => {
       const sym = E.resolveSymbol(el.dataset.sym);
-      const barsAll = S.BARS[sym];
+      const isQMode = el.dataset.qmode === '1';
+      const qAsof = el.dataset.asof || '';
+      let barsAll = null;
+      let isLineOnly = false;
+      if (isQMode) {
+        const snapSeries = window.CR_QUARTERLY_SNAP?.series?.[sym] || window.CR_QUARTERLY_SNAP?.series?.[el.dataset.sym];
+        if (Array.isArray(snapSeries) && snapSeries.length) {
+          const filtered = qAsof ? snapSeries.filter(r => String(r[0]) <= qAsof) : snapSeries;
+          if (filtered.length && filtered[0].length >= 5) {
+            barsAll = filtered.map(r => ({ time: r[0], open: r[1], high: r[2], low: r[3], close: r[4] }));
+          } else {
+            isLineOnly = true;
+            barsAll = filtered.map(r => ({ time: r[0], open: r[1], high: r[1], low: r[1], close: r[1] }));
+          }
+        } else {
+          const raw = S.BARS[sym] || [];
+          barsAll = qAsof ? raw.filter(b => b.time <= qAsof) : raw;
+        }
+      } else {
+        barsAll = S.BARS[sym];
+      }
       if (!barsAll || !barsAll.length) {
         el.innerHTML = '<div class="muted small" style="padding:12px">시세 데이터가 없어요.</div>';
         el.dataset.ichMounted = '1';
@@ -352,7 +391,8 @@
       if (cwNow < 40) return;
 
       const isNarrow = window.innerWidth <= 640;
-      const visibleN = isNarrow ? 85 : 130;
+      const reqDays = Number(el.dataset.days) || 0;
+      const visibleN = reqDays >= 60 ? Math.min(barsAll.length, reqDays) : (isNarrow ? 85 : 130);
       const bars = barsAll;
       const bDates = bars.map(b => b.time);
       const dec = S.UNIVERSE[sym]?.dec ?? 2;
@@ -373,11 +413,15 @@
         localization: { locale: 'ko-KR' },
       });
 
-      const candle = chart.addCandlestickSeries({
-        upColor: tc.up, downColor: tc.down, borderVisible: false, wickUpColor: tc.up, wickDownColor: tc.down,
-        priceFormat: { type: 'price', precision: dec, minMove: Math.pow(10, -dec) },
-      });
-      candle.setData(bars.map(b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close })));
+      const candle = isLineOnly
+        ? chart.addLineSeries({ color: tc.accent, lineWidth: 2, priceFormat: { type: 'price', precision: dec, minMove: Math.pow(10, -dec) } })
+        : chart.addCandlestickSeries({
+            upColor: tc.up, downColor: tc.down, borderVisible: false, wickUpColor: tc.up, wickDownColor: tc.down,
+            priceFormat: { type: 'price', precision: dec, minMove: Math.pow(10, -dec) },
+          });
+      candle.setData(isLineOnly
+        ? bars.map(b => ({ time: b.time, value: b.close }))
+        : bars.map(b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close })));
 
       // 20일·200일선 (전체 봉 기준으로 계산해 앞쪽도 끊기지 않게)
       const firstTime = bars[0].time;
@@ -396,8 +440,8 @@
         }
       });
 
-      // 사용자가 [차트 작업대]에 그려둔 선/추세선/채널/박스/삼각형/피보나치 (작업대와 100% 동일 렌더러 & 톤 다운 스타일)
-      let myLines = normalizedAll.filter(l => l.ticker === sym);
+      // 사용자가 [차트 작업대]에 그려둔 선/추세선/채널/박스/삼각형/피보나치 (분기 모드에서는 겹치지 않음)
+      let myLines = isQMode ? [] : normalizedAll.filter(l => l.ticker === sym);
       let userPriceLines = [];
       let hoverId = null;
 
@@ -707,6 +751,7 @@
         ro,
         resizeIfNeeded,
         updateLines(nextNormalizedAll) {
+          if (isQMode) return;
           myLines = nextNormalizedAll.filter(l => l.ticker === sym);
           hoverId = null;
           tipEl.classList.remove('show');
@@ -723,14 +768,24 @@
     // ---- 두 시세 겹쳐 보기 (compare_chart · 2026-12-12) ----
     // 금리·VIX·달러처럼 단위가 다르면 좌우 두 축(dual), 주식끼리는 시작 = 100으로 맞춰(rebase) 겹쳐요.
     // invert에 든 시세는 축을 뒤집어 '위로 갈수록 낮아짐'으로 그려요(예: 금리 하락 = 위).
-    const RATE_SYM = /^(US\d+[MY]Y?|VIX|DXY|HYG\/IEF)$/;
+    const RATE_SYM = /^(US\d+[MY]Y?|VIX|DXY|HYG\/IEF|BAMLH0A0HYM2)$/;
     container.querySelectorAll('.cmp-mount[data-cmp]').forEach(el => {
       let spec = {};
       try { spec = JSON.parse(el.dataset.cmp || '{}'); } catch {}
-      const days = Math.max(20, Math.min(260, Number(spec.days) || 120));
+      const days = Math.max(20, Math.min(300, Number(spec.days) || 120));
       const invert = new Set((spec.invert || []).map(x => E.resolveSymbol(x)));
       const series = (spec.symbols || []).slice(0, 2).map(x => {
         const sym = E.resolveSymbol(x);
+        if (spec.qmode) {
+          const snapS = window.CR_QUARTERLY_SNAP?.series?.[sym] || window.CR_QUARTERLY_SNAP?.series?.[x];
+          if (Array.isArray(snapS) && snapS.length) {
+            const pts = snapS
+              .filter(r => !spec.end || String(r[0]) <= spec.end)
+              .slice(-days)
+              .map(r => ({ time: r[0], value: r.length >= 5 ? r[4] : r[1] }));
+            return { sym, pts };
+          }
+        }
         const bars = (S.BARS[sym] || []).filter(b => !spec.end || b.time <= spec.end);
         return { sym, pts: bars.slice(-days).map(b => ({ time: b.time, value: b.close })) };
       }).filter(x => x.pts.length > 5);
@@ -860,11 +915,11 @@
       </div>`;
   }
 
-  function atlasDetailHtml(it) {
+  function atlasDetailHtml(it, mode = 'daily') {
     const dict = window.CR_MACRO_DICT?.DICT?.[it.id] || {};
     const S = window.CR_SAMPLE;
     const resolvedSym = E.resolveSymbol(it.chart_sym);
-    const hasChart = resolvedSym && S.UNIVERSE[resolvedSym];
+    const hasChart = mode !== 'quarterly' && resolvedSym && S.UNIVERSE[resolvedSym];
     const chgCls = it.tone === 'up' ? 'up' : it.tone === 'down' ? 'down' : 'muted';
     const chgWCls = (it.tone_1w || it.tone) === 'up' ? 'up' : (it.tone_1w || it.tone) === 'down' ? 'down' : 'muted';
     const loTxt = fmtAtlasVal({ ...it, value: it.low_3m ?? it.value });
@@ -1004,7 +1059,7 @@
       </figure>`;
   }
 
-  function bindMacroAtlas(root, atlas) {
+  function bindMacroAtlas(root, atlas, mode = 'daily') {
     if (!atlas || !atlas.items?.length || !root) return;
     const byId = Object.fromEntries(atlas.items.map(it => [it.id, it]));
 
@@ -1059,7 +1114,7 @@
         if (!wasActive) {
           card.classList.add('is-active');
           card.setAttribute('aria-expanded', 'true');
-          slot.innerHTML = atlasDetailHtml(it);
+          slot.innerHTML = atlasDetailHtml(it, mode);
           slot.querySelector('[data-ma-close]')?.addEventListener('click', () => {
             card.classList.remove('is-active'); card.setAttribute('aria-expanded', 'false'); slot.innerHTML = '';
           });

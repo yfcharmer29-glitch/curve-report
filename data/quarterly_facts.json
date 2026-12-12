@@ -1,6 +1,6 @@
 {
   "quarter": "2027-Q1",
-  "collected_at": "2026-12-12T08:07:33",
+  "collected_at": "2026-12-12T22:12:52",
   "market_date": "2026-12-11",
   "equity_asof": "2026-12-11",
   "lines_sha256_before": "c5b02494fd4c523d9528921de62567351126de8023da7ea50e0accf7ba401458",
@@ -528,7 +528,7 @@
   "industry_quarterly": {
     "source": "TradingView America Scanner API (tv_scan.aggregate_quarterly)",
     "as_of_date": "2026-12-11",
-    "fetched_at_utc": "2026-12-11T23:07:33+00:00",
+    "fetched_at_utc": "2026-12-12T13:12:49+00:00",
     "rows_count": 600,
     "industry_count": 63,
     "spy_rets": {
@@ -2638,125 +2638,77 @@
       "ret_1y": null,
       "ex_spy_1y": null
     },
-    "XLP": {
+    "CAH": {
       "as_of_date": "2026-12-11",
-      "close": 89.28,
-      "ret_1m": -2.37,
-      "ex_spy_1m": 4.81,
-      "ret_3m": 5.76,
-      "ex_spy_3m": 13.07,
-      "ret_6m": 4.03,
-      "ex_spy_6m": 8.95,
-      "ret_1y": 14.14,
-      "ex_spy_1y": 11.56
+      "close": 267.29,
+      "ret_1m": -3.66,
+      "ex_spy_1m": 3.52,
+      "ret_3m": 13.79,
+      "ex_spy_3m": 21.1,
+      "ret_6m": 19.41,
+      "ex_spy_6m": 24.33,
+      "ret_1y": 34.85,
+      "ex_spy_1y": 32.27
     },
-    "XLU": {
+    "IWM": {
       "as_of_date": "2026-12-11",
-      "close": 41.81,
-      "ret_1m": -4.59,
-      "ex_spy_1m": 2.59,
-      "ret_3m": -0.02,
-      "ex_spy_3m": 7.29,
-      "ret_6m": -6.11,
-      "ex_spy_6m": -1.19,
-      "ret_1y": -2.15,
-      "ex_spy_1y": -4.73
+      "close": 263.25,
+      "ret_1m": -7.01,
+      "ex_spy_1m": 0.17,
+      "ret_3m": -8.57,
+      "ex_spy_3m": -1.26,
+      "ret_6m": -10.14,
+      "ex_spy_6m": -5.22,
+      "ret_1y": 3.31,
+      "ex_spy_1y": 0.73
     },
-    "XLK": {
+    "KO": {
       "as_of_date": "2026-12-11",
-      "close": 156.07,
-      "ret_1m": -10.49,
-      "ex_spy_1m": -3.31,
-      "ret_3m": -15.31,
-      "ex_spy_3m": -8.0,
-      "ret_6m": -15.55,
-      "ex_spy_6m": -10.63,
-      "ret_1y": 4.94,
-      "ex_spy_1y": 2.36
+      "close": 94.18,
+      "ret_1m": -3.47,
+      "ex_spy_1m": 3.71,
+      "ret_3m": 5.41,
+      "ex_spy_3m": 12.72,
+      "ret_6m": 13.99,
+      "ex_spy_6m": 18.91,
+      "ret_1y": 34.14,
+      "ex_spy_1y": 31.56
     },
-    "XLI": {
+    "MCK": {
       "as_of_date": "2026-12-11",
-      "close": 163.53,
-      "ret_1m": -4.35,
-      "ex_spy_1m": 2.83,
-      "ret_3m": -3.77,
-      "ex_spy_3m": 3.54,
-      "ret_6m": -7.18,
-      "ex_spy_6m": -2.26,
-      "ret_1y": 4.79,
-      "ex_spy_1y": 2.21
+      "close": 1071.0,
+      "ret_1m": -0.81,
+      "ex_spy_1m": 6.37,
+      "ret_3m": 17.57,
+      "ex_spy_3m": 24.88,
+      "ret_6m": 36.6,
+      "ex_spy_6m": 41.52,
+      "ret_1y": 31.72,
+      "ex_spy_1y": 29.14
     },
-    "SPY": {
+    "PG": {
       "as_of_date": "2026-12-11",
-      "close": 705.29,
-      "ret_1m": -7.18,
-      "ex_spy_1m": 0.0,
-      "ret_3m": -7.31,
-      "ex_spy_3m": 0.0,
-      "ret_6m": -4.92,
-      "ex_spy_6m": 0.0,
-      "ret_1y": 2.58,
-      "ex_spy_1y": 0.0
+      "close": 173.06,
+      "ret_1m": 3.21,
+      "ex_spy_1m": 10.39,
+      "ret_3m": 18.43,
+      "ex_spy_3m": 25.74,
+      "ret_6m": 15.67,
+      "ex_spy_6m": 20.59,
+      "ret_1y": 23.77,
+      "ex_spy_1y": 21.19
     },
-    "XLE": {
+    "QQQ": {
       "as_of_date": "2026-12-11",
-      "close": 58.82,
-      "ret_1m": -7.18,
-      "ex_spy_1m": 0.0,
-      "ret_3m": -8.85,
-      "ex_spy_3m": -1.54,
-      "ret_6m": 2.21,
-      "ex_spy_6m": 7.13,
-      "ret_1y": 27.37,
-      "ex_spy_1y": 24.79
-    },
-    "XLV": {
-      "as_of_date": "2026-12-11",
-      "close": 179.46,
-      "ret_1m": -5.02,
-      "ex_spy_1m": 2.16,
-      "ret_3m": 6.98,
-      "ex_spy_3m": 14.29,
-      "ret_6m": 16.68,
-      "ex_spy_6m": 21.6,
-      "ret_1y": 17.96,
-      "ex_spy_1y": 15.38
-    },
-    "XLF": {
-      "as_of_date": "2026-12-11",
-      "close": 54.31,
-      "ret_1m": -7.37,
-      "ex_spy_1m": -0.19,
-      "ret_3m": -4.77,
-      "ex_spy_3m": 2.54,
-      "ret_6m": 1.82,
-      "ex_spy_6m": 6.74,
-      "ret_1y": 0.78,
-      "ex_spy_1y": -1.8
-    },
-    "XLB": {
-      "as_of_date": "2026-12-11",
-      "close": 49.86,
-      "ret_1m": -5.96,
-      "ex_spy_1m": 1.22,
-      "ret_3m": -1.25,
-      "ex_spy_3m": 6.06,
-      "ret_6m": -4.45,
-      "ex_spy_6m": 0.47,
-      "ret_1y": 12.7,
-      "ex_spy_1y": 10.12
-    },
-    "XLY": {
-      "as_of_date": "2026-12-11",
-      "close": 115.27,
-      "ret_1m": -4.73,
-      "ex_spy_1m": 2.45,
-      "ret_3m": 2.14,
-      "ex_spy_3m": 9.45,
-      "ret_6m": -1.14,
-      "ex_spy_6m": 3.78,
-      "ret_1y": -3.71,
-      "ex_spy_1y": -6.29
+      "close": 640.57,
+      "ret_1m": -7.21,
+      "ex_spy_1m": -0.03,
+      "ret_3m": -9.67,
+      "ex_spy_3m": -2.36,
+      "ret_6m": -11.2,
+      "ex_spy_6m": -6.28,
+      "ret_1y": 2.06,
+      "ex_spy_1y": -0.52
     },
     "RSP": {
       "as_of_date": "2026-12-11",
@@ -2770,17 +2722,29 @@
       "ret_1y": 9.7,
       "ex_spy_1y": 7.12
     },
-    "XLRE": {
+    "SPY": {
       "as_of_date": "2026-12-11",
-      "close": 43.57,
-      "ret_1m": -2.29,
-      "ex_spy_1m": 4.89,
-      "ret_3m": 1.04,
-      "ex_spy_3m": 8.35,
-      "ret_6m": -3.95,
-      "ex_spy_6m": 0.97,
-      "ret_1y": 7.37,
-      "ex_spy_1y": 4.79
+      "close": 705.29,
+      "ret_1m": -7.18,
+      "ex_spy_1m": 0.0,
+      "ret_3m": -7.31,
+      "ex_spy_3m": 0.0,
+      "ret_6m": -4.92,
+      "ex_spy_6m": 0.0,
+      "ret_1y": 2.58,
+      "ex_spy_1y": 0.0
+    },
+    "XLB": {
+      "as_of_date": "2026-12-11",
+      "close": 49.86,
+      "ret_1m": -5.96,
+      "ex_spy_1m": 1.22,
+      "ret_3m": -1.25,
+      "ex_spy_3m": 6.06,
+      "ret_6m": -4.45,
+      "ex_spy_6m": 0.47,
+      "ret_1y": 12.7,
+      "ex_spy_1y": 10.12
     },
     "XLC": {
       "as_of_date": "2026-12-11",
@@ -2794,19 +2758,2101 @@
       "ret_1y": -5.2,
       "ex_spy_1y": -7.78
     },
-    "IWM": {
+    "XLE": {
       "as_of_date": "2026-12-11",
-      "close": 263.25,
-      "ret_1m": -7.01,
-      "ex_spy_1m": 0.17,
-      "ret_3m": -8.57,
-      "ex_spy_3m": -1.26,
-      "ret_6m": -10.14,
-      "ex_spy_6m": -5.22,
-      "ret_1y": 3.31,
-      "ex_spy_1y": 0.73
+      "close": 58.82,
+      "ret_1m": -7.18,
+      "ex_spy_1m": 0.0,
+      "ret_3m": -8.85,
+      "ex_spy_3m": -1.54,
+      "ret_6m": 2.21,
+      "ex_spy_6m": 7.13,
+      "ret_1y": 27.37,
+      "ex_spy_1y": 24.79
+    },
+    "XLF": {
+      "as_of_date": "2026-12-11",
+      "close": 54.31,
+      "ret_1m": -7.37,
+      "ex_spy_1m": -0.19,
+      "ret_3m": -4.77,
+      "ex_spy_3m": 2.54,
+      "ret_6m": 1.82,
+      "ex_spy_6m": 6.74,
+      "ret_1y": 0.78,
+      "ex_spy_1y": -1.8
+    },
+    "XLI": {
+      "as_of_date": "2026-12-11",
+      "close": 163.53,
+      "ret_1m": -4.35,
+      "ex_spy_1m": 2.83,
+      "ret_3m": -3.77,
+      "ex_spy_3m": 3.54,
+      "ret_6m": -7.18,
+      "ex_spy_6m": -2.26,
+      "ret_1y": 4.79,
+      "ex_spy_1y": 2.21
+    },
+    "XLK": {
+      "as_of_date": "2026-12-11",
+      "close": 156.07,
+      "ret_1m": -10.49,
+      "ex_spy_1m": -3.31,
+      "ret_3m": -15.31,
+      "ex_spy_3m": -8.0,
+      "ret_6m": -15.55,
+      "ex_spy_6m": -10.63,
+      "ret_1y": 4.94,
+      "ex_spy_1y": 2.36
+    },
+    "XLP": {
+      "as_of_date": "2026-12-11",
+      "close": 89.28,
+      "ret_1m": -2.37,
+      "ex_spy_1m": 4.81,
+      "ret_3m": 5.76,
+      "ex_spy_3m": 13.07,
+      "ret_6m": 4.03,
+      "ex_spy_6m": 8.95,
+      "ret_1y": 14.14,
+      "ex_spy_1y": 11.56
+    },
+    "XLRE": {
+      "as_of_date": "2026-12-11",
+      "close": 43.57,
+      "ret_1m": -2.29,
+      "ex_spy_1m": 4.89,
+      "ret_3m": 1.04,
+      "ex_spy_3m": 8.35,
+      "ret_6m": -3.95,
+      "ex_spy_6m": 0.97,
+      "ret_1y": 7.37,
+      "ex_spy_1y": 4.79
+    },
+    "XLU": {
+      "as_of_date": "2026-12-11",
+      "close": 41.81,
+      "ret_1m": -4.59,
+      "ex_spy_1m": 2.59,
+      "ret_3m": -0.02,
+      "ex_spy_3m": 7.29,
+      "ret_6m": -6.11,
+      "ex_spy_6m": -1.19,
+      "ret_1y": -2.15,
+      "ex_spy_1y": -4.73
+    },
+    "XLV": {
+      "as_of_date": "2026-12-11",
+      "close": 179.46,
+      "ret_1m": -5.02,
+      "ex_spy_1m": 2.16,
+      "ret_3m": 6.98,
+      "ex_spy_3m": 14.29,
+      "ret_6m": 16.68,
+      "ex_spy_6m": 21.6,
+      "ret_1y": 17.96,
+      "ex_spy_1y": 15.38
+    },
+    "XLY": {
+      "as_of_date": "2026-12-11",
+      "close": 115.27,
+      "ret_1m": -4.73,
+      "ex_spy_1m": 2.45,
+      "ret_3m": 2.14,
+      "ex_spy_3m": 9.45,
+      "ret_6m": -1.14,
+      "ex_spy_6m": 3.78,
+      "ret_1y": -3.71,
+      "ex_spy_1y": -6.29
     }
   },
+  "fundamentals": {
+    "ABNB": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "eps_accel": 0.0,
+      "e0": null,
+      "e1": null,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "period_end": [
+        "2025-12-31",
+        "2026-03-31",
+        "2026-06-30",
+        "2026-09-30"
+      ],
+      "revenue": [
+        2.78,
+        2.68,
+        3.61,
+        4.87
+      ],
+      "op_margin": [
+        9.7,
+        3.2,
+        21.0,
+        41.5
+      ],
+      "fcf": [
+        0.53,
+        1.71,
+        1.27,
+        1.51
+      ],
+      "source": "yahoo_timeseries",
+      "asof": "2026-12-11",
+      "report_date": "2026-12-11",
+      "close": 189.61,
+      "high52": 197.87,
+      "low52": 115.53,
+      "ma200": 154.42
+    },
+    "ADI": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "eps_accel": 0.0,
+      "e0": null,
+      "e1": null,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "period_end": [
+        "2025-10-31",
+        "2026-01-31",
+        "2026-04-30",
+        "2026-07-31"
+      ],
+      "revenue": [
+        3.08,
+        3.16,
+        3.62,
+        4.02
+      ],
+      "op_margin": [
+        30.7,
+        33.1,
+        38.1,
+        39.5
+      ],
+      "fcf": [
+        1.49,
+        1.26,
+        0.73,
+        1.46
+      ],
+      "source": "yahoo_timeseries",
+      "asof": "2026-12-11",
+      "report_date": "2026-12-11"
+    },
+    "AMD": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "eps_accel": 0.0,
+      "e0": null,
+      "e1": null,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "period_end": [
+        "2025-12-31",
+        "2026-03-31",
+        "2026-06-30",
+        "2026-09-30"
+      ],
+      "revenue": [
+        10.27,
+        10.25,
+        11.54,
+        13.38
+      ],
+      "op_margin": [
+        17.1,
+        14.4,
+        17.3,
+        21.2
+      ],
+      "fcf": [
+        2.38,
+        2.57,
+        1.56,
+        0.55
+      ],
+      "source": "yahoo_timeseries",
+      "asof": "2026-12-11",
+      "report_date": "2026-12-11",
+      "close": 420.28,
+      "high52": 658.52,
+      "low52": 188.22,
+      "ma200": 445.81
+    },
+    "APP": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "eps_accel": 0.0,
+      "e0": null,
+      "e1": null,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "period_end": [
+        "2025-12-31",
+        "2026-03-31",
+        "2026-06-30",
+        "2026-09-30"
+      ],
+      "revenue": [
+        1.66,
+        1.84,
+        1.92,
+        2.18
+      ],
+      "op_margin": [
+        76.9,
+        78.2,
+        77.7,
+        78.2
+      ],
+      "fcf": [
+        1.29,
+        1.29,
+        0.87,
+        1.43
+      ],
+      "source": "yahoo_timeseries",
+      "asof": "2026-12-11",
+      "report_date": "2026-12-11",
+      "close": 448.53,
+      "high52": 738.01,
+      "low52": 225.19,
+      "ma200": 404.16
+    },
+    "AVGO": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "eps_accel": 0.0,
+      "e0": null,
+      "e1": null,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "period_end": [
+        "2025-10-31",
+        "2026-01-31",
+        "2026-04-30",
+        "2026-07-31"
+      ],
+      "revenue": [
+        18.02,
+        19.31,
+        22.19,
+        29.59
+      ],
+      "op_margin": [
+        42.5,
+        44.9,
+        48.9,
+        54.3
+      ],
+      "fcf": [
+        7.47,
+        8.01,
+        10.26,
+        13.66
+      ],
+      "source": "yahoo_timeseries",
+      "asof": "2026-12-11",
+      "report_date": "2026-12-11",
+      "close": 350.8,
+      "high52": 495.0,
+      "low52": 278.0,
+      "ma200": 367.06
+    },
+    "CAH": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "eps_accel": 0.0,
+      "e0": null,
+      "e1": null,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "period_end": [
+        "2025-12-31",
+        "2026-03-31",
+        "2026-06-30",
+        "2026-09-30"
+      ],
+      "revenue": [
+        65.63,
+        60.94,
+        63.67,
+        67.51
+      ],
+      "op_margin": [
+        1.2,
+        1.4,
+        1.3,
+        1.2
+      ],
+      "fcf": [
+        0.56,
+        1.68,
+        1.43,
+        1.24
+      ],
+      "source": "yahoo_timeseries",
+      "asof": "2026-12-11",
+      "report_date": "2026-12-11",
+      "close": 267.29,
+      "high52": 286.29,
+      "low52": 180.45,
+      "ma200": 229.99
+    },
+    "CRWD": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "eps_accel": 0.0,
+      "e0": null,
+      "e1": null,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "period_end": [
+        "2025-10-31",
+        "2026-01-31",
+        "2026-04-30",
+        "2026-07-31"
+      ],
+      "revenue": [
+        1.23,
+        1.31,
+        1.39,
+        1.47
+      ],
+      "op_margin": [
+        -5.6,
+        1.1,
+        -2.2,
+        -2.3
+      ],
+      "fcf": [
+        0.3,
+        0.38,
+        0.47,
+        0.38
+      ],
+      "source": "yahoo_timeseries",
+      "asof": "2026-12-11",
+      "report_date": "2026-12-11",
+      "close": 231.4,
+      "high52": 286.99,
+      "low52": 85.68,
+      "ma200": 185.78
+    },
+    "CRWV": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        0,
+        0,
+        1
+      ],
+      "eps_accel": 0.0,
+      "e0": null,
+      "e1": null,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "period_end": [
+        "2025-12-31",
+        "2026-03-31",
+        "2026-06-30",
+        "2026-09-30"
+      ],
+      "revenue": [
+        1.57,
+        2.08,
+        2.58,
+        3.66
+      ],
+      "op_margin": [
+        -5.7,
+        -6.9,
+        -1.9,
+        5.7
+      ],
+      "fcf": [
+        -2.5,
+        -4.71,
+        -5.74,
+        -7.47
+      ],
+      "source": "yahoo_timeseries",
+      "asof": "2026-12-11",
+      "report_date": "2026-12-11",
+      "close": 40.75,
+      "high52": 138.25,
+      "low52": 37.4,
+      "ma200": 84.63
+    },
+    "FIX": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "eps_accel": 0.0,
+      "e0": null,
+      "e1": null,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "period_end": [
+        "2025-12-31",
+        "2026-03-31",
+        "2026-06-30",
+        "2026-09-30"
+      ],
+      "revenue": [
+        2.65,
+        2.87,
+        3.27,
+        3.77
+      ],
+      "op_margin": [
+        16.1,
+        16.9,
+        17.1,
+        16.5
+      ],
+      "fcf": [
+        0.4,
+        0.24,
+        1.0,
+        0.8
+      ],
+      "source": "yahoo_timeseries",
+      "asof": "2026-12-11",
+      "report_date": "2026-12-11"
+    },
+    "FTNT": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "eps_accel": 0.0,
+      "e0": null,
+      "e1": null,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "period_end": [
+        "2025-12-31",
+        "2026-03-31",
+        "2026-06-30",
+        "2026-09-30"
+      ],
+      "revenue": [
+        1.91,
+        1.85,
+        2.05,
+        2.08
+      ],
+      "op_margin": [
+        32.8,
+        31.4,
+        33.7,
+        33.9
+      ],
+      "fcf": [
+        0.58,
+        1.01,
+        0.97,
+        0.88
+      ],
+      "source": "yahoo_timeseries",
+      "asof": "2026-12-11",
+      "report_date": "2026-12-11",
+      "close": 173.11,
+      "high52": 197.13,
+      "low52": 73.55,
+      "ma200": 137.12
+    },
+    "HUBB": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "eps_accel": 0.0,
+      "e0": null,
+      "e1": null,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "period_end": [
+        "2025-12-31",
+        "2026-03-31",
+        "2026-06-30",
+        "2026-09-30"
+      ],
+      "revenue": [
+        1.49,
+        1.52,
+        1.71,
+        1.87
+      ],
+      "op_margin": [
+        20.9,
+        17.4,
+        20.4,
+        21.8
+      ],
+      "fcf": [
+        0.39,
+        0.05,
+        0.21,
+        0.28
+      ],
+      "source": "yahoo_timeseries",
+      "asof": "2026-12-11",
+      "report_date": "2026-12-11"
+    },
+    "KO": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "eps_accel": 0.0,
+      "e0": null,
+      "e1": null,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "period_end": [
+        "2025-12-31",
+        "2026-03-31",
+        "2026-06-30",
+        "2026-09-30"
+      ],
+      "revenue": [
+        11.82,
+        12.47,
+        13.38,
+        13.38
+      ],
+      "op_margin": [
+        24.2,
+        35.1,
+        35.1,
+        33.4
+      ],
+      "fcf": [
+        2.87,
+        1.75,
+        5.1,
+        4.55
+      ],
+      "source": "yahoo_timeseries",
+      "asof": "2026-12-11",
+      "report_date": "2026-12-11",
+      "close": 94.18,
+      "high52": 100.56,
+      "low52": 67.27,
+      "ma200": 85.05
+    },
+    "MCHP": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "eps_accel": 0.0,
+      "e0": null,
+      "e1": null,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "period_end": [
+        "2025-12-31",
+        "2026-03-31",
+        "2026-06-30",
+        "2026-09-30"
+      ],
+      "revenue": [
+        1.19,
+        1.31,
+        1.48,
+        1.62
+      ],
+      "op_margin": [
+        13.2,
+        17.1,
+        24.0,
+        29.1
+      ],
+      "fcf": [
+        0.32,
+        0.24,
+        0.5,
+        0.4
+      ],
+      "source": "yahoo_timeseries",
+      "asof": "2026-12-11",
+      "report_date": "2026-12-11"
+    },
+    "MCK": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      "eps_accel": 0.0,
+      "e0": null,
+      "e1": null,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "period_end": [
+        "2025-12-31",
+        "2026-03-31",
+        "2026-06-30",
+        "2026-09-30"
+      ],
+      "revenue": [
+        106.16,
+        96.3,
+        105.38,
+        110.96
+      ],
+      "op_margin": [
+        1.6,
+        2.3,
+        1.3,
+        1.5
+      ],
+      "fcf": [
+        1.06,
+        3.24,
+        -0.37,
+        2.95
+      ],
+      "source": "yahoo_timeseries",
+      "asof": "2026-12-11",
+      "report_date": "2026-12-11",
+      "close": 1071.0,
+      "high52": 1121.5,
+      "low52": 723.68,
+      "ma200": 888.29
+    },
+    "MTZ": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      "eps_accel": 0.0,
+      "e0": null,
+      "e1": null,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "period_end": [
+        "2025-12-31",
+        "2026-03-31",
+        "2026-06-30",
+        "2026-09-30"
+      ],
+      "revenue": [
+        3.94,
+        3.83,
+        4.37,
+        5.15
+      ],
+      "op_margin": [
+        5.3,
+        3.7,
+        5.2,
+        5.1
+      ],
+      "fcf": [
+        0.29,
+        0.0,
+        -0.07,
+        0.18
+      ],
+      "source": "yahoo_timeseries",
+      "asof": "2026-12-11",
+      "report_date": "2026-12-11"
+    },
+    "MU": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "eps_accel": 0.0,
+      "e0": null,
+      "e1": null,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "period_end": [
+        "2025-11-30",
+        "2026-02-28",
+        "2026-05-31",
+        "2026-08-31"
+      ],
+      "revenue": [
+        13.64,
+        23.86,
+        41.46,
+        54.23
+      ],
+      "op_margin": [
+        45.0,
+        67.6,
+        80.4,
+        80.7
+      ],
+      "fcf": [
+        3.02,
+        5.52,
+        17.56,
+        32.86
+      ],
+      "source": "yahoo_timeseries",
+      "asof": "2026-12-11",
+      "report_date": "2026-12-11",
+      "close": 756.75,
+      "high52": 1255.0,
+      "low52": 221.69,
+      "ma200": 792.68
+    },
+    "NVDA": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "eps_accel": 0.0,
+      "e0": null,
+      "e1": null,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "period_end": [
+        "2025-10-31",
+        "2026-01-31",
+        "2026-04-30",
+        "2026-07-31"
+      ],
+      "revenue": [
+        57.01,
+        68.13,
+        81.61,
+        96.22
+      ],
+      "op_margin": [
+        63.2,
+        65.0,
+        65.6,
+        66.2
+      ],
+      "fcf": [
+        22.11,
+        34.9,
+        48.59,
+        21.4
+      ],
+      "source": "yahoo_timeseries",
+      "asof": "2026-12-11",
+      "report_date": "2026-12-11",
+      "close": 127.53,
+      "high52": 243.37,
+      "low52": 123.88,
+      "ma200": 200.23
+    },
+    "NXPI": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "eps_accel": 0.0,
+      "e0": null,
+      "e1": null,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "period_end": [
+        "2025-12-31",
+        "2026-03-31",
+        "2026-06-30",
+        "2026-09-30"
+      ],
+      "revenue": [
+        3.43,
+        3.14,
+        3.45,
+        3.74
+      ],
+      "op_margin": [
+        21.8,
+        28.1,
+        31.2,
+        32.9
+      ],
+      "fcf": [
+        0.74,
+        0.67,
+        0.75,
+        1.17
+      ],
+      "source": "yahoo_timeseries",
+      "asof": "2026-12-11",
+      "report_date": "2026-12-11"
+    },
+    "OKTA": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "eps_accel": 0.0,
+      "e0": null,
+      "e1": null,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "period_end": [
+        "2025-10-31",
+        "2026-01-31",
+        "2026-04-30",
+        "2026-07-31"
+      ],
+      "revenue": [
+        0.74,
+        0.76,
+        0.77,
+        0.81
+      ],
+      "op_margin": [
+        3.1,
+        6.6,
+        7.3,
+        13.3
+      ],
+      "fcf": [
+        0.21,
+        0.25,
+        0.27,
+        0.23
+      ],
+      "source": "yahoo_timeseries",
+      "asof": "2026-12-11",
+      "report_date": "2026-12-11",
+      "close": 195.5,
+      "high52": 244.99,
+      "low52": 62.66,
+      "ma200": 140.71
+    },
+    "ON": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "eps_accel": 0.0,
+      "e0": null,
+      "e1": null,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "period_end": [
+        "2025-12-31",
+        "2026-03-31",
+        "2026-06-30",
+        "2026-09-30"
+      ],
+      "revenue": [
+        1.53,
+        1.51,
+        1.6,
+        1.72
+      ],
+      "op_margin": [
+        16.9,
+        18.2,
+        18.7,
+        22.2
+      ],
+      "fcf": [
+        0.49,
+        0.22,
+        0.43,
+        0.49
+      ],
+      "source": "yahoo_timeseries",
+      "asof": "2026-12-11",
+      "report_date": "2026-12-11"
+    },
+    "ORCL": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        0,
+        0,
+        1
+      ],
+      "eps_accel": 0.0,
+      "e0": null,
+      "e1": null,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "period_end": [
+        "2025-11-30",
+        "2026-02-28",
+        "2026-05-31",
+        "2026-08-31"
+      ],
+      "revenue": [
+        16.06,
+        17.19,
+        19.18,
+        19.34
+      ],
+      "op_margin": [
+        32.1,
+        32.8,
+        36.3,
+        35.3
+      ],
+      "fcf": [
+        -9.97,
+        -11.48,
+        -1.87,
+        -5.4
+      ],
+      "source": "yahoo_timeseries",
+      "asof": "2026-12-11",
+      "report_date": "2026-12-11",
+      "close": 97.18,
+      "high52": 250.25,
+      "low52": 92.27,
+      "ma200": 149.69
+    },
+    "PANW": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      "eps_accel": 0.0,
+      "e0": null,
+      "e1": null,
+      "er_date": null,
+      "periods": [
+        "26Q1",
+        "26Q2",
+        "26Q3",
+        "26Q4"
+      ],
+      "period_end": [
+        "2026-01-31",
+        "2026-04-30",
+        "2026-07-31",
+        "2026-10-31"
+      ],
+      "revenue": [
+        2.59,
+        3.0,
+        3.41,
+        3.44
+      ],
+      "op_margin": [
+        15.3,
+        -6.1,
+        5.0,
+        2.8
+      ],
+      "fcf": [
+        0.38,
+        0.79,
+        1.25,
+        1.84
+      ],
+      "source": "yahoo_timeseries",
+      "asof": "2026-12-11",
+      "report_date": "2026-12-11",
+      "close": 439.82,
+      "high52": 481.24,
+      "low52": 139.57,
+      "ma200": 299.6
+    },
+    "PG": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "eps_accel": 0.0,
+      "e0": null,
+      "e1": null,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "period_end": [
+        "2025-12-31",
+        "2026-03-31",
+        "2026-06-30",
+        "2026-09-30"
+      ],
+      "revenue": [
+        22.21,
+        21.23,
+        21.2,
+        23.28
+      ],
+      "op_margin": [
+        24.2,
+        21.6,
+        18.6,
+        25.5
+      ],
+      "fcf": [
+        3.81,
+        3.03,
+        4.11,
+        4.4
+      ],
+      "source": "yahoo_timeseries",
+      "asof": "2026-12-11",
+      "report_date": "2026-12-11",
+      "close": 173.06,
+      "high52": 178.24,
+      "low52": 137.62,
+      "ma200": 151.19
+    },
+    "PLTR": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "eps_accel": 0.0,
+      "e0": null,
+      "e1": null,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "period_end": [
+        "2025-12-31",
+        "2026-03-31",
+        "2026-06-30",
+        "2026-09-30"
+      ],
+      "revenue": [
+        1.41,
+        1.63,
+        1.94,
+        2.31
+      ],
+      "op_margin": [
+        40.9,
+        46.2,
+        47.1,
+        46.9
+      ],
+      "fcf": [
+        0.76,
+        0.89,
+        1.2,
+        1.2
+      ],
+      "source": "yahoo_timeseries",
+      "asof": "2026-12-11",
+      "report_date": "2026-12-11",
+      "close": 179.83,
+      "high52": 212.94,
+      "low52": 106.37,
+      "ma200": 156.85
+    },
+    "POWL": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "eps_accel": 0.0,
+      "e0": null,
+      "e1": null,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "period_end": [
+        "2025-12-31",
+        "2026-03-31",
+        "2026-06-30",
+        "2026-09-30"
+      ],
+      "revenue": [
+        0.25,
+        0.3,
+        0.31,
+        0.34
+      ],
+      "op_margin": [
+        17.0,
+        19.4,
+        20.6,
+        29.2
+      ],
+      "fcf": [
+        0.04,
+        0.05,
+        0.09,
+        0.23
+      ],
+      "source": "yahoo_timeseries",
+      "asof": "2026-12-11",
+      "report_date": "2026-12-11"
+    },
+    "PWR": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "eps_accel": 0.0,
+      "e0": null,
+      "e1": null,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "period_end": [
+        "2025-12-31",
+        "2026-03-31",
+        "2026-06-30",
+        "2026-09-30"
+      ],
+      "revenue": [
+        7.84,
+        7.87,
+        9.56,
+        12.01
+      ],
+      "op_margin": [
+        6.1,
+        4.2,
+        7.2,
+        8.6
+      ],
+      "fcf": [
+        0.93,
+        0.17,
+        0.86,
+        1.19
+      ],
+      "source": "yahoo_timeseries",
+      "asof": "2026-12-11",
+      "report_date": "2026-12-11",
+      "close": 596.07,
+      "high52": 788.75,
+      "low52": 408.36,
+      "ma200": 640.93
+    },
+    "SMH": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "eps_accel": 0.0,
+      "e0": null,
+      "e1": null,
+      "er_date": null,
+      "periods": [
+        "TTM"
+      ],
+      "revenue": [],
+      "op_margin": [],
+      "fcf": [],
+      "close": 440.79,
+      "high52": 671.83,
+      "low52": 338.06,
+      "ma200": 526.97,
+      "quarterly_missing": true,
+      "eps_series": [
+        0.0,
+        0.0
+      ],
+      "source": "yfinance_bundle",
+      "asof": "2026-12-11"
+    },
+    "STRL": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "eps_accel": 0.0,
+      "e0": null,
+      "e1": null,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "period_end": [
+        "2025-12-31",
+        "2026-03-31",
+        "2026-06-30",
+        "2026-09-30"
+      ],
+      "revenue": [
+        0.76,
+        0.83,
+        1.17,
+        1.56
+      ],
+      "op_margin": [
+        15.3,
+        17.2,
+        20.1,
+        19.9
+      ],
+      "fcf": [
+        0.16,
+        0.15,
+        0.11,
+        0.05
+      ],
+      "source": "yahoo_timeseries",
+      "asof": "2026-12-11",
+      "report_date": "2026-12-11"
+    },
+    "U": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "eps_accel": 0.0,
+      "e0": null,
+      "e1": null,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "period_end": [
+        "2025-12-31",
+        "2026-03-31",
+        "2026-06-30",
+        "2026-09-30"
+      ],
+      "revenue": [
+        0.5,
+        0.51,
+        0.55,
+        0.62
+      ],
+      "op_margin": [
+        -21.2,
+        -69.1,
+        -5.9,
+        16.2
+      ],
+      "fcf": [
+        0.12,
+        0.07,
+        0.2,
+        0.22
+      ],
+      "source": "yahoo_timeseries",
+      "asof": "2026-12-11",
+      "report_date": "2026-12-11",
+      "close": 52.69,
+      "high52": 56.21,
+      "low52": 16.78,
+      "ma200": 34.64
+    },
+    "VRT": {
+      "liquidity_ok": true,
+      "ev": [
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "eps_accel": 0.0,
+      "e0": null,
+      "e1": null,
+      "er_date": null,
+      "periods": [
+        "25Q4",
+        "26Q1",
+        "26Q2",
+        "26Q3"
+      ],
+      "period_end": [
+        "2025-12-31",
+        "2026-03-31",
+        "2026-06-30",
+        "2026-09-30"
+      ],
+      "revenue": [
+        2.88,
+        2.65,
+        3.27,
+        4.31
+      ],
+      "op_margin": [
+        21.1,
+        16.4,
+        19.5,
+        23.0
+      ],
+      "fcf": [
+        0.88,
+        0.65,
+        0.93,
+        0.65
+      ],
+      "source": "yahoo_timeseries",
+      "asof": "2026-12-11",
+      "report_date": "2026-12-11"
+    }
+  },
+  "fundamentals_refreshed": [
+    "ADI",
+    "FIX",
+    "HUBB",
+    "MCHP",
+    "MTZ",
+    "NXPI",
+    "ON",
+    "PANW",
+    "POWL",
+    "PWR",
+    "STRL",
+    "VRT"
+  ],
+  "fundamentals_audit_reasons": {
+    "ADI": "missing",
+    "FIX": "missing",
+    "HUBB": "missing",
+    "MCHP": "missing",
+    "MTZ": "missing",
+    "NXPI": "missing",
+    "ON": "missing",
+    "PANW": "future_26Q4",
+    "POWL": "missing",
+    "PWR": "missing",
+    "STRL": "missing",
+    "VRT": "missing"
+  },
+  "quarters": [
+    {
+      "quarter": "2026-Q1",
+      "start": "2026-01-01",
+      "end": "2026-03-31",
+      "indices": {
+        "SPY": {
+          "ret": -4.63,
+          "ex_spy": 0.0
+        },
+        "QQQ": {
+          "ret": -6.04,
+          "ex_spy": -1.41
+        },
+        "SMH": {
+          "ret": 6.46,
+          "ex_spy": 11.09
+        },
+        "IGV": {
+          "ret": -24.26,
+          "ex_spy": -19.63
+        },
+        "RSP": {
+          "ret": 0.19,
+          "ex_spy": 4.82
+        },
+        "IWM": {
+          "ret": 0.75,
+          "ex_spy": 5.38
+        }
+      },
+      "sectors": {
+        "XLK": {
+          "ret": -7.69,
+          "ex_spy": -3.06
+        },
+        "XLF": {
+          "ret": -9.86,
+          "ex_spy": -5.23
+        },
+        "XLV": {
+          "ret": -5.29,
+          "ex_spy": -0.66
+        },
+        "XLE": {
+          "ret": 37.02,
+          "ex_spy": 41.65
+        },
+        "XLI": {
+          "ret": 4.26,
+          "ex_spy": 8.89
+        },
+        "XLU": {
+          "ret": 7.5,
+          "ex_spy": 12.13
+        },
+        "XLP": {
+          "ret": 5.54,
+          "ex_spy": 10.17
+        },
+        "XLY": {
+          "ret": -8.73,
+          "ex_spy": -4.1
+        },
+        "XLB": {
+          "ret": 10.19,
+          "ex_spy": 14.82
+        },
+        "XLRE": {
+          "ret": 1.19,
+          "ex_spy": 5.82
+        },
+        "XLC": {
+          "ret": -5.83,
+          "ex_spy": -1.2
+        }
+      },
+      "top3_sectors": [
+        {
+          "symbol": "XLE",
+          "ex_spy": 41.65
+        },
+        {
+          "symbol": "XLB",
+          "ex_spy": 14.82
+        },
+        {
+          "symbol": "XLU",
+          "ex_spy": 12.13
+        }
+      ],
+      "bottom3_sectors": [
+        {
+          "symbol": "XLK",
+          "ex_spy": -3.06
+        },
+        {
+          "symbol": "XLY",
+          "ex_spy": -4.1
+        },
+        {
+          "symbol": "XLF",
+          "ex_spy": -5.23
+        }
+      ],
+      "macro": {
+        "us02y": null,
+        "us10y": null,
+        "hy_oas": null,
+        "dxy": {
+          "start": 98.28,
+          "end": 99.96,
+          "chg": 1.68
+        }
+      }
+    },
+    {
+      "quarter": "2026-Q2",
+      "start": "2026-04-01",
+      "end": "2026-06-30",
+      "indices": {
+        "SPY": {
+          "ret": 14.83,
+          "ex_spy": 0.0
+        },
+        "QQQ": {
+          "ret": 27.59,
+          "ex_spy": 12.76
+        },
+        "SMH": {
+          "ret": 71.07,
+          "ex_spy": 56.24
+        },
+        "IGV": {
+          "ret": 13.18,
+          "ex_spy": -1.65
+        },
+        "RSP": {
+          "ret": 10.86,
+          "ex_spy": -3.97
+        },
+        "IWM": {
+          "ret": 21.15,
+          "ex_spy": 6.32
+        }
+      },
+      "sectors": {
+        "XLK": {
+          "ret": 43.36,
+          "ex_spy": 28.53
+        },
+        "XLF": {
+          "ret": 8.59,
+          "ex_spy": -6.24
+        },
+        "XLV": {
+          "ret": 8.22,
+          "ex_spy": -6.61
+        },
+        "XLE": {
+          "ret": -13.3,
+          "ex_spy": -28.13
+        },
+        "XLI": {
+          "ret": 14.53,
+          "ex_spy": -0.3
+        },
+        "XLU": {
+          "ret": -1.2,
+          "ex_spy": -16.03
+        },
+        "XLP": {
+          "ret": 1.33,
+          "ex_spy": -13.5
+        },
+        "XLY": {
+          "ret": 7.62,
+          "ex_spy": -7.21
+        },
+        "XLB": {
+          "ret": 1.72,
+          "ex_spy": -13.11
+        },
+        "XLRE": {
+          "ret": 7.84,
+          "ex_spy": -6.99
+        },
+        "XLC": {
+          "ret": -3.36,
+          "ex_spy": -18.19
+        }
+      },
+      "top3_sectors": [
+        {
+          "symbol": "XLK",
+          "ex_spy": 28.53
+        },
+        {
+          "symbol": "XLI",
+          "ex_spy": -0.3
+        },
+        {
+          "symbol": "XLF",
+          "ex_spy": -6.24
+        }
+      ],
+      "bottom3_sectors": [
+        {
+          "symbol": "XLU",
+          "ex_spy": -16.03
+        },
+        {
+          "symbol": "XLC",
+          "ex_spy": -18.19
+        },
+        {
+          "symbol": "XLE",
+          "ex_spy": -28.13
+        }
+      ],
+      "macro": {
+        "us02y": null,
+        "us10y": null,
+        "hy_oas": null,
+        "dxy": {
+          "start": 99.96,
+          "end": 101.19,
+          "chg": 1.23
+        }
+      }
+    },
+    {
+      "quarter": "2026-Q3",
+      "start": "2026-07-01",
+      "end": "2026-09-30",
+      "indices": {
+        "SPY": {
+          "ret": 2.12,
+          "ex_spy": 0.0
+        },
+        "QQQ": {
+          "ret": 0.46,
+          "ex_spy": -1.66
+        },
+        "SMH": {
+          "ret": -7.15,
+          "ex_spy": -9.27
+        },
+        "IGV": {
+          "ret": 17.53,
+          "ex_spy": 15.41
+        },
+        "RSP": {
+          "ret": -2.23,
+          "ex_spy": -4.35
+        },
+        "IWM": {
+          "ret": -7.51,
+          "ex_spy": -9.63
+        }
+      },
+      "sectors": {
+        "XLK": {
+          "ret": 2.75,
+          "ex_spy": 0.63
+        },
+        "XLF": {
+          "ret": -0.39,
+          "ex_spy": -2.51
+        },
+        "XLV": {
+          "ret": 6.15,
+          "ex_spy": 4.03
+        },
+        "XLE": {
+          "ret": 15.8,
+          "ex_spy": 13.68
+        },
+        "XLI": {
+          "ret": -9.85,
+          "ex_spy": -11.97
+        },
+        "XLU": {
+          "ret": -13.01,
+          "ex_spy": -15.13
+        },
+        "XLP": {
+          "ret": -2.97,
+          "ex_spy": -5.09
+        },
+        "XLY": {
+          "ret": -7.2,
+          "ex_spy": -9.32
+        },
+        "XLB": {
+          "ret": -4.19,
+          "ex_spy": -6.31
+        },
+        "XLRE": {
+          "ret": -7.09,
+          "ex_spy": -9.21
+        },
+        "XLC": {
+          "ret": 3.58,
+          "ex_spy": 1.46
+        }
+      },
+      "top3_sectors": [
+        {
+          "symbol": "XLE",
+          "ex_spy": 13.68
+        },
+        {
+          "symbol": "XLV",
+          "ex_spy": 4.03
+        },
+        {
+          "symbol": "XLC",
+          "ex_spy": 1.46
+        }
+      ],
+      "bottom3_sectors": [
+        {
+          "symbol": "XLY",
+          "ex_spy": -9.32
+        },
+        {
+          "symbol": "XLI",
+          "ex_spy": -11.97
+        },
+        {
+          "symbol": "XLU",
+          "ex_spy": -15.13
+        }
+      ],
+      "macro": {
+        "us02y": {
+          "start": 4.43,
+          "end": 4.88,
+          "chg": 0.45
+        },
+        "us10y": {
+          "start": 4.83,
+          "end": 5.29,
+          "chg": 0.46
+        },
+        "hy_oas": {
+          "start": 2.65,
+          "end": 3.12,
+          "chg": 0.47
+        },
+        "dxy": {
+          "start": 101.19,
+          "end": 101.45,
+          "chg": 0.26
+        }
+      }
+    },
+    {
+      "quarter": "2026-Q4",
+      "start": "2026-10-01",
+      "end": "2026-12-11",
+      "indices": {
+        "SPY": {
+          "ret": -7.52,
+          "ex_spy": 0.0
+        },
+        "QQQ": {
+          "ret": -13.41,
+          "ex_spy": -5.89
+        },
+        "SMH": {
+          "ret": -29.88,
+          "ex_spy": -22.36
+        },
+        "IGV": {
+          "ret": -8.82,
+          "ex_spy": -1.3
+        },
+        "RSP": {
+          "ret": 1.87,
+          "ex_spy": 9.39
+        },
+        "IWM": {
+          "ret": -5.27,
+          "ex_spy": 2.25
+        }
+      },
+      "sectors": {
+        "XLK": {
+          "ret": -20.27,
+          "ex_spy": -12.75
+        },
+        "XLF": {
+          "ret": 1.7,
+          "ex_spy": 9.22
+        },
+        "XLV": {
+          "ret": 6.56,
+          "ex_spy": 14.08
+        },
+        "XLE": {
+          "ret": -4.36,
+          "ex_spy": 3.16
+        },
+        "XLI": {
+          "ret": -2.07,
+          "ex_spy": 5.45
+        },
+        "XLU": {
+          "ret": 6.01,
+          "ex_spy": 13.53
+        },
+        "XLP": {
+          "ret": 10.77,
+          "ex_spy": 18.29
+        },
+        "XLY": {
+          "ret": 5.91,
+          "ex_spy": 13.43
+        },
+        "XLB": {
+          "ret": 2.38,
+          "ex_spy": 9.9
+        },
+        "XLRE": {
+          "ret": 6.5,
+          "ex_spy": 14.02
+        },
+        "XLC": {
+          "ret": 0.01,
+          "ex_spy": 7.53
+        }
+      },
+      "top3_sectors": [
+        {
+          "symbol": "XLP",
+          "ex_spy": 18.29
+        },
+        {
+          "symbol": "XLV",
+          "ex_spy": 14.08
+        },
+        {
+          "symbol": "XLRE",
+          "ex_spy": 14.02
+        }
+      ],
+      "bottom3_sectors": [
+        {
+          "symbol": "XLI",
+          "ex_spy": 5.45
+        },
+        {
+          "symbol": "XLE",
+          "ex_spy": 3.16
+        },
+        {
+          "symbol": "XLK",
+          "ex_spy": -12.75
+        }
+      ],
+      "macro": {
+        "us02y": {
+          "start": 4.88,
+          "end": 4.74,
+          "chg": -0.14
+        },
+        "us10y": {
+          "start": 5.29,
+          "end": 4.88,
+          "chg": -0.41
+        },
+        "hy_oas": {
+          "start": 3.12,
+          "end": 3.76,
+          "chg": 0.64
+        },
+        "dxy": {
+          "start": 101.45,
+          "end": 105.49,
+          "chg": 4.04
+        }
+      }
+    }
+  ],
   "futures_snapshot": {
     "NQ=F": {
       "as_of_date": "2026-12-11",

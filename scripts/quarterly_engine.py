@@ -22,8 +22,9 @@ import statistics
 HAWKISH_RATES = {"HIGHER_FOR_LONGER", "REFLATION", "HAWKISH_TIGHTENING", "INFLATION_REACCEL"}
 DOVISH_RATES = {"DISINFLATION_CUTS", "RECESSION_EASING", "DOVISH_PIVOT", "RATE_PLUNGE"}
 
-# 동률 타이브레이커: 방어 우선 (STRESS > BASE > PIVOT) — 사용자 12/12 확정
-TIE_PRIORITY = {"STRESS": 3, "BASE": 2, "PIVOT": 1}
+# 동률 타이브레이커: 방어 우선 (STRESS > SLOWDOWN > BASE > PIVOT) — v2.3 4갈래 지원
+TIE_PRIORITY = {"STRESS": 4, "SLOWDOWN": 3, "BASE": 2, "PIVOT": 1}
+VALID_PLAYBOOK_IDS = ("BASE", "PIVOT", "SLOWDOWN", "STRESS")
 
 # FRED 금리·가산금리 대상 (단위 %, 변동성 계산 시 bp 일간 변화 표준편차 사용)
 FRED_RATE_TARGETS = {"BAMLH0A0HYM2", "DGS2", "DGS10", "DGS3MO", "T10Y2Y", "T10YIE", "DFII10", "US02Y", "US10Y", "US30Y", "US03MY"}
@@ -133,6 +134,11 @@ def init_active_playbook(q_doc: dict, enabled: bool = False) -> dict:
     states = {p["id"]: p.get("state", "STANDBY") for p in pbs if p.get("id")}
     probs = {p["id"]: p.get("probability", 0) for p in pbs if p.get("id")}
     active_id = next((pid for pid, st in states.items() if st == "ACTIVE"), None)
+    if active_id is None and probs:
+        cands = [pid for pid, st in states.items() if st != "SUSPENDED"]
+        if cands:
+            active_id = max(cands, key=lambda x: (probs.get(x, 0), TIE_PRIORITY.get(x, 0)))
+            states[active_id] = "ACTIVE"
     pub = meta.get("published_at")
     init_date = pub or meta.get("draft_asof") or dt.date.today().isoformat()
     return {
@@ -320,6 +326,363 @@ def _sample_std(vals: list):
     mu = sum(vals) / len(vals)
     var = sum((x - mu) ** 2 for x in vals) / (len(vals) - 1)
     return math.sqrt(var)
+
+
+# ==================== v2.3 추가: visual_snapshot · rule_line · earnings_track(BMO/AMC) ====================
+def _calc_rel_from_bars(bars_map: dict, asof: str) -> dict:
+    """종목·ETF별 asof 기준 1m/3m/6m/1y SPY 대비 초과수익(%p) + close/ma200/vs200_pct/low52/high52 계산."""
+    steps = {"1m": 21, "3m": 63, "6m": 126, "1y": 252}
+
+    def _clean(sym):
+        return [b for b in (bars_map.get(sym) or []) if (b.get("time") or "")[:10] <= asof and b.get("close") is not None]
+
+    spy_b = _clean("SPY")
+    spy_rets = {}
+    if len(spy_b) >= 2:
+        c0 = float(spy_b[-1]["close"])
+        for k, st in steps.items():
+            if len(spy_b) > st and float(spy_b[-1 - st]["close"]) > 0:
+                spy_rets[k] = round((c0 / float(spy_b[-1 - st]["close"]) - 1.0) * 100.0, 2)
+
+    out = {}
+    for sym in bars_map.keys():
+        if sym in ("NQ=F", "ES=F", "RTY=F", "YM=F"):
+            continue
+        sb = _clean(sym)
+        if len(sb) < 2:
+            continue
+        closes = [float(b["close"]) for b in sb]
+        c_now = closes[-1]
+        ma200 = sum(closes[-200:]) / min(200, len(closes))
+        w52 = sb[-252:]
+        low52 = min(float(b.get("low") if b.get("low") is not None else b["close"]) for b in w52)
+        high52 = max(float(b.get("high") if b.get("high") is not None else b["close"]) for b in w52)
+        rec = {
+            "asof": sb[-1]["time"][:10],
+            "close": round(c_now, 4),
+            "ma200": round(ma200, 4),
+            "low52": round(low52, 4),
+            "high52": round(high52, 4),
+            "vs200_pct": round((c_now / ma200 - 1.0) * 100.0, 2) if ma200 > 0 else None,
+        }
+        for k, st in steps.items():
+            if len(closes) > st and closes[-1 - st] > 0:
+                r = round((c_now / closes[-1 - st] - 1.0) * 100.0, 2)
+                rec[f"ret_{k}"] = r
+                rec[k] = round(r - spy_rets[k], 2) if k in spy_rets else None
+            else:
+                rec[f"ret_{k}"] = None
+                rec[k] = None
+        out[sym] = rec
+    return out
+
+
+def compute_four_quarters_summary(bars_map: dict, fred_map: dict, asof: str) -> list:
+    """발행일이 속한 분기(기준일까지)와 그 앞 세 분기(총 4분기)의 시장 숫자를 계산해요."""
+    d_asof = dt.date.fromisoformat(asof[:10])
+    cur_q = (d_asof.month - 1) // 3 + 1
+    cur_y = d_asof.year
+    q_list = []
+    y, q = cur_y, cur_q
+    for _ in range(4):
+        m_start = (q - 1) * 3 + 1
+        m_end = m_start + 2
+        start_d = dt.date(y, m_start, 1)
+        if m_end == 12:
+            end_d = dt.date(y, 12, 31)
+        else:
+            end_d = dt.date(y, m_end + 1, 1) - dt.timedelta(days=1)
+        eff_end = min(end_d, d_asof)
+        q_list.append((f"{y}-Q{q}", start_d.isoformat(), eff_end.isoformat()))
+        q -= 1
+        if q == 0:
+            q = 4
+            y -= 1
+    q_list.reverse()
+
+    etf_list = ["XLK", "XLF", "XLV", "XLE", "XLI", "XLU", "XLP", "XLY", "XLB", "XLRE", "XLC"]
+    idx_list = ["SPY", "QQQ", "SMH", "IGV", "RSP", "IWM"]
+
+    def _q_ret(sym, s_d, e_d):
+        sb = [b for b in (bars_map.get(sym) or []) if b.get("time") and b.get("close") is not None]
+        if not sb:
+            return None
+        pre = [b for b in sb if b["time"][:10] < s_d]
+        in_q = [b for b in sb if s_d <= b["time"][:10] <= e_d]
+        if not in_q:
+            return None
+        c0 = float(pre[-1]["close"]) if pre else float(in_q[0]["close"])
+        c1 = float(in_q[-1]["close"])
+        return round((c1 / c0 - 1.0) * 100.0, 2) if c0 > 0 else None
+
+    def _q_diff(series_pts, s_d, e_d):
+        pts = [p for p in (series_pts or []) if p.get("t") and p.get("v") is not None]
+        if not pts:
+            return None
+        pre = [p for p in pts if p["t"][:10] < s_d]
+        in_q = [p for p in pts if s_d <= p["t"][:10] <= e_d]
+        if not in_q:
+            return None
+        v0 = float(pre[-1]["v"]) if pre else float(in_q[0]["v"])
+        v1 = float(in_q[-1]["v"])
+        return {"start": round(v0, 3), "end": round(v1, 3), "chg": round(v1 - v0, 3)}
+
+    rows = []
+    for q_id, s_d, e_d in q_list:
+        spy_r = _q_ret("SPY", s_d, e_d)
+        indices = {}
+        for sym in idx_list:
+            r = _q_ret(sym, s_d, e_d)
+            indices[sym] = {
+                "ret": r,
+                "ex_spy": round(r - spy_r, 2) if (r is not None and spy_r is not None and sym != "SPY") else (0.0 if sym == "SPY" and spy_r is not None else None),
+            }
+        sectors = {}
+        for sym in etf_list:
+            r = _q_ret(sym, s_d, e_d)
+            sectors[sym] = {
+                "ret": r,
+                "ex_spy": round(r - spy_r, 2) if (r is not None and spy_r is not None) else None,
+            }
+        ranked = sorted([(k, v["ex_spy"]) for k, v in sectors.items() if v["ex_spy"] is not None], key=lambda x: x[1], reverse=True)
+        dxy_pts = [{"t": b["time"][:10], "v": float(b["close"])} for b in (bars_map.get("DXY") or []) if b.get("time") and b.get("close") is not None]
+        rows.append({
+            "quarter": q_id,
+            "start": s_d,
+            "end": e_d,
+            "indices": indices,
+            "sectors": sectors,
+            "top3_sectors": [{"symbol": k, "ex_spy": v} for k, v in ranked[:3]],
+            "bottom3_sectors": [{"symbol": k, "ex_spy": v} for k, v in ranked[-3:]],
+            "macro": {
+                "us02y": _q_diff((fred_map or {}).get("US02Y") or (fred_map or {}).get("DGS2"), s_d, e_d),
+                "us10y": _q_diff((fred_map or {}).get("US10Y") or (fred_map or {}).get("DGS10"), s_d, e_d),
+                "hy_oas": _q_diff((fred_map or {}).get("BAMLH0A0HYM2"), s_d, e_d),
+                "dxy": _q_diff(dxy_pts, s_d, e_d),
+            },
+        })
+    return rows
+
+
+def build_visual_snapshot(
+    q_doc: dict,
+    q_facts: dict,
+    bars_map: dict,
+    fundamentals_map: dict,
+    ratesens_doc: dict = None,
+    fred_map: dict = None,
+    estimates_map: dict = None,
+    asof: str = None,
+) -> dict:
+    """분기 보고서 발행 시점 그림 자료를 영구 동결하는 visual_snapshot을 생성해요 (v2.3 · 2-1)."""
+    meta = q_doc.get("meta") or {}
+    snap_asof = str(asof or meta.get("draft_asof") or meta.get("published_at") or (q_facts or {}).get("market_date") or dt.date.today().isoformat())[:10]
+    ensure_spy_in_price_map(bars_map, q_facts)
+
+    # 보고서 본문·플레이북에서 참조하는 모든 종목 수집
+    ref_syms = {"SPY", "QQQ", "SMH", "IGV", "RSP", "IWM", "US02Y", "US10Y", "VIX", "DXY", "HYG/IEF"}
+    for pb in (q_doc.get("playbooks") or []):
+        for ax in (pb.get("long_axes") or []):
+            ref_syms.update(ax.get("basket") or [])
+        for th in (pb.get("thermometers") or []):
+            if th.get("ticker"):
+                ref_syms.add(th["ticker"])
+        for sec, subs in (("kill_switch", ("price", "auto")), ("activation_trigger", ("auto",)), ("milestones", ("auto",))):
+            for sub in subs:
+                for c in ((pb.get(sec) or {}).get(sub) or []):
+                    if c.get("target"):
+                        ref_syms.add(c["target"])
+    for blk in (q_doc.get("story_blocks") or []):
+        if not isinstance(blk, dict):
+            continue
+        for k in ("symbol", "ticker"):
+            if blk.get(k):
+                ref_syms.add(blk[k])
+        for k in ("symbols", "peers", "items", "highlight"):
+            if isinstance(blk.get(k), list):
+                for x in blk[k]:
+                    if isinstance(x, str):
+                        ref_syms.add(x)
+
+    rel_map = _calc_rel_from_bars(bars_map, snap_asof)
+    # q_facts.top_layer_etf_rel / ticker_rel_perf 보강 (BARS에 없는 심볼용)
+    for row in ((q_facts or {}).get("top_layer_etf_rel") or {}).get("rows") or []:
+        sym = row.get("symbol")
+        if sym and sym not in rel_map:
+            rel_map[sym] = {
+                "asof": row.get("as_of_date") or snap_asof,
+                "close": row.get("close"),
+                "1m": row.get("ex_spy_1m"),
+                "3m": row.get("ex_spy_3m"),
+                "6m": row.get("ex_spy_6m"),
+                "1y": row.get("ex_spy_1y"),
+            }
+    for sym, row in ((q_facts or {}).get("ticker_rel_perf") or {}).items():
+        if sym and sym not in rel_map:
+            rel_map[sym] = {
+                "asof": row.get("as_of_date") or snap_asof,
+                "close": row.get("close"),
+                "1m": row.get("ex_spy_1m"),
+                "3m": row.get("ex_spy_3m"),
+                "6m": row.get("ex_spy_6m"),
+                "1y": row.get("ex_spy_1y"),
+            }
+
+    # 바구니(axis_id) 1m/3m/6m/1y 중앙값 추가
+    for pb in (q_doc.get("playbooks") or []):
+        for ax in (pb.get("long_axes") or []):
+            aid = ax.get("axis_id")
+            bsk = ax.get("basket") or []
+            if aid and bsk:
+                b_rec = {"asof": snap_asof, "members": list(bsk)}
+                for k in ("1m", "3m", "6m", "1y"):
+                    vals = [rel_map[t][k] for t in bsk if t in rel_map and rel_map[t].get(k) is not None]
+                    b_rec[k] = round(statistics.median(vals), 2) if vals else None
+                rel_map[aid] = b_rec
+
+    # 본문·플레이북 종목만 fundamentals 동결
+    frozen_fund = {}
+    for sym in sorted(ref_syms):
+        fd = (fundamentals_map or {}).get(sym)
+        if isinstance(fd, dict) and fd.get("periods"):
+            frozen_fund[sym] = copy.deepcopy(fd)
+
+    # 그림용 시계열: asof까지 최대 300거래일 동결 (OHLC 있으면 5원소, FRED 등 종가 단일이면 2원소)
+    frozen_series = {}
+    for sym in sorted(ref_syms):
+        sb = [b for b in (bars_map.get(sym) or []) if (b.get("time") or "")[:10] <= snap_asof and b.get("close") is not None]
+        if sb:
+            rows_s = []
+            for b in sb[-300:]:
+                t = b["time"][:10]
+                c = round(float(b["close"]), 4)
+                if b.get("open") is not None and b.get("high") is not None and b.get("low") is not None:
+                    rows_s.append([t, round(float(b["open"]), 4), round(float(b["high"]), 4), round(float(b["low"]), 4), c])
+                else:
+                    rows_s.append([t, c])
+            frozen_series[sym] = rows_s
+    for fk in ("BAMLH0A0HYM2", "US02Y", "US10Y"):
+        pts = [p for p in ((fred_map or {}).get(fk) or []) if p.get("t", "")[:10] <= snap_asof and p.get("v") is not None]
+        if pts and (fk not in frozen_series or fk == "BAMLH0A0HYM2"):
+            frozen_series[fk] = [[p["t"][:10], round(float(p["v"]), 4)] for p in pts[-300:]]
+
+    quarters = (q_facts or {}).get("quarters") or compute_four_quarters_summary(bars_map, fred_map or {}, snap_asof)
+    macro_atlas_snap = copy.deepcopy((q_facts or {}).get("macro_atlas")) if isinstance((q_facts or {}).get("macro_atlas"), dict) else None
+
+    return {
+        "asof": snap_asof,
+        "rel": rel_map,
+        "ratesens": copy.deepcopy(ratesens_doc) if isinstance(ratesens_doc, dict) else {"items": {}},
+        "fundamentals": frozen_fund,
+        "series": frozen_series,
+        "estimates": copy.deepcopy(estimates_map) if isinstance(estimates_map, dict) else {},
+        "quarters": quarters,
+        "macro_atlas": macro_atlas_snap,
+    }
+
+
+def compute_earnings_reaction(ticker: str, report_date: str, timing: str, price_map: dict) -> dict:
+    """실적 발표 직후 주가 반응(SPY 대비 %p)을 장 전(BMO)·장 후(AMC) 구분해 Python이 계산해요 (Q14).
+    - BMO(장 전): 발표 당일 종가 ÷ 직전 거래일 종가
+    - AMC(장 후, 기본값): 익거래일 종가 ÷ 발표 당일 종가"""
+    t_mode = str(timing or "AMC").upper()
+    if t_mode not in ("BMO", "AMC"):
+        t_mode = "AMC"
+
+    def _ret_pair(sym):
+        sb = [b for b in (price_map.get(sym) or []) if b.get("time") and b.get("close") is not None]
+        sb.sort(key=lambda x: x["time"][:10])
+        dates = [b["time"][:10] for b in sb]
+        if not dates:
+            return None, None
+        # 발표일 이상 첫 거래일 인덱스
+        idx = next((i for i, d in enumerate(dates) if d >= report_date[:10]), None)
+        if idx is None:
+            return None, None
+        if t_mode == "BMO":
+            if idx == 0:
+                return None, None
+            c0, c1 = float(sb[idx - 1]["close"]), float(sb[idx]["close"])
+            r_date = dates[idx]
+        else:
+            if idx + 1 >= len(sb):
+                return None, None
+            c0, c1 = float(sb[idx]["close"]), float(sb[idx + 1]["close"])
+            r_date = dates[idx + 1]
+        if c0 <= 0:
+            return None, None
+        return round((c1 / c0 - 1.0) * 100.0, 2), r_date
+
+    s_ret, r_date = _ret_pair(ticker)
+    spy_ret, _ = _ret_pair("SPY")
+    ex = round(s_ret - spy_ret, 2) if (s_ret is not None and spy_ret is not None) else None
+    return {
+        "ticker": ticker,
+        "report_date": report_date[:10],
+        "timing": t_mode,
+        "reaction_date": r_date,
+        "stock_ret_pct": s_ret,
+        "spy_ret_pct": spy_ret,
+        "ex_spy_pp": ex,
+    }
+
+
+PATH_KR_NAME = {
+    "BASE": "가장 유력한 길",
+    "PIVOT": "금리가 꺾이는 길",
+    "SLOWDOWN": "경기가 식는 길",
+    "STRESS": "신용이 흔들리는 길",
+}
+
+TARGET_KR_NAME = {
+    "BAMLH0A0HYM2": "하이일드 가산금리",
+    "US02Y": "미국 2년물 금리",
+    "US10Y": "미국 10년물 금리",
+    "VIX": "변동성 지수(VIX)",
+    "SMH": "반도체 지수(SMH)",
+}
+
+
+def format_rule_line(q_doc: dict, playbook_id: str, kind: str = "kill") -> str:
+    """기계 조건에서 사람이 읽는 전환·종료 문장을 Python이 생성해요 (Q12 · rule_line 블록용)."""
+    pb = next((p for p in (q_doc.get("playbooks") or []) if p.get("id") == playbook_id), None)
+    if not pb:
+        return ""
+    pname = PATH_KR_NAME.get(playbook_id, playbook_id)
+
+    def _fmt_c(c):
+        tgt = TARGET_KR_NAME.get(c.get("target"), str(c.get("target") or ""))
+        lv = c.get("level")
+        unit = "%" if c.get("target") in FRED_RATE_TARGETS else ("$" if str(c.get("target", "")).isalpha() and c.get("target") != "VIX" else "")
+        lv_txt = f"{unit}{lv}" if unit == "$" else f"{lv}{unit}"
+        dir_txt = "위" if c.get("direction") == "above" else "아래"
+        days = int(c.get("days") or 1)
+        return f"{tgt}가 {lv_txt} {dir_txt}에서 {days}거래일 연속 마감"
+
+    if kind in ("kill", "switch"):
+        ks = pb.get("kill_switch") or {}
+        parts = [_fmt_c(c) for c in list(ks.get("price") or []) + list(ks.get("auto") or [])]
+        ev_parts = [e.get("what") for e in (ks.get("event") or []) if e.get("what")]
+        if not parts and not ev_parts:
+            return f"{pname}의 종료 기준이 아직 등록되지 않았어요."
+        cond_txt = "하거나, ".join(parts) + ("하면" if parts else "")
+        if ev_parts:
+            ev_txt = f" 또는 '{ev_parts[0]}'이 확인되면"
+        else:
+            ev_txt = ""
+        return f"{cond_txt}{ev_txt} {pname}은 미련 없이 접고 다음 길로 넘어가요."
+
+    if kind == "activate":
+        at = pb.get("activation_trigger") or {}
+        comb = str(at.get("combine") or "all").lower()
+        parts = [_fmt_c(c) for c in (at.get("auto") or [])]
+        if not parts:
+            return f"{pname}으로 넘어가는 시장 조건이 없어요."
+        joiner = "하고 동시에 " if comb == "all" else "하거나, "
+        tail = "하면(모두 충족)" if comb == "all" else "하면(하나 이상 충족)"
+        return f"{joiner.join(parts)}{tail} {pname}의 문이 열려요."
+
+    return ""
 
 
 def compute_volatility_threshold(target: str, days_req: int, series: list, price_map: dict, axis_baskets: dict, market_date: str):

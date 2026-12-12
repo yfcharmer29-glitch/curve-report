@@ -1,5 +1,5 @@
 ---
-description: Curve Report v2.2 분기 전망(Quarterly Outlook · 3~12개월 최상위 전략 보고서)을 수집·심층조사 → 5회 완전 분리 Opus 세션(2a 판정·2b 레드팀·2c 확정·3a 집필1·3b 집필2) + Python 병합 → Q1~Q6 하드 블록 검사 → 독립 감사 → 잠금·장부 반영 순서로 생성한다.
+description: Curve Report v2.3 분기 전망(Quarterly Outlook · 한 시나리오 + 기업 해부 저널 + 네 분기 복기)을 수집·심층조사 → 8~9회 분리 Opus 세션(--v23-pipeline --resume) + Python 병합 → Q1~Q14 하드 블록 검사 → 독립 감사 → 잠금·장부 반영 순서로 생성한다.
 ---
 
 # 분기 전망(Quarterly Outlook) 실행 워크플로 (v2.2)
@@ -31,20 +31,24 @@ description: Curve Report v2.2 분기 전망(Quarterly Outlook · 3~12개월 최
 
 ---
 
-## 2~3단계. 5회 독립 Opus 세션 판정·레드팀·집필 + Python 병합 (`scripts/run_opus_writer.py --mode quarterly`)
+## 2~3단계. 8~9회 분리 Opus 세션 (`--v23-pipeline --resume`) + Python 병합
 
 ```powershell
-python scripts/run_opus_writer.py --mode quarterly --quarter <YYYY-Qn>
+python scripts/run_opus_writer.py --mode quarterly --quarter <YYYY-Qn> --v23-pipeline --resume
 ```
+
+- 각 단계 결과는 `data/quarterly_v23_state/<YYYY-Qn>/<step>.json`(비공개 `.gitignore`)에 자동 저장되며, 중간 실패 시 `--resume`으로 완료 단계는 건너뛰고 실패 지점부터 이어서 실행한다.
 
 | 단계 | 프로세스 | 입력 | 차단(받지 않는 것) | 산출물 |
 |---|---|---|---|---|
-| **2a 판정** | Opus A | `quarterly_facts.json`, `quarterly_news.md` | — | `data/quarterly_judge.json` (초안) |
-| **2b 레드팀** | Opus B (새 프로세스) | `quarterly_facts.json`, `quarterly_news.md`, `BASE` 전제 목록 JSON | A의 글·추론 | `data/quarterly_redteam.json` |
-| **2c 확정** | Opus A (새 프로세스) | `quarterly_judge.json` + `quarterly_redteam.json` | — | `data/quarterly_judge.json` (확정; BASE 확률이 레드팀 추정보다 `15%p` 초과 높으면 사유 필수) |
-| **3a 집필 1** | Opus (새 프로세스) | 확정 `judge`, `facts`, `news` | `redteam` 원문 | `01~03막` |
-| **3b 집필 2** | Opus (새 프로세스) | `redteam`, 확정 `judge`의 `PIVOT`·`STRESS`·킬 조건, `facts`, `news` | `01~03막` 본문 | `04~05막` |
-| **병합** | Python | 위 결과 전부 | — | `00막`·`06막` 표 생성, `citations[]` 정리 → `data/quarterly/<YYYY-Qn>.json` |
+| **1b 복기** | Opus R (새 프로세스) | `quarterly_review_4q.md`, snapshot, 장부·보관본 | 판정·베팅(아직 없음) | 00막 분기 카드 4장, `review_4q.json` |
+| **2a 판정** | Opus A | facts, news, dossier, 복기 | — | 4갈래 초안(BASE·PIVOT·SLOWDOWN·STRESS), 해부 후보 4~6 → 2~3, 대응표 |
+| **2b 레드팀** | Opus B (새 프로세스) | facts, news, dossier, 복기, ACTIVE 전제, 해부 주장 한 줄 | A의 글·추론 | ACTIVE 반론 3+, 해부별 약세 논리(1차), 대체 갈래, 사전 부검, 확률 추정 |
+| **2c 확정** | Opus A | `2a` + `2b` (+ 개정 시 v1 잠금 조건) | — | 최종 확률, SLOWDOWN 조건 제안, 확정 해부 대상, 08막 달력·대응표 |
+| **3a 집필 1** | Opus (새 프로세스) | 확정 `2c`, facts, news, 복기 | `2b` 원문 | 00막 연결 + 01~03막 |
+| **3b 해부** | Opus (회사마다 새 프로세스) | `<TICKER>.md` dossier, `2c` 주장, `2b` 약세 논리, 복기 | 다른 막 본문 | 해부 한 편(6-3 9칸) |
+| **3c 집필 3** | Opus (새 프로세스) | `2b`, 확정 `2c`의 대체 갈래·조건, facts, news, 복기 | 01~05막 본문 | 06·07막 |
+| **병합** | Python | 위 결과 전부 | — | `earnings_track` BMO/AMC 반응, `rule_line`, 08막, `visual_snapshot`, `citations` |
 
 ---
 
@@ -54,8 +58,22 @@ python scripts/run_opus_writer.py --mode quarterly --quarter <YYYY-Qn>
 python scripts/check_quarterly.py --quarter <YYYY-Qn>
 ```
 
-- `Q1 구조` · `Q2 날짜` · `Q3 상대수익(기간 확장)` · `Q4 금지 표현(밸류/매매지시, news_quote 예외)` · `Q5 전제 분리(core_tags)` · `Q6 작업대 보호(lines.json 해시)`를 검사하고 `data/checks_quarterly.json`에 기록한다.
-- 불합격(종료 코드 `1`)이면 글쓴이에게 돌려 최대 `2회` 수정 후 재검사한다. 그래도 불합격이면 발행하지 않고 즉시 멈춘다.
+- `Q1~Q14` 하드 블록 검사 + `C4` 분기 문체 경고(`헤지 겹침` 포함)를 실행해 `data/checks_quarterly.json`에 기록한다.
+- 불합격(종료 코드 `1`)이면 최대 `2회` 수정 후 재검사한다. 그래도 불합격이면 발행하지 않고 즉시 멈춘다.
+
+---
+
+## 7단계. 발행 주기 (12장 · 점도표 FOMC 주 토요일 초안)
+
+- **점도표가 나오는 FOMC가 끝난 주의 토요일**에 초안을 만들고, 사용자가 주말에 읽고 `"잠금 진행"`으로 잠근다.
+- 사용자 시험 주간이면 한 주 미룰 수 있으며, 예약 실행 여부는 사용자가 정하기 전까지 수동 지시로 돌린다.
+
+| 호 | 초안 날짜(토) |
+|---|---|
+| 3월호 | 2027-03-20 |
+| 6월호 | 2027-06-12 |
+| 9월호 | 2027-09-18 |
+| 11월호 | 2027-11-20 또는 11-27 (FOMC 11/16~17과 엔비디아 실적이 모두 끝난 뒤) |
 
 ---
 

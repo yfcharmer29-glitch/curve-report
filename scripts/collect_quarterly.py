@@ -32,7 +32,14 @@ OUT_PATH = os.path.join(DATA_DIR, "quarterly_facts.json")
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import collect as daily_collect  # noqa: E402
+import collect_weekly  # noqa: E402
+import quarterly_engine  # noqa: E402
 import tv_scan  # noqa: E402
+
+QUARTERLY_DIR = os.path.join(DATA_DIR, "quarterly")
+EST_HIST_PATH = os.path.join(DATA_DIR, "est_hist.json")
+NON_EQUITY_SYMS = {"HYG/IEF", "US02Y", "US10Y", "US30Y", "US03MY", "VIX", "DXY", "NQ=F", "ES=F", "RTY=F", "YM=F", "BAMLH0A0HYM2"}
+ETF_LIKE_SYMS = {"SPY", "QQQ", "SMH", "IGV", "RSP", "IWM", "XLK", "XLF", "XLV", "XLE", "XLI", "XLU", "XLP", "XLY", "XLB", "XLRE", "XLC", "HYG", "IEF"}
 
 TOP_LAYER_ETFS = [
     ("XLK", "기술"), ("XLF", "금융"), ("XLV", "헬스케어"), ("XLE", "에너지"),
@@ -168,15 +175,140 @@ def build_macro_regime_snapshot(facts_doc, equity_asof):
     }
 
 
-def collect_quarterly(quarter: str, offline: bool = False, out_path: str = OUT_PATH):
+def discover_quarterly_tickers(quarter: str) -> list:
+    """분기 JSON의 모든 basket · thermometers · dissection_targets · comparison_peers 종목을 자동 추출해요 (2-5)."""
+    q_path = os.path.join(QUARTERLY_DIR, f"{quarter}.json")
+    q_doc = load_json(q_path, {}) or {}
+    syms = set()
+    for pb in (q_doc.get("playbooks") or []):
+        for ax in (pb.get("long_axes") or []):
+            for t in (ax.get("basket") or []):
+                if t:
+                    syms.add(str(t).strip())
+        for th in (pb.get("thermometers") or []):
+            if isinstance(th, dict) and th.get("ticker"):
+                syms.add(str(th["ticker"]).strip())
+    for k in ("dissection_targets", "comparison_peers"):
+        for t in (q_doc.get(k) or []):
+            if isinstance(t, str) and t.strip():
+                syms.add(t.strip())
+    for blk in (q_doc.get("story_blocks") or []):
+        if isinstance(blk, dict):
+            for k in ("symbol", "ticker"):
+                if blk.get(k):
+                    syms.add(str(blk[k]).strip())
+            for k in ("symbols", "peers", "items", "highlight"):
+                if isinstance(blk.get(k), list):
+                    for x in blk[k]:
+                        if isinstance(x, str) and x.strip():
+                            syms.add(x.strip())
+    return sorted(syms)
+
+
+def _is_suspect_fundamental(fd: dict, cutoff: str) -> str:
+    """미래 분기(26Q4 등), 빈 데이터(TTM/revenue 없음), 또는 초기 견본 의심(source/period_end 누락) 여부를 판정해요 (2-4)."""
+    if not isinstance(fd, dict) or not fd.get("periods") or len(fd.get("revenue") or []) < 2:
+        return "missing"
+    if fd.get("source") in (None, "", "none", "tv_scanner"):
+        return "no_real_source"
+    ps = [str(p) for p in (fd.get("periods") or [])]
+    if any("26Q4" in p for p in ps) and cutoff < "2027-01-15":
+        return "future_26Q4"
+    pends = fd.get("period_end") or []
+    if isinstance(pends, list) and any(str(d)[:10] > cutoff for d in pends if d):
+        return "period_after_asof"
+    if not fd.get("period_end") and "close" not in fd:
+        return "legacy_seed"
+    return ""
+
+
+def refresh_quarterly_fundamentals(target_equities: list, bars_map: dict, equity_asof: str, offline: bool = False):
+    """분기 종목 + 오염·누락된 번들 종목의 실적을 yfinance/Yahoo로 재수집해 source·asof·period_end·report_date를 기록해요."""
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    bundle_fds = {}
+    if os.path.exists(BUNDLE_PATH):
+        raw = open(BUNDLE_PATH, "r", encoding="utf-8").read()
+        m = re.search(r"window\.CR_SAMPLE\s*=\s*(\{.*\})\s*;?\s*$", raw, re.S)
+        if m:
+            bundle_fds = (json.loads(m.group(1)).get("FACTS_STATIC") or {}).get("fundamentals") or {}
+
+    need_fetch = {}
+    for sym in sorted(set(target_equities) | set(bundle_fds.keys())):
+        if sym in NON_EQUITY_SYMS or sym in ETF_LIKE_SYMS or "/" in sym:
+            continue
+        fd = bundle_fds.get(sym)
+        reason = _is_suspect_fundamental(fd, equity_asof)
+        if sym in target_equities and (not fd or not fd.get("source") or reason):
+            need_fetch[sym] = reason or "quarterly_target"
+        elif reason in ("future_26Q4", "period_after_asof", "legacy_seed", "missing", "no_real_source"):
+            need_fetch[sym] = reason
+
+    refreshed = {}
+    if not offline and need_fetch:
+        with ThreadPoolExecutor(max_workers=6) as ex:
+            futs = {
+                ex.submit(collect_weekly.fetch_ticker_fundamentals, sym, bars_map.get(sym), None, equity_asof): sym
+                for sym in need_fetch
+            }
+            for fut in as_completed(futs):
+                sym = futs[fut]
+                try:
+                    fd_new = fut.result()
+                    if fd_new and fd_new.get("periods"):
+                        refreshed[sym] = fd_new
+                except Exception:
+                    continue
+
+    # 기존 정상 번들 항목에는 source/asof 메타가 없을 때만 보강 표시
+    merged = {}
+    for sym, fd in bundle_fds.items():
+        if sym in refreshed:
+            merged[sym] = refreshed[sym]
+        else:
+            item = dict(fd)
+            item.setdefault("source", "yfinance_bundle" if "close" in item else "legacy_seed")
+            item.setdefault("asof", equity_asof)
+            merged[sym] = item
+    for sym, fd in refreshed.items():
+        merged[sym] = fd
+    return merged, refreshed, need_fetch
+
+
+def update_est_hist(scanner_rows: list, asof: str):
+    """스캐너 e0/e1 추정치를 data/est_hist.json에 날짜별로 누적해요 (6-2 반응 간극용)."""
+    if not scanner_rows:
+        return
+    hist = load_json(EST_HIST_PATH, {"dates": [], "items": {}})
+    items = hist.setdefault("items", {})
+    for r in scanner_rows:
+        sym = r.get("ticker") or r.get("name")
+        if not sym:
+            continue
+        e0 = r.get("eps_curr_fy") or r.get("e0")
+        e1 = r.get("eps_next_fy") or r.get("e1")
+        if e0 is None and e1 is None:
+            continue
+        arr = items.setdefault(sym, [])
+        arr = [x for x in arr if x.get("date") != asof]
+        arr.append({"date": asof, "e0": e0, "e1": e1})
+        arr.sort(key=lambda x: x["date"])
+        items[sym] = arr[-260:]
+    dates = sorted(set(hist.get("dates") or []) | {asof})[-260:]
+    hist["dates"] = dates
+    save_json(EST_HIST_PATH, hist)
+
+
+def collect_quarterly(quarter: str, offline: bool = False, out_path: str = OUT_PATH, sync_bundle_fund: bool = False):
     lines_sha_before = file_sha256(LINES_PATH)
     facts_daily = load_json(FACTS_PATH, {})
     equity_asof = facts_daily.get("market_date") or dt.date.today().isoformat()
 
     bars_map = load_bundle_bars()
-    etf_syms = ["SPY"] + [sym for sym, _ in TOP_LAYER_ETFS]
+    q_syms = discover_quarterly_tickers(quarter)
+    etf_syms = ["SPY", "QQQ"] + [sym for sym, _ in TOP_LAYER_ETFS]
+    all_needed_bars = sorted(set(etf_syms) | {s for s in q_syms if s not in ("US02Y", "US10Y", "VIX", "DXY", "BAMLH0A0HYM2")})
     if not offline:
-        fetch_missing_etf_bars(bars_map, etf_syms, equity_asof)
+        fetch_missing_etf_bars(bars_map, all_needed_bars, equity_asof)
 
     # SPY 기준 수익률 (1M/3M/6M/1Y)
     spy_info = calc_period_returns(bars_map.get("SPY"), equity_asof)
@@ -216,6 +348,28 @@ def collect_quarterly(quarter: str, offline: bool = False, out_path: str = OUT_P
         agg = tv_scan.aggregate_quarterly(rows, spy_rets=spy_rets)
         industry_scan.update(agg)
         industry_scan["fetched_at_utc"] = fetched_at
+        update_est_hist(rows, equity_asof)
+
+    # 2-4 & 2-5: 분기 종목 + 오염/누락 종목 fundamentals 실데이터 보강
+    all_fds, refreshed_fds, audit_reasons = refresh_quarterly_fundamentals(q_syms, bars_map, equity_asof, offline=offline)
+    fred_map = quarterly_engine.load_fred_map(facts_daily, BUNDLE_PATH)
+    quarters_summary = quarterly_engine.compute_four_quarters_summary(bars_map, fred_map, equity_asof)
+
+    # 요청 시 sample_bundle.js의 FACTS_STATIC.fundamentals + 누락 BARS(300거래일) 동기화
+    if sync_bundle_fund and os.path.exists(BUNDLE_PATH):
+        raw_b = open(BUNDLE_PATH, "r", encoding="utf-8").read()
+        mb = re.search(r"window\.CR_SAMPLE\s*=\s*(\{.*\})\s*;?\s*$", raw_b, re.S)
+        if mb:
+            bobj = json.loads(mb.group(1))
+            bobj.setdefault("FACTS_STATIC", {})["fundamentals"] = all_fds
+            b_bars = bobj.setdefault("BARS", {})
+            for sym in all_needed_bars:
+                if sym in bars_map and (sym not in b_bars or len(b_bars[sym]) < 260):
+                    b_bars[sym] = bars_map[sym][-320:]
+            with open(BUNDLE_PATH, "w", encoding="utf-8") as bf:
+                bf.write(raw_b[: mb.start()] + "window.CR_SAMPLE = ")
+                json.dump(bobj, bf, ensure_ascii=False, separators=(",", ":"))
+                bf.write(";\n")
 
     # 선물은 참고용 스냅샷으로만 보존 (본문 수치 금지)
     fut_snap = {}
@@ -263,23 +417,29 @@ def collect_quarterly(quarter: str, offline: bool = False, out_path: str = OUT_P
         },
         "industry_quarterly": industry_scan,
         "ticker_rel_perf": ticker_rel_perf,
+        "fundamentals": {k: all_fds[k] for k in sorted(all_fds) if k in set(q_syms) | set(refreshed_fds)},
+        "fundamentals_refreshed": sorted(refreshed_fds.keys()),
+        "fundamentals_audit_reasons": audit_reasons,
+        "quarters": quarters_summary,
         "futures_snapshot": fut_snap,
     }
     save_json(out_path, doc)
     print(
         f"QUARTERLY FACTS OK ({quarter}, equity_asof={equity_asof}, fred_asof={doc['macro_regime_snapshot']['fred_asof']}): "
-        f"etfs={len(top_layer_rows)} | industries={industry_scan['industry_count']} | tickers={len(ticker_rel_perf)} | saved={os.path.relpath(out_path, ROOT)}"
+        f"etfs={len(top_layer_rows)} | industries={industry_scan['industry_count']} | tickers={len(ticker_rel_perf)} | "
+        f"refreshed_fund={len(refreshed_fds)} | quarters={len(quarters_summary)} | saved={os.path.relpath(out_path, ROOT)}"
     )
     return doc
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Curve Report v2.2 분기 전망 수집기")
+    ap = argparse.ArgumentParser(description="Curve Report v2.3 분기 전망 수집기")
     ap.add_argument("--quarter", type=str, required=True, help="대상 분기 (예: 2027-Q1, TEST-Q0)")
     ap.add_argument("--offline", action="store_true", help="네트워크 없이 로컬 번들/facts 기준으로만 수집")
+    ap.add_argument("--sync-bundle-fund", action="store_true", help="재수집한 fundamentals와 누락 분기 BARS를 sample_bundle.js에 반영")
     ap.add_argument("--output", type=str, default=OUT_PATH, help="저장 경로 (기본: data/quarterly_facts.json)")
     args = ap.parse_args()
-    collect_quarterly(args.quarter, offline=args.offline, out_path=args.output)
+    collect_quarterly(args.quarter, offline=args.offline, out_path=args.output, sync_bundle_fund=args.sync_bundle_fund)
 
 
 if __name__ == "__main__":
