@@ -1,0 +1,993 @@
+{
+  "meta": {
+    "quarter": "2027-Q1",
+    "published_at": null,
+    "draft_asof": "2026-12-11",
+    "revision": "v1",
+    "status": "draft",
+    "title": "고금리가 이어지는 동안 현금으로 증명하는 AI 도입 기업을 가려내는 분기",
+    "subtitle": "연준은 금리를 다시 올렸고 신용은 넓어지는 중이에요. 내년 1분기에는 설비투자를 쏟아붓는 쪽보다 그 투자를 매출과 현금으로 바꾸는 쪽을 봐요.",
+    "credit_threshold_notes": "신용 기계 조건은 모두 FRED 하이일드 가산금리(BAMLH0A0HYM2, 단위 %)로 바꿨어요. 금리가 내릴 때 IEF 듀레이션(금리 민감도) 때문에 HYG/IEF가 저절로 내려가 PIVOT과 신용 신호가 섞이는 문제를 없애기 위해서예요. 기준값은 보정 지시서의 참고 환산값을 그대로 썼어요. STRESS 승격은 4.25% 위 3거래일이에요. BASE 킬과 STRESS 3개월 검증은 4.75% 위 3거래일이에요. STRESS 킬은 3.10% 아래 5거래일이에요. BASE 1개월 검증은 4.25% 아래 유지예요. HYG/IEF는 화면 온도계로만 남겨요.",
+    "probability_gap_reason": "최종 BASE 확률 50은 레드팀 추정 45와 차이가 5%p라 기준 안에 있어요. 레드팀이 짚은 추가 긴축과 신용 전이 위험을 받아들여 STRESS를 25로 올렸어요. BASE를 레드팀보다 조금 높게 둔 이유는 대형 클라우드 설비투자 축소와 하이일드 부도 급증이 아직 1차 숫자로 나오지 않았기 때문이에요.",
+    "lock_sha256": null,
+    "superseded": []
+  },
+  "playbooks": [
+    {
+      "id": "BASE",
+      "role": "MAIN",
+      "state": "ACTIVE",
+      "probability": 50,
+      "title": "고금리 고착·신용 경계 속 현금 창출 AI 도입 승자 선별",
+      "one_liner": "금리는 쉽게 내려오지 않고 신용은 서서히 넓어져요. 이익과 현금흐름으로 증명하는 사이버보안과 AI 도입 현금 창출 플랫폼 쪽으로 시장의 선택이 좁혀지는 경로예요.",
+      "macro_premise": {
+        "text": "연준은 12월 회의에서 기준금리 상단을 4.25%로 올렸어요[1]. 내년 말 금리 전망 중앙값도 4.6%로 높였어요[1]. 근원 물가는 전년보다 2.9% 높은 수준에서 잘 내려오지 않고 있어요[2]. 그래서 금리가 빠르게 내려온다고 기대할 근거는 아직 약해요. 3분기 성장률도 연율 4.3%까지 올라와 수요가 식었다고 보기 어려워요[4]. 신용 쪽에서는 하이일드 가산금리(신용도 낮은 회사채가 국채보다 더 내는 이자)가 3.76%(2026-12-10 기준)까지 올라왔어요[24]. 한 달 사이 46bp 넓어진 거예요. 아직 얼어붙은 상태는 아니지만, 빚으로 짓는 AI 인프라부터 압박을 받고 있어요[6][8]. 점도표가 추가 인상을 열어 두고 있어서, 1월 회의 결과는 BASE와 STRESS를 가르는 첫 시험대예요. 이 분기의 기본 경로는 높은 자본비용이 이어지는 가운데 이익으로 증명하는 기업과 그러지 못한 기업이 갈리는 시장이에요.",
+        "premise_tags": {
+          "rates": "HIGHER_FOR_LONGER",
+          "credit": "STRESS_WIDENING",
+          "ai_capex": "SELECTIVE_EARNERS",
+          "earnings": "BIFURCATED_K",
+          "liquidity": "NEUTRAL_FLAT"
+        },
+        "core_tags": [
+          "rates",
+          "ai_capex"
+        ]
+      },
+      "market_view": {
+        "market_believes": "시장은 AI 하드웨어 주문이 꺾였다고 보고 반도체 비중을 크게 줄였어요. SMH는 최근 3개월 동안 SPY보다 13.83%p 덜 올랐어요. 같은 기간 헬스케어(XLV)와 필수소비(XLP)는 SPY 대비 초과수익이 플러스예요. 돈이 실적이 보이는 쪽과 경기에 덜 민감한 쪽으로 옮겨 가고 있다는 뜻이에요.",
+        "our_evidence": "1차 숫자를 보면 하드웨어 주문이 꺾였다는 증거는 아직 없어요. 브로드컴은 내년 회계연도 AI 매출 가이던스를 1,250억 달러로 올렸어요[9]. 엔비디아도 다음 분기 매출을 약 1,300억 달러로 제시했어요[17]. 하드웨어 쪽 이익 가속은 사실이지만 가격 추세가 깨져 있어서, 헌법대로 PIVOT 조건이 켜지기 전까지는 온도계로만 봐요. 우리는 반도체 약세의 원인을 수요보다 자금 조달 비용과 신용에서 찾아요. 코어위브 5년물 CDS(부도 위험 보험료)는 1,314bp까지 벌어졌어요[8]. 오라클도 350bp를 넘었어요[8]. 반대로 보안과 플랫폼 기업은 가이던스를 올리고 있어요. 팔로알토는 연간 매출 가이던스 상단을 145.7억 달러로 높였어요[10]. 앱러빈은 순이익률 66%를 기록했어요[13]. 투자를 현금으로 바꾸는 쪽에서 이익 증거가 쌓이고 있어요.",
+        "if_market_right": "시장이 맞다면, 시장은 대형 클라우드 기업들의 설비투자 축소를 먼저 알고 있는 거예요. 그렇다면 1월 말에서 2월 초 실적 발표에서 설비투자 가이던스 하향이 나와야 해요. 그때는 AI 수요에 기대는 보안·플랫폼 매출 전망도 함께 흔들려요. EV_CAPEX_CUT 지표가 2곳 이상으로 나오면 즉시 BASE를 중단(SUSPENDED)하고 STRESS 근거를 점검해요."
+      },
+      "long_axes": [
+        {
+          "axis_id": "AX_SEC_PLATFORM",
+          "name": "사이버보안 플랫폼",
+          "why": "팔로알토는 차세대 보안 ARR(연간 반복 매출)이 전년보다 66% 늘었어요[10]. 포티넷은 청구액(앞으로 받을 돈)이 전년보다 29% 늘었어요[11]. 금리가 높아도 기업이 쉽게 줄이기 어려운 지출이라 이익 증거가 계속 쌓이고 있어요. 모건스탠리도 내년 구조적 테마로 사이버보안을 꼽았어요[25]. 크라우드스트라이크는 영업 주기(계약까지 걸리는 시간)가 길어졌다고 공시했어요[12]. 그래서 바구니에 넣되 이 둔화가 업종 전체로 번지는지 함께 확인해요.",
+          "industries": [
+            "Packaged Software",
+            "Internet Software/Services",
+            "cybersecurity",
+            "network security",
+            "endpoint"
+          ],
+          "basket": [
+            "PANW",
+            "FTNT",
+            "CRWD"
+          ],
+          "evidence": [
+            10,
+            11,
+            12,
+            25
+          ]
+        },
+        {
+          "axis_id": "AX_AI_ADOPTER_CASH",
+          "name": "AI 도입으로 수익을 내는 현금 창출 플랫폼",
+          "why": "블랙록은 내년의 중심축이 AI 인프라를 짓는 쪽에서 AI를 도입해 돈을 버는 쪽으로 옮겨 간다고 봤어요[20]. 팔란티어는 미국 상업 매출이 전년보다 148% 늘어 처음으로 정부 매출을 넘어섰어요[15]. 유니티는 상장 뒤 처음으로 GAAP 분기 흑자를 냈어요[16]. 에어비앤비는 매출 성장률이 19%로 3년여 만에 가장 높았어요[14]. 앱러빈은 자사주 매입을 32억 달러 추가로 승인했어요[13]. 모두 설비투자를 크게 늘리지 않고도 현금흐름을 늘리고 있어서, 높은 자본비용의 영향을 덜 받는 구조예요.",
+          "industries": [
+            "Packaged Software",
+            "Internet Software/Services",
+            "Hotels/Resorts/Cruise lines"
+          ],
+          "basket": [
+            "APP",
+            "PLTR",
+            "U",
+            "ABNB"
+          ],
+          "evidence": [
+            13,
+            14,
+            15,
+            16,
+            20
+          ]
+        }
+      ],
+      "avoid_axes": [
+        {
+          "name": "빚으로 짓는 AI 인프라 (네오클라우드·고레버리지 클라우드)",
+          "why": "대형 클라우드 기업들의 설비투자가 영업현금흐름을 넘어섰고, 모자란 돈을 사모신용과 SPV(특수목적법인)로 메우고 있어요[6]. CRWV 5년물 CDS는 1,314bp로 부실 구간에 들어갔어요[8]. 이자 비용이 늘어나는 속도가 매출이 느는 속도보다 빠를 위험이 커요."
+        },
+        {
+          "name": "지역·대형 은행",
+          "why": "피치는 내년 미국 은행 업종 전망을 '악화'로 낮췄어요[7]. 신용비용 상승, 예금 경쟁, 상업용 부동산과 레버리지 기업 대출이 약한 고리로 꼽혀요. 미국 레버리지론 부도율은 내년에 5.5~6.0%까지 오를 것으로 봤어요[7]."
+        }
+      ],
+      "kill_switch": {
+        "price": [
+          {
+            "id": "KS_BASE_P01",
+            "target": "BAMLH0A0HYM2",
+            "level": 4.75,
+            "direction": "above",
+            "basis": "close",
+            "days": 3,
+            "expires": "2027-03-31",
+            "grade_rule": "touch_by_expiry"
+          },
+          {
+            "id": "KS_BASE_P02",
+            "target": "US02Y",
+            "level": 4.35,
+            "direction": "below",
+            "basis": "close",
+            "days": 5,
+            "expires": "2027-03-31",
+            "grade_rule": "touch_by_expiry"
+          }
+        ],
+        "auto": [
+          {
+            "id": "KS_BASE_A01",
+            "target": "VIX",
+            "level": 32,
+            "direction": "above",
+            "basis": "close",
+            "days": 3,
+            "expires": "2027-03-31",
+            "grade_rule": "touch_by_expiry"
+          }
+        ],
+        "event": [
+          {
+            "id": "EV_CAPEX_CUT",
+            "what": "대형 클라우드 4사(MSFT·GOOGL·AMZN·META) 중 2027년 설비투자 가이던스를 공식 하향한 곳의 수 (2곳 이상이면 즉시 BASE 중단 후 STRESS 근거 점검)",
+            "source_type": "실적 발표",
+            "source": "MSFT·GOOGL·AMZN·META 각사 2026년 4분기 실적 발표 (Press Release · Form 10-K · 어닝콜 공식 가이던스)",
+            "definition": "대형 클라우드 4사(Microsoft MSFT · Alphabet GOOGL · Amazon AMZN · Meta Platforms META) 중 2027 회계연도 설비투자(CapEx) 연간 가이던스(범위 중앙값 또는 명시 하한)를 직전 공식 가이던스 대비 하향 조정한 기업 수 (단위: 곳, 0~4 정수)",
+            "check_by": "2027-02-10",
+            "horizon": "3M",
+            "unit": "곳",
+            "expect": {
+              "BASE": [
+                0,
+                2
+              ],
+              "STRESS": [
+                2,
+                null
+              ]
+            }
+          }
+        ]
+      },
+      "milestones": {
+        "auto": [
+          {
+            "id": "MS_BASE_A01",
+            "target": "BAMLH0A0HYM2",
+            "level": 4.25,
+            "direction": "below",
+            "basis": "close",
+            "days": 1,
+            "expires": "2027-01-15",
+            "grade_rule": "hold_until_expiry",
+            "horizon": "1M"
+          },
+          {
+            "id": "MS_BASE_A02",
+            "target": "AX_SEC_PLATFORM",
+            "level": 3.0,
+            "direction": "above",
+            "basis": "close",
+            "days": 1,
+            "expires": "2027-03-31",
+            "grade_rule": "close_at_expiry",
+            "horizon": "3M"
+          }
+        ],
+        "event": [
+          {
+            "id": "EV_CORE_CPI_DEC",
+            "what": "2026년 12월 근원 CPI 전월비 상승률",
+            "source_type": "정부 통계",
+            "source": "미국 노동통계국(BLS) — 2026년 12월 소비자물가지수(CPI News Release)",
+            "definition": "계절조정(SA) 미국 근원 CPI(식품·에너지 제외, All Items Less Food and Energy) 2026년 12월 전월비(MoM) 변화율 (단위: %, 소수 첫째 자리 공표치 기준, 직전 11월 +0.2%)",
+            "check_by": "2027-01-15",
+            "horizon": "1M",
+            "unit": "% (전월비)",
+            "expect": {
+              "PIVOT": [
+                null,
+                0.2
+              ],
+              "BASE": [
+                0.2,
+                0.35
+              ],
+              "STRESS": [
+                0.35,
+                null
+              ]
+            }
+          },
+          {
+            "id": "EV_FOMC_JAN",
+            "what": "2027년 1월 FOMC 뒤 기준금리 목표 범위 상단 (4.25% 동결은 BASE, 4.50% 인상은 STRESS, 인하는 PIVOT)",
+            "source_type": "연준",
+            "source": "미국 연방준비제도(Federal Reserve) — 2027년 1월 FOMC 성명서 (Implementation Note 포함)",
+            "definition": "2027년 1월 FOMC 회의 직후 확정된 연방기금금리 목표 범위(Federal Funds Target Range)의 상단(Upper Bound, 단위: %, 직전 2026년 12월 기준 4.25%)",
+            "check_by": "2027-01-29",
+            "horizon": "1M",
+            "unit": "% (기준금리 상단)",
+            "expect": {
+              "PIVOT": [
+                null,
+                4.25
+              ],
+              "BASE": [
+                4.25,
+                4.5
+              ],
+              "STRESS": [
+                4.5,
+                null
+              ]
+            }
+          },
+          {
+            "id": "EV_PANW_GUIDE",
+            "what": "팔로알토(PANW) FY2027 연간 매출 가이던스 상단 (2분기 실적 발표 기준)",
+            "source_type": "가이던스",
+            "source": "Palo Alto Networks(PANW) FY2027 2분기 실적 발표 (Press Release · Form 8-K 가이던스 표)",
+            "definition": "PANW FY2027 연간 총매출(Total Revenue) 공식 가이던스 범위 상단 값 (단위: 억 달러, 직전 FY27 Q1 기준 현재값 145.7억 달러 · 범위 145.2~145.7억 달러)",
+            "check_by": "2027-02-28",
+            "horizon": "3M",
+            "unit": "억 달러",
+            "expect": {
+              "STRESS": [
+                null,
+                145.7
+              ],
+              "BASE": [
+                145.7,
+                null
+              ]
+            }
+          }
+        ]
+      },
+      "thermometers": [
+        {
+          "ticker": "HYG/IEF",
+          "axis_id": "MACRO_CREDIT",
+          "note": "화면에서만 보는 신용 온도계예요. 금리가 내릴 때 IEF 영향이 섞이기 때문에, 킬·승격 판정은 하이일드 가산금리로만 해요."
+        },
+        {
+          "ticker": "SMH",
+          "axis_id": "MACRO_AI_HW",
+          "note": "$480 저항선과 200일선($527.15) 아래에 있는 동안은 PIVOT이 대기 상태예요. 하드웨어 주문 숫자와 주가가 엇갈리는 이유를 확인하는 온도계예요."
+        },
+        {
+          "ticker": "ORCL",
+          "axis_id": "AVOID_AI_DEBT",
+          "note": "다가오는 실적에서 설비투자 계획과 CDS 반응을 봐요. 빚으로 짓는 AI 인프라의 압박이 얼마나 센지 보여주는 온도계예요."
+        },
+        {
+          "ticker": "CRWV",
+          "axis_id": "AVOID_AI_DEBT",
+          "note": "CDS가 부실 구간이에요. 이 종목의 추가 하락이 은행·사모신용으로 번지는지가 STRESS로 넘어가는 경로예요."
+        },
+        {
+          "ticker": "OKTA",
+          "axis_id": "AX_SEC_PLATFORM",
+          "note": "보안 바구니에서는 뺐어요. 신원 보안 쪽 수요가 업종 전체 흐름과 같이 가는지 확인하는 온도계로만 봐요."
+        },
+        {
+          "ticker": "US02Y",
+          "axis_id": "MACRO_RATES",
+          "note": "4.35% 아래로 닷새 연속 마감하면 고금리 전제가 깨진 것으로 보고 BASE를 내려요."
+        },
+        {
+          "ticker": "VIX",
+          "axis_id": "MACRO_CREDIT",
+          "note": "자동 킬 기준(KS_BASE_A01): 종가 32 위 3거래일 연속 마감 시 BASE 중단."
+        }
+      ]
+    },
+    {
+      "id": "PIVOT",
+      "role": "PIVOT",
+      "state": "STANDBY",
+      "probability": 25,
+      "title": "물가 둔화·금리 하향 안정이 반도체와 성장주로 다시 퍼지는 갈래",
+      "one_liner": "고용이 식고 물가가 내려오면서 연준의 인상 경로가 꺾이고, 하드웨어 주문 숫자가 주가에 다시 반영되는 경로예요.",
+      "macro_premise": {
+        "text": "11월 헤드라인 CPI는 전월보다 0.1% 내려갔어요[2]. 근원 CPI도 전월비 0.2%로 한 계단 낮아졌어요[2]. 비농업 고용은 6,000명 줄었어요[3]. 그 전 두 달 치도 아래로 고쳐졌어요[3]. 유가와 구리가 한 달 새 크게 떨어진 것도 물가 압력을 낮추는 쪽이에요[23]. 뱅가드는 내년 근원 PCE가 2.5%까지 내려가서 추가 인상은 1회면 충분하다고 봤어요[21]. 이 흐름이 이어지면 2년물 금리가 먼저 내려오고, 브로드컴·마이크론의 주문 숫자가 반도체 주가에 다시 반영돼요[9][18].",
+        "premise_tags": {
+          "rates": "DISINFLATION_CUTS",
+          "credit": "HEALING_NARROWING",
+          "ai_capex": "ACCEL_BROAD",
+          "earnings": "BROAD_ACCEL",
+          "liquidity": "NEUTRAL_FLAT"
+        }
+      },
+      "market_view": {
+        "market_believes": "시장은 연준 점도표대로 고금리가 이어진다고 보고 반도체와 중소형의 비중을 낮춰 두었어요.",
+        "our_evidence": "물가와 고용 숫자가 함께 식고 있어서 금리 전제가 1분기 안에 뒤집힐 가능성이 있어요. 하드웨어 이익 가속은 이미 가이던스로 확인돼 있어요[9][17][18][26].",
+        "if_market_right": "시장이 맞다면 시장은 근원 물가와 제조업 가격지수가 아직 높다는 점을 보고 있는 거예요. 그렇다면 12월 근원 CPI가 다시 높게 나오고 2년물은 내려오지 않아요."
+      },
+      "long_axes": [
+        {
+          "axis_id": "AX_PIVOT_SEMI",
+          "name": "현금으로 대금을 받는 AI 반도체 공급망",
+          "why": "브로드컴 AI 반도체 매출이 전년보다 245% 늘었어요[9]. 마이크론은 다음 분기 매출 가이던스로 약 615억 달러를 제시했어요[18]. AMD는 3분기 매출이 133.8억 달러로 전년보다 45% 늘었어요[26]. 데이터센터 매출은 85.5억 달러로 1년 새 97% 늘어 회사 성장의 중심이 됐어요[26]. AMD는 4분기 매출 가이던스로 약 170억 달러를 제시해 주문이 아직 빨라지고 있음을 보여 줬어요[26]. 금리 부담이 풀리면 이 주문 숫자가 다시 주가에 반영될 수 있어요. 엔비디아는 추세가 깨져 있어 온도계로만 봐요.",
+          "industries": [
+            "Semiconductors"
+          ],
+          "basket": [
+            "AVGO",
+            "MU",
+            "AMD"
+          ],
+          "evidence": [
+            9,
+            17,
+            18,
+            26
+          ]
+        }
+      ],
+      "avoid_axes": [
+        {
+          "name": "필수소비·유틸리티처럼 경기에 둔감한 축",
+          "why": "PIVOT에서는 이익 기대가 경기 민감 쪽으로 옮겨 가요. 그래서 경기에 둔감한 업종의 이익 증가 속도는 상대적으로 덜 돋보여요."
+        }
+      ],
+      "activation_trigger": {
+        "combine": "all",
+        "auto": [
+          {
+            "id": "AT_PIVOT_A01",
+            "target": "US02Y",
+            "level": 4.45,
+            "direction": "below",
+            "basis": "close",
+            "days": 5,
+            "expires": "2027-03-31",
+            "grade_rule": "touch_by_expiry"
+          },
+          {
+            "id": "AT_PIVOT_A02",
+            "target": "SMH",
+            "level": 480,
+            "direction": "above",
+            "basis": "close",
+            "days": 3,
+            "expires": "2027-03-31",
+            "grade_rule": "touch_by_expiry"
+          }
+        ],
+        "event": [
+          {
+            "id": "EV_PIVOT_DOTS",
+            "what": "2027년 3월 FOMC 점도표의 2027년 말 기준금리 중앙값",
+            "source_type": "연준",
+            "source": "미국 연방준비제도(Federal Reserve) — 2027년 3월 FOMC 경제전망요약(SEP · 점도표)",
+            "definition": "2027년 3월 SEP 표의 2027년 말 연방기금금리(Federal Funds Rate) 위원 전망 중앙값(Median, 단위: %, 직전 2026년 12월 중앙값 4.6%)",
+            "check_by": "2027-03-18",
+            "horizon": "3M",
+            "unit": "%",
+            "expect": {
+              "PIVOT": [
+                null,
+                4.25
+              ],
+              "BASE": [
+                4.25,
+                4.75
+              ],
+              "STRESS": [
+                4.75,
+                null
+              ]
+            }
+          }
+        ]
+      },
+      "kill_switch": {
+        "price": [
+          {
+            "id": "KS_PIVOT_P01",
+            "target": "US02Y",
+            "level": 4.95,
+            "direction": "above",
+            "basis": "close",
+            "days": 3,
+            "expires": "2027-03-31",
+            "grade_rule": "touch_by_expiry"
+          },
+          {
+            "id": "KS_PIVOT_P02",
+            "target": "SMH",
+            "level": 395,
+            "direction": "below",
+            "basis": "close",
+            "days": 3,
+            "expires": "2027-03-31",
+            "grade_rule": "touch_by_expiry"
+          }
+        ],
+        "auto": [],
+        "event": []
+      },
+      "milestones": {
+        "auto": [
+          {
+            "id": "MS_PIVOT_A01",
+            "target": "SMH",
+            "level": 527.15,
+            "direction": "above",
+            "basis": "close",
+            "days": 3,
+            "expires": "2027-03-31",
+            "grade_rule": "touch_by_expiry",
+            "horizon": "3M"
+          }
+        ],
+        "event": [
+          {
+            "id": "EV_PAYROLLS_DEC",
+            "what": "2026년 12월 비농업 신규 고용",
+            "source_type": "정부 통계",
+            "source": "미국 노동통계국(BLS) — 2026년 12월 고용보고서(The Employment Situation)",
+            "definition": "계절조정(SA) 미국 비농업 부문 신규 고용(Total Nonfarm Payrolls) 2026년 12월 전월비 증감 초회 공표치(First Release, 단위: 천 명, 직전 11월 -6천 명)",
+            "check_by": "2027-01-15",
+            "horizon": "1M",
+            "unit": "천 명",
+            "expect": {
+              "STRESS": [
+                null,
+                -40
+              ],
+              "PIVOT": [
+                -40,
+                40
+              ],
+              "BASE": [
+                40,
+                null
+              ]
+            }
+          },
+          {
+            "id": "EV_HYPERSCALER_CAPEX_UP",
+            "what": "대형 클라우드 4사 중 2027년 설비투자 가이던스를 올린 회사 수",
+            "source_type": "실적 발표",
+            "source": "MSFT·GOOGL·AMZN·META 각사 2026년 4분기 실적 발표 (Press Release · Form 10-K · 어닝콜 공식 가이던스)",
+            "definition": "대형 클라우드 4사(MSFT·GOOGL·AMZN·META) 중 2027 회계연도 설비투자(CapEx) 연간 가이던스(범위 중앙값 또는 명시 상한)를 직전 공식 가이던스 대비 상향 조정한 기업 수 (단위: 곳, 0~4 정수)",
+            "check_by": "2027-02-10",
+            "horizon": "3M",
+            "unit": "곳",
+            "expect": {
+              "STRESS": [
+                0,
+                1
+              ],
+              "BASE": [
+                1,
+                3
+              ],
+              "PIVOT": [
+                3,
+                null
+              ]
+            }
+          }
+        ]
+      },
+      "thermometers": [
+        {
+          "ticker": "NVDA",
+          "axis_id": "AX_PIVOT_SEMI",
+          "note": "추세가 깨진 상태라 온도계로만 봐요. 10-Q 내부통제 이슈가 풀리는지와 가격 회복을 함께 재는 반도체 심리 지표예요."
+        },
+        {
+          "ticker": "RSP",
+          "axis_id": "MACRO_BREADTH",
+          "note": "동일가중 지수가 반도체 반등과 함께 오르는지 보면 확산이 넓은지 좁은지 알 수 있어요."
+        },
+        {
+          "ticker": "IWM",
+          "axis_id": "MACRO_BREADTH",
+          "note": "2년물이 내려올 때 차입 부담이 큰 중소형이 따라오는지 보는 온도계예요."
+        }
+      ]
+    },
+    {
+      "id": "STRESS",
+      "role": "STRESS",
+      "state": "ALERT",
+      "probability": 25,
+      "title": "AI 부채발 신용 경색이 실물과 이익 하향으로 번지는 갈래",
+      "one_liner": "연준이 물가 때문에 긴축을 이어 가는 사이, 사모신용과 레버리지론 부도가 늘어 신용이 얼어붙고 이익 전망이 빠르게 내려가는 경로예요.",
+      "macro_premise": {
+        "text": "무디스는 사모신용의 실질 부도율을 5.8%로 봤고, 소프트웨어·기업서비스 비중이 높다고 짚었어요[6]. 앞으로 3년 안에 만기가 오는 하이일드 채권의 60% 이상이 초저금리 시절 발행분이에요[6]. 차환(빚을 새 빚으로 갚는 것)할 때 이자 부담이 크게 늘어나는 구조예요. 대형 클라우드 기업들은 영업현금흐름을 넘는 설비투자를 사모신용과 SPV(특수목적법인)로 메우고 있어요[6]. 그래서 조달 길이 막히면 설비투자 계획 자체를 줄이는 쪽(CONTRACTION_CUT)으로 꺾일 수 있고, 그 충격은 AI 공급망 매출과 이익 전망으로 바로 번져요. 연준은 인상 경로를 유지하고 있어서 이 압박을 덜어 줄 여지가 작아요[1]. 서비스업 고용지수도 48.9로 위축 구간에 들어갔어요[5]. 하이일드 가산금리는 3.76%(2026-12-10 기준)로 아직 얼어붙은 수준은 아니에요. 다만 신용이 막히면 수급과 주문 단계 해석을 모두 낮춰야 해요.",
+        "premise_tags": {
+          "rates": "HAWKISH_TIGHTENING",
+          "credit": "CRUNCH_FREEZE",
+          "ai_capex": "CONTRACTION_CUT",
+          "earnings": "MARGIN_SQUEEZE",
+          "liquidity": "DRAINING"
+        }
+      },
+      "market_view": {
+        "market_believes": "시장은 실물이 단단해서 차환이 순조롭게 이어진다고 보고 있어요. 신규 실업수당 청구는 193.0K(2026-12-05 기준)로 낮아요.",
+        "our_evidence": "피치는 은행 업종 전망을 '악화'로 낮췄고 레버리지론 부도율 상승을 내다봤어요[7]. 네오클라우드 CDS는 이미 부실 구간이에요[8].",
+        "if_market_right": "시장이 맞다면 하이일드 가산금리가 다시 좁아지고 부도율 집계도 낮게 나와요. 그때는 STRESS 킬 조건이 켜져요."
+      },
+      "long_axes": [
+        {
+          "axis_id": "AX_STRESS_STAPLES_HEALTH",
+          "name": "필수소비·헬스케어 현금흐름",
+          "why": "경기와 신용이 함께 나빠질 때는 수요가 덜 흔들리는 쪽의 이익이 상대적으로 덜 깎여요. P&G는 1분기 매출 233억 달러를 냈어요[27]. 같은 분기 영업현금흐름도 58억 달러로 꾸준했어요[27]. 코카콜라는 3분기 매출 134억 달러에 GAAP 영업이익률 33.4%를 기록했어요[28]. 연간 잉여현금흐름(FCF) 가이던스도 최소 130억 달러로 올렸어요[28]. 맥케슨은 2분기 매출 1,110억 달러에 FCF 29억 달러를 냈어요[29]. 연간 조정 EPS 가이던스도 올렸어요[29]. 카디널헬스는 1분기 매출 675억 달러를 냈어요[30]. Non-GAAP 영업이익은 처음으로 분기 10억 달러를 넘었고, EPS 가이던스도 올렸어요[30]. 네 회사 모두 차환에 기대지 않고 영업에서 현금을 만들어서 신용 경로의 영향이 작아요.",
+          "industries": [
+            "Household/Personal Care",
+            "Beverages: Non-Alcoholic",
+            "Medical Distributors"
+          ],
+          "basket": [
+            "PG",
+            "KO",
+            "MCK",
+            "CAH"
+          ],
+          "evidence": [
+            27,
+            28,
+            29,
+            30
+          ]
+        }
+      ],
+      "avoid_axes": [
+        {
+          "name": "빚으로 짓는 AI 인프라",
+          "why": "CDS가 부실 구간이고 프로젝트 자금 조달이 막히는 사례가 나왔어요[8]. 이자 부담이 매출 증가를 앞지를 위험이 커요."
+        },
+        {
+          "name": "사모신용 의존 소프트웨어",
+          "why": "사모신용 부도 안에서 소프트웨어·기업서비스 비중이 높아요[6]. 고객 예산이 줄면 이익 추정치가 먼저 내려가요."
+        }
+      ],
+      "activation_trigger": {
+        "combine": "any",
+        "auto": [
+          {
+            "id": "AT_STRESS_A01",
+            "target": "BAMLH0A0HYM2",
+            "level": 4.25,
+            "direction": "above",
+            "basis": "close",
+            "days": 3,
+            "expires": "2027-03-31",
+            "grade_rule": "touch_by_expiry"
+          },
+          {
+            "id": "AT_STRESS_A02",
+            "target": "VIX",
+            "level": 30,
+            "direction": "above",
+            "basis": "close",
+            "days": 3,
+            "expires": "2027-03-31",
+            "grade_rule": "touch_by_expiry"
+          }
+        ],
+        "event": [
+          {
+            "id": "EV_LEVLOAN_DEFAULT",
+            "what": "미국 레버리지론 부도율 (신용평가사 최신 집계)",
+            "source_type": "신용평가",
+            "source": "Fitch Ratings — U.S. Leveraged Loan Default Insight",
+            "definition": "미국 기관 레버리지론 12개월 누적 원금 가중 부도율(TTM Institutional Leveraged Loan Default Rate, 단위: %, 2027년 3월 말 기준 최신 집계, 직전 2026년 말 약 4.0%)",
+            "check_by": "2027-03-31",
+            "horizon": "3M",
+            "unit": "%",
+            "expect": {
+              "PIVOT": [
+                null,
+                4.0
+              ],
+              "BASE": [
+                4.0,
+                5.5
+              ],
+              "STRESS": [
+                5.5,
+                null
+              ]
+            }
+          }
+        ]
+      },
+      "kill_switch": {
+        "price": [
+          {
+            "id": "KS_STRESS_P01",
+            "target": "BAMLH0A0HYM2",
+            "level": 3.1,
+            "direction": "below",
+            "basis": "close",
+            "days": 5,
+            "expires": "2027-03-31",
+            "grade_rule": "touch_by_expiry"
+          }
+        ],
+        "auto": [],
+        "event": []
+      },
+      "milestones": {
+        "auto": [
+          {
+            "id": "MS_STRESS_A01",
+            "target": "BAMLH0A0HYM2",
+            "level": 4.75,
+            "direction": "above",
+            "basis": "close",
+            "days": 3,
+            "expires": "2027-03-31",
+            "grade_rule": "touch_by_expiry",
+            "horizon": "3M"
+          }
+        ],
+        "event": [
+          {
+            "id": "EV_HY_DEFAULT_DEC",
+            "what": "미국 하이일드 채권 12개월 누적 부도율 (2026년 12월 말 기준, 1월 중순 신용평가사 발표)",
+            "source_type": "신용평가",
+            "source": "Moody's Ratings — 월간 Default Report (U.S. Speculative-Grade Corporate Default Rate)",
+            "definition": "미국 투기등급(Speculative-Grade) 기업 발행자 가중 12개월 누적 부도율(Issuer-Weighted TTM Default Rate, 단위: %, 2026년 12월 말 확정치 기준, 경계 3.0%·4.0%)",
+            "check_by": "2027-01-20",
+            "horizon": "1M",
+            "unit": "%",
+            "expect": {
+              "PIVOT": [
+                null,
+                3.0
+              ],
+              "BASE": [
+                3.0,
+                4.0
+              ],
+              "STRESS": [
+                4.0,
+                null
+              ]
+            }
+          },
+          {
+            "id": "EV_ICSA_4WK",
+            "what": "신규 실업수당 청구 4주 평균 (3월 마지막 발표분)",
+            "source_type": "정부 통계",
+            "source": "미국 노동부(DOL) · FRED(IC4WSA) — 주간 신규 실업수당 청구 보고서",
+            "definition": "계절조정(SA) 미국 신규 실업수당 청구 건수 4주 이동평균(4-Week Moving Average, FRED 시리즈 IC4WSA, 단위: 천 명/K, 2027년 3월 마지막 공표 주간 확정치)",
+            "check_by": "2027-03-31",
+            "horizon": "3M",
+            "unit": "K",
+            "expect": {
+              "BASE": [
+                null,
+                225
+              ],
+              "PIVOT": [
+                225,
+                250
+              ],
+              "STRESS": [
+                250,
+                null
+              ]
+            }
+          }
+        ]
+      },
+      "thermometers": [
+        {
+          "ticker": "CRWV",
+          "axis_id": "AVOID_AI_DEBT",
+          "note": "네오클라우드 부실이 은행·사모신용으로 번지는 첫 연결 고리예요."
+        },
+        {
+          "ticker": "VIX",
+          "axis_id": "MACRO_VOL",
+          "note": "주식 변동성이 신용 균열을 따라 30 위로 굳는지 확인해요."
+        },
+        {
+          "ticker": "XLF",
+          "axis_id": "MACRO_CREDIT",
+          "note": "피치의 은행 업종 '악화' 전망이 가격에 반영되는지 보는 온도계예요."
+        }
+      ]
+    }
+  ],
+  "redteam_estimate": {
+    "BASE": 45,
+    "PIVOT": 25,
+    "STRESS": 30
+  },
+  "watchlist_suggestions": [
+    {
+      "ticker": "BAMLH0A0HYM2",
+      "role": "invalidation",
+      "level": 4.75,
+      "reason": "BASE 가격 킬 기준선이에요. 하이일드 가산금리는 3.76%(2026-12-10 기준)예요. 이 선 위에서 사흘 연속 마감하면 BASE를 내려요."
+    },
+    {
+      "ticker": "BAMLH0A0HYM2",
+      "role": "breakout",
+      "level": 4.25,
+      "reason": "STRESS 승격 기준선이에요. 이 선 위에서 사흘 연속 마감하면 신용 경색 갈래가 켜져요."
+    },
+    {
+      "ticker": "SMH",
+      "role": "resistance",
+      "level": 480,
+      "reason": "PIVOT 승격 조건 가운데 하나예요. 2년물 조건과 함께 충족돼야 반도체 재확산 갈래가 켜져요."
+    },
+    {
+      "ticker": "US02Y",
+      "role": "breakout",
+      "level": 4.45,
+      "reason": "고금리 전제가 꺾이는지 보는 첫 번째 선이에요. 닷새 연속 이 선 아래에서 마감하는 것이 PIVOT 승격 조건 가운데 하나예요."
+    },
+    {
+      "ticker": "US02Y",
+      "role": "invalidation",
+      "level": 4.35,
+      "reason": "BASE 금리 쪽 킬 기준선이에요. 닷새 연속 이 선 아래에서 마감하면 고금리 전제가 깨진 것으로 보고 BASE를 내려요."
+    },
+    {
+      "ticker": "VIX",
+      "role": "invalidation",
+      "level": 30,
+      "reason": "STRESS 승격 조건이에요. 사흘 연속 이 선 위에서 마감하면 신용 경색 경로에 대한 경계를 높여요."
+    }
+  ],
+  "citations": [
+    {
+      "id": 1,
+      "source": "Federal Reserve",
+      "tier": 1,
+      "title": "FOMC 성명서 및 경제전망요약(SEP·점도표)",
+      "date": "2026-12-09",
+      "grade": "1차"
+    },
+    {
+      "id": 2,
+      "source": "BLS",
+      "tier": 1,
+      "title": "2026년 11월 소비자물가지수(CPI)",
+      "date": "2026-12",
+      "grade": "1차"
+    },
+    {
+      "id": 3,
+      "source": "BLS",
+      "tier": 1,
+      "title": "2026년 11월 고용보고서",
+      "date": "2026-12",
+      "grade": "1차"
+    },
+    {
+      "id": 4,
+      "source": "BEA",
+      "tier": 1,
+      "title": "2026년 3분기 실질 GDP 2차 추정치",
+      "date": "2026-11-25",
+      "grade": "1차"
+    },
+    {
+      "id": 5,
+      "source": "ISM",
+      "tier": 1,
+      "title": "2026년 11월 제조업·서비스업 PMI",
+      "date": "2026-12-03",
+      "grade": "1차"
+    },
+    {
+      "id": 6,
+      "source": "Moody's Ratings",
+      "tier": 1,
+      "title": "2027 하이퍼스케일러 CapEx 및 사모신용 부도 전망",
+      "date": "2026-12",
+      "grade": "1차"
+    },
+    {
+      "id": 7,
+      "source": "Fitch Ratings",
+      "tier": 1,
+      "title": "AI 데이터센터 스트레스 테스트 & 2027 미국 은행·레버리지론 전망",
+      "date": "2026-12",
+      "grade": "1차"
+    },
+    {
+      "id": 8,
+      "source": "S&P Global Ratings",
+      "tier": 1,
+      "title": "GPU 파이낸싱·SPV 리스 구조 신용 분석 & CDS 동향",
+      "date": "2026-12",
+      "grade": "1차"
+    },
+    {
+      "id": 9,
+      "source": "Broadcom",
+      "tier": 1,
+      "title": "FY2026 4분기 실적 및 FY2027 가이던스",
+      "date": "2026-12-09",
+      "grade": "1차"
+    },
+    {
+      "id": 10,
+      "source": "Palo Alto Networks",
+      "tier": 1,
+      "title": "FY2027 1분기 실적 및 연간 가이던스 상향",
+      "date": "2026-11-18",
+      "grade": "1차"
+    },
+    {
+      "id": 11,
+      "source": "Fortinet",
+      "tier": 1,
+      "title": "2026년 3분기 Form 10-Q 및 4분기 가이던스",
+      "date": "2026-10-30",
+      "grade": "1차"
+    },
+    {
+      "id": 12,
+      "source": "CrowdStrike",
+      "tier": 1,
+      "title": "FY2027 3분기 Form 10-Q",
+      "date": "2026-11-23",
+      "grade": "1차"
+    },
+    {
+      "id": 13,
+      "source": "AppLovin",
+      "tier": 1,
+      "title": "2026년 3분기 Form 10-Q 및 4분기 가이던스",
+      "date": "2026-11",
+      "grade": "1차"
+    },
+    {
+      "id": 14,
+      "source": "Airbnb",
+      "tier": 1,
+      "title": "2026년 3분기 Form 10-Q 및 4분기 가이던스",
+      "date": "2026-11",
+      "grade": "1차"
+    },
+    {
+      "id": 15,
+      "source": "Palantir",
+      "tier": 1,
+      "title": "2026년 3분기 Form 10-Q 및 연간 가이던스 상향",
+      "date": "2026-11",
+      "grade": "1차"
+    },
+    {
+      "id": 16,
+      "source": "Unity Software",
+      "tier": 1,
+      "title": "2026년 3분기 Form 10-Q 및 4분기 가이던스",
+      "date": "2026-11",
+      "grade": "1차"
+    },
+    {
+      "id": 17,
+      "source": "NVIDIA",
+      "tier": 1,
+      "title": "FY2027 3분기 실적 및 Form 10-Q",
+      "date": "2026-12-09",
+      "grade": "1차"
+    },
+    {
+      "id": 18,
+      "source": "Micron / Oracle",
+      "tier": 1,
+      "title": "FY2026~FY2027 실적·가이던스",
+      "date": "2026-12",
+      "grade": "1차"
+    },
+    {
+      "id": 19,
+      "source": "FactSet",
+      "tier": 1,
+      "title": "Earnings Insight — 2027 S&P 500 이익 컨센서스",
+      "date": "2026-12",
+      "grade": "1차"
+    },
+    {
+      "id": 20,
+      "source": "BlackRock Investment Institute",
+      "tier": 2,
+      "title": "2027 Global Investment Outlook",
+      "date": "2026-12-01",
+      "grade": "언론"
+    },
+    {
+      "id": 21,
+      "source": "Vanguard",
+      "tier": 2,
+      "title": "2027 Economic and Market Outlook",
+      "date": "2026-12",
+      "grade": "언론"
+    },
+    {
+      "id": 22,
+      "source": "J.P. Morgan",
+      "tier": 2,
+      "title": "2027 Market Outlook — The Price of Progress",
+      "date": "2026-12",
+      "grade": "언론"
+    },
+    {
+      "id": 23,
+      "source": "IEA",
+      "tier": 1,
+      "title": "2026년 12월 원유 시장 보고서",
+      "date": "2026-12-11",
+      "grade": "1차"
+    },
+    {
+      "id": 24,
+      "source": "U.S. Treasury / FRED",
+      "tier": 1,
+      "title": "금리·신용·유동성 데이터",
+      "date": "2026-12-11",
+      "grade": "1차"
+    },
+    {
+      "id": 25,
+      "source": "Morgan Stanley",
+      "tier": 2,
+      "title": "2027 Investment Strategy Outlook",
+      "date": "2026-12",
+      "grade": "언론"
+    },
+    {
+      "id": 26,
+      "source": "AMD",
+      "tier": 1,
+      "title": "2026년 3분기 실적 발표 및 Form 10-Q (Q4 2026 매출 가이던스 포함)",
+      "date": "2026-11-03",
+      "grade": "1차"
+    },
+    {
+      "id": 27,
+      "source": "Procter & Gamble",
+      "tier": 1,
+      "title": "FY2027 1분기 실적 발표 및 Form 10-Q",
+      "date": "2026-10-22",
+      "grade": "1차"
+    },
+    {
+      "id": 28,
+      "source": "Coca-Cola",
+      "tier": 1,
+      "title": "2026년 3분기 실적 발표 및 Form 10-Q (연간 가이던스 상향)",
+      "date": "2026-10-27",
+      "grade": "1차"
+    },
+    {
+      "id": 29,
+      "source": "McKesson",
+      "tier": 1,
+      "title": "FY2027 2분기 실적 발표 및 Form 10-Q (연간 조정 EPS 가이던스 상향)",
+      "date": "2026-11-04",
+      "grade": "1차"
+    },
+    {
+      "id": 30,
+      "source": "Cardinal Health",
+      "tier": 1,
+      "title": "FY2027 1분기 실적 발표 및 Form 10-Q (연간 Non-GAAP EPS 가이던스 상향)",
+      "date": "2026-11-05",
+      "grade": "1차"
+    }
+  ]
+}

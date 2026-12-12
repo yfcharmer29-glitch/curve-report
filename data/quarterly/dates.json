@@ -1,12 +1,13 @@
 {
-  "updated": "2026-12-11",
+  "updated": "2026-12-12",
   "dates": [
     {
-      "quarter": "TEST-Q0",
-      "published_at": "2026-12-11",
+      "quarter": "2027-Q1",
+      "published_at": "2026-12-12",
+      "draft_asof": "2026-12-11",
       "revision": "v1",
-      "status": "draft",
-      "title": "[시험 자료] TEST-Q0 분기 전망 파이프라인 검증용"
+      "status": "published",
+      "title": "고금리가 이어지는 동안 현금으로 증명하는 AI 도입 기업을 가려내는 분기"
     }
   ]
 }

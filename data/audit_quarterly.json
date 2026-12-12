@@ -1,0 +1,22 @@
+{
+  "verdict": "PASS",
+  "passed": true,
+  "quarter": "2027-Q1",
+  "checked_at": "2026-12-12",
+  "summary": "2027-Q1 분기 전망 최종본은 Python 검사(Q1~Q6) 통과 및 SHA-256 일치를 확인했으며, story_blocks[] 내 기계 금지어·밸류 평가·매매 권유가 모두 0건입니다. 00막부터 05막까지의 서사 구조, 5개 핵심 기업(PANW·APP·PLTR·ORCL·AVGO) 1차 공시 수치, 최상위 ETF 상대수익표, stale FRED 날짜 병기, 각주 [1]~[33] 정합성 및 playbooks[] 3갈래 확정 조건이 모두 원본 데이터와 100% 일치해 잠금 및 연동 승인을 권고합니다.",
+  "checklist": {
+    "q1_q6_python_checks": "PASS",
+    "body_jargon_zero": "PASS",
+    "acts_00_to_05_structure": "PASS",
+    "five_company_dissection_accuracy": "PASS",
+    "macro_policy_and_etf_table": "PASS",
+    "act04_05_scenarios_and_counterviews": "PASS",
+    "fact_date_and_no_valuation_advice": "PASS",
+    "citations_and_playbooks_integrity": "PASS"
+  },
+  "issues": [],
+  "notes": [
+    "04막(story_blocks[96])의 '사흘 넘게 마감·머무는' 및 05막(story_blocks[115])의 '사흘을 넘기거나' 표현은 playbooks[]의 3거래일 연속(days: 3) 기준과 맥락상 일치하나, 차기 호에서는 '사흘 연속'으로 통일하면 경계 해석 여지가 완전히 사라집니다.",
+    "citations [19]·[20]·[24](BlackRock·Vanguard·Morgan Stanley)는 playbooks[] 텍스트 및 evidence[]에 인용되어 고아 출처 없이 [1]~[33] 전수 정합하며, story_blocks[]에서는 NDAA [33]과 앱러빈 순레버리지 [6][13] 병기가 정확히 반영되어 있습니다."
+  ]
+}

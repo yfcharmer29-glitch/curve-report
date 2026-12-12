@@ -1,32 +1,32 @@
 {
-  "enabled": false,
-  "quarter": "TEST-Q0",
+  "enabled": true,
+  "quarter": "2027-Q1",
   "revision": "v1",
-  "status": "draft",
-  "published_at": "2026-12-11",
+  "status": "published",
+  "published_at": "2026-12-12",
   "active_id": "BASE",
-  "lock_sha256": null,
+  "lock_sha256": "6f2d3a0f7d0f02a49c52b6cc10db56a2039bfeb3966ce7ce179cd30cc85a9b76",
   "playbooks_state": {
     "BASE": "ACTIVE",
     "PIVOT": "STANDBY",
     "STRESS": "ALERT"
   },
   "initial_probabilities": {
-    "BASE": 55,
+    "BASE": 50,
     "PIVOT": 25,
-    "STRESS": 20
+    "STRESS": 25
   },
   "current_probabilities": {
-    "BASE": 55,
+    "BASE": 50,
     "PIVOT": 25,
-    "STRESS": 20
+    "STRESS": 25
   },
   "probability_history": [
     {
-      "date": "2026-12-11",
-      "BASE": 55,
+      "date": "2026-12-12",
+      "BASE": 50,
       "PIVOT": 25,
-      "STRESS": 20,
+      "STRESS": 25,
       "note": "발행 초기 확률"
     }
   ],

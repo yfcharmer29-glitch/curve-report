@@ -130,9 +130,31 @@ def _validate_event_metric(ev, field_path, fails):
         if not isinstance(exp, dict) or not exp:
             fails.append({"check": "Q1", "field": f"{field_path}.expect", "sentence": "", "reason": "EVENT expect는 플레이북별 숫자 범위([하한, 상한])여야 해요"})
         else:
+            intervals = []
             for pk, rng in exp.items():
-                if not (isinstance(rng, (list, tuple)) and len(rng) == 2 and all(isinstance(x, (int, float)) for x in rng) and rng[0] <= rng[1]):
-                    fails.append({"check": "Q1", "field": f"{field_path}.expect.{pk}", "sentence": "", "reason": f"EVENT expect.{pk}가 숫자 범위 [하한, 상한]이 아니에요({rng})"})
+                if not (isinstance(rng, (list, tuple)) and len(rng) == 2):
+                    fails.append({"check": "Q1", "field": f"{field_path}.expect.{pk}", "sentence": "", "reason": f"EVENT expect.{pk}가 2원소 구간 [하한, 상한)이 아니에요({rng})"})
+                    continue
+                lo, hi = rng[0], rng[1]
+                lo_ok = (lo is None) or isinstance(lo, (int, float))
+                hi_ok = (hi is None) or isinstance(hi, (int, float))
+                if (not lo_ok) or (not hi_ok) or (lo is None and hi is None):
+                    fails.append({"check": "Q1", "field": f"{field_path}.expect.{pk}", "sentence": "", "reason": f"EVENT expect.{pk} 경계는 숫자(또는 외곽 열린 경계 null)여야 해요({rng})"})
+                    continue
+                if lo is not None and hi is not None and lo >= hi:
+                    fails.append({"check": "Q1", "field": f"{field_path}.expect.{pk}", "sentence": "", "reason": f"EVENT expect.{pk} 반열린 구간 [하한, 상한)은 하한 < 상한이어야 해요({rng})"})
+                    continue
+                intervals.append((pk, float("-inf") if lo is None else float(lo), float("inf") if hi is None else float(hi)))
+            # 한 EVENT 안의 플레이북 구간 [하한, 상한)이 서로 겹치면 불합격 (2026-12-12 v2)
+            for i in range(len(intervals)):
+                for j in range(i + 1, len(intervals)):
+                    p1, a1, b1 = intervals[i]
+                    p2, a2, b2 = intervals[j]
+                    if max(a1, a2) < min(b1, b2):
+                        fails.append({
+                            "check": "Q1", "field": f"{field_path}.expect", "sentence": "",
+                            "reason": f"EVENT 구간이 서로 겹쳐요: {p1}[{a1}, {b1}) vs {p2}[{a2}, {b2}) (반열린 구간으로 비중복 분리 필수)",
+                        })
     st = ev.get("source_type")
     if st and st not in VALID_SOURCE_TYPES:
         fails.append({"check": "Q1", "field": f"{field_path}.source_type", "sentence": "", "reason": f"허용되지 않은 1차 자료 유형({st})"})
@@ -191,6 +213,10 @@ def check_q1(q_doc):
             _validate_event_metric(ev, f"playbooks[{pid}].kill_switch.event[{j}]", fails)
 
         at = p.get("activation_trigger") or {}
+        if at.get("auto"):
+            comb = at.get("combine")
+            if comb not in ("all", "any"):
+                fails.append({"check": "Q1", "field": f"playbooks[{pid}].activation_trigger.combine", "sentence": "", "reason": f"{pid} activation_trigger에 combine('all'|'any') 칸이 필요해요(현재 {comb})"})
         for j, c in enumerate(at.get("auto") or []):
             _validate_machine_cond(c, f"playbooks[{pid}].activation_trigger.auto[{j}]", fails)
         for j, ev in enumerate(at.get("event") or []):
@@ -206,6 +232,85 @@ def check_q1(q_doc):
                 fails.append({"check": "Q1", "field": f"playbooks[{pid}].milestones.auto[{j}].horizon", "sentence": "", "reason": f"만기(horizon)는 1M·3M·6M 중 하나여야 해요({c['horizon']})"})
         for j, ev in enumerate(ms.get("event") or []):
             _validate_event_metric(ev, f"playbooks[{pid}].milestones.event[{j}]", fails)
+
+    # 바구니 1차 근거 필수 + 플레이북 간 바구니 종목 중복 금지 (사용자 12/12 결정)
+    cite_by_id = {}
+    for c in (q_doc.get("citations") or []):
+        if isinstance(c, dict) and c.get("id") is not None:
+            cite_by_id[c["id"]] = c
+
+    TICKER_ALIASES = {
+        "PANW": ["panw", "palo alto", "팔로알토"],
+        "FTNT": ["ftnt", "fortinet", "포티넷"],
+        "CRWD": ["crwd", "crowdstrike", "크라우드스트라이크"],
+        "OKTA": ["okta", "옥타"],
+        "APP": ["app", "applovin", "앱러빈"],
+        "PLTR": ["pltr", "palantir", "팔란티어"],
+        "U": ["unity", "유니티"],
+        "ABNB": ["abnb", "airbnb", "에어비앤비"],
+        "AVGO": ["avgo", "broadcom", "브로드컴"],
+        "MU": ["micron", "마이크론"],
+        "AMD": ["amd", "advanced micro"],
+        "NVDA": ["nvda", "nvidia", "엔비디아"],
+        "ORCL": ["orcl", "oracle", "오라클"],
+        "PWR": ["pwr", "quanta", "콴타"],
+        "PG": ["procter", "p&g", "프록터"],
+        "KO": ["coca-cola", "coca cola", "코카콜라"],
+        "MCK": ["mck", "mckesson", "맥케슨"],
+        "CAH": ["cah", "cardinal health", "카디널"],
+        "COR": ["cor", "cencora", "센코라"],
+        "ANT": ["anthropic", "앤트로픽"],
+    }
+    PRIMARY_FILING_KWS = ("실적", "가이던스", "10-q", "10-k", "s-1", "8-k", "earnings", "guidance", "form 10", "분기 보고서")
+
+    def _cite_matches_ticker_primary(c: dict, ticker: str) -> bool:
+        if not isinstance(c, dict):
+            return False
+        grade = str(c.get("grade") or "").strip()
+        if grade and grade != "1차":
+            return False
+        if not grade and c.get("tier") != 1:
+            return False
+        blob = f"{c.get('source', '')} {c.get('title', '')}".lower()
+        if not any(kw in blob for kw in PRIMARY_FILING_KWS):
+            return False
+        tk_u = str(ticker).upper()
+        if re.search(rf"(?<![A-Za-z]){re.escape(tk_u)}(?![A-Za-z])", f"{c.get('source', '')} {c.get('title', '')}"):
+            return True
+        aliases = TICKER_ALIASES.get(tk_u, [])
+        return any(al in blob for al in aliases)
+
+    basket_owners = {}
+    for p in pbs:
+        pid = p.get("id") or ""
+        for ax_idx, ax in enumerate(p.get("long_axes") or []):
+            if not isinstance(ax, dict):
+                continue
+            aid = ax.get("axis_id") or f"axis[{ax_idx}]"
+            ev_ids = ax.get("evidence") or []
+            ev_cites = [cite_by_id[eid] for eid in ev_ids if eid in cite_by_id]
+            for tk in (ax.get("basket") or []):
+                tk_u = str(tk).upper().strip()
+                if not tk_u:
+                    continue
+                basket_owners.setdefault(tk_u, set()).add(pid)
+                if cite_by_id:
+                    if not any(_cite_matches_ticker_primary(c, tk_u) for c in ev_cites):
+                        fails.append({
+                            "check": "Q1",
+                            "field": f"playbooks[{pid}].long_axes[{aid}].basket",
+                            "sentence": "",
+                            "reason": f"{pid}.{aid} 바구니 종목 {tk_u}에 대응하는 1차 실적·10-Q·가이던스 출처가 evidence({ev_ids})에 없어요",
+                        })
+
+    for tk_u, owners in sorted(basket_owners.items()):
+        if len(owners) > 1:
+            fails.append({
+                "check": "Q1",
+                "field": "playbooks.long_axes.basket",
+                "sentence": "",
+                "reason": f"종목 {tk_u}가 서로 다른 플레이북({', '.join(sorted(owners))})의 long_axes 바구니에 동시에 들어 있어요",
+            })
 
     return fails
 

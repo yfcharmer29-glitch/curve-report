@@ -1768,3 +1768,13 @@ body.tv-focus .tv-stage .chart-wrap { min-height: 0 !important; }
 .rb-row.lag .rb-fill { background: var(--down); }
 .rb-row.bench .rb-fill { background: var(--muted); }
 .rb-val { text-align: right; }
+
+/* ---- 분기 전망 저널 에디션 카드 & 하단 기준선 서랍 (2026-12-12) ---- */
+.q-card-axes { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
+.q-card-axes-lbl { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 0.2px; }
+.q-card-axis-item { display: flex; flex-direction: column; gap: 4px; }
+.q-card-axis-name { font-size: 12.5px; font-weight: 600; color: var(--text); }
+.q-tech-drawer-body { padding: 8px 4px 4px; display: flex; flex-direction: column; gap: 14px; }
+.q-drawer-pb { padding: 12px 14px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; }
+.q-drawer-pb-hd { font-size: 13.5px; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+
