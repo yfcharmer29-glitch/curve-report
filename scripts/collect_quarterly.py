@@ -286,6 +286,9 @@ def refresh_quarterly_fundamentals(target_equities: list, bars_map: dict, equity
     for sym, fd in refreshed.items():
         if sym not in merged:
             merged[sym] = fd
+    missing_q_warns = collect_weekly.detect_missing_latest_quarters(merged, equity_asof)
+    for w in missing_q_warns:
+        print(f"  [경고 · 최신 분기 누락 의심] {w['ticker']}: {w['reason']}")
     return merged, refreshed, need_fetch
 
 

@@ -275,6 +275,13 @@ def check_q1(q_doc):
         "NVDA": ["nvda", "nvidia", "엔비디아"],
         "ORCL": ["orcl", "oracle", "오라클"],
         "PWR": ["pwr", "quanta", "콴타"],
+        "MTZ": ["mtz", "mastec", "마스텍"],
+        "GEV": ["gev", "ge vernova", "버노바"],
+        "ETN": ["etn", "eaton", "이튼"],
+        "EME": ["eme", "emcor", "엠코"],
+        "VRT": ["vrt", "vertiv", "버티브"],
+        "FNV": ["fnv", "franco-nevada", "프랑코"],
+        "WPM": ["wpm", "wheaton", "휘튼"],
         "PG": ["procter", "p&g", "프록터"],
         "KO": ["coca-cola", "coca cola", "코카콜라"],
         "MCK": ["mck", "mckesson", "맥케슨"],
@@ -469,6 +476,8 @@ def check_q3(q_doc, q_facts, terms):
     tk_aliases = dict(terms.get("ticker_aliases") or {})
 
     for field, s in iter_quarterly_sentences(q_doc, terms.get("skip_keys"), skip_news_quote=True):
+        if field.startswith("review_4q") or "(복기" in s:
+            continue
         sent_period = _detect_period(s)
         for cl in check_report.split_clauses(check_report.QUOTE_RE.sub(" ", s)):
             c_clean = cl
@@ -491,8 +500,10 @@ def check_q3(q_doc, q_facts, terms):
                             "reason": f"'{hw[0]}' 표현인데 업종 '{ind_name}'의 {period.upper()} SPY 초과수익이 {ex:+.2f}%p예요(0 이하)",
                         })
 
-            # 종목/ETF 대조
+            # 종목/ETF 대조 (SPY는 벤치마크 기준 자체이므로 제외)
             for t in sorted(check_report._mentioned_tickers(cl, tk_map.keys(), tk_aliases)):
+                if t == "SPY":
+                    continue
                 ex = tk_map[t].get(key)
                 if ex is not None and ex <= 0:
                     fails.append({

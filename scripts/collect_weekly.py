@@ -300,7 +300,7 @@ def fetch_tradingview_scanner(spy_1m_pct: float = 0.0) -> dict:
 
 
 NON_CALENDAR_FY_END_MONTH = {
-    "PANW": 7, "NVDA": 1, "CRWD": 1, "OKTA": 1, "CRM": 1, "WMT": 1, "DELL": 1, "SNOW": 1,
+    "PANW": 7, "NVDA": 1, "CRWD": 1, "OKTA": 1, "SAIL": 1, "CRM": 1, "WMT": 1, "DELL": 1, "SNOW": 1,
     "AVGO": 10, "ADI": 10, "SNPS": 10, "HPE": 10, "MU": 8, "COST": 8,
     "ORCL": 5, "MCK": 3, "CAH": 6, "PG": 6, "MSFT": 6, "AAPL": 9, "ADBE": 11, "ZS": 7,
 }
@@ -324,16 +324,22 @@ def compute_fiscal_metadata(ticker: str, period_ends: list, periods: list = None
     f_full, f_short = [], []
     for idx, d in enumerate(pends):
         y, m = int(d[:4]), int(d[5:7])
+        day = int(d[8:10]) if len(d) >= 10 else 28
+        # 52/53주 회계 달력 보정 (예: AVGO 2026-11-01은 10월 말 결산 FY26 Q4)
+        eff_y, eff_m = y, m
+        if day <= 6:
+            eff_m = 12 if m == 1 else m - 1
+            eff_y = y - 1 if m == 1 else y
         if fy_end is not None:
-            fy = y if m <= fy_end else (y + 1)
-            m_after = (m - fy_end - 1) % 12 + 1
+            fy = eff_y if eff_m <= fy_end else (eff_y + 1)
+            m_after = (eff_m - fy_end - 1) % 12 + 1
             fq = max(1, min(4, (m_after + 1) // 3))
-            f_full.append(f"FY{str(fy)[2:]} {fq}분기 · {m}월 결산")
-            f_short.append(f"FY{str(fy)[2:]}Q{fq}({m}월)")
+            f_full.append(f"FY{str(fy)[2:]} {fq}분기 · {eff_m}월 결산")
+            f_short.append(f"FY{str(fy)[2:]}Q{fq}({eff_m}월)")
         else:
-            pl = (periods[idx] if periods and idx < len(periods) else f"{str(y)[2:]}Q{(m - 1)//3 + 1}")
-            f_full.append(f"{pl} · {m}월 결산")
-            f_short.append(f"{pl}({m}월)")
+            pl = (periods[idx] if periods and idx < len(periods) else f"{str(eff_y)[2:]}Q{(eff_m - 1)//3 + 1}")
+            f_full.append(f"{pl} · {eff_m}월 결산")
+            f_short.append(f"{pl}({eff_m}월)")
     return {
         "non_calendar_fy": True,
         "fy_end_month": fy_end,
@@ -341,6 +347,36 @@ def compute_fiscal_metadata(ticker: str, period_ends: list, periods: list = None
         "fiscal_short_periods": f_short,
         "latest_fiscal_label": f_full[-1] if f_full else None,
     }
+
+
+def detect_missing_latest_quarters(fds_map: dict, asof: str) -> list:
+    """수집 시 최신 실적 발표일 대비 period_end 누락 의심 종목을 자동 감지해 경고를 남겨요 (2-4 확장)."""
+    warns = []
+    try:
+        d_asof = dt.date.fromisoformat(str(asof)[:10])
+    except Exception:
+        return warns
+    for tk, fd in sorted((fds_map or {}).items()):
+        if not isinstance(fd, dict) or tk in ("SMH", "IGV", "SPY", "QQQ"):
+            continue
+        pends = [str(x)[:10] for x in (fd.get("period_end") or []) if x]
+        if not pends:
+            continue
+        try:
+            d_last = dt.date.fromisoformat(pends[-1])
+        except Exception:
+            continue
+        gap_days = (d_asof - d_last).days
+        # 직전 결산일로부터 125일 이상 지났는데 다음 분기가 없으면 최신 실적 보도자료(8-K) 누락 의심 경고
+        if gap_days >= 125:
+            warns.append({
+                "ticker": tk,
+                "last_period_end": pends[-1],
+                "asof": str(asof)[:10],
+                "gap_days": gap_days,
+                "reason": f"마지막 결산일({pends[-1]}) 이후 {gap_days}일 경과 — 최신 분기 보도자료(8-K Exhibit 99.1) 누락 여부를 확인하세요",
+            })
+    return warns
 
 
 def fetch_ticker_fundamentals(ticker: str, bars: list = None, scanner_row: dict = None, asof: str = None) -> dict:

@@ -538,7 +538,7 @@
           return `
             <div class="counter-box">
               <div class="counter-title">${esc(blk.title || '반대로 볼 수도 있어요')}</div>
-              <p>${rt(blk.text)}</p>
+              <p>${rt(blk.text || blk.body || '')}</p>
             </div>`;
         }
         return `
@@ -893,7 +893,7 @@
         return `
           <aside class="qv-filing">
             <div class="qv-fl-hd">
-              <div><span class="chip">공시 발췌</span> <b>${esc(blk.doc || '')}</b></div>
+              <div><span class="chip">공시 발췌</span> <b>${esc(blk.doc || blk.source || blk.title || '')}</b></div>
               <span class="muted small tnum">${esc(blk.date || '')}${fmtCiteSups(blk.cite, fnPrefix)}</span>
             </div>
             ${rows.length ? `

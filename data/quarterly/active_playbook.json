@@ -1,11 +1,11 @@
 {
-  "enabled": true,
+  "enabled": false,
   "quarter": "2027-Q1",
   "revision": "v1",
-  "status": "published",
+  "status": "draft",
   "published_at": "2026-12-12",
   "active_id": "BASE",
-  "lock_sha256": "6f2d3a0f7d0f02a49c52b6cc10db56a2039bfeb3966ce7ce179cd30cc85a9b76",
+  "lock_sha256": null,
   "playbooks_state": {
     "BASE": "ACTIVE",
     "PIVOT": "STANDBY",

@@ -320,16 +320,45 @@ def _remap_footnotes_in_node(node, id_map: dict):
     if not id_map:
         return node
     if isinstance(node, str):
-        return re.sub(r"\[(\d+)\]", lambda m: f"[{id_map.get(int(m.group(1)), int(m.group(1)))}]", node)
+        def _rep(m):
+            key = m.group(1)
+            if key in id_map:
+                return f"[{id_map[key]}]"
+            try:
+                old = int(key)
+                return f"[{id_map[old]}]" if old in id_map else m.group(0)
+            except Exception:
+                return m.group(0)
+        return re.sub(r"\[([A-Za-z0-9_-]+)\]", _rep, node)
     if isinstance(node, list):
         return [_remap_footnotes_in_node(x, id_map) for x in node]
     if isinstance(node, dict):
         out = {}
+        is_filing = node.get("type") == "filing_excerpt"
         for k, v in node.items():
             if k in ("id", "symbol", "as_of_date", "type", "act"):
                 out[k] = v
-            elif k == "evidence" and isinstance(v, list):
-                out[k] = [id_map.get(x, x) if isinstance(x, int) else _remap_footnotes_in_node(x, id_map) for x in v]
+            elif k in ("evidence", "cite", "cites", "belief_cite", "outcome_cite", "citations", "primary_citation"):
+                if isinstance(v, (int, str)) and v in id_map:
+                    out[k] = id_map[v]
+                elif isinstance(v, list):
+                    out[k] = [id_map[x] if (isinstance(x, (int, str)) and x in id_map) else _remap_footnotes_in_node(x, id_map) for x in v]
+                else:
+                    out[k] = _remap_footnotes_in_node(v, id_map)
+            elif is_filing and k == "rows" and isinstance(v, list):
+                new_rows = []
+                for row in v:
+                    if isinstance(row, list) and len(row) > 3:
+                        nr = list(row)
+                        c4 = nr[3]
+                        if isinstance(c4, (int, str)) and c4 in id_map:
+                            nr[3] = id_map[c4]
+                        elif isinstance(c4, list):
+                            nr[3] = [id_map[x] if (isinstance(x, (int, str)) and x in id_map) else x for x in c4]
+                        new_rows.append(nr)
+                    else:
+                        new_rows.append(_remap_footnotes_in_node(row, id_map))
+                out[k] = new_rows
             else:
                 out[k] = _remap_footnotes_in_node(v, id_map)
         return out
@@ -1446,7 +1475,10 @@ def _merge_v23_outputs(quarter: str, facts_doc: dict, review_1b: dict, judge_2c:
     sig_to_id = {}
 
     def _reg_cite(c: dict) -> int:
-        sig = _citation_signature(c)
+        src_n = re.sub(r"\s+", " ", str(c.get("source") or "").strip().lower())
+        dt_n = str(c.get("date") or "").strip()[:10]
+        ttl_n = re.sub(r"\s+", " ", str(c.get("title") or "").strip().lower())[:44]
+        sig = f"{src_n}|{dt_n}|{ttl_n}"
         if sig in sig_to_id:
             return sig_to_id[sig]
         nid = len(clean_cites) + 1
@@ -1461,25 +1493,52 @@ def _merge_v23_outputs(quarter: str, facts_doc: dict, review_1b: dict, judge_2c:
         mp = {}
         for idx, c in enumerate((doc or {}).get("citations") or [], start=1):
             if isinstance(c, dict):
-                mp[int(c.get("id") or idx)] = _reg_cite(c)
+                raw_id = c.get("id")
+                nid = _reg_cite(c)
+                if raw_id is not None:
+                    mp[raw_id] = nid
+                    mp[str(raw_id)] = nid
+                    try:
+                        mp[int(raw_id)] = nid
+                    except Exception:
+                        pass
+                else:
+                    mp[idx] = nid
         return mp
 
     m_rev = _map_stage(review_1b)
     m_j = _map_stage(judge_2c)
-    m_3a = _map_stage(acts_3a)
-    m_3c = _map_stage(acts_3c)
+    m_3a = {**m_j, **_map_stage(acts_3a)}
+    m_3c = {**m_j, **_map_stage(acts_3c)}
     playbooks = _remap_footnotes_in_node(playbooks, m_j)
 
     blocks = []
     blocks.extend(_normalize_story_blocks(_remap_footnotes_in_node((review_1b or {}).get("story_blocks") or [], m_rev), facts_doc=facts_doc))
     blocks.extend(_normalize_story_blocks(_remap_footnotes_in_node((acts_3a or {}).get("story_blocks") or [], m_3a), facts_doc=facts_doc))
     for tk, d_doc in (dissections_3b or {}).items():
-        m_d = _map_stage(d_doc)
-        d_blks = _normalize_story_blocks(_remap_footnotes_in_node((d_doc or {}).get("story_blocks") or [], m_d), facts_doc=facts_doc)
-        for b in d_blks:
-            if isinstance(b, dict):
-                b.setdefault("dissection_ticker", tk)
-        blocks.extend(d_blks)
+        m_d = {**m_j, **_map_stage(d_doc)}
+        raw_in = (d_doc or {}).get("story_blocks") or []
+        pre_expanded = []
+        for b in raw_in:
+            if not isinstance(b, dict):
+                continue
+            if b.get("type") == "filing_excerpt" and isinstance(b.get("excerpts"), list) and b["excerpts"]:
+                for ex_i, sub in enumerate(b["excerpts"]):
+                    if isinstance(sub, dict):
+                        nb = dict(sub)
+                        nb["type"] = "filing_excerpt"
+                        nb["dissection_ticker"] = tk
+                        if b.get("section"):
+                            nb.setdefault("section", b["section"])
+                        if ex_i == 0 and b.get("title") and not nb.get("title"):
+                            nb["title"] = b["title"]
+                        pre_expanded.append(nb)
+                continue
+            nb = dict(b)
+            nb.setdefault("dissection_ticker", tk)
+            pre_expanded.append(nb)
+        expanded_d_blks = _normalize_story_blocks(_remap_footnotes_in_node(pre_expanded, m_d), facts_doc=facts_doc)
+        blocks.extend(expanded_d_blks)
     blocks.extend(_normalize_story_blocks(_remap_footnotes_in_node((acts_3c or {}).get("story_blocks") or [], m_3c), facts_doc=facts_doc))
 
     # 08막 달력 & 변수 대응표 (Python 병합)
@@ -1494,25 +1553,187 @@ def _merge_v23_outputs(quarter: str, facts_doc: dict, review_1b: dict, judge_2c:
     tmp_doc = {"playbooks": playbooks}
     bars_map = {}
     bundle_p = os.path.join(ROOT, "app", "data", "sample_bundle.js")
+    wb4y_p = os.path.join(ROOT, "app", "data", "workbench_bars_4y.json")
+    bundle_obj = {}
     if os.path.exists(bundle_p):
         raw_b = open(bundle_p, "r", encoding="utf-8").read()
         mb = re.search(r"window\.CR_SAMPLE\s*=\s*(\{.*\})\s*;?\s*$", raw_b, re.S)
         if mb:
-            bars_map = json.loads(mb.group(1)).get("BARS") or {}
+            bundle_obj = json.loads(mb.group(1))
+            bars_map.update(bundle_obj.get("BARS") or {})
+    if os.path.exists(wb4y_p):
+        wb = load_json(wb4y_p, {})
+        for sym, rows in (wb.get("bars") or wb or {}).items():
+            if isinstance(rows, list) and rows and isinstance(rows[0], list):
+                conv = [{"time": r[0], "open": r[1], "high": r[2], "low": r[3], "close": r[4], "volume": r[5] if len(r) > 5 else 0} for r in rows]
+                if len(conv) >= len(bars_map.get(sym) or []):
+                    bars_map[sym] = conv
+
+    def _flatten_rebut_field(val):
+        if isinstance(val, str):
+            return val
+        if isinstance(val, dict):
+            parts = []
+            for k in ("title", "text", "body", "summary"):
+                if val.get(k):
+                    parts.append(str(val[k]).strip())
+            if val.get("new_evidence"):
+                ne = val["new_evidence"]
+                if isinstance(ne, list):
+                    parts.append(" ".join(str(x).strip() for x in ne if x))
+                else:
+                    parts.append(str(ne).strip())
+            cites = val.get("cite") or val.get("cites")
+            c_str = ""
+            if isinstance(cites, list):
+                c_str = "".join(f"[{x}]" for x in cites if x is not None)
+            elif cites is not None:
+                c_str = f"[{cites}]"
+            joined = " ".join(p for p in parts if p)
+            return f"{joined}{c_str}" if (joined and c_str and c_str not in joined) else joined
+        if isinstance(val, list):
+            parts = []
+            for it in val:
+                if isinstance(it, dict):
+                    parts.append(_flatten_rebut_field(it))
+                elif it:
+                    parts.append(str(it))
+            return " ".join(p for p in parts if p)
+        return str(val or "")
 
     for b in blocks:
         if not isinstance(b, dict):
             continue
-        if b.get("type") == "rule_line":
-            b["text"] = qe.format_rule_line(tmp_doc, b.get("playbook_id", ""), b.get("kind", "kill"))
-        elif b.get("type") == "earnings_track":
-            tk = str(b.get("ticker") or "").upper()
+        bt = b.get("type")
+        if bt == "rule_line":
+            pb_id = b.get("playbook_id") or b.get("playbook") or ""
+            rk = b.get("kind") or b.get("rule") or "kill"
+            b["playbook_id"] = pb_id
+            b["kind"] = rk
+            b["text"] = qe.format_rule_line(tmp_doc, pb_id, rk)
+        elif bt == "earnings_track":
+            if not b.get("reports") and isinstance(b.get("quarters"), list):
+                b["reports"] = b.pop("quarters")
+            if not b.get("peers"):
+                lifted = []
+                for r in (b.get("reports") or []):
+                    for p in (r.get("peers") or []):
+                        if p and p not in lifted:
+                            lifted.append(p)
+                if lifted:
+                    b["peers"] = lifted
+            tk = str(b.get("ticker") or b.get("dissection_ticker") or "").upper()
             for r in (b.get("reports") or []):
                 if r.get("date") and tk in bars_map and "SPY" in bars_map:
                     rx = qe.compute_earnings_reaction(tk, str(r["date"]), r.get("timing") or "AMC", bars_map)
                     if rx.get("ex_spy_pp") is not None:
                         r["reaction_ex_spy"] = rx["ex_spy_pp"]
                         r["timing"] = rx["timing"]
+        elif bt == "cash_clock":
+            if not b.get("rows") and (isinstance(b.get("in"), list) or isinstance(b.get("out"), list)):
+                tk = str(b.get("ticker") or b.get("dissection_ticker") or "").upper()
+                def _norm_lane(arr):
+                    out_l = []
+                    for it in (arr or []):
+                        if isinstance(it, dict):
+                            out_l.append({
+                                "t": str(it.get("t") or ""),
+                                "amt": str(it.get("amt") or it.get("value") or it.get("note") or ""),
+                                "label": str(it.get("label") or ""),
+                                "cite": it.get("cite"),
+                            })
+                    return out_l
+                b["rows"] = [{"ticker": tk, "in": _norm_lane(b.get("in")), "out": _norm_lane(b.get("out"))}]
+        elif bt == "supply_map":
+            if not b.get("tiers") and isinstance(b.get("nodes"), list):
+                groups = {}
+                order = []
+                LAYER_LABELS = {
+                    "upstream": "원자재 · 부품 공급", "input": "원자재 · 기초 입력",
+                    "peer": "인접 발전 · 시공 축", "core": "핵심 병목 · 제조",
+                    "bottleneck": "핵심 병목", "downstream": "고객 · 데이터센터 · 전력망",
+                    "output": "최종 수요처", "end": "최종 수요 · 데이터센터",
+                }
+                for n in b["nodes"]:
+                    if not isinstance(n, dict):
+                        continue
+                    lk = str(n.get("layer") or n.get("role") or "core").lower()
+                    if lk not in groups:
+                        groups[lk] = []
+                        order.append(lk)
+                    groups[lk].append({
+                        "ticker": n.get("ticker") or "",
+                        "label": n.get("label") or "",
+                        "note": n.get("note") or n.get("detail") or "",
+                        "bottleneck": bool(n.get("bottleneck") or lk == "bottleneck"),
+                        "cite": n.get("cite"),
+                    })
+                b["tiers"] = [{"name": LAYER_LABELS.get(k, k), "nodes": groups[k]} for k in order]
+        elif bt == "est_vs_price":
+            if not b.get("ticker") and b.get("dissection_ticker"):
+                b["ticker"] = b["dissection_ticker"]
+        elif bt == "filing_excerpt":
+            if not b.get("doc"):
+                b["doc"] = b.get("source") or b.get("title") or ""
+        elif bt == "rel_bars":
+            if not b.get("symbols") and isinstance(b.get("items"), list):
+                b["symbols"] = [it.get("symbol") for it in b["items"] if isinstance(it, dict) and it.get("symbol")]
+        elif bt == "callout":
+            if b.get("variant") == "rebuttal":
+                b["counter_evidence"] = _flatten_rebut_field(b.get("counter_evidence"))
+                b["rebuttal"] = _flatten_rebut_field(b.get("rebuttal"))
+                b["break_trigger"] = _flatten_rebut_field(b.get("break_trigger"))
+            elif not b.get("text") and b.get("body"):
+                b["text"] = str(b["body"])
+        elif bt == "quarter_calendar":
+            for ev in (b.get("events") or []):
+                if isinstance(ev, dict):
+                    if not ev.get("name") and ev.get("event"):
+                        ev["name"] = ev["event"]
+                    if not ev.get("tests") and ev.get("playbooks"):
+                        ev["tests"] = ev["playbooks"]
+                    if not ev.get("note") and ev.get("date_type"):
+                        ev["note"] = ev["date_type"]
+        elif bt == "event_table":
+            norm_rows = []
+            for r in (b.get("rows") or []):
+                if isinstance(r, dict) and "trigger" not in r and "what" in r:
+                    exp = r.get("expect") or {}
+                    leans = " / ".join(f"{k}: {v}" for k, v in exp.items()) if isinstance(exp, dict) else str(exp)
+                    norm_rows.append({
+                        "trigger": f"{r.get('date', '')} · {r.get('what', '')}".strip(" ·"),
+                        "leans": leans,
+                        "impact": r.get("why") or "",
+                        "watch": ", ".join(r.get("ids") or []) if r.get("ids") else "1차 공시·발표치 확인",
+                    })
+                else:
+                    norm_rows.append(r)
+            b["rows"] = norm_rows
+        elif bt == "reaction_map":
+            # 실제 12/11 ticker_rel_perf + 1차 공시 확정 수주·청구액·가이던스 성장률 기반 비교군 산점도
+            rel_all = facts_doc.get("ticker_rel_perf") or {}
+            dtk = str(b.get("dissection_ticker") or "").upper()
+            cand_x = [
+                ("GEV", 31.2),   # 수주잔고 연초비 $150.2B->$197B (+31.2%)
+                ("ETN", 46.0),   # Electrical 전체 수주잔고 YoY (+46.0%)
+                ("PWR", 44.8),   # 수주잔고 연초비 $43.98B->$63.7B (+44.8%)
+                ("FTNT", 29.0),  # Q3 청구액 YoY (+29.0%, 매출 +20.5%)
+                ("CRWD", 27.0),  # FY27 Q3 Ending ARR YoY (+27.0%)
+                ("PANW", 26.5),  # FY27 연간 매출 가이던스 중앙값 YoY (+26.5%)
+            ]
+            b["x_label"] = "1차 공시 핵심 선행지표 성장률 (수주잔고·청구액·ARR·연간 가이던스, %)"
+            b["y_label"] = "3개월 SPY 대비 초과수익 (%p · 12/11 마감)"
+            b["items"] = [t for t, _ in cand_x]
+            b["points"] = [
+                {"ticker": t, "x": xv, "y": float(rel_all[t]["ex_spy_3m"])}
+                for t, xv in cand_x if t in rel_all and rel_all[t].get("ex_spy_3m") is not None
+            ]
+            b["highlight"] = [dtk] if dtk in ("GEV", "ETN") else ["GEV", "ETN"]
+            b["used_fallback"] = True
+            b["fallback_note"] = "컨센서스 추정치 60일 이력 누적 전이라 가로축은 1차 공시 선행지표(수주잔고·청구액·ARR·연간 가이던스 성장률, 중앙값 +30.1%), 세로축은 12/11 마감 3개월 SPY 초과수익(중앙값 +4.38%p)으로 그렸어요."
+            # 원시 내부 코드가 남은 임시 rows가 있으면 제거해 표/출처 충돌 방지
+            b.pop("rows", None)
+            b.pop("columns", None)
 
     meta = dict((judge_2c or {}).get("meta") or {})
     meta["quarter"] = quarter
@@ -1524,12 +1745,17 @@ def _merge_v23_outputs(quarter: str, facts_doc: dict, review_1b: dict, judge_2c:
     meta.setdefault("draft_asof", facts_doc.get("market_date") or dt.date.today().isoformat())
     meta.setdefault("superseded", list(((revise_base or {}).get("meta") or {}).get("superseded") or []))
 
-    return {
+    merged_doc = {
         "meta": meta,
         "macro_regime_snapshot": facts_doc.get("macro_regime_snapshot") or {},
         "playbooks": playbooks,
         "redteam_estimate": (redteam_2b or {}).get("redteam_estimate") or {},
-        "review_4q": (review_1b or {}).get("review_4q") or {},
+        "review_4q": _remap_footnotes_in_node((review_1b or {}).get("review_4q") or {}, m_rev),
+        "candidate_table": _remap_footnotes_in_node((judge_2c or {}).get("candidate_table") or [], m_j),
+        "dissection_targets": _remap_footnotes_in_node(list((judge_2c or {}).get("dissection_targets") or []), m_j),
+        "dissection_one_liners": _remap_footnotes_in_node((judge_2c or {}).get("dissection_one_liners") or [], m_j),
+        "big_predictions": _remap_footnotes_in_node((judge_2c or {}).get("big_predictions") or [], m_j),
+        "slowdown_proposal_reason": _remap_footnotes_in_node((judge_2c or {}).get("slowdown_proposal_reason") or "", m_j),
         "dissections": [
             {"ticker": tk, "sections": (d_doc or {}).get("sections") or {}}
             for tk, d_doc in (dissections_3b or {}).items()
@@ -1540,6 +1766,26 @@ def _merge_v23_outputs(quarter: str, facts_doc: dict, review_1b: dict, judge_2c:
         "writer_model": "opus",
         "writer_generated_at": dt.datetime.now().isoformat(timespec="seconds"),
     }
+    # visual_snapshot 자동 첨부 (Q4 · Q9 · Q11 · Q14 및 자체 완결 렌더링용)
+    try:
+        facts_daily = load_json(os.path.join(DATA_DIR, "facts.json"), {})
+        fred_map = qe.load_fred_map(facts_daily, bundle_p)
+        all_fds = dict((bundle_obj.get("FACTS_STATIC") or {}).get("fundamentals") or {})
+        all_fds.update(facts_doc.get("fundamentals") or {})
+        est_hist = load_json(os.path.join(DATA_DIR, "est_hist.json"), {})
+        merged_doc["visual_snapshot"] = qe.build_visual_snapshot(
+            merged_doc,
+            facts_doc,
+            bars_map=bars_map,
+            fundamentals_map=all_fds,
+            ratesens_doc=(facts_daily.get("visual_data") or {}).get("ratesens") or facts_daily.get("ratesens"),
+            fred_map=fred_map,
+            estimates_map=est_hist,
+            asof=meta.get("draft_asof") or facts_doc.get("market_date"),
+        )
+    except Exception as _e:
+        print(f"  [경고] visual_snapshot 빌드 생략: {_e}", flush=True)
+    return merged_doc
 
 
 def run_quarterly_v23_pipeline(
@@ -1592,22 +1838,73 @@ def run_quarterly_v23_pipeline(
     review_1b = store.load_step("1b") if store.has_step("1b") else None
     if _want("1b"):
         p_1b = (
-            f"당신은 분기 전망 v2.3의 [1b 복기 세션(Opus R)]입니다. 아직 판정과 베팅이 정해지지 않았습니다.\n"
-            f"최근 4개 분기 복기 카드 4장(1~5·7칸), quarter_strip, leadership_heatmap, belief_vs_outcome 블록과 citations(date 필수)를 순수 JSON으로만 반환하세요.\n"
-            f"## 4분기 스냅샷\n{json.dumps(facts_doc.get('quarters') or [], ensure_ascii=False)}\n"
-            f"## 복기 조사 메모\n{review_md}\n"
+            "당신은 분기 전망 v2.3의 [1b 복기 세션(Opus R)]입니다. 아직 판정과 베팅이 전혀 정해지지 않았습니다.\n"
+            "반드시 설명 없이 순수 JSON 객체 하나만 출력하세요.\n"
+            "## 필수 출력 JSON 구조\n"
+            '{\n'
+            '  "review_4q": {\n'
+            '    "quarters": [ /* 2026-Q1, 2026-Q2, 2026-Q3, 2026-Q4 4장 모두 균등 분량·출처 */\n'
+            '      {"q":"2026-Q1","belief":"...","belief_cite":[1],"outcome":"...","why":"...","gap":"...","flow":"...","our_report":"(Q4만 기재, 나머지는 빈 문자열)","implication":"..."}\n'
+            '    ],\n'
+            '    "patterns": ["네 분기에 되풀이된 패턴 2~3개"],\n'
+            '    "same_vs_diff": [["구분","그때(2026 Q1~Q3)","지금(2026 Q4 12/11)"]]\n'
+            '  },\n'
+            '  "story_blocks": [\n'
+            '    {"type":"heading","kicker":"00","text":"지난 네 분기 복기"},\n'
+            '    {"type":"claim","text":"네 분기를 관통하는 핵심 결론 1~2문장"},\n'
+            '    {"type":"quarter_strip","title":"2026년 최근 네 분기 시장 숫자","quarters":[\n'
+            '      {"q":"2026-Q1","line":"한 줄 요약","cite":[1],"metrics":[{"name":"SPY","fact":"quarters.2026-Q1.indices.SPY.ret","unit":"%"},{"name":"SMH","fact":"quarters.2026-Q1.indices.SMH.ret","unit":"%"},{"name":"IGV","fact":"quarters.2026-Q1.indices.IGV.ret","unit":"%"}]}\n'
+            '      /* 4분기 모두, metrics의 모든 숫자는 반드시 visual_snapshot의 fact 경로(quarters.2026-Qn.indices.XXX.ret 등)만 사용! */\n'
+            '    ],"caption":"그림이 보여 주는 주장 1~2문장"},\n'
+            '    {"type":"leadership_heatmap","title":"섹터·스타일 분기별 SPY 대비 초과수익 열지도","rows":["XLK","XLF","XLE","XLI","XLV","XLP","SMH","IGV"],"quarters":["2026-Q1","2026-Q2","2026-Q3","2026-Q4"],"caption":"주장 1~2문장"},\n'
+            '    {"type":"belief_vs_outcome","title":"분기별 시장이 믿은 것 vs 실제 결과","rows":[\n'
+            '      {"q":"2026-Q1","belief":"...","belief_cite":[1],"outcome":"...","outcome_fact":"quarters.2026-Q1.indices.SPY.ret","outcome_cite":[2],"gap":"..."}\n'
+            '      /* 4분기 모두! belief_cite의 출처 date는 반드시 그 분기 시작일 -30일 ~ +21일 이내! */\n'
+            '    ],"caption":"주장 1~2문장"},\n'
+            '    {"type":"paragraph","text":"네 분기 되풀이 패턴과 우리 4분기 채점 기록(적중률 80%, 5건 중 4건, 표본 부족 · 참고용) 요약 (4문장 안팎)"},\n'
+            '    {"type":"data_table","kind":"custom","title":"그때와 지금의 같은 점 · 다른 점","columns":["비교 축","지난 분기들(Q1~Q3)","지금(Q4 · 12/11 기준)"],"rows":[...],"caption":"주장 1~2문장"}\n'
+            '  ],\n'
+            '  "citations": [{"id":1,"grade":"기관","tier":1,"source":"...","title":"...","date":"YYYY-MM-DD"}]\n'
+            '}\n'
+            "## 절대 규칙 (Q2·Q4·Q7·Q13·C4)\n"
+            "- 밸류에이션 표현(싸다·비싸다·저평가·고평가·착각), 매매 지시, '사용자' 호칭, 도구 이름(Python·판정관·장부·스냅샷), 헤지 겹침 금지. 쉬운 한국어 '~요'체.\n"
+            "- HY OAS(3.76%)는 반드시 '(12/10 기준)' 날짜 꼬리표 병기(당일 표현과 혼용 금지).\n"
+            "- 모든 citations[]에 정확한 date(YYYY-MM-DD) 필수. 각 분기 belief_cite 출처의 date는 반드시 허용 창(Q1: 2025-12-02~2026-01-22, Q2: 2026-03-02~2026-04-22, Q3: 2026-06-01~2026-07-22, Q4: 2026-09-01~2026-10-22) 안이어야 함!\n"
+            f"## 4분기 스냅샷 확정 숫자 (quarters)\n{json.dumps(facts_doc.get('quarters') or [], ensure_ascii=False)}\n"
+            f"## 복기 조사 메모 (data/quarterly_review_4q.md)\n{review_md}\n"
         )
         review_1b = _run_step("1b", p_1b)
 
     # 2a: 판정 초안 (Opus A)
+    dossier_main_p = os.path.join(DATA_DIR, "quarterly_dossier.md")
+    dossier_main_md = load_text(dossier_main_p) if os.path.exists(dossier_main_p) else ""
+    dossiers_dir = os.path.join(DATA_DIR, "quarterly_dossier")
+    dossier_summaries = []
+    if os.path.isdir(dossiers_dir):
+        for fn in sorted(os.listdir(dossiers_dir)):
+            if fn.endswith(".md"):
+                dossier_summaries.append(f"### {fn}\n" + load_text(os.path.join(dossiers_dir, fn))[:4500])
+    dossiers_blob = "\n\n".join(dossier_summaries)
+
     judge_2a = store.load_step("2a") if store.has_step("2a") else None
     if _want("2a"):
         p_2a = (
-            f"당신은 분기 전망 v2.3의 [2a 판정 세션(Opus A)]입니다.\n"
-            f"네 갈래 플레이북(BASE·PIVOT·SLOWDOWN·STRESS), ACTIVE 후보, 해부 후보 4~6 → 2~3 선정표, 08막 변수 대응표 초안을 JSON으로 반환하세요.\n"
-            f"## 복기 요약\n{json.dumps(review_1b or {}, ensure_ascii=False)[:18000]}\n"
-            f"## 사실 데이터\n{json.dumps(facts_doc, ensure_ascii=False)[:22000]}\n"
-            f"## 뉴스·조사\n{news_md[:22000]}\n"
+            "당신은 분기 전망 v2.3의 [2a 판정 세션(Opus A)]입니다.\n"
+            "중요: 도구(파일 읽기·검색·명령 실행 등)를 절대 호출하지 마세요. 필요한 모든 자료가 아래에 포함돼 있습니다. 1턴 안에 설명 없이 오직 순수 JSON 객체 하나만 출력하세요.\n"
+            "## 임무\n"
+            "1. v1의 BASE·PIVOT·STRESS 기계 조건(kill_switch·activation_trigger·milestones)은 절대 바꾸지 말고 그대로 유지하세요.\n"
+            "2. 새 4번째 갈래 `SLOWDOWN`(경기가 식어 금리는 내리지만 신용은 나빠지는 길, role='SLOWDOWN', state='STANDBY')을 추가해 총 4개 플레이북(확률 합 100, ACTIVE는 확률 최고 1개, 동률 시 STRESS>SLOWDOWN>BASE>PIVOT)을 만드세요.\n"
+            "   - SLOWDOWN의 premise_tags는 ACTIVE(BASE)의 core_tags(['rates','credit']) 중 최소 1개에서 달라야 함(예: rates='RECESSION_EASING', credit='STRESS_WIDENING', ai_capex='PLATEAU_DIGEST', earnings='MARGIN_SQUEEZE', liquidity='NEUTRAL_FLAT').\n"
+            "   - SLOWDOWN의 long_axes 바구니 종목(예: FNV·WPM)은 다른 플레이북 바구니와 겹치면 안 되며(Q1), 반드시 citations[]에 1차 실적/10-Q 출처가 있어야 함.\n"
+            "3. 기업 해부 후보 6개(GEV·ETN·PWR·CRWD·AVGO·PANW)를 검토해 `candidate_table`(종목, 유형①~④, 반응 간극 숫자, 선정/탈락 이유)을 만들고, 최종 해부 대상 2~3개(`dissection_targets: [ticker,...]` 및 `dissection_one_liners`)를 뽑으세요.\n"
+            "   - 6-2 반응 간극 기준: 비교군 안에서 x(가이던스 상향폭/수주잔고 증가율/실적 가속) ≥ 중앙값 AND y(3M SPY 대비 %p) ≤ 중앙값인 종목만 '아직 반응하지 않았다'로 선정! (이미 3M +24.9%p 오른 PANW 등에 '아직 반응하지 않았다' 금지! 유형 ② 잠긴 수요 / ③ 비용 역전 / ④ 정책 지출은 정직하게 구분.)\n"
+            "4. 08막 `quarter_calendar`(2027-03-20 3월호 전까지)와 `event_table`(6~8줄: trigger, leans, impact, watch) 초안을 작성하세요.\n"
+            "## 필수 키: playbooks(4개), active_premise, candidate_table, dissection_targets, dissection_one_liners, quarter_calendar, event_table, watchlist_suggestions, citations(date 필수)\n"
+            f"## 기존 잠금 v1 playbooks (BASE·PIVOT·STRESS 조건 절대 불변)\n{json.dumps((revise_base or {}).get('playbooks') or [], ensure_ascii=False)}\n"
+            f"## 1b 복기 요약\n{json.dumps((review_1b or {}).get('review_4q') or {}, ensure_ascii=False)[:6000]}\n"
+            f"## 거시·상대수익 사실\n{json.dumps({k: facts_doc.get(k) for k in ('market_date','macro_regime_snapshot','top_layer_etf_rel')}, ensure_ascii=False)[:10000]}\n"
+            f"## 세상의 판 & 뉴스\n{dossier_main_md[:7000]}\n{news_md[:7000]}\n"
+            f"## 후보 기업별 심층 조사\n{dossiers_blob[:22000]}\n"
         )
         judge_2a = _run_step("2a", p_2a)
 
@@ -1617,13 +1914,21 @@ def run_quarterly_v23_pipeline(
         active_brief = {
             "active_premise": ((judge_2a or {}).get("active_premise") or {}),
             "dissection_one_liners": ((judge_2a or {}).get("dissection_one_liners") or []),
+            "dissection_targets": ((judge_2a or {}).get("dissection_targets") or []),
         }
         p_2b = (
-            f"당신은 분기 전망 v2.3의 [2b 레드팀 세션(Opus B)]입니다. A의 추론은 제공되지 않습니다.\n"
-            f"ACTIVE 반론 3개 이상, 해부 대상별 약세 논리(1차 출처), 대체 갈래 보강안, 위·아래 사전 부검, redteam_estimate를 JSON으로 반환하세요.\n"
+            "당신은 분기 전망 v2.3의 [2b 레드팀 세션(Opus B)]입니다. A의 추론과 확률은 비공개입니다.\n"
+            "중요: 도구(파일 읽기·검색·명령 실행 등)를 절대 호출하지 마세요. 필요한 모든 자료가 아래에 포함돼 있습니다. 1턴 안에 설명 없이 오직 순수 JSON 객체 하나만 출력하세요.\n"
+            "## 임무\n"
+            "1. ACTIVE 전제에 대한 1차 출처 기반 정면 반론 3개 이상(`counter_arguments[]`, 그중 1개는 해부 대상 전체를 동시에 흔드는 공통 위험 필수).\n"
+            "2. 해부 대상 종목별 약세 논리 1~2개(`bear_cases: {TICKER: [{title, counter_evidence, primary_source, date, cite_id}]}`) — 반드시 1차 공시·실적·리스크 요인 근거.\n"
+            "3. 위·아래 두 방향 사전 부검(`premortem_downside`, `premortem_upside`).\n"
+            "4. 독립 확률 추정(`redteam_estimate: {BASE, PIVOT, SLOWDOWN, STRESS}`, 합 100).\n"
+            "5. SLOWDOWN·PIVOT·STRESS 보강 의견(`alt_playbook_notes`).\n"
+            "6. 모든 citations[]에 date(YYYY-MM-DD) 필수.\n"
             f"## ACTIVE 전제 & 해부 주장 한 줄\n{json.dumps(active_brief, ensure_ascii=False)}\n"
-            f"## 복기 요약\n{json.dumps(review_1b or {}, ensure_ascii=False)[:12000]}\n"
-            f"## 뉴스·조사\n{news_md[:22000]}\n"
+            f"## 1b 복기 요약\n{json.dumps((review_1b or {}).get('review_4q') or {}, ensure_ascii=False)[:6000]}\n"
+            f"## 세상의 판 & 뉴스 & 후보 심층 조사\n{dossier_main_md[:7000]}\n{news_md[:7000]}\n{dossiers_blob[:20000]}\n"
         )
         redteam_2b = _run_step("2b", p_2b)
 
@@ -1631,14 +1936,28 @@ def run_quarterly_v23_pipeline(
     judge_2c = store.load_step("2c") if store.has_step("2c") else None
     if _want("2c"):
         p_2c = (
-            f"당신은 분기 전망 v2.3의 [2c 확정 세션(Opus A)]입니다.\n"
-            f"최종 확률(합 100), SLOWDOWN 조건 제안, 확정 해부 대상(dissection_targets: [ticker,...]), 08막 달력·변수 대응표를 JSON으로 반환하세요.\n"
-            f"{('## 기존 잠금 v1 조건(변경 금지)\n' + json.dumps((revise_base or {}).get('playbooks') or [], ensure_ascii=False) + '\n') if revise_base else ''}"
-            f"## 2a 초안\n{json.dumps(judge_2a or {}, ensure_ascii=False)[:18000]}\n"
+            "당신은 분기 전망 v2.3의 [2c 확정 세션(Opus A)]입니다.\n"
+            "중요: 도구(파일 읽기·검색·명령 실행 등)를 절대 호출하지 마세요. 필요한 모든 자료가 아래에 포함돼 있습니다. 1턴 안에 설명 없이 오직 순수 JSON 객체 하나만 출력하세요.\n"
+            "## 절대 준수\n"
+            "1. v1의 BASE·PIVOT·STRESS `kill_switch`·`activation_trigger`·`milestones` 값은 1글자도 바꾸지 말고 그대로 유지하세요!\n"
+            "2. 4개 플레이북(`BASE`·`PIVOT`·`SLOWDOWN`·`STRESS`) 최종 확률(합 100), ACTIVE(확률 최고 1개), SLOWDOWN 조건 제안(근거 포함 `slowdown_proposal_reason`), 최종 해부 대상 2~3개(`dissection_targets`), 확정 `candidate_table`, `quarter_calendar`(2027-03-20 3월호 전까지 일정), `event_table`(6~8줄), `big_predictions`(01막 큰 예측 1~3개), `meta` (`title`, `subtitle`)를 확정하세요.\n"
+            "3. 레드팀 추정과 15%p 넘게 다르면 `prob_gap_reason`에 사유를 적으세요.\n"
+            "4. 모든 플레이북 바구니 종목은 서로 겹치면 안 되며(Q1), 각 바구니 종목에 대응하는 1차 실적/10-Q/가이던스 출처가 `evidence[]`와 `citations[]`(date 필수)에 모두 있어야 합니다.\n"
+            f"## 기존 잠금 v1 playbooks (BASE·PIVOT·STRESS 조건 절대 불변)\n{json.dumps((revise_base or {}).get('playbooks') or [], ensure_ascii=False)}\n"
+            f"## 2a 초안\n{json.dumps(judge_2a or {}, ensure_ascii=False)[:20000]}\n"
             f"## 2b 레드팀\n{json.dumps(redteam_2b or {}, ensure_ascii=False)[:18000]}\n"
             f"{('## 사용자/감사 피드백\n' + fix_feedback + '\n') if fix_feedback else ''}"
         )
         judge_2c = _run_step("2c", p_2c)
+        # v1 잠금 조건 불변 강제 검증 (BASE·PIVOT·STRESS kill_switch/activation_trigger/milestones)
+        if revise_base and isinstance(judge_2c.get("playbooks"), list):
+            v1_by_id = {p["id"]: p for p in (revise_base.get("playbooks") or []) if isinstance(p, dict) and p.get("id")}
+            for pb in judge_2c["playbooks"]:
+                pid = pb.get("id")
+                if pid in v1_by_id:
+                    for lock_k in ("kill_switch", "activation_trigger", "milestones"):
+                        pb[lock_k] = copy.deepcopy(v1_by_id[pid].get(lock_k))
+            store.save_step("2c", judge_2c)
         if revise_base and allowed_changes_path:
             allowed_keys = load_json(allowed_changes_path, [])
             diff_res = compare_quarterly_revision(revise_base, judge_2c, allowed_keys)
@@ -1649,17 +1968,39 @@ def run_quarterly_v23_pipeline(
     acts_3a = store.load_step("3a") if store.has_step("3a") else None
     if _want("3a"):
         p_3a = (
-            f"당신은 분기 전망 v2.3의 [3a 집필 세션]입니다. 00막 연결 문장과 01~03막(단정형 베팅, causal_chain, macro_strip, reaction_map)을 JSON으로 작성하세요.\n"
-            f"## 확정 판정(2c)\n{json.dumps(judge_2c or {}, ensure_ascii=False)[:22000]}\n"
-            f"## 복기(1b)\n{json.dumps(review_1b or {}, ensure_ascii=False)[:12000]}\n"
+            "당신은 분기 전망 v2.3의 [3a 집필 세션]입니다. 레드팀 원문은 차단됩니다.\n"
+            "중요: 도구(파일 읽기·검색·명령 실행 등)를 절대 호출하지 마세요. 필요한 모든 자료가 아래에 포함돼 있습니다. 1턴 안에 설명 없이 오직 순수 JSON 객체 하나만 출력하세요.\n"
+            "## 작성 범위: 00막 복기→베팅 연결 문단 + 01막(우리의 베팅) + 02막(왜 지금 이 판인가) + 03막(시장이 믿는 것 vs 우리)\n"
+            "## 필수 구성\n"
+            "- 01막: 첫 문장은 단정형 베팅 + 숫자로 된 큰 예측 하나(`claim` 블록) + 대표 `causal_chain` + 복기 연결 꼬리표 `(복기 · 2026년 N분기)`와 그때와 지금의 다른 점 1줄.\n"
+            "- 02막: `causal_chain`(또는 거시 인과 문단), `macro_strip`(2~4개 ID: `us02y`,`hy_oas`,`net_liq`,`copper` 등), 섹터 ETF `data_table`(1M·3M 두 칸만!).\n"
+            "- 03막: 시장 vs 우리 간극 `data_table`(간극마다 '시장이 맞다면 시장은 무엇을 알고 있나' 필수!) + 비교군 `reaction_map`(items/points/highlight/used_fallback/fallback_note 필수!) + `rel_bars`(window는 반드시 `3m`!).\n"
+            "## 절대 규칙 (Q2·Q3·Q4·Q7·Q8·Q11·Q12·C4)\n"
+            "- 확률 숫자는 본문에 쓰지 말고 '우리는 이 길에 건다'처럼 단정형으로. 헤지 겹침 금지. 밸류에이션·매매지시 금지.\n"
+            "- 문단에 킬/승격 문턱 숫자(4.35, 4.45, 4.75, 480, 395 등)와 전환 동사('넘어가·접어·종료·승격')를 절대 함께 쓰지 말 것(Q12)! 대체 갈래 이야기는 06막 몫.\n"
+            "- HY OAS(3.76%)는 반드시 '(12/10 기준)' 날짜 꼬리표 병기.\n"
+            "- '아직 반응하지 않았다·덜 올랐다' 표현은 반드시 reaction_map에서 x ≥ 중앙값 AND y ≤ 중앙값인 종목에만 사용(Q11)!\n"
+            "- 5일·5거래일·하루 새 성과 표현 금지(Q8). 회사는 이름과 한 줄만(깊은 해부는 04~05막 몫).\n"
+            "- 모든 citations[]에 date(YYYY-MM-DD) 필수.\n"
+            "## 출력 JSON: {\"story_blocks\": [...], \"citations\": [...]}\n"
+            f"## 확정 판정(2c)\n{json.dumps(judge_2c or {}, ensure_ascii=False)[:18000]}\n"
+            f"## 복기 요약(1b)\n{json.dumps((review_1b or {}).get('review_4q') or {}, ensure_ascii=False)[:6000]}\n"
+            f"## 세상의 판 & 거시 사실\n{dossier_main_md[:8000]}\n{json.dumps({k: facts_doc.get(k) for k in ('market_date','macro_regime_snapshot','top_layer_etf_rel')}, ensure_ascii=False)[:10000]}\n"
         )
         acts_3a = _run_step("3a", p_3a)
 
     # 3b_<TICKER>: 회사마다 독립 Opus 세션으로 해부 저널 집필
-    targets = list((judge_2c or {}).get("dissection_targets") or [])
+    raw_targets = list((judge_2c or {}).get("dissection_targets") or [])
     dissections_3b = {}
-    for tk in targets:
-        tk_u = str(tk).upper().strip()
+    for idx_t, tk_item in enumerate(raw_targets):
+        if isinstance(tk_item, dict):
+            tk_u = str(tk_item.get("ticker") or "").upper().strip()
+            target_spec = tk_item
+        else:
+            tk_u = str(tk_item).upper().strip()
+            target_spec = {"ticker": tk_u}
+        if not tk_u:
+            continue
         step_id = f"3b_{tk_u}"
         if store.has_step(step_id) and not _want(step_id):
             dissections_3b[tk_u] = store.load_step(step_id)
@@ -1667,11 +2008,35 @@ def run_quarterly_v23_pipeline(
         if _want(step_id) or _want("3b"):
             dossier_p = os.path.join(DATA_DIR, "quarterly_dossier", f"{tk_u}.md")
             dossier_txt = load_text(dossier_p) if os.path.exists(dossier_p) else ""
+            fd_tk = (facts_doc.get("fundamentals") or {}).get(tk_u) or {}
+            rel_tk = (facts_doc.get("ticker_rel_perf") or {}).get(tk_u) or {}
+            act_kicker = "04" if idx_t == 0 else "05"
             p_3b = (
-                f"당신은 분기 전망 v2.3의 [3b 기업 해부 세션: {tk_u}]입니다.\n"
-                f"6-3의 9칸 순서(한 줄 주장, 하는 일+supply_map, filing_excerpt 3~5개, earnings_track 4회, cash_clock, reaction_map/est_vs_price, callout rebuttal, 촉매, 깨지는 조건)를 모두 채운 JSON을 작성하세요.\n"
-                f"## {tk_u} 심층 조사 묶음\n{dossier_txt[:28000]}\n"
-                f"## 레드팀 약세 논리\n{json.dumps((redteam_2b or {}).get('bear_cases') or {}, ensure_ascii=False)[:10000]}\n"
+                f"당신은 분기 전망 v2.3의 [3b 기업 해부 세션: {tk_u}]입니다. 다른 막 본문은 차단됩니다.\n"
+                "중요: 도구(파일 읽기·검색·명령 실행 등)를 절대 호출하지 마세요. 필요한 모든 자료가 아래에 포함돼 있습니다. 1턴 안에 설명 없이 오직 순수 JSON 객체 하나만 출력하세요.\n"
+                f"## 작성 범위: {act_kicker}막 · 기업 해부 저널 — {tk_u} (본문 3,500~5,000자, 그림 5~7개, 문단 4문장 안팎)\n"
+                "## 6-3 필수 9칸 순서 (모든 칸 누락 금지 — Q10)\n"
+                "1. 한 줄 주장 (`claim` + 유형 ①병목/②잠긴 수요/③비용 역전/④정책 지출)\n"
+                "2. 이 회사가 하는 일 (3문장 + `supply_map`으로 공급망과 병목 강조)\n"
+                "3. 오를 수밖에 없는 증거 (`filing_excerpt` **3~5개**, 각 rows에 `[항목, 값, 전년, cite_id]`, 짧은 인용 1문장 이내, '왜 중요한가' 1줄)\n"
+                "4. 최근 네 번의 실적 복기 (`earnings_track`: **정확히 4회 발표**, `date`, `period`, `fiscal_label`(비달력 회계연도면 'FY27 1분기 · 10월 결산' 형태), `timing: 'BMO'|'AMC'`, `rev`, `rev_yoy`, `op_margin`, `fcf`, `fcf_def: 'ocf_minus_capex'|'company_adjusted'`, `surprise`, `guide: {dir, val}`, `review`, `cite: [id]`, `peers: [1~2곳]`, `peers_data`, `summary` 3줄 — 주가 반응 `reaction_ex_spy`는 Python이 자동 채우므로 생략하거나 null)\n"
+                "5. 돈의 길 (`cash_clock` — out/in 모든 항목에 반드시 `cite: [id]` 필수! Q7)\n"
+                "6. 시장이 아직 반응하지 않은 증거 (`reaction_map` + `est_vs_price`, 추정치 이력 60일 미만이면 `used_fallback: true`와 `fallback_note` 필수! Q11)\n"
+                "   - 중요: 이 종목의 3M SPY 초과수익이 비교군 중앙값보다 높으면 '아직 반응하지 않았다·덜 올랐다' 표현을 절대 쓰지 말고(Q11), 왜 잠긴 수요/비용 구조/병목이 계속 작동하는지로 서술하세요!\n"
+                "7. 그런데 왜 아직 안 올랐나 / 핵심 약세 논리 (`callout` `variant: 'rebuttal'` — `counter_evidence`에 레드팀 약세 논리 원문과 1차 출처, `rebuttal`에 새 근거 1개 이상 포함한 우리 답, `break_trigger`에 숫자·날짜 조건)\n"
+                "8. 무엇이 확인되면 시장이 따라오나 (날짜가 있는 촉매만)\n"
+                "9. 이 이야기가 깨지는 조건 (매수·손절 지시 아닌 판단 변경 사실 조건)\n"
+                "## 숫자 일관성 & 문체 규칙 (Q4·Q9·Q12·C4)\n"
+                f"- 카드 최신 실적 기준 ({tk_u}): {json.dumps({k: fd_tk.get(k) for k in ('periods','period_end','revenue','op_margin','fcf','fcf_def','latest_fiscal_label','source')}, ensure_ascii=False)}\n"
+                f"- 3M/6M 상대수익 ({tk_u}): {json.dumps(rel_tk, ensure_ascii=False)}\n"
+                "- 본문·earnings_track·카드 매출 차이는 5% 이내(Q9). 회사 조정 FCF를 쓸 땐 반드시 '조정 FCF'로 표기하고 `fcf_def: 'company_adjusted'` 명시!\n"
+                "- 분기 숫자를 쓸 땐 연간 가이던스나 전년 동기가 불리하면 반드시 함께 적을 것(감사관 1번 규칙).\n"
+                "- 복기 근거를 끌어다 쓸 땐 `(복기 · 2026년 N분기)` 꼬리표와 그때와 다른 점 1줄 병기.\n"
+                "- 문단에 킬/승격 문턱 숫자와 전환 동사 금지(Q12). 밸류에이션·매매지시·헤지 겹침 금지.\n"
+                "## 출력 JSON: {\"sections\": {\"one_liner\":true,\"business\":true,\"evidence\":true,\"earnings_4q\":true,\"money_path\":true,\"not_priced_in\":true,\"bear_rebuttal\":true,\"catalysts\":true,\"invalidation\":true}, \"story_blocks\": [...], \"citations\": [...]}\n"
+                f"## {tk_u} 심층 조사 묶음\n{dossier_txt[:24000]}\n"
+                f"## 2c 확정 주장 & 2b 레드팀 약세 논리\n{json.dumps({'target_spec': target_spec, 'one_liners': (judge_2c or {}).get('dissection_one_liners'), 'bear_case': ((redteam_2b or {}).get('bear_cases') or {}).get(tk_u)}, ensure_ascii=False)[:10000]}\n"
+                f"## 1b 복기 요약\n{json.dumps((review_1b or {}).get('review_4q') or {}, ensure_ascii=False)[:5000]}\n"
             )
             dissections_3b[tk_u] = _run_step(step_id, p_3b)
 
@@ -1679,9 +2044,18 @@ def run_quarterly_v23_pipeline(
     acts_3c = store.load_step("3c") if store.has_step("3c") else None
     if _want("3c"):
         p_3c = (
-            f"당신은 분기 전망 v2.3의 [3c 집필 세션]입니다. 06막(scenario_map, threshold_gauge, 대체 갈래, rule_line)과 07막(callout rebuttal 3개+, 위·아래 사전 부검)을 JSON으로 작성하세요.\n"
-            f"## 확정 판정(2c)\n{json.dumps(judge_2c or {}, ensure_ascii=False)[:20000]}\n"
-            f"## 레드팀(2b)\n{json.dumps(redteam_2b or {}, ensure_ascii=False)[:20000]}\n"
+            "당신은 분기 전망 v2.3의 [3c 집필 세션]입니다. 01~05막 본문은 차단됩니다.\n"
+            "중요: 도구(파일 읽기·검색·명령 실행 등)를 절대 호출하지 마세요. 필요한 모든 자료가 아래에 포함돼 있습니다. 1턴 안에 설명 없이 오직 순수 JSON 객체 하나만 출력하세요.\n"
+            "## 작성 범위: 06막(이 전제가 깨지면) + 07막(반론 → 우리 답 → 우리 답이 틀릴 조건 + 위·아래 사전 부검)\n"
+            "## 필수 구성\n"
+            "- 06막: `heading`(kicker '06'), `claim`, `scenario_map`(x_cut:4.45, y_cut:4.00, current_x:4.74, current_y:3.76), `threshold_gauge`, 대체 갈래(PIVOT·SLOWDOWN·STRESS)마다 1문단 + 그 길에서 이기는 회사 1~2곳 + **`rule_line` 블록**(BASE kill, PIVOT activate, SLOWDOWN activate, STRESS activate).\n"
+            "  - **중요(Q12):** 킬·승격·전환의 문턱 숫자(4.35, 4.45, 4.75, 4.00, 480, 395 등)와 전환 동사('넘어가·접어·종료·승격')를 절대 `paragraph`에 직접 쓰지 말고 오직 `rule_line` 블록에만 맡기세요!\n"
+            "- 07막: `heading`(kicker '07'), `callout` `variant: 'rebuttal'` **3개 이상** (반드시 1개는 해부 대상 전체를 동시에 흔드는 공통 위험! `counter_evidence`에 레드팀 원문+1차 출처, `rebuttal`에 새 근거 1개 이상 포함한 우리 답 — 복기 인용 시 `(복기 · 2026년 N분기)`와 다른 점 1줄 병기, `break_trigger`에 숫자·날짜 조건) + 위·아래 두 방향 사전 부검(`callout` `variant: 'counterview'` 또는 문단).\n"
+            "- HY OAS(3.76%)는 반드시 '(12/10 기준)' 날짜 꼬리표 병기. 밸류·매매지시·헤지 겹침 금지. 모든 citations[]에 date 필수.\n"
+            "## 출력 JSON: {\"story_blocks\": [...], \"citations\": [...]}\n"
+            f"## 확정 판정(2c)\n{json.dumps(judge_2c or {}, ensure_ascii=False)[:18000]}\n"
+            f"## 레드팀(2b)\n{json.dumps(redteam_2b or {}, ensure_ascii=False)[:18000]}\n"
+            f"## 복기 요약(1b)\n{json.dumps((review_1b or {}).get('review_4q') or {}, ensure_ascii=False)[:5000]}\n"
         )
         acts_3c = _run_step("3c", p_3c)
 
