@@ -1,8 +1,8 @@
 {
   "quarter": "2027-Q1",
   "quarterly_path": "data\\quarterly\\2027-Q1.json",
-  "quarterly_sha256": "090b108ebb2b0c6c3edb33c88053871107c56a12ceefba25f9c53b82da1e2603",
-  "checked_at": "2026-12-12T22:25:40",
+  "quarterly_sha256": "99a9f06224206fb0c36bafd8a004ba642f4c6529b0ed2bb0d13589d920c68336",
+  "checked_at": "2026-12-12T23:19:24",
   "passed": true,
   "failures": [],
   "style_warnings": [
@@ -69,114 +69,6 @@
       "field": "story_blocks[21].window",
       "sentence": "",
       "reason": "분기 전망 rel_bars 기간이 '5d'예요(1m·3m·6m·1y만 허용, 1d·5d 금지)"
-    },
-    {
-      "check": "Q9",
-      "field": "visual_snapshot.fundamentals.ABNB",
-      "sentence": "",
-      "reason": "ABNB 카드 결산일(['2025-12-)이 마지막 실적 발표일(2026-12-11)보다 뒤예요"
-    },
-    {
-      "check": "Q9",
-      "field": "visual_snapshot.fundamentals.AMD",
-      "sentence": "",
-      "reason": "AMD 카드 결산일(['2025-12-)이 마지막 실적 발표일(2026-12-11)보다 뒤예요"
-    },
-    {
-      "check": "Q9",
-      "field": "visual_snapshot.fundamentals.APP",
-      "sentence": "",
-      "reason": "APP 카드 결산일(['2025-12-)이 마지막 실적 발표일(2026-12-11)보다 뒤예요"
-    },
-    {
-      "check": "Q9",
-      "field": "visual_snapshot.fundamentals.AVGO",
-      "sentence": "",
-      "reason": "AVGO 카드 결산일(['2025-10-)이 마지막 실적 발표일(2026-12-11)보다 뒤예요"
-    },
-    {
-      "check": "Q9",
-      "field": "visual_snapshot.fundamentals.CAH",
-      "sentence": "",
-      "reason": "CAH 카드 결산일(['2025-12-)이 마지막 실적 발표일(2026-12-11)보다 뒤예요"
-    },
-    {
-      "check": "Q9",
-      "field": "visual_snapshot.fundamentals.CRWD",
-      "sentence": "",
-      "reason": "CRWD 카드 결산일(['2025-10-)이 마지막 실적 발표일(2026-12-11)보다 뒤예요"
-    },
-    {
-      "check": "Q9",
-      "field": "visual_snapshot.fundamentals.CRWV",
-      "sentence": "",
-      "reason": "CRWV 카드 결산일(['2025-12-)이 마지막 실적 발표일(2026-12-11)보다 뒤예요"
-    },
-    {
-      "check": "Q9",
-      "field": "visual_snapshot.fundamentals.FTNT",
-      "sentence": "",
-      "reason": "FTNT 카드 결산일(['2025-12-)이 마지막 실적 발표일(2026-12-11)보다 뒤예요"
-    },
-    {
-      "check": "Q9",
-      "field": "visual_snapshot.fundamentals.KO",
-      "sentence": "",
-      "reason": "KO 카드 결산일(['2025-12-)이 마지막 실적 발표일(2026-12-11)보다 뒤예요"
-    },
-    {
-      "check": "Q9",
-      "field": "visual_snapshot.fundamentals.MCK",
-      "sentence": "",
-      "reason": "MCK 카드 결산일(['2025-12-)이 마지막 실적 발표일(2026-12-11)보다 뒤예요"
-    },
-    {
-      "check": "Q9",
-      "field": "visual_snapshot.fundamentals.MU",
-      "sentence": "",
-      "reason": "MU 카드 결산일(['2025-11-)이 마지막 실적 발표일(2026-12-11)보다 뒤예요"
-    },
-    {
-      "check": "Q9",
-      "field": "visual_snapshot.fundamentals.NVDA",
-      "sentence": "",
-      "reason": "NVDA 카드 결산일(['2025-10-)이 마지막 실적 발표일(2026-12-11)보다 뒤예요"
-    },
-    {
-      "check": "Q9",
-      "field": "visual_snapshot.fundamentals.OKTA",
-      "sentence": "",
-      "reason": "OKTA 카드 결산일(['2025-10-)이 마지막 실적 발표일(2026-12-11)보다 뒤예요"
-    },
-    {
-      "check": "Q9",
-      "field": "visual_snapshot.fundamentals.ORCL",
-      "sentence": "",
-      "reason": "ORCL 카드 결산일(['2025-11-)이 마지막 실적 발표일(2026-12-11)보다 뒤예요"
-    },
-    {
-      "check": "Q9",
-      "field": "visual_snapshot.fundamentals.PANW",
-      "sentence": "",
-      "reason": "PANW 카드 결산일(['2026-01-)이 마지막 실적 발표일(2026-12-11)보다 뒤예요"
-    },
-    {
-      "check": "Q9",
-      "field": "visual_snapshot.fundamentals.PG",
-      "sentence": "",
-      "reason": "PG 카드 결산일(['2025-12-)이 마지막 실적 발표일(2026-12-11)보다 뒤예요"
-    },
-    {
-      "check": "Q9",
-      "field": "visual_snapshot.fundamentals.PLTR",
-      "sentence": "",
-      "reason": "PLTR 카드 결산일(['2025-12-)이 마지막 실적 발표일(2026-12-11)보다 뒤예요"
-    },
-    {
-      "check": "Q9",
-      "field": "visual_snapshot.fundamentals.U",
-      "sentence": "",
-      "reason": "U 카드 결산일(['2025-12-)이 마지막 실적 발표일(2026-12-11)보다 뒤예요"
     },
     {
       "check": "Q12",

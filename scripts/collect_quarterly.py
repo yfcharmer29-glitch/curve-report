@@ -259,18 +259,33 @@ def refresh_quarterly_fundamentals(target_equities: list, bars_map: dict, equity
                 except Exception:
                     continue
 
-    # 기존 정상 번들 항목에는 source/asof 메타가 없을 때만 보강 표시
+    # 기존 종목은 데일리 채점·편입 칸(liquidity_ok, ev, eps_accel, e0, e1, er_date)을 100% 보존하고
+    # 분기 시계열·출처·fcf_def·비달력 결산월 메타만 교체해요 (데일리 점수·순위 불변 보장).
+    SERIES_KEYS = (
+        "periods", "period_end", "revenue", "op_margin", "fcf", "fcf_def",
+        "source", "asof", "report_date", "quarterly_missing",
+        "non_calendar_fy", "fy_end_month", "fiscal_periods", "fiscal_short_periods", "latest_fiscal_label",
+    )
     merged = {}
     for sym, fd in bundle_fds.items():
         if sym in refreshed:
-            merged[sym] = refreshed[sym]
+            item = dict(fd)
+            for k in SERIES_KEYS:
+                if k in refreshed[sym]:
+                    item[k] = refreshed[sym][k]
+            item.pop("quarterly_missing", None) if not refreshed[sym].get("quarterly_missing") else None
+            merged[sym] = item
         else:
             item = dict(fd)
             item.setdefault("source", "yfinance_bundle" if "close" in item else "legacy_seed")
             item.setdefault("asof", equity_asof)
+            item.setdefault("fcf_def", "ocf_minus_capex")
+            if item.get("period_end") and "non_calendar_fy" not in item:
+                item.update(collect_weekly.compute_fiscal_metadata(sym, item.get("period_end"), item.get("periods")))
             merged[sym] = item
     for sym, fd in refreshed.items():
-        merged[sym] = fd
+        if sym not in merged:
+            merged[sym] = fd
     return merged, refreshed, need_fetch
 
 

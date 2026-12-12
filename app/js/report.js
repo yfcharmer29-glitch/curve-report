@@ -667,16 +667,19 @@
                 const rx = r.reaction_ex_spy;
                 const rxCls = typeof rx === 'number' ? (rx >= 0 ? 'up' : 'down') : 'muted';
                 const timingLbl = r.timing === 'BMO' ? '장 전(당일)' : '장 후(익일)';
+                const fcfDef = r.fcf_def || blk.fcf_def || 'ocf_minus_capex';
+                const fcfLbl = fcfDef === 'company_adjusted' ? '조정 FCF' : 'FCF (영업현금−설비)';
+                const periodLbl = r.fiscal_label || (r.period_end_month ? `${r.period || ''} · ${r.period_end_month}월 결산` : (r.period || ''));
                 return `
                   <div class="qv-et-card">
                     <div class="qv-et-top tnum">
-                      <b>${esc(r.period || '')}</b>
+                      <b>${esc(periodLbl)}</b>
                       <span class="muted small">${esc(r.date || '')} · ${timingLbl}${fmtCiteSups(r.cite, fnPrefix)}</span>
                     </div>
                     <div class="qv-et-nums tnum">
                       <div><small>매출</small><b>${esc(String(r.rev ?? '-'))}${r.rev_yoy != null ? ` <em class="${Number(r.rev_yoy) >= 0 ? 'up' : 'down'}">(${Number(r.rev_yoy) >= 0 ? '+' : ''}${r.rev_yoy}%)</em>` : ''}</b></div>
                       <div><small>영업이익률</small><b>${r.op_margin != null ? `${r.op_margin}%` : '-'}</b></div>
-                      <div><small>FCF</small><b>${esc(String(r.fcf ?? '-'))}</b></div>
+                      <div><small>${fcfLbl}</small><b>${esc(String(r.fcf ?? '-'))}</b></div>
                     </div>
                     <div class="qv-et-badges">
                       ${r.surprise ? `<span class="chip tnum">서프라이즈 ${esc(String(r.surprise))}</span>` : ''}

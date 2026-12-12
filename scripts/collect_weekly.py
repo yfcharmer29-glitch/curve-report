@@ -299,12 +299,56 @@ def fetch_tradingview_scanner(spy_1m_pct: float = 0.0) -> dict:
     }
 
 
+NON_CALENDAR_FY_END_MONTH = {
+    "PANW": 7, "NVDA": 1, "CRWD": 1, "OKTA": 1, "CRM": 1, "WMT": 1, "DELL": 1, "SNOW": 1,
+    "AVGO": 10, "ADI": 10, "SNPS": 10, "HPE": 10, "MU": 8, "COST": 8,
+    "ORCL": 5, "MCK": 3, "CAH": 6, "PG": 6, "MSFT": 6, "AAPL": 9, "ADBE": 11, "ZS": 7,
+}
+
+
+def compute_fiscal_metadata(ticker: str, period_ends: list, periods: list = None) -> dict:
+    """회계연도가 달력(12월 결산)과 다른 회사의 결산월·회계분기 라벨을 계산해요 (예: 'FY27 1분기 · 10월 결산')."""
+    tk = str(ticker or "").upper().strip()
+    pends = [str(d)[:10] for d in (period_ends or []) if d and len(str(d)) >= 7]
+    fy_end = NON_CALENDAR_FY_END_MONTH.get(tk)
+    months = [int(d[5:7]) for d in pends]
+    off_calendar = (fy_end is not None and fy_end != 12) or (bool(months) and not set(months).issubset({3, 6, 9, 12}))
+    if not off_calendar or not pends:
+        return {
+            "non_calendar_fy": False,
+            "fy_end_month": 12,
+            "fiscal_periods": [],
+            "fiscal_short_periods": [],
+            "latest_fiscal_label": None,
+        }
+    f_full, f_short = [], []
+    for idx, d in enumerate(pends):
+        y, m = int(d[:4]), int(d[5:7])
+        if fy_end is not None:
+            fy = y if m <= fy_end else (y + 1)
+            m_after = (m - fy_end - 1) % 12 + 1
+            fq = max(1, min(4, (m_after + 1) // 3))
+            f_full.append(f"FY{str(fy)[2:]} {fq}분기 · {m}월 결산")
+            f_short.append(f"FY{str(fy)[2:]}Q{fq}({m}월)")
+        else:
+            pl = (periods[idx] if periods and idx < len(periods) else f"{str(y)[2:]}Q{(m - 1)//3 + 1}")
+            f_full.append(f"{pl} · {m}월 결산")
+            f_short.append(f"{pl}({m}월)")
+    return {
+        "non_calendar_fy": True,
+        "fy_end_month": fy_end,
+        "fiscal_periods": f_full,
+        "fiscal_short_periods": f_short,
+        "latest_fiscal_label": f_full[-1] if f_full else None,
+    }
+
+
 def fetch_ticker_fundamentals(ticker: str, bars: list = None, scanner_row: dict = None, asof: str = None) -> dict:
     """
     개별 종목의 분기 매출·영업이익률·FCF·EPS·52주 고저·200일선을 수집해요.
     1순위: yfinance(설치 시), 2순위: Yahoo Finance fundamentals-timeseries 공개 JSON API,
     3순위: TradingView 스캐너 행(scanner_row) 폴백.
-    v2.3 (2026-12-12): source · asof · period_end · report_date 기록 및 미래 분기(period_end > cutoff) 자동 차단.
+    v2.3 (2026-12-12): source · asof · period_end · report_date · fcf_def · 비달력 회계연도 결산월 기록 및 미래 분기(period_end > cutoff) 자동 차단.
     """
     cutoff = str(asof or (bars[-1]["time"][:10] if bars and bars[-1].get("time") else dt.date.today().isoformat()))[:10]
     fd = {
@@ -319,6 +363,7 @@ def fetch_ticker_fundamentals(ticker: str, bars: list = None, scanner_row: dict 
         "revenue": [],
         "op_margin": [],
         "fcf": [],
+        "fcf_def": "ocf_minus_capex",
         "source": "tv_scanner" if scanner_row else "none",
         "asof": cutoff,
         "report_date": None,
@@ -396,9 +441,11 @@ def fetch_ticker_fundamentals(ticker: str, bars: list = None, scanner_row: dict 
                     fcfs.append(fv_b)
                 if len(periods) >= 2:
                     fd["periods"], fd["period_end"], fd["revenue"], fd["op_margin"], fd["fcf"] = periods, pends, revs, opms, fcfs
+                    fd["fcf_def"] = "ocf_minus_capex"
                     fd["source"] = "yfinance"
                     if not fd.get("report_date") and pends:
                         fd["report_date"] = cutoff
+                    fd.update(compute_fiscal_metadata(ticker, pends, periods))
                     got_quarterly = True
     except Exception:
         pass
@@ -463,9 +510,11 @@ def fetch_ticker_fundamentals(ticker: str, bars: list = None, scanner_row: dict 
                     fd["revenue"] = revs
                     fd["op_margin"] = opms
                     fd["fcf"] = fcfs
+                    fd["fcf_def"] = "ocf_minus_capex"
                     fd["source"] = "yahoo_timeseries"
                     if not fd.get("report_date"):
                         fd["report_date"] = cutoff
+                    fd.update(compute_fiscal_metadata(ticker, pends, periods))
                     if eps_vals:
                         fd["e0"] = round(sum(eps_vals[-4:]), 2)
                         fd["e1"] = round(eps_vals[-1] * 4, 2)

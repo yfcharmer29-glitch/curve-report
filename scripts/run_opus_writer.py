@@ -1409,15 +1409,27 @@ class V23CheckpointStore:
     def save_step(self, step_name: str, payload: dict) -> str:
         p = self.step_path(step_name)
         save_json(p, payload)
-        mf = load_json(self.manifest_path, {"quarter": self.quarter, "completed": {}, "last_failed": None})
+        mf = load_json(self.manifest_path, {"quarter": self.quarter, "completed": {}, "attempts": {}, "last_failed": None})
         mf.setdefault("completed", {})[step_name] = dt.datetime.now().isoformat(timespec="seconds")
         if mf.get("last_failed") == step_name:
             mf["last_failed"] = None
         save_json(self.manifest_path, mf)
         return p
 
+    def bump_attempt(self, step_name: str, max_attempts: int = 3) -> int:
+        mf = load_json(self.manifest_path, {"quarter": self.quarter, "completed": {}, "attempts": {}})
+        att = mf.setdefault("attempts", {})
+        cur = int(att.get(step_name, 0))
+        if cur >= max_attempts:
+            raise RuntimeError(
+                f"v2.3 단계 '{step_name}' Opus 재시도 상한({max_attempts}회) 초과 — 즉시 멈추고 보고합니다."
+            )
+        att[step_name] = cur + 1
+        save_json(self.manifest_path, mf)
+        return att[step_name]
+
     def mark_failed(self, step_name: str, error_msg: str):
-        mf = load_json(self.manifest_path, {"quarter": self.quarter, "completed": {}})
+        mf = load_json(self.manifest_path, {"quarter": self.quarter, "completed": {}, "attempts": {}})
         mf["last_failed"] = step_name
         mf["last_error"] = str(error_msg)[:400]
         mf["failed_at"] = dt.datetime.now().isoformat(timespec="seconds")
@@ -1562,17 +1574,19 @@ def run_quarterly_v23_pipeline(
         if resume and store.has_step(step_id):
             print(f"  [RESUME SKIP] {step_id} — 기존 체크포인트 사용({os.path.relpath(store.step_path(step_id), ROOT)})", flush=True)
             return store.load_step(step_id)
+        attempt_no = store.bump_attempt(step_id, max_attempts=3)
         try:
             if runner_override:
                 res = runner_override(step_id, prompt_text)
             else:
-                res = _invoke_opus_strict(claude_bin, env, prompt_text, timeout, f"v2.3-{step_id}")
+                # 분기 모드는 오직 Opus 단독 호출 — Sonnet/Neon 폴백 경로 없음
+                res = _invoke_opus_quarterly_step(f"v2.3-{step_id} (#{attempt_no})", prompt_text, timeout)
             store.save_step(step_id, res)
             print(f"  [SAVED] {step_id} -> {os.path.relpath(store.step_path(step_id), ROOT)}", flush=True)
             return res
         except Exception as e:
             store.mark_failed(step_id, str(e))
-            raise RuntimeError(f"v2.3 단계 '{step_id}' 실패 (이후 --resume으로 이 단계부터 이어서 실행 가능): {e}") from e
+            raise RuntimeError(f"v2.3 단계 '{step_id}' 실패 (시도 {attempt_no}/3 · 이후 --resume으로 이 단계부터 이어서 실행 가능): {e}") from e
 
     # 1b: 네 분기 복기 (Opus R · 판정/베팅 정보 완전 차단)
     review_1b = store.load_step("1b") if store.has_step("1b") else None

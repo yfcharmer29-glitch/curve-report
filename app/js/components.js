@@ -144,9 +144,14 @@
     const last = (arr) => (Array.isArray(arr) && arr.length ? arr[arr.length - 1] : null);
     const revV = last(fd.revenue), opmV = last(fd.op_margin), fcfV = last(fd.fcf);
     if (revV == null && opmV == null && fcfV == null) return '';
+    const fcfDefLbl = fd.fcf_def === 'company_adjusted' ? '조정 FCF' : '영업현금흐름 − 설비투자';
     const srcMap = { yahoo_timeseries: 'Yahoo 공시 시계열', yfinance: 'Yahoo 공시 시계열' };
-    const srcLbl = fdOverride && fd.periods?.length
-      ? `<div class="mc-foot muted small tnum">최근 ${fd.periods.length}분기 (${esc(fd.periods[0])}~${esc(fd.periods[fd.periods.length - 1])})${fd.source ? ` · 출처: ${esc(srcMap[fd.source] || fd.source)}` : ''}${fd.asof ? ` (${esc(fd.asof)} 기준)` : ''}</div>`
+    const fiscalPart = fd.non_calendar_fy && fd.latest_fiscal_label ? ` · ${esc(fd.latest_fiscal_label)}` : '';
+    const periodSpan = fd.periods?.length ? `최근 ${fd.periods.length}분기 (${esc(fd.periods[0])}~${esc(fd.periods[fd.periods.length - 1])})` : '';
+    const srcPart = fdOverride && fd.source ? ` · 출처: ${esc(srcMap[fd.source] || fd.source)}` : '';
+    const asofPart = fdOverride && fd.asof ? ` (${esc(fd.asof)} 기준)` : '';
+    const srcLbl = (fdOverride || fiscalPart)
+      ? `<div class="mc-foot muted small tnum">${periodSpan}${fiscalPart}${srcPart}${asofPart} · FCF 기준: ${fcfDefLbl}</div>`
       : '';
     return `
     <div class="minicharts">
@@ -159,7 +164,7 @@
         <div class="minichart-box"><canvas data-mc-ticker="${ticker}" data-mc-kind="op_margin"${qAttr}></canvas></div>
       </div>
       <div class="minichart">
-        <div class="minichart-head"><span>FCF (잉여현금)</span><b class="tnum">${fcfV != null ? '$' + fcfV + 'B' : '-'}</b></div>
+        <div class="minichart-head"><span>${fd.fcf_def === 'company_adjusted' ? '조정 FCF' : 'FCF'} <small class="muted" style="font-weight:400">${fd.fcf_def === 'company_adjusted' ? '' : '영업현금−설비'}</small></span><b class="tnum">${fcfV != null ? '$' + fcfV + 'B' : '-'}</b></div>
         <div class="minichart-box"><canvas data-mc-ticker="${ticker}" data-mc-kind="fcf"${qAttr}></canvas></div>
       </div>
     </div>${srcLbl}`;
@@ -194,10 +199,13 @@
       const prefix = kind === 'op_margin' ? '' : '$';
       const accent = kind === 'fcf' || kind === 'eps_series' ? cAccent : cMain;
 
+      const cfgLabels = (fd.non_calendar_fy && Array.isArray(fd.fiscal_short_periods) && fd.fiscal_short_periods.length === vals.length)
+        ? fd.fiscal_short_periods
+        : fd.periods;
       const cfg = isLine ? {
         type: 'line',
         data: {
-          labels: fd.periods,
+          labels: cfgLabels,
           datasets: [{
             data: vals,
             borderColor: cAccent,
@@ -213,7 +221,7 @@
       } : {
         type: 'bar',
         data: {
-          labels: fd.periods,
+          labels: cfgLabels,
           datasets: [{
             data: vals,
             backgroundColor: vals.map((_, i) => i === vals.length - 1 ? accent : cPrior),

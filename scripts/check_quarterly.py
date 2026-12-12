@@ -51,6 +51,7 @@ V23_BLOCK_TYPES = {
     "event_table", "rule_line",
 }
 VALID_Q_REL_WINDOWS = {"1m", "3m", "6m", "1y"}
+VALID_FCF_DEFS = {"ocf_minus_capex", "company_adjusted"}
 VALID_RULES = {"hold_until_expiry", "touch_by_expiry", "close_at_expiry"}
 VALID_HORIZONS = {"1M", "3M", "6M"}
 PREMISE_ENUMS = {
@@ -787,13 +788,22 @@ def check_q9(q_doc):
                 "reason": f"{tk} 카드 결산일({p_end})이 기준일({snap_asof})보다 미래예요",
             })
 
-    # 2) earnings_track 최신 분기 매출 vs 카드 최신 분기 매출 대조 (5% 이내)
+    # 2) earnings_track 최신 분기 매출 & FCF(같은 fcf_def끼리만!) vs 카드 최신 분기 대조 (5% 이내)
     for i, b in enumerate(q_doc.get("story_blocks") or []):
         if not isinstance(b, dict) or b.get("type") != "earnings_track":
             continue
         tk = str(b.get("ticker") or "").upper()
         fd = fds.get(tk)
         reps = b.get("reports") or []
+        for ri, r in enumerate(reps):
+            r_def = r.get("fcf_def") or b.get("fcf_def")
+            if r_def and r_def not in VALID_FCF_DEFS:
+                fails.append({
+                    "check": "Q9",
+                    "field": f"story_blocks[{i}].reports[{ri}].fcf_def",
+                    "sentence": "",
+                    "reason": f"{tk} earnings_track fcf_def가 허용값({sorted(VALID_FCF_DEFS)})이 아니에요({r_def})",
+                })
         if not (isinstance(fd, dict) and fd.get("revenue") and reps):
             continue
         card_rev = fd["revenue"][-1]
@@ -808,32 +818,64 @@ def check_q9(q_doc):
                     "sentence": f"{tk} earnings_track 매출 {latest_rep.get('rev')} vs 카드 ${card_rev}B",
                     "reason": f"{tk} earnings_track 최신 매출(${et_rev:.2f}B)과 카드 매출(${float(card_rev):.2f}B) 차이가 {diff_pct:.1f}%예요(5% 초과)",
                 })
+        # FCF는 반드시 같은 fcf_def(ocf_minus_capex vs company_adjusted)끼리만 비교해요 (사용자 12/12 원칙)
+        card_fcf_def = fd.get("fcf_def") or "ocf_minus_capex"
+        et_fcf_def = latest_rep.get("fcf_def") or b.get("fcf_def") or "ocf_minus_capex"
+        if card_fcf_def == et_fcf_def and fd.get("fcf"):
+            card_fcf = fd["fcf"][-1]
+            et_fcf = _parse_dollar_billions(latest_rep.get("fcf"))
+            if card_fcf is not None and et_fcf is not None and abs(float(card_fcf)) > 0.05:
+                diff_f = abs(et_fcf - float(card_fcf)) / abs(float(card_fcf)) * 100.0
+                if diff_f > 5.0:
+                    fails.append({
+                        "check": "Q9",
+                        "field": f"story_blocks[{i}].reports",
+                        "sentence": f"{tk} earnings_track FCF {latest_rep.get('fcf')} vs 카드 ${card_fcf}B ({card_fcf_def})",
+                        "reason": f"{tk} 같은 FCF 기준({card_fcf_def})에서 earnings_track(${et_fcf:.2f}B)과 카드(${float(card_fcf):.2f}B) 차이가 {diff_f:.1f}%예요(5% 초과)",
+                    })
 
-    # 3) 본문 문장에서 언급된 분기 매출 vs 카드 최신 분기 매출 대조 (5% 이내)
+    # 3) 본문 문장에서 언급된 분기 매출 및 동일 기준 FCF vs 카드 최신 분기 대조 (5% 이내)
     ANNUAL_SKIP_RE = re.compile(r"연간|연\s*매출|FY\s*2\d|가이던스|전망치|RPO|수주잔고|시총|시가총액")
     for field, s in iter_quarterly_sentences(q_doc, skip_keys=set(), skip_news_quote=True):
-        if "매출" not in s or ANNUAL_SKIP_RE.search(s):
+        if ANNUAL_SKIP_RE.search(s):
             continue
         for tk, fd in fds.items():
             if not (isinstance(fd, dict) and fd.get("revenue")):
                 continue
             if not re.search(rf"(?<![A-Za-z]){re.escape(tk)}(?![A-Za-z])", s):
                 continue
-            # 문장에서 매출 주변 숫자($X.XXB 또는 XX.X억 달러) 추출 (한글 조사 앞에서도 동작하도록 (?![A-Za-z]))
-            m_seg = re.search(r"매출[^.。;]{0,36}?(\$\s*\d+(?:\.\d+)?\s*[BMbm](?![A-Za-z])|\d+(?:\.\d+)?\s*억\s*달러)", s)
-            if not m_seg:
-                continue
-            txt_rev = _parse_dollar_billions(m_seg.group(1))
-            card_rev = float(fd["revenue"][-1])
-            if txt_rev is not None and card_rev > 0:
-                diff_pct = abs(txt_rev - card_rev) / card_rev * 100.0
-                if diff_pct > 5.0:
-                    fails.append({
-                        "check": "Q9",
-                        "field": field,
-                        "sentence": s[:160],
-                        "reason": f"{tk} 본문 매출(${txt_rev:.2f}B)과 카드 최신 분기 매출(${card_rev:.2f}B) 차이가 {diff_pct:.1f}%예요(5% 초과)",
-                    })
+            if "매출" in s:
+                m_seg = re.search(r"매출[^.。;]{0,36}?(\$\s*\d+(?:\.\d+)?\s*[BMbm](?![A-Za-z])|\d+(?:\.\d+)?\s*억\s*달러)", s)
+                if m_seg:
+                    txt_rev = _parse_dollar_billions(m_seg.group(1))
+                    card_rev = float(fd["revenue"][-1])
+                    if txt_rev is not None and card_rev > 0:
+                        diff_pct = abs(txt_rev - card_rev) / card_rev * 100.0
+                        if diff_pct > 5.0:
+                            fails.append({
+                                "check": "Q9",
+                                "field": field,
+                                "sentence": s[:160],
+                                "reason": f"{tk} 본문 매출(${txt_rev:.2f}B)과 카드 최신 분기 매출(${card_rev:.2f}B) 차이가 {diff_pct:.1f}%예요(5% 초과)",
+                            })
+            # 본문 FCF 대조: '조정 FCF'로 표기된 경우 company_adjusted로 간주해 같은 fcf_def끼리만 비교
+            if ("FCF" in s or "잉여현금" in s) and fd.get("fcf"):
+                txt_def = "company_adjusted" if re.search(r"조정\s*FCF|조정\s*잉여현금|Adjusted\s*FCF", s, re.I) else "ocf_minus_capex"
+                card_def = fd.get("fcf_def") or "ocf_minus_capex"
+                if txt_def == card_def:
+                    m_f = re.search(r"(?:FCF|잉여현금)[^.。;]{0,36}?(\$\s*-?\d+(?:\.\d+)?\s*[BMbm](?![A-Za-z])|-?\d+(?:\.\d+)?\s*억\s*달러)", s)
+                    if m_f:
+                        txt_fcf = _parse_dollar_billions(m_f.group(1))
+                        card_fcf = float(fd["fcf"][-1])
+                        if txt_fcf is not None and abs(card_fcf) > 0.05:
+                            diff_f = abs(txt_fcf - card_fcf) / abs(card_fcf) * 100.0
+                            if diff_f > 5.0:
+                                fails.append({
+                                    "check": "Q9",
+                                    "field": field,
+                                    "sentence": s[:160],
+                                    "reason": f"{tk} 본문 FCF(${txt_fcf:.2f}B, {txt_def})와 카드 FCF(${card_fcf:.2f}B, {card_def}) 차이가 {diff_f:.1f}%예요(5% 초과)",
+                                })
     return fails
 
 
@@ -1013,7 +1055,7 @@ def _quarter_start_date(q_str: str):
 
 
 def check_q13(q_doc):
-    """Q13 복기: 4분기 카드 1~5·7칸, '시장이 믿었던 것' 출처 날짜 분기 시작 -30일~+21일(사용자 12/12 조정), snapshot fact, (복기 · …) 링크 실존."""
+    """Q13 복기: 4분기 카드 1~5·7칸, '시장이 믿었던 것' 출처 날짜 분기 시작 −30일~+21일(사용자 12/12 승인 · 뒤쪽 +21일 유지), snapshot fact, (복기 · …) 링크 실존."""
     fails = []
     snap = q_doc.get("visual_snapshot") or {}
     cite_by_id = {c.get("id"): c for c in (q_doc.get("citations") or []) if isinstance(c, dict) and c.get("id") is not None}
@@ -1040,7 +1082,7 @@ def check_q13(q_doc):
             miss = [k for k in req_fields if not str(qcard.get(k) or "").strip()]
             if miss:
                 fails.append({"check": "Q13", "field": f"review_4q.quarters[{qi}]", "sentence": "", "reason": f"{qk} 복기 카드에 필수 칸이 빠졌어요: {', '.join(miss)}"})
-            # belief_cite 날짜 창 검사 (-30일 ~ +21일)
+            # belief_cite 날짜 창 검사: 분기 시작일 −30일 ~ +21일 (사용자 12/12 승인 · 뒤쪽 +21일 유지)
             q_start = _quarter_start_date(qk)
             for cid in _cite_ids_list(qcard.get("belief_cite")):
                 c = cite_by_id.get(cid)

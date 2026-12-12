@@ -2874,13 +2874,13 @@
         1,
         1,
         1,
-        0,
+        1,
         1
       ],
-      "eps_accel": 0.0,
-      "e0": null,
-      "e1": null,
-      "er_date": null,
+      "eps_accel": 0.39,
+      "e0": 4.03,
+      "e1": 5.6,
+      "er_date": "2027-02-17",
       "periods": [
         "25Q4",
         "26Q1",
@@ -2917,7 +2917,13 @@
       "close": 189.61,
       "high52": 197.87,
       "low52": 115.53,
-      "ma200": 154.42
+      "ma200": 154.42,
+      "fcf_def": "ocf_minus_capex",
+      "non_calendar_fy": false,
+      "fy_end_month": 12,
+      "fiscal_periods": [],
+      "fiscal_short_periods": [],
+      "latest_fiscal_label": null
     },
     "ADI": {
       "liquidity_ok": true,
@@ -2925,13 +2931,13 @@
         1,
         1,
         1,
-        0,
+        1,
         1
       ],
-      "eps_accel": 0.0,
-      "e0": null,
-      "e1": null,
-      "er_date": null,
+      "eps_accel": 0.31,
+      "e0": 13.05,
+      "e1": 17.11,
+      "er_date": "2027-02-18",
       "periods": [
         "25Q4",
         "26Q1",
@@ -2964,7 +2970,23 @@
       ],
       "source": "yahoo_timeseries",
       "asof": "2026-12-11",
-      "report_date": "2026-12-11"
+      "report_date": "2026-12-11",
+      "fcf_def": "ocf_minus_capex",
+      "non_calendar_fy": true,
+      "fy_end_month": 10,
+      "fiscal_periods": [
+        "FY25 4분기 · 10월 결산",
+        "FY26 1분기 · 1월 결산",
+        "FY26 2분기 · 4월 결산",
+        "FY26 3분기 · 7월 결산"
+      ],
+      "fiscal_short_periods": [
+        "FY25Q4(10월)",
+        "FY26Q1(1월)",
+        "FY26Q2(4월)",
+        "FY26Q3(7월)"
+      ],
+      "latest_fiscal_label": "FY26 3분기 · 7월 결산"
     },
     "AMD": {
       "liquidity_ok": true,
@@ -2972,12 +2994,12 @@
         1,
         1,
         1,
-        0,
+        1,
         1
       ],
-      "eps_accel": 0.0,
-      "e0": null,
-      "e1": null,
+      "eps_accel": 0.59,
+      "e0": 4.6,
+      "e1": 5.84,
       "er_date": null,
       "periods": [
         "25Q4",
@@ -3015,7 +3037,13 @@
       "close": 420.28,
       "high52": 658.52,
       "low52": 188.22,
-      "ma200": 445.81
+      "ma200": 445.81,
+      "fcf_def": "ocf_minus_capex",
+      "non_calendar_fy": false,
+      "fy_end_month": 12,
+      "fiscal_periods": [],
+      "fiscal_short_periods": [],
+      "latest_fiscal_label": null
     },
     "APP": {
       "liquidity_ok": true,
@@ -3023,13 +3051,13 @@
         1,
         1,
         1,
-        0,
+        1,
         1
       ],
-      "eps_accel": 0.0,
-      "e0": null,
-      "e1": null,
-      "er_date": null,
+      "eps_accel": 0.67,
+      "e0": 9.75,
+      "e1": 16.25,
+      "er_date": "2027-02-18",
       "periods": [
         "25Q4",
         "26Q1",
@@ -3066,7 +3094,13 @@
       "close": 448.53,
       "high52": 738.01,
       "low52": 225.19,
-      "ma200": 404.16
+      "ma200": 404.16,
+      "fcf_def": "ocf_minus_capex",
+      "non_calendar_fy": false,
+      "fy_end_month": 12,
+      "fiscal_periods": [],
+      "fiscal_short_periods": [],
+      "latest_fiscal_label": null
     },
     "AVGO": {
       "liquidity_ok": true,
@@ -3074,12 +3108,12 @@
         1,
         1,
         1,
-        0,
+        1,
         1
       ],
-      "eps_accel": 0.0,
-      "e0": null,
-      "e1": null,
+      "eps_accel": 0.54,
+      "e0": 7.83,
+      "e1": 10.72,
       "er_date": null,
       "periods": [
         "25Q4",
@@ -3117,7 +3151,23 @@
       "close": 350.8,
       "high52": 495.0,
       "low52": 278.0,
-      "ma200": 367.06
+      "ma200": 367.06,
+      "fcf_def": "ocf_minus_capex",
+      "non_calendar_fy": true,
+      "fy_end_month": 10,
+      "fiscal_periods": [
+        "FY25 4분기 · 10월 결산",
+        "FY26 1분기 · 1월 결산",
+        "FY26 2분기 · 4월 결산",
+        "FY26 3분기 · 7월 결산"
+      ],
+      "fiscal_short_periods": [
+        "FY25Q4(10월)",
+        "FY26Q1(1월)",
+        "FY26Q2(4월)",
+        "FY26Q3(7월)"
+      ],
+      "latest_fiscal_label": "FY26 3분기 · 7월 결산"
     },
     "CAH": {
       "liquidity_ok": true,
@@ -3168,7 +3218,23 @@
       "close": 267.29,
       "high52": 286.29,
       "low52": 180.45,
-      "ma200": 229.99
+      "ma200": 229.99,
+      "fcf_def": "ocf_minus_capex",
+      "non_calendar_fy": true,
+      "fy_end_month": 6,
+      "fiscal_periods": [
+        "FY26 2분기 · 12월 결산",
+        "FY26 3분기 · 3월 결산",
+        "FY26 4분기 · 6월 결산",
+        "FY27 1분기 · 9월 결산"
+      ],
+      "fiscal_short_periods": [
+        "FY26Q2(12월)",
+        "FY26Q3(3월)",
+        "FY26Q4(6월)",
+        "FY27Q1(9월)"
+      ],
+      "latest_fiscal_label": "FY27 1분기 · 9월 결산"
     },
     "CRWD": {
       "liquidity_ok": true,
@@ -3176,12 +3242,12 @@
         1,
         1,
         1,
-        0,
+        1,
         1
       ],
-      "eps_accel": 0.0,
-      "e0": null,
-      "e1": null,
+      "eps_accel": 1.25,
+      "e0": 0.04,
+      "e1": 0.04,
       "er_date": null,
       "periods": [
         "25Q4",
@@ -3219,7 +3285,23 @@
       "close": 231.4,
       "high52": 286.99,
       "low52": 85.68,
-      "ma200": 185.78
+      "ma200": 185.78,
+      "fcf_def": "ocf_minus_capex",
+      "non_calendar_fy": true,
+      "fy_end_month": 1,
+      "fiscal_periods": [
+        "FY26 3분기 · 10월 결산",
+        "FY26 4분기 · 1월 결산",
+        "FY27 1분기 · 4월 결산",
+        "FY27 2분기 · 7월 결산"
+      ],
+      "fiscal_short_periods": [
+        "FY26Q3(10월)",
+        "FY26Q4(1월)",
+        "FY27Q1(4월)",
+        "FY27Q2(7월)"
+      ],
+      "latest_fiscal_label": "FY27 2분기 · 7월 결산"
     },
     "CRWV": {
       "liquidity_ok": true,
@@ -3230,9 +3312,9 @@
         0,
         1
       ],
-      "eps_accel": 0.0,
-      "e0": null,
-      "e1": null,
+      "eps_accel": -0.43,
+      "e0": -4.7,
+      "e1": -5.08,
       "er_date": null,
       "periods": [
         "25Q4",
@@ -3270,7 +3352,13 @@
       "close": 40.75,
       "high52": 138.25,
       "low52": 37.4,
-      "ma200": 84.63
+      "ma200": 84.63,
+      "fcf_def": "ocf_minus_capex",
+      "non_calendar_fy": false,
+      "fy_end_month": 12,
+      "fiscal_periods": [],
+      "fiscal_short_periods": [],
+      "latest_fiscal_label": null
     },
     "FIX": {
       "liquidity_ok": true,
@@ -3278,13 +3366,13 @@
         1,
         1,
         1,
-        0,
+        1,
         1
       ],
-      "eps_accel": 0.0,
-      "e0": null,
-      "e1": null,
-      "er_date": null,
+      "eps_accel": 0.77,
+      "e0": 28.88,
+      "e1": 50.99,
+      "er_date": "2027-02-26",
       "periods": [
         "25Q4",
         "26Q1",
@@ -3317,7 +3405,13 @@
       ],
       "source": "yahoo_timeseries",
       "asof": "2026-12-11",
-      "report_date": "2026-12-11"
+      "report_date": "2026-12-11",
+      "fcf_def": "ocf_minus_capex",
+      "non_calendar_fy": false,
+      "fy_end_month": 12,
+      "fiscal_periods": [],
+      "fiscal_short_periods": [],
+      "latest_fiscal_label": null
     },
     "FTNT": {
       "liquidity_ok": true,
@@ -3325,13 +3419,13 @@
         1,
         1,
         1,
-        0,
+        1,
         1
       ],
-      "eps_accel": 0.0,
-      "e0": null,
-      "e1": null,
-      "er_date": null,
+      "eps_accel": 0.29,
+      "e0": 2.76,
+      "e1": 3.56,
+      "er_date": "2027-02-10",
       "periods": [
         "25Q4",
         "26Q1",
@@ -3368,21 +3462,27 @@
       "close": 173.11,
       "high52": 197.13,
       "low52": 73.55,
-      "ma200": 137.12
+      "ma200": 137.12,
+      "fcf_def": "ocf_minus_capex",
+      "non_calendar_fy": false,
+      "fy_end_month": 12,
+      "fiscal_periods": [],
+      "fiscal_short_periods": [],
+      "latest_fiscal_label": null
     },
     "HUBB": {
       "liquidity_ok": true,
       "ev": [
         1,
-        1,
-        1,
         0,
-        1
+        1,
+        1,
+        0
       ],
-      "eps_accel": 0.0,
-      "e0": null,
-      "e1": null,
-      "er_date": null,
+      "eps_accel": 0.13,
+      "e0": 18.21,
+      "e1": 20.58,
+      "er_date": "2027-02-03",
       "periods": [
         "25Q4",
         "26Q1",
@@ -3415,7 +3515,13 @@
       ],
       "source": "yahoo_timeseries",
       "asof": "2026-12-11",
-      "report_date": "2026-12-11"
+      "report_date": "2026-12-11",
+      "fcf_def": "ocf_minus_capex",
+      "non_calendar_fy": false,
+      "fy_end_month": 12,
+      "fiscal_periods": [],
+      "fiscal_short_periods": [],
+      "latest_fiscal_label": null
     },
     "KO": {
       "liquidity_ok": true,
@@ -3466,7 +3572,13 @@
       "close": 94.18,
       "high52": 100.56,
       "low52": 67.27,
-      "ma200": 85.05
+      "ma200": 85.05,
+      "fcf_def": "ocf_minus_capex",
+      "non_calendar_fy": false,
+      "fy_end_month": 12,
+      "fiscal_periods": [],
+      "fiscal_short_periods": [],
+      "latest_fiscal_label": null
     },
     "MCHP": {
       "liquidity_ok": true,
@@ -3474,13 +3586,13 @@
         1,
         1,
         1,
-        0,
+        1,
         1
       ],
-      "eps_accel": 0.0,
-      "e0": null,
-      "e1": null,
-      "er_date": null,
+      "eps_accel": 1.21,
+      "e0": 1.64,
+      "e1": 3.63,
+      "er_date": "2027-02-05",
       "periods": [
         "25Q4",
         "26Q1",
@@ -3513,7 +3625,13 @@
       ],
       "source": "yahoo_timeseries",
       "asof": "2026-12-11",
-      "report_date": "2026-12-11"
+      "report_date": "2026-12-11",
+      "fcf_def": "ocf_minus_capex",
+      "non_calendar_fy": false,
+      "fy_end_month": 12,
+      "fiscal_periods": [],
+      "fiscal_short_periods": [],
+      "latest_fiscal_label": null
     },
     "MCK": {
       "liquidity_ok": true,
@@ -3564,21 +3682,37 @@
       "close": 1071.0,
       "high52": 1121.5,
       "low52": 723.68,
-      "ma200": 888.29
+      "ma200": 888.29,
+      "fcf_def": "ocf_minus_capex",
+      "non_calendar_fy": true,
+      "fy_end_month": 3,
+      "fiscal_periods": [
+        "FY26 3분기 · 12월 결산",
+        "FY26 4분기 · 3월 결산",
+        "FY27 1분기 · 6월 결산",
+        "FY27 2분기 · 9월 결산"
+      ],
+      "fiscal_short_periods": [
+        "FY26Q3(12월)",
+        "FY26Q4(3월)",
+        "FY27Q1(6월)",
+        "FY27Q2(9월)"
+      ],
+      "latest_fiscal_label": "FY27 2분기 · 9월 결산"
     },
     "MTZ": {
       "liquidity_ok": true,
       "ev": [
         1,
-        0,
         1,
-        0,
+        1,
+        1,
         1
       ],
-      "eps_accel": 0.0,
-      "e0": null,
-      "e1": null,
-      "er_date": null,
+      "eps_accel": 0.39,
+      "e0": 6.55,
+      "e1": 9.11,
+      "er_date": "2027-02-26",
       "periods": [
         "25Q4",
         "26Q1",
@@ -3611,7 +3745,13 @@
       ],
       "source": "yahoo_timeseries",
       "asof": "2026-12-11",
-      "report_date": "2026-12-11"
+      "report_date": "2026-12-11",
+      "fcf_def": "ocf_minus_capex",
+      "non_calendar_fy": false,
+      "fy_end_month": 12,
+      "fiscal_periods": [],
+      "fiscal_short_periods": [],
+      "latest_fiscal_label": null
     },
     "MU": {
       "liquidity_ok": true,
@@ -3619,12 +3759,12 @@
         1,
         1,
         1,
-        0,
+        1,
         1
       ],
-      "eps_accel": 0.0,
-      "e0": null,
-      "e1": null,
+      "eps_accel": 6.15,
+      "e0": 74.21,
+      "e1": 131.48,
       "er_date": null,
       "periods": [
         "25Q4",
@@ -3662,7 +3802,23 @@
       "close": 756.75,
       "high52": 1255.0,
       "low52": 221.69,
-      "ma200": 792.68
+      "ma200": 792.68,
+      "fcf_def": "ocf_minus_capex",
+      "non_calendar_fy": true,
+      "fy_end_month": 8,
+      "fiscal_periods": [
+        "FY26 1분기 · 11월 결산",
+        "FY26 2분기 · 2월 결산",
+        "FY26 3분기 · 5월 결산",
+        "FY26 4분기 · 8월 결산"
+      ],
+      "fiscal_short_periods": [
+        "FY26Q1(11월)",
+        "FY26Q2(2월)",
+        "FY26Q3(5월)",
+        "FY26Q4(8월)"
+      ],
+      "latest_fiscal_label": "FY26 4분기 · 8월 결산"
     },
     "NVDA": {
       "liquidity_ok": true,
@@ -3670,12 +3826,12 @@
         1,
         1,
         1,
-        0,
+        1,
         1
       ],
-      "eps_accel": 0.0,
-      "e0": null,
-      "e1": null,
+      "eps_accel": 0.89,
+      "e0": 7.91,
+      "e1": 9.84,
       "er_date": null,
       "periods": [
         "25Q4",
@@ -3713,7 +3869,23 @@
       "close": 127.53,
       "high52": 243.37,
       "low52": 123.88,
-      "ma200": 200.23
+      "ma200": 200.23,
+      "fcf_def": "ocf_minus_capex",
+      "non_calendar_fy": true,
+      "fy_end_month": 1,
+      "fiscal_periods": [
+        "FY26 3분기 · 10월 결산",
+        "FY26 4분기 · 1월 결산",
+        "FY27 1분기 · 4월 결산",
+        "FY27 2분기 · 7월 결산"
+      ],
+      "fiscal_short_periods": [
+        "FY26Q3(10월)",
+        "FY26Q4(1월)",
+        "FY27Q1(4월)",
+        "FY27Q2(7월)"
+      ],
+      "latest_fiscal_label": "FY27 2분기 · 7월 결산"
     },
     "NXPI": {
       "liquidity_ok": true,
@@ -3721,13 +3893,13 @@
         1,
         1,
         1,
-        0,
+        1,
         1
       ],
-      "eps_accel": 0.0,
-      "e0": null,
-      "e1": null,
-      "er_date": null,
+      "eps_accel": 0.29,
+      "e0": 11.81,
+      "e1": 15.23,
+      "er_date": "2027-02-02",
       "periods": [
         "25Q4",
         "26Q1",
@@ -3760,7 +3932,13 @@
       ],
       "source": "yahoo_timeseries",
       "asof": "2026-12-11",
-      "report_date": "2026-12-11"
+      "report_date": "2026-12-11",
+      "fcf_def": "ocf_minus_capex",
+      "non_calendar_fy": false,
+      "fy_end_month": 12,
+      "fiscal_periods": [],
+      "fiscal_short_periods": [],
+      "latest_fiscal_label": null
     },
     "OKTA": {
       "liquidity_ok": true,
@@ -3768,12 +3946,12 @@
         1,
         1,
         1,
-        0,
+        1,
         1
       ],
-      "eps_accel": 0.0,
-      "e0": null,
-      "e1": null,
+      "eps_accel": 0.91,
+      "e0": 1.66,
+      "e1": 2.6,
       "er_date": null,
       "periods": [
         "25Q4",
@@ -3811,7 +3989,23 @@
       "close": 195.5,
       "high52": 244.99,
       "low52": 62.66,
-      "ma200": 140.71
+      "ma200": 140.71,
+      "fcf_def": "ocf_minus_capex",
+      "non_calendar_fy": true,
+      "fy_end_month": 1,
+      "fiscal_periods": [
+        "FY26 3분기 · 10월 결산",
+        "FY26 4분기 · 1월 결산",
+        "FY27 1분기 · 4월 결산",
+        "FY27 2분기 · 7월 결산"
+      ],
+      "fiscal_short_periods": [
+        "FY26Q3(10월)",
+        "FY26Q4(1월)",
+        "FY27Q1(4월)",
+        "FY27Q2(7월)"
+      ],
+      "latest_fiscal_label": "FY27 2분기 · 7월 결산"
     },
     "ON": {
       "liquidity_ok": true,
@@ -3819,13 +4013,13 @@
         1,
         1,
         1,
-        0,
+        1,
         1
       ],
-      "eps_accel": 0.0,
-      "e0": null,
-      "e1": null,
-      "er_date": null,
+      "eps_accel": 0.4,
+      "e0": 2.35,
+      "e1": 3.29,
+      "er_date": "2027-02-09",
       "periods": [
         "25Q4",
         "26Q1",
@@ -3858,7 +4052,13 @@
       ],
       "source": "yahoo_timeseries",
       "asof": "2026-12-11",
-      "report_date": "2026-12-11"
+      "report_date": "2026-12-11",
+      "fcf_def": "ocf_minus_capex",
+      "non_calendar_fy": false,
+      "fy_end_month": 12,
+      "fiscal_periods": [],
+      "fiscal_short_periods": [],
+      "latest_fiscal_label": null
     },
     "ORCL": {
       "liquidity_ok": true,
@@ -3869,9 +4069,9 @@
         0,
         1
       ],
-      "eps_accel": 0.0,
-      "e0": null,
-      "e1": null,
+      "eps_accel": -0.26,
+      "e0": 6.38,
+      "e1": 6.24,
       "er_date": null,
       "periods": [
         "25Q4",
@@ -3909,7 +4109,23 @@
       "close": 97.18,
       "high52": 250.25,
       "low52": 92.27,
-      "ma200": 149.69
+      "ma200": 149.69,
+      "fcf_def": "ocf_minus_capex",
+      "non_calendar_fy": true,
+      "fy_end_month": 5,
+      "fiscal_periods": [
+        "FY26 2분기 · 11월 결산",
+        "FY26 3분기 · 2월 결산",
+        "FY26 4분기 · 5월 결산",
+        "FY27 1분기 · 8월 결산"
+      ],
+      "fiscal_short_periods": [
+        "FY26Q2(11월)",
+        "FY26Q3(2월)",
+        "FY26Q4(5월)",
+        "FY27Q1(8월)"
+      ],
+      "latest_fiscal_label": "FY27 1분기 · 8월 결산"
     },
     "PANW": {
       "liquidity_ok": true,
@@ -3917,13 +4133,13 @@
         1,
         0,
         1,
-        0,
-        1
+        1,
+        0
       ],
-      "eps_accel": 0.0,
-      "e0": null,
-      "e1": null,
-      "er_date": null,
+      "eps_accel": 0.11,
+      "e0": 3.84,
+      "e1": 4.28,
+      "er_date": "2027-02-24",
       "periods": [
         "26Q1",
         "26Q2",
@@ -3960,7 +4176,23 @@
       "close": 439.82,
       "high52": 481.24,
       "low52": 139.57,
-      "ma200": 299.6
+      "ma200": 299.6,
+      "fcf_def": "ocf_minus_capex",
+      "non_calendar_fy": true,
+      "fy_end_month": 7,
+      "fiscal_periods": [
+        "FY26 2분기 · 1월 결산",
+        "FY26 3분기 · 4월 결산",
+        "FY26 4분기 · 7월 결산",
+        "FY27 1분기 · 10월 결산"
+      ],
+      "fiscal_short_periods": [
+        "FY26Q2(1월)",
+        "FY26Q3(4월)",
+        "FY26Q4(7월)",
+        "FY27Q1(10월)"
+      ],
+      "latest_fiscal_label": "FY27 1분기 · 10월 결산"
     },
     "PG": {
       "liquidity_ok": true,
@@ -4011,7 +4243,23 @@
       "close": 173.06,
       "high52": 178.24,
       "low52": 137.62,
-      "ma200": 151.19
+      "ma200": 151.19,
+      "fcf_def": "ocf_minus_capex",
+      "non_calendar_fy": true,
+      "fy_end_month": 6,
+      "fiscal_periods": [
+        "FY26 2분기 · 12월 결산",
+        "FY26 3분기 · 3월 결산",
+        "FY26 4분기 · 6월 결산",
+        "FY27 1분기 · 9월 결산"
+      ],
+      "fiscal_short_periods": [
+        "FY26Q2(12월)",
+        "FY26Q3(3월)",
+        "FY26Q4(6월)",
+        "FY27Q1(9월)"
+      ],
+      "latest_fiscal_label": "FY27 1분기 · 9월 결산"
     },
     "PLTR": {
       "liquidity_ok": true,
@@ -4019,12 +4267,12 @@
         1,
         1,
         1,
-        0,
+        1,
         1
       ],
-      "eps_accel": 0.0,
-      "e0": null,
-      "e1": null,
+      "eps_accel": 2.34,
+      "e0": 1.43,
+      "e1": 1.76,
       "er_date": null,
       "periods": [
         "25Q4",
@@ -4062,7 +4310,13 @@
       "close": 179.83,
       "high52": 212.94,
       "low52": 106.37,
-      "ma200": 156.85
+      "ma200": 156.85,
+      "fcf_def": "ocf_minus_capex",
+      "non_calendar_fy": false,
+      "fy_end_month": 12,
+      "fiscal_periods": [],
+      "fiscal_short_periods": [],
+      "latest_fiscal_label": null
     },
     "POWL": {
       "liquidity_ok": true,
@@ -4070,13 +4324,13 @@
         1,
         1,
         1,
-        0,
+        1,
         1
       ],
-      "eps_accel": 0.0,
-      "e0": null,
-      "e1": null,
-      "er_date": null,
+      "eps_accel": 0.28,
+      "e0": 6.04,
+      "e1": 7.72,
+      "er_date": "2027-02-03",
       "periods": [
         "25Q4",
         "26Q1",
@@ -4109,7 +4363,13 @@
       ],
       "source": "yahoo_timeseries",
       "asof": "2026-12-11",
-      "report_date": "2026-12-11"
+      "report_date": "2026-12-11",
+      "fcf_def": "ocf_minus_capex",
+      "non_calendar_fy": false,
+      "fy_end_month": 12,
+      "fiscal_periods": [],
+      "fiscal_short_periods": [],
+      "latest_fiscal_label": null
     },
     "PWR": {
       "liquidity_ok": true,
@@ -4117,13 +4377,13 @@
         1,
         1,
         1,
-        0,
+        1,
         1
       ],
-      "eps_accel": 0.0,
-      "e0": null,
-      "e1": null,
-      "er_date": null,
+      "eps_accel": 0.69,
+      "e0": 10.75,
+      "e1": 18.19,
+      "er_date": "2027-02-26",
       "periods": [
         "25Q4",
         "26Q1",
@@ -4160,7 +4420,13 @@
       "close": 596.07,
       "high52": 788.75,
       "low52": 408.36,
-      "ma200": 640.93
+      "ma200": 640.93,
+      "fcf_def": "ocf_minus_capex",
+      "non_calendar_fy": false,
+      "fy_end_month": 12,
+      "fiscal_periods": [],
+      "fiscal_short_periods": [],
+      "latest_fiscal_label": null
     },
     "SMH": {
       "liquidity_ok": true,
@@ -4191,7 +4457,13 @@
         0.0
       ],
       "source": "yfinance_bundle",
-      "asof": "2026-12-11"
+      "asof": "2026-12-11",
+      "fcf_def": "ocf_minus_capex",
+      "non_calendar_fy": false,
+      "fy_end_month": 12,
+      "fiscal_periods": [],
+      "fiscal_short_periods": [],
+      "latest_fiscal_label": null
     },
     "STRL": {
       "liquidity_ok": true,
@@ -4199,13 +4471,13 @@
         1,
         1,
         1,
-        0,
+        1,
         1
       ],
-      "eps_accel": 0.0,
-      "e0": null,
-      "e1": null,
-      "er_date": null,
+      "eps_accel": 1.0,
+      "e0": 10.88,
+      "e1": 21.77,
+      "er_date": "2027-03-02",
       "periods": [
         "25Q4",
         "26Q1",
@@ -4238,7 +4510,13 @@
       ],
       "source": "yahoo_timeseries",
       "asof": "2026-12-11",
-      "report_date": "2026-12-11"
+      "report_date": "2026-12-11",
+      "fcf_def": "ocf_minus_capex",
+      "non_calendar_fy": false,
+      "fy_end_month": 12,
+      "fiscal_periods": [],
+      "fiscal_short_periods": [],
+      "latest_fiscal_label": null
     },
     "U": {
       "liquidity_ok": true,
@@ -4246,12 +4524,12 @@
         1,
         1,
         1,
-        0,
+        1,
         1
       ],
-      "eps_accel": 0.0,
-      "e0": null,
-      "e1": null,
+      "eps_accel": 2.19,
+      "e0": -0.81,
+      "e1": 1.0,
       "er_date": null,
       "periods": [
         "25Q4",
@@ -4289,7 +4567,13 @@
       "close": 52.69,
       "high52": 56.21,
       "low52": 16.78,
-      "ma200": 34.64
+      "ma200": 34.64,
+      "fcf_def": "ocf_minus_capex",
+      "non_calendar_fy": false,
+      "fy_end_month": 12,
+      "fiscal_periods": [],
+      "fiscal_short_periods": [],
+      "latest_fiscal_label": null
     },
     "VRT": {
       "liquidity_ok": true,
@@ -4297,13 +4581,13 @@
         1,
         1,
         1,
-        0,
+        1,
         1
       ],
-      "eps_accel": 0.0,
-      "e0": null,
-      "e1": null,
-      "er_date": null,
+      "eps_accel": 0.71,
+      "e0": 4.2,
+      "e1": 7.19,
+      "er_date": "2027-02-25",
       "periods": [
         "25Q4",
         "26Q1",
@@ -4336,7 +4620,13 @@
       ],
       "source": "yahoo_timeseries",
       "asof": "2026-12-11",
-      "report_date": "2026-12-11"
+      "report_date": "2026-12-11",
+      "fcf_def": "ocf_minus_capex",
+      "non_calendar_fy": false,
+      "fy_end_month": 12,
+      "fiscal_periods": [],
+      "fiscal_short_periods": [],
+      "latest_fiscal_label": null
     }
   },
   "fundamentals_refreshed": [
