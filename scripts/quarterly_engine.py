@@ -133,7 +133,8 @@ def init_active_playbook(q_doc: dict, enabled: bool = False) -> dict:
     states = {p["id"]: p.get("state", "STANDBY") for p in pbs if p.get("id")}
     probs = {p["id"]: p.get("probability", 0) for p in pbs if p.get("id")}
     active_id = next((pid for pid, st in states.items() if st == "ACTIVE"), None)
-    pub = meta.get("published_at") or dt.date.today().isoformat()
+    pub = meta.get("published_at")
+    init_date = pub or meta.get("draft_asof") or dt.date.today().isoformat()
     return {
         "enabled": bool(enabled),
         "quarter": meta.get("quarter"),
@@ -145,7 +146,7 @@ def init_active_playbook(q_doc: dict, enabled: bool = False) -> dict:
         "playbooks_state": states,
         "initial_probabilities": dict(probs),
         "current_probabilities": dict(probs),
-        "probability_history": [{"date": pub, **probs, "note": "발행 초기 확률"}],
+        "probability_history": [{"date": init_date, **probs, "note": "발행 초기 확률" if pub else "초안 초기 확률(잠금 전)"}],
         "events": [],
         "activation_alerts": [],
         "near_trigger_alerts": [],
@@ -744,7 +745,7 @@ def evaluate_quarterly_daily(
 
 def compute_condition_threshold_table(q_doc: dict, price_map: dict, fred_map: dict, market_date: str) -> list:
     """모든 킬·승격 조건에 대해 현재값·문턱·σ20·변동성 거리 문턱(σ20×√days)·근접 경보 여부를 표로 계산해요."""
-    pub = str((q_doc.get("meta") or {}).get("published_at") or market_date)[:10]
+    pub = str((q_doc.get("meta") or {}).get("published_at") or (q_doc.get("meta") or {}).get("draft_asof") or market_date)[:10]
     axis_baskets = _build_axis_baskets(q_doc)
     rows = []
     for pb in (q_doc.get("playbooks") or []):

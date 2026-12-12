@@ -1408,18 +1408,20 @@ def upsert_quarterly_dates(quarterly_dir: str, quarter: str, q_doc: dict):
     dates_doc = load_json(dates_path, {"dates": []})
     entries = dates_doc.get("dates", []) if isinstance(dates_doc, dict) else []
     meta = q_doc.get("meta") or {}
-    pub = meta.get("published_at") or dt.date.today().isoformat()
+    pub = meta.get("published_at")
+    sort_date = pub or meta.get("draft_asof") or dt.date.today().isoformat()
     new_entry = {
         "quarter": quarter,
         "published_at": pub,
+        "draft_asof": meta.get("draft_asof"),
         "revision": meta.get("revision", "v1"),
         "status": meta.get("status", "draft"),
         "title": (meta.get("title") or f"{quarter} 분기 전망")[:80],
     }
     entries = [e for e in entries if (e.get("quarter") if isinstance(e, dict) else str(e)) != quarter]
     entries.append(new_entry)
-    entries.sort(key=lambda x: (x.get("published_at", ""), x.get("quarter", "")) if isinstance(x, dict) else ("", str(x)), reverse=True)
-    save_json(dates_path, {"updated": pub, "dates": entries})
+    entries.sort(key=lambda x: ((x.get("published_at") or x.get("draft_asof") or ""), x.get("quarter", "")) if isinstance(x, dict) else ("", str(x)), reverse=True)
+    save_json(dates_path, {"updated": sort_date, "dates": entries})
     return entries
 
 
@@ -1483,8 +1485,9 @@ def run_quarterly_update(
     do_lock: bool = False,
     enable_link: bool = False,
     no_bundle: bool = False,
+    lock_asof: str = None,
 ):
-    """분기 전망 반영기: ① 잠금 무결성 검사(실패 시 아무 파일도 안 씀) → ② 문지기 검사 → ③ 잠금/갱신/번들 동기화."""
+    """분기 전망 반영기: ① 잠금 무결성 검사(실패 시 아무 파일도 안 씀) → ② 문지기 검사 → ③ 잠금(기준일=잠금일 market_date)/갱신/번들 동기화."""
     q_path = os.path.join(quarterly_dir, f"{quarter}.json")
     q_doc = load_json(q_path, None)
     if not q_doc:
@@ -1510,17 +1513,28 @@ def run_quarterly_update(
 
     meta = q_doc.setdefault("meta", {})
     if do_lock and not meta.get("lock_sha256"):
+        # 기준일 = 3단계 잠금일의 market_date 종가 (초안 날짜가 아님)
+        facts_now = load_json(FACTS_PATH, {})
+        lock_date = (
+            lock_asof
+            or facts_now.get("market_date")
+            or facts_now.get("asof")
+            or dt.date.today().isoformat()
+        )
+        meta["published_at"] = str(lock_date)[:10]
         meta["lock_sha256"] = quarterly_engine.compute_lock_sha256(q_doc)
         if enable_link:
             meta["status"] = "published"
         save_json(q_path, q_doc)
-        # 잠금 해시가 기록되었으므로 checks_quarterly.json의 해시도 동기화 안내
-        print(f"  [잠금 완료] lock_sha256={meta['lock_sha256'][:16]}...")
+        print(f"  [잠금 완료] published_at={meta['published_at']} | lock_sha256={meta['lock_sha256'][:16]}...")
 
     if existing_ap and existing_ap.get("quarter") == quarter and existing_ap.get("revision") == meta.get("revision", "v1"):
         ap = copy.deepcopy(existing_ap)
         ap["lock_sha256"] = meta.get("lock_sha256")
         ap["status"] = meta.get("status", "draft")
+        ap["published_at"] = meta.get("published_at")
+        if do_lock and meta.get("published_at") and ap.get("probability_history"):
+            ap["probability_history"][0]["date"] = meta["published_at"]
         if enable_link:
             ap["enabled"] = True
     else:
@@ -1576,6 +1590,7 @@ def main():
             do_lock=args.lock,
             enable_link=args.enable_link,
             no_bundle=args.no_bundle,
+            lock_asof=args.asof,
         )
         sys.exit(0 if ok else 2)
 

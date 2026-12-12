@@ -3,7 +3,8 @@
   "dates": [
     {
       "quarter": "2027-Q1",
-      "published_at": "2026-12-11",
+      "published_at": null,
+      "draft_asof": "2026-12-11",
       "revision": "v1",
       "status": "draft",
       "title": "고금리가 이어지는 동안 현금으로 증명하는 AI 도입 기업을 가려내는 분기"

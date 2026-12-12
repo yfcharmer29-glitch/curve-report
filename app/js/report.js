@@ -1453,7 +1453,7 @@
         ${pickerHtml}
         <article class="paper">
           <header class="paper-head">
-            <div class="paper-kicker tnum">QUARTERLY OUTLOOK · ${esc(meta.quarter || '')} · ${esc(meta.revision || 'v1')} · 기준일 ${esc(meta.published_at || '')}${isDraft ? ' · 초안 · 연동 꺼짐' : ''}</div>
+            <div class="paper-kicker tnum">QUARTERLY OUTLOOK · ${esc(meta.quarter || '')} · ${esc(meta.revision || 'v1')} · ${meta.published_at ? `기준일 ${esc(meta.published_at)}` : `잠금 전 초안${meta.draft_asof ? ` (자료 ${esc(meta.draft_asof)})` : ''}`}${isDraft ? ' · 초안 · 연동 꺼짐' : ''}</div>
             <h1 class="paper-title">${esc(meta.title || `${meta.quarter} 분기 전망`)}</h1>
             ${meta.subtitle ? `<p class="paper-lead">${esc(meta.subtitle)}</p>` : ''}
             ${holdBannerHtml}

@@ -3,7 +3,7 @@
   "quarter": "2027-Q1",
   "revision": "v1",
   "status": "draft",
-  "published_at": "2026-12-11",
+  "published_at": null,
   "active_id": "BASE",
   "lock_sha256": null,
   "playbooks_state": {
