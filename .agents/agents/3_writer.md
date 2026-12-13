@@ -169,13 +169,17 @@ model: Claude Opus 5.5
 ---
 
 ## 주간 모드 (매주 일요일 09:40 KST · `data/weekly/<asof>.json`)
+> **주간 전용 칸:** 이 아래 내용은 주간 모드에서만 읽고 적용한다 (`run_opus_writer.py --mode daily`는 이 섹션을 프롬프트에서 자동 제외한다).
 - 입력은 `scripts/build_writer_brief.py --mode weekly`가 생성한 **풀 컨텍스트 패키지(`data/weekly/writer_context_<asof>.json`)**다. (16대 매크로 주간 요약, 최근 10일 OHLCV 캔들, TradingView 스캐너 자금 지도, 지난주 주간 예측 자동 채점 결과 `graded_weekly_predictions`, `news_<asof>.md` 원문, `judge_<asof>.json`, `ledger.json`, `lines.json`, 직전 주간판 전문 포함.)
 - 데일리와 동일한 `story_blocks` 인라인 소환 엔진으로 **단일 흐름의 3막 주간 칼럼**을 집필한다 (**`chart_grid` 전면 금지, 모든 차트는 전체 폭 `chart_single` 단독 순차 소환**):
   - **도입(`thesis`):** 이번 주 판의 결론 1문장(40자 이내) + 3줄 핵심 불릿(각 45자 이내) + 요약 문단 + 주간 핵심 채점 요약 (`score_summary`, 철회 시 `narrative_pivot` 포함).
   - **01장 · 한 주 결산과 논리 채점:** 이번 주 `MAIN`/`SUB` 시나리오 성적표(`data_table`), **`graded_weekly_predictions`(지난주 주간 예측 자동 채점 결과 및 누적 적중률)**와 매일 낸 주장 채점 결과, 내 차트 박스(`lines.json`)의 휩쏘 방어·돌파·훼손 복기.
-  - **사각지대 놓친 승자 표 (`missed_table`, 주간판 전용 · 01장 '한 주 돌아보기' 안 배치 권장):** `writer_context.blindspot_weekly.rows`와 주간 판정 결과를 바탕으로 `{"type": "missed_table", "title": "...", "rows": [{ "ticker", "industry", "bucket", "ex_spy_1m", "classification", "cause", "blocked_by", "why_up", "cite", "repeatable", "first_seen", "after_20d_ex_spy" }], "takeaway": "우리 논리 밖에서 오른 것이 우리 논리에 무엇을 뜻하는지 한 문단"}` 블록 1개를 넣는다. 행 수는 장부 초안과 정확히 같아야 하며, 모든 행에 분류·원인·오른 이유·출처·`first_seen`·`repeatable`을 채운다. (접힌 자료 칸 '시총 상위 15의 4주' 표는 코드가 자동 부착하므로 본문에 중복 나열하지 않는다.)
   - **02장 · 한 주간 자금 이동과 반론 검증:** 초반에 `NQ=F`와 `ES=F`를 각각 전체 폭 `chart_single`(사용자 `lines.json` 자동 오버레이)로 순차 배치하고, 단순 일일 등락 요약이 아니라 **월~금 5거래일 동안의 흔들림(휩쏘)과 금요일 종가 기준 주간 국면 귀결**을 명확히 서술한다. 이어서 1주/1개월 업종 자금 지도 표(`data_table`) + 비교 ETF(`SMH`, `IGV` 등, 반드시 각각 `chart_single`) + 무료 기관 리포트 원문 인용(`news_quote`) + 우리 논리에 반하는 반대 자료와 논리적 반박(`callout: rebuttal`) + 시장 반론(`callout: counterview`).
   - **03장 · 다음 주 전략 지도 (어디를 볼까):** 다음 주 유지·신설 `MAIN`/`SUB` 시나리오, 다음 주 핵심 경제지표·실적 일정표(`data_table`), 스캐너 2단 깔때기+뉴스+시각자료로 검증한 주목 업종·종목(각 종목별 전체 폭 `chart_single` + `stock_metrics`). **신규 발굴 종목마다 다음 주 사용자가 `[차트 작업대]`에 미리 그려둘 핵심 가격 구간(지지·방어 박스 / 돌파 확인선 / 논리 철회선)을 구체적 숫자와 함께 표 또는 요약 줄로 반드시 제시한다.**
   - **다음 주 자동 채점용 주간 예측(`weekly_predictions`, 2~3개):** 구조화 필드(`id`, `claim`, `target_symbol`, `check: {type, op, target}`, `deadline`, `prob`, `status: "진행 중"`, 기존 호환용 `ticker`/`expires`/`result` 병기)를 반드시 채운다. 동일 종목·동일 만기 중복 금지.
   - **말미 개선 제안(`proposals[]`):** 운영·관찰 아이디어가 있을 때만 기록(없으면 빈 배열 `[]`).
 - 매매 지시 금지. 박스·손절선 결정은 사용자 몫이며 리포트에서는 관찰 가격 구간만 차분히 제안한다.
+
+### 사각지대 놓친 승자 표 (`missed_table` · 주간 전용 · 데일리 미적용)
+- `writer_context.blindspot_weekly.rows`와 주간 판정 결과를 바탕으로 `01장`(한 주 돌아보기) 안에 `{"type": "missed_table", "title": "...", "rows": [{ "ticker", "industry", "bucket", "ex_spy_1m", "classification", "cause", "blocked_by", "why_up", "cite", "repeatable", "first_seen", "after_20d_ex_spy" }], "takeaway": "우리 논리 밖에서 오른 것이 우리 논리에 무엇을 뜻하는지 한 문단"}` 블록 1개를 넣는다.
+- 행 수는 장부 초안과 정확히 같아야 하며, 모든 행에 분류·원인·오른 이유·출처·`first_seen`·`repeatable`을 채운다. (접힌 자료 칸 '시총 상위 15의 4주' 표는 코드가 자동 부착하므로 본문에 중복 나열하지 않는다.)

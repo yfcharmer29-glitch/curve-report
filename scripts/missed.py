@@ -58,6 +58,12 @@ VALID_UNLISTED_CAUSES = (
 )
 UNPREDICTABLE_CAUSE = "맞힐 수 없는 재료"
 INVALID_CITE_TOKENS = {"", "-", "—", "없음", "미확인", "n/a", "na", "none", "null", "tbd"}
+DATA_MISSING_PREFIX = "자료 누락"
+
+
+def is_data_missing_entry(blk):
+    """blocked_by 항목이 필터 탈락이 아니라 '자료 누락'(신규 상장 등 값 부재)인지 판별해요."""
+    return isinstance(blk, str) and blk.strip().startswith(DATA_MISSING_PREFIX)
 
 
 def _load_json(path, default=None):
@@ -263,12 +269,21 @@ def evaluate_ticker_coverage(row, spy_1m_pct, spy_3m_pct, lists_ctx, in_scan600,
         entrances.append("분기")
 
     # 막은 필터와 실제 값 (입구 지도 1-2 기준)
+    # 값이 비어서(신규 상장 등 0/None) 걸린 항목은 '자료 누락(...)'으로 남기고 필터 탈락 집계에서 제외해요.
+    avg_vol_raw = row.get("average_volume_30d_calc")
+    avg_vol_missing = (avg_vol_raw is None) or (avg_vol <= 0)
+    all_fin_missing = all(v is None for v in (rev_g, opm, fcf, eps_g))
+
     blocked_by = []
     if t not in peer_set:
         blocked_by.append("데일리피어 밖(20종 고정)")
     if t not in in_scan600:
-        if avg_vol < 500_000:
+        if avg_vol_missing:
+            blocked_by.append("자료 누락(30일 평균 거래량 없음)")
+        elif avg_vol < 500_000:
             blocked_by.append(f"거래량 컷(avg_vol_30d {int(avg_vol):,} < 500,000)")
+        elif close <= 0:
+            blocked_by.append("자료 누락(종가 없음)")
         elif close < 10.0:
             blocked_by.append(f"주가 컷(close ${close:.2f} < $10)")
         else:
@@ -276,9 +291,11 @@ def evaluate_ticker_coverage(row, spy_1m_pct, spy_3m_pct, lists_ctx, in_scan600,
     else:
         if None in (sma200, pm, pw):
             miss = [k for k, v in [("SMA200", sma200), ("Perf.1M", pm), ("Perf.W", pw)] if v is None]
-            blocked_by.append(f"주간 지표 누락({','.join(miss)})")
+            blocked_by.append(f"자료 누락({','.join(miss)})")
         else:
-            if ev_score < 3:
+            if all_fin_missing:
+                blocked_by.append("자료 누락(재무 지표 없음)")
+            elif ev_score < 3:
                 blocked_by.append(f"버는증거 미달(ev_score {ev_score}/5 < 3)")
             if not (track_a or track_b):
                 vs200 = round((close / float(sma200) - 1.0) * 100.0, 1) if sma200 else None
@@ -341,9 +358,10 @@ def _roll_old_daily_into_monthly(doc, keep_days=130):
     for ym, recs in by_month.items():
         cur = archive.get(ym) or {
             "days": 0, "valid_days": 0, "stale_days": 0,
-            "ticker_counts": {}, "blocker_counts": {}, "industry_counts": {},
-            "max_ex_spy_1m_by_ticker": {},
+            "ticker_counts": {}, "blocker_counts": {}, "data_missing_counts": {},
+            "industry_counts": {}, "max_ex_spy_1m_by_ticker": {},
         }
+        cur.setdefault("data_missing_counts", {})
         for rec in recs:
             cur["days"] += 1
             if rec.get("scanner_stale"):
@@ -363,6 +381,9 @@ def _roll_old_daily_into_monthly(doc, keep_days=130):
                 ind = item.get("industry") or "Unknown"
                 cur["industry_counts"][ind] = cur["industry_counts"].get(ind, 0) + 1
                 for blk in (item.get("blocked_by") or []):
+                    if is_data_missing_entry(blk):
+                        cur["data_missing_counts"][blk] = cur["data_missing_counts"].get(blk, 0) + 1
+                        continue
                     bkey = blk.split("(")[0].strip()
                     cur["blocker_counts"][bkey] = cur["blocker_counts"].get(bkey, 0) + 1
         cur["unique_tickers"] = len(cur["ticker_counts"])
@@ -958,6 +979,7 @@ def summarize_quarterly_blindspot(blindspot_doc, weeks=13):
     fs_idx = blindspot_doc.get("first_seen_index") or {}
 
     blocker_items = defaultdict(list)
+    data_missing_items = {}
     industry_items = defaultdict(set)
     capex_high_items = {}
     top15_missed = {}
@@ -971,6 +993,9 @@ def summarize_quarterly_blindspot(blindspot_doc, weeks=13):
             if not in_lists:
                 industry_items[it.get("industry") or "Unknown"].add(tk)
             for blk in (it.get("blocked_by") or []):
+                if is_data_missing_entry(blk):
+                    data_missing_items[tk] = blk
+                    continue
                 bkey = blk.split("(")[0].strip()
                 blocker_items[bkey].append(it)
             cr = it.get("capex_ratio")
@@ -1000,6 +1025,10 @@ def summarize_quarterly_blindspot(blindspot_doc, weeks=13):
         "valid_days": len(window),
         "window_range": [window[0]["market_date"], window[-1]["market_date"]] if window else [],
         "blocker_summary": blocker_summary,
+        "data_missing_excluded": {
+            "count": len(data_missing_items),
+            "items": [{"ticker": k, "reason": v} for k, v in sorted(data_missing_items.items())],
+        },
         "capex_above_25_pct": {
             "count": len(capex_high_items),
             "avg_after_20d_ex_spy": _avg_20d(capex_high_items.keys()),
@@ -1067,8 +1096,11 @@ def generate_blindspot_review(blindspot_doc, weekly_reports=None, asof=None, out
 
     c25 = qsum["capex_above_25_pct"]
     t15 = qsum["top15_mcap_unlisted"]
+    dm = qsum.get("data_missing_excluded") or {"count": 0, "items": []}
+    dm_txt = ", ".join(f"{x['ticker']}({x['reason']})" for x in dm["items"]) if dm["items"] else "없음"
     lines.extend([
         "",
+        f"- **자료 누락 (필터 탈락 집계에서 제외):** `{dm['count']}종` ({dm_txt})",
         f"- **설비투자 비율 > 25% 참고 집계:** `{c25['count']}종` (20거래일 뒤 평균 `{c25['avg_after_20d_ex_spy']}`%p · 종목: `{', '.join(c25['tickers']) or '없음'}`)",
         f"- **시총 상위 15 중 우리 목록 밖 급등:** `{t15['count']}종` (20거래일 뒤 평균 `{t15['avg_after_20d_ex_spy']}`%p · 종목: `{', '.join(t15['tickers']) or '없음'}`)",
         "",

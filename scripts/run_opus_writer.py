@@ -148,6 +148,9 @@ def validate_report_json(obj: dict, mode: str):
 
 def build_prompt(mode: str, context_path: str) -> str:
     writer_rules = load_text(os.path.join(ROOT, ".agents", "agents", "3_writer.md"))
+    if mode == "daily":
+        # 데일리 모드에서는 '## 주간 모드'(사각지대 missed_table 등 주간 전용 칸)를 프롬프트에서 제외해요.
+        writer_rules = writer_rules.split("\n## 주간 모드", 1)[0].rstrip()
     constitution = load_text(os.path.join(ROOT, "docs", "01_constitution.md"))
     schema_doc = load_text(os.path.join(ROOT, "docs", "02_schema.md"))
     context_text = load_text(context_path)
@@ -1133,7 +1136,7 @@ def run_quarterly_journal_3split(quarter: str, timeout: int, output_path: str, s
 
     constitution, _, facts_text, news_text = _build_quarterly_prompts_common()
     facts_doc = json.loads(facts_text)
-    writer_rules = load_text(os.path.join(ROOT, ".agents", "agents", "3_writer.md"))
+    writer_rules = load_text(os.path.join(ROOT, ".agents", "agents", "3_writer.md")).split("\n## 주간 모드", 1)[0].rstrip()
     dossier_path = os.path.join(DATA_DIR, "quarterly_dossier.md")
     dossier_text = load_text(dossier_path) if os.path.exists(dossier_path) else ""
     redteam_doc = load_json(os.path.join(DATA_DIR, "quarterly_redteam.json"), {})
