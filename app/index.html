@@ -12,7 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="icon.svg">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-  <link rel="stylesheet" href="css/style.css?v=202612140645">
+  <link rel="stylesheet" href="css/style.css?v=202612140655">
 </head>
 <body>
   <header class="topbar">
@@ -173,16 +173,14 @@
                 <div class="tv-floatbar" id="tvFloatBar" aria-label="선택된 도형 편집">
                   <span class="fb-type" id="fbType">사선</span>
                   <span class="fb-sep"></span>
-                  <select id="fbRole" class="fb-select" title="선의 역할 (7종)">
-                    <option value="support">지지선 / 방어 구간</option>
-                    <option value="resistance">저항선 / 매물대</option>
-                    <option value="breakout">돌파 확인선 (트리거)</option>
-                    <option value="invalidation">논리 철회선 (무효 기준)</option>
-                    <option value="convergence">수렴 / 패턴 구간</option>
-                    <option value="liquidity_fvg">유동성 / FVG 존</option>
-                    <option value="target">목표가 / 익절 구간</option>
+                  <select id="fbView" class="fb-select" title="선의 관점">
+                    <option value="long">롱</option>
+                    <option value="short">숏</option>
+                    <option value="any">방향 무관(수렴→발산)</option>
+                    <option value="neutral">지표</option>
                   </select>
-                  <select id="fbThesis" class="fb-select fb-select-th" title="연결 시나리오 (thesis_id)">
+                  <label id="fbExitWrap" class="fb-exit" title="관점 반대쪽으로 확정 이탈하면 내 관점 끝"><input type="checkbox" id="fbExit"><span>철회</span></label>
+                  <select id="fbThesis" class="fb-select fb-select-th" title="연결 시나리오 (선택)">
                     <option value="">시나리오 미연결</option>
                   </select>
                   <div class="fb-colors" id="fbColors" title="선 색상 (기본 TV 블루 #2962FF)"></div>
@@ -198,8 +196,13 @@
 
             <aside class="tv-drawer" id="tvDrawer">
               <div class="tv-drawer-head">
-                <b>이 종목에 그은 선</b>
+                <b>선 목록</b>
                 <button class="icon" id="btnDrawerClose" title="닫기">×</button>
+              </div>
+              <div class="wl-tabs" id="wlTabs" role="tablist">
+                <button type="button" class="wl-tab active" data-wltab="all">전체</button>
+                <button type="button" class="wl-tab" data-wltab="today">오늘 일어난 일</button>
+                <button type="button" class="wl-tab" data-wltab="review">확인 필요 <span class="wl-tab-cnt" id="wlReviewCnt">0</span></button>
               </div>
               <div id="wbLines" class="tv-drawer-list"></div>
               <div class="tv-drawer-io">
@@ -256,31 +259,68 @@
       <h3 id="dlgTitle">새 선</h3>
       <p id="dlgDesc" class="muted small"></p>
       <div id="dlgPriceRow" class="field"><label>가격<input id="dlgPrice" type="number" step="any"></label></div>
-      <div class="field"><div class="flabel">선의 역할 (7종 · AI 리포트 인과 해석 1순위)</div><div id="dlgRoles" class="roles"></div></div>
-      <div class="field">
-        <label>내 작도 의도 · 시나리오 메모
-          <textarea id="dlgDescInput" rows="3" maxlength="400" placeholder="왜 이 선을 그었는지, 돌파·이탈 시 어떤 시나리오로 보는지 적어두면 AI가 이를 읽고 매크로·뉴스와 결합해 더 정교한 해설을 작성해요."></textarea>
+      <div class="field"><div class="flabel">모양</div><div id="dlgShapes" class="roles roles-compact"></div></div>
+      <div class="field"><div class="flabel">관점</div><div id="dlgViews" class="roles roles-compact"></div></div>
+      <div class="field" id="dlgExitWrap">
+        <label class="dlg-check"><input type="checkbox" id="dlgExit"><span><b>철회선</b> — 관점 반대쪽으로 확정 이탈하면 내 관점 끝</span></label>
+      </div>
+      <div class="field dlg-confirm-row">
+        <label>확정 조건
+          <span class="dlg-confirm-inline">종가
+            <select id="dlgConfirmDays">
+              <option value="1">1</option>
+              <option value="2" selected>2</option>
+              <option value="3">3</option>
+            </select>번이면 확정
+          </span>
         </label>
       </div>
       <div class="field">
-        <div class="flabel" style="display:flex;justify-content:space-between;align-items:center">
-          <span>휩쏘(Whipsaw) / 이탈 판정 조건 (선택)</span>
-          <button type="button" class="btn xs" id="dlgFillWhipsaw">기본 규칙 채우기</button>
-        </div>
-        <textarea id="dlgWhipsaw" rows="2" maxlength="180" placeholder="예: 장중 이탈 후 당일 복귀는 휩쏘, 2일 연속 종가 이탈 시 무효"></textarea>
+        <label>메모
+          <textarea id="dlgDescInput" rows="3" maxlength="400" placeholder="왜 여기에 그었는지, 주봉에서 그었는지 적어 주세요."></textarea>
+        </label>
       </div>
-      <div class="field">
-        <label>연결 시나리오 (선택)
+      <div class="field" id="dlgLegacyWhipsawWrap" style="display:none">
+        <div class="flabel">예전 규칙 메모 (읽기 전용)</div>
+        <div id="dlgLegacyWhipsaw" class="dlg-readonly"></div>
+      </div>
+      <details class="field dlg-fold" id="dlgThesisFold">
+        <summary>가설 연결 (선택)</summary>
+        <div style="margin-top:8px">
           <select id="dlgThesis">
             <option value="">연결 없음 (일반 선)</option>
           </select>
-        </label>
-      </div>
+        </div>
+      </details>
       <div class="field"><div class="flabel">선 색상 (기본 TradingView 블루 #2962FF)</div><div id="dlgColors" class="colors"></div></div>
+      <p class="dlg-auto-note">지지·저항은 가격 위치로 매일 자동으로 정해요</p>
       <div class="dlg-btns">
         <button type="button" class="btn danger" id="dlgDelete" style="margin-right:auto;display:none">삭제</button>
         <button type="button" class="btn" id="dlgCancel">취소</button>
         <button type="submit" class="btn primary">저장</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 두 선 묶기(수렴) 창 -->
+  <dialog id="pairDlg">
+    <form id="pairForm" method="dialog">
+      <h3 id="pairTitle">두 선 묶기</h3>
+      <p id="pairMembers" class="muted small"></p>
+      <div id="pairDetectBox" class="pair-detect"></div>
+      <div id="pairWarnBox" class="pair-warn" style="display:none"></div>
+      <div class="field">
+        <div class="flabel">묶음 관점</div>
+        <div id="pairViews" class="roles roles-compact"></div>
+      </div>
+      <div class="field">
+        <label>묶음 이름 (선택)
+          <input id="pairNameInput" type="text" maxlength="80" placeholder="예: 상승 삼각수렴, 주봉 큰 수렴">
+        </label>
+      </div>
+      <div class="dlg-btns">
+        <button type="button" class="btn" id="pairCancel">취소</button>
+        <button type="submit" class="btn primary" id="pairSubmit">묶기</button>
       </div>
     </form>
   </dialog>
@@ -290,14 +330,15 @@
 
   <script src="vendor/lightweight-charts.js?v=202612051535"></script>
   <script src="vendor/chart.js?v=202612070741"></script>
-  <script src="data/sample_bundle.js?v=202612140645"></script>
+  <script src="data/sample_bundle.js?v=202612140655"></script>
+  <script src="data/line_group_suggestions.js?v=202612140655"></script>
   <script src="data/macro_dictionary.js?v=202612051535"></script>
-  <script src="js/engine.js?v=202612100405"></script>
-  <script src="js/components.js?v=202612140645"></script>
-  <script src="js/report.js?v=202612140645"></script>
-  <script src="js/sync.js?v=202612120500"></script>
-  <script src="js/chart.js?v=202612100405"></script>
+  <script src="js/engine.js?v=202612140655"></script>
+  <script src="js/components.js?v=202612140655"></script>
+  <script src="js/report.js?v=202612140655"></script>
+  <script src="js/sync.js?v=202612140655"></script>
+  <script src="js/chart.js?v=202612140655"></script>
   <script src="js/portfolio.js?v=202612051535"></script>
-  <script src="js/app.js?v=202612120800"></script>
+  <script src="js/app.js?v=202612140630"></script>
 </body>
 </html>

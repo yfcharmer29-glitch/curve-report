@@ -7,46 +7,101 @@
   'use strict';
   const S = window.CR_SAMPLE;
 
-  // TradingView 시그니처 블루 기본색 & 7종 역할 세분화 (구버전 태그 자동 호환)
+  // TradingView 시그니처 블루 기본색 & 선 모양·관점 메타 (판정은 Python line_judge.py 단일 기준)
   const TV_BLUE = '#2962FF';
-  const ROLE_DEFS = [
-    { id: 'support',       label: '지지선 / 방어 구간',     short: '지지/방어',  color: TV_BLUE },
-    { id: 'resistance',    label: '저항선 / 매물대',       short: '저항/매물',  color: TV_BLUE },
-    { id: 'breakout',      label: '돌파 확인선 (트리거)',  short: '돌파 확인',  color: TV_BLUE },
-    { id: 'invalidation',  label: '논리 철회선 (무효 기준)', short: '논리 철회', color: TV_BLUE },
-    { id: 'convergence',   label: '수렴 / 패턴 구간',      short: '수렴/패턴',  color: TV_BLUE },
-    { id: 'liquidity_fvg', label: '유동성 / FVG 존',       short: '유동성/FVG', color: TV_BLUE },
-    { id: 'target',        label: '목표가 / 익절 구간',    short: '목표/익절',  color: TV_BLUE },
+  const SHAPE_DEFS = [
+    { id: 'line',     label: '선' },
+    { id: 'box',      label: '박스/매물대' },
+    { id: 'channel',  label: '채널' },
+    { id: 'converge', label: '수렴' },
+    { id: 'target',   label: '목표' },
+    { id: 'ma',       label: '이동평균' },
   ];
-  const LEGACY_ROLE_MAP = {
-    '지지/방어 박스': 'support',
-    '지지선 / 방어 구간': 'support',
-    '저항선 / 매물대': 'resistance',
-    '돌파 목표선': 'breakout',
-    '돌파 확인선 (트리거)': 'breakout',
-    '논리 철회선': 'invalidation',
-    '논리 철회선 (무효 기준)': 'invalidation',
-    '가설무효': 'invalidation',
-    '가설검증': 'convergence',
-    '진입관찰': 'convergence',
-    '수렴 / 패턴 구간': 'convergence',
-    '유동성 / FVG 존': 'liquidity_fvg',
-    '익절/유동성': 'target',
-    '목표가 / 익절 구간': 'target',
+  const VIEW_DEFS = [
+    { id: 'long',    label: '롱', short: '롱' },
+    { id: 'short',   label: '숏', short: '숏' },
+    { id: 'any',     label: '방향 무관(수렴→발산)', short: '방향 무관' },
+    { id: 'neutral', label: '지표', short: '지표' },
+  ];
+  const SHAPE_KO = Object.fromEntries(SHAPE_DEFS.map(s => [s.id, s.label]));
+  const VIEW_KO = Object.fromEntries(VIEW_DEFS.map(v => [v.id, v.short]));
+  const INDICATOR_TICKERS = new Set([
+    'US02Y', 'US10Y', 'US30Y', 'US03MY', 'WTICOUSD', 'BCOUSD',
+    'XAUUSD', 'XCUUSD', 'HYG/IEF', 'HYG', 'IEF', 'DXY', 'VIX', 'BTCUSDT',
+  ]);
+  const LEGACY_SHAPE_MAP = { floor: 'line', ceiling: 'line', pivot: 'line', triangle: 'converge' };
+  const LEGACY_ROLE_SHORT = {
+    support: '지지/방어', '지지/방어 박스': '지지/방어', '지지선 / 방어 구간': '지지/방어',
+    resistance: '저항/매물', '저항선 / 매물대': '저항/매물',
+    breakout: '돌파 확인', '돌파 목표선': '돌파 확인', '돌파 확인선 (트리거)': '돌파 확인',
+    invalidation: '철회선', '논리 철회선': '철회선', '논리 철회선 (무효 기준)': '철회선', '가설무효': '철회선',
+    convergence: '수렴', '가설검증': '수렴', '진입관찰': '수렴', '수렴 / 패턴 구간': '수렴',
+    liquidity_fvg: '박스', '유동성 / FVG 존': '박스',
+    target: '목표', '익절/유동성': '목표', '목표가 / 익절 구간': '목표',
   };
-  const ROLE_BY_ID = Object.fromEntries(ROLE_DEFS.map(r => [r.id, r]));
-  function normalizeRole(role) {
-    if (!role) return 'support';
-    if (ROLE_BY_ID[role]) return role;
-    return LEGACY_ROLE_MAP[role] || 'support';
+  const MEANING_PRIORITY = {
+    end: 0, warn: 1, fail: 1, held_against: 1, expand_down: 1,
+    expand_up: 2, confirm: 2, recover: 2,
+    direction_up: 3, direction_down: 3, flip_confirmed: 3, held: 3, shakeout: 3, fake_expand: 3, target_hit: 3,
+    none: 5,
+  };
+
+  function defaultShapeForType(type) {
+    return ({ zone: 'box', channel: 'channel', channel2: 'channel', triangle: 'converge', fibext: 'target', pair: 'converge' })[type] || 'line';
   }
-  function roleLabel(role) {
-    const id = normalizeRole(role);
-    return ROLE_BY_ID[id]?.label || String(role || '지지선 / 방어 구간');
+  function defaultViewForLine(ticker, type) {
+    if (INDICATOR_TICKERS.has(resolveSymbol(ticker))) return 'neutral';
+    if (type === 'triangle' || type === 'pair') return 'any';
+    return 'long';
   }
-  function roleShort(role) {
-    const id = normalizeRole(role);
-    return ROLE_BY_ID[id]?.short || roleLabel(role);
+  function normShape(l) {
+    if (!l || typeof l !== 'object') return 'line';
+    if (l.shape) return LEGACY_SHAPE_MAP[l.shape] || l.shape;
+    if (l.type === 'pair') return l.group_kind || 'converge';
+    return defaultShapeForType(l.type);
+  }
+  function normView(l) {
+    if (!l || typeof l !== 'object') return 'long';
+    if (l.view && VIEW_KO[l.view]) return l.view;
+    if (l.group_view && VIEW_KO[l.group_view]) return l.group_view;
+    return defaultViewForLine(l.ticker, l.type);
+  }
+  function lineTagShort(l) {
+    if (!l || typeof l !== 'object') return '선';
+    const sh = SHAPE_KO[normShape(l)] || '선';
+    const vw = VIEW_KO[normView(l)] || '롱';
+    const ex = (l.exit && normView(l) !== 'any' && normView(l) !== 'neutral') ? ' · 철회' : '';
+    return `${sh}·${vw}${ex}`;
+  }
+  function lineChartLabel(l) {
+    if (!l || typeof l !== 'object') return '선';
+    const shId = normShape(l), vwId = normView(l);
+    const sh = shId === 'box' ? '박스' : (SHAPE_KO[shId] || '선');
+    const vw = vwId === 'any' ? '발산' : (VIEW_KO[vwId] || '롱');
+    const ex = (l.exit && vwId !== 'any' && vwId !== 'neutral') ? ' · 철회' : '';
+    return `${sh}·${vw}${ex}`;
+  }
+  function meaningColor(meaning, state) {
+    if (state === 'old' || state === 'ended' || state === 'nodata' || state === 'far') return 'gray';
+    if (['confirm', 'recover', 'held', 'shakeout', 'expand_up', 'target_hit'].includes(meaning)) return 'green';
+    if (['warn', 'fail', 'expand_down'].includes(meaning)) return 'orange';
+    if (['end', 'held_against'].includes(meaning)) return 'red';
+    if (['direction_up', 'direction_down', 'flip_confirmed'].includes(meaning)) return 'blue';
+    return 'gray';
+  }
+  function meaningPriority(meaning) {
+    return meaning in MEANING_PRIORITY ? MEANING_PRIORITY[meaning] : 5;
+  }
+  function formatSince(since) {
+    if (since === null || since === undefined || isNaN(since)) return '';
+    return Number(since) === 0 ? '오늘' : `${since}일 전`;
+  }
+  function roleLabel(roleOrLine) {
+    if (roleOrLine && typeof roleOrLine === 'object') return lineTagShort(roleOrLine);
+    return LEGACY_ROLE_SHORT[roleOrLine] || String(roleOrLine || '선');
+  }
+  function roleShort(roleOrLine) {
+    return roleLabel(roleOrLine);
   }
   function shapeDescription(l) {
     return String(l?.description || l?.note || '').trim();
@@ -194,13 +249,22 @@
     return st;
   }
 
-  // ---------- 사용자 선 판정 ----------
+  // ---------- 선 기하 계산 전용 (판정은 하지 않음 — Python line_judge.py 결과만 읽음) ----------
+  function interpEdgePrice(a, b, x, useLog) {
+    if (a.idx === b.idx) return b.price;
+    const t = (x - a.idx) / (b.idx - a.idx);
+    if (useLog && a.price > 0 && b.price > 0) return a.price * Math.pow(b.price / a.price, t);
+    return a.price + (b.price - a.price) * t;
+  }
+
   function lineLevelAt(line, idx, dates = DATES) {
-    if (line.type === 'hline') return line.price;
-    if (line.type === 'trend' || line.type === 'ray') {
+    if (line.type === 'hline') return Number(line.price);
+    if ((line.type === 'trend' || line.type === 'ray') && line.p1 && line.p2) {
       const i1 = idxForDate(line.p1.time, dates), i2 = idxForDate(line.p2.time, dates);
-      if (i1 === i2) return line.p2.price;
-      return line.p1.price + (line.p2.price - line.p1.price) * (idx - i1) / (i2 - i1);
+      if (idx < Math.min(i1, i2)) return null;
+      if (line.type === 'trend' && line.extend === false && idx > Math.max(i1, i2)) return null;
+      const p1 = Number(line.p1.price), p2 = Number(line.p2.price);
+      return interpEdgePrice({ idx: i1, price: p1 }, { idx: i2, price: p2 }, idx, p1 > 0 && p2 > 0);
     }
     return null;
   }
@@ -210,20 +274,6 @@
     const n = dates.length - 1;
     if (line.type === 'hline' || line.type === 'trend' || line.type === 'ray') return lineLevelAt(line, n, dates);
     return null;
-  }
-
-  function parseConfirmDays(line) {
-    const rule = `${line.whipsaw_rule || ''} ${line.description || ''} ${line.note || ''}`;
-    if (/2거래일|이틀 연속|2일 연속|1거래일 내 복귀|다음 날 복귀/.test(rule)) return 2;
-    if (/즉시 철회|당일 종가 이탈|1거래일 이탈|종가 이탈 시 즉시/.test(rule)) return 1;
-    return 2;
-  }
-
-  function interpEdgePrice(a, b, x, useLog) {
-    if (a.idx === b.idx) return b.price;
-    const t = (x - a.idx) / (b.idx - a.idx);
-    if (useLog && a.price > 0 && b.price > 0) return a.price * Math.pow(b.price / a.price, t);
-    return a.price + (b.price - a.price) * t;
   }
 
   function triangleBoundsAt(line, x, bDates) {
@@ -248,145 +298,135 @@
     return { upper, lower, mid, widthPct, apexIdx: p2.idx, barsToApex: Math.round(p2.idx - x) };
   }
 
-  function judgeLine(line) {
-    const bars = S.BARS[resolveSymbol(line.ticker)];
-    if (!bars || bars.length < 2) return { status: '시세 없음', tone: 'muted', box_state: null };
+  function livePosition(line) {
+    const sym = resolveSymbol(line.ticker);
+    const bars = S.BARS[sym];
+    if (!bars || bars.length < 2) return { hasData: false, label: '시세가 없어 아직 판정 못 해요' };
     const bDates = bars.map(b => b.time);
-    const n = bars.length - 1, last = bars[n], prev = bars[n - 1];
-    const confirmDays = parseConfirmDays(line);
-    const roleId = normalizeRole(line.role);
-
-    if (line.type === 'triangle') {
-      const bNow = triangleBoundsAt(line, n, bDates);
-      const bPrev = triangleBoundsAt(line, n - 1, bDates);
-      if (!bNow) return { status: '꼭짓점 부족', tone: 'muted', box_state: null };
-      let box_state, status, tone;
-      if (last.close > bNow.upper) {
-        box_state = 'BREAKOUT_UP'; tone = 'up';
-        status = `삼각형 상단 종가 돌파 (상단 ${fmtPrice(line.ticker, bNow.upper)})`;
-      } else if (last.close < bNow.lower) {
-        box_state = 'BREAKDOWN'; tone = 'down';
-        status = `삼각형 하단 종가 이탈 (하단 ${fmtPrice(line.ticker, bNow.lower)})`;
-      } else {
-        const prevOut = bPrev && (prev.close > bPrev.upper || prev.close < bPrev.lower);
-        const intraOut = last.high > bNow.upper || last.low < bNow.lower;
-        if (intraOut || prevOut) {
-          box_state = 'WHIPSAW_RECOVERED'; tone = 'up';
-          status = '휩쏘 방어 — 경계 이탈 후 삼각형 내부 복귀';
-        } else if ((bNow.barsToApex >= 0 && bNow.barsToApex <= 5) || bNow.widthPct <= 2.5) {
-          box_state = 'NEAR_APEX'; tone = 'warn';
-          status = `꼭짓점 근접 (잔여 ${Math.max(0, bNow.barsToApex)}거래일 · 폭 ${bNow.widthPct.toFixed(1)}%)`;
-        } else {
-          box_state = 'IN_TRIANGLE'; tone = 'neutral';
-          status = `삼각형 내부 수렴 중 (잔여 ${bNow.barsToApex}거래일 · 폭 ${bNow.widthPct.toFixed(1)}%)`;
-        }
-      }
-      return {
-        status, tone, box_state,
-        upper_now: bNow.upper, lower_now: bNow.lower,
-        bars_to_apex: bNow.barsToApex, width_pct: Number(bNow.widthPct.toFixed(2)),
-        level: bNow.mid, distance_pct: pct(last.close, bNow.mid),
-      };
+    const n = bars.length - 1, c0 = bars[n].close;
+    if (line.type === 'hline' || line.type === 'trend' || line.type === 'ray') {
+      const lv = lineLevelAt(line, n, bDates);
+      if (lv === null || !isFinite(lv) || lv <= 0) return { hasData: true, label: '선 범위 밖' };
+      const dist = pct(c0, lv);
+      const side = c0 >= lv ? '위' : '아래';
+      return { hasData: true, level: lv, distance_pct: +dist.toFixed(2), label: `지금 선 ${side} ${Math.abs(dist).toFixed(1)}%` };
     }
-
     if (line.type === 'zone') {
-      const i1 = idxForDate(line.t1, bDates), i2 = idxForDate(line.t2, bDates);
-      const top = Math.max(line.top, line.bottom), bot = Math.min(line.top, line.bottom);
-      if (!line.extend && n > i2) return { status: '박스 기간 종료', tone: 'muted', level: null, box_state: null };
-      if (n < Math.min(i1, i2)) return { status: '박스 시작 전', tone: 'muted', level: null, box_state: null };
-      const mid = (top + bot) / 2;
-      let status, tone, box_state;
-      if (last.close > top) {
-        box_state = 'BREAKOUT_UP'; tone = 'up';
-        status = prev.close <= top ? '상단 돌파 (BREAKOUT_UP)' : (last.low <= top ? '상단 지지 후 돌파 유지' : '박스 상단 위 유지');
-      } else if (last.close >= bot) {
-        if (last.low < bot) { box_state = 'WHIPSAW_RECOVERED'; status = '휩쏘 방어 (장중 하단 이탈 후 종가 복귀)'; tone = 'up'; }
-        else if (prev.close < bot) { box_state = 'WHIPSAW_RECOVERED'; status = '휩쏘 방어 (직전일 이탈 후 당일 복귀)'; tone = 'up'; }
-        else { box_state = 'IN_BOX'; status = '박스 내부 수렴 중 (IN_BOX)'; tone = 'neutral'; }
-      } else {
-        if (confirmDays <= 1 || prev.close < bot) {
-          box_state = 'INVALIDATED'; status = '이탈 확정 · 논리 철회 (INVALIDATED)'; tone = 'down';
-        } else {
-          box_state = 'BREACH_DAY1'; status = '하단 이탈 1일차 경계 (BREACH_DAY1)'; tone = 'warn';
-        }
-      }
-      return { status, tone, box_state, level: null, top, bot, distance_pct: pct(last.close, mid) };
+      const up = Math.max(Number(line.top), Number(line.bottom)), dn = Math.min(Number(line.top), Number(line.bottom));
+      if (c0 > up) return { hasData: true, upper: up, lower: dn, distance_pct: +pct(c0, up).toFixed(2), label: `지금 상단 위 ${Math.abs(pct(c0, up)).toFixed(1)}%` };
+      if (c0 < dn) return { hasData: true, upper: up, lower: dn, distance_pct: +pct(c0, dn).toFixed(2), label: `지금 하단 아래 ${Math.abs(pct(c0, dn)).toFixed(1)}%` };
+      const pos = up > dn ? Math.round((c0 - dn) / (up - dn) * 100) : 50;
+      return { hasData: true, upper: up, lower: dn, position_pct: pos, distance_pct: 0, label: `지금 박스 안 (${pos}%)` };
     }
     if (line.type === 'channel' || line.type === 'channel2') {
       const i1 = idxForDate(line.p1.time, bDates), i2 = idxForDate(line.p2.time, bDates);
-      const useLog = (line.logScale !== false) && line.p1.price > 0 && line.p2.price > 0;
-      const t = i1 === i2 ? 1 : (n - i1) / (i2 - i1);
-      const base = useLog ? line.p1.price * Math.pow(line.p2.price / line.p1.price, t)
-        : (i1 === i2 ? line.p2.price : line.p1.price + (line.p2.price - line.p1.price) * t);
-      const ratio = (line.ratio && line.ratio > 0)
-        ? line.ratio
-        : (useLog ? Math.max(0.05, (line.p1.price + (line.offset || 0)) / line.p1.price) : null);
-      const line1 = useLog ? base * ratio : base + (line.offset || 0);
+      const p1 = Number(line.p1.price), p2 = Number(line.p2.price);
+      const useLog = (line.logScale !== false) && p1 > 0 && p2 > 0;
+      const base = interpEdgePrice({ idx: i1, price: p1 }, { idx: i2, price: p2 }, n, useLog);
+      const off = Number(line.offset || 0);
+      const ratio = (line.ratio && Number(line.ratio) > 0) ? Number(line.ratio) : (useLog ? Math.max(0.05, (p1 + off) / p1) : null);
+      const l1 = useLog ? base * ratio : base + off;
+      let up, dn;
       if (line.type === 'channel2') {
-        const line2 = useLog ? base * ratio * ratio : base + (line.offset || 0) * 2;
-        const lvls = [base, line1, line2].sort((a, b) => a - b);
-        const [lo, mid, hi] = lvls;
-        let status = '이중 채널 안 움직임', tone = 'neutral', box_state = 'IN_BOX';
-        if (last.close > hi) { status = '이중 채널 최상단 돌파'; tone = 'up'; box_state = 'BREAKOUT_UP'; }
-        else if (last.close < lo) { status = '이중 채널 최하단 이탈'; tone = 'down'; box_state = prev.close < lo ? 'INVALIDATED' : 'BREACH_DAY1'; }
-        else if (last.close >= mid) { status = '이중 채널 상단 구간'; tone = 'up'; box_state = 'IN_BOX'; }
-        else { status = '이중 채널 하단 구간'; tone = 'neutral'; box_state = 'IN_BOX'; }
-        return { status, tone, box_state, level: mid, distance_pct: pct(last.close, mid) };
+        const l2 = useLog ? base * ratio * ratio : base + off * 2;
+        const arr = [base, l1, l2].sort((a, b) => a - b);
+        dn = arr[0]; up = arr[2];
+      } else {
+        up = Math.max(base, l1); dn = Math.min(base, l1);
       }
-      const top = Math.max(base, line1), bot = Math.min(base, line1);
-      let status = '채널 안에서 움직임', tone = 'neutral', box_state = 'IN_BOX';
-      if (last.close > top) { status = '채널 상단 돌파'; tone = 'up'; box_state = 'BREAKOUT_UP'; }
-      else if (last.close < bot) { status = '채널 하단 이탈'; tone = 'down'; box_state = prev.close < bot ? 'INVALIDATED' : 'BREACH_DAY1'; }
-      return { status, tone, box_state, level: (top + bot) / 2, distance_pct: pct(last.close, (top + bot) / 2) };
+      if (c0 > up) return { hasData: true, upper: up, lower: dn, distance_pct: +pct(c0, up).toFixed(2), label: `지금 채널 위 ${Math.abs(pct(c0, up)).toFixed(1)}%` };
+      if (c0 < dn) return { hasData: true, upper: up, lower: dn, distance_pct: +pct(c0, dn).toFixed(2), label: `지금 채널 아래 ${Math.abs(pct(c0, dn)).toFixed(1)}%` };
+      const pos = up > dn ? Math.round((c0 - dn) / (up - dn) * 100) : 50;
+      return { hasData: true, upper: up, lower: dn, position_pct: pos, distance_pct: 0, label: `지금 채널 안 (${pos}%)` };
     }
-    if (line.type === 'fib') {
-      const hi = Math.max(line.p1.price, line.p2.price), lo = Math.min(line.p1.price, line.p2.price);
-      const r = (last.close - lo) / (hi - lo || 1);
-      const f618 = hi - (hi - lo) * 0.618, f382 = hi - (hi - lo) * 0.382;
-      let status = `되돌림 구간 (${(r * 100).toFixed(0)}%)`, tone = 'neutral';
-      if (last.close > hi) { status = '피보나치 고점 위 돌파'; tone = 'up'; }
-      else if (last.close < lo) { status = '피보나치 저점 이탈'; tone = 'down'; }
-      else if (last.close >= f618 && last.close <= f382) { status = '황금 되돌림 구간 (0.382~0.618)'; tone = 'up'; }
-      return { status, tone, box_state: null, level: (hi + lo) / 2, distance_pct: pct(last.close, (hi + lo) / 2) };
+    if (line.type === 'triangle') {
+      const bNow = triangleBoundsAt(line, n, bDates);
+      if (!bNow) return { hasData: true, label: '도형 끝' };
+      if (bNow.barsToApex < 0) return { hasData: true, label: '도형 끝' };
+      const up = bNow.upper, dn = bNow.lower;
+      if (c0 > up) return { hasData: true, upper: up, lower: dn, distance_pct: +pct(c0, up).toFixed(2), label: `지금 삼각형 위 ${Math.abs(pct(c0, up)).toFixed(1)}%` };
+      if (c0 < dn) return { hasData: true, upper: up, lower: dn, distance_pct: +pct(c0, dn).toFixed(2), label: `지금 삼각형 아래 ${Math.abs(pct(c0, dn)).toFixed(1)}%` };
+      const pos = up > dn ? Math.round((c0 - dn) / (up - dn) * 100) : 50;
+      return { hasData: true, upper: up, lower: dn, position_pct: pos, distance_pct: 0, label: `지금 수렴 안 (${pos}%)` };
     }
     if (line.type === 'fibext' && line.p1 && line.p2 && line.p3) {
-      const p1 = line.p1.price, p2 = line.p2.price, p3 = line.p3.price;
-      const useLog = p1 > 0 && p2 > 0 && p3 > 0;
-      const lvl = (r) => useLog ? p3 * Math.pow(p2 / p1, r) : p3 + (p2 - p1) * r;
-      const upDir = p2 >= p1;
-      const lv100 = lvl(1), lv1618 = lvl(1.618);
-      const extRatio = useLog
-        ? (Math.log(p2 / p1) ? Math.log(Math.max(last.close, 1e-6) / p3) / Math.log(p2 / p1) : 0)
-        : ((p2 - p1) ? (last.close - p3) / (p2 - p1) : 0);
-      let status = `확장 ${extRatio.toFixed(2)} 구간`, tone = 'neutral';
-      if (upDir ? last.close >= lv1618 : last.close <= lv1618) { status = '1.618 확장 목표 도달'; tone = 'up'; }
-      else if (upDir ? last.close >= lv100 : last.close <= lv100) { status = '1.0 확장 구간 돌파'; tone = 'up'; }
-      else if (upDir ? last.close < p3 : last.close > p3) { status = '기점(0.0) 이탈'; tone = 'down'; }
-      return { status, tone, box_state: null, level: lv100, distance_pct: pct(last.close, lv100) };
+      const p1 = Number(line.p1.price), p2 = Number(line.p2.price), p3 = Number(line.p3.price);
+      const lv = Number(line.target_level || 1.0);
+      const tgt = (p1 > 0 && p2 > 0 && p3 > 0) ? p3 * Math.pow(p2 / p1, lv) : p3 + (p2 - p1) * lv;
+      const dist = pct(c0, tgt);
+      return { hasData: true, level: tgt, distance_pct: +dist.toFixed(2), label: `목표까지 ${fmtPct(dist, 1)}` };
     }
-    const lv = lineLevelAt(line, n, bDates), lvPrev = lineLevelAt(line, n - 1, bDates);
-    const isInvalRole = roleId === 'invalidation';
-    const isTargetRole = roleId === 'breakout' || roleId === 'target';
-    let status, tone, box_state = null;
-    if (isInvalRole) {
-      if (last.close < lv) {
-        if (confirmDays <= 1 || prev.close < lvPrev) { box_state = 'INVALIDATED'; status = '이탈 확정 · 논리 철회 (INVALIDATED)'; tone = 'down'; }
-        else { box_state = 'BREACH_DAY1'; status = '철회선 이탈 1일차 경계 (BREACH_DAY1)'; tone = 'warn'; }
-      } else if (last.low < lv || prev.close < lvPrev) {
-        box_state = 'WHIPSAW_RECOVERED'; status = '휩쏘 방어 (철회선 이탈 후 종가 복귀)'; tone = 'up';
-      } else {
-        box_state = 'IN_BOX'; status = '철회선 위 유지'; tone = 'up';
-      }
-      return { status, tone, box_state, level: lv, distance_pct: pct(last.close, lv) };
+    return { hasData: true, label: '다음 리포트에서 판정해요' };
+  }
+
+  function detectPairGeometry(members) {
+    if (!Array.isArray(members) || members.length !== 2) {
+      return { ok: false, error: `사선 2개를 골라 주세요 (지금 ${members ? members.length : 0}개 선택됨)` };
     }
-    if (isTargetRole && last.close >= lv) box_state = 'BREAKOUT_UP';
-    if (prev.close < lvPrev && last.close >= lv) { status = '오늘 상향 돌파'; tone = 'up'; }
-    else if (prev.close > lvPrev && last.close <= lv) { status = '오늘 하향 이탈'; tone = 'down'; }
-    else if (last.low <= lv && last.high >= lv) { status = last.close >= lv ? '장중 터치 후 위 마감' : '장중 터치 후 아래 마감'; tone = 'neutral'; }
-    else if (Math.abs(pct(last.close, lv)) <= 0.5) { status = '터치 직전 (0.5% 이내)'; tone = 'neutral'; }
-    else if (last.close > lv) { status = '위에서 유지'; tone = 'up'; }
-    else { status = '아래에서 눌림'; tone = 'down'; }
-    return { status, tone, box_state, level: lv, distance_pct: pct(last.close, lv) };
+    const [a, b] = members;
+    if (resolveSymbol(a.ticker) !== resolveSymbol(b.ticker)) {
+      return { ok: false, error: '두 선의 종목이 달라요' };
+    }
+    if (!['ray', 'trend'].includes(a.type) || !['ray', 'trend'].includes(b.type)) {
+      return { ok: false, error: '사선(연장선·추세선)만 묶을 수 있어요' };
+    }
+    const sym = resolveSymbol(a.ticker);
+    const bars = S.BARS[sym];
+    const dates = bars && bars.length ? bars.map(x => x.time) : DATES;
+    const n = dates.length - 1;
+    const startA = Math.min(idxForDate(a.p1.time, dates), idxForDate(a.p2.time, dates));
+    const startB = Math.min(idxForDate(b.p1.time, dates), idxForDate(b.p2.time, dates));
+    const start = Math.max(startA, startB);
+    if (start > n) return { ok: false, error: '두 선이 아직 함께 시작하지 않았어요' };
+    const va0 = lineLevelAt(a, start, dates), vb0 = lineLevelAt(b, start, dates);
+    const va1 = lineLevelAt(a, n, dates), vb1 = lineLevelAt(b, n, dates);
+    if (va0 === null || vb0 === null || !isFinite(va0) || !isFinite(vb0)) {
+      return { ok: false, error: '선 값을 계산할 수 없어요' };
+    }
+    const sign = va0 > vb0 ? 1 : -1;
+    const w0 = Math.abs(va0 - vb0) / ((va0 + vb0) / 2 || 1);
+    const crossed = va1 === null || vb1 === null || (va1 - vb1) * sign <= 0;
+    const w1 = crossed ? null : Math.abs(va1 - vb1) / ((va1 + vb1) / 2 || 1);
+    let detected_kind = 'channel', kind_ko = '나란해요 → 채널';
+    if (crossed || w1 < w0 * 0.85) {
+      detected_kind = 'converge';
+      kind_ko = '두 선이 점점 좁아져요 → 수렴';
+    } else if (w1 > w0 * 1.15) {
+      detected_kind = 'broaden';
+      kind_ko = '벌어져요 → 확산';
+    }
+    return {
+      ok: true,
+      detected_kind,
+      kind_ko,
+      crossed,
+      warn_apex: crossed ? '이미 끝난 수렴이에요. 그래도 묶을까요?' : '',
+      start_idx: start,
+      sign,
+    };
+  }
+
+  function getSignalMap(factsOverride) {
+    const f = factsOverride || S.FACTS_STATIC || {};
+    const list = Array.isArray(f.chart_line_signals) ? f.chart_line_signals : [];
+    const map = {};
+    for (const s of list) {
+      const id = s.line_id || s.id;
+      if (id) map[id] = s;
+    }
+    return map;
+  }
+
+  function getSignalForLine(line, factsOverride) {
+    const f = factsOverride || S.FACTS_STATIC || {};
+    const id = typeof line === 'string' ? line : (line?.line_id || line?.id);
+    const sig = id ? getSignalMap(f)[id] || null : null;
+    const isModifiedAfter = !!(line && typeof line === 'object' && line.local_modified_at && (!sig || !sig.asof || line.local_modified_at.slice(0, 10) > sig.asof || line.local_modified_at));
+    // 새로 긋거나 마지막 리포트 뒤 이 기기에서 고친 선은 다음 리포트에서 판정
+    if (!sig || (line && typeof line === 'object' && line.local_modified_at && line._dirty_local)) {
+      return { signal: null, isPending: true, asof: f.market_date || S.END || '' };
+    }
+    return { signal: sig, isPending: false, asof: sig.asof || f.market_date || S.END || '' };
   }
 
   // ---------- 2단 깔때기 ----------
@@ -517,9 +557,15 @@
   }
 
   window.CR_ENGINE = {
-    SYMBOL_ALIAS, resolveSymbol, TV_BLUE, ROLE_DEFS, normalizeRole, roleLabel, roleShort, shapeDescription, triangleBoundsAt,
+    SYMBOL_ALIAS, resolveSymbol, TV_BLUE,
+    SHAPE_DEFS, VIEW_DEFS, SHAPE_KO, VIEW_KO, INDICATOR_TICKERS,
+    defaultShapeForType, defaultViewForLine, normShape, normView,
+    lineTagShort, lineChartLabel, meaningColor, meaningPriority, formatSince,
+    roleLabel, roleShort, shapeDescription, triangleBoundsAt,
     fmtNum, fmtPrice, fmtPct, pct, stockStats, weeklyBars, maSeries, maSeriesFromBars, swingMarkers,
-    idxForDate, dateForIdx, lineLevelAt, todayLevel, judgeLine, runFunnel, macro, checkHolding,
+    idxForDate, dateForIdx, lineLevelAt, todayLevel, livePosition, detectPairGeometry,
+    getSignalMap, getSignalForLine,
+    runFunnel, macro, checkHolding,
     predictions, invalidationText, fillPlaceholders,
   };
 })();

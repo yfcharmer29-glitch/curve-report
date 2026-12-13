@@ -335,23 +335,42 @@ def build_context(mode: str, asof: str = None):
         indices_section = latest_w_facts.get("indices", [])
         out_path = os.path.join(DATA_DIR, "writer_context.json")
 
-    # chart_line_signals가 비어 있거나 lines.json보다 오래된 경우 즉석 기하학 판독으로 보강 (description 원문 100% 보존)
-    if not chart_line_signals and lines_doc.get("lines"):
+    # chart_line_signals가 비어 있으면 line_judge 단일 경로로 즉석 판정
+    lines_today = facts_raw.get("lines_today")
+    indicator_links = facts_raw.get("indicator_links")
+    line_group_problems = facts_raw.get("line_group_problems") or []
+    if (not chart_line_signals or lines_today is None) and lines_doc.get("lines"):
         import sys as _sys
         if os.path.join(ROOT, "scripts") not in _sys.path:
             _sys.path.insert(0, os.path.join(ROOT, "scripts"))
         import collect as _col
-        chart_line_signals = [
-            _col.build_chart_line_signal(_col.judge_user_line(ln, bars_map[ln["ticker"]]))
-            for ln in lines_doc.get("lines", [])
-            if ln.get("ticker") in bars_map
-        ]
+        ev = _col.evaluate_lines_with_judge(lines_doc, bars_map, market_date=asof)
+        if not chart_line_signals:
+            chart_line_signals = ev["chart_line_signals"]
+        if lines_today is None:
+            lines_today = ev["lines_today"]
+        if indicator_links is None:
+            indicator_links = ev["indicator_links"]
+        if not line_group_problems:
+            line_group_problems = ev["line_group_problems"]
+    lines_today = lines_today or []
+    indicator_links = indicator_links or {}
 
-    # 최상단 핵심 구역: user_chart_drawings (판독 상태 + 현재가 거리 % + 사용자 description 원문 전문)
+    # 최상단 핵심 구역: user_chart_drawings (far·old·nodata·ended 제외, 나머지는 개수만 전달)
+    _OMIT_STATES = {"far", "old", "nodata", "ended"}
+    active_drawings = [d for d in chart_line_signals if d.get("state") not in _OMIT_STATES]
+    omitted_counts = {}
+    for d in chart_line_signals:
+        st = d.get("state")
+        if st in _OMIT_STATES:
+            omitted_counts[st] = omitted_counts.get(st, 0) + 1
     user_chart_drawings = {
-        "rule": "본문 종목·선물에 사용자가 그린 선·박스·삼각형과 description 원문이 있으면 기계적 이평선보다 1순위 인과 근거로 통합 서술(축약·누락 금지)",
+        "rule": "선 판정은 Python(line_judge.py)이 이미 끝냈어요. 상태가 far·old·nodata·ended인 선은 제외했고, 글은 숫자가 아니라 '선이 무엇이었고 오늘 거기서 무슨 일이 있었고 관점에 무슨 뜻인지'만 전해요.",
         "total_count": len(chart_line_signals),
-        "drawings": chart_line_signals,
+        "active_count": len(active_drawings),
+        "omitted_counts": omitted_counts,
+        "drawings": active_drawings,
+        "line_group_problems": line_group_problems,
     }
 
     line_tickers = sorted({l["ticker"] for l in lines_doc.get("lines", []) if l.get("ticker")})
@@ -447,6 +466,8 @@ def build_context(mode: str, asof: str = None):
             "token_policy": "장기 좌표·중복 recent_3d 제외 + 슬라이딩 윈도우(활성 시나리오 전체 · 최근 20거래일 채점 · 아카이브 최대 5건)로 토큰 영구 고정",
         },
         "user_chart_drawings": user_chart_drawings,
+        "lines_today": lines_today,
+        "indicator_links": indicator_links,
         "macro_atlas_16": macro_summary,
         "macro_signals_and_inflection": {
             "macro": facts_raw.get("macro"),

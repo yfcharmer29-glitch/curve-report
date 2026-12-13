@@ -372,22 +372,24 @@
             </div>`;
         }).join('');
 
-        // 사용자가 NQ=F · ES=F에 그어둔 선의 실시간 판정 요약
+        // 사용자가 NQ=F · ES=F에 그어둔 선의 판정 요약 (Python line_judge 결과 읽기)
         const futUserLines = lines.filter(l => l.ticker === 'NQ=F' || l.ticker === 'ES=F');
         const futLineStrip = futUserLines.length ? `
           <div class="rb-lines">
-            <div class="rb-lines-title">내 선물 작도 선 실시간 판정 (최우선 기준)</div>
+            <div class="rb-lines-title">내 선물 작도 선 판정</div>
             ${futUserLines.map(l => {
-              const j = E.judgeLine(l);
-              const lv = l.type === 'hline' ? E.fmtPrice(l.ticker, l.price)
+              const { signal, isPending } = E.getSignalForLine(l);
+              const sig = isPending ? null : signal;
+              const lv = sig && sig.level != null ? E.fmtPrice(l.ticker, sig.level)
+                : (sig && sig.upper != null && sig.lower != null) ? `${E.fmtPrice(l.ticker, sig.lower)}~${E.fmtPrice(l.ticker, sig.upper)}`
+                : l.type === 'hline' ? E.fmtPrice(l.ticker, l.price)
                 : l.type === 'zone' ? `${E.fmtPrice(l.ticker, Math.min(l.top, l.bottom))}~${E.fmtPrice(l.ticker, Math.max(l.top, l.bottom))}`
-                : (l.type === 'triangle' && j.upper_now != null) ? `${E.fmtPrice(l.ticker, j.lower_now)}~${E.fmtPrice(l.ticker, j.upper_now)}`
                 : (l.type === 'trend' || l.type === 'ray') ? `오늘 ${E.fmtPrice(l.ticker, E.todayLevel(l))}` : (U.TYPE_LABEL[l.type] || l.type);
               const lDesc = E.shapeDescription(l);
               return `<div class="rb-litem">
                 <b class="tk-link" data-chart="${esc(l.ticker)}">${esc(l.ticker)}</b>
-                ${U.roleTag(l.role)}<span class="tnum small">${lv}</span>
-                ${U.toneChip(j.status, j.tone)}
+                ${U.roleTag(l)}<span class="tnum small">${lv}</span>
+                ${U.lineVerdictChips(sig, l)}
                 ${lDesc ? `<span class="muted small">— ${esc(lDesc)}</span>` : ''}
               </div>`;
             }).join('')}
@@ -1599,26 +1601,98 @@
     }
   }
 
-  function lineRow(l, comment, lines) {
-    const j = E.judgeLine(l);
+  function lineRowLegacy(l, comment, lines, archivedHits) {
+    const hit = (archivedHits || []).find(h => h.line_id === l.id);
+    const lp = E.livePosition(l);
     let lvText = '';
     if (l.type === 'hline') lvText = E.fmtPrice(l.ticker, l.price);
     else if (l.type === 'trend' || l.type === 'ray') lvText = `오늘 선 가격 ${E.fmtPrice(l.ticker, E.todayLevel(l))}`;
     else if (l.type === 'zone') lvText = `${E.fmtPrice(l.ticker, Math.min(l.top, l.bottom))} ~ ${E.fmtPrice(l.ticker, Math.max(l.top, l.bottom))}`;
-    else if (l.type === 'triangle' && j.upper_now != null) lvText = `${E.fmtPrice(l.ticker, j.lower_now)} ~ ${E.fmtPrice(l.ticker, j.upper_now)}`;
+    else if (l.type === 'triangle' && lp.upper != null) lvText = `${E.fmtPrice(l.ticker, lp.lower)} ~ ${E.fmtPrice(l.ticker, lp.upper)}`;
+    else lvText = U.TYPE_LABEL[l.type] || l.type;
+    const desc = E.shapeDescription(l);
+    const stText = hit?.status || lp.label || '참고 도형';
+    return `
+      <div class="lrow">
+        <div class="lrow-head">
+          <b class="tk-link" data-chart="${esc(l.ticker)}">${esc(l.ticker)}</b>
+          ${U.roleTag(l.legacy_role || l.role)}<span class="type">${U.TYPE_LABEL[l.type] || l.type}</span>
+          <span class="lv tnum">${lvText}</span>
+          ${U.toneChip(stText, 'neutral')}
+        </div>
+        <div class="lrow-note">“${esc(desc || '(설명 없음)')}”</div>
+        <div class="lrow-comment">${richText(comment, lines)}</div>
+      </div>`;
+  }
+
+  function lineRowNew(l, sig, lines) {
+    let lvText = '';
+    if (sig && sig.level != null) lvText = E.fmtPrice(l.ticker, sig.level);
+    else if (sig && sig.upper != null && sig.lower != null) lvText = `${E.fmtPrice(l.ticker, sig.lower)} ~ ${E.fmtPrice(l.ticker, sig.upper)}`;
+    else if (l.type === 'hline') lvText = E.fmtPrice(l.ticker, l.price);
+    else if (l.type === 'trend' || l.type === 'ray') lvText = `오늘 ${E.fmtPrice(l.ticker, E.todayLevel(l))}`;
+    else if (l.type === 'zone') lvText = `${E.fmtPrice(l.ticker, Math.min(l.top, l.bottom))} ~ ${E.fmtPrice(l.ticker, Math.max(l.top, l.bottom))}`;
     else lvText = U.TYPE_LABEL[l.type] || l.type;
     const desc = E.shapeDescription(l);
     return `
       <div class="lrow">
         <div class="lrow-head">
           <b class="tk-link" data-chart="${esc(l.ticker)}">${esc(l.ticker)}</b>
-          ${U.roleTag(l.role)}<span class="type">${U.TYPE_LABEL[l.type] || l.type}</span>
+          ${U.roleTag(l)}<span class="type">${U.TYPE_LABEL[l.type] || l.type}</span>
           <span class="lv tnum">${lvText}</span>
-          ${U.toneChip(j.status, j.tone)}
         </div>
-        <div class="lrow-note">“${esc(desc || '(설명 없음)')}”</div>
-        <div class="lrow-comment">${richText(comment, lines)}</div>
+        <div class="wl-chips" style="margin:4px 0">${U.lineVerdictChips(sig, l)}</div>
+        ${sig?.meaning_ko ? `<div class="wl-meaning">${esc(sig.meaning_ko)}</div>` : ''}
+        <div class="lrow-note">“${esc(desc || '(메모 없음)')}”</div>
       </div>`;
+  }
+
+  function buildLinesTodayHtml(factsLinesToday, narrLinesToday, lines, marketDate) {
+    if (!Array.isArray(factsLinesToday) && !Array.isArray(narrLinesToday)) return '';
+    const groups = Array.isArray(factsLinesToday) ? factsLinesToday : [];
+    const narrList = Array.isArray(narrLinesToday) ? narrLinesToday : [];
+    if (!groups.length && !narrList.length) {
+      return `
+        <section class="lines-today-box">
+          <div class="lt-head">
+            <h2>그어 둔 선이 오늘 말한 것</h2>
+            ${marketDate ? `<span class="muted small tnum">${esc(marketDate)} 종가 기준</span>` : ''}
+          </div>
+          <p class="lt-empty">오늘은 그어 둔 선에서 새로 일어난 일이 없어요.</p>
+        </section>`;
+    }
+    const lineById = Object.fromEntries((lines || []).map(l => [l.id, l]));
+    const itemsHtml = groups.map(grp => {
+      const tk = grp.ticker;
+      const verdicts = Array.isArray(grp.verdicts) ? grp.verdicts : [];
+      const narrItem = narrList.find(n => n.ticker === tk) || null;
+      const v0 = verdicts[0] || {};
+      const col = E.meaningColor(v0.meaning, v0.state);
+      const chipsPerVerdict = verdicts.map(v => {
+        const lObj = lineById[v.line_id];
+        const namePart = v.memo ? v.memo.slice(0, 24) : (lObj ? E.lineTagShort(lObj) : (v.shape_ko || '선'));
+        return `<span class="chip">${esc(namePart)}</span> ${U.lineVerdictChips(v, lObj)}`;
+      }).join(' ');
+      const bodyText = narrItem?.text
+        ? richText(narrItem.text, lines)
+        : esc(verdicts.map(v => v.meaning_ko).filter(Boolean).join(' · ') || '오늘 새로운 움직임이 포착됐어요.');
+      return `
+        <div class="lt-item is-${col}">
+          <div class="lt-item-top">
+            <b class="tk-link" data-chart="${esc(tk)}">${esc(tk)}</b>
+            ${chipsPerVerdict}
+          </div>
+          <p class="lt-item-text">${bodyText}</p>
+        </div>`;
+    }).join('');
+    return `
+      <section class="lines-today-box">
+        <div class="lt-head">
+          <h2>그어 둔 선이 오늘 말한 것</h2>
+          ${marketDate ? `<span class="muted small tnum">${esc(marketDate)} 종가 기준</span>` : ''}
+        </div>
+        <div class="lt-list">${itemsHtml}</div>
+      </section>`;
   }
 
   function holdingRow(r, lines) {
@@ -1667,15 +1741,16 @@
 
     const liveBoxForThesis = (th) => {
       const linked = lines.filter(l => (l.thesis_id && l.thesis_id === th.id) || (th.linked_chart_ids || []).includes(l.id));
+      const hits = Array.isArray(S.FACTS_STATIC?.line_hits) ? S.FACTS_STATIC.line_hits : [];
       const prio = { INVALIDATED: 5, BREACH_DAY1: 4, WHIPSAW_RECOVERED: 3, BREAKOUT_UP: 2, IN_BOX: 1 };
       let best = null, bestLine = null;
       for (const l of linked) {
-        const j = E.judgeLine(l);
-        if (j.box_state && (!best || (prio[j.box_state] || 0) > (prio[best.box_state] || 0))) {
-          best = j; bestLine = l;
+        const h = hits.find(x => x.line_id === l.id);
+        if (h && h.box_state && (!best || (prio[h.box_state] || 0) > (prio[best.box_state] || 0))) {
+          best = h; bestLine = l;
         }
       }
-      if (best) return { state: best.box_state, line: bestLine, status: best.status };
+      if (best) return { state: best.box_state, line: bestLine, status: best.status || '' };
       if (th.box_state) return { state: th.box_state, line: linked[0] || null, status: th.box_summary || '' };
       return { state: null, line: linked[0] || null, status: '' };
     };
@@ -1983,6 +2058,20 @@
     const deltaItems = Array.isArray(deltaCfy.items) ? deltaCfy.items : [];
     const housekeeping = Array.isArray(deltaCfy.housekeeping) ? deltaCfy.housekeeping : [];
 
+    const isViewingLatest = !archivedRec || marketDate === F.market_date;
+    const activeLinesTodayFacts = archivedRec && archivedRec.lines_today !== undefined
+      ? archivedRec.lines_today
+      : (isViewingLatest ? F.lines_today : undefined);
+    const activeChartSignals = archivedRec && Array.isArray(archivedRec.chart_line_signals)
+      ? archivedRec.chart_line_signals
+      : (isViewingLatest && Array.isArray(F.chart_line_signals) ? F.chart_line_signals : []);
+    const hasNewLineJudge = activeChartSignals.some(s => s && ('state_ko' in s || 'meaning' in s));
+    const isLegacyArchive = !!(archivedRec && !Array.isArray(N.lines_today) && archivedRec.lines_today === undefined && (N.line_summary || N.line_feedback));
+
+    const linesTodayHtml = !isLegacyArchive
+      ? buildLinesTodayHtml(activeLinesTodayFacts, N.lines_today, lines, marketDate)
+      : '';
+
     const thesisHtml = `
       <header class="paper-head">
         <div class="paper-kicker tnum">CURVE REPORT · ${esc(reportDate)} · 미국장 ${esc(marketDate)} 마감 기준 · ${dataTag}${N.writer_model ? ` · 집필 ${esc(String(N.writer_model).toUpperCase())}` : ''}</div>
@@ -1995,6 +2084,7 @@
           <ul>${deltaItems.map(it => `<li>${richText(it, lines)}</li>`).join('')}</ul>
         </div>` : ''}
       </header>
+      ${linesTodayHtml}
       ${pivotBannerHtml}
       ${thesisBoardHtml}
       <details class="macro-box ${inflection ? 'is-inflection' : ''}" ${inflection ? 'open' : ''}>
@@ -2010,20 +2100,38 @@
     const storyHtml = (N.story_blocks || []).map(b => renderBlock(b, { lines, funnel, vdata, asof: marketDate })).join('');
 
     // 04. 시장의 답장 (내 차트 선 + 내 포트폴리오)
-    const order = { down: 0, up: 1, neutral: 2, muted: 3 };
-    const sortedLines = [...lines].sort((a, b) => {
-      const ja = E.judgeLine(a), jb = E.judgeLine(b);
-      const ea = /오늘|스윕/.test(ja.status) ? 0 : 1, eb = /오늘|스윕/.test(jb.status) ? 0 : 1;
-      return ea - eb || (order[ja.tone] - order[jb.tone]);
-    });
-    const previewLines = sortedLines.slice(0, 8);
-    const restLines = sortedLines.slice(8);
-    const fbMap = N.line_feedback || {};
-    const defaultFb = '차트 작업대에 등록된 기준선이에요. 클릭해 역할 태그와 각주를 채우면 다음 리포트 해설에 최우선 반영돼요.';
-    const lineHtml = previewLines.length
-      ? previewLines.map(l => lineRow(l, fbMap[l.id] || defaultFb, lines)).join('') +
-        (restLines.length ? `<details class="fold" style="margin-top:10px"><summary>나머지 내 차트 선 ${restLines.length}개 더 보기</summary>${restLines.map(l => lineRow(l, fbMap[l.id] || defaultFb, lines)).join('')}</details>` : '')
-      : '<p class="muted">아직 그은 선이 없어요. [차트 작업대]에서 선을 그어 보세요.</p>';
+    const sigById = Object.fromEntries(activeChartSignals.map(s => [s.line_id || s.id, s]).filter(([k]) => k));
+    let lineHtml = '';
+    let ch4SummaryHtml = '';
+    if (isLegacyArchive || !hasNewLineJudge) {
+      // 지난 보관본(예: 12/10판)은 예전 모양 그대로 표시
+      const fbMap = N.line_feedback || {};
+      const defaultFb = '차트 작업대에 등록된 기준선이에요. 클릭해 메모를 채우면 다음 리포트에 반영돼요.';
+      const archivedHits = (archivedRec && archivedRec.line_hits) || [];
+      const previewLines = lines.slice(0, 8);
+      const restLines = lines.slice(8);
+      lineHtml = previewLines.length
+        ? previewLines.map(l => lineRowLegacy(l, fbMap[l.id] || defaultFb, lines, archivedHits)).join('') +
+          (restLines.length ? `<details class="fold" style="margin-top:10px"><summary>나머지 내 차트 선 ${restLines.length}개 더 보기</summary>${restLines.map(l => lineRowLegacy(l, fbMap[l.id] || defaultFb, lines, archivedHits)).join('')}</details>` : '')
+        : '<p class="muted">아직 그은 선이 없어요. [차트 작업대]에서 선을 그어 보세요.</p>';
+      ch4SummaryHtml = N.line_summary ? `<p>${richText(N.line_summary, lines)}</p>` : '';
+    } else {
+      // 새 판: 오늘 일어난 일 → 뜻 우선순위 → 나머지 순 정렬, line_feedback/line_summary 미사용
+      const sortedLines = [...lines].sort((a, b) => {
+        const sa = sigById[a.id], sb = sigById[b.id];
+        const ea = sa?.event_today ? 0 : 1, eb = sb?.event_today ? 0 : 1;
+        if (ea !== eb) return ea - eb;
+        const pa = E.meaningPriority(sa?.meaning), pb = E.meaningPriority(sb?.meaning);
+        if (pa !== pb) return pa - pb;
+        return String(a.ticker || '').localeCompare(String(b.ticker || ''));
+      });
+      const previewLines = sortedLines.slice(0, 8);
+      const restLines = sortedLines.slice(8);
+      lineHtml = previewLines.length
+        ? previewLines.map(l => lineRowNew(l, sigById[l.id] || null, lines)).join('') +
+          (restLines.length ? `<details class="fold" style="margin-top:10px"><summary>나머지 내 차트 선 ${restLines.length}개 더 보기</summary>${restLines.map(l => lineRowNew(l, sigById[l.id] || null, lines)).join('')}</details>` : '')
+        : '<p class="muted">아직 그은 선이 없어요. [차트 작업대]에서 선을 그어 보세요.</p>';
+    }
 
     const holdings = state.portfolio.holdings.map(h => E.checkHolding(h, lines));
     const pfHtml = holdings.length
@@ -2032,8 +2140,8 @@
 
     const ch4Html = `
       <section class="chapter ch4-reply">
-        <h3>내 차트 선 대조 <small>총 ${lines.length}개 · 사용자 선 = 최우선 시장 신호</small></h3>
-        <p>${richText(N.line_summary || '', lines)}</p>
+        <h3>내 차트 선 대조 <small>총 ${lines.length}개 · 오늘 일어난 일 → 뜻 우선순위 순</small></h3>
+        ${ch4SummaryHtml}
         <div class="line-list">${lineHtml}</div>
         <h3>보유 포트폴리오 직언 <small>성격 · 근거 유지 · 수익 보호선</small></h3>
         <div class="pf-list">${pfHtml}</div>
@@ -2213,9 +2321,15 @@
         </label>
       </div>` : '';
 
-    const watch = lines.map(l => ({ l, j: E.judgeLine(l) }))
-      .filter(x => x.j.distance_pct !== undefined)
-      .sort((a, b) => Math.abs(a.j.distance_pct) - Math.abs(b.j.distance_pct)).slice(0, 6);
+    const watch = lines.map(l => {
+      const { signal, isPending } = E.getSignalForLine(l);
+      const sig = isPending ? null : signal;
+      const lp = E.livePosition(l);
+      const dist = sig && sig.distance_pct !== undefined ? sig.distance_pct : lp.distance_pct;
+      return { l, sig, dist };
+    })
+      .filter(x => x.dist !== undefined && x.dist !== null && !isNaN(x.dist))
+      .sort((a, b) => Math.abs(a.dist) - Math.abs(b.dist)).slice(0, 6);
 
     if (!hasV22) {
       // 레거시 주간판 폴백
@@ -2365,11 +2479,11 @@
         ${watch.length ? watch.map(x => `
           <div class="srow">
             <b class="tk-link" data-chart="${esc(x.l.ticker)}">${esc(x.l.ticker)}</b>
-            ${U.roleTag(x.l.role)}
+            ${U.roleTag(x.l)}
             ${x.l.thesis_id ? `<span class="chip">${esc(x.l.thesis_id)}</span>` : ''}
-            <span class="muted">${esc(x.l.note || '(각주 없음)')}</span>
-            ${U.toneChip(x.j.status, x.j.tone)}
-            <small class="muted tnum">거리 ${E.fmtPct(x.j.distance_pct)}</small>
+            <span class="muted">${esc(E.shapeDescription(x.l) || '(메모 없음)')}</span>
+            ${U.lineVerdictChips(x.sig, x.l)}
+            <small class="muted tnum">거리 ${E.fmtPct(x.dist)}</small>
           </div>`).join('') : '<p class="muted">감시할 선이 없어요.</p>'}
       </section>`;
 

@@ -146,7 +146,11 @@ def load_list_context(data_dir=DATA_DIR, bundle_path=BUNDLE_PATH, facts_doc=None
                     q_thermos.add(str(th["ticker"]).upper())
 
     peer_set = {str(p).upper() for s in (facts.get("sectors") or []) for p in (s.get("peers") or []) if p}
-    uni_set = {str(k).upper() for k in (bundle.get("UNIVERSE") or {}).keys()}
+    uni_set = {
+        str(k).upper()
+        for k, meta in (bundle.get("UNIVERSE") or {}).items()
+        if not (isinstance(meta, dict) and (meta.get("line_only") or meta.get("reference")))
+    }
     line_set = {str(l.get("ticker")).upper() for l in (lines_doc.get("lines") or []) if l.get("ticker")}
     pf_set = {str(h.get("ticker")).upper() for h in (pf_doc.get("holdings") or []) if h.get("ticker")}
     track_d_set = {str(x.get("ticker")).upper() for x in (facts.get("track_d_candidates") or []) if x.get("ticker")}

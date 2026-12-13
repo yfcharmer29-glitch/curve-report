@@ -68,17 +68,26 @@
 
 | 칸 | 뜻 | 값 |
 |---|---|---|
-| `type` | 도형 종류 | `hline`(수평선) · `trend`(추세선) · `ray`(연장 사선) · `channel`(평행 채널) · `channel2`(이중 채널) · `zone`(구간 박스) · **`triangle`(3클릭 삼각형)** · `fib`(피보나치) |
-| `role` | 세분화 역할 (7종) | `support`(지지선/방어 구간) · `resistance`(저항선/매물대) · `breakout`(돌파 확인선) · `invalidation`(논리 철회선) · `convergence`(수렴/패턴 구간) · `liquidity_fvg`(유동성/FVG 존) · `target`(목표가/익절 구간) *(구버전 태그 자동 호환)* |
+| `type` | 도형 종류 | `hline`(수평선) · `trend`(추세선) · `ray`(연장 사선) · `channel`(평행 채널) · `channel2`(이중 채널) · `zone`(구간 박스) · **`triangle`(3클릭 삼각형)** · `fib`(피보나치) · `fibext`(피보 확장) |
+| `shape` | 선 모양 (2026-12-14 새 칸) | `line`(선) · `box`(박스/매물대) · `channel`(채널) · `converge`(수렴) · `target`(목표) · `ma`(이동평균). 지지/저항은 고르지 않고 기계(`scripts/line_judge.py`)가 가격 위치로 매일 정해요 |
+| `view` | 내 관점 (2026-12-14 새 칸) | `long`(롱) · `short`(숏) · `any`(방향 무관 · 수렴→발산) · `neutral`(지표 — 좋다/나쁘다 고정 금지) |
+| `exit` | 철회선 여부 (2026-12-14 새 칸) | `true`면 관점 반대쪽으로 확정 이탈 = `관점 끝`(`meaning: "end"`). `any`·`neutral`에선 숨김 |
+| `confirm_days` | 확정 종가 횟수 (2026-12-14 새 칸) | `1`~`3` (기본 `2`) |
+| `group_id` / `group_kind` / `group_view` / `group_name` | 두 사선 묶음 (2026-12-14 새 칸) | 같은 종목 사선 2개를 수렴(`converge`)·채널(`channel`)·확산(`broaden`) 한 도형으로 묶을 때 두 선에 같은 값 저장 |
+| `legacy_role` / `role` | 옛 역할 (보존 전용) | 기존 선의 옛 역할 기록(`needs_review: true`, `review: {confidence, why}`로 사용자 확인 대기) |
 | `color` | 선 색상 | 기본값 **TradingView 블루 `#2962FF`** (채움 `rgba(41,98,255,0.12)`, 선 두께 `2px`) |
-| `description` | 사용자 상세 설명 (2~4줄) | 왜 그렸는지·돌파/이탈 시 어떤 의미로 보는지 원문 기록 → `chart_line_signals`와 `writer_context.user_chart_drawings`에 100% 원문 그대로 전달 |
+| `description` | 메모 | 왜 여기에 그었는지, 주봉에서 그었는지 원문 기록 → `chart_line_signals`에 전달 |
 | `points` | 삼각형 꼭짓점 3개 | `triangle` 전용: `[{ time, price }, { time, price }, { time, price }]` |
-| `thesis_id` | 연결 시나리오 ID | 예: `TH_CYBER`, `TH_MACRO_MAIN` (빈 값이면 일반 선) |
+| `thesis_id` | 연결 시나리오 ID (선택) | 예: `TH_MAIN_CYBER` (빈 값이면 일반 선) |
 | `note` | 1줄 요약 각주 | 하위 호환용 요약 (`description` 앞부분 자동 동기화) |
-| `whipsaw_rule` | 휩쏘/판정 규칙 메모 | 예: `"장중 이탈 후 당일 복귀는 휩쏘, 2일 연속 종가 이탈 시 무효"` |
+| `whipsaw_rule` | 예전 규칙 메모 (읽기 전용 보존) | 옛 선의 휩쏘 규칙 원문 |
 | `extend` | 오른쪽으로 연장 | `true`면 오늘까지 이어서 계산 |
 
-**삼각형(`triangle`) 기하학 판독 (`chart_line_signals`):** 3개 꼭짓점을 시간축 기준으로 정렬해 기준일(`asof`)의 상단 경계(`upper_now`), 하단 경계(`lower_now`), 꼭짓점 잔여 거래일(`bars_to_apex`), 수렴 폭(`convergence_width_pct`)을 계산하고 최근 3~5거래일 일봉과 대조해 `IN_TRIANGLE` · `NEAR_APEX` · `BREAKOUT_UP` · `BREAKDOWN` · `WHIPSAW_RECOVERED` 상태를 자동 판정해요.
+**단일 판정기(`scripts/line_judge.py`) 출력 (`facts.json`):**
+- `chart_line_signals[]`: 선·묶음마다 `{line_id, ticker, shape, shape_ko, view, exit, group_id, is_group, member_ids, state, state_ko, since, event_today, side_now, acting_as, flip, touches, volume, meaning, meaning_ko, level 또는 upper/lower, position_pct, distance_pct, direction, memo, needs_review, confidence}`
+- `line_group_problems[]`: 짝이 지워지는 등 깨진 묶음 경고(`{group_id, member_ids, reason}`)
+- `lines_today[]`: 오늘 일어난 일 상위 5종목(`needs_review && confidence=="low"` 제외) `[{ticker, line_ids:[...], verdicts:[...]}]`
+- `indicator_links`: `lines_today`에 포함된 지표 선(`view=="neutral"`)의 최근 60거래일 상관(`co_move`: `together`, `opposite`, `macro_together`, `macro_opposite`)
 
 **사선 오늘 가격 계산법:** 두 점 사이를 **거래일 순번** 기준으로 직선 연장해요.
 `오늘 선 가격 = p1.price + (p2.price − p1.price) × (오늘 순번 − p1 순번) ÷ (p2 순번 − p1 순번)`
@@ -507,7 +516,11 @@
       "invalidation_rule": "단, 사용자가 그은 상단 추세선 위에서 종가로 사흘 이상 안착하면 이 경고는 폐기해요."
     }
   ],
-  "line_feedback": { "ln_id": "개별 사용자 선 해설" },
+  "lines_today": [
+    { "ticker": "OKTA", "line_ids": ["ln_mxcbfijwmi0"], "text": "2~3문장: 선이 무엇이었고 오늘 시장이 거기서 무엇을 했고 관점에 무슨 뜻인지(선 가격·거리% 금지, facts.lines_today와 순서·아이디 일치)" }
+  ],
+  "line_summary": "(옛 칸 · 2026-12-14 이후 새 판에서는 쓰지 않음, 지난 보관본 호환 전용)",
+  "line_feedback": { "_legacy": "(옛 칸 · 2026-12-14 이후 새 판에서는 쓰지 않음, 지난 보관본 호환 전용)" },
   "portfolio_talk": {
     "ABNB": { "nature": "...", "thesis_ok": "...", "advice": "..." }
   },

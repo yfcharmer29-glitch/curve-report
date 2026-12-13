@@ -236,8 +236,9 @@ def build_prompt(mode: str, context_path: str) -> str:
     mode_task = (
         "오늘의 데일리 Curve Report 본문(`data/narr.json` 스키마)을 1턴에 완성하세요. "
         "반드시 `headline_reminder`, `thesis`(`headline` [40자 이내 1문장, 대시—·숫자 나열 금지], `headline_bullets` [정확히 3개, 각 45자 이내 핵심 수치·종목 불릿], `summary`, `changed_from_yesterday`, `narrative_pivot`), "
-        "`macro_box`, `story_blocks`(01장 `regime_brief`(`claim` 포함) + 02~04장 `heading`/`claim`/`paragraph`/`news_quote`/`macro_strip`/`chart_single`/`compare_chart`/`rel_bars`/`ratesens_table`/`data_table`/`stock_metrics`/`callout` — **`chart_grid` 절대 금지, 모든 차트는 전체 폭 `chart_single` 단독 사용**, 장마다 '주장 한두 문장 → 자료 → 그림이 보여 주는 것' 사슬), "
-        "`line_summary`, `line_feedback`, `portfolio_talk`, `closing`, `citations` 키를 정확히 갖추세요."
+        "`macro_box`, `lines_today`(`WRITER_CONTEXT.lines_today`와 순서·종목·`line_ids` 일치, 비어 있으면 `[]`, 항목당 2~3문장으로 선 가격·거리% 대신 뜻만 작성), "
+        "`story_blocks`(01장 `regime_brief`(`claim` 포함) + 02~04장 `heading`/`claim`/`paragraph`/`news_quote`/`macro_strip`/`chart_single`/`compare_chart`/`rel_bars`/`ratesens_table`/`data_table`/`stock_metrics`/`callout` — **`chart_grid` 절대 금지, 모든 차트는 전체 폭 `chart_single` 단독 사용**, 장마다 '주장 한두 문장 → 자료 → 그림이 보여 주는 것' 사슬), "
+        "`portfolio_talk`, `closing`, `citations` 키를 정확히 갖추세요 (`line_summary`·`line_feedback`은 새 판에서 쓰지 않습니다)."
         if mode == "daily"
         else
         "이번 주 주간 Curve Report 본문(`data/weekly/<asof>.json` 스키마)을 1턴에 완성하세요. "
@@ -262,6 +263,7 @@ def build_prompt(mode: str, context_path: str) -> str:
 - 문장 원칙(집필 지침 '문장 원칙'): 주어는 시장·돈·종목이에요. Python·판정관·장부·신호판·판독기·영문 상태 코드·내부 키(MAIN/SUB 등)를 주어나 근거로 쓰지 말고, "~로 둬요/적어요/판정됐어요" 같은 장부 동사 대신 판단으로 끝내세요. 숫자는 잣대(평소 대비 `vt_x30`·비중 `vt_share_pct`·기간 위치·SPY 대비)와 함께 쓰세요. 상태 이름(유지·강화·국면 배지)은 칩이 보여 주니 글은 이야기를 쓰세요. 독자를 '사용자'라고 부르지 마세요.
 - 주장 사슬(집필 지침 '주장 사슬'): 장 첫머리는 `claim` 1~2문장, 주장마다 그 자리에서 증거 자료 하나, 자료 `caption`은 '그림이 보여 주는 주장' 1~2문장(선 목록·'Figure' 설명 금지), 문단은 4문장 안팎, 숫자가 많으면 문단 대신 자료로.
 - `changed_from_yesterday`: `label`은 "어제 한 말, 오늘 시장의 답", `items` 최대 3개(틀린 것은 맨 위 "틀렸어요."로 시작, 맞힌 주장 나열·머리말 금지), 자료 정정은 `housekeeping` 배열로.
+- `lines_today` (그어 둔 선을 쓰는 법): 독자는 가격과 거리를 칩과 차트로 이미 봅니다. 항목당 2~3문장, 숫자는 잣대와 함께 1개까지(선 가격·거리% 금지), 상태 이름·영문 코드·'기계 판정'·'사용자' 금지. 역할 전환·수렴→발산·거래량 주의는 사람 말 이야기로 쓰고, 지표 선은 `indicator_links`와 거시 판단을 함께 써서 호재/악재를 고정하지 마세요. `retired_levels`에 적힌 지운 시스템 기준선을 '그어 둔 선'처럼 쓰지 마세요.
 
 ================ [01. 헌법 (docs/01_constitution.md)] ================
 {constitution}
