@@ -21,8 +21,17 @@
     { id: 'long',    label: '롱', short: '롱' },
     { id: 'short',   label: '숏', short: '숏' },
     { id: 'any',     label: '방향 무관(수렴→발산)', short: '방향 무관' },
+    { id: 'range',   label: '횡보(구간 안에서 오감)', short: '횡보', shapes: ['box', 'channel'] },
     { id: 'neutral', label: '지표', short: '지표' },
   ];
+  // 철회선 체크가 의미 있는 관점(롱·숏만)
+  const NO_EXIT_VIEWS = new Set(['any', 'neutral', 'range']);
+  function viewHasExit(view) { return !NO_EXIT_VIEWS.has(view); }
+  // 횡보 관점은 박스·채널에서만 고를 수 있다(v2.2)
+  function viewAllowedForShape(view, shape) {
+    const def = VIEW_DEFS.find(v => v.id === view);
+    return !def || !def.shapes || def.shapes.includes(shape);
+  }
   const SHAPE_KO = Object.fromEntries(SHAPE_DEFS.map(s => [s.id, s.label]));
   const VIEW_KO = Object.fromEntries(VIEW_DEFS.map(v => [v.id, v.short]));
   const INDICATOR_TICKERS = new Set([
@@ -43,6 +52,7 @@
     end: 0, warn: 1, fail: 1, held_against: 1, expand_down: 1,
     expand_up: 2, confirm: 2, recover: 2,
     direction_up: 3, direction_down: 3, flip_confirmed: 3, held: 3, shakeout: 3, fake_expand: 3, target_hit: 3,
+    range_support: 2, range_resist: 2, range_break_up: 2, range_break_down: 1, range_near_low: 3, range_near_high: 3,
     none: 5,
   };
 
@@ -70,7 +80,7 @@
     if (!l || typeof l !== 'object') return '선';
     const sh = SHAPE_KO[normShape(l)] || '선';
     const vw = VIEW_KO[normView(l)] || '롱';
-    const ex = (l.exit && normView(l) !== 'any' && normView(l) !== 'neutral') ? ' · 철회' : '';
+    const ex = (l.exit && viewHasExit(normView(l))) ? ' · 철회' : '';
     return `${sh}·${vw}${ex}`;
   }
   function lineChartLabel(l) {
@@ -78,13 +88,14 @@
     const shId = normShape(l), vwId = normView(l);
     const sh = shId === 'box' ? '박스' : (SHAPE_KO[shId] || '선');
     const vw = vwId === 'any' ? '발산' : (VIEW_KO[vwId] || '롱');
-    const ex = (l.exit && vwId !== 'any' && vwId !== 'neutral') ? ' · 철회' : '';
+    const ex = (l.exit && viewHasExit(vwId)) ? ' · 철회' : '';
     return `${sh}·${vw}${ex}`;
   }
   function meaningColor(meaning, state) {
     if (state === 'old' || state === 'ended' || state === 'nodata' || state === 'far') return 'gray';
-    if (['confirm', 'recover', 'held', 'shakeout', 'expand_up', 'target_hit'].includes(meaning)) return 'green';
-    if (['warn', 'fail', 'expand_down'].includes(meaning)) return 'orange';
+    if (['confirm', 'recover', 'held', 'shakeout', 'expand_up', 'target_hit',
+         'range_support', 'range_resist', 'range_break_up'].includes(meaning)) return 'green';
+    if (['warn', 'fail', 'expand_down', 'range_break_down'].includes(meaning)) return 'orange';
     if (['end', 'held_against'].includes(meaning)) return 'red';
     if (['direction_up', 'direction_down', 'flip_confirmed'].includes(meaning)) return 'blue';
     return 'gray';
@@ -558,7 +569,7 @@
 
   window.CR_ENGINE = {
     SYMBOL_ALIAS, resolveSymbol, TV_BLUE,
-    SHAPE_DEFS, VIEW_DEFS, SHAPE_KO, VIEW_KO, INDICATOR_TICKERS,
+    SHAPE_DEFS, VIEW_DEFS, SHAPE_KO, VIEW_KO, INDICATOR_TICKERS, viewHasExit, viewAllowedForShape,
     defaultShapeForType, defaultViewForLine, normShape, normView,
     lineTagShort, lineChartLabel, meaningColor, meaningPriority, formatSince,
     roleLabel, roleShort, shapeDescription, triangleBoundsAt,

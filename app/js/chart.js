@@ -1426,6 +1426,22 @@
     }
   }
 
+  // [차트 열기]: 그 선의 종목 차트로 가서 선을 고른다(확인 필요 카드·오늘 일어난 일 목록)
+  function openLineOnChart(lineId) {
+    const l = findLine(lineId);
+    if (!l) return;
+    const tk = E.resolveSymbol(l.ticker);
+    if (!S.UNIVERSE[tk] || !getDailyBars(tk).length) {
+      alert(`${tk}는 시세가 없어 차트를 열 수 없어요.`);
+      return;
+    }
+    if (tk !== ticker) setTicker(tk, { scrollRow: true });
+    selectShape(l.id);
+    refresh();
+    renderDrawer();
+    document.getElementById('tvChartArea')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
   function loadSeries() {
     // 이전 종목의 수평 가격선(예: ES=F 7450)이 새 종목(예: HYG/IEF 0.84) Y축에 끼지 않게 먼저 제거!
     priceLines.forEach(pl => candle.removePriceLine(pl)); priceLines = [];
@@ -1496,7 +1512,7 @@
         if (!selectedId) return;
         const v = e.target.value;
         const patch = { view: v };
-        if (v === 'any' || v === 'neutral') patch.exit = false;
+        if (!E.viewHasExit(v)) patch.exit = false;
         updateShape(selectedId, patch);
       });
     }
@@ -1565,10 +1581,18 @@
     document.getElementById('fbType').textContent = U.TYPE_LABEL[l.type] || l.type;
     const vw = E.normView(l);
     const fbView = document.getElementById('fbView');
-    if (fbView) fbView.value = vw;
+    if (fbView) {
+      // 횡보는 박스·채널에서만 보인다
+      const shp = E.normShape(l);
+      fbView.querySelectorAll('option').forEach(o => {
+        const ok = E.viewAllowedForShape(o.value, shp) || o.value === vw;
+        o.hidden = !ok; o.disabled = !ok;
+      });
+      fbView.value = vw;
+    }
     const fbExitWrap = document.getElementById('fbExitWrap');
     const fbExit = document.getElementById('fbExit');
-    if (fbExitWrap) fbExitWrap.style.display = (vw === 'any' || vw === 'neutral') ? 'none' : '';
+    if (fbExitWrap) fbExitWrap.style.display = E.viewHasExit(vw) ? '' : 'none';
     if (fbExit) fbExit.checked = !!l.exit;
     const fbThesis = document.getElementById('fbThesis');
     if (fbThesis) fbThesis.value = l.thesis_id || '';
@@ -2160,6 +2184,12 @@
     const sections = [];
     const placedInPrimary = new Set();
 
+    // 0) 내 선이 있는 종목 (맨 위 고정 · 역할 PRUNE 포함 · 시세 없으면 '시세 없음')
+    const lineTks = [...new Set((api.getLines() || []).map(l => E.resolveSymbol(l.ticker)).filter(Boolean))].sort();
+    if (lineTks.length) {
+      sections.push({ id: 'sec_mylines', title: '내 선이 있는 종목', items: lineTks, allowNoData: true });
+    }
+
     // 1) 보유 포트폴리오 (실제 로컬 보유 종목)
     const pfTks = [...new Set(getPortfolioTickers())];
     if (pfTks.length) {
@@ -2218,6 +2248,12 @@
     for (const [g, ts] of Object.entries(restByGroup)) {
       sections.push({ id: `sec_u_${g}`, title: g, items: ts });
     }
+    // 6) 검색할 때는 위 묶음에 없는 종목(관찰 대상 아님 등)도 모두 찾는다
+    if (searchQuery) {
+      const shown = new Set(sections.flatMap(s => s.items));
+      const others = Object.keys(S.UNIVERSE).filter(t => !shown.has(t));
+      if (others.length) sections.push({ id: 'sec_search_others', title: '그 밖의 종목', items: others });
+    }
     return sections;
   }
 
@@ -2233,9 +2269,9 @@
     const html = sections.map(sec => {
       const ts = sec.items.filter(t => {
         const u = S.UNIVERSE[t];
-        if (!u) return false;
+        if (!u && !sec.allowNoData) return false;
         if (!searchQuery) return true;
-        return t.toLowerCase().includes(searchQuery) || (u.name || '').toLowerCase().includes(searchQuery);
+        return t.toLowerCase().includes(searchQuery) || ((u && u.name) || '').toLowerCase().includes(searchQuery);
       });
       if (!ts.length) return '';
       const isCol = !searchQuery && !!wlCollapsed[sec.id];
@@ -2256,7 +2292,20 @@
         <div class="tv-wgroup-body">
           ${ts.map(t => {
             const u = S.UNIVERSE[t];
-            const bs = getDailyBars(t);
+            const bs = u ? getDailyBars(t) : [];
+            if (!u || !bs.length) {
+              const cnt0 = counts[t] || 0;
+              return `
+            <div class="tv-wrow is-nodata" title="시세가 없어 차트를 열 수 없어요">
+              <div class="tv-wleft">
+                <div class="tv-wtk"><b>${esc(t)}</b>${cnt0 ? `<i class="tv-blue-dot" title="내 작도 ${cnt0}개"></i>` : ''}</div>
+                <div class="tv-wname">${esc((u && u.name) || '')}</div>
+              </div>
+              <div class="tv-wcell tv-wp muted">시세 없음</div>
+              <div class="tv-wcell tv-wchg"></div>
+              <div class="tv-wcell tv-wc"></div>
+            </div>`;
+            }
             const last = bs[bs.length - 1], prev = bs[bs.length - 2] || last;
             const close = last ? last.close : 0;
             const diff = last && prev ? (last.close - prev.close) : 0;
@@ -2900,6 +2949,7 @@
           <div class="wl-rev-acts">
             <button type="button" class="btn xs primary" data-gs-accept="${esc(key)}">묶기</button>
             <button type="button" class="btn xs" data-gs-dismiss="${esc(key)}">따로 두기</button>
+            <button type="button" class="btn xs" data-open-line="${esc(g.member_ids[0])}">차트 열기</button>
           </div>
         </div>`;
       }).join('');
@@ -2908,7 +2958,7 @@
         const isLow = l.review?.confidence === 'low';
         const shTxt = E.SHAPE_KO[E.normShape(l)] || '선';
         const vwTxt = E.VIEW_KO[E.normView(l)] || '롱';
-        const exTxt = (l.exit && E.normView(l) !== 'any' && E.normView(l) !== 'neutral') ? ' · 철회선' : '';
+        const exTxt = (l.exit && E.viewHasExit(E.normView(l))) ? ' · 철회선' : '';
         const why = l.review?.why || '기존 선 정보로 추정했어요';
         const memo = E.shapeDescription(l);
         return `<div class="wl-rev-card ${isLow ? 'is-low' : ''}">
@@ -2923,6 +2973,7 @@
           <div class="wl-rev-acts">
             <button type="button" class="btn xs primary" data-rev-ok="${esc(l.id)}">맞아요</button>
             <button type="button" class="btn xs" data-rev-edit="${esc(l.id)}">고칠게요</button>
+            <button type="button" class="btn xs" data-open-line="${esc(l.id)}">차트 열기</button>
           </div>
         </div>`;
       }).join('');
@@ -2951,6 +3002,7 @@
         dismissGroupSug(b.dataset.gsDismiss);
         renderDrawer();
       }));
+      box.querySelectorAll('[data-open-line]').forEach(b => b.addEventListener('click', () => openLineOnChart(b.dataset.openLine)));
       return;
     }
 
@@ -2967,7 +3019,7 @@
       box.innerHTML = todaySigs.map(sig => {
         const l = allLines.find(x => x.id === sig.line_id);
         const tag = sig.is_group
-          ? `[수렴·${E.VIEW_KO[sig.view] || '방향 무관'}]`
+          ? `[${({ converge: '수렴', channel: '채널', broaden: '확산' })[sig.group_kind] || '수렴'}·${E.VIEW_KO[sig.view] || '방향 무관'}]`
           : `[${l ? E.lineTagShort(l) : `${sig.shape_ko || '선'}·${E.VIEW_KO[sig.view] || '롱'}`}]`;
         const asofTxt = formatAsofShort(sig.asof || S.FACTS_STATIC?.market_date || S.END);
         return `<div class="wl" data-jump-tk="${esc(sig.ticker)}" data-jump-id="${esc(sig.line_id)}">
@@ -2975,6 +3027,7 @@
             <b class="tk-link">${esc(sig.ticker)}</b>
             <span class="tag">${esc(tag)}</span>
             ${sig.needs_review && sig.confidence === 'low' ? '<span class="chip chip-m-orange">확인 전</span>' : ''}
+            ${(sig.member_ids?.[0] || (!String(sig.line_id || '').startsWith('grp_') && sig.line_id)) ? `<span class="wl-btns"><button type="button" class="btn xs" data-open-line="${esc(sig.member_ids?.[0] || sig.line_id)}">차트 열기</button></span>` : ''}
           </div>
           <div class="wl-chips">${U.lineVerdictChips(sig, l)}</div>
           ${sig.meaning_ko ? `<div class="wl-meaning">${esc(sig.meaning_ko)}</div>` : ''}
@@ -2986,6 +3039,10 @@
         const tk = el.dataset.jumpTk;
         if (tk && S.UNIVERSE[tk]) setTicker(tk);
         if (el.dataset.jumpId && !el.dataset.jumpId.startsWith('grp_')) selectShape(el.dataset.jumpId);
+      }));
+      box.querySelectorAll('[data-open-line]').forEach(b => b.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        openLineOnChart(b.dataset.openLine);
       }));
       return;
     }
@@ -3187,11 +3244,34 @@
       warnBox.textContent = '';
     }
     const defView = E.INDICATOR_TICKERS.has(E.resolveSymbol(picked[0].ticker)) ? 'neutral' : 'any';
-    dlg.querySelectorAll('input[name=pview]').forEach(r => { r.checked = r.value === defView; });
+    dlg.querySelectorAll('input[name=pview]').forEach(r => {
+      r.checked = r.value === defView;
+      // 횡보는 평행(채널)으로 묶일 때만
+      const lab = r.closest('label');
+      if (lab) lab.style.display = E.viewAllowedForShape(r.value, geo.detected_kind || 'converge') ? '' : 'none';
+    });
     const nameEl = document.getElementById('pairNameInput');
     if (nameEl) nameEl.value = '';
     dlg.showModal();
     return true;
+  }
+
+  // 상세 창: 횡보 버튼은 모양이 박스·채널일 때만, 철회선 체크는 롱·숏일 때만 보인다(v2.2)
+  function syncDlgViewOptions(dlg) {
+    const shape = dlg.querySelector('input[name=shape]:checked')?.value || 'line';
+    dlg.querySelectorAll('input[name=view]').forEach(r => {
+      const ok = E.viewAllowedForShape(r.value, shape);
+      const lab = r.closest('label');
+      if (lab) lab.style.display = ok ? '' : 'none';
+      if (!ok && r.checked) {
+        r.checked = false;
+        const fallback = dlg.querySelector('input[name=view][value=long]');
+        if (fallback) fallback.checked = true;
+      }
+    });
+    const vw = dlg.querySelector('input[name=view]:checked')?.value || 'long';
+    const wrap = document.getElementById('dlgExitWrap');
+    if (wrap) wrap.style.display = E.viewHasExit(vw) ? '' : 'none';
   }
 
   // ---------- 상세 설정 다이얼로그 (더블클릭 / 상세 버튼) ----------
@@ -3205,12 +3285,8 @@
       COLORS.map((c, i) => `<label class="col-opt" title="${i === 0 ? 'TradingView 블루 (기본)' : c}"><input type="radio" name="color" value="${c}" ${i === 0 ? 'checked' : ''}><span style="background:${c}"></span></label>`).join('');
     populateThesisSelect(document.getElementById('dlgThesis'), '연결 없음 (일반 선)');
 
-    const syncExitVisibility = () => {
-      const vw = dlg.querySelector('input[name=view]:checked')?.value || 'long';
-      const wrap = document.getElementById('dlgExitWrap');
-      if (wrap) wrap.style.display = (vw === 'any' || vw === 'neutral') ? 'none' : '';
-    };
-    dlg.querySelectorAll('input[name=view]').forEach(r => r.addEventListener('change', syncExitVisibility));
+    dlg.querySelectorAll('input[name=view]').forEach(r => r.addEventListener('change', () => syncDlgViewOptions(dlg)));
+    dlg.querySelectorAll('input[name=shape]').forEach(r => r.addEventListener('change', () => syncDlgViewOptions(dlg)));
 
     document.getElementById('dlgCancel').addEventListener('click', () => dlg.close());
     document.getElementById('dlgDelete').addEventListener('click', () => {
@@ -3222,7 +3298,7 @@
       e.preventDefault();
       const shape = dlg.querySelector('input[name=shape]:checked')?.value || E.defaultShapeForType(dlgState.draft.type);
       const view = dlg.querySelector('input[name=view]:checked')?.value || 'long';
-      const exit = (view === 'any' || view === 'neutral') ? false : !!document.getElementById('dlgExit')?.checked;
+      const exit = E.viewHasExit(view) ? !!document.getElementById('dlgExit')?.checked : false;
       const confirm_days = Math.max(1, Math.min(3, parseInt(document.getElementById('dlgConfirmDays')?.value || '2', 10) || 2));
       const color = dlg.querySelector('input[name=color]:checked')?.value || TV_BLUE;
       const description = (document.getElementById('dlgDescInput')?.value || '').trim();
@@ -3258,10 +3334,9 @@
     dlg.querySelectorAll('input[name=shape]').forEach(r => { r.checked = r.value === shape; });
     const view = E.normView(d);
     dlg.querySelectorAll('input[name=view]').forEach(r => { r.checked = r.value === view; });
-    const exitWrap = document.getElementById('dlgExitWrap');
     const exitEl = document.getElementById('dlgExit');
-    if (exitWrap) exitWrap.style.display = (view === 'any' || view === 'neutral') ? 'none' : '';
     if (exitEl) exitEl.checked = !!d.exit;
+    syncDlgViewOptions(dlg);
     const cdEl = document.getElementById('dlgConfirmDays');
     if (cdEl) cdEl.value = String(d.confirm_days || 2);
 

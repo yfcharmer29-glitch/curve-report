@@ -1,5 +1,5 @@
 """
-차트 작업대 선 판정기 (기준 구현 v2.1 · 2026-12-14 · Claude · v2.1: 가설 자동 철회는 철회선만)
+차트 작업대 선 판정기 (기준 구현 v2.2 · 2026-12-14 · Claude · v2.1 가설 자동 철회는 철회선만 · v2.2 횡보 관점)
 
 이 파일 하나가 선 판정의 유일한 기준이다. 화면(engine.js)은 판정하지 않고 이 결과를 읽기만 한다.
 화면은 선을 그리는 중에 '지금 가격이 선 위/아래, 거리'만 실시간으로 보여 준다(판정 이름은 쓰지 않음).
@@ -9,7 +9,8 @@
          line 선(수평선·사선. 지지인지 저항인지는 기계가 가격 위치로 매일 정함)
          box 박스/매물대 · channel 채널 · converge 수렴(삼각형, 또는 사선 두 개를 묶은 것)
          target 목표 · ma 이동평균
-  view   내 관점   long 롱 · short 숏 · any 방향 무관(수렴 → 발산) · neutral 지표(금리·유가·신용 등)
+  view   내 관점   long 롱 · short 숏 · any 방향 무관(수렴 → 발산) · range 횡보(구간 안에서 오가는 것을 봄 · 채널/박스)
+                   · neutral 지표(금리·유가·신용 등)
   exit   철회선    true면 관점 반대쪽으로 확정 이탈 = '관점 끝'
   memo   설명(주봉에서 그은 선 등은 여기에 적는다)
   group_id / group_kind / group_view   사선 두 개를 한 도형으로 묶을 때(두 선에 같은 값)
@@ -38,8 +39,10 @@ WINDOW = 120          # 사건을 찾는 최근 거래일 수
 VOL_LIGHT = 1.0       # 넘어간 날 거래량이 20일 평균보다 적으면 '거래량 없이 넘음' 주의
 VOL_HEAVY = 1.5       # 20일 평균의 1.5배 이상이면 '거래량 실린 돌파·이탈'
 CO_MOVE_DAYS = 60
+RANGE_FLAT_PCT = 3.0  # 채널 가운데선이 20거래일에 3% 안으로 움직이면 '횡보'(임시값)
 
 STATE_KO = {
+    "edge_test": "변 시험 후 버팀",
     "far": "거리 있음", "approach": "다가옴", "test": "시험 후 버팀", "breach": "넘어감",
     "confirmed": "넘어감 확정", "fakeout": "되돌아옴(가짜 이탈)", "retest_held": "되시험 통과",
     "target_hit": "목표 도달", "old": "지난 사건", "nodata": "시세 없음", "ended": "도형 끝",
@@ -60,10 +63,16 @@ MEANING_KO = {
     "held": "넘어간 선이 이제 반대편에서 받쳐 줌",
     "held_against": "깨진 선이 이제 반대편에서 막고 있음",
     "flip_confirmed": "역할 전환 확인",
+    "range_support": "아래 변이 받쳐 줌(구간 안으로 되밀림)",
+    "range_resist": "위 변이 막아 줌(구간 안으로 되밀림)",
+    "range_near_low": "아래 변에 다가옴",
+    "range_near_high": "위 변에 다가옴",
+    "range_break_up": "횡보가 끝나고 위로 벗어남",
+    "range_break_down": "횡보가 끝나고 아래로 벗어남",
     "none": "",
 }
 SHAPE_KO = {"line": "선", "box": "박스/매물대", "channel": "채널", "converge": "수렴", "target": "목표", "ma": "이동평균"}
-VIEW_KO = {"long": "롱", "short": "숏", "any": "방향 무관", "neutral": "지표"}
+VIEW_KO = {"long": "롱", "short": "숏", "any": "방향 무관", "range": "횡보", "neutral": "지표"}
 RATE_TICKERS = {"US02Y", "US10Y", "US30Y", "US03MY"}
 LEGACY_SHAPE = {"floor": "line", "ceiling": "line", "pivot": "line", "triangle": "converge"}
 
@@ -227,6 +236,8 @@ def meaning_of(line, direction, returned=False):
         return "target_hit"
     if view == "any":
         return "expand_up" if direction > 0 else "expand_down"
+    if view == "range":
+        return "range_break_up" if direction > 0 else "range_break_down"
     if view == "neutral":
         return "direction_up" if direction > 0 else "direction_down"
     good = 1 if view == "long" else -1
@@ -343,6 +354,44 @@ def judge(line, bars, confirm_days=None, near_pct=NEAR_PCT, stale_days=STALE_DAY
     if line.get("type") == "pair":
         out["group_kind"] = line.get("group_kind")
         out["detected_kind"] = line.get("detected_kind")
+
+    # 구간 도형(박스·채널·수렴·묶음): 기울기, 구간 안에 머문 일수, 오늘 변 시험
+    if "upper" in e_now:
+        e_back = edges_at(line, max(off, n - 20), dates, closes)
+        if e_back and "upper" in e_back:
+            m_now, m_back = (e_now["upper"] + e_now["lower"]) / 2, (e_back["upper"] + e_back["lower"]) / 2
+            sl = (m_now / m_back - 1) * 100 if m_back else 0
+            out["slope_20d_pct"] = round(sl, 2)
+            out["trend_ko"] = "횡보" if abs(sl) < RANGE_FLAT_PCT else ("상승" if sl > 0 else "하락")
+        k = 0
+        while k < len(pos) and pos[-1 - k] == 0:
+            k += 1
+        out["inside_days"] = k
+        edge = None
+        if side == 0:
+            band_up, band_dn = e_now["upper"] * (1 - near_pct / 100), e_now["lower"] * (1 + near_pct / 100)
+            if last["low"] <= e_now["lower"] and c0 > e_now["lower"]:
+                edge = "lower_hold"
+            elif last["high"] >= e_now["upper"] and c0 < e_now["upper"]:
+                edge = "upper_reject"
+            elif c0 <= band_dn:
+                edge = "near_lower"
+            elif c0 >= band_up:
+                edge = "near_upper"
+        out["edge"] = edge
+        if (line.get("view") == "range" and edge and side == 0 and pos[-2:-1] == [0]
+                and shape in ("box", "channel")):
+            em = {"lower_hold": "range_support", "upper_reject": "range_resist",
+                  "near_lower": "range_near_low", "near_upper": "range_near_high"}[edge]
+            was_near = False
+            if edge.startswith("near"):
+                e_prev = edges_at(line, n - 1, dates, closes)
+                if e_prev and "upper" in e_prev:
+                    cp = closes[n - 1]
+                    was_near = (cp <= e_prev["lower"] * (1 + near_pct / 100)) if edge == "near_lower" else (cp >= e_prev["upper"] * (1 - near_pct / 100))
+            return {**out, "state": "edge_test" if edge.endswith(("hold", "reject")) else "approach",
+                    "state_ko": "변 시험 후 버팀" if edge.endswith(("hold", "reject")) else "변에 다가옴",
+                    "since": 0, "event_today": not was_near, "meaning": em, "meaning_ko": MEANING_KO[em]}
 
     # 목표선
     if shape == "target":
@@ -520,8 +569,9 @@ def co_move(indicator, bars_map, days=CO_MOVE_DAYS, top=4, min_abs=0.3):
 # ---------------- 오늘의 선 ----------------
 PRIORITY = {"end": 0, "warn": 1, "fail": 1, "held_against": 1, "expand_down": 1, "expand_up": 2, "confirm": 2, "recover": 2,
             "direction_up": 3, "direction_down": 3, "flip_confirmed": 3, "held": 3, "shakeout": 3, "fake_expand": 3,
-            "target_hit": 3, "none": 5}
-STATE_PRI = {"breach": 0, "confirmed": 0, "fakeout": 1, "retest_held": 2, "target_hit": 2, "test": 3, "approach": 4}
+            "target_hit": 3, "range_support": 2, "range_resist": 2, "range_break_up": 2, "range_break_down": 1,
+            "range_near_low": 3, "range_near_high": 3, "none": 5}
+STATE_PRI = {"breach": 0, "confirmed": 0, "fakeout": 1, "retest_held": 2, "target_hit": 2, "edge_test": 2, "test": 3, "approach": 4}
 
 
 def pick_today(verdicts, limit=5):
@@ -551,6 +601,8 @@ def legacy_box_state(v):
     st, m = v.get("state"), v.get("meaning")
     weak = ("warn", "expand_down", "held_against", "fail")
     goodm = ("confirm", "recover", "target_hit", "expand_up", "held")
+    if st == "edge_test":
+        return "IN_BOX"
     if st in ("breach", "confirmed", "old", "retest_held"):
         if m == "end":
             return "INVALIDATED" if st != "breach" else "BREACH_DAY1"

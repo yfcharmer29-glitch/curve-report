@@ -107,6 +107,24 @@ xs = [100 * math.exp(0.01 * math.sin(i)) for i in range(80)]
 bm = {"IND": mk(xs), "SAME": mk([2 * c for c in xs]), "OPP": mk([20000 / c for c in xs])}
 cm = co_move("IND", bm)
 assert cm["together"][0]["ticker"] == "SAME" and cm["opposite"][0]["ticker"] == "OPP", cm; print("ok co_move")
+# --- 횡보(구간 안에서 오가는 것) ---
+ch = {"id": "c", "ticker": "X", "type": "zone", "t1": "2026-06-01", "t2": "2026-07-01", "top": 110, "bottom": 90, "extend": True,
+      "shape": "box", "view": "range"}
+cl = [100] * 30 + [95, 92]
+lo = [c * 0.995 for c in cl]; lo[-1] = 89.5
+check("range_support", judge(ch, mk(cl, lows=lo)), state="edge_test", meaning="range_support", event_today=True, edge="lower_hold")
+cl = [100] * 30 + [104, 108]
+hi = [c * 1.005 for c in cl]; hi[-1] = 110.5
+check("range_resist", judge(ch, mk(cl, highs=hi)), meaning="range_resist")
+check("range_near_low", judge(ch, mk([100] * 30 + [95, 90.5])), state="approach", meaning="range_near_low", event_today=True)
+check("range_break_down", judge(ch, mk([100] * 30 + [88, 87])), state="confirmed", meaning="range_break_down")
+v = judge(ch, mk([100] * 31))
+assert v["inside_days"] >= 31 and v.get("trend_ko") == "횡보", v; print("ok range_inside_days")
+# 롱 관점 채널은 변 시험을 사건으로 올리지 않고 정보만 남김
+chl = dict(ch, view="long")
+cl = [100] * 30 + [95, 92]; lo = [c * 0.995 for c in cl]; lo[-1] = 89.5
+v = judge(chl, mk(cl, lows=lo)); assert v.get("edge") == "lower_hold" and v["state"] != "edge_test", v; print("ok edge_info_only")
+
 # --- 옛 장부용 상태: 가설을 접는 건 철회선뿐 ---
 from line_judge import legacy_box_state as LB
 assert LB({"state": "confirmed", "meaning": "end"}) == "INVALIDATED"

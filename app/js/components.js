@@ -59,6 +59,11 @@
       }
       chips.push(`<span class="chip chip-role">${esc(rTxt)}</span>`);
     }
+    // 구간 도형(박스·채널·수렴) 정보 칩: 기울기(횡보·상승·하락) + 안에 머문 일수 (v2.2)
+    const rangeBits = [];
+    if (sig.trend_ko) rangeBits.push(sig.trend_ko);
+    if (Number(sig.inside_days) > 0) rangeBits.push(`안에서 ${Number(sig.inside_days)}일째`);
+    if (rangeBits.length) chips.push(`<span class="chip chip-m-gray chip-range">${esc(rangeBits.join(' · '))}</span>`);
     // 거래량 주의 칩
     const vNote = sig.volume && sig.volume.note;
     if (vNote === 'light') {
