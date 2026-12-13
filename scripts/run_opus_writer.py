@@ -146,11 +146,30 @@ def validate_report_json(obj: dict, mode: str):
                 raise ValueError("weekly_predictions 항목에 target_symbol(또는 ticker)과 claim이 필요합니다.")
 
 
-def build_prompt(mode: str, context_path: str) -> str:
-    writer_rules = load_text(os.path.join(ROOT, ".agents", "agents", "3_writer.md"))
+def strip_h2_section(text: str, heading_prefix: str) -> str:
+    """마크다운에서 특정 '## <heading_prefix>'부터 다음 '## ' 제목 직전까지만 정확히 빼고 나머지는 보존해요."""
+    pattern = re.compile(
+        r"(?:\n---\s*)?\n" + re.escape(heading_prefix) + r"[^\n]*[\s\S]*?(?=\n(?:---\s*\n)?## |\Z)"
+    )
+    return pattern.sub("", text).rstrip()
+
+
+def load_writer_rules_for_mode(mode: str, path: str = None) -> str:
+    """모드별(daily / weekly / quarterly)로 3_writer.md에서 자기 모드에 해당하는 ## 구간만 정확히 추출해요."""
+    raw = load_text(path or os.path.join(ROOT, ".agents", "agents", "3_writer.md"))
     if mode == "daily":
-        # 데일리 모드에서는 '## 주간 모드'(사각지대 missed_table 등 주간 전용 칸)를 프롬프트에서 제외해요.
-        writer_rules = writer_rules.split("\n## 주간 모드", 1)[0].rstrip()
+        out = strip_h2_section(raw, "## 주간 모드")
+        out = strip_h2_section(out, "## 분기 전망")
+        return out
+    if mode == "weekly":
+        return strip_h2_section(raw, "## 분기 전망")
+    if mode == "quarterly":
+        return strip_h2_section(raw, "## 주간 모드")
+    return raw
+
+
+def build_prompt(mode: str, context_path: str) -> str:
+    writer_rules = load_writer_rules_for_mode(mode)
     constitution = load_text(os.path.join(ROOT, "docs", "01_constitution.md"))
     schema_doc = load_text(os.path.join(ROOT, "docs", "02_schema.md"))
     context_text = load_text(context_path)
@@ -1171,7 +1190,7 @@ def run_quarterly_journal_3split(quarter: str, timeout: int, output_path: str, s
 
     constitution, _, facts_text, news_text = _build_quarterly_prompts_common()
     facts_doc = json.loads(facts_text)
-    writer_rules = load_text(os.path.join(ROOT, ".agents", "agents", "3_writer.md")).split("\n## 주간 모드", 1)[0].rstrip()
+    writer_rules = load_writer_rules_for_mode("quarterly")
     dossier_path = os.path.join(DATA_DIR, "quarterly_dossier.md")
     dossier_text = load_text(dossier_path) if os.path.exists(dossier_path) else ""
     redteam_doc = load_json(os.path.join(DATA_DIR, "quarterly_redteam.json"), {})

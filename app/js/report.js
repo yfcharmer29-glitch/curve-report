@@ -314,12 +314,144 @@
           </section>`;
       }
 
-      case 'heading':
+      case 'heading': {
+        const typeChips = Array.isArray(blk.dissection_types) && blk.dissection_types.length
+          ? blk.dissection_types.map(t => `<span class="chip qv-type-chip">${esc(t)}</span>`).join('')
+          : '';
+        const indepChip = blk.dissection_kind === 'independent' ? '<span class="chip qv-indep-chip">독립 해부</span>' : '';
         return `
-          <div class="sb-heading">
-            ${blk.kicker ? `<div class="ch-kicker">${esc(blk.kicker)}</div>` : ''}
+          <div class="sb-heading"${blk.id ? ` id="${esc(blk.id)}"` : ''}>
+            ${(blk.kicker || typeChips || indepChip) ? `<div class="ch-kicker qv-kicker-row">${blk.kicker ? `<span>${esc(blk.kicker)}</span>` : ''}${indepChip}${typeChips}</div>` : ''}
             <h2>${esc(blk.text)}</h2>
           </div>`;
+      }
+
+      case 'subheading':
+        return `<h3 class="sb-subhead">${esc(blk.text || '')}</h3>`;
+
+      case 'toc': {
+        const items = Array.isArray(blk.items) ? blk.items : [];
+        if (!items.length) return '';
+        return `
+          <nav class="qv-toc" aria-label="분기 전망 목차">
+            ${items.map(it => `<a href="#${esc(it.id || '')}" data-qjump="${esc(it.id || '')}">${esc(it.label || '')}</a>`).join('')}
+          </nav>`;
+      }
+
+      case 'bet_cards': {
+        const items = Array.isArray(blk.items) ? blk.items : [];
+        if (!items.length) return '';
+        return `
+          <div class="qv-bet-cards">
+            ${items.map((it, idx) => `
+              <div class="qv-bet-card">
+                <div class="qv-bc-meta tnum">${esc(it.kicker || `큰 예측 ${idx + 1}${it.when ? ' · ' + it.when : ''}`)}</div>
+                <div class="qv-bc-title">${esc(it.title || it.claim || '')}</div>
+                ${(it.detail || it.consensus_note) ? `<div class="qv-bc-sub">${esc(it.detail || it.consensus_note)}</div>` : ''}
+              </div>`).join('')}
+          </div>`;
+      }
+
+      case 'alt_paths': {
+        const items = Array.isArray(blk.items) ? blk.items : [];
+        if (!items.length) return '';
+        return `
+          <div class="qv-alt-grid">
+            ${items.map(it => `
+              <div class="qv-alt-card">
+                <div class="qv-alt-hd"><b>${esc(it.name || '')}</b>${it.prob != null ? `<span class="chip tnum">${esc(String(it.prob))}%</span>` : ''}</div>
+                ${it.summary ? `<p class="qv-alt-p">${rt(it.summary)}</p>` : ''}
+                ${it.winners ? `<div class="qv-alt-win"><b>이기는 쪽:</b> ${rt(it.winners)}</div>` : ''}
+                ${it.rule_line ? `<div class="qv-alt-rule">${rt(it.rule_line)}</div>` : ''}
+              </div>`).join('')}
+          </div>`;
+      }
+
+      case 'horizon_chips': {
+        const fmtP = (v) => (typeof v === 'number' ? `${v >= 0 ? '+' : ''}${v.toFixed(1)}%p` : (v ?? '—'));
+        const fmtPct = (v) => (typeof v === 'number' ? `${v >= 0 ? '+' : ''}${v.toFixed(1)}%` : (v ?? '—'));
+        const clsOf = (v) => (typeof v === 'number' ? (v >= 0 ? 'up' : 'down') : '');
+        const items = Array.isArray(blk.items) ? blk.items : [
+          { label: '2년 S&P 500 대비', val: blk.ex_spy_2y, txt: fmtP(blk.ex_spy_2y), cls: clsOf(blk.ex_spy_2y) },
+          { label: '1년 S&P 500 대비', val: blk.ex_spy_1y, txt: fmtP(blk.ex_spy_1y), cls: clsOf(blk.ex_spy_1y) },
+          { label: '52주 고점 대비', val: blk.vs_52w_high_pct, txt: fmtPct(blk.vs_52w_high_pct), cls: clsOf(blk.vs_52w_high_pct) },
+        ];
+        return `
+          <div class="qv-hchips tnum">
+            ${items.map(it => `
+              <div class="qv-hchip">
+                <span class="muted small">${esc(it.label || '')}</span>
+                <b class="${esc(it.cls || '')}">${esc(String(it.txt ?? it.val ?? '—'))}</b>
+              </div>`).join('')}
+          </div>`;
+      }
+
+      case 'path_chips': {
+        const regs = blk.regimes || {};
+        const order = [
+          ['BASE', '고금리 지속'],
+          ['PIVOT', '금리 전환'],
+          ['SLOWDOWN', '경기 둔화'],
+          ['STRESS', '신용 경색'],
+        ];
+        const signCls = (s) => (s === '+' ? 'up' : (s === '-' ? 'down' : 'muted'));
+        return `
+          <div class="qv-pchips-wrap">
+            ${blk.title ? `<div class="qv-pchips-lbl">${esc(blk.title)}</div>` : ''}
+            <div class="qv-pchips tnum">
+              ${order.map(([k, lbl]) => {
+                const r = regs[k] || {};
+                const s = r.sign || '표본 부족';
+                const mTxt = r.months != null ? `${r.months}개월` : '';
+                const avgTxt = typeof r.avg_ex_spy_pp === 'number' ? `${r.avg_ex_spy_pp >= 0 ? '+' : ''}${r.avg_ex_spy_pp.toFixed(1)}%p` : '';
+                return `
+                  <div class="qv-pchip">
+                    <span class="qv-pc-name">${esc(lbl)}</span>
+                    <b class="${signCls(s)}">${esc(s)}</b>
+                    <small class="muted">${esc(avgTxt)}${avgTxt && mTxt ? ' · ' : ''}${esc(mTxt)}</small>
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>`;
+      }
+
+      case 'timeline': {
+        const items = Array.isArray(blk.items) ? blk.items : [];
+        if (!items.length) return '';
+        return `
+          <figure class="fig qv-block qv-tl-fig">
+            ${blk.title ? `<div class="sb-fig-title">${esc(blk.title)}</div>` : ''}
+            <ul class="qv-tl">
+              ${items.map(it => {
+                const tags = Array.isArray(it.tests) ? it.tests : (it.test ? [it.test] : []);
+                return `
+                  <li>
+                    <span class="qv-tl-d tnum">${esc(it.date || '')}</span>
+                    <span class="qv-tl-body">${rt(it.text || it.event || '')}${tags.length ? ' ' + tags.map(t => `<span class="chip qv-tl-chip">${esc(t)}</span>`).join('') : ''}</span>
+                  </li>`;
+              }).join('')}
+            </ul>
+            ${blk.caption ? `<figcaption class="claim-cap">${rt(blk.caption)}</figcaption>` : ''}
+          </figure>`;
+      }
+
+      case 'rebuttal_box': {
+        return `
+          <div class="qv-rbox">
+            <div class="qv-rb-row is-a">
+              <div class="qv-rb-lab">${esc(blk.counter_label || '반대 의견 (반대편 검토 세션)')}</div>
+              <div>${rt(blk.counter || '')}</div>
+            </div>
+            <div class="qv-rb-row is-b">
+              <div class="qv-rb-lab">${esc(blk.answer_label || '우리 답')}</div>
+              <div>${rt(blk.answer || '')}</div>
+            </div>
+            <div class="qv-rb-row is-c">
+              <div class="qv-rb-lab">${esc(blk.break_label || '우리 답이 틀릴 조건')}</div>
+              <div>${rt(blk.break_condition || '')}</div>
+            </div>
+          </div>`;
+      }
 
       case 'paragraph':
         return `<p class="sb-p ${blk.bridge ? 'bridge' : ''}">${rt(blk.text)}</p>`;
@@ -441,9 +573,10 @@
           if (c === '후보였지만 뺐다') return 'ms-dropped';
           return 'ms-missed';
         };
+        const retColLabel = blk.return_col_label || (mode === 'quarterly' ? '분기 SPY 대비' : '4주 SPY 대비');
         const bodyRows = rows.map(r => {
           const tk = String(r.ticker || '').trim();
-          const exVal = r.ex_spy_1m ?? r.ex_spy_4w ?? r.rel_4w;
+          const exVal = r.ex_spy_q ?? r.ex_spy_3m ?? r.ex_spy_1m ?? r.ex_spy_4w ?? r.rel_4w;
           const exNum = Number(exVal);
           const exCls = !Number.isNaN(exNum) ? (exNum >= 0 ? 'up' : 'down') : '';
           const cls = String(r.classification || '후보에도 없었다');
@@ -483,7 +616,7 @@
                 <thead>
                   <tr>
                     <th>종목</th>
-                    <th class="r">4주 SPY 대비</th>
+                    <th class="r">${esc(retColLabel)}</th>
                     <th>분류</th>
                     <th>원인</th>
                     <th>오른 이유 · 출처</th>
@@ -773,6 +906,12 @@
                     <span class="muted small">${esc(pd.summary || '')}</span>
                   </div>`).join('')}
               </div>` : ''}
+            ${(blk.peer_reactions || []).length ? `
+              <div class="qv-et-preact tnum">
+                <span class="muted small">${esc(blk.peer_reactions_label || '비교군 반응')}</span>
+                ${(blk.peer_reactions || []).map(pr => `<span class="${Number(pr.val) >= 0 ? 'up' : 'down'}">${esc(pr.label || '')} ${typeof pr.val === 'number' ? `${pr.val >= 0 ? '+' : ''}${pr.val.toFixed(1)}%p` : esc(String(pr.val || ''))}</span>`).join('')}
+              </div>` : ''}
+            ${blk.quarter_view_note ? `<div class="qv-et-viewnote muted small"><b>그 분기의 시선:</b> ${rt(blk.quarter_view_note)}</div>` : ''}
             ${(blk.summary || []).length ? `
               <ul class="qv-et-sum">${(blk.summary || []).map(s => `<li>${rt(s)}</li>`).join('')}</ul>` : ''}
             ${blk.caption ? `<figcaption class="claim-cap">${rt(blk.caption)}</figcaption>` : ''}
@@ -784,6 +923,32 @@
         const edges = blk.edges || [];
         const hi = new Set(blk.highlight || []);
         if (!nodes.length) return '';
+        const isVert = blk.layout === 'vertical' || nodes.some(n => n.fork || n.hot);
+        if (isVert) {
+          return `
+            <figure class="fig qv-block qv-cchain is-vert">
+              ${blk.title ? `<div class="sb-fig-title">${esc(blk.title)}</div>` : ''}
+              <div class="qv-cc-vflow">
+                ${nodes.map((n, idx) => {
+                  const isHot = Boolean(n.hot) || hi.has(n.id);
+                  const fv = n.fact ? resolveSnapFact(snap, n.fact) : null;
+                  const fvTxt = (fv != null && typeof fv !== 'object') ? fmtSnapVal(fv, n.unit || '') : '';
+                  return `
+                    <div class="qv-cc-vstep ${isHot ? 'is-hot' : ''}">
+                      <div class="qv-cc-vn tnum">${idx + 1}</div>
+                      <div class="qv-cc-vbody">
+                        <b>${esc(n.label || '')}${fmtCiteSups(n.cite, fnPrefix)}</b>
+                        ${n.sub ? `<div class="qv-cc-sub">${rt(n.sub)}</div>` : ''}
+                        ${fvTxt ? `<div class="qv-cc-val tnum">${esc(fvTxt)}</div>` : ''}
+                      </div>
+                    </div>
+                    ${n.fork ? `<div class="qv-cc-fork">${rt(n.fork)}</div>` : ''}
+                    ${idx < nodes.length - 1 ? '<div class="qv-cc-var">↓</div>' : ''}`;
+                }).join('')}
+              </div>
+              ${blk.caption ? `<figcaption class="claim-cap">${rt(blk.caption)}</figcaption>` : ''}
+            </figure>`;
+        }
         const edgeByFrom = {};
         edges.forEach(e => { (edgeByFrom[e.from] = edgeByFrom[e.from] || []).push(e); });
         return `
@@ -811,6 +976,33 @@
       case 'cash_clock': {
         const rows = blk.rows || [];
         if (!rows.length) return '';
+        const hasSharedAxis = Boolean(blk.shared_timeline) || rows.some(r => Array.isArray(r.bars));
+        if (hasSharedAxis) {
+          const maxM = Number(blk.max_months) || 36;
+          const ticks = blk.ticks || [0, Math.round(maxM / 3), Math.round(maxM * 2 / 3), maxM];
+          return `
+            <figure class="fig qv-block qv-cclock is-shared">
+              ${blk.title ? `<div class="sb-fig-title">${esc(blk.title)}</div>` : ''}
+              <div class="qv-ccl-shared">
+                ${rows.map(r => `
+                  <div class="qv-ccls-row">
+                    <div class="qv-ccls-name"><b>${esc(r.name || r.ticker || '')}</b></div>
+                    <div class="qv-ccls-track">
+                      ${(r.bars || []).map(bar => {
+                        const left = Math.max(0, Math.min(100, (Number(bar.start || 0) / maxM) * 100));
+                        const w = Math.max(4, Math.min(100 - left, ((Number(bar.end || maxM) - Number(bar.start || 0)) / maxM) * 100));
+                        const cls = bar.dir === 'in' ? 'is-in' : 'is-out';
+                        return `<div class="qv-ccls-bar ${cls}" style="left:${left.toFixed(1)}%;width:${w.toFixed(1)}%" title="${esc(bar.label || '')}"><span>${esc(bar.label || '')}${fmtCiteSups(bar.cite, fnPrefix)}</span></div>`;
+                      }).join('')}
+                    </div>
+                  </div>`).join('')}
+                <div class="qv-ccls-axis tnum">
+                  ${ticks.map(t => `<span>${t === 0 ? '주문' : `${t}개월`}</span>`).join('')}
+                </div>
+              </div>
+              ${blk.caption ? `<figcaption class="claim-cap">${rt(blk.caption)}</figcaption>` : ''}
+            </figure>`;
+        }
         return `
           <figure class="fig qv-block qv-cclock">
             ${blk.title ? `<div class="sb-fig-title">${esc(blk.title)}</div>` : ''}
@@ -850,7 +1042,7 @@
                   <div class="qv-sm-thead"><span class="tnum">0${idx + 1}</span><b>${esc(tier.name || '')}</b></div>
                   <div class="qv-sm-nodes">
                     ${(tier.nodes || []).map(n => `
-                      <div class="qv-sm-node ${n.bottleneck ? 'is-bn' : ''}">
+                      <div class="qv-sm-node ${n.bottleneck ? 'is-bn' : ''} ${n.is_subject ? 'is-me' : ''}">
                         <div class="qv-sm-nhd">
                           ${n.ticker ? `<b class="tnum">${esc(n.ticker)}</b>` : ''}
                           <span>${esc(n.label || '')}${fmtCiteSups(n.cite, fnPrefix)}</span>
@@ -910,6 +1102,7 @@
               <text x="${(pL + W - pR) / 2}" y="${H - 8}" text-anchor="middle" fill="var(--muted)" font-size="11">${esc(blk.x_label || '최근 3개월 이익 추정치 변화(%)')}</text>
               <text x="14" y="${(pT + H - pB) / 2}" text-anchor="middle" fill="var(--muted)" font-size="11" transform="rotate(-90 14 ${(pT + H - pB) / 2})">${esc(blk.y_label || '3개월 SPY 대비(%p)')}</text>
             </svg>
+            ${blk.peer_group_label ? `<div class="muted small">비교군: ${esc(blk.peer_group_label)}${blk.peer_group_type === 'mega_cap_top10' ? ' (초대형 비교군)' : ''}</div>` : ''}
             ${blk.fallback_note ? `<div class="muted small">${esc(blk.fallback_note)}</div>` : ''}
             ${blk.caption ? `<figcaption class="claim-cap">${rt(blk.caption)}</figcaption>` : ''}
           </figure>`;
@@ -952,6 +1145,7 @@
               <text x="${pL}" y="${H - 6}" fill="var(--muted)" font-size="10">${esc(np[0].t)}</text>
               <text x="${W - pR}" y="${H - 6}" text-anchor="end" fill="var(--muted)" font-size="10">${esc(np[np.length - 1].t)}</text>
             </svg>
+            ${blk.peer_group_label ? `<div class="muted small">비교군: ${esc(blk.peer_group_label)}${blk.peer_group_type === 'mega_cap_top10' ? ' (초대형 비교군)' : ''}</div>` : ''}
             ${blk.fallback_note ? `<div class="muted small">${esc(blk.fallback_note)}</div>` : ''}
             ${blk.caption ? `<figcaption class="claim-cap">${rt(blk.caption)}</figcaption>` : ''}
           </figure>`;
@@ -2363,6 +2557,16 @@
         </details>
       </section>`;
 
+    const headerBetCardsHtml = Array.isArray(Q.big_predictions) && Q.big_predictions.length ? `
+      <div class="qv-bet-cards" style="margin-top:16px">
+        ${Q.big_predictions.map((it, idx) => `
+          <div class="qv-bet-card">
+            <div class="qv-bc-meta tnum">${esc(it.kicker || `큰 예측 ${idx + 1}${it.when ? ' · ' + it.when : ''}`)}</div>
+            <div class="qv-bc-title">${esc(it.title || it.claim || '')}</div>
+            ${(it.detail || it.consensus_note) ? `<div class="qv-bc-sub">${esc(it.detail || it.consensus_note)}</div>` : ''}
+          </div>`).join('')}
+      </div>` : '';
+
     root.innerHTML = `
       <div class="report-shell">
         ${pickerHtml}
@@ -2373,8 +2577,9 @@
             ${meta.subtitle ? `<p class="paper-lead">${esc(meta.subtitle)}</p>` : ''}
             ${holdBannerHtml}
             ${probBarHtml}
+            ${headerBetCardsHtml}
           </header>
-          ${cardsHtml}
+          ${Q.schema_version === 'v2.4' ? '' : cardsHtml}
           ${trendHtml}
           <div class="story-flow">${storyHtml}</div>
           ${citeHtml}

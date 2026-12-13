@@ -1,0 +1,2380 @@
+{
+  "quarter": "2027-Q1",
+  "meta": {
+    "quarter": "2027-Q1",
+    "revision": "v2-sample",
+    "status": "draft",
+    "format": "v2.4",
+    "draft_asof": "2026-12-11",
+    "title": "돈값이 비쌀수록, 고객 돈을 먼저 받는 병목이 이긴다",
+    "subtitle": "금리는 내려오지 않고 신용은 까다로워지고 있어요. 이번 분기에 우리는 전력망의 가장 좁은 목, 대형 변압기 위에서 선수금을 받는 회사에 걸어요."
+  },
+  "header": {
+    "headline": "돈값이 비쌀수록, 고객 돈을 먼저 받는 병목이 이긴다"
+  },
+  "redteam_estimate": {
+    "BASE": 36,
+    "SLOWDOWN": 28,
+    "STRESS": 21,
+    "PIVOT": 15
+  },
+  "playbooks": [
+    {
+      "id": "BASE",
+      "state": "ACTIVE",
+      "probability": 42,
+      "title": "돈값이 비쌀수록 고객 돈을 먼저 받는 병목이 이긴다",
+      "one_liner": "금리는 높게 머물고 신용은 까다로우나 끊어지지 않아 선수금을 받는 전력 병목이 이겨요.",
+      "macro_premise": {
+        "premise_tags": {
+          "rates": "HIGHER_FOR_LONGER",
+          "credit": "STRESS_WIDENING",
+          "ai_capex": "SELECTIVE_EARNERS",
+          "earnings": "BIFURCATED_K",
+          "liquidity": "NEUTRAL_FLAT"
+        },
+        "core_tags": [
+          "rates",
+          "credit"
+        ]
+      },
+      "long_axes": [
+        {
+          "axis_id": "AX_GRID",
+          "name": "전력 병목",
+          "basket": [
+            "NGPS",
+            "CLDR",
+            "ARDN"
+          ],
+          "evidence": [
+            1,
+            10,
+            15
+          ]
+        }
+      ],
+      "thermometers": [
+        {
+          "ticker": "US02Y",
+          "note": "금리 기준"
+        },
+        {
+          "ticker": "BAMLH0A0HYM2",
+          "note": "신용 기준"
+        }
+      ],
+      "kill_switch": {
+        "price": [
+          {
+            "id": "KS_HY",
+            "target": "BAMLH0A0HYM2",
+            "direction": "above",
+            "level": 4.75,
+            "days": 3,
+            "expires": "2027-03-31",
+            "basis": "close",
+            "grade_rule": "touch_by_expiry"
+          },
+          {
+            "id": "KS_2Y",
+            "target": "US02Y",
+            "direction": "below",
+            "level": 4.35,
+            "days": 5,
+            "expires": "2027-03-31",
+            "basis": "close",
+            "grade_rule": "touch_by_expiry"
+          }
+        ],
+        "event": [
+          {
+            "id": "EV_CANCEL",
+            "description": "대형 개발사 주문 취소율 2% 초과",
+            "source": "기업 10-Q",
+            "definition": "취소율 > 2%"
+          }
+        ]
+      },
+      "activation_trigger": {
+        "combine": "all",
+        "auto": [],
+        "event": []
+      },
+      "milestones": {
+        "auto": [
+          {
+            "id": "MS_BASE_1",
+            "horizon": "3M",
+            "target": "AX_GRID",
+            "direction": "above",
+            "level": 5.0,
+            "days": 1,
+            "expires": "2027-03-31",
+            "basis": "close",
+            "grade_rule": "close_at_expiry"
+          }
+        ],
+        "event": []
+      }
+    },
+    {
+      "id": "SLOWDOWN",
+      "state": "STANDBY",
+      "probability": 24,
+      "title": "고용 둔화로 금리는 내리는데 신용은 넓어지는 길",
+      "one_liner": "경기 둔화 우려에 2년물이 내리지만 가산금리는 오히려 넓어져 규제 전력 공급사가 버텨요.",
+      "macro_premise": {
+        "premise_tags": {
+          "rates": "RECESSION_EASING",
+          "credit": "STRESS_WIDENING",
+          "ai_capex": "PLATEAU_DIGEST",
+          "earnings": "MARGIN_SQUEEZE",
+          "liquidity": "DRAINING"
+        },
+        "core_tags": [
+          "rates",
+          "credit"
+        ]
+      },
+      "long_axes": [
+        {
+          "axis_id": "AX_UTIL",
+          "name": "규제 전력",
+          "basket": [
+            "MWPU",
+            "UTIL2",
+            "UTIL3"
+          ],
+          "evidence": [
+            3,
+            16,
+            17
+          ]
+        }
+      ],
+      "thermometers": [
+        {
+          "ticker": "UNRATE",
+          "note": "실업률"
+        }
+      ],
+      "kill_switch": {
+        "price": [
+          {
+            "id": "KS_SL_2Y",
+            "target": "US02Y",
+            "direction": "above",
+            "level": 4.7,
+            "days": 5,
+            "expires": "2027-03-31",
+            "basis": "close",
+            "grade_rule": "touch_by_expiry"
+          }
+        ],
+        "event": []
+      },
+      "activation_trigger": {
+        "combine": "all",
+        "auto": [
+          {
+            "id": "AT_SL_2Y",
+            "target": "US02Y",
+            "direction": "below",
+            "level": 4.35,
+            "days": 5,
+            "expires": "2027-03-31",
+            "basis": "close",
+            "grade_rule": "touch_by_expiry"
+          },
+          {
+            "id": "AT_SL_HY",
+            "target": "BAMLH0A0HYM2",
+            "direction": "above",
+            "level": 4.25,
+            "days": 3,
+            "expires": "2027-03-31",
+            "basis": "close",
+            "grade_rule": "touch_by_expiry"
+          },
+          {
+            "id": "AT_SL_UN",
+            "target": "UNRATE",
+            "direction": "above",
+            "level": 4.2,
+            "days": 1,
+            "expires": "2027-03-31",
+            "basis": "close",
+            "grade_rule": "touch_by_expiry"
+          }
+        ],
+        "event": [
+          {
+            "id": "EV_SL_EMP",
+            "description": "가장 최근 발표된 고용 보고서 3개월 평균 마이너스",
+            "source": "BLS",
+            "definition": "3M avg payrolls < 0"
+          }
+        ]
+      },
+      "milestones": {
+        "auto": [
+          {
+            "id": "MS_SL_1",
+            "horizon": "3M",
+            "target": "US02Y",
+            "direction": "below",
+            "level": 4.2,
+            "days": 3,
+            "expires": "2027-03-31",
+            "basis": "close",
+            "grade_rule": "touch_by_expiry"
+          }
+        ],
+        "event": []
+      }
+    },
+    {
+      "id": "STRESS",
+      "state": "ALERT",
+      "probability": 19,
+      "title": "신용 경색으로 빚의 만기가 한꺼번에 오는 길",
+      "one_liner": "하이일드 가산금리가 4.75%를 넘어 개발사 주문 취소가 시작되면 현금 방어주로 옮겨요.",
+      "macro_premise": {
+        "premise_tags": {
+          "rates": "HAWKISH_TIGHTENING",
+          "credit": "CRUNCH_FREEZE",
+          "ai_capex": "CONTRACTION_CUT",
+          "earnings": "RECESSION_DROP",
+          "liquidity": "DRAINING"
+        },
+        "core_tags": [
+          "credit"
+        ]
+      },
+      "long_axes": [
+        {
+          "axis_id": "AX_DEF",
+          "name": "필수 방어",
+          "basket": [
+            "PG",
+            "KO",
+            "MCK"
+          ],
+          "evidence": [
+            18,
+            19,
+            20
+          ]
+        }
+      ],
+      "thermometers": [
+        {
+          "ticker": "VIX",
+          "note": "변동성"
+        }
+      ],
+      "kill_switch": {
+        "price": [
+          {
+            "id": "KS_ST_HY",
+            "target": "BAMLH0A0HYM2",
+            "direction": "below",
+            "level": 3.9,
+            "days": 5,
+            "expires": "2027-03-31",
+            "basis": "close",
+            "grade_rule": "touch_by_expiry"
+          }
+        ],
+        "event": []
+      },
+      "activation_trigger": {
+        "combine": "all",
+        "auto": [
+          {
+            "id": "AT_ST_HY",
+            "target": "BAMLH0A0HYM2",
+            "direction": "above",
+            "level": 4.75,
+            "days": 3,
+            "expires": "2027-03-31",
+            "basis": "close",
+            "grade_rule": "touch_by_expiry"
+          },
+          {
+            "id": "AT_ST_2Y",
+            "target": "US02Y",
+            "direction": "above",
+            "level": 4.4,
+            "days": 2,
+            "expires": "2027-03-31",
+            "basis": "close",
+            "grade_rule": "touch_by_expiry"
+          }
+        ],
+        "event": []
+      },
+      "milestones": {
+        "auto": [
+          {
+            "id": "MS_ST_1",
+            "horizon": "3M",
+            "target": "BAMLH0A0HYM2",
+            "direction": "above",
+            "level": 4.75,
+            "days": 3,
+            "expires": "2027-03-31",
+            "basis": "close",
+            "grade_rule": "touch_by_expiry"
+          }
+        ],
+        "event": []
+      }
+    },
+    {
+      "id": "PIVOT",
+      "state": "STANDBY",
+      "probability": 15,
+      "title": "물가가 식고 금리가 내려 위험 선호가 돌아오는 길",
+      "one_liner": "금리 하락과 함께 신용이 안정되면 반도체가 가장 크게 앞서요.",
+      "macro_premise": {
+        "premise_tags": {
+          "rates": "DISINFLATION_CUTS",
+          "credit": "HEALING_NARROWING",
+          "ai_capex": "ACCEL_BROAD",
+          "earnings": "BROAD_ACCEL",
+          "liquidity": "EXPANDING"
+        },
+        "core_tags": [
+          "rates"
+        ]
+      },
+      "long_axes": [
+        {
+          "axis_id": "AX_SEMI",
+          "name": "반도체 전환",
+          "basket": [
+            "AVGO",
+            "MU",
+            "AMD"
+          ],
+          "evidence": [
+            21,
+            22,
+            23
+          ]
+        }
+      ],
+      "thermometers": [
+        {
+          "ticker": "SMH",
+          "note": "반도체"
+        }
+      ],
+      "kill_switch": {
+        "price": [
+          {
+            "id": "KS_PV_2Y",
+            "target": "US02Y",
+            "direction": "above",
+            "level": 4.65,
+            "days": 5,
+            "expires": "2027-03-31",
+            "basis": "close",
+            "grade_rule": "touch_by_expiry"
+          }
+        ],
+        "event": []
+      },
+      "activation_trigger": {
+        "combine": "all",
+        "auto": [
+          {
+            "id": "AT_PV_2Y",
+            "target": "US02Y",
+            "direction": "below",
+            "level": 4.45,
+            "days": 5,
+            "expires": "2027-03-31",
+            "basis": "close",
+            "grade_rule": "touch_by_expiry"
+          },
+          {
+            "id": "AT_PV_SMH",
+            "target": "SMH",
+            "direction": "above",
+            "level": 480.0,
+            "days": 3,
+            "expires": "2027-03-31",
+            "basis": "close",
+            "grade_rule": "touch_by_expiry"
+          },
+          {
+            "id": "AT_PV_HY",
+            "target": "BAMLH0A0HYM2",
+            "direction": "below",
+            "level": 3.9,
+            "days": 3,
+            "expires": "2027-03-31",
+            "basis": "close",
+            "grade_rule": "touch_by_expiry"
+          }
+        ],
+        "event": []
+      },
+      "milestones": {
+        "auto": [
+          {
+            "id": "MS_PV_1",
+            "horizon": "3M",
+            "target": "SMH",
+            "direction": "above",
+            "level": 480.0,
+            "days": 3,
+            "expires": "2027-03-31",
+            "basis": "close",
+            "grade_rule": "touch_by_expiry"
+          }
+        ],
+        "event": []
+      }
+    }
+  ],
+  "big_predictions": [
+    {
+      "kicker": "큰 예측 1 · 1월 28일 실적",
+      "ticker": "NGPS",
+      "from_dissection": true,
+      "title": "노스게이트 수주잔고 310억 달러 이상",
+      "expected_range": "310억~325억 달러",
+      "consensus_value": 298,
+      "consensus_source": "FactSet 컨센서스 (2026-12-10)",
+      "detail": "시장 예상 298억 달러보다 높게 봐요"
+    },
+    {
+      "kicker": "큰 예측 2 · 3월 31일 종가",
+      "ticker": "NGPS",
+      "from_dissection": true,
+      "title": "노스게이트, S&P 500보다 +12%p",
+      "expected_range": "+12%p 이상",
+      "detail": "기준은 잠금일 종가예요"
+    },
+    {
+      "kicker": "큰 예측 3 · 3월 31일 종가",
+      "ticker": "AX_GRID",
+      "from_dissection": false,
+      "title": "변압기 3사 중앙값 +5%p",
+      "expected_range": "+5%p 이상",
+      "detail": "노스게이트·캘더·아든 바구니"
+    }
+  ],
+  "dissections": [
+    {
+      "ticker": "NGPS",
+      "kind": "bet",
+      "types": [
+        "① 병목",
+        "② 잠긴 수요"
+      ],
+      "bet_link": "고금리 속 개발사 대기 줄과 선수금 30% 구조가 변압기 병목 베팅의 핵심이에요.",
+      "axis_keyword": "변압기",
+      "reaction_verdict": "되돌림",
+      "vs_52w_high_pct": -34.0,
+      "ex_spy_1y": 6.0
+    },
+    {
+      "ticker": "CLDR",
+      "kind": "bet",
+      "types": [
+        "① 병목"
+      ],
+      "bet_link": "건물 내부 배전·개폐 장치 46주 납기가 전력망 병목 베팅을 확장해요.",
+      "axis_keyword": "전력",
+      "reaction_verdict": "되돌림",
+      "vs_52w_high_pct": -22.0,
+      "ex_spy_1y": 18.0
+    }
+  ],
+  "narrowed_candidates": [
+    "NGPS",
+    "CLDR"
+  ],
+  "considered_dropped": [
+    {
+      "ticker": "AAPL",
+      "reason": "추정치 상향 폭이 비교군 중앙값 수준이라 우선순위 후순위",
+      "dropped_only_for_bet_mismatch": false,
+      "passes_path_independent": false
+    },
+    {
+      "ticker": "MSFT",
+      "reason": "설비투자 피크 시점이 2027년 하반기라 이번 분기 FCF 반전 이른 편",
+      "dropped_only_for_bet_mismatch": false,
+      "passes_path_independent": true
+    },
+    {
+      "ticker": "GOOGL",
+      "reason": "검색 규제 판결 일정이 2분기 이후라 이번 분기 촉매 약함",
+      "dropped_only_for_bet_mismatch": false,
+      "passes_path_independent": true
+    },
+    {
+      "ticker": "NVDA",
+      "reason": "200일선 크게 하회해 추세 생존 미충족 — 온도계 유지",
+      "dropped_only_for_bet_mismatch": false,
+      "passes_path_independent": true
+    },
+    {
+      "ticker": "AMZN",
+      "reason": "리테일·클라우드 혼재로 단일 원리 입증 약함",
+      "dropped_only_for_bet_mismatch": false,
+      "passes_path_independent": true
+    }
+  ],
+  "candidates_wide": {
+    "pool_source": "scan_liquidity_rows",
+    "pool_filter": {
+      "min_mcap_usd": 5000000000,
+      "min_val_traded_usd": 50000000,
+      "capex_filter_applied": false
+    },
+    "top5_mcap": [
+      "AAPL",
+      "MSFT",
+      "GOOGL",
+      "NVDA",
+      "AMZN"
+    ],
+    "source_counts": {
+      "mega_cap_top15": 5,
+      "bottleneck_map": 5,
+      "watchlist_funnel": 4,
+      "margin_turnaround": 3,
+      "buyback_fcf_yield": 3,
+      "blindspot_ledger": 2
+    },
+    "count": 22
+  },
+  "research_meta": {
+    "dossiers": [
+      {
+        "ticker": "NGPS",
+        "search_count": 24,
+        "primary_sources": 12,
+        "slots": {
+          "earnings_4q": "4Q verified",
+          "external_source": "Customer 10-K",
+          "bear_report": "Bear thesis cited",
+          "news_90d": "90d news log",
+          "catalysts_3": "3 dated catalysts",
+          "peer_earnings": "Arden 4Q",
+          "bottleneck_leadtime": "128w",
+          "margin_turnaround": "14.2->17.9%",
+          "buyback_plan": "$4B",
+          "capex_guidance": "Peak 2026"
+        },
+        "required_type_slots": [
+          "bottleneck_leadtime"
+        ]
+      },
+      {
+        "ticker": "CLDR",
+        "search_count": 24,
+        "primary_sources": 12,
+        "slots": {
+          "earnings_4q": "4Q verified",
+          "external_source": "Customer 10-K",
+          "bear_report": "Bear thesis cited",
+          "news_90d": "90d news log",
+          "catalysts_3": "3 dated catalysts",
+          "peer_earnings": "Arden 4Q",
+          "bottleneck_leadtime": "128w",
+          "margin_turnaround": "14.2->17.9%",
+          "buyback_plan": "$4B",
+          "capex_guidance": "Peak 2026"
+        },
+        "required_type_slots": [
+          "bottleneck_leadtime"
+        ]
+      }
+    ],
+    "review_quarters": [
+      {
+        "quarter": "2026-Q1",
+        "search_count": 7
+      },
+      {
+        "quarter": "2026-Q2",
+        "search_count": 6
+      },
+      {
+        "quarter": "2026-Q3",
+        "search_count": 8
+      },
+      {
+        "quarter": "2026-Q4",
+        "search_count": 7
+      }
+    ]
+  },
+  "f3_edit_check": {
+    "f2_prose": "## {#r} 지난 네 분기: 1등은 매번 바뀌었지만, 주문이 쌓인 곳은 매번 이익을 지켰어요\n> claim: 지난 네 분기 동안 1등 업종은 매번 바뀌었지만, 수주잔고가 쌓인 전력 장비는 주가가 밀린 4분기에도 이익 추정치가 올라갔어요.\n베팅을 말하기 전에 지난 1년을 먼저 펼쳐 놓을게요. 이 복기는 이번 분기의 베팅을 모르는 세션이 따로 썼어요.\n[그림: f1_qstrip | 지난 네 분기 시장 숫자 띠]\n[그림: f1_heat | 업종별 분기 상대수익 열지도]\n### 시장이 믿었던 것과 실제로 일어난 것\n[그림: f1_bvo | 분기 초 믿음 vs 실제 결과]\n### 되풀이된 패턴 셋\n하나. 분기 초의 다수 의견은 네 번 모두 빗나갔어요. 둘. 지수의 방향은 이익이 아니라 금리와 신용이 정했어요. 셋. 수주잔고가 쌓이는 업종은 주가가 빠진 분기에도 이익 추정치가 올라갔어요.\n[그림: f1_then_now | 그때와 지금 비교표]\n[그림: f1_missed | 지난 분기 놓친 승자 표]\n\n## {#bet} 우리의 베팅: 2027년 3월 말까지 노스게이트가 S&P 500보다 12%p 이상 앞선다\n> claim: 돈값이 비싸질수록 빚으로 짓는 쪽은 느려져요. 하지만 전력망에 연결될 순서를 지키는 값을 현금으로 받는 변압기 병목 회사가 이번 분기의 승자예요.\n시장은 지금 \"AI 투자가 꺾이면 전력 장비도 끝\"이라고 보고 있어요. 우리는 반대로 봐요. 데이터센터 사업자가 공사를 늦춰도 변압기 주문은 취소하지 않아요. 취소하는 순간 128주짜리 대기 줄의 맨 뒤로 가기 때문이에요.\n이 이야기는 지난 1년의 패턴 셋과 이어져요(복기 · 2026년 4분기). 그때와 다른 점은 이번에는 신용이 조이는 중이라 선수금 구조가 있는 회사와 없는 회사가 더 크게 갈린다는 점이에요.\n\n## {#why} 왜 지금: 비싼 돈이 줄 서기의 값을 올린다\n> claim: 문제는 AI 수요가 아니라 돈을 빌리는 값이에요. 그런데 그 값이 오를수록 변압기 회사의 협상력은 오히려 세져요.\n[그림: f1_chain | 6단계 인과 사슬 + 갈림 상자]\n\n## {#gap} 시장이 믿는 것 vs 우리: 숫자는 올라가는데 주가는 내려간 자리\n> claim: 같은 업종 여덟 회사를 한 판에 놓으면, 노스게이트와 캘더만 숫자는 오르는데 주가는 내려간 칸에 있어요.\n[그림: f1_gap_tbl | 쟁점별 시장 믿음 vs 우리 근거]\n[그림: f1_rmap | 전력 장비 8사 반응 지도]\n\n## {#ngps} 노스게이트 파워(NGPS): 줄 서기의 값을 현금으로 받는 회사\n<!-- answers: 원리 -->\n> claim: 노스게이트는 대형 변압기 납기가 128주인 시장에서 주문의 30%를 선수금으로 받아요. 금리가 오를수록 고객은 주문을 지키려고 더 일찍 돈을 내요.\n노스게이트는 발전소와 데이터센터를 전력망에 잇는 대형 변압기를 만들어요. 미국에서 전기강판을 대량 생산하는 회사는 둘뿐이고, 노스게이트는 그중 한 곳과 2030년까지 물량 계약을 맺어 두었어요[1].\n[그림: f1_smap | 전기강판 병목 공급망 위치도]\n[그림: f1_cclock | 노스게이트 vs 개발사 현금 시계]\n<!-- answers: 증거 -->\n[그림: f1_fe1 | 공시 발췌 1: 수주잔고와 선수금]\n[그림: f1_fe2 | 공시 발췌 2: 가격과 이익률]\n[그림: f1_fe3 | 공시 발췌 3: 고객사 10-K]\n[그림: f1_et_ngps | 최근 4회 실적 복기]\n<!-- answers: 가격 -->\n[그림: f1_evp_ngps | 이익 추정치와 주가 비교]\n[그림: f1_hchips_ngps | 2년·1년·52주 고점 대비 칩]\n<!-- caveat:start -->\n여기서 정직해야 해요. 노스게이트는 2년 동안 지수보다 140%p 더 올랐고 지금은 그 고점에서 34% 내려온 되돌림 자리예요. 그래서 우리의 주장은 숨은 병목이 아니라, 한 번 반응했다가 AI 걱정에 버려진 병목이 숫자로 다시 불려 나온다는 것이에요.\n<!-- caveat:end -->\n<!-- answers: 반대 -->\n<!-- rebuttal:start -->\n[그림: f1_rb_ngps | 반대 의견 · 우리 답 · 틀릴 조건]\n<!-- rebuttal:end -->\n<!-- answers: 확인 -->\n[그림: f1_tl_ngps | 노스게이트 촉매 타임라인]\n데이터센터 고객 취소율 2% 초과나 선수금 잔액 감소가 나오면 이 해부는 다시 써요.\n\n## {#cldr} 캘더 스위치기어(CLDR): 데이터센터 안쪽의 줄을 쥔다\n<!-- answers: 원리 -->\n> claim: 변압기가 전력망과 건물을 잇는다면, 캘더의 개폐 장치는 건물 안에서 전기를 나눠요. 납기 46주와 수주잔고 44% 증가가 이익을 밀어 올려요.\n<!-- answers: 증거 -->\n[그림: f1_fe_cldr | 캘더 10-Q 공시 발췌]\n[그림: f1_et_cldr | 캘더 4회 실적 복기]\n<!-- answers: 가격 -->\n[그림: f1_hchips_cldr | 캘더 장기 맥락 칩]\n<!-- caveat:start -->\n캘더 역시 지난 1년 동안 지수보다 18%p 앞선 뒤 최근 석 달 되돌림 구간에 있어요. 시장이 AI 데이터센터 착공 지연을 가격에 먼저 반영한 자리예요.\n<!-- caveat:end -->\n<!-- answers: 반대 -->\n<!-- rebuttal:start -->\n[그림: f1_rb_cldr | 캘더 반론 상자]\n<!-- rebuttal:end -->\n<!-- answers: 확인 -->\n[그림: f1_tl_cldr | 캘더 촉매 타임라인]\n개폐 장치 신규 수주 증가율이 한 자릿수로 꺾이면 이 해부를 거둬요.\n\n## {#break} 이 전제가 깨지면: 지금 우리는 지도의 어디에 있나\n> claim: 우리 베팅은 금리는 높고 신용은 조이지만 아직 끊어지지 않은 칸에 서 있어요. 그 칸을 벗어나는 순간 북극성을 바꿔요.\n[그림: f1_smap_4q | 네 갈래 시나리오 지도]\n[그림: f1_gauges | 문턱까지 남은 거리 게이지]\n[그림: f1_altpaths | 다른 세 갈래 카드]\n\n## {#rb} 이 이야기가 틀릴 수 있는 가장 아픈 이유를 먼저 짚는다\n> claim: 지난 네 분기 모두 1등 업종이 바뀌었다는 복기 패턴과 데이터센터 고객 집중 위험이 우리 베팅의 가장 아픈 약점이에요.\n<!-- rebuttal:start -->\n[그림: f1_rb1 | 복기 유래 반론 1]\n[그림: f1_rb2 | 해부 공통 반론 2]\n<!-- rebuttal:end -->\n### 사전 부검: 6개월 뒤 크게 빗나갔다면\n위로 빗나간 경우, 연준이 1월에 멈추고 금리가 빠르게 내려와 반도체가 전력 장비를 압도해요. 아래로 빗나간 경우, 개발사 차환 실패로 취소율이 나오기 전에 주가가 먼저 무너져요.\n\n## {#cal} 분기 달력: 언제 무엇이 우리를 시험하나\n> claim: 1월 고용과 물가, 1월 28일 노스게이트 실적, 2월 대형 클라우드 설비투자 발표가 이번 분기의 갈림길이에요.\n[그림: f1_cal_tl | 분기 달력 타임라인]\n[그림: f1_cal_tbl | 분기 중 변수 대응표]\n",
+    "f3_prose": "## {#r} 지난 네 분기: 1등은 매번 바뀌었지만, 주문이 쌓인 곳은 매번 이익을 지켰어요\n> claim: 지난 네 분기 동안 1등 업종은 매번 바뀌었지만, 수주잔고가 쌓인 전력 장비는 주가가 밀린 4분기에도 이익 추정치가 올라갔어요.\n베팅을 말하기 전에 지난 1년을 먼저 펼쳐 놓을게요. 이 복기는 이번 분기의 베팅을 모르는 세션이 따로 썼어요.\n[그림: f1_qstrip | 지난 네 분기 시장 숫자 띠]\n[그림: f1_heat | 업종별 분기 상대수익 열지도]\n### 시장이 믿었던 것과 실제로 일어난 것\n[그림: f1_bvo | 분기 초 믿음 vs 실제 결과]\n### 되풀이된 패턴 셋\n하나. 분기 초의 다수 의견은 네 번 모두 빗나갔어요. 둘. 지수의 방향은 이익이 아니라 금리와 신용이 정했어요. 셋. 수주잔고가 쌓이는 업종은 주가가 빠진 분기에도 이익 추정치가 올라갔어요.\n[그림: f1_then_now | 그때와 지금 비교표]\n[그림: f1_missed | 지난 분기 놓친 승자 표]\n\n## {#bet} 우리의 베팅: 2027년 3월 말까지 노스게이트가 S&P 500보다 12%p 이상 앞선다\n> claim: 돈값이 비싸질수록 빚으로 짓는 쪽은 느려져요. 하지만 전력망에 연결될 순서를 지키는 값을 현금으로 받는 변압기 병목 회사가 이번 분기의 승자예요.\n시장은 지금 \"AI 투자가 꺾이면 전력 장비도 끝\"이라고 보고 있어요. 우리는 반대로 봐요. 데이터센터 사업자가 공사를 늦춰도 변압기 주문은 취소하지 않아요. 취소하는 순간 128주짜리 대기 줄의 맨 뒤로 가기 때문이에요.\n이 이야기는 지난 1년의 패턴 셋과 이어져요(복기 · 2026년 4분기). 그때와 다른 점은 이번에는 신용이 조이는 중이라 선수금 구조가 있는 회사와 없는 회사가 더 크게 갈린다는 점이에요.\n\n## {#why} 왜 지금: 비싼 돈이 줄 서기의 값을 올린다\n> claim: 문제는 AI 수요가 아니라 돈을 빌리는 값이에요. 그런데 그 값이 오를수록 변압기 회사의 협상력은 오히려 세져요.\n[그림: f1_chain | 6단계 인과 사슬 + 갈림 상자]\n\n## {#gap} 시장이 믿는 것 vs 우리: 숫자는 올라가는데 주가는 내려간 자리\n> claim: 같은 업종 여덟 회사를 한 판에 놓으면, 노스게이트와 캘더만 숫자는 오르는데 주가는 내려간 칸에 있어요.\n[그림: f1_gap_tbl | 쟁점별 시장 믿음 vs 우리 근거]\n[그림: f1_rmap | 전력 장비 8사 반응 지도]\n\n## {#ngps} 노스게이트 파워(NGPS): 줄 서기의 값을 현금으로 받는 회사\n<!-- answers: 원리 -->\n> claim: 노스게이트는 대형 변압기 납기가 128주인 시장에서 주문의 30%를 선수금으로 받아요. 금리가 오를수록 고객은 주문을 지키려고 더 일찍 돈을 내요.\n노스게이트는 발전소와 데이터센터를 전력망에 잇는 대형 변압기를 만들어요. 미국에서 전기강판을 대량 생산하는 회사는 둘뿐이고, 노스게이트는 그중 한 곳과 2030년까지 물량 계약을 맺어 두었어요[1].\n[그림: f1_smap | 전기강판 병목 공급망 위치도]\n[그림: f1_cclock | 노스게이트 vs 개발사 현금 시계]\n<!-- answers: 증거 -->\n[그림: f1_fe1 | 공시 발췌 1: 수주잔고와 선수금]\n[그림: f1_fe2 | 공시 발췌 2: 가격과 이익률]\n[그림: f1_fe3 | 공시 발췌 3: 고객사 10-K]\n[그림: f1_et_ngps | 최근 4회 실적 복기]\n<!-- answers: 가격 -->\n[그림: f1_evp_ngps | 이익 추정치와 주가 비교]\n[그림: f1_hchips_ngps | 2년·1년·52주 고점 대비 칩]\n<!-- caveat:start -->\n여기서 정직해야 해요. 노스게이트는 2년 동안 지수보다 140%p 더 올랐고 지금은 그 고점에서 34% 내려온 되돌림 자리예요. 그래서 우리의 주장은 숨은 병목이 아니라, 한 번 반응했다가 AI 걱정에 버려진 병목이 숫자로 다시 불려 나온다는 것이에요.\n<!-- caveat:end -->\n<!-- answers: 반대 -->\n<!-- rebuttal:start -->\n[그림: f1_rb_ngps | 반대 의견 · 우리 답 · 틀릴 조건]\n<!-- rebuttal:end -->\n<!-- answers: 확인 -->\n[그림: f1_tl_ngps | 노스게이트 촉매 타임라인]\n데이터센터 고객 취소율 2% 초과나 선수금 잔액 감소가 나오면 이 해부는 다시 써요.\n\n## {#cldr} 캘더 스위치기어(CLDR): 데이터센터 안쪽의 줄을 쥔다\n<!-- answers: 원리 -->\n> claim: 변압기가 전력망과 건물을 잇는다면, 캘더의 개폐 장치는 건물 안에서 전기를 나눠요. 납기 46주와 수주잔고 44% 증가가 이익을 밀어 올려요.\n<!-- answers: 증거 -->\n[그림: f1_fe_cldr | 캘더 10-Q 공시 발췌]\n[그림: f1_et_cldr | 캘더 4회 실적 복기]\n<!-- answers: 가격 -->\n[그림: f1_hchips_cldr | 캘더 장기 맥락 칩]\n<!-- caveat:start -->\n캘더 역시 지난 1년 동안 지수보다 18%p 앞선 뒤 최근 석 달 되돌림 구간에 있어요. 시장이 AI 데이터센터 착공 지연을 가격에 먼저 반영한 자리예요.\n<!-- caveat:end -->\n<!-- answers: 반대 -->\n<!-- rebuttal:start -->\n[그림: f1_rb_cldr | 캘더 반론 상자]\n<!-- rebuttal:end -->\n<!-- answers: 확인 -->\n[그림: f1_tl_cldr | 캘더 촉매 타임라인]\n개폐 장치 신규 수주 증가율이 한 자릿수로 꺾이면 이 해부를 거둬요.\n\n## {#break} 이 전제가 깨지면: 지금 우리는 지도의 어디에 있나\n> claim: 우리 베팅은 금리는 높고 신용은 조이지만 아직 끊어지지 않은 칸에 서 있어요. 그 칸을 벗어나는 순간 북극성을 바꿔요.\n[그림: f1_smap_4q | 네 갈래 시나리오 지도]\n[그림: f1_gauges | 문턱까지 남은 거리 게이지]\n[그림: f1_altpaths | 다른 세 갈래 카드]\n\n## {#rb} 이 이야기가 틀릴 수 있는 가장 아픈 이유를 먼저 짚는다\n> claim: 지난 네 분기 모두 1등 업종이 바뀌었다는 복기 패턴과 데이터센터 고객 집중 위험이 우리 베팅의 가장 아픈 약점이에요.\n<!-- rebuttal:start -->\n[그림: f1_rb1 | 복기 유래 반론 1]\n[그림: f1_rb2 | 해부 공통 반론 2]\n<!-- rebuttal:end -->\n### 사전 부검: 6개월 뒤 크게 빗나갔다면\n위로 빗나간 경우, 연준이 1월에 멈추고 금리가 빠르게 내려와 반도체가 전력 장비를 압도해요. 아래로 빗나간 경우, 개발사 차환 실패로 취소율이 나오기 전에 주가가 먼저 무너져요.\n\n## {#cal} 분기 달력: 언제 무엇이 우리를 시험하나\n> claim: 1월 고용과 물가, 1월 28일 노스게이트 실적, 2월 대형 클라우드 설비투자 발표가 이번 분기의 갈림길이에요.\n[그림: f1_cal_tl | 분기 달력 타임라인]\n[그림: f1_cal_tbl | 분기 중 변수 대응표]\n"
+  },
+  "citations": [
+    {
+      "id": 1,
+      "source": "Northgate Power (NGPS)",
+      "tier": 1,
+      "grade": "1차",
+      "title": "NGPS 2026년 3분기 Form 10-Q 실적·수주잔고·선수금",
+      "date": "2026-11-04"
+    },
+    {
+      "id": 2,
+      "source": "Northgate Power (NGPS)",
+      "tier": 1,
+      "grade": "1차",
+      "title": "NGPS 2026년 3분기 실적 발표 보도자료",
+      "date": "2026-11-04"
+    },
+    {
+      "id": 3,
+      "source": "Midwest Power Utility (MWPU)",
+      "tier": 1,
+      "grade": "1차",
+      "title": "MWPU 2026년 Form 10-K 실적·설비투자 가이던스",
+      "date": "2026-02-20"
+    },
+    {
+      "id": 4,
+      "source": "BLS / Federal Reserve",
+      "tier": 1,
+      "grade": "1차",
+      "title": "고용·금리 공식 통계",
+      "date": "2026-12-09"
+    },
+    {
+      "id": 5,
+      "source": "FRED",
+      "tier": 1,
+      "grade": "1차",
+      "title": "ICE BofA 하이일드 가산금리",
+      "date": "2026-12-10"
+    },
+    {
+      "id": 6,
+      "source": "FactSet / Market Outlook",
+      "tier": 1,
+      "grade": "1차",
+      "title": "2026년 1분기 기관 전망 및 컨센서스",
+      "date": "2026-01-05"
+    },
+    {
+      "id": 7,
+      "source": "BofA Fund Manager Survey",
+      "tier": 2,
+      "grade": "언론",
+      "title": "2026년 4월 펀드매니저 설문",
+      "date": "2026-04-06"
+    },
+    {
+      "id": 8,
+      "source": "CME FedWatch",
+      "tier": 1,
+      "grade": "1차",
+      "title": "2026년 7월 초 금리 선물 시장 반영",
+      "date": "2026-07-06"
+    },
+    {
+      "id": 9,
+      "source": "CME FedWatch",
+      "tier": 1,
+      "grade": "1차",
+      "title": "2026년 10월 초 금리 선물 시장 반영",
+      "date": "2026-10-05"
+    },
+    {
+      "id": 10,
+      "source": "Calder Switchgear (CLDR)",
+      "tier": 1,
+      "grade": "1차",
+      "title": "CLDR 2026년 3분기 Form 10-Q 실적",
+      "date": "2026-11-06"
+    },
+    {
+      "id": 11,
+      "source": "Apex Cloud Platform (APEX)",
+      "tier": 1,
+      "grade": "1차",
+      "title": "APEX 2026년 3분기 Form 10-Q 실적·CapEx 가이던스",
+      "date": "2026-10-29"
+    },
+    {
+      "id": 12,
+      "source": "Meridian Industrial (MRDI)",
+      "tier": 1,
+      "grade": "1차",
+      "title": "MRDI 3분기 Form 10-Q 실적·영업이익률 반등 공시",
+      "date": "2026-11-03"
+    },
+    {
+      "id": 13,
+      "source": "Harbor Financial (HBRF)",
+      "tier": 1,
+      "grade": "1차",
+      "title": "HBRF 3분기 Form 10-Q 실적·자사주·순부채 공시",
+      "date": "2026-11-05"
+    },
+    {
+      "id": 14,
+      "source": "Reuters",
+      "tier": 1,
+      "grade": "1차",
+      "title": "신약 3상 임상 중간 결과 발표 보도",
+      "date": "2026-11-20"
+    },
+    {
+      "id": 15,
+      "source": "Arden Grid (ARDN)",
+      "tier": 1,
+      "grade": "1차",
+      "title": "ARDN 2026년 3분기 Form 10-Q 실적·가이던스",
+      "date": "2026-11-05"
+    },
+    {
+      "id": 16,
+      "source": "Utility 2 (UTIL2)",
+      "tier": 1,
+      "grade": "1차",
+      "title": "UTIL2 2026년 3분기 Form 10-Q 실적·가이던스",
+      "date": "2026-11-04"
+    },
+    {
+      "id": 17,
+      "source": "Utility 3 (UTIL3)",
+      "tier": 1,
+      "grade": "1차",
+      "title": "UTIL3 2026년 3분기 Form 10-Q 실적·가이던스",
+      "date": "2026-11-04"
+    },
+    {
+      "id": 18,
+      "source": "Procter & Gamble (PG)",
+      "tier": 1,
+      "grade": "1차",
+      "title": "PG FY27 1분기 Form 10-Q 실적 발표",
+      "date": "2026-10-22"
+    },
+    {
+      "id": 19,
+      "source": "Coca-Cola (KO)",
+      "tier": 1,
+      "grade": "1차",
+      "title": "KO 2026년 3분기 Form 10-Q 실적·가이던스",
+      "date": "2026-10-27"
+    },
+    {
+      "id": 20,
+      "source": "McKesson (MCK)",
+      "tier": 1,
+      "grade": "1차",
+      "title": "MCK FY27 2분기 Form 10-Q 실적·가이던스",
+      "date": "2026-11-04"
+    },
+    {
+      "id": 21,
+      "source": "Broadcom (AVGO)",
+      "tier": 1,
+      "grade": "1차",
+      "title": "AVGO FY26 4분기 실적 발표·가이던스",
+      "date": "2026-12-09"
+    },
+    {
+      "id": 22,
+      "source": "Micron (MU)",
+      "tier": 1,
+      "grade": "1차",
+      "title": "MU 2026년 10-K 및 실적 가이던스",
+      "date": "2026-11-10"
+    },
+    {
+      "id": 23,
+      "source": "AMD",
+      "tier": 1,
+      "grade": "1차",
+      "title": "AMD 2026년 3분기 Form 10-Q 실적·가이던스",
+      "date": "2026-11-03"
+    }
+  ],
+  "visual_snapshot": {
+    "asof": "2026-12-11",
+    "rel": {},
+    "series": {},
+    "fundamentals": {},
+    "quarters": {
+      "2026-Q1": {
+        "spy": -4.6,
+        "d2": 31,
+        "hy": 22
+      },
+      "2026-Q2": {
+        "spy": 9.8,
+        "d2": -18,
+        "hy": -35
+      },
+      "2026-Q3": {
+        "spy": -2.1,
+        "d2": 40,
+        "hy": 19
+      },
+      "2026-Q4": {
+        "spy": -3.3,
+        "d2": -9,
+        "hy": 46
+      }
+    }
+  },
+  "schema_version": "v2.4",
+  "outline": {
+    "structure_reason": "왜 지금과 시장 vs 우리를 한 장으로 합쳐 군더더기를 덜고, 1995·2018년과 견주는 '닮은 과거 국면' 장을 베팅 바로 뒤에 넣어 금리·신용 갈래를 선명하게 보여 줘요.",
+    "chapters": [
+      {
+        "id": "r",
+        "anchor": "복기",
+        "nav_label": "지난 네 분기",
+        "title": "지난 네 분기: 1등은 매번 바뀌었지만, 주문이 쌓인 곳은 매번 이익을 지켰어요"
+      },
+      {
+        "id": "bet",
+        "anchor": "베팅",
+        "nav_label": "우리의 베팅",
+        "title": "우리의 베팅: 2027년 3월 말까지 노스게이트가 S&P 500보다 12%p 이상 앞선다"
+      },
+      {
+        "id": "why",
+        "anchor": null,
+        "nav_label": "왜 지금",
+        "title": "왜 지금: 비싼 돈이 줄 서기의 값을 올린다"
+      },
+      {
+        "id": "gap",
+        "anchor": null,
+        "nav_label": "시장 vs 우리",
+        "title": "시장이 믿는 것 vs 우리: 숫자는 올라가는데 주가는 내려간 자리"
+      },
+      {
+        "id": "ngps",
+        "anchor": "해부",
+        "nav_label": "해부: 노스게이트",
+        "kicker": "기업 해부 1",
+        "dissection_ticker": "NGPS",
+        "dissection_kind": "bet",
+        "dissection_types": [
+          "① 병목",
+          "② 잠긴 수요"
+        ],
+        "title": "노스게이트 파워(NGPS): 줄 서기의 값을 현금으로 받는 회사"
+      },
+      {
+        "id": "cldr",
+        "anchor": "해부",
+        "nav_label": "해부: 캘더",
+        "kicker": "기업 해부 2",
+        "dissection_ticker": "CLDR",
+        "dissection_kind": "bet",
+        "dissection_types": [
+          "① 병목"
+        ],
+        "title": "캘더 스위치기어(CLDR): 데이터센터 안쪽의 줄을 쥔다"
+      },
+      {
+        "id": "break",
+        "anchor": "깨지면",
+        "nav_label": "전제가 깨지면",
+        "title": "이 전제가 깨지면: 지금 우리는 지도의 어디에 있나"
+      },
+      {
+        "id": "rb",
+        "anchor": "반론",
+        "nav_label": "반론",
+        "title": "이 이야기가 틀릴 수 있는 가장 아픈 이유를 먼저 짚는다"
+      },
+      {
+        "id": "cal",
+        "anchor": "달력",
+        "nav_label": "분기 달력",
+        "title": "분기 달력: 언제 무엇이 우리를 시험하나"
+      }
+    ]
+  },
+  "figure_requests": [],
+  "story_blocks": [
+    {
+      "type": "toc",
+      "items": [
+        {
+          "id": "r",
+          "label": "지난 네 분기"
+        },
+        {
+          "id": "bet",
+          "label": "우리의 베팅"
+        },
+        {
+          "id": "why",
+          "label": "왜 지금"
+        },
+        {
+          "id": "gap",
+          "label": "시장 vs 우리"
+        },
+        {
+          "id": "ngps",
+          "label": "해부: 노스게이트"
+        },
+        {
+          "id": "cldr",
+          "label": "해부: 캘더"
+        },
+        {
+          "id": "break",
+          "label": "전제가 깨지면"
+        },
+        {
+          "id": "rb",
+          "label": "반론"
+        },
+        {
+          "id": "cal",
+          "label": "분기 달력"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "id": "r",
+      "anchor": "복기",
+      "kicker": "",
+      "text": "지난 네 분기: 1등은 매번 바뀌었지만, 주문이 쌓인 곳은 매번 이익을 지켰어요"
+    },
+    {
+      "type": "claim",
+      "chapter_id": "r",
+      "text": "지난 네 분기 동안 1등 업종은 매번 바뀌었지만, 수주잔고가 쌓인 전력 장비는 주가가 밀린 4분기에도 이익 추정치가 올라갔어요."
+    },
+    {
+      "type": "paragraph",
+      "chapter_id": "r",
+      "text": "베팅을 말하기 전에 지난 1년을 먼저 펼쳐 놓을게요. 이 복기는 이번 분기의 베팅을 모르는 세션이 따로 썼어요."
+    },
+    {
+      "type": "quarter_strip",
+      "title": "지난 네 분기 시장 숫자 띠",
+      "quarters": [
+        {
+          "quarter": "2026-Q1",
+          "metrics": [
+            {
+              "label": "S&P 500",
+              "val": "-4.6%",
+              "fact": "quarters.2026-Q1.spy"
+            },
+            {
+              "label": "2년물",
+              "val": "+31bp",
+              "fact": "quarters.2026-Q1.d2"
+            },
+            {
+              "label": "HY 가산금리",
+              "val": "+22bp",
+              "fact": "quarters.2026-Q1.hy"
+            }
+          ],
+          "leader": "에너지"
+        },
+        {
+          "quarter": "2026-Q2",
+          "metrics": [
+            {
+              "label": "S&P 500",
+              "val": "+9.8%",
+              "fact": "quarters.2026-Q2.spy"
+            },
+            {
+              "label": "2년물",
+              "val": "-18bp",
+              "fact": "quarters.2026-Q2.d2"
+            },
+            {
+              "label": "HY 가산금리",
+              "val": "-35bp",
+              "fact": "quarters.2026-Q2.hy"
+            }
+          ],
+          "leader": "반도체"
+        },
+        {
+          "quarter": "2026-Q3",
+          "metrics": [
+            {
+              "label": "S&P 500",
+              "val": "-2.1%",
+              "fact": "quarters.2026-Q3.spy"
+            },
+            {
+              "label": "2년물",
+              "val": "+40bp",
+              "fact": "quarters.2026-Q3.d2"
+            },
+            {
+              "label": "HY 가산금리",
+              "val": "+19bp",
+              "fact": "quarters.2026-Q3.hy"
+            }
+          ],
+          "leader": "소프트웨어"
+        },
+        {
+          "quarter": "2026-Q4",
+          "metrics": [
+            {
+              "label": "S&P 500",
+              "val": "-3.3%",
+              "fact": "quarters.2026-Q4.spy"
+            },
+            {
+              "label": "2년물",
+              "val": "-9bp",
+              "fact": "quarters.2026-Q4.d2"
+            },
+            {
+              "label": "HY 가산금리",
+              "val": "+46bp",
+              "fact": "quarters.2026-Q4.hy"
+            }
+          ],
+          "leader": "필수소비재"
+        }
+      ],
+      "caption": "네 분기 모두 1등 업종이 바뀌었어요. 금리와 신용이 움직인 방향이 그 분기의 1등을 정했어요.",
+      "chapter_id": "r"
+    },
+    {
+      "type": "sector_heatmap",
+      "title": "업종별 분기 S&P 500 대비 상대수익 (%p)",
+      "quarters": [
+        "2026-Q1",
+        "2026-Q2",
+        "2026-Q3",
+        "2026-Q4"
+      ],
+      "rows": [
+        {
+          "sector": "에너지",
+          "vals": [
+            31,
+            -12,
+            -4,
+            0
+          ]
+        },
+        {
+          "sector": "반도체",
+          "vals": [
+            -6,
+            38,
+            -5,
+            -26
+          ]
+        },
+        {
+          "sector": "소프트웨어",
+          "vals": [
+            -19,
+            7,
+            15,
+            -2
+          ]
+        },
+        {
+          "sector": "전력 장비",
+          "vals": [
+            9,
+            21,
+            4,
+            -14
+          ]
+        },
+        {
+          "sector": "필수소비재",
+          "vals": [
+            6,
+            -11,
+            1,
+            18
+          ]
+        }
+      ],
+      "caption": "전력 장비는 4분기에 처음으로 지수에 크게 졌지만 그 분기에도 이익 추정치는 올라갔어요.",
+      "chapter_id": "r"
+    },
+    {
+      "type": "subheading",
+      "chapter_id": "r",
+      "text": "시장이 믿었던 것과 실제로 일어난 것"
+    },
+    {
+      "type": "belief_vs_outcome",
+      "rows": [
+        {
+          "quarter": "2026-Q1",
+          "belief": "연착륙, 인하는 계속 (1월 초 기관 전망)",
+          "belief_cite": 6,
+          "outcome": "유가 급등에 인하 멈춤. 성장주가 가장 크게 다쳤어요.",
+          "outcome_cite": 4
+        },
+        {
+          "quarter": "2026-Q2",
+          "belief": "스태그플레이션 방어 (4월 초 펀드매니저 설문)",
+          "belief_cite": 7,
+          "outcome": "휴전 뒤 위험 선호가 돌아와 반도체가 38%p 앞섰어요.",
+          "outcome_cite": 6
+        },
+        {
+          "quarter": "2026-Q3",
+          "belief": "물가 진정, 인하 복귀 (7월 초 금리 선물)",
+          "belief_cite": 8,
+          "outcome": "3년 만에 인상이 나와 빚 많은 중소형주가 먼저 밀렸어요.",
+          "outcome_cite": 4
+        },
+        {
+          "quarter": "2026-Q4",
+          "belief": "인상은 한 번으로 끝 (10월 초 금리 선물)",
+          "belief_cite": 9,
+          "outcome": "12월에 두 번째 인상이 나와 AI 빚 걱정에 하드웨어가 무너졌어요.",
+          "outcome_cite": 4
+        }
+      ],
+      "chapter_id": "r"
+    },
+    {
+      "type": "subheading",
+      "chapter_id": "r",
+      "text": "되풀이된 패턴 셋"
+    },
+    {
+      "type": "paragraph",
+      "chapter_id": "r",
+      "text": "하나. 분기 초의 다수 의견은 네 번 모두 빗나갔어요. 둘. 지수의 방향은 이익이 아니라 금리와 신용이 정했어요. 셋. 수주잔고가 쌓이는 업종은 주가가 빠진 분기에도 이익 추정치가 올라갔어요."
+    },
+    {
+      "type": "data_table",
+      "title": "그때(3분기 인상 직후)와 지금",
+      "columns": [
+        "견줄 점",
+        "그때 (3분기 인상 직후)",
+        "지금"
+      ],
+      "rows": [
+        [
+          "연준",
+          "인상을 막 시작",
+          "두 번째 인상, 추가 인상도 열어 둠"
+        ],
+        [
+          "신용",
+          "가산금리 소폭 확대",
+          "석 달 최고, 빚 많은 AI 사업자부터 조임"
+        ],
+        [
+          "전력 장비 주가",
+          "지수보다 앞섬",
+          "고점 대비 -34%, 지수보다 크게 뒤처짐"
+        ],
+        [
+          "전력 장비 이익 추정치",
+          "상향",
+          "여전히 상향 (3개월 +18%)"
+        ]
+      ],
+      "chapter_id": "r"
+    },
+    {
+      "type": "missed_table",
+      "title": "지난 분기 놓친 승자 표 (상위 10 + 시총 15 중 3)",
+      "return_col_label": "분기 SPY 대비",
+      "rows": [
+        {
+          "ticker": "MOD",
+          "industry": "Industrial Machinery",
+          "ex_spy_q": 58.2,
+          "classification": "후보에도 없었다",
+          "cause": "입구 없음 (시총 600위 컷 $13.5B)",
+          "why_up": "데이터센터 액체냉각 수주 급증과 연간 가이던스 상향",
+          "cite": "Modine 8-K (2026-11-18)",
+          "repeatable": true,
+          "first_seen": "2026-11-16"
+        },
+        {
+          "ticker": "NTSK",
+          "industry": "Packaged Software",
+          "ex_spy_q": 44.1,
+          "classification": "후보에도 없었다",
+          "cause": "필터에 걸림 (주간 순위 16위/250 > 15위)",
+          "why_up": "SASE 대형 고객 전환 가속과 분기 매출 상회",
+          "cite": "Netskope Q3 실적 (2026-11-24)",
+          "repeatable": true,
+          "first_seen": "2026-11-20"
+        },
+        {
+          "ticker": "INSM",
+          "industry": "Pharmaceuticals",
+          "ex_spy_q": 40.2,
+          "classification": "후보였지만 뺐다",
+          "cause": "임상 변동성 우려로 제외 — 초기 처방 가속 과소평가",
+          "why_up": "폐질환 신약 브렌소카팁 초기 처방이 예상 상회",
+          "cite": "Insmed 10-Q (2026-11-19)",
+          "repeatable": true,
+          "first_seen": "2026-11-18"
+        },
+        {
+          "ticker": "FTNT",
+          "industry": "IT Services",
+          "ex_spy_q": 16.6,
+          "classification": "잡았다",
+          "cause": "관찰 목록 · 활성 시나리오 · 분기 바구니",
+          "why_up": "방화벽 교체 주기와 SASE ARR 확대 확인",
+          "cite": "Fortinet Q3 10-Q (2026-10-30)",
+          "repeatable": true,
+          "first_seen": "2026-10-31"
+        },
+        {
+          "ticker": "SMMT",
+          "industry": "Biotechnology",
+          "ex_spy_q": 46.6,
+          "classification": "후보에도 없었다",
+          "cause": "맞힐 수 없는 재료 (임상 3상 중간 결과)",
+          "why_up": "항암 신약 이보네시맙 3상 임상 중간 생존기간 긍정 발표",
+          "cite": "Reuters 임상 보도 (2026-11-20)",
+          "repeatable": false,
+          "first_seen": "2026-11-21"
+        },
+        {
+          "ticker": "CHTR",
+          "industry": "Cable/Satellite TV",
+          "ex_spy_q": 31.0,
+          "classification": "후보에도 없었다",
+          "cause": "우리 논리로 설명 못 함 (부채·케이블 약세 전제 역행)",
+          "why_up": "광대역 순감 둔화와 자사주 매입 확대에 따른 반등",
+          "cite": "Charter Q3 10-Q (2026-11-12)",
+          "repeatable": false,
+          "first_seen": "2026-11-14"
+        },
+        {
+          "ticker": "AXON",
+          "industry": "Aerospace & Defense",
+          "ex_spy_q": 28.5,
+          "classification": "후보에도 없었다",
+          "cause": "조사 부족 (공공 안전 소프트웨어 수주 흐름 미추적)",
+          "why_up": "AI 바디캠·클라우드 소프트웨어 구독 매출 40%대 증가",
+          "cite": "Axon Q3 10-Q (2026-11-10)",
+          "repeatable": true,
+          "first_seen": "2026-11-12"
+        },
+        {
+          "ticker": "PANW",
+          "industry": "Packaged Software",
+          "ex_spy_q": 37.3,
+          "classification": "잡았다",
+          "cause": "관찰 목록 · 분기 바구니",
+          "why_up": "NGS ARR 가속과 연간 가이던스 상향",
+          "cite": "Palo Alto FY27 Q1 실적 (2026-11-18)",
+          "repeatable": true,
+          "first_seen": "2026-11-19"
+        },
+        {
+          "ticker": "META",
+          "industry": "Internet Software",
+          "bucket": "top15_mcap",
+          "ex_spy_q": 12.5,
+          "classification": "후보에도 없었다",
+          "cause": "베팅 연결로 잘림 (초대형 플랫폼 · 주간 34위 컷)",
+          "why_up": "AI 광고 타게팅 효율 개선으로 광고 단가·매출 상향",
+          "cite": "Meta Q3 10-Q (2026-11-04)",
+          "repeatable": true,
+          "first_seen": "2026-11-06"
+        },
+        {
+          "ticker": "ANT",
+          "industry": "Packaged Software",
+          "bucket": "top15_mcap",
+          "ex_spy_q": 16.4,
+          "classification": "잡았다",
+          "cause": "트랙D · 사용자 선 · 온도계",
+          "why_up": "대형 신규 상장 이후 지수 편입 기대와 기업 계약 급증",
+          "cite": "Anthropic 상장 공시 (2026-11-25)",
+          "repeatable": true,
+          "first_seen": "2026-11-26"
+        }
+      ],
+      "takeaway": "보안(FTNT·PANW)과 신규 대형 주도주(ANT)는 잡았지만 데이터센터 냉각(MOD)은 시총 600위 컷에, 초대형 플랫폼(META)은 베팅 연결과 주간 순위 컷에 막혔어요. 그래서 이번 호부터 모집단을 scan_liquidity_rows로 넓히고 체급 상위와 독립 해부 자리를 뒀어요.",
+      "chapter_id": "r"
+    },
+    {
+      "type": "heading",
+      "id": "bet",
+      "anchor": "베팅",
+      "kicker": "",
+      "text": "우리의 베팅: 2027년 3월 말까지 노스게이트가 S&P 500보다 12%p 이상 앞선다"
+    },
+    {
+      "type": "claim",
+      "chapter_id": "bet",
+      "text": "돈값이 비싸질수록 빚으로 짓는 쪽은 느려져요. 하지만 전력망에 연결될 순서를 지키는 값을 현금으로 받는 변압기 병목 회사가 이번 분기의 승자예요."
+    },
+    {
+      "type": "paragraph",
+      "chapter_id": "bet",
+      "text": "시장은 지금 \"AI 투자가 꺾이면 전력 장비도 끝\"이라고 보고 있어요. 우리는 반대로 봐요. 데이터센터 사업자가 공사를 늦춰도 변압기 주문은 취소하지 않아요. 취소하는 순간 128주짜리 대기 줄의 맨 뒤로 가기 때문이에요."
+    },
+    {
+      "type": "paragraph",
+      "chapter_id": "bet",
+      "text": "이 이야기는 지난 1년의 패턴 셋과 이어져요(복기 · 2026년 4분기). 그때와 다른 점은 이번에는 신용이 조이는 중이라 선수금 구조가 있는 회사와 없는 회사가 더 크게 갈린다는 점이에요."
+    },
+    {
+      "type": "heading",
+      "id": "why",
+      "anchor": null,
+      "kicker": "",
+      "text": "왜 지금, 그리고 시장과 우리가 갈라지는 자리: 비싼 돈이 변압기 협상력을 올린다"
+    },
+    {
+      "type": "claim",
+      "chapter_id": "why",
+      "text": "문제는 AI 수요가 아니라 돈을 빌리는 값이에요. 그런데 그 값이 오를수록 변압기 회사의 협상력은 오히려 세져요."
+    },
+    {
+      "type": "causal_chain",
+      "layout": "vertical",
+      "title": "비싼 돈이 변압기 협상력을 올리는 6단계 사슬",
+      "nodes": [
+        {
+          "id": "c1",
+          "label": "연준이 다시 올렸어요",
+          "sub": "기준금리 상단 4.25%, 내년 말 전망 4.6%",
+          "cite": 4
+        },
+        {
+          "id": "c2",
+          "label": "빚을 새로 내는 값이 비싸졌어요",
+          "sub": "하이일드 가산금리 3.76%, 석 달 최고 (12/10 기준)",
+          "cite": 5
+        },
+        {
+          "id": "c3",
+          "label": "빚으로 짓는 개발사가 공사를 늦춰요",
+          "sub": "상위 개발사 셋 중 둘이 착공 일정을 한 분기 미룸",
+          "cite": 3,
+          "fork": "여기서 틀리면: 사업자가 공사를 늦추는 데서 그치지 않고 주문 자체를 취소하기 시작하면 이 사슬은 끊겨요."
+        },
+        {
+          "id": "c4",
+          "label": "그래도 전력망 연결 순서는 못 놓아요",
+          "sub": "계통 연결 대기 4~6년, 자리를 놓치면 줄 맨 뒤로",
+          "hot": true,
+          "cite": 3
+        },
+        {
+          "id": "c5",
+          "label": "그래서 변압기 주문은 취소 대신 선수금으로 지켜요",
+          "sub": "대형 변압기 납기 128주, 주문 시 30% 선수금 관행",
+          "hot": true,
+          "cite": 1
+        },
+        {
+          "id": "c6",
+          "label": "변압기 회사는 돈을 먼저 받아요",
+          "sub": "노스게이트 선수금 잔액 61억 달러, 1년 새 +52%",
+          "cite": 1
+        }
+      ],
+      "caption": "1~3은 시장이 보는 그림이에요. 우리가 거는 곳은 4~6, 비싼 돈 때문에 오히려 단단해지는 구간이에요.",
+      "chapter_id": "why"
+    },
+    {
+      "type": "claim",
+      "chapter_id": "gap",
+      "text": "같은 업종 여덟 회사를 한 판에 놓으면, 노스게이트와 캘더만 숫자는 오르는데 주가는 내려간 칸에 있어요."
+    },
+    {
+      "type": "data_table",
+      "title": "쟁점별 시장의 믿음 vs 우리의 근거",
+      "columns": [
+        "쟁점",
+        "시장이 믿는 것",
+        "우리의 근거",
+        "시장이 맞다면, 시장은 무엇을 알고 있나"
+      ],
+      "rows": [
+        [
+          "전력 장비 수요",
+          "AI 투자 둔화로 꺾인다",
+          "업종 수주잔고 +31%, 취소율 0.4%",
+          "대형 개발사 한 곳이 주문을 통째로 취소할 거라는 걸 알고 있어요"
+        ],
+        [
+          "가격 결정력",
+          "증설이 끝나면 가격이 무너진다",
+          "전기강판 공급사가 둘뿐, 신규 공장은 2029년",
+          "아시아산 변압기가 인증을 통과해 들어온다는 걸 알고 있어요"
+        ],
+        [
+          "현금 흐름",
+          "선수금은 일회성이다",
+          "선수금 잔액이 네 분기 연속 늘어남",
+          "선수금 조건이 다음 계약부터 낮아진다는 걸 알고 있어요"
+        ]
+      ],
+      "chapter_id": "gap"
+    },
+    {
+      "type": "reaction_map",
+      "title": "전력 장비·전기화 8사 반응 지도",
+      "peer_group_label": "업종 스캔 기준 전력 장비·전기화 8종(가상)",
+      "peer_group_type": "same_industry",
+      "x_label": "수주잔고 증가율 (1년, %)",
+      "y_label": "3개월 SPY 대비 (%p)",
+      "highlight": [
+        "NGPS",
+        "CLDR"
+      ],
+      "points": [
+        {
+          "ticker": "NGPS",
+          "x": 38.0,
+          "y": -16.0
+        },
+        {
+          "ticker": "CLDR",
+          "x": 44.0,
+          "y": -9.0
+        },
+        {
+          "ticker": "ARDN",
+          "x": 32.0,
+          "y": 14.0
+        },
+        {
+          "ticker": "MRDN",
+          "x": 22.0,
+          "y": 5.0
+        },
+        {
+          "ticker": "HLVS",
+          "x": 14.0,
+          "y": -4.0
+        },
+        {
+          "ticker": "TRNS",
+          "x": 27.0,
+          "y": 9.0
+        },
+        {
+          "ticker": "BRWT",
+          "x": 9.0,
+          "y": -12.0
+        },
+        {
+          "ticker": "PELL",
+          "x": 19.0,
+          "y": 2.0
+        }
+      ],
+      "caption": "노스게이트는 수주잔고가 업종 2위인데 주가는 석 달 동안 16%p 뒤처졌어요. 다만 2년 급등 뒤 되돌린 자리라 해부 장에서 정직하게 따져요.",
+      "chapter_id": "gap"
+    },
+    {
+      "type": "heading",
+      "id": "analog",
+      "anchor": null,
+      "text": "닮은 과거 국면: 2018년 4분기와 닮았지만 전력 병목의 선수금이 다르다"
+    },
+    {
+      "type": "claim",
+      "text": "금리가 높게 버티며 신용이 조이던 2018년 4분기와 거시 조건은 닮았지만, 지금 전력 장비는 128주 수주잔고와 선수금 방패가 있어요."
+    },
+    {
+      "type": "paragraph",
+      "text": "2018년 4분기에는 연준 인상 끝에 신용이 넓어지며 경기 민감주 전반이 밀렸어요. 지금과 다른 점은 전력망 계통 대기가 4~6년으로 늘어나 발주 취소가 어렵다는 사실이에요."
+    },
+    {
+      "type": "heading",
+      "id": "ngps",
+      "anchor": "해부",
+      "kicker": "기업 해부 1",
+      "text": "노스게이트 파워(NGPS): 줄 서기의 값을 현금으로 받는 회사",
+      "dissection_ticker": "NGPS",
+      "dissection_kind": "bet",
+      "dissection_types": [
+        "① 병목",
+        "② 잠긴 수요"
+      ]
+    },
+    {
+      "type": "claim",
+      "chapter_id": "ngps",
+      "text": "노스게이트는 대형 변압기 납기가 128주인 시장에서 주문의 30%를 선수금으로 받아요. 금리가 오를수록 고객은 주문을 지키려고 더 일찍 돈을 내요.",
+      "dissection_ticker": "NGPS",
+      "answers": [
+        "원리"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "chapter_id": "ngps",
+      "text": "노스게이트는 발전소와 데이터센터를 전력망에 잇는 대형 변압기를 만들어요. 미국에서 전기강판을 대량 생산하는 회사는 둘뿐이고, 노스게이트는 그중 한 곳과 2030년까지 물량 계약을 맺어 두었어요[1].",
+      "dissection_ticker": "NGPS",
+      "answers": [
+        "원리"
+      ]
+    },
+    {
+      "type": "supply_map",
+      "title": "대형 변압기 공급망 위치도",
+      "tiers": [
+        {
+          "name": "원재료",
+          "nodes": [
+            {
+              "label": "전기강판",
+              "note": "공급사 2곳 · 납기 120주",
+              "bottleneck": true,
+              "cite": 3
+            },
+            {
+              "label": "구리",
+              "note": "여유 있음"
+            }
+          ]
+        },
+        {
+          "name": "부품",
+          "nodes": [
+            {
+              "label": "절연유·부싱",
+              "note": "납기 20주"
+            },
+            {
+              "label": "냉각 장치",
+              "note": "납기 16주"
+            }
+          ]
+        },
+        {
+          "name": "완제품",
+          "nodes": [
+            {
+              "ticker": "NGPS",
+              "label": "노스게이트",
+              "note": "대형 변압기 점유율 27%",
+              "is_subject": true,
+              "cite": 1
+            },
+            {
+              "label": "캘더·아든",
+              "note": "배전·개폐 장치"
+            }
+          ]
+        },
+        {
+          "name": "고객",
+          "nodes": [
+            {
+              "label": "전력회사",
+              "note": "주문의 58%",
+              "cite": 1
+            },
+            {
+              "label": "데이터센터 개발사",
+              "note": "주문의 31%",
+              "cite": 1
+            }
+          ]
+        }
+      ],
+      "caption": "병목은 노스게이트 자체가 아니라 앞단의 전기강판이에요. 노스게이트는 그 병목을 2030년까지 장기 계약으로 미리 사 뒀어요.",
+      "chapter_id": "ngps",
+      "dissection_ticker": "NGPS",
+      "answers": [
+        "원리"
+      ]
+    },
+    {
+      "type": "cash_clock",
+      "shared_timeline": true,
+      "max_months": 36,
+      "title": "돈의 길: 노스게이트 vs 개발사 현금 시계",
+      "rows": [
+        {
+          "name": "노스게이트",
+          "bars": [
+            {
+              "dir": "in",
+              "start": 0,
+              "end": 4,
+              "label": "선수금 30% 유입",
+              "cite": 1
+            },
+            {
+              "dir": "out",
+              "start": 8,
+              "end": 26,
+              "label": "재료·인건비 (선수금 충당)",
+              "cite": 1
+            },
+            {
+              "dir": "in",
+              "start": 24,
+              "end": 36,
+              "label": "인도 잔금 70%",
+              "cite": 1
+            }
+          ]
+        },
+        {
+          "name": "데이터센터 개발사",
+          "bars": [
+            {
+              "dir": "out",
+              "start": 0,
+              "end": 30,
+              "label": "땅·건물·장비 값 (빚으로 집행)",
+              "cite": 3
+            },
+            {
+              "dir": "in",
+              "start": 30,
+              "end": 36,
+              "label": "임대료 36개월 뒤부터",
+              "cite": 3
+            }
+          ]
+        }
+      ],
+      "caption": "개발사는 3년 동안 빚으로 버티고 노스게이트는 첫날 돈을 받아요. 금리가 오를수록 협상력은 노스게이트 쪽으로 기울어요.",
+      "chapter_id": "ngps",
+      "dissection_ticker": "NGPS",
+      "answers": [
+        "원리"
+      ]
+    },
+    {
+      "type": "filing_excerpt",
+      "doc": "2026년 3분기 10-Q · 수주잔고와 선수금",
+      "date": "2026-11-04",
+      "cite": 1,
+      "rows": [
+        [
+          "수주잔고",
+          "294억 달러",
+          "213억 달러",
+          1
+        ],
+        [
+          "고객 선수금 잔액",
+          "61억 달러",
+          "40억 달러",
+          1
+        ],
+        [
+          "취소율",
+          "0.4%",
+          "0.6%",
+          1
+        ]
+      ],
+      "why": "고객이 공사를 늦추는 동안에도 돈을 더 맡기고 취소는 줄었어요.",
+      "chapter_id": "ngps",
+      "dissection_ticker": "NGPS",
+      "answers": [
+        "증거"
+      ]
+    },
+    {
+      "type": "filing_excerpt",
+      "doc": "3분기 실적 발표 · 가격과 이익률",
+      "date": "2026-11-04",
+      "cite": 2,
+      "rows": [
+        [
+          "신규 수주 평균 단가",
+          "+11%",
+          "+7%",
+          2
+        ],
+        [
+          "영업이익률",
+          "17.9%",
+          "13.8%",
+          2
+        ]
+      ],
+      "why": "물량만 늘어난 게 아니라 값을 올려 받고 있어요.",
+      "chapter_id": "ngps",
+      "dissection_ticker": "NGPS",
+      "answers": [
+        "증거"
+      ]
+    },
+    {
+      "type": "filing_excerpt",
+      "doc": "고객 공시 · 미드웨스트 전력 10-K",
+      "date": "2026-02-20",
+      "cite": 3,
+      "rows": [
+        [
+          "변압기 대기",
+          "2029년 인도분까지 예약",
+          "전년 대비 연장",
+          3
+        ],
+        [
+          "5년 설비투자 계획",
+          "+34%",
+          "규제 요금 회수",
+          3
+        ]
+      ],
+      "why": "수요가 AI 사업자만이 아니라 규제 요금으로 돈을 받는 전력회사에서도 나와요.",
+      "chapter_id": "ngps",
+      "dissection_ticker": "NGPS",
+      "answers": [
+        "증거"
+      ]
+    },
+    {
+      "type": "earnings_track",
+      "ticker": "NGPS",
+      "peers": [
+        "ARDN"
+      ],
+      "fcf_def": "ocf_minus_capex",
+      "reports": [
+        {
+          "period": "25Q4",
+          "date": "2026-01-29",
+          "timing": "AMC",
+          "rev": "$3.1B",
+          "op_margin": 14.2,
+          "fcf": "$0.5B",
+          "guide": {
+            "dir": "up"
+          },
+          "reaction_ex_spy": 6.1,
+          "cite": 2
+        },
+        {
+          "period": "26Q1",
+          "date": "2026-04-30",
+          "timing": "AMC",
+          "rev": "$3.3B",
+          "op_margin": 15.0,
+          "fcf": "$0.6B",
+          "guide": {
+            "dir": "up"
+          },
+          "reaction_ex_spy": 3.2,
+          "cite": 2
+        },
+        {
+          "period": "26Q2",
+          "date": "2026-07-30",
+          "timing": "AMC",
+          "rev": "$3.6B",
+          "op_margin": 16.4,
+          "fcf": "$0.7B",
+          "guide": {
+            "dir": "flat"
+          },
+          "reaction_ex_spy": -4.8,
+          "cite": 2
+        },
+        {
+          "period": "26Q3",
+          "date": "2026-11-04",
+          "timing": "AMC",
+          "rev": "$3.9B",
+          "op_margin": 17.9,
+          "fcf": "$0.8B",
+          "guide": {
+            "dir": "up"
+          },
+          "reaction_ex_spy": -2.1,
+          "cite": 2
+        }
+      ],
+      "peer_reactions_label": "비교군 아든(ARDN) 반응",
+      "peer_reactions": [
+        {
+          "label": "25Q4",
+          "val": 5.0
+        },
+        {
+          "label": "26Q1",
+          "val": 7.2
+        },
+        {
+          "label": "26Q2",
+          "val": 4.1
+        },
+        {
+          "label": "26Q3",
+          "val": 3.3
+        }
+      ],
+      "quarter_view_note": "2분기는 가이던스 동결, 3분기는 데이터센터 고객 비중 우려가 리뷰의 중심이었어요.",
+      "caption": "매출과 이익률은 네 번 연속 올랐지만 발표 다음 날 주가 반응은 +6.1%p에서 -2.1%p로 식었어요.",
+      "chapter_id": "ngps",
+      "dissection_ticker": "NGPS",
+      "answers": [
+        "증거"
+      ]
+    },
+    {
+      "type": "est_vs_price",
+      "ticker": "NGPS",
+      "title": "노스게이트 이익 추정치와 주가 (9월 = 100)",
+      "series": {
+        "price": [
+          [
+            "2026-09-01",
+            100
+          ],
+          [
+            "2026-10-01",
+            96
+          ],
+          [
+            "2026-11-01",
+            93
+          ],
+          [
+            "2026-12-11",
+            91
+          ]
+        ],
+        "est": [
+          [
+            "2026-09-01",
+            100
+          ],
+          [
+            "2026-10-01",
+            106
+          ],
+          [
+            "2026-11-01",
+            112
+          ],
+          [
+            "2026-12-11",
+            118
+          ]
+        ]
+      },
+      "caption": "석 달 동안 이익 추정치는 18% 올랐는데 주가는 9% 내려갔어요.",
+      "chapter_id": "ngps",
+      "dissection_ticker": "NGPS",
+      "answers": [
+        "가격"
+      ]
+    },
+    {
+      "type": "horizon_chips",
+      "ex_spy_2y": 140.0,
+      "ex_spy_1y": 6.0,
+      "vs_52w_high_pct": -34.0,
+      "chapter_id": "ngps",
+      "dissection_ticker": "NGPS",
+      "answers": [
+        "가격"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "chapter_id": "ngps",
+      "text": "여기서 정직해야 해요. 노스게이트는 2년 동안 지수보다 140%p 더 올랐고 지금은 그 고점에서 34% 내려온 되돌림 자리예요. 그래서 우리의 주장은 숨은 병목이 아니라, 한 번 반응했다가 AI 걱정에 버려진 병목이 숫자로 다시 불려 나온다는 것이에요.",
+      "dissection_ticker": "NGPS",
+      "is_honest_caveat": true,
+      "answers": [
+        "가격"
+      ]
+    },
+    {
+      "type": "rebuttal_box",
+      "counter": "선수금은 신용 위험의 이동이에요. 개발사가 돈줄이 막히면 계약 자체를 버릴 수 있어요[3].",
+      "answer": "노스게이트 계약은 취소 시 선수금 몰수와 공정률 위약금이 붙고, 주문의 58%는 규제 전력회사예요[1].",
+      "break_condition": "1월 28일 실적에서 데이터센터 취소율이 2%를 넘거나 선수금 잔액이 줄면 이 답은 틀린 거예요.",
+      "chapter_id": "ngps",
+      "dissection_ticker": "NGPS",
+      "answers": [
+        "반대"
+      ]
+    },
+    {
+      "type": "timeline",
+      "title": "무엇이 확인되면 시장이 따라오나",
+      "items": [
+        {
+          "date": "1월 15일",
+          "text": "전기강판 공급사 가격 발표 — 장기 계약 가치 확인",
+          "tests": [
+            "원가 방어"
+          ]
+        },
+        {
+          "date": "1월 28일",
+          "text": "노스게이트 4분기 실적 — 수주잔고 310억 달러·취소율 확인",
+          "tests": [
+            "큰 예측 1"
+          ]
+        },
+        {
+          "date": "2월 첫 주",
+          "text": "대형 클라우드 4사 설비투자 가이던스",
+          "tests": [
+            "AI 전력 예산"
+          ]
+        }
+      ],
+      "chapter_id": "ngps",
+      "dissection_ticker": "NGPS",
+      "answers": [
+        "확인"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "chapter_id": "ngps",
+      "text": "데이터센터 고객 취소율 2% 초과나 선수금 잔액 감소가 나오면 이 해부는 다시 써요.",
+      "dissection_ticker": "NGPS",
+      "answers": [
+        "확인"
+      ]
+    },
+    {
+      "type": "heading",
+      "id": "cldr",
+      "anchor": "해부",
+      "kicker": "기업 해부 2",
+      "text": "캘더 스위치기어(CLDR): 데이터센터 안쪽의 줄을 쥔다",
+      "dissection_ticker": "CLDR",
+      "dissection_kind": "bet",
+      "dissection_types": [
+        "① 병목"
+      ]
+    },
+    {
+      "type": "claim",
+      "chapter_id": "cldr",
+      "text": "변압기가 전력망과 건물을 잇는다면, 캘더의 개폐 장치는 건물 안에서 전기를 나눠요. 납기 46주와 수주잔고 44% 증가가 이익을 밀어 올려요.",
+      "dissection_ticker": "CLDR",
+      "answers": [
+        "원리"
+      ]
+    },
+    {
+      "type": "filing_excerpt",
+      "doc": "캘더 2026년 3분기 10-Q",
+      "date": "2026-11-06",
+      "cite": 10,
+      "rows": [
+        [
+          "수주잔고 증가율",
+          "+44%",
+          "+28%",
+          10
+        ],
+        [
+          "개폐 장치 납기",
+          "46주",
+          "34주",
+          10
+        ]
+      ],
+      "why": "건물 내부 배전 병목이 납기 연장으로 확인돼요.",
+      "chapter_id": "cldr",
+      "dissection_ticker": "CLDR",
+      "answers": [
+        "증거"
+      ]
+    },
+    {
+      "type": "earnings_track",
+      "ticker": "CLDR",
+      "peers": [
+        "ARDN"
+      ],
+      "fcf_def": "ocf_minus_capex",
+      "reports": [
+        {
+          "period": "25Q4",
+          "date": "2026-01-30",
+          "timing": "AMC",
+          "rev": "$1.2B",
+          "op_margin": 15.1,
+          "fcf": "$0.2B",
+          "guide": {
+            "dir": "up"
+          },
+          "reaction_ex_spy": 4.2,
+          "cite": 10
+        },
+        {
+          "period": "26Q1",
+          "date": "2026-05-01",
+          "timing": "AMC",
+          "rev": "$1.3B",
+          "op_margin": 15.8,
+          "fcf": "$0.2B",
+          "guide": {
+            "dir": "up"
+          },
+          "reaction_ex_spy": 2.4,
+          "cite": 10
+        },
+        {
+          "period": "26Q2",
+          "date": "2026-07-31",
+          "timing": "AMC",
+          "rev": "$1.4B",
+          "op_margin": 16.5,
+          "fcf": "$0.3B",
+          "guide": {
+            "dir": "flat"
+          },
+          "reaction_ex_spy": -3.1,
+          "cite": 10
+        },
+        {
+          "period": "26Q3",
+          "date": "2026-11-06",
+          "timing": "AMC",
+          "rev": "$1.5B",
+          "op_margin": 17.2,
+          "fcf": "$0.3B",
+          "guide": {
+            "dir": "up"
+          },
+          "reaction_ex_spy": -1.5,
+          "cite": 10
+        }
+      ],
+      "caption": "캘더도 4분기 연속 마진이 개선됐지만 최근 두 분기 반응이 식었어요.",
+      "chapter_id": "cldr",
+      "dissection_ticker": "CLDR",
+      "answers": [
+        "증거"
+      ]
+    },
+    {
+      "type": "horizon_chips",
+      "ex_spy_2y": 82.0,
+      "ex_spy_1y": 18.0,
+      "vs_52w_high_pct": -22.0,
+      "chapter_id": "cldr",
+      "dissection_ticker": "CLDR",
+      "answers": [
+        "가격"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "chapter_id": "cldr",
+      "text": "캘더 역시 지난 1년 동안 지수보다 18%p 앞선 뒤 최근 석 달 되돌림 구간에 있어요. 시장이 AI 데이터센터 착공 지연을 가격에 먼저 반영한 자리예요.",
+      "dissection_ticker": "CLDR",
+      "is_honest_caveat": true,
+      "answers": [
+        "가격"
+      ]
+    },
+    {
+      "type": "rebuttal_box",
+      "counter": "데이터센터 착공이 밀리면 개폐 장치 매출 인식이 늦어져요[10].",
+      "answer": "산업·병원 배전 수주가 전체의 52%를 받쳐 줘요[10].",
+      "break_condition": "신규 수주 증가율이 10% 아래로 내려가면 철회해요.",
+      "chapter_id": "cldr",
+      "dissection_ticker": "CLDR",
+      "answers": [
+        "반대"
+      ]
+    },
+    {
+      "type": "timeline",
+      "items": [
+        {
+          "date": "2월 4일",
+          "text": "캘더 4분기 실적 및 2027년 납기 가이던스",
+          "tests": [
+            "해부 2"
+          ]
+        }
+      ],
+      "chapter_id": "cldr",
+      "dissection_ticker": "CLDR",
+      "answers": [
+        "확인"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "chapter_id": "cldr",
+      "text": "개폐 장치 신규 수주 증가율이 한 자릿수로 꺾이면 이 해부를 거둬요.",
+      "dissection_ticker": "CLDR",
+      "answers": [
+        "확인"
+      ]
+    },
+    {
+      "type": "heading",
+      "id": "break",
+      "anchor": "깨지면",
+      "kicker": "",
+      "text": "이 전제가 깨지면: 지금 우리는 지도의 어디에 있나"
+    },
+    {
+      "type": "claim",
+      "chapter_id": "break",
+      "text": "우리 베팅은 금리는 높고 신용은 조이지만 아직 끊어지지 않은 칸에 서 있어요. 그 칸을 벗어나는 순간 북극성을 바꿔요."
+    },
+    {
+      "type": "scenario_map",
+      "title": "네 갈래 시나리오 지도와 지난 4주 궤적",
+      "x_cut": 4.35,
+      "y_cut": 4.25,
+      "current_x": 4.74,
+      "current_y": 3.76,
+      "trail": [
+        {
+          "x": 4.92,
+          "y": 3.42
+        },
+        {
+          "x": 4.86,
+          "y": 3.52
+        },
+        {
+          "x": 4.81,
+          "y": 3.61
+        },
+        {
+          "x": 4.77,
+          "y": 3.69
+        },
+        {
+          "x": 4.74,
+          "y": 3.76
+        }
+      ],
+      "caption": "지난 4주 동안 점이 위쪽 왼쪽(경기 둔화 칸 쪽)으로 움직였어요. 아직 우리 칸 안이지만 방향은 불리해요.",
+      "chapter_id": "break"
+    },
+    {
+      "type": "threshold_gauge",
+      "title": "문턱까지 남은 거리",
+      "items": [
+        {
+          "target": "BAMLH0A0HYM2",
+          "label": "하이일드 가산금리 (%)",
+          "current": 3.76,
+          "thresholds": [
+            {
+              "label": "신용 문턱",
+              "level": 4.25
+            },
+            {
+              "label": "베팅 종료",
+              "level": 4.75
+            }
+          ]
+        },
+        {
+          "target": "US02Y",
+          "label": "미 2년물 금리 (%)",
+          "current": 4.74,
+          "thresholds": [
+            {
+              "label": "금리 전환",
+              "level": 4.45
+            },
+            {
+              "label": "베팅 종료",
+              "level": 4.35
+            }
+          ]
+        }
+      ],
+      "chapter_id": "break"
+    },
+    {
+      "type": "alt_paths",
+      "items": [
+        {
+          "name": "경기 둔화",
+          "prob": 24,
+          "summary": "고용이 마이너스로 돌고 금리는 내리는데 신용이 넓어지는 길이에요.",
+          "winners": "규제 요금 전력회사 공급사",
+          "rule_line": "2년물 4.35% 이하 5거래일 AND 하이일드 가산금리 4.25% 이상 3거래일 AND 최근 고용 3개월 평균 마이너스 시 전환해요."
+        },
+        {
+          "name": "신용 경색",
+          "prob": 19,
+          "summary": "빚의 만기가 몰려 개발사 주문 취소가 시작되는 길이에요.",
+          "winners": "필수소비재·의약품 유통",
+          "rule_line": "하이일드 가산금리가 3거래일 연속 4.75% 위에서 마감하면 베팅을 내려놓고 전환해요."
+        },
+        {
+          "name": "금리 전환",
+          "prob": 15,
+          "summary": "물가가 식고 금리가 내려 위험 선호가 돌아오는 길이에요.",
+          "winners": "반도체(AVGO·MU·AMD)",
+          "rule_line": "2년물 4.45% 이하 5거래일 AND SMH 480달러 위 3거래일 시 전환해요."
+        }
+      ],
+      "chapter_id": "break"
+    },
+    {
+      "type": "heading",
+      "id": "rb",
+      "anchor": "반론",
+      "kicker": "",
+      "text": "이 이야기가 틀릴 수 있는 가장 아픈 이유를 먼저 짚는다"
+    },
+    {
+      "type": "claim",
+      "chapter_id": "rb",
+      "text": "지난 네 분기 모두 1등 업종이 바뀌었다는 복기 패턴과 데이터센터 고객 집중 위험이 우리 베팅의 가장 아픈 약점이에요."
+    },
+    {
+      "type": "rebuttal_box",
+      "counter_label": "반대 의견 1 · 우리 복기에서 나온 반론",
+      "counter": "지난 네 분기 모두 1등 업종이 바뀌었어요. 전력 장비는 2분기 1등이었고 돌아온 적이 없어요[6].",
+      "answer": "네 번의 교체는 모두 금리와 신용의 방향이 바뀐 분기에 일어났어요. 이번에는 돈값이 그대로인 채 이익 추정치만 오르고 있어요[4].",
+      "break_condition": "1월 FOMC가 추가 인상 문구를 지우면 이 답을 거둬요.",
+      "chapter_id": "rb"
+    },
+    {
+      "type": "rebuttal_box",
+      "counter_label": "반대 의견 2 · 해부 대상 모두를 흔드는 반론",
+      "counter": "노스게이트와 캘더는 같은 데이터센터 개발사에 기대요. 한 곳이 무너지면 둘 다 다쳐요[1][10].",
+      "answer": "두 회사의 상위 고객 중복 비중은 매출의 11%이고 나머지는 전력회사와 산업 고객이에요[1][10].",
+      "break_condition": "상위 개발사 중 한 곳이라도 차환 실패 공시가 나오면 즉시 신용 경색 점검으로 넘어가요.",
+      "chapter_id": "rb"
+    },
+    {
+      "type": "subheading",
+      "chapter_id": "rb",
+      "text": "사전 부검: 6개월 뒤 크게 빗나갔다면"
+    },
+    {
+      "type": "paragraph",
+      "chapter_id": "rb",
+      "text": "위로 빗나간 경우, 연준이 1월에 멈추고 금리가 빠르게 내려와 반도체가 전력 장비를 압도해요. 아래로 빗나간 경우, 개발사 차환 실패로 취소율이 나오기 전에 주가가 먼저 무너져요."
+    },
+    {
+      "type": "heading",
+      "id": "cal",
+      "anchor": "달력",
+      "kicker": "",
+      "text": "분기 달력: 언제 무엇이 우리를 시험하나"
+    },
+    {
+      "type": "claim",
+      "chapter_id": "cal",
+      "text": "1월 고용과 물가, 1월 28일 노스게이트 실적, 2월 대형 클라우드 설비투자 발표가 이번 분기의 갈림길이에요."
+    },
+    {
+      "type": "timeline",
+      "title": "분기 주요 시험 일정",
+      "items": [
+        {
+          "date": "1월 9일",
+          "text": "최근 고용 보고서 발표",
+          "tests": [
+            "경기 둔화"
+          ]
+        },
+        {
+          "date": "1월 14일",
+          "text": "물가(CPI) 발표",
+          "tests": [
+            "금리 전환"
+          ]
+        },
+        {
+          "date": "1월 27일",
+          "text": "FOMC 성명",
+          "tests": [
+            "우리의 베팅",
+            "반대 의견 1"
+          ]
+        },
+        {
+          "date": "1월 28일",
+          "text": "노스게이트 4분기 실적",
+          "tests": [
+            "큰 예측 1"
+          ]
+        },
+        {
+          "date": "2월 첫 주",
+          "text": "대형 클라우드 4사 설비투자 가이던스",
+          "tests": [
+            "신용 경색"
+          ]
+        }
+      ],
+      "chapter_id": "cal"
+    },
+    {
+      "type": "data_table",
+      "title": "분기 중 변수 대응표",
+      "columns": [
+        "이런 일이 생기면",
+        "기우는 길",
+        "해부 대상에 무슨 뜻인가",
+        "다시 볼 것"
+      ],
+      "rows": [
+        [
+          "1월 FOMC 동결, 인상 문구 삭제",
+          "금리 전환",
+          "좋지만 반도체보다 덜 오름",
+          "반도체가 같은 주에 따라오는지"
+        ],
+        [
+          "데이터센터 개발사 차환 실패",
+          "신용 경색",
+          "취소 위험이 처음 현실화",
+          "노스게이트 취소율, 선수금 잔액"
+        ],
+        [
+          "고용 두 달 연속 감소",
+          "경기 둔화",
+          "전력회사 주문 비중이 방패",
+          "전력회사 설비투자 계획"
+        ],
+        [
+          "전기강판 가격 인상",
+          "우리의 베팅 강화",
+          "장기 계약 가치가 드러남",
+          "경쟁사 납기 변화"
+        ]
+      ],
+      "chapter_id": "cal"
+    }
+  ]
+}

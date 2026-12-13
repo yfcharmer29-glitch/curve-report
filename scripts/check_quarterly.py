@@ -39,6 +39,7 @@ Q_FACTS_PATH = os.path.join(DATA_DIR, "quarterly_facts.json")
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check_report  # noqa: E402
+import quarterly_assemble  # noqa: E402
 import quarterly_engine  # noqa: E402
 
 VALID_STATES = {"ACTIVE", "STANDBY", "ALERT", "SUSPENDED"}
@@ -1259,11 +1260,524 @@ def check_quarterly_style(q_doc, terms):
     return warns
 
 
-def run_quarterly_checks(q_doc, q_facts=None, terms=None, lines_path=LINES_PATH, lines_hash_before=None, bars_map=None, strict_v23=False, return_meta=False):
+def check_q10_v24(q_doc):
+    """Q10 해부 (v2.4 개정): 해부마다 4-1 다섯 질문(원리·증거·가격·반대·확인) 답변 블록 + 4-2 필수 그림 셋(원리 1 · 숫자/가격 1 · 공시 1 이상)."""
+    fails = []
+    blocks = q_doc.get("story_blocks") or []
+    fig_reqs = q_doc.get("figure_requests") or []
+    req_by_tk = {str(r.get("dissection_ticker") or "").upper() for r in fig_reqs if isinstance(r, dict)}
+
+    # 해부 챕터별 블록 그룹화
+    groups = {}
+    cur_tk = None
+    for b in blocks:
+        if not isinstance(b, dict):
+            continue
+        if b.get("type") == "heading":
+            cur_tk = str(b.get("dissection_ticker") or "").upper() or None
+        tk = str(b.get("dissection_ticker") or cur_tk or "").upper()
+        if tk:
+            groups.setdefault(tk, []).append(b)
+
+    REQ_ANS = ("원리", "증거", "가격", "반대", "확인")
+    PRINCIPLE_VISUALS = {"supply_map", "cash_clock", "earnings_track", "causal_chain", "timeline", "compare_chart", "ratesens_table"}
+    NUM_PRICE_VISUALS = {"earnings_track", "est_vs_price", "reaction_map"}
+
+    for tk, g_blocks in groups.items():
+        # 1) 다섯 질문 답변 태그 확인
+        answered = set()
+        for b in g_blocks:
+            for a in (b.get("answers") or []):
+                answered.add(str(a).strip())
+        miss_ans = [a for a in REQ_ANS if a not in answered]
+        if miss_ans:
+            fails.append({
+                "check": "Q10",
+                "field": f"dissection[{tk}].answers",
+                "sentence": "",
+                "reason": f"{tk} 해부에 4-1 필수 질문 답변이 빠졌어요: {', '.join(miss_ans)}",
+            })
+
+        # 2) 필수 그림 셋 (원리 1, 숫자·가격 1, 공시 1 이상 — 공급망·현금시계 강제 없음!)
+        types = [b.get("type") for b in g_blocks]
+        has_principle_fig = (
+            any(t in PRINCIPLE_VISUALS for t in types)
+            or any(b.get("type") == "data_table" and b.get("role") == "principle" for b in g_blocks)
+            or (tk in req_by_tk and any(b.get("type") == "data_table" for b in g_blocks))
+        )
+        has_num_price_fig = any(t in NUM_PRICE_VISUALS for t in types)
+        fe_cnt = sum(1 for t in types if t == "filing_excerpt")
+        if not has_principle_fig:
+            fails.append({"check": "Q10", "field": f"dissection[{tk}]", "sentence": "", "reason": f"{tk} 해부에 원리를 보여 주는 그림(또는 표+새 그림 요청)이 없어요"})
+        if not has_num_price_fig:
+            fails.append({"check": "Q10", "field": f"dissection[{tk}]", "sentence": "", "reason": f"{tk} 해부에 숫자와 가격 그림(earnings_track · est_vs_price · reaction_map 중 하나)이 없어요"})
+        if fe_cnt < 1:
+            fails.append({"check": "Q10", "field": f"dissection[{tk}]", "sentence": "", "reason": f"{tk} 해부에 공시 발췌(filing_excerpt)가 1개 이상 필요해요"})
+    return fails
+
+
+def check_q11_v24(q_doc):
+    """Q11 강화 (v2.4): 반응 표현이 Python 판정과 일치해야 하며, '되돌림'이면 '미반영' 표현 금지 + 정직한 단서 문단 필수."""
+    fails = list(check_q11(q_doc))
+    blocks = q_doc.get("story_blocks") or []
+
+    # 종목별 Python 반응 판정 수집
+    verdict_by_tk = {}
+    for d in (q_doc.get("dissections") or []):
+        if isinstance(d, dict) and d.get("ticker"):
+            tk = str(d["ticker"]).upper()
+            v = d.get("reaction_verdict")
+            vs52 = d.get("vs_52w_high_pct")
+            ex1y = d.get("ex_spy_1y")
+            if v == "되돌림" or (isinstance(vs52, (int, float)) and vs52 <= -30.0) or (isinstance(ex1y, (int, float)) and ex1y > 0.0 and v != "이미 반영"):
+                verdict_by_tk[tk] = "되돌림"
+            elif v:
+                verdict_by_tk[tk] = v
+
+    # 해부별 블록 묶음
+    groups = {}
+    cur_tk = None
+    for b in blocks:
+        if not isinstance(b, dict):
+            continue
+        if b.get("type") == "heading":
+            cur_tk = str(b.get("dissection_ticker") or "").upper() or None
+        tk = str(b.get("dissection_ticker") or cur_tk or "").upper()
+        if tk:
+            groups.setdefault(tk, []).append(b)
+
+    UNPRICED_RE = re.compile(r"미반영|아직\s*반응하지\s*않았|시장이\s*아직\s*모르|아직\s*발견되지\s*않")
+    NEG_RE = re.compile(r"아니에요|아니다|아니라|말할\s*수\s*없|금지")
+
+    for tk, v in verdict_by_tk.items():
+        if v != "되돌림":
+            continue
+        g_blocks = groups.get(tk) or []
+        has_caveat = any(b.get("is_honest_caveat") for b in g_blocks)
+        if not has_caveat:
+            fails.append({
+                "check": "Q11",
+                "field": f"dissection[{tk}]",
+                "sentence": "",
+                "reason": f"{tk}의 Python 반응 판정이 '되돌림'인데 정직한 단서 문단(is_honest_caveat)이 없어요",
+            })
+        for bi, b in enumerate(g_blocks):
+            txt = str(b.get("text") or b.get("caption") or "")
+            for s in check_report.SENT_SPLIT.split(txt):
+                s = s.strip()
+                if s and UNPRICED_RE.search(s) and not NEG_RE.search(s):
+                    fails.append({
+                        "check": "Q11",
+                        "field": f"dissection[{tk}].block[{bi}]",
+                        "sentence": s[:160],
+                        "reason": f"{tk}은(는) '되돌림' 판정이라 '미반영' 표현을 쓸 수 없어요",
+                    })
+    return fails
+
+
+def check_q15(q_doc):
+    """Q15 조사 하한: dossier마다 검색 20번·원문 10개, 공통+유형 칸 모두 값 또는 not_found, 복기 분기당 검색 6번."""
+    fails = []
+    rm = q_doc.get("research_meta") or {}
+    dossiers = rm.get("dossiers") or []
+    COMMON_SLOTS = ("earnings_4q", "external_source", "bear_report", "news_90d", "catalysts_3", "peer_earnings")
+
+    for d in dossiers:
+        if not isinstance(d, dict):
+            continue
+        tk = str(d.get("ticker") or "?")
+        sc = int(d.get("search_count") or 0)
+        ps = int(d.get("primary_sources") or 0)
+        if sc < 20:
+            fails.append({"check": "Q15", "field": f"dossier[{tk}].search_count", "sentence": "", "reason": f"{tk} dossier 검색 수가 {sc}번이에요(하한 20번 미달)"})
+        if ps < 10:
+            fails.append({"check": "Q15", "field": f"dossier[{tk}].primary_sources", "sentence": "", "reason": f"{tk} dossier 원문 수가 {ps}개예요(하한 10개 미달)"})
+        slots = d.get("slots") or {}
+        for k in COMMON_SLOTS:
+            v = slots.get(k)
+            if v is None or v == "" or v == []:
+                fails.append({"check": "Q15", "field": f"dossier[{tk}].slots.{k}", "sentence": "", "reason": f"{tk} dossier 공통 칸 '{k}'이 비어 있어요(값 또는 not_found 필요)"})
+        for tk_key in (d.get("required_type_slots") or []):
+            v = slots.get(tk_key)
+            if v is None or v == "" or v == []:
+                fails.append({"check": "Q15", "field": f"dossier[{tk}].slots.{tk_key}", "sentence": "", "reason": f"{tk} dossier 유형별 칸 '{tk_key}'이 비어 있어요(값 또는 not_found 필요)"})
+
+    for rq in (rm.get("review_quarters") or []):
+        if not isinstance(rq, dict):
+            continue
+        q_lbl = rq.get("quarter") or "?"
+        sc = int(rq.get("search_count") or 0)
+        if sc < 6:
+            fails.append({"check": "Q15", "field": f"review_quarters[{q_lbl}].search_count", "sentence": "", "reason": f"복기 {q_lbl} 검색 수가 {sc}번이에요(분기당 하한 6번 미달)"})
+    return fails
+
+
+def check_q16(q_doc):
+    """Q16 연결 (v2.4 개정): 베팅 해부는 베팅 연결 한 줄 + 베팅 장 공통 축 단어, 독립 해부는 3-10 갈래 무관 근거 + 최대 1편."""
+    fails = []
+    dissections = q_doc.get("dissections") or []
+    indep_list = []
+    bet_axis_words = []
+
+    for d in dissections:
+        if not isinstance(d, dict):
+            continue
+        tk = str(d.get("ticker") or "?")
+        kind = str(d.get("kind") or "bet").lower()
+        if kind == "independent":
+            indep_list.append(tk)
+            ev = d.get("path_independent_evidence") or {}
+            sens = ev.get("regimes") or {}
+            non_neg = sum(1 for reg in ("BASE", "PIVOT", "SLOWDOWN", "STRESS") if (sens.get(reg) or {}).get("sign") in ("+", "0"))
+            has_primary = bool(str(ev.get("non_macro_primary_cite") or "").strip())
+            if non_neg < 3 and not has_primary:
+                fails.append({
+                    "check": "Q16",
+                    "field": f"dissections[{tk}].path_independent_evidence",
+                    "sentence": "",
+                    "reason": f"독립 해부 {tk}에 갈래 무관 근거(4갈래 중 3개 이상 0/+ 또는 비거시 1차 자료)가 없어요",
+                })
+        else:
+            bl = str(d.get("bet_link") or "").strip()
+            if not bl:
+                fails.append({
+                    "check": "Q16",
+                    "field": f"dissections[{tk}].bet_link",
+                    "sentence": "",
+                    "reason": f"베팅 해부 {tk}의 'ACTIVE 베팅과 이어지는 한 줄'(bet_link)이 비어 있어요",
+                })
+            kw = str(d.get("axis_keyword") or "").strip()
+            if kw:
+                bet_axis_words.append((tk, kw))
+
+    if len(indep_list) > 1:
+        fails.append({
+            "check": "Q16",
+            "field": "dissections(independent)",
+            "sentence": "",
+            "reason": f"독립 해부가 {len(indep_list)}편({', '.join(indep_list)})이에요(최대 1편 이하만 허용)",
+        })
+
+    # 베팅 장 제목이나 첫 문단에 베팅 해부 공통 축 단어가 나오는지 확인
+    if bet_axis_words:
+        blocks = q_doc.get("story_blocks") or []
+        bet_text = ""
+        in_bet = False
+        for b in blocks:
+            if not isinstance(b, dict):
+                continue
+            if b.get("type") == "heading":
+                in_bet = (b.get("anchor") == "베팅")
+                if in_bet:
+                    bet_text += " " + str(b.get("text") or "")
+            elif in_bet and b.get("type") in ("claim", "paragraph"):
+                bet_text += " " + str(b.get("text") or "")
+        if bet_text.strip():
+            for tk, kw in bet_axis_words:
+                if kw not in bet_text:
+                    fails.append({
+                        "check": "Q16",
+                        "field": "anchor[베팅]",
+                        "sentence": "",
+                        "reason": f"베팅 장 제목·본문에 베팅 해부 {tk}의 공통 축 단어('{kw}')가 없어요",
+                    })
+    return fails
+
+
+def check_q17(q_doc):
+    """Q17 큰 예측: 정확히 3개, 해부 출신 ≥ 1(기대 범위 숫자), 컨센서스 대비 ≥ 1(출처 포함), 킬·승격 부정형 0개."""
+    fails = []
+    bps = q_doc.get("big_predictions") or []
+    if len(bps) != 3:
+        fails.append({"check": "Q17", "field": "big_predictions", "sentence": "", "reason": f"큰 예측은 정확히 3개여야 해요(현재 {len(bps)}개)"})
+        if not bps:
+            return fails
+
+    dis_tks = {str(d.get("ticker") or "").upper() for d in (q_doc.get("dissections") or []) if isinstance(d, dict)}
+    from_dis = 0
+    vs_cons = 0
+    NEG_KILL_RE = re.compile(
+        r"(?:킬|종료|승격|전환)\s*(?:조건|선|스위치)?[이가은는]?\s*(?:안\s*켜|켜지지\s*않|발동(?:하지|되지)\s*않|일어나지\s*않|깨지지\s*않|미발동)"
+        r"|(?:가산금리|2년물|VIX|실업률)[^.。]{0,20}(?:넘지\s*않는다|깨지\s*않는다|내려가지\s*않는다|일어나지\s*않는다)"
+    )
+
+    for idx, bp in enumerate(bps):
+        if not isinstance(bp, dict):
+            continue
+        txt = " ".join(str(bp.get(k) or "") for k in ("title", "claim", "detail", "metric"))
+        if NEG_KILL_RE.search(txt) or bp.get("is_negated_kill"):
+            fails.append({
+                "check": "Q17",
+                "field": f"big_predictions[{idx}]",
+                "sentence": txt[:140],
+                "reason": "킬·승격 조건의 부정형('○○가 일어나지 않는다')은 큰 예측으로 쓸 수 없어요",
+            })
+        tk = str(bp.get("ticker") or "").upper()
+        if bp.get("from_dissection") or (tk and tk in dis_tks):
+            if _has_number(bp.get("expected_range") or bp.get("title") or bp.get("claim")):
+                from_dis += 1
+        if bp.get("consensus_value") is not None and str(bp.get("consensus_source") or "").strip():
+            vs_cons += 1
+
+    if from_dis < 1:
+        fails.append({"check": "Q17", "field": "big_predictions", "sentence": "", "reason": "큰 예측 중 해부 대상에서 나온 숫자 예측이 1개 이상 있어야 해요"})
+    if vs_cons < 1:
+        fails.append({"check": "Q17", "field": "big_predictions", "sentence": "", "reason": "큰 예측 중 시장 컨센서스와 다른 숫자(컨센서스 값+출처 포함)가 1개 이상 있어야 해요"})
+    return fails
+
+
+def check_q18(q_doc):
+    """Q18 도달 가능성: 모든 갈래에 먼저 켜지는 경로가 있고, 특정 달 지표('1월 고용')가 0개."""
+    fails = []
+    res = quarterly_engine.test_path_reachability(q_doc)
+    for h in (res.get("month_bound_hits") or []):
+        fails.append({"check": "Q18", "field": f"playbooks[{h['playbook']}].{h['cond_id']}", "sentence": h["matched"], "reason": h["reason"]})
+    for r in (res.get("results") or []):
+        if not r.get("reachable"):
+            fails.append({"check": "Q18", "field": f"playbooks[{r['playbook']}]", "sentence": "", "reason": r.get("reason") or f"{r['playbook']} 도달 불가"})
+    return fails
+
+
+def check_q19(q_doc, f2_prose=None, f3_prose=None):
+    """Q19 편집 보존: F3 전후 숫자 집합, 반론 핵심·출처, 정직한 단서 문단 보존."""
+    if f2_prose is not None and f3_prose is not None:
+        res = quarterly_assemble.check_f3_preservation(f2_prose, f3_prose)
+        return res.get("failures") or []
+    f3c = q_doc.get("f3_edit_check")
+    if isinstance(f3c, dict):
+        if f3c.get("f2_prose") is not None and f3c.get("f3_prose") is not None:
+            return quarterly_assemble.check_f3_preservation(f3c["f2_prose"], f3c["f3_prose"]).get("failures") or []
+        return list(f3c.get("failures") or [])
+    return []
+
+
+SENTENCE_TITLE_RE = re.compile(
+    r"(?:다|요|까|나|라|지|면|는가|인가|한다|된다|이다|있다|없다|지켜요|이긴다|올린다|높인다|받는다|바뀐다|열린다|돌아온다|앞선다|시험하나|있나|이유|자리|줄|길)[\s.!?]*$"
+)
+VERB_OR_PRED_RE = re.compile(
+    r"(?:다|요|까|나|지|면|는가|인가|한다|된다|이다|있다|없다|오른|내린|올라가|내려가|갈라지|쌓인|받는|이긴|바뀐|꺾인|버틴|돌아온|커진|열린|줄어|늘어|앞선|시험|깨지|흔들)"
+)
+
+
+def _is_sentence_title(title: str) -> bool:
+    """장 제목이 명사구 나열이 아니라 주장 문장형인지 판별해요."""
+    t = str(title or "").strip()
+    if len(t) < 6:
+        return False
+    # 콜론 뒤 부제가 있으면 뒤쪽 절 우선 확인
+    core = t.split(":", 1)[1].strip() if ":" in t else t
+    return bool(VERB_OR_PRED_RE.search(core))
+
+
+def check_q20(q_doc):
+    """Q20 닻 (v2.4 개정): 7개 닻 순서, 장 6~10개, 문장형 장 제목, 장마다 claim, 개요 장 구성 이유 한 줄."""
+    fails = []
+    outline = q_doc.get("outline") or {}
+    if not str(outline.get("structure_reason") or "").strip():
+        fails.append({"check": "Q20", "field": "outline.structure_reason", "sentence": "", "reason": "F1 개요에 장 구성 이유 한 줄(structure_reason)이 없어요"})
+
+    blocks = q_doc.get("story_blocks") or []
+    headings = [b for b in blocks if isinstance(b, dict) and b.get("type") == "heading"]
+    if not (6 <= len(headings) <= 10):
+        fails.append({"check": "Q20", "field": "story_blocks(headings)", "sentence": "", "reason": f"장 수가 {len(headings)}개예요(6~10개 범위여야 해요)"})
+
+    # 7개 닻 순서 검사 ('머리'는 header/meta 존재로 충족, 나머지 6개 닻은 heading.anchor 순서 검사)
+    has_head = bool((q_doc.get("header") or {}).get("headline") or (q_doc.get("thesis") or {}).get("headline"))
+    found_anchors = ["머리"] if has_head else []
+    for h in headings:
+        anc = h.get("anchor")
+        if anc and anc in ("복기", "베팅", "해부", "깨지면", "반론", "달력"):
+            if not found_anchors or found_anchors[-1] != anc:
+                found_anchors.append(anc)
+
+    expected = ["머리", "복기", "베팅", "해부", "깨지면", "반론", "달력"]
+    # 중복 해부 등 허용하되 모든 닻이 존재하고 첫 등장 인덱스가 strictly increasing인지 확인
+    positions = {}
+    for idx, a in enumerate(found_anchors):
+        if a not in positions:
+            positions[a] = idx
+    missing_anc = [a for a in expected if a not in positions]
+    if missing_anc:
+        fails.append({"check": "Q20", "field": "anchors", "sentence": "", "reason": f"필수 닻이 빠졌어요: {', '.join(missing_anc)}"})
+    else:
+        pos_seq = [positions[a] for a in expected]
+        if pos_seq != sorted(pos_seq):
+            fails.append({"check": "Q20", "field": "anchors", "sentence": " → ".join(found_anchors), "reason": f"7개 닻 순서가 뒤바뀌었어요(필수 순서: {' → '.join(expected)})"})
+
+    # 장마다 문장형 제목 & claim 1개 이상 확인
+    cur_ch = None
+    ch_claims = {}
+    for b in blocks:
+        if not isinstance(b, dict):
+            continue
+        if b.get("type") == "heading":
+            cur_ch = b.get("id") or b.get("text")
+            ch_claims[cur_ch] = 0
+            title = str(b.get("text") or "")
+            if not _is_sentence_title(title):
+                fails.append({"check": "Q20", "field": f"heading[{cur_ch}]", "sentence": title, "reason": f"장 제목('{title}')이 명사형이에요 — 주장 문장형으로 써야 해요"})
+        elif b.get("type") == "claim" and cur_ch is not None:
+            ch_claims[cur_ch] = ch_claims.get(cur_ch, 0) + 1
+
+    for ch_id, cnt in ch_claims.items():
+        if cnt < 1:
+            fails.append({"check": "Q20", "field": f"chapter[{ch_id}]", "sentence": "", "reason": f"장 '{ch_id}'에 굵은 주장(claim) 블록이 없어요"})
+    return fails
+
+
+def check_q21(q_doc):
+    """Q21 놓친 승자: 복기 장에 missed_table이 있고, 모든 행에 분류·원인·오른 이유(출처)가 있어야 함."""
+    fails = []
+    blocks = q_doc.get("story_blocks") or []
+    cur_anchor = None
+    review_missed = []
+    for b in blocks:
+        if not isinstance(b, dict):
+            continue
+        if b.get("type") == "heading":
+            cur_anchor = b.get("anchor")
+        elif b.get("type") == "missed_table" and cur_anchor == "복기":
+            review_missed.append(b)
+    if not review_missed:
+        fails.append({"check": "Q21", "field": "anchor[복기].missed_table", "sentence": "", "reason": "복기 장에 놓친 승자 표(missed_table)가 없어요"})
+        return fails
+
+    rows = review_missed[0].get("rows") or []
+    if not rows:
+        fails.append({"check": "Q21", "field": "missed_table.rows", "sentence": "", "reason": "놓친 승자 표에 행이 0개예요"})
+        return fails
+
+    for i, r in enumerate(rows):
+        tk = str(r.get("ticker") or f"row#{i+1}")
+        cls = str(r.get("classification") or "").strip()
+        cause = str(r.get("cause") or "").strip()
+        why = str(r.get("why_up") or "").strip()
+        cite = str(r.get("cite") or r.get("source") or "").strip()
+        if not cls:
+            fails.append({"check": "Q21", "field": f"missed_table[{tk}].classification", "sentence": "", "reason": f"{tk}: 분류가 비어 있어요"})
+        if not cause:
+            fails.append({"check": "Q21", "field": f"missed_table[{tk}].cause", "sentence": "", "reason": f"{tk}: 원인이 비어 있어요"})
+        if not why or not cite or cite.lower() in ("없음", "n/a", "-", "—"):
+            fails.append({"check": "Q21", "field": f"missed_table[{tk}].why_up", "sentence": "", "reason": f"{tk}: 오른 이유 한 줄 또는 출처가 비어 있어요"})
+    return fails
+
+
+def check_q22(q_doc, candidates_wide=None):
+    """Q22 후보 입구 (사용자 보정 반영):
+    1) 넓은 후보 모집단이 scan_liquidity_rows (scan_rows 600위·거래량 50만 컷 금지)
+    2) 체급 상위 출처(mega_cap_top15) 1개 이상
+    3) 한 출처당 6개 이하
+    4) 시총 상위 5는 좁힌 후보 또는 '검토했지만 뺀 후보 표'(considered_dropped)에 모두 존재
+    (※ 설비투자 25% 필터는 코드에 없으므로 Q22에서 제외)
+    """
+    fails = []
+    cw = candidates_wide if isinstance(candidates_wide, dict) else (q_doc.get("candidates_wide") or {})
+    if not cw:
+        return fails
+
+    pool_src = str(cw.get("pool_source") or "").strip()
+    if pool_src != "scan_liquidity_rows":
+        fails.append({
+            "check": "Q22",
+            "field": "candidates_wide.pool_source",
+            "sentence": pool_src,
+            "reason": f"넓은 후보 모집단이 '{pool_src or '(없음)'}'이에요 — 반드시 scan_liquidity_rows(시총 50억$·거래대금 5천만$)를 써야 해요(scan_rows 600위 컷 금지)",
+        })
+
+    src_counts = cw.get("source_counts") or {}
+    if int(src_counts.get("mega_cap_top15") or 0) < 1:
+        fails.append({
+            "check": "Q22",
+            "field": "candidates_wide.source_counts.mega_cap_top15",
+            "sentence": "",
+            "reason": "넓은 후보에 '체급 상위'(mega_cap_top15) 출처가 0개예요(1개 이상 필수)",
+        })
+    for sname, cnt in src_counts.items():
+        if int(cnt or 0) > 6:
+            fails.append({
+                "check": "Q22",
+                "field": f"candidates_wide.source_counts.{sname}",
+                "sentence": "",
+                "reason": f"출처 '{sname}'에서 {cnt}개를 뽑았어요(한 출처당 최대 6개)",
+            })
+
+    top5 = [str(t).upper() for t in (cw.get("top5_mcap") or [])]
+    narrowed = {str(d.get("ticker") if isinstance(d, dict) else d).upper() for d in (q_doc.get("narrowed_candidates") or q_doc.get("dissections") or []) if d}
+    dropped = {str(d.get("ticker") if isinstance(d, dict) else d).upper() for d in (q_doc.get("considered_dropped") or []) if d}
+    covered = narrowed | dropped
+    missing_t5 = [t for t in top5 if t not in covered]
+    if missing_t5:
+        fails.append({
+            "check": "Q22",
+            "field": "considered_dropped",
+            "sentence": "",
+            "reason": f"시총 상위 5 중 좁힌 후보·'검토했지만 뺀 후보 표' 어디에도 없는 종목이 있어요: {', '.join(missing_t5)}",
+        })
+    return fails
+
+
+def audit_v24_precheck(q_doc):
+    """6-2 감사관(4_auditor.md)용 사전 검수 도우미 — 8장 감사관 반려 시나리오 2종 포함:
+    1) 유형과 무관한 그림(예: 회복형 ⑤ 해부에 공급망 위치도 supply_map)
+    2) '맞힐 수 없는 재료'로 분류했는데 인용 출처/요약이 실적·가이던스 등 다른 이유를 보도함
+    3) 독립 해부 검토 누락('베팅과 맞지 않아서' 하나뿐인데 3-10 갈래 무관 조건 통과)
+    """
+    rejects = []
+    blocks = q_doc.get("story_blocks") or []
+    dis_types = {str(d.get("ticker") or "").upper(): [str(t) for t in (d.get("types") or [])] for d in (q_doc.get("dissections") or []) if isinstance(d, dict)}
+
+    cur_tk = None
+    for bi, b in enumerate(blocks):
+        if not isinstance(b, dict):
+            continue
+        if b.get("type") == "heading":
+            cur_tk = str(b.get("dissection_ticker") or "").upper() or None
+        tk = str(b.get("dissection_ticker") or cur_tk or "").upper()
+        if b.get("type") == "supply_map" and tk in dis_types:
+            ts = " ".join(dis_types[tk])
+            if "회복" in ts and "병목" not in ts:
+                rejects.append({
+                    "rule": "AUDITOR_IRRELEVANT_FIGURE",
+                    "field": f"story_blocks[{bi}]",
+                    "reason": f"회복형 해부({tk})에 주장과 무관한 공급망 위치도(supply_map)가 들어 있어요 — 감사관 반려 대상이에요.",
+                })
+
+    # '맞힐 수 없는 재료' 핑계 남용 검사: 출처/보도 내용이 임상·인수·소문이 아니라 실적·가이던스·계약이면 반려
+    UNPRED_KW = re.compile(r"임상|FDA|승인|인수|M&A|매각|소문|루머|피인수|합병|소송|판결", re.I)
+    FUND_KW = re.compile(r"실적|가이던스|매출|영업이익|수주|계약|어닝|10-Q|10-K|마진", re.I)
+    for bi, b in enumerate(blocks):
+        if not isinstance(b, dict) or b.get("type") != "missed_table":
+            continue
+        for ri, r in enumerate(b.get("rows") or []):
+            cause = str(r.get("cause") or "")
+            if cause.startswith("맞힐 수 없는 재료"):
+                ev_txt = f"{r.get('why_up', '')} {r.get('cite', '')} {r.get('source_headline', '')}"
+                if FUND_KW.search(ev_txt) and not UNPRED_KW.search(ev_txt):
+                    rejects.append({
+                        "rule": "AUDITOR_FAKE_UNPREDICTABLE",
+                        "field": f"missed_table.rows[{ri}]({r.get('ticker')})",
+                        "reason": f"{r.get('ticker')}: '맞힐 수 없는 재료'로 분류했지만 출처는 다른 이유({ev_txt[:80]})를 보도해요 — 감사관 반려 대상이에요.",
+                    })
+
+    # 독립 해부 검토 누락 검사
+    for item in (q_doc.get("considered_dropped") or []):
+        if not isinstance(item, dict):
+            continue
+        if item.get("dropped_only_for_bet_mismatch") and item.get("passes_path_independent"):
+            rejects.append({
+                "rule": "AUDITOR_MISSED_INDEPENDENT",
+                "field": f"considered_dropped[{item.get('ticker')}]",
+                "reason": f"{item.get('ticker')}: 뺀 이유가 '베팅 불일치' 하나뿐인데 갈래 무관 조건을 통과해요 — 독립 해부 검토 누락으로 감사관 반려 대상이에요.",
+            })
+    return {"passed": len(rejects) == 0, "rejects": rejects}
+
+
+def run_quarterly_checks(q_doc, q_facts=None, terms=None, lines_path=LINES_PATH, lines_hash_before=None, bars_map=None, strict_v23=False, return_meta=False, f2_prose=None, f3_prose=None, candidates_wide=None):
     terms = terms or load_json(TERMS_PATH, {})
     expected_lines_sha = lines_hash_before or (q_facts or {}).get("lines_sha256_before")
     meta = q_doc.get("meta") or {}
-    is_legacy_v1 = (not strict_v23) and (meta.get("revision") == "v1") and bool(meta.get("lock_sha256")) and (meta.get("format") != "v2.3")
+    is_v24 = (q_doc.get("schema_version") == "v2.4") or (meta.get("format") == "v2.4")
+    is_legacy_v1 = (not strict_v23) and (not is_v24) and (meta.get("revision") == "v1") and bool(meta.get("lock_sha256")) and (meta.get("format") != "v2.3")
 
     fails = []
     fails.extend(check_q1(q_doc))
@@ -1278,11 +1792,21 @@ def run_quarterly_checks(q_doc, q_facts=None, terms=None, lines_path=LINES_PATH,
     q8_f, q8_w = check_q8(q_doc)
     v23_fails.extend(q8_f)
     v23_fails.extend(check_q9(q_doc))
-    v23_fails.extend(check_q10(q_doc))
-    v23_fails.extend(check_q11(q_doc))
+    v23_fails.extend(check_q10_v24(q_doc) if is_v24 else check_q10(q_doc))
+    v23_fails.extend(check_q11_v24(q_doc) if is_v24 else check_q11(q_doc))
     v23_fails.extend(check_q12(q_doc))
     v23_fails.extend(check_q13(q_doc))
     v23_fails.extend(check_q14(q_doc, bars_map=bars_map))
+
+    if is_v24:
+        v23_fails.extend(check_q15(q_doc))
+        v23_fails.extend(check_q16(q_doc))
+        v23_fails.extend(check_q17(q_doc))
+        v23_fails.extend(check_q18(q_doc))
+        v23_fails.extend(check_q19(q_doc, f2_prose=f2_prose, f3_prose=f3_prose))
+        v23_fails.extend(check_q20(q_doc))
+        v23_fails.extend(check_q21(q_doc))
+        v23_fails.extend(check_q22(q_doc, candidates_wide=candidates_wide))
 
     if not is_legacy_v1:
         fails.extend(v23_fails)
@@ -1300,6 +1824,7 @@ def run_quarterly_checks(q_doc, q_facts=None, terms=None, lines_path=LINES_PATH,
             "style_warnings": style_warns,
             "legacy_v1_notes": v23_fails if is_legacy_v1 else [],
             "is_legacy_v1": is_legacy_v1,
+            "is_v24": is_v24,
         }
     return uniq
 

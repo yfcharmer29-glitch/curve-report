@@ -1181,3 +1181,210 @@ def apply_quarterly_premise_check(theses: list, q_doc: dict, active_state: dict,
             add_msg = f"분기 전망 ACTIVE({active_id}) 금리 전제({q_rates})와 충돌"
             th["premise_check_reason"] = f"{prev_reason} · {add_msg}".strip(" ·")
             th["premise_check_asof"] = market_date
+
+
+# ==================== v2.4 D3: 도달 가능성 시험 (Q18) ====================
+MONTH_BOUND_RE = re.compile(
+    r"(?:\d{1,2}\s*월\s*(?:고용|물가|CPI|PCE|FOMC|실업률|비농업|소매판매|GDP|ISM|지표|보고서|발표))"
+    r"|(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+(?:payroll|CPI|PCE|FOMC|jobs|unemployment))",
+    re.I,
+)
+
+
+def detect_month_bound_conditions(q_doc: dict) -> list:
+    """특정 달에 묶인 지표('1월 고용' 등)를 조건에 썼는지 검사해요(Q18)."""
+    hits = []
+    for pb in (q_doc.get("playbooks") or []):
+        pid = pb.get("id")
+        ks = pb.get("kill_switch") or {}
+        at = pb.get("activation_trigger") or {}
+        conds = (
+            list(ks.get("price") or [])
+            + list(ks.get("auto") or [])
+            + list(ks.get("event") or [])
+            + list(at.get("auto") or [])
+            + list(at.get("event") or [])
+        )
+        for c in conds:
+            if not isinstance(c, dict):
+                continue
+            blob = " ".join(str(c.get(k) or "") for k in ("id", "target", "label", "description", "rule", "definition", "name"))
+            m = MONTH_BOUND_RE.search(blob)
+            if m:
+                hits.append({
+                    "playbook": pid,
+                    "cond_id": c.get("id") or c.get("target"),
+                    "matched": m.group(0),
+                    "reason": f"{pid} 조건에 특정 달에 묶인 표현('{m.group(0)}')이 있어요. '가장 최근 발표된 ○○'로 바꿔야 해요.",
+                })
+    return hits
+
+
+def _safe_margin_val(direction: str, level: float, trigger: bool) -> float:
+    """조건을 만족(trigger=True)하거나 불만족(trigger=False)시키는 대표 수치 생성."""
+    d = str(direction or "").lower()
+    lv = float(level)
+    step = max(abs(lv) * 0.12, 0.5)
+    want_high = d in ("above", ">", ">=", "gte", "gt")
+    if trigger:
+        return round(lv + step, 4) if want_high else round(lv - step, 4)
+    return round(lv - step, 4) if want_high else round(lv + step, 4)
+
+
+def test_path_reachability(q_doc: dict, sim_days: int = 10) -> dict:
+    """3-6 D3 도달 가능성 시험 (Q18):
+    1) 특정 달에 묶인 지표('1월 고용')가 0개인지 확인.
+    2) 비-ACTIVE 갈래마다 '그 갈래가 다른 갈래보다 먼저 ACTIVE가 되는' 가짜 가격·지표 경로를 만들어 엔진으로 검증.
+    """
+    month_hits = detect_month_bound_conditions(q_doc)
+    playbooks = q_doc.get("playbooks") or []
+    active_pb = next((p for p in playbooks if p.get("state") == "ACTIVE"), playbooks[0] if playbooks else None)
+    active_id = active_pb.get("id") if active_pb else None
+
+    # 기본 중립값(모든 킬/승격 조건이 꺼져 있는 안전 출발점)
+    base_defaults = {
+        "US02Y": 4.65,
+        "DGS2": 4.65,
+        "HY_OAS": 3.50,
+        "BAMLH0A0HYM2": 3.50,
+        "VIX": 19.0,
+        "SMH": 430.0,
+        "HYG/IEF": 0.85,
+        "UNRATE": 3.9,
+        "PAYEMS_3M": 120.0,
+        "SPY": 700.0,
+    }
+
+    # 모든 갈래의 auto 조건에서 언급된 target 수집
+    all_targets = set(base_defaults.keys())
+    for pb in playbooks:
+        for grp in ((pb.get("kill_switch") or {}).get("price") or [], (pb.get("kill_switch") or {}).get("auto") or [], (pb.get("activation_trigger") or {}).get("auto") or []):
+            for c in grp:
+                if isinstance(c, dict) and c.get("target"):
+                    all_targets.add(str(c["target"]))
+
+    results = []
+    unreachable = []
+
+    for pb in playbooks:
+        pid = pb.get("id")
+        if pid == active_id:
+            results.append({"playbook": pid, "reachable": True, "note": "현재 ACTIVE 출발 갈래"})
+            continue
+
+        at = pb.get("activation_trigger") or {}
+        auto_conds = [c for c in (at.get("auto") or []) if isinstance(c, dict) and c.get("target") and c.get("level") is not None]
+        if not auto_conds:
+            # 이벤트 전용 조건만 있으면 도달 가능성 경로 검증 불가 → 불합격
+            results.append({"playbook": pid, "reachable": False, "reason": f"{pid}: 자동 가격·지표 승격 조건(activation_trigger.auto)이 없어 도달 경로를 검증할 수 없어요."})
+            unreachable.append(pid)
+            continue
+
+        # 가짜 경로 생성:
+        # 1) 이 갈래의 승격 조건은 모두 만족하게 설정
+        # 2) 다른 비-ACTIVE 갈래들의 승격 조건은 가능하면 불만족하게 회피
+        # 3) ACTIVE 갈래의 킬 조건이 같은 목표를 공유하면 자연스레 같이 켜지고, 아니면 ACTIVE 킬도 병행해 승격 허용
+        vals = dict(base_defaults)
+        locked_targets = set()
+
+        # 먼저 이 갈래의 승격 조건 값 설정
+        max_days = 1
+        for c in auto_conds:
+            tgt = str(c["target"])
+            vals[tgt] = _safe_margin_val(c.get("direction"), c["level"], trigger=True)
+            locked_targets.add(tgt)
+            max_days = max(max_days, int(c.get("days") or 1))
+
+        # 다른 비-ACTIVE 갈래의 승격 조건은 회피(잠기지 않은 target만)
+        for other in playbooks:
+            oid = other.get("id")
+            if oid in (active_id, pid):
+                continue
+            for c in ((other.get("activation_trigger") or {}).get("auto") or []):
+                if not isinstance(c, dict) or not c.get("target") or c.get("level") is None:
+                    continue
+                tgt = str(c["target"])
+                if tgt not in locked_targets:
+                    vals[tgt] = _safe_margin_val(c.get("direction"), c["level"], trigger=False)
+
+        # 시뮬레이션 날짜 생성 (평일 기준)
+        total_d = max(sim_days, max_days + 3)
+        start_d = dt.date(2027, 1, 4)
+        sim_dates = []
+        cur = start_d
+        while len(sim_dates) < total_d:
+            if cur.weekday() < 5:
+                sim_dates.append(cur.isoformat())
+            cur += dt.timedelta(days=1)
+
+        # price_map · fred_map 합성
+        price_map = {}
+        fred_map = {}
+        for tgt in all_targets:
+            v = vals.get(tgt, 100.0)
+            price_map[tgt] = [{"time": d, "open": v, "high": v, "low": v, "close": v, "volume": 1000000} for d in sim_dates]
+            fred_map[tgt] = [{"t": d, "v": v} for d in sim_dates]
+        # HY_OAS / BAMLH0A0HYM2 / US02Y / DGS2 별칭 동기화 (실제로 설정한 쪽 우선!)
+        if "BAMLH0A0HYM2" in locked_targets:
+            fred_map["HY_OAS"] = fred_map["BAMLH0A0HYM2"]
+        elif "HY_OAS" in locked_targets:
+            fred_map["BAMLH0A0HYM2"] = fred_map["HY_OAS"]
+        if "US02Y" in locked_targets:
+            fred_map["DGS2"] = fred_map["US02Y"]
+            price_map["DGS2"] = price_map["US02Y"]
+        elif "DGS2" in locked_targets:
+            fred_map["US02Y"] = fred_map["DGS2"]
+            price_map["US02Y"] = price_map["DGS2"]
+
+        # 각 비-ACTIVE 갈래가 해당 경로에서 켜지는지 직접 판정 (combine: all/any 반영)
+        activated_map = {}
+        for cand_pb in playbooks:
+            cid = cand_pb.get("id")
+            if cid == active_id:
+                continue
+            cat = cand_pb.get("activation_trigger") or {}
+            c_autos = [c for c in (cat.get("auto") or []) if isinstance(c, dict) and c.get("target") and c.get("level") is not None]
+            if not c_autos:
+                activated_map[cid] = False
+                continue
+            combine = str(cat.get("combine") or "all").lower()
+            hits = []
+            for c in c_autos:
+                res_c = evaluate_condition(c, price_map, fred_map, {}, sim_dates[-1], published_at=sim_dates[0])
+                hits.append(bool(res_c.get("triggered")))
+            activated_map[cid] = all(hits) if combine == "all" else any(hits)
+
+        # 이 갈래만 단독으로 켜지거나, 동시 점화 시 방어 우선 순위에서 이 갈래가 먼저 이기는지 확인
+        won_first = False
+        if activated_map.get(pid):
+            others_on = [k for k, v in activated_map.items() if v and k != pid]
+            if not others_on:
+                won_first = True
+            else:
+                # 같은 날 복수 점화 시, 일수(days)가 더 짧아 먼저 켜지거나 타이브레이커에서 이겨야 함
+                my_days = max(int(c.get("days") or 1) for c in auto_conds)
+                beats_all = True
+                for oid in others_on:
+                    opb = next((x for x in playbooks if x.get("id") == oid), {})
+                    o_autos = [c for c in ((opb.get("activation_trigger") or {}).get("auto") or []) if isinstance(c, dict)]
+                    o_days = max((int(c.get("days") or 1) for c in o_autos), default=99)
+                    if o_days <= my_days:
+                        beats_all = False
+                won_first = beats_all
+
+        if won_first:
+            results.append({"playbook": pid, "reachable": True, "sim_values": {k: vals[k] for k in sorted(locked_targets)}, "sim_days": total_d})
+        else:
+            other_on_list = [k for k, v in activated_map.items() if v and k != pid]
+            reason = (
+                f"{pid}: 가짜 경로에서 {pid}가 단독/우선 점화되지 못했어요 (점화={activated_map.get(pid)}, 먼저·동시 켜진 갈래={other_on_list})."
+            )
+            results.append({"playbook": pid, "reachable": False, "reason": reason, "activated_map": activated_map})
+            unreachable.append(pid)
+
+    return {
+        "passed": (len(month_hits) == 0) and (len(unreachable) == 0),
+        "month_bound_hits": month_hits,
+        "unreachable_playbooks": unreachable,
+        "results": results,
+    }
