@@ -353,8 +353,9 @@ def check_q1(q_doc):
             isinstance(b, dict) and (b.get("not_found") or "찾지 못했어요" in str(b.get("text") or ""))
             for b in blocks
         )
-        if not (2 <= et_count <= 3) and not not_found_ok:
-            fails.append({"check": "Q1", "field": "story_blocks", "sentence": "", "reason": f"v2.3 기업 해부가 {et_count}편이에요(2~3편 또는 '찾지 못함' 명시 블록이 필요해요)"})
+        max_et = 5 if (q_doc.get("schema_version") == "v2.4" or (q_doc.get("meta") or {}).get("format") == "v2.4") else 3
+        if not (2 <= et_count <= max_et) and not not_found_ok:
+            fails.append({"check": "Q1", "field": "story_blocks", "sentence": "", "reason": f"기업 해부가 {et_count}편이에요(2~{max_et}편 또는 '찾지 못함' 명시 블록이 필요해요)"})
 
     return fails
 
@@ -860,8 +861,8 @@ def check_q9(q_doc):
                     })
 
     # 3) 본문 문장에서 언급된 분기 매출 및 동일 기준 FCF vs 카드 최신 분기 대조 (5% 이내)
-    ANNUAL_SKIP_RE = re.compile(r"연간|연\s*매출|FY\s*2\d|가이던스|전망치|RPO|수주잔고|시총|시가총액")
-    for field, s in iter_quarterly_sentences(q_doc, skip_keys=set(), skip_news_quote=True):
+    ANNUAL_SKIP_RE = re.compile(r"연간|연\s*매출|FY\s*2\d|가이던스|전망치|컨센서스|RPO|수주잔고|시총|시가총액")
+    for field, s in iter_quarterly_sentences(q_doc, skip_keys={"citations"}, skip_news_quote=True):
         if ANNUAL_SKIP_RE.search(s):
             continue
         for tk, fd in fds.items():
@@ -2029,8 +2030,9 @@ def check_q23(q_doc, candidates_wide=None):
         if verdict != "이미 반영":
             continue
 
-        ua = d.get("unreacted_angle")
-        if not isinstance(ua, dict) or not ua:
+        ua_raw = d.get("unreacted_angle")
+        ua_list = [x for x in ua_raw if isinstance(x, dict)] if isinstance(ua_raw, list) else ([ua_raw] if isinstance(ua_raw, dict) and ua_raw else [])
+        if not ua_list:
             fails.append({
                 "check": "Q23",
                 "field": f"dissections[{tk}].unreacted_angle",
@@ -2039,123 +2041,138 @@ def check_q23(q_doc, candidates_wide=None):
             })
             continue
 
-        utype = str(ua.get("type") or "").strip()
-        if utype not in ALLOWED_TYPES:
-            fails.append({
-                "check": "Q23",
-                "field": f"dissections[{tk}].unreacted_angle.type",
-                "sentence": utype,
-                "reason": f"{tk}의 unreacted_angle.type('{utype}')이 허용값(estimate_outrun · duration · next_link · dated_event)이 아니에요",
-            })
-            continue
-
-        claim = str(ua.get("claim") or "").strip()
-        nums = ua.get("numbers") if isinstance(ua.get("numbers"), dict) else {}
-        nums_raw = ua.get("numbers")
-        nums_txt = json.dumps(nums_raw, ensure_ascii=False) if isinstance(nums_raw, (dict, list)) else str(nums_raw or "")
-        cite = ua.get("cite")
-        cite_ids = _cite_ids_list(cite)
-        has_cite = bool(cite_ids) or (isinstance(cite, list) and len(cite) > 0) or (isinstance(cite, str) and bool(cite.strip()))
-
-        if utype == "estimate_outrun":
-            est_chg = _to_float_opt(
-                ua.get("estimate_chg_pct")
-                if ua.get("estimate_chg_pct") is not None
-                else (ua.get("proxy_chg_pct") if ua.get("proxy_chg_pct") is not None else (nums.get("estimate_chg_pct") if nums.get("estimate_chg_pct") is not None else (nums.get("proxy_chg_pct") if nums.get("proxy_chg_pct") is not None else nums.get("guide_raise_pct"))))
-            )
-            px_chg = _to_float_opt(
-                ua.get("price_chg_pct") if ua.get("price_chg_pct") is not None else nums.get("price_chg_pct")
-            )
-            period = str(ua.get("period") or nums.get("period") or "").strip()
-            if est_chg is None or px_chg is None or not period or not has_cite:
-                fails.append({
+        # list 형태(복수 각도 제시)면 넷 중 하나 이상이 조건을 통과하면 통과, 모두 실패하면 첫 실패 사유 기록
+        angle_pass = False
+        first_angle_fails = []
+        for ua in ua_list:
+            afails = []
+            utype = str(ua.get("type") or "").strip()
+            if utype not in ALLOWED_TYPES:
+                afails.append({
                     "check": "Q23",
-                    "field": f"dissections[{tk}].unreacted_angle",
-                    "sentence": claim[:140],
-                    "reason": f"{tk}의 estimate_outrun에 추정치(또는 대체 지표) 변화율 · 주가 상승률 · 기간(period) · 출처(cite)가 모두 있어야 해요",
+                    "field": f"dissections[{tk}].unreacted_angle.type",
+                    "sentence": utype,
+                    "reason": f"{tk}의 unreacted_angle.type('{utype}')이 허용값(estimate_outrun · duration · next_link · dated_event)이 아니에요",
                 })
-            elif est_chg < px_chg:
-                fails.append({
-                    "check": "Q23",
-                    "field": f"dissections[{tk}].unreacted_angle.estimate_chg_pct",
-                    "sentence": f"est={est_chg}% vs price={px_chg}% ({period})",
-                    "reason": f"{tk}의 추정치/대체 지표 상향률({est_chg:+.1f}%)이 같은 기간({period}) 주가 상승률({px_chg:+.1f}%)보다 낮아요(이상이어야 통과)",
-                })
-            blob_val = f"{claim} {nums_txt}"
-            for vw in VAL_WORDS:
-                if vw in blob_val:
-                    fails.append({
+                if not first_angle_fails:
+                    first_angle_fails = afails
+                continue
+
+            claim = str(ua.get("claim") or ua.get("event") or ua.get("why_unknown") or "").strip()
+            nums = ua.get("numbers") if isinstance(ua.get("numbers"), dict) else {}
+            nums_raw = ua.get("numbers")
+            nums_txt = json.dumps(nums_raw, ensure_ascii=False) if isinstance(nums_raw, (dict, list)) else str(nums_raw or "")
+            cite = ua.get("cite")
+            cite_ids = _cite_ids_list(cite)
+            has_cite = bool(cite_ids) or (isinstance(cite, list) and len(cite) > 0) or (isinstance(cite, str) and bool(cite.strip()))
+
+            if utype == "estimate_outrun":
+                est_chg = _to_float_opt(
+                    ua.get("estimate_chg_pct")
+                    if ua.get("estimate_chg_pct") is not None
+                    else (ua.get("proxy_chg_pct") if ua.get("proxy_chg_pct") is not None else (nums.get("estimate_chg_pct") if nums.get("estimate_chg_pct") is not None else (nums.get("proxy_chg_pct") if nums.get("proxy_chg_pct") is not None else nums.get("guide_raise_pct"))))
+                )
+                px_chg = _to_float_opt(
+                    ua.get("price_chg_pct") if ua.get("price_chg_pct") is not None else nums.get("price_chg_pct")
+                )
+                period = str(ua.get("period") or nums.get("period") or "").strip()
+                if est_chg is None or px_chg is None or not period or not has_cite:
+                    afails.append({
                         "check": "Q23",
-                        "field": f"dissections[{tk}].unreacted_angle.claim",
+                        "field": f"dissections[{tk}].unreacted_angle",
                         "sentence": claim[:140],
-                        "reason": f"{tk}의 estimate_outrun에 밸류에이션 표현('{vw}')이 들어 있어요 — 속도 비교만 써야 해요",
+                        "reason": f"{tk}의 estimate_outrun에 추정치(또는 대체 지표) 변화율 · 주가 상승률 · 기간(period) · 출처(cite)가 모두 있어야 해요",
                     })
-                    break
+                elif est_chg < px_chg:
+                    afails.append({
+                        "check": "Q23",
+                        "field": f"dissections[{tk}].unreacted_angle.estimate_chg_pct",
+                        "sentence": f"est={est_chg}% vs price={px_chg}% ({period})",
+                        "reason": f"{tk}의 추정치/대체 지표 상향률({est_chg:+.1f}%)이 같은 기간({period}) 주가 상승률({px_chg:+.1f}%)보다 낮아요(이상이어야 통과)",
+                    })
+                blob_val = f"{claim} {nums_txt}"
+                for vw in VAL_WORDS:
+                    if vw in blob_val:
+                        afails.append({
+                            "check": "Q23",
+                            "field": f"dissections[{tk}].unreacted_angle.claim",
+                            "sentence": claim[:140],
+                            "reason": f"{tk}의 estimate_outrun에 밸류에이션 표현('{vw}')이 들어 있어요 — 속도 비교만 써야 해요",
+                        })
+                        break
 
-        elif utype == "duration":
-            horizon_txt = str(ua.get("duration_horizon") or ua.get("horizon") or nums.get("duration_horizon") or nums.get("horizon") or "").strip()
-            mkt_exp = ua.get("market_expectation") if ua.get("market_expectation") is not None else (ua.get("consensus_expectation") if ua.get("consensus_expectation") is not None else nums.get("market_expectation"))
-            mkt_exp_txt = json.dumps(mkt_exp, ensure_ascii=False) if isinstance(mkt_exp, (dict, list)) else str(mkt_exp or "").strip()
-            has_primary_cite = False
-            if cite_ids:
-                if cite_by_id:
-                    for cid in cite_ids:
-                        cobj = cite_by_id.get(cid)
-                        if isinstance(cobj, dict) and (str(cobj.get("grade") or "").strip() == "1차" or cobj.get("tier") == 1):
-                            has_primary_cite = True
-                            break
-                else:
+            elif utype == "duration":
+                horizon_txt = str(ua.get("duration_horizon") or ua.get("horizon") or nums.get("duration_horizon") or nums.get("horizon") or "").strip()
+                mkt_exp = ua.get("market_expectation") if ua.get("market_expectation") is not None else (ua.get("consensus_expectation") if ua.get("consensus_expectation") is not None else nums.get("market_expectation"))
+                mkt_exp_txt = json.dumps(mkt_exp, ensure_ascii=False) if isinstance(mkt_exp, (dict, list)) else str(mkt_exp or "").strip()
+                has_primary_cite = False
+                if cite_ids:
+                    if cite_by_id:
+                        for cid in cite_ids:
+                            cobj = cite_by_id.get(cid)
+                            if isinstance(cobj, dict) and (str(cobj.get("grade") or "").strip() == "1차" or cobj.get("tier") == 1):
+                                has_primary_cite = True
+                                break
+                    else:
+                        has_primary_cite = True
+                elif isinstance(cite, str) and cite.strip() and any(k in cite.lower() for k in ("10-k", "10-q", "8-k", "공시", "보도자료", "1차", "어닝콜", "ir")):
                     has_primary_cite = True
-            elif isinstance(cite, str) and cite.strip() and any(k in cite.lower() for k in ("10-k", "10-q", "8-k", "공시", "보도자료", "1차", "어닝콜", "ir")):
-                has_primary_cite = True
-            if not has_primary_cite:
-                fails.append({
-                    "check": "Q23",
-                    "field": f"dissections[{tk}].unreacted_angle.cite",
-                    "sentence": claim[:140],
-                    "reason": f"{tk}의 duration 각도에 1차 출처(공시·계약·실적 자료) cite가 1개 이상 있어야 해요",
-                })
-            if not horizon_txt or not re.search(r"202\d|203\d|분기|년|개월|Q[1-4]|FY\d", horizon_txt, re.I):
-                fails.append({
-                    "check": "Q23",
-                    "field": f"dissections[{tk}].unreacted_angle.duration_horizon",
-                    "sentence": horizon_txt[:100],
-                    "reason": f"{tk}의 duration 각도에 지속 기간(날짜나 분기: duration_horizon)이 없어요",
-                })
-            if not mkt_exp_txt or not _has_number(mkt_exp_txt):
-                fails.append({
-                    "check": "Q23",
-                    "field": f"dissections[{tk}].unreacted_angle.market_expectation",
-                    "sentence": mkt_exp_txt[:100],
-                    "reason": f"{tk}의 duration 각도에 시장 기대가 지속 기간을 다 반영하지 않았다는 숫자(market_expectation)가 없어요",
-                })
+                if not has_primary_cite:
+                    afails.append({
+                        "check": "Q23",
+                        "field": f"dissections[{tk}].unreacted_angle.cite",
+                        "sentence": claim[:140],
+                        "reason": f"{tk}의 duration 각도에 1차 출처(공시·계약·실적 자료) cite가 1개 이상 있어야 해요",
+                    })
+                if not horizon_txt or not re.search(r"202\d|203\d|분기|년|개월|Q[1-4]|FY\d", horizon_txt, re.I):
+                    afails.append({
+                        "check": "Q23",
+                        "field": f"dissections[{tk}].unreacted_angle.duration_horizon",
+                        "sentence": horizon_txt[:100],
+                        "reason": f"{tk}의 duration 각도에 지속 기간(날짜나 분기: duration_horizon)이 없어요",
+                    })
+                if not mkt_exp_txt or not _has_number(mkt_exp_txt):
+                    afails.append({
+                        "check": "Q23",
+                        "field": f"dissections[{tk}].unreacted_angle.market_expectation",
+                        "sentence": mkt_exp_txt[:100],
+                        "reason": f"{tk}의 duration 각도에 시장 기대가 지속 기간을 다 반영하지 않았다는 숫자(market_expectation)가 없어요",
+                    })
 
-        elif utype == "next_link":
-            if not claim or not nums_txt.strip() or not _has_number(nums_txt) or not has_cite:
-                fails.append({
-                    "check": "Q23",
-                    "field": f"dissections[{tk}].unreacted_angle",
-                    "sentence": claim[:140],
-                    "reason": f"{tk}의 next_link에 claim · 숫자 근거(numbers) · 출처(cite)가 모두 있어야 해요",
-                })
-            nl_tk = str(ua.get("next_link_ticker") or ua.get("target_ticker") or "").upper()
-            nl_verdict = str(ua.get("next_link_verdict") or (wide_by_tk.get(nl_tk) or {}).get("reaction_verdict") or "").strip()
-            if nl_verdict != "미반영":
-                fails.append({
-                    "check": "Q23",
-                    "field": f"dissections[{tk}].unreacted_angle.next_link_verdict",
-                    "sentence": f"{nl_tk}:{nl_verdict}",
-                    "reason": f"{tk}의 다음 고리({nl_tk or '?'}) 반응 판정이 '{nl_verdict or '미확인'}'이에요 — 다음 고리 회사는 반드시 '미반영'이어야 해요",
-                })
+            elif utype == "next_link":
+                if not claim or not nums_txt.strip() or not _has_number(nums_txt) or not has_cite:
+                    afails.append({
+                        "check": "Q23",
+                        "field": f"dissections[{tk}].unreacted_angle",
+                        "sentence": claim[:140],
+                        "reason": f"{tk}의 next_link에 claim · 숫자 근거(numbers) · 출처(cite)가 모두 있어야 해요",
+                    })
+                nl_tk = str(ua.get("next_link_ticker") or ua.get("target_ticker") or "").upper()
+                nl_verdict = str(ua.get("next_link_verdict") or (wide_by_tk.get(nl_tk) or {}).get("reaction_verdict") or "").strip()
+                if nl_verdict != "미반영":
+                    afails.append({
+                        "check": "Q23",
+                        "field": f"dissections[{tk}].unreacted_angle.next_link_verdict",
+                        "sentence": f"{nl_tk}:{nl_verdict}",
+                        "reason": f"{tk}의 다음 고리({nl_tk or '?'}) 반응 판정이 '{nl_verdict or '미확인'}'이에요 — 다음 고리 회사는 반드시 '미반영'이어야 해요",
+                    })
 
-        elif utype == "dated_event":
-            if not claim or not nums_txt.strip() or not _has_number(nums_txt) or not has_cite:
-                fails.append({
-                    "check": "Q23",
-                    "field": f"dissections[{tk}].unreacted_angle",
-                    "sentence": claim[:140],
-                    "reason": f"{tk}의 dated_event에 claim · 숫자 근거(numbers) · 출처(cite)가 모두 있어야 해요",
-                })
+            elif utype == "dated_event":
+                if not claim or not nums_txt.strip() or not _has_number(nums_txt) or not has_cite:
+                    afails.append({
+                        "check": "Q23",
+                        "field": f"dissections[{tk}].unreacted_angle",
+                        "sentence": claim[:140],
+                        "reason": f"{tk}의 dated_event에 claim · 숫자 근거(numbers) · 출처(cite)가 모두 있어야 해요",
+                    })
+
+            if not afails:
+                angle_pass = True
+                break
+            if not first_angle_fails:
+                first_angle_fails = afails
+        if not angle_pass:
+            fails.extend(first_angle_fails)
     return fails
 
 

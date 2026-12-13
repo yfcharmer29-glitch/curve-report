@@ -1,0 +1,1964 @@
+{
+  "asof": "2026-12-11",
+  "definition": {
+    "window": "최근 120개 완성월 (10년, FRED 월말 DGS2 · BAA10Y 변화 + PAYEMS·UNRATE 병기; FRED 공개 CSV에서 BAMLH0A0HYM2는 최근 3년으로 제한되어 10년 단일 기준으로 BAA10Y 사용)",
+    "credit_series": "BAA10Y",
+    "credit_series_note": "FRED 공개 CSV의 BAMLH0A0HYM2는 ICE 라이선스로 최근 3년만 제공돼 10년 갈래 민감도는 FRED 순수 신용 가산금리 BAA10Y(무디스 Baa − 10Y 국채)를 단일 기준으로 사용해요(실시간 킬·승격 조건은 계속 BAMLH0A0HYM2 유지).",
+    "rules": {
+      "BASE": "월간 2년물 변화 >= 0bp AND 신용 가산금리(BAA10Y) 변화 <= 0bp (금리 상승·유지 + 신용 안정)",
+      "STRESS": "월간 2년물 변화 >= 0bp AND 신용 가산금리(BAA10Y) 변화 > 0bp (금리 상승·유지 + 신용 확대)",
+      "PIVOT": "월간 2년물 변화 < 0bp AND 신용 가산금리(BAA10Y) 변화 <= 0bp (금리 하락 + 신용 안정)",
+      "SLOWDOWN": "월간 2년물 변화 < 0bp AND 신용 가산금리(BAA10Y) 변화 > 0bp (금리 하락 + 신용 확대)"
+    },
+    "sign_rule": "월평균 SPY 대비 초과수익(mean)이 표준오차(SE = sd/√n)의 1배를 넘으면 '+'(mean > SE) 또는 '-'(mean < -SE), 그 이내(|mean| <= SE)면 '0'. 표본 6달 미만 → '표본 부족'."
+  },
+  "window_months": 120,
+  "range": [
+    "2016-12",
+    "2026-11"
+  ],
+  "regime_counts": {
+    "BASE": 50,
+    "PIVOT": 20,
+    "SLOWDOWN": 30,
+    "STRESS": 20
+  },
+  "spy_2y_ret": 27.51,
+  "summary": {
+    "total_tickers": 43,
+    "valid_sample_tickers": 39,
+    "no_negative_count": 24,
+    "veto_count": 15,
+    "veto_tickers": [
+      "META",
+      "BRK.B",
+      "WMT",
+      "JPM",
+      "TTMI",
+      "AUR",
+      "APD",
+      "ABNB",
+      "XP",
+      "SSRM",
+      "ZM",
+      "PG",
+      "JEF",
+      "BA",
+      "VRTX"
+    ],
+    "pass_3plus_count": 33,
+    "pass_no_negative_tickers": [
+      "AAPL",
+      "MSFT",
+      "GOOGL",
+      "NVDA",
+      "AMZN",
+      "AVGO",
+      "TSLA",
+      "LLY",
+      "MU",
+      "PANW",
+      "IBKR",
+      "ETN",
+      "FTNT",
+      "STRL",
+      "ROIV",
+      "UBER",
+      "JXN",
+      "PWR",
+      "CRWD",
+      "CRDO",
+      "KYMR",
+      "LITE",
+      "ISRG",
+      "NFLX"
+    ]
+  },
+  "items": {
+    "AAPL": {
+      "ticker": "AAPL",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": 0.02,
+          "se_pp": 0.78,
+          "t_stat": 0.03,
+          "sign": "0",
+          "months": 50,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": 1.64,
+          "se_pp": 1.17,
+          "t_stat": 1.4,
+          "sign": "+",
+          "months": 20,
+          "status": "ok"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": 1.82,
+          "se_pp": 1.37,
+          "t_stat": 1.33,
+          "sign": "+",
+          "months": 30,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": 3.25,
+          "se_pp": 1.09,
+          "t_stat": 2.99,
+          "sign": "+",
+          "months": 20,
+          "status": "ok"
+        }
+      },
+      "valid_regimes": 4,
+      "non_negative_count": 4,
+      "negative_regimes": [],
+      "path_veto": false,
+      "path_independent_ok": true,
+      "ex_spy_2y": 14.99
+    },
+    "MSFT": {
+      "ticker": "MSFT",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": 0.62,
+          "se_pp": 0.71,
+          "t_stat": 0.87,
+          "sign": "0",
+          "months": 50,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": 0.42,
+          "se_pp": 0.75,
+          "t_stat": 0.56,
+          "sign": "0",
+          "months": 20,
+          "status": "ok"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": 0.93,
+          "se_pp": 0.87,
+          "t_stat": 1.06,
+          "sign": "+",
+          "months": 30,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": 1.61,
+          "se_pp": 1.48,
+          "t_stat": 1.09,
+          "sign": "+",
+          "months": 20,
+          "status": "ok"
+        }
+      },
+      "valid_regimes": 4,
+      "non_negative_count": 4,
+      "negative_regimes": [],
+      "path_veto": false,
+      "path_independent_ok": true,
+      "ex_spy_2y": -10.11
+    },
+    "GOOGL": {
+      "ticker": "GOOGL",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": 1.46,
+          "se_pp": 0.93,
+          "t_stat": 1.57,
+          "sign": "+",
+          "months": 50,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": 0.06,
+          "se_pp": 0.86,
+          "t_stat": 0.07,
+          "sign": "0",
+          "months": 20,
+          "status": "ok"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": 0.18,
+          "se_pp": 1.26,
+          "t_stat": 0.14,
+          "sign": "0",
+          "months": 30,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": 0.75,
+          "se_pp": 1.42,
+          "t_stat": 0.53,
+          "sign": "0",
+          "months": 20,
+          "status": "ok"
+        }
+      },
+      "valid_regimes": 4,
+      "non_negative_count": 4,
+      "negative_regimes": [],
+      "path_veto": false,
+      "path_independent_ok": true,
+      "ex_spy_2y": 29.33
+    },
+    "NVDA": {
+      "ticker": "NVDA",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": 4.78,
+          "se_pp": 1.42,
+          "t_stat": 3.36,
+          "sign": "+",
+          "months": 50,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": 6.59,
+          "se_pp": 1.95,
+          "t_stat": 3.37,
+          "sign": "+",
+          "months": 20,
+          "status": "ok"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": 1.34,
+          "se_pp": 2.07,
+          "t_stat": 0.65,
+          "sign": "0",
+          "months": 30,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": -1.16,
+          "se_pp": 3.47,
+          "t_stat": -0.34,
+          "sign": "0",
+          "months": 20,
+          "status": "ok"
+        }
+      },
+      "valid_regimes": 4,
+      "non_negative_count": 4,
+      "negative_regimes": [],
+      "path_veto": false,
+      "path_independent_ok": true,
+      "ex_spy_2y": -13.62
+    },
+    "AMZN": {
+      "ticker": "AMZN",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": 0.51,
+          "se_pp": 0.88,
+          "t_stat": 0.57,
+          "sign": "0",
+          "months": 50,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": 2.19,
+          "se_pp": 1.42,
+          "t_stat": 1.54,
+          "sign": "+",
+          "months": 20,
+          "status": "ok"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": 0.14,
+          "se_pp": 1.3,
+          "t_stat": 0.11,
+          "sign": "0",
+          "months": 30,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": 0.98,
+          "se_pp": 2.06,
+          "t_stat": 0.47,
+          "sign": "0",
+          "months": 20,
+          "status": "ok"
+        }
+      },
+      "valid_regimes": 4,
+      "non_negative_count": 4,
+      "negative_regimes": [],
+      "path_veto": false,
+      "path_independent_ok": true,
+      "ex_spy_2y": -9.57
+    },
+    "SPCX": {
+      "ticker": "SPCX",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": 17.62,
+          "se_pp": 12.3,
+          "t_stat": 1.43,
+          "sign": "표본 부족",
+          "months": 2,
+          "status": "표본 부족"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": null,
+          "se_pp": null,
+          "t_stat": null,
+          "sign": "표본 부족",
+          "months": 0,
+          "status": "표본 부족"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": -9.79,
+          "se_pp": null,
+          "t_stat": null,
+          "sign": "표본 부족",
+          "months": 1,
+          "status": "표본 부족"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": 5.39,
+          "se_pp": null,
+          "t_stat": null,
+          "sign": "표본 부족",
+          "months": 1,
+          "status": "표본 부족"
+        }
+      },
+      "valid_regimes": 0,
+      "non_negative_count": 0,
+      "negative_regimes": [],
+      "path_veto": false,
+      "path_independent_ok": false,
+      "ex_spy_2y": null
+    },
+    "META": {
+      "ticker": "META",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": 1.47,
+          "se_pp": 1.13,
+          "t_stat": 1.29,
+          "sign": "+",
+          "months": 50,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": 5.98,
+          "se_pp": 1.79,
+          "t_stat": 3.35,
+          "sign": "+",
+          "months": 20,
+          "status": "ok"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": -0.97,
+          "se_pp": 1.29,
+          "t_stat": -0.75,
+          "sign": "0",
+          "months": 30,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": -3.76,
+          "se_pp": 2.72,
+          "t_stat": -1.39,
+          "sign": "-",
+          "months": 20,
+          "status": "ok"
+        }
+      },
+      "valid_regimes": 4,
+      "non_negative_count": 3,
+      "negative_regimes": [
+        "STRESS"
+      ],
+      "path_veto": true,
+      "path_independent_ok": false,
+      "ex_spy_2y": -18.7
+    },
+    "AVGO": {
+      "ticker": "AVGO",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": 1.55,
+          "se_pp": 1.36,
+          "t_stat": 1.14,
+          "sign": "+",
+          "months": 50,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": 2.85,
+          "se_pp": 1.46,
+          "t_stat": 1.96,
+          "sign": "+",
+          "months": 20,
+          "status": "ok"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": 1.41,
+          "se_pp": 1.41,
+          "t_stat": 1.0,
+          "sign": "0",
+          "months": 30,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": 2.75,
+          "se_pp": 1.81,
+          "t_stat": 1.52,
+          "sign": "+",
+          "months": 20,
+          "status": "ok"
+        }
+      },
+      "valid_regimes": 4,
+      "non_negative_count": 4,
+      "negative_regimes": [],
+      "path_veto": false,
+      "path_independent_ok": true,
+      "ex_spy_2y": 14.41
+    },
+    "ANT": {
+      "ticker": "ANT",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": null,
+          "se_pp": null,
+          "t_stat": null,
+          "sign": "표본 부족",
+          "months": 0,
+          "status": "표본 부족"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": null,
+          "se_pp": null,
+          "t_stat": null,
+          "sign": "표본 부족",
+          "months": 0,
+          "status": "표본 부족"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": null,
+          "se_pp": null,
+          "t_stat": null,
+          "sign": "표본 부족",
+          "months": 0,
+          "status": "표본 부족"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": null,
+          "se_pp": null,
+          "t_stat": null,
+          "sign": "표본 부족",
+          "months": 0,
+          "status": "표본 부족"
+        }
+      },
+      "valid_regimes": 0,
+      "non_negative_count": 0,
+      "negative_regimes": [],
+      "path_veto": false,
+      "path_independent_ok": false,
+      "ex_spy_2y": null
+    },
+    "TSLA": {
+      "ticker": "TSLA",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": 2.98,
+          "se_pp": 2.02,
+          "t_stat": 1.48,
+          "sign": "+",
+          "months": 50,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": 8.85,
+          "se_pp": 4.41,
+          "t_stat": 2.01,
+          "sign": "+",
+          "months": 20,
+          "status": "ok"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": -0.0,
+          "se_pp": 2.73,
+          "t_stat": -0.0,
+          "sign": "0",
+          "months": 30,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": 3.14,
+          "se_pp": 4.86,
+          "t_stat": 0.65,
+          "sign": "0",
+          "months": 20,
+          "status": "ok"
+        }
+      },
+      "valid_regimes": 4,
+      "non_negative_count": 4,
+      "negative_regimes": [],
+      "path_veto": false,
+      "path_independent_ok": true,
+      "ex_spy_2y": -25.06
+    },
+    "LLY": {
+      "ticker": "LLY",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": -0.51,
+          "se_pp": 1.07,
+          "t_stat": -0.48,
+          "sign": "0",
+          "months": 50,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": -0.95,
+          "se_pp": 2.16,
+          "t_stat": -0.44,
+          "sign": "0",
+          "months": 20,
+          "status": "ok"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": 6.31,
+          "se_pp": 1.66,
+          "t_stat": 3.8,
+          "sign": "+",
+          "months": 30,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": 3.46,
+          "se_pp": 1.45,
+          "t_stat": 2.39,
+          "sign": "+",
+          "months": 20,
+          "status": "ok"
+        }
+      },
+      "valid_regimes": 4,
+      "non_negative_count": 4,
+      "negative_regimes": [],
+      "path_veto": false,
+      "path_independent_ok": true,
+      "ex_spy_2y": 55.55
+    },
+    "BRK.B": {
+      "ticker": "BRK.B",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": -0.84,
+          "se_pp": 0.54,
+          "t_stat": -1.54,
+          "sign": "-",
+          "months": 50,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": -2.12,
+          "se_pp": 0.94,
+          "t_stat": -2.26,
+          "sign": "-",
+          "months": 20,
+          "status": "ok"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": 2.17,
+          "se_pp": 0.76,
+          "t_stat": 2.84,
+          "sign": "+",
+          "months": 30,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": 0.85,
+          "se_pp": 1.01,
+          "t_stat": 0.84,
+          "sign": "0",
+          "months": 20,
+          "status": "ok"
+        }
+      },
+      "valid_regimes": 4,
+      "non_negative_count": 2,
+      "negative_regimes": [
+        "BASE",
+        "PIVOT"
+      ],
+      "path_veto": true,
+      "path_independent_ok": false,
+      "ex_spy_2y": -0.85
+    },
+    "WMT": {
+      "ticker": "WMT",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": -0.16,
+          "se_pp": 0.62,
+          "t_stat": -0.25,
+          "sign": "0",
+          "months": 50,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": -2.17,
+          "se_pp": 1.07,
+          "t_stat": -2.02,
+          "sign": "-",
+          "months": 20,
+          "status": "ok"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": 2.55,
+          "se_pp": 1.34,
+          "t_stat": 1.9,
+          "sign": "+",
+          "months": 30,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": 1.77,
+          "se_pp": 1.3,
+          "t_stat": 1.36,
+          "sign": "+",
+          "months": 20,
+          "status": "ok"
+        }
+      },
+      "valid_regimes": 4,
+      "non_negative_count": 3,
+      "negative_regimes": [
+        "PIVOT"
+      ],
+      "path_veto": true,
+      "path_independent_ok": false,
+      "ex_spy_2y": 18.71
+    },
+    "MU": {
+      "ticker": "MU",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": 4.65,
+          "se_pp": 2.54,
+          "t_stat": 1.83,
+          "sign": "+",
+          "months": 50,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": 6.65,
+          "se_pp": 2.18,
+          "t_stat": 3.06,
+          "sign": "+",
+          "months": 20,
+          "status": "ok"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": -0.63,
+          "se_pp": 1.68,
+          "t_stat": -0.37,
+          "sign": "0",
+          "months": 30,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": 0.41,
+          "se_pp": 3.46,
+          "t_stat": 0.12,
+          "sign": "0",
+          "months": 20,
+          "status": "ok"
+        }
+      },
+      "valid_regimes": 4,
+      "non_negative_count": 4,
+      "negative_regimes": [],
+      "path_veto": false,
+      "path_independent_ok": true,
+      "ex_spy_2y": 696.19
+    },
+    "JPM": {
+      "ticker": "JPM",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": 1.53,
+          "se_pp": 0.72,
+          "t_stat": 2.11,
+          "sign": "+",
+          "months": 50,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": 1.03,
+          "se_pp": 0.92,
+          "t_stat": 1.12,
+          "sign": "+",
+          "months": 20,
+          "status": "ok"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": -1.25,
+          "se_pp": 0.91,
+          "t_stat": -1.37,
+          "sign": "-",
+          "months": 30,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": -0.67,
+          "se_pp": 1.07,
+          "t_stat": -0.62,
+          "sign": "0",
+          "months": 20,
+          "status": "ok"
+        }
+      },
+      "valid_regimes": 4,
+      "non_negative_count": 3,
+      "negative_regimes": [
+        "SLOWDOWN"
+      ],
+      "path_veto": true,
+      "path_independent_ok": false,
+      "ex_spy_2y": 12.44
+    },
+    "GEV": {
+      "ticker": "GEV",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": 7.58,
+          "se_pp": 3.5,
+          "t_stat": 2.17,
+          "sign": "+",
+          "months": 13,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": 12.1,
+          "se_pp": 6.35,
+          "t_stat": 1.9,
+          "sign": "표본 부족",
+          "months": 3,
+          "status": "표본 부족"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": 3.57,
+          "se_pp": 3.27,
+          "t_stat": 1.09,
+          "sign": "+",
+          "months": 12,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": -9.81,
+          "se_pp": 2.97,
+          "t_stat": -3.3,
+          "sign": "표본 부족",
+          "months": 3,
+          "status": "표본 부족"
+        }
+      },
+      "valid_regimes": 2,
+      "non_negative_count": 2,
+      "negative_regimes": [],
+      "path_veto": false,
+      "path_independent_ok": false,
+      "ex_spy_2y": 109.44
+    },
+    "PANW": {
+      "ticker": "PANW",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": 3.3,
+          "se_pp": 1.64,
+          "t_stat": 2.02,
+          "sign": "+",
+          "months": 50,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": 2.39,
+          "se_pp": 1.98,
+          "t_stat": 1.21,
+          "sign": "+",
+          "months": 20,
+          "status": "ok"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": -0.83,
+          "se_pp": 1.58,
+          "t_stat": -0.52,
+          "sign": "0",
+          "months": 30,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": 1.49,
+          "se_pp": 2.33,
+          "t_stat": 0.64,
+          "sign": "0",
+          "months": 20,
+          "status": "ok"
+        }
+      },
+      "valid_regimes": 4,
+      "non_negative_count": 4,
+      "negative_regimes": [],
+      "path_veto": false,
+      "path_independent_ok": true,
+      "ex_spy_2y": 94.49
+    },
+    "TTMI": {
+      "ticker": "TTMI",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": 4.2,
+          "se_pp": 1.91,
+          "t_stat": 2.2,
+          "sign": "+",
+          "months": 50,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": 2.85,
+          "se_pp": 2.32,
+          "t_stat": 1.23,
+          "sign": "+",
+          "months": 20,
+          "status": "ok"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": -2.12,
+          "se_pp": 2.06,
+          "t_stat": -1.03,
+          "sign": "-",
+          "months": 30,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": -3.4,
+          "se_pp": 2.73,
+          "t_stat": -1.25,
+          "sign": "-",
+          "months": 20,
+          "status": "ok"
+        }
+      },
+      "valid_regimes": 4,
+      "non_negative_count": 2,
+      "negative_regimes": [
+        "SLOWDOWN",
+        "STRESS"
+      ],
+      "path_veto": true,
+      "path_independent_ok": false,
+      "ex_spy_2y": 143.32
+    },
+    "AUR": {
+      "ticker": "AUR",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": -0.2,
+          "se_pp": 4.88,
+          "t_stat": -0.04,
+          "sign": "0",
+          "months": 26,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": 16.04,
+          "se_pp": 13.04,
+          "t_stat": 1.23,
+          "sign": "+",
+          "months": 9,
+          "status": "ok"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": 0.99,
+          "se_pp": 4.38,
+          "t_stat": 0.23,
+          "sign": "0",
+          "months": 17,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": -8.12,
+          "se_pp": 6.01,
+          "t_stat": -1.35,
+          "sign": "-",
+          "months": 13,
+          "status": "ok"
+        }
+      },
+      "valid_regimes": 4,
+      "non_negative_count": 3,
+      "negative_regimes": [
+        "STRESS"
+      ],
+      "path_veto": true,
+      "path_independent_ok": false,
+      "ex_spy_2y": -61.48
+    },
+    "IBKR": {
+      "ticker": "IBKR",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": 2.89,
+          "se_pp": 1.07,
+          "t_stat": 2.7,
+          "sign": "+",
+          "months": 50,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": -0.83,
+          "se_pp": 2.16,
+          "t_stat": -0.38,
+          "sign": "0",
+          "months": 20,
+          "status": "ok"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": -0.68,
+          "se_pp": 1.47,
+          "t_stat": -0.46,
+          "sign": "0",
+          "months": 30,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": 0.83,
+          "se_pp": 1.61,
+          "t_stat": 0.52,
+          "sign": "0",
+          "months": 20,
+          "status": "ok"
+        }
+      },
+      "valid_regimes": 4,
+      "non_negative_count": 4,
+      "negative_regimes": [],
+      "path_veto": false,
+      "path_independent_ok": true,
+      "ex_spy_2y": 52.95
+    },
+    "APD": {
+      "ticker": "APD",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": -0.88,
+          "se_pp": 0.87,
+          "t_stat": -1.0,
+          "sign": "-",
+          "months": 50,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": -0.21,
+          "se_pp": 1.54,
+          "t_stat": -0.14,
+          "sign": "0",
+          "months": 20,
+          "status": "ok"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": 1.98,
+          "se_pp": 0.98,
+          "t_stat": 2.02,
+          "sign": "+",
+          "months": 30,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": -1.47,
+          "se_pp": 1.18,
+          "t_stat": -1.25,
+          "sign": "-",
+          "months": 20,
+          "status": "ok"
+        }
+      },
+      "valid_regimes": 4,
+      "non_negative_count": 2,
+      "negative_regimes": [
+        "BASE",
+        "STRESS"
+      ],
+      "path_veto": true,
+      "path_independent_ok": false,
+      "ex_spy_2y": -12.01
+    },
+    "ABNB": {
+      "ticker": "ABNB",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": 2.32,
+          "se_pp": 1.71,
+          "t_stat": 1.36,
+          "sign": "+",
+          "months": 30,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": 1.01,
+          "se_pp": 3.26,
+          "t_stat": 0.31,
+          "sign": "0",
+          "months": 9,
+          "status": "ok"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": -5.13,
+          "se_pp": 2.34,
+          "t_stat": -2.2,
+          "sign": "-",
+          "months": 18,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": -2.52,
+          "se_pp": 2.19,
+          "t_stat": -1.15,
+          "sign": "-",
+          "months": 13,
+          "status": "ok"
+        }
+      },
+      "valid_regimes": 4,
+      "non_negative_count": 2,
+      "negative_regimes": [
+        "SLOWDOWN",
+        "STRESS"
+      ],
+      "path_veto": true,
+      "path_independent_ok": false,
+      "ex_spy_2y": 8.03
+    },
+    "XP": {
+      "ticker": "XP",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": -2.58,
+          "se_pp": 2.56,
+          "t_stat": -1.01,
+          "sign": "-",
+          "months": 33,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": 3.63,
+          "se_pp": 3.44,
+          "t_stat": 1.05,
+          "sign": "+",
+          "months": 14,
+          "status": "ok"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": -2.67,
+          "se_pp": 2.85,
+          "t_stat": -0.94,
+          "sign": "0",
+          "months": 21,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": 1.06,
+          "se_pp": 3.59,
+          "t_stat": 0.3,
+          "sign": "0",
+          "months": 14,
+          "status": "ok"
+        }
+      },
+      "valid_regimes": 4,
+      "non_negative_count": 3,
+      "negative_regimes": [
+        "BASE"
+      ],
+      "path_veto": true,
+      "path_independent_ok": false,
+      "ex_spy_2y": 22.47
+    },
+    "ETN": {
+      "ticker": "ETN",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": 1.32,
+          "se_pp": 0.76,
+          "t_stat": 1.74,
+          "sign": "+",
+          "months": 50,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": 1.19,
+          "se_pp": 0.88,
+          "t_stat": 1.36,
+          "sign": "+",
+          "months": 20,
+          "status": "ok"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": -0.98,
+          "se_pp": 1.17,
+          "t_stat": -0.84,
+          "sign": "0",
+          "months": 30,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": 0.26,
+          "se_pp": 0.95,
+          "t_stat": 0.28,
+          "sign": "0",
+          "months": 20,
+          "status": "ok"
+        }
+      },
+      "valid_regimes": 4,
+      "non_negative_count": 4,
+      "negative_regimes": [],
+      "path_veto": false,
+      "path_independent_ok": true,
+      "ex_spy_2y": -25.5
+    },
+    "FTNT": {
+      "ticker": "FTNT",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": 3.52,
+          "se_pp": 1.51,
+          "t_stat": 2.33,
+          "sign": "+",
+          "months": 50,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": 0.76,
+          "se_pp": 2.19,
+          "t_stat": 0.35,
+          "sign": "0",
+          "months": 20,
+          "status": "ok"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": -0.06,
+          "se_pp": 2.33,
+          "t_stat": -0.03,
+          "sign": "0",
+          "months": 30,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": 2.99,
+          "se_pp": 1.75,
+          "t_stat": 1.72,
+          "sign": "+",
+          "months": 20,
+          "status": "ok"
+        }
+      },
+      "valid_regimes": 4,
+      "non_negative_count": 4,
+      "negative_regimes": [],
+      "path_veto": false,
+      "path_independent_ok": true,
+      "ex_spy_2y": 25.35
+    },
+    "STRL": {
+      "ticker": "STRL",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": 3.9,
+          "se_pp": 2.12,
+          "t_stat": 1.84,
+          "sign": "+",
+          "months": 50,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": 5.79,
+          "se_pp": 3.11,
+          "t_stat": 1.86,
+          "sign": "+",
+          "months": 20,
+          "status": "ok"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": 0.35,
+          "se_pp": 2.7,
+          "t_stat": 0.13,
+          "sign": "0",
+          "months": 30,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": 1.53,
+          "se_pp": 3.14,
+          "t_stat": 0.49,
+          "sign": "0",
+          "months": 20,
+          "status": "ok"
+        }
+      },
+      "valid_regimes": 4,
+      "non_negative_count": 4,
+      "negative_regimes": [],
+      "path_veto": false,
+      "path_independent_ok": true,
+      "ex_spy_2y": 39.83
+    },
+    "ROIV": {
+      "ticker": "ROIV",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": 1.14,
+          "se_pp": 2.63,
+          "t_stat": 0.43,
+          "sign": "0",
+          "months": 30,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": 0.84,
+          "se_pp": 2.84,
+          "t_stat": 0.3,
+          "sign": "0",
+          "months": 9,
+          "status": "ok"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": 2.21,
+          "se_pp": 2.8,
+          "t_stat": 0.79,
+          "sign": "0",
+          "months": 18,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": 5.02,
+          "se_pp": 7.1,
+          "t_stat": 0.71,
+          "sign": "0",
+          "months": 13,
+          "status": "ok"
+        }
+      },
+      "valid_regimes": 4,
+      "non_negative_count": 4,
+      "negative_regimes": [],
+      "path_veto": false,
+      "path_independent_ok": true,
+      "ex_spy_2y": 249.24
+    },
+    "SSRM": {
+      "ticker": "SSRM",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": -2.49,
+          "se_pp": 2.09,
+          "t_stat": -1.19,
+          "sign": "-",
+          "months": 50,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": 2.92,
+          "se_pp": 3.07,
+          "t_stat": 0.95,
+          "sign": "0",
+          "months": 20,
+          "status": "ok"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": 3.9,
+          "se_pp": 3.28,
+          "t_stat": 1.19,
+          "sign": "+",
+          "months": 30,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": 1.58,
+          "se_pp": 2.71,
+          "t_stat": 0.58,
+          "sign": "0",
+          "months": 20,
+          "status": "ok"
+        }
+      },
+      "valid_regimes": 4,
+      "non_negative_count": 3,
+      "negative_regimes": [
+        "BASE"
+      ],
+      "path_veto": true,
+      "path_independent_ok": false,
+      "ex_spy_2y": 225.37
+    },
+    "SNDK": {
+      "ticker": "SNDK",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": 40.95,
+          "se_pp": 14.23,
+          "t_stat": 2.88,
+          "sign": "+",
+          "months": 11,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": 15.19,
+          "se_pp": null,
+          "t_stat": null,
+          "sign": "표본 부족",
+          "months": 1,
+          "status": "표본 부족"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": -4.3,
+          "se_pp": 11.55,
+          "t_stat": -0.37,
+          "sign": "표본 부족",
+          "months": 5,
+          "status": "표본 부족"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": -1.96,
+          "se_pp": 38.77,
+          "t_stat": -0.05,
+          "sign": "표본 부족",
+          "months": 3,
+          "status": "표본 부족"
+        }
+      },
+      "valid_regimes": 1,
+      "non_negative_count": 1,
+      "negative_regimes": [],
+      "path_veto": false,
+      "path_independent_ok": false,
+      "ex_spy_2y": null
+    },
+    "UBER": {
+      "ticker": "UBER",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": -0.71,
+          "se_pp": 1.94,
+          "t_stat": -0.36,
+          "sign": "0",
+          "months": 36,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": 2.5,
+          "se_pp": 2.23,
+          "t_stat": 1.12,
+          "sign": "+",
+          "months": 16,
+          "status": "ok"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": -1.02,
+          "se_pp": 2.52,
+          "t_stat": -0.4,
+          "sign": "0",
+          "months": 23,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": -0.46,
+          "se_pp": 2.15,
+          "t_stat": -0.21,
+          "sign": "0",
+          "months": 14,
+          "status": "ok"
+        }
+      },
+      "valid_regimes": 4,
+      "non_negative_count": 4,
+      "negative_regimes": [],
+      "path_veto": false,
+      "path_independent_ok": true,
+      "ex_spy_2y": -18.36
+    },
+    "JXN": {
+      "ticker": "JXN",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": 2.34,
+          "se_pp": 1.5,
+          "t_stat": 1.56,
+          "sign": "+",
+          "months": 24,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": 5.62,
+          "se_pp": 3.92,
+          "t_stat": 1.43,
+          "sign": "+",
+          "months": 9,
+          "status": "ok"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": -0.18,
+          "se_pp": 2.57,
+          "t_stat": -0.07,
+          "sign": "0",
+          "months": 16,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": 4.81,
+          "se_pp": 4.4,
+          "t_stat": 1.09,
+          "sign": "+",
+          "months": 13,
+          "status": "ok"
+        }
+      },
+      "valid_regimes": 4,
+      "non_negative_count": 4,
+      "negative_regimes": [],
+      "path_veto": false,
+      "path_independent_ok": true,
+      "ex_spy_2y": 33.3
+    },
+    "PWR": {
+      "ticker": "PWR",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": 2.29,
+          "se_pp": 1.2,
+          "t_stat": 1.91,
+          "sign": "+",
+          "months": 50,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": 2.6,
+          "se_pp": 0.99,
+          "t_stat": 2.62,
+          "sign": "+",
+          "months": 20,
+          "status": "ok"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": 0.73,
+          "se_pp": 1.38,
+          "t_stat": 0.53,
+          "sign": "0",
+          "months": 30,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": 0.24,
+          "se_pp": 1.73,
+          "t_stat": 0.14,
+          "sign": "0",
+          "months": 20,
+          "status": "ok"
+        }
+      },
+      "valid_regimes": 4,
+      "non_negative_count": 4,
+      "negative_regimes": [],
+      "path_veto": false,
+      "path_independent_ok": true,
+      "ex_spy_2y": 61.52
+    },
+    "CRWD": {
+      "ticker": "CRWD",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": 4.36,
+          "se_pp": 2.46,
+          "t_stat": 1.77,
+          "sign": "+",
+          "months": 35,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": 1.78,
+          "se_pp": 4.34,
+          "t_stat": 0.41,
+          "sign": "0",
+          "months": 16,
+          "status": "ok"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": 1.34,
+          "se_pp": 3.03,
+          "t_stat": 0.44,
+          "sign": "0",
+          "months": 23,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": 1.52,
+          "se_pp": 3.53,
+          "t_stat": 0.43,
+          "sign": "0",
+          "months": 14,
+          "status": "ok"
+        }
+      },
+      "valid_regimes": 4,
+      "non_negative_count": 4,
+      "negative_regimes": [],
+      "path_veto": false,
+      "path_independent_ok": true,
+      "ex_spy_2y": 147.5
+    },
+    "CRDO": {
+      "ticker": "CRDO",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": 6.47,
+          "se_pp": 5.06,
+          "t_stat": 1.28,
+          "sign": "+",
+          "months": 23,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": 8.56,
+          "se_pp": 6.91,
+          "t_stat": 1.24,
+          "sign": "+",
+          "months": 9,
+          "status": "ok"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": 0.81,
+          "se_pp": 4.76,
+          "t_stat": 0.17,
+          "sign": "0",
+          "months": 16,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": 6.14,
+          "se_pp": 9.67,
+          "t_stat": 0.63,
+          "sign": "0",
+          "months": 9,
+          "status": "ok"
+        }
+      },
+      "valid_regimes": 4,
+      "non_negative_count": 4,
+      "negative_regimes": [],
+      "path_veto": false,
+      "path_independent_ok": true,
+      "ex_spy_2y": 51.67
+    },
+    "KYMR": {
+      "ticker": "KYMR",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": 0.41,
+          "se_pp": 3.21,
+          "t_stat": 0.13,
+          "sign": "0",
+          "months": 32,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": 16.32,
+          "se_pp": 7.91,
+          "t_stat": 2.06,
+          "sign": "+",
+          "months": 11,
+          "status": "ok"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": 1.52,
+          "se_pp": 5.4,
+          "t_stat": 0.28,
+          "sign": "0",
+          "months": 18,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": 2.78,
+          "se_pp": 6.4,
+          "t_stat": 0.43,
+          "sign": "0",
+          "months": 13,
+          "status": "ok"
+        }
+      },
+      "valid_regimes": 4,
+      "non_negative_count": 4,
+      "negative_regimes": [],
+      "path_veto": false,
+      "path_independent_ok": true,
+      "ex_spy_2y": 302.52
+    },
+    "ZM": {
+      "ticker": "ZM",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": -1.66,
+          "se_pp": 1.94,
+          "t_stat": -0.86,
+          "sign": "0",
+          "months": 36,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": -4.57,
+          "se_pp": 3.43,
+          "t_stat": -1.33,
+          "sign": "-",
+          "months": 17,
+          "status": "ok"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": 5.96,
+          "se_pp": 3.89,
+          "t_stat": 1.53,
+          "sign": "+",
+          "months": 23,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": -1.84,
+          "se_pp": 3.29,
+          "t_stat": -0.56,
+          "sign": "0",
+          "months": 14,
+          "status": "ok"
+        }
+      },
+      "valid_regimes": 4,
+      "non_negative_count": 3,
+      "negative_regimes": [
+        "PIVOT"
+      ],
+      "path_veto": true,
+      "path_independent_ok": false,
+      "ex_spy_2y": -19.69
+    },
+    "LITE": {
+      "ticker": "LITE",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": 0.47,
+          "se_pp": 1.64,
+          "t_stat": 0.29,
+          "sign": "0",
+          "months": 50,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": 4.8,
+          "se_pp": 3.29,
+          "t_stat": 1.46,
+          "sign": "+",
+          "months": 20,
+          "status": "ok"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": 4.86,
+          "se_pp": 3.9,
+          "t_stat": 1.25,
+          "sign": "+",
+          "months": 30,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": -0.0,
+          "se_pp": 3.49,
+          "t_stat": -0.0,
+          "sign": "0",
+          "months": 20,
+          "status": "ok"
+        }
+      },
+      "valid_regimes": 4,
+      "non_negative_count": 4,
+      "negative_regimes": [],
+      "path_veto": false,
+      "path_independent_ok": true,
+      "ex_spy_2y": 528.52
+    },
+    "PG": {
+      "ticker": "PG",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": -1.61,
+          "se_pp": 0.64,
+          "t_stat": -2.53,
+          "sign": "-",
+          "months": 50,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": -2.22,
+          "se_pp": 1.16,
+          "t_stat": -1.91,
+          "sign": "-",
+          "months": 20,
+          "status": "ok"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": 1.46,
+          "se_pp": 0.96,
+          "t_stat": 1.52,
+          "sign": "+",
+          "months": 30,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": 2.45,
+          "se_pp": 1.4,
+          "t_stat": 1.75,
+          "sign": "+",
+          "months": 20,
+          "status": "ok"
+        }
+      },
+      "valid_regimes": 4,
+      "non_negative_count": 2,
+      "negative_regimes": [
+        "BASE",
+        "PIVOT"
+      ],
+      "path_veto": true,
+      "path_independent_ok": false,
+      "ex_spy_2y": -18.54
+    },
+    "JEF": {
+      "ticker": "JEF",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": 2.27,
+          "se_pp": 0.86,
+          "t_stat": 2.64,
+          "sign": "+",
+          "months": 50,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": 2.94,
+          "se_pp": 1.53,
+          "t_stat": 1.93,
+          "sign": "+",
+          "months": 20,
+          "status": "ok"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": -3.61,
+          "se_pp": 1.82,
+          "t_stat": -1.99,
+          "sign": "-",
+          "months": 30,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": -2.37,
+          "se_pp": 1.63,
+          "t_stat": -1.46,
+          "sign": "-",
+          "months": 20,
+          "status": "ok"
+        }
+      },
+      "valid_regimes": 4,
+      "non_negative_count": 2,
+      "negative_regimes": [
+        "SLOWDOWN",
+        "STRESS"
+      ],
+      "path_veto": true,
+      "path_independent_ok": false,
+      "ex_spy_2y": -71.58
+    },
+    "BA": {
+      "ticker": "BA",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": 1.3,
+          "se_pp": 1.47,
+          "t_stat": 0.89,
+          "sign": "0",
+          "months": 50,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": -1.32,
+          "se_pp": 2.68,
+          "t_stat": -0.49,
+          "sign": "0",
+          "months": 20,
+          "status": "ok"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": -2.53,
+          "se_pp": 1.51,
+          "t_stat": -1.68,
+          "sign": "-",
+          "months": 30,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": -0.56,
+          "se_pp": 1.59,
+          "t_stat": -0.35,
+          "sign": "0",
+          "months": 20,
+          "status": "ok"
+        }
+      },
+      "valid_regimes": 4,
+      "non_negative_count": 3,
+      "negative_regimes": [
+        "SLOWDOWN"
+      ],
+      "path_veto": true,
+      "path_independent_ok": false,
+      "ex_spy_2y": -30.89
+    },
+    "ISRG": {
+      "ticker": "ISRG",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": -0.64,
+          "se_pp": 0.92,
+          "t_stat": -0.7,
+          "sign": "0",
+          "months": 50,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": 1.89,
+          "se_pp": 1.76,
+          "t_stat": 1.07,
+          "sign": "+",
+          "months": 20,
+          "status": "ok"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": 2.04,
+          "se_pp": 0.83,
+          "t_stat": 2.45,
+          "sign": "+",
+          "months": 30,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": 0.55,
+          "se_pp": 2.11,
+          "t_stat": 0.26,
+          "sign": "0",
+          "months": 20,
+          "status": "ok"
+        }
+      },
+      "valid_regimes": 4,
+      "non_negative_count": 4,
+      "negative_regimes": [],
+      "path_veto": false,
+      "path_independent_ok": true,
+      "ex_spy_2y": -45.35
+    },
+    "VRTX": {
+      "ticker": "VRTX",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": -2.48,
+          "se_pp": 1.02,
+          "t_stat": -2.42,
+          "sign": "-",
+          "months": 50,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": 1.07,
+          "se_pp": 1.97,
+          "t_stat": 0.54,
+          "sign": "0",
+          "months": 20,
+          "status": "ok"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": 2.65,
+          "se_pp": 1.23,
+          "t_stat": 2.15,
+          "sign": "+",
+          "months": 30,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": 4.87,
+          "se_pp": 1.79,
+          "t_stat": 2.71,
+          "sign": "+",
+          "months": 20,
+          "status": "ok"
+        }
+      },
+      "valid_regimes": 4,
+      "non_negative_count": 3,
+      "negative_regimes": [
+        "BASE"
+      ],
+      "path_veto": true,
+      "path_independent_ok": false,
+      "ex_spy_2y": 1.05
+    },
+    "NFLX": {
+      "ticker": "NFLX",
+      "regimes": {
+        "BASE": {
+          "avg_ex_spy_pp": -1.34,
+          "se_pp": 1.37,
+          "t_stat": -0.98,
+          "sign": "0",
+          "months": 50,
+          "status": "ok"
+        },
+        "PIVOT": {
+          "avg_ex_spy_pp": 4.09,
+          "se_pp": 1.68,
+          "t_stat": 2.43,
+          "sign": "+",
+          "months": 20,
+          "status": "ok"
+        },
+        "SLOWDOWN": {
+          "avg_ex_spy_pp": 3.34,
+          "se_pp": 1.53,
+          "t_stat": 2.18,
+          "sign": "+",
+          "months": 30,
+          "status": "ok"
+        },
+        "STRESS": {
+          "avg_ex_spy_pp": -0.68,
+          "se_pp": 3.19,
+          "t_stat": -0.21,
+          "sign": "0",
+          "months": 20,
+          "status": "ok"
+        }
+      },
+      "valid_regimes": 4,
+      "non_negative_count": 4,
+      "negative_regimes": [],
+      "path_veto": false,
+      "path_independent_ok": true,
+      "ex_spy_2y": -58.42
+    }
+  }
+}

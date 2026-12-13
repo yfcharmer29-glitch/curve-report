@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "numbers_before_count": 731,
+  "numbers_after_count": 731,
+  "rebuttals_before": 2,
+  "rebuttals_after": 2,
+  "caveats_before": 3,
+  "caveats_after": 3,
+  "failures": []
+}

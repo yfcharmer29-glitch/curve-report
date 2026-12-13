@@ -1,0 +1,283 @@
+{
+  "counter_arguments": [
+    {
+      "id": "CA1",
+      "origin": "D1 불리한 패턴 (리더십 분기 반전)",
+      "claim": "이번 베팅의 핵심인 보안 두 종목은 '4분기 승자'에 거는 베팅이에요. 복기상 분기 승자는 다음 분기에 자주 꼴찌로 바뀌었어요.",
+      "evidence": "PANW는 SPY보다 1개월 +38.68%p, FTNT는 +42.32%p 앞섰어요. 이 급등은 주로 12월 초 PQC(양자내성암호) 이야기에서 나왔어요. 1차 사실은 NSA 권고(2026-12-02) 하나뿐이고, 'Y2K급 교체 주기'와 '2027년 3월 전환 목표'는 CEO 발언과 2차 보도(qz.com, 2026-12)예요. FTNT는 2026-10-28 실적 직후 하루에 -20%~-25% 빠진 적이 있어요. 연간 가이던스를 올렸는데도 그랬어요. 많이 오른 보안주는 작은 실망에도 크게 흔들린다는 1차 전례예요.",
+      "implication": "승자가 계속 이기려면 2027년 2월 실적에서 PQC 수주가 숫자로 확인돼야 해요. 확인되지 않으면 D1 패턴대로 반전 위험을 정면으로 안아요.",
+      "primary_sources": [
+        "NSA PQC Advisory, 2026-12-02",
+        "Fortinet Q3 2026 Form 10-Q & Earnings Release, 2026-10-28",
+        "quarterly_facts.json ticker_rel_perf, 2026-12-11"
+      ],
+      "date": "2026-12-11"
+    },
+    {
+      "id": "CA2",
+      "origin": "공통 위험 (해부 후보 5개 동시 흔들림)",
+      "claim": "다섯 후보 모두 '금리가 높아도 이익을 스스로 올린다'는 하나의 전제에 묶여 있어요. 연준의 연속 인상이 경기를 실제로 둔화시키면 이 전제가 한꺼번에 시험대에 올라요.",
+      "evidence": "연준은 9월(c14)과 12월(c16) 금리를 올렸어요. 하이일드 가산금리는 3.76%로 한 달 새 +46bp 벌어졌어요. SPY는 3개월 -7.31%, 1개월 -7.18%로 지수 자체가 하락 중이에요. 갈래별 약점도 겹쳐요. ABNB는 둔화 갈래에서 월평균 -5.13%p(t=-2.20)로 통계적으로 유의한 약세를 보였어요. PWR 수주잔고에는 신용으로 자금을 대는 데이터센터 물량이 섞여 있어요. FTNT와 AAPL은 메모리 원가 상승을 같이 맞고 있어요. 시장이 하락할 때는 그동안 오른 소수 승자가 현금 마련용으로 먼저 팔리는 경우가 많아요.",
+      "implication": "'선별된 소수'가 하나의 붐비는 거래로 바뀌어 있을 수 있어요. 하이일드 가산금리 4.75% 경계선에 닿기 전이라도, 지수가 더 내리면 다섯 종목의 상대수익이 함께 꺾일 수 있어요.",
+      "primary_sources": [
+        "Federal Reserve FOMC Statement, 2026-09 (c14)",
+        "Federal Reserve FOMC Statement & SEP, 2026-12 (c16)",
+        "ICE BofA US High Yield OAS via FRED, 2026-12-11",
+        "path_sensitivity.json (ABNB SLOWDOWN), 2026-12-11"
+      ],
+      "date": "2026-12-11"
+    },
+    {
+      "id": "CA3",
+      "origin": "D1 불리한 패턴 (비관 극단 뒤 촉매 반전)",
+      "claim": "이 가설은 '빚에 기대는 AI 사슬은 피한다'는 판단 위에 있어요. 그런데 SMH가 -29.88%까지 빠진 지금, 신용 안정이라는 촉매 하나가 패자를 리더로 뒤집을 수 있어요.",
+      "evidence": "복기상 2분기 초에도 비관이 극에 달한 직후 휴전 촉매 하나에 반도체가 기록적으로 올랐어요. AI 인프라 CDS 급등은 아직 [경보] 단계(c18)이고 1차 확인 전이에요. 반대로 PWR 비교군인 GEV는 2026-10-28 실적에서 잔고 $197B, FCF $5.41B를 내고도 -1.90% 빠졌어요. 지금 시장은 AI 관련 1차 실적을 할인하고 있어요. 할인 폭이 클수록 반전 폭도 커져요.",
+      "implication": "신용이 안정되면 자금이 '자기 재료 소수'에서 '낙폭 큰 AI 사슬'로 옮겨 갈 수 있어요. 그러면 이 가설은 틀리지 않았는데도 상대수익에서 질 수 있어요.",
+      "primary_sources": [
+        "GE Vernova Q3 2026 Earnings Release, 2026-10-28",
+        "D1 복기 (2분기 휴전 반전)",
+        "c18 AI 인프라 CDS [경보]"
+      ],
+      "date": "2026-12-11"
+    },
+    {
+      "id": "CA4",
+      "origin": "가설 핵심 축(잠긴 수주) 자체에 대한 반론",
+      "claim": "백로그와 RPO는 '취소할 수 없는 현금'이 아니에요. 매출로 바뀌는 속도는 고객의 자금 조달과 인허가에 달려 있어요.",
+      "evidence": "PWR 10-Q Item 1A는 고정가 EPC 계약의 원가 초과 위험을 밝히고 있어요. 백로그 정의에도 MSA 계약의 '예상 물량'이 들어가요. ERCOT의 대형 부하 심사 보류로 일부 데이터센터 공사가 지연된 사례도 있어요. PANW RPO $21.0B(+35%)에는 CyberArk·Chronosphere 인수분이 섞여 있어요. 유기적 NGS ARR 성장률은 +28%(2026-06-02 공시)로, 헤드라인보다 낮아요.",
+      "implication": "수주잔고의 크기보다 '전환 속도'를 봐야 해요. PWR의 12개월 잔고와 PANW의 cRPO 증가율이 다음 분기에 느려지면 가설의 근거가 약해져요.",
+      "primary_sources": [
+        "Quanta Services Q3 2026 Form 10-Q, 2026-10-29",
+        "Palo Alto Networks Q3 FY26 Earnings Release, 2026-06-02",
+        "Palo Alto Networks Q1 FY27 Earnings Release, 2026-11-18"
+      ],
+      "date": "2026-11-18"
+    }
+  ],
+  "bear_cases": {
+    "PWR": {
+      "thesis": "성장의 상당 부분이 인수와 빚으로 산 것이고, 데이터센터 물량은 신용 경색에 노출돼 있어요.",
+      "points": [
+        "2026년 2~3분기에 Phalcon·Percheron·PSD($1.24B)와 Enerfab 등을 잇달아 인수했어요. 그래서 매출 가속 중 유기적 성장분을 따로 확인하기 어려워요.",
+        "2026년 8월 $2.00B 선순위채를 4.85%~5.55% 금리로 발행했어요. 금리를 더 올리는 환경에서는 이자와 보증(Surety) 여력이 부담이 돼요.",
+        "규제 유틸리티 MSA는 영업이익률 10~12% 근처에서 구조적으로 막혀 있다고 경영진도 인정했어요. 이익률 확장 이야기로 커지기 어려운 구조예요.",
+        "2026-10-29 실적 이후 주가는 $635.18에서 $596.07로 되돌렸어요. 6개월 기준 SPY보다 -10.86%p 뒤처져 있어요."
+      ],
+      "primary_sources": [
+        "Quanta Services Q3 2026 Form 10-Q, 2026-10-29",
+        "Quanta $2.00B Senior Notes 8-K, 2026-08",
+        "Q3 2026 Earnings Release, 2026-10-29"
+      ],
+      "kill_watch": "2027-02-18 전후 FY2027 첫 가이던스에서 유기적 성장률과 12개월 잔고 전환 속도가 둔화하는지 봐요."
+    },
+    "PANW": {
+      "thesis": "인수로 키운 숫자와 이야기로 오른 주가 사이에서, GAAP 이익과 주당 가치는 희석되고 있어요.",
+      "points": [
+        "CyberArk(~$21.1B), Chronosphere($3.35B), Applied Compute($4.5B 전액 주식)를 잇달아 인수했어요. 희석주식수는 838M주까지 늘었고, Applied Compute가 종결되면 더 늘어요.",
+        "GAAP 영업이익률은 15.3%에서 -6.1%, 5.0%, 2.8%로 낮은 수준이 이어졌어요. 영업권도 $14.8B 쌓였어요.",
+        "PAN-OS SAML 취약점(CVE-2026-0342)이 CISA KEV에 등재됐어요. 실제 공격에 악용됐다는 뜻이라 보안 회사에게는 평판 위험이에요.",
+        "12월 급등의 촉매인 'Y2K급 교체 주기'는 CEO 발언이에요. 회사 공시의 수치로는 아직 확인되지 않았어요."
+      ],
+      "primary_sources": [
+        "Palo Alto Networks Q1 FY27 Form 10-Q, 2026-11",
+        "Palo Alto Networks CyberArk closing release, 2026-02-11",
+        "CISA KEV Catalog (CVE-2026-0342), 2026-12"
+      ],
+      "kill_watch": "2027년 2월 Q2 FY27 실적에서 RPO 가이던스 $21.5~21.6B를 맞추는지, 유기적 성장률을 따로 공시하는지 봐요."
+    },
+    "FTNT": {
+      "thesis": "제품 매출 급증은 교체 주기의 정점일 수 있어요. 메모리 원가가 하드웨어 이익률을 직접 깎고 있어요.",
+      "points": [
+        "제품 매출 성장률이 +41%, +52%, +37%로 이미 꺾이기 시작했어요. 60E 지원 종료(2026-12-29) 이후에는 2027년 역기저가 가팔라져요.",
+        "제품 매출총이익률이 69.8%에서 64.4%로 -540bp 떨어졌어요. 바로 이것 때문에 2026-10-28 실적 직후 -20%~-25% 급락했어요.",
+        "연간 서비스 매출 전망이 미세하게 내려갔어요. 하드웨어를 판 뒤 구독으로 이어지는 고리가 기대보다 약할 수 있어요.",
+        "Gartner SASE 평가에서 아직 Challenger 위치예요. PANW와 CRWD-Zscaler 연합과의 클라우드 보안 경쟁 압력이 있어요."
+      ],
+      "primary_sources": [
+        "Fortinet Q3 2026 Form 10-Q & Earnings Release, 2026-10-28",
+        "Fortinet Product Lifecycle (FortiGate 60E EOS), 2026-12-29",
+        "Gartner MQ SASE Platforms, 2026"
+      ],
+      "kill_watch": "2027-02-04 전후 FY2027 가이던스에서 제품 매출총이익률 회복 경로와 빌링스 성장률을 함께 확인해요."
+    },
+    "ABNB": {
+      "thesis": "자사주와 AI 비용 절감은 금리와 무관하지만, 매출은 재량 소비 경기에 가장 민감해요.",
+      "points": [
+        "10년 갈래 민감도에서 둔화 갈래 월평균 -5.13%p(t=-2.20)로, 후보 중 유일하게 통계적으로 유의한 약점이 있어요.",
+        "RNPL(지금 예약·나중 결제)이 취소율을 ~19%까지 끌어올렸어요. 수수료를 받는 시점도 체크인 직전으로 미뤄졌어요.",
+        "2026년 북미 월드컵 특수 때문에 2027년 여름 비교 기준이 높아요. 컨센서스는 FY27 매출 성장 둔화를 이미 예상하고 있어요.",
+        "스페인 €64M 과징금, EU 단기임대 데이터 규정 등 도시별 규제가 공급과 비용을 동시에 압박해요."
+      ],
+      "primary_sources": [
+        "Airbnb Q3 2026 Form 10-Q & Shareholder Letter, 2026-11-05",
+        "path_sensitivity.json (ABNB), 2026-12-11",
+        "Spain Ministry of Consumer Affairs sanction (STR), 2026"
+      ],
+      "kill_watch": "2027-02-17 실적에서 예약 박수 성장률과 Q1 가이던스가 둔화하는지 봐요. 둔화 갈래가 켜지면 가장 먼저 흔들리는 종목이에요."
+    },
+    "AAPL": {
+      "thesis": "방어력은 실증됐지만, FY27은 이익 성장이 급감하는 해예요. 마진은 메모리 원가와 규제가 동시에 깎아요.",
+      "points": [
+        "Q1 FY27 매출총이익률 가이던스가 45~46%로, 전분기 47.9%보다 낮아요. 경영진은 '전례 없는' 메모리 가격 상승이 이어질 수 있다고 경고했어요.",
+        "Q3·Q4 FY26 이익에는 관세 환급 일회성분이 섞여 있었어요. FY27에는 이 부분이 빠지면서 역기저가 생겨요.",
+        "구글 검색 반독점 구제조치로 기본검색 수익배분 구조가 흔들려요. 서비스 성장률도 +14%에서 +9.8%로 둔화 중이에요.",
+        "종가가 50일선(~$345~$347) 아래에 있어요. 52주 고점 대비 -6.15% 조정 중이라, 단기 추세는 확인되지 않은 상태예요."
+      ],
+      "primary_sources": [
+        "Apple Q4 FY26 Earnings Release & Call, 2026-11-02",
+        "Apple FY26 Form 10-K, 2026-11-03",
+        "US v. Google remedies ruling (D.D.C.)"
+      ],
+      "kill_watch": "2027-01-27~28 Q1 FY27 실적에서 매출총이익률 하단 45%를 지키는지, Q2 가이던스에서 원가 압박이 더 커지는지 봐요."
+    }
+  },
+  "premortem_downside": {
+    "scenario": "2027년 3월에 돌아보니 이 가설이 틀렸어요. 연준의 연속 인상이 소비와 기업 투자를 예상보다 빨리 꺾었어요. 하이일드 가산금리는 4.75% 경계선에 닿기 전부터 '선별 승자'들이 현금 마련용으로 팔렸어요.",
+    "failure_chain": [
+      "1월: AAPL 12월 분기 매출총이익률이 가이던스 하단 근처로 나오고, 메모리 원가 경고가 FTNT 제품 이익률 우려로 번져요.",
+      "2월 초: FTNT FY27 가이던스에서 제품 성장 둔화가 확인되면서 PQC 이야기가 식어요. 같은 이야기로 오른 PANW도 함께 내려요.",
+      "2월 중순: ABNB 예약 지표가 둔화 갈래 민감도대로 약해져요. PWR은 데이터센터 물량의 매출 전환이 늦어지면서 FY27 가이던스가 기대에 못 미쳐요.",
+      "결과: 다섯 종목이 같은 방향으로 움직이면서 '분산된 소수'가 실제로는 하나의 거래였다는 것이 드러나요."
+    ],
+    "earliest_warning": "하이일드 가산금리가 4.75%에 닿기 전에 PANW·FTNT가 200일선 쪽으로 동반 하락하면 공통 위험이 켜진 신호예요."
+  },
+  "premortem_upside": {
+    "scenario": "2027년 3월에 돌아보니 이 가설보다 더 좋았어요. 다만 이긴 쪽은 '잠긴 수주' 소수가 아니라 낙폭이 컸던 AI 사슬이었어요.",
+    "success_chain": [
+      "AI 인프라 CDS 경보가 1차로 확인되지 않고 사라지며 신용이 안정돼요.",
+      "SMH 반등이 D1 패턴처럼 촉매 하나에 크게 일어나요. 그러면서 지수 주도권이 반도체·하이퍼스케일러 쪽으로 넘어가요.",
+      "PWR은 BAAJA FERC 90일 기한(2027-03-03)과 FY27 가이던스로 오히려 이 흐름에 올라타요. 반면 방어 성격이 강한 AAPL과 이미 많이 오른 PANW·FTNT는 상대적으로 뒤처져요."
+    ],
+    "lesson": "가설의 매크로 진단이 맞아도 '어디로 돈이 가는가'는 틀릴 수 있어요. 신용 안정이 확인되면 기본 길(BASE) 안에서도 후보 구성을 다시 봐야 해요."
+  },
+  "redteam_estimate": {
+    "BASE": 35,
+    "PIVOT": 15,
+    "SLOWDOWN": 30,
+    "STRESS": 20,
+    "rationale": "연준이 9월과 12월에 연속으로 올리고 2027 점도표도 높였어요. 그래서 이른 완화 전환(PIVOT)은 낮게 봐요. 복기상 시장이 네 분기 중 세 분기를 완화 쪽으로 틀린 것도 이 판단을 받쳐요. 다만 SPY가 3개월 -7.31% 빠졌고, 하이일드 가산금리가 한 달에 +46bp 벌어졌어요. 이것은 금리가 높게 머무는 '조용한 기본 길'보다, 인상이 실물로 번지는 둔화 쪽에 더 가까운 신호예요. AI 인프라 CDS 경보는 1차 확인 전이라 STRESS를 주된 길로 올리지는 않아요. 그래도 꼬리 위험으로 두 자릿수 비중은 둬요. 결론적으로 BASE와 SLOWDOWN의 간격이 가설이 가정하는 것보다 좁다고 봐요."
+  },
+  "alt_playbook_notes": [
+    "SLOWDOWN 갈래가 켜지면 ABNB가 가장 먼저 무너질 후보예요. 둔화 갈래 t=-2.20이 다섯 후보 중 유일하게 유의한 음수예요. BASE 플레이북 안에서도 ABNB를 다른 후보와 같은 무게로 다루기는 어려워요.",
+    "STRESS 갈래에서는 AAPL이 유일하게 통계적으로 유의한 방어 실적(t=2.99)을 가진 후보예요. 하지만 지금 종가가 50일선 아래라, 추세 생존 조건은 별도로 확인해야 해요.",
+    "PANW와 FTNT는 같은 PQC 이야기에 함께 묶여 있어요. 두 종목을 별개 후보로 세면 분산 효과가 과대평가돼요. 둘의 상관을 하나의 위험 덩어리로 보는 것이 정직해요.",
+    "PIVOT 갈래가 켜지면(신용 안정 + 인상 중단 신호) '빚에 기대는 AI 사슬 회피'라는 핵심 전제를 다시 봐야 해요. D1 복기는 낙폭이 큰 패자가 촉매 하나에 반전한 전례를 보여 줘요.",
+    "공통 킬 조건 제안: 하이일드 가산금리 4.75%와 별개로, 다섯 후보 중 셋 이상이 같은 주에 200일선을 종가로 이탈하면 '선별 승자' 전제를 재검토해요. 가격 판정은 Python 몫이에요."
+  ],
+  "citations": [
+    {
+      "id": "c14",
+      "source": "Federal Reserve FOMC Statement (금리 인상)",
+      "date": "2026-09",
+      "tier": 1
+    },
+    {
+      "id": "c16",
+      "source": "Federal Reserve FOMC Statement & Summary of Economic Projections (금리 인상, 2027 점도표 상향)",
+      "date": "2026-12",
+      "tier": 1
+    },
+    {
+      "id": "c18",
+      "source": "AI 인프라 CDS 급등 보도 [경보 · 1차 미확인]",
+      "date": "2026-12",
+      "tier": 2
+    },
+    {
+      "id": "HY_OAS",
+      "source": "ICE BofA US High Yield OAS (FRED) 3.76%, 1M +46bp",
+      "date": "2026-12-11",
+      "tier": 1
+    },
+    {
+      "id": "PWR_10Q_Q3",
+      "source": "Quanta Services Q3 2026 Form 10-Q (Item 1A, Backlog/RPO)",
+      "date": "2026-10-29",
+      "tier": 1
+    },
+    {
+      "id": "PWR_NOTES",
+      "source": "Quanta Services $2.00B Senior Notes issuance",
+      "date": "2026-08",
+      "tier": 1
+    },
+    {
+      "id": "GEV_Q3",
+      "source": "GE Vernova Q3 2026 Earnings Release",
+      "date": "2026-10-28",
+      "tier": 1
+    },
+    {
+      "id": "PANW_Q1FY27",
+      "source": "Palo Alto Networks Q1 FY27 Earnings Release & Form 10-Q",
+      "date": "2026-11-18",
+      "tier": 1
+    },
+    {
+      "id": "PANW_Q3FY26",
+      "source": "Palo Alto Networks Q3 FY26 Earnings Release (유기적 NGS ARR +28%)",
+      "date": "2026-06-02",
+      "tier": 1
+    },
+    {
+      "id": "CISA_KEV",
+      "source": "CISA Known Exploited Vulnerabilities Catalog (CVE-2026-0342)",
+      "date": "2026-12",
+      "tier": 1
+    },
+    {
+      "id": "NSA_PQC",
+      "source": "NSA Post-Quantum Cryptography Advisory",
+      "date": "2026-12-02",
+      "tier": 1
+    },
+    {
+      "id": "FTNT_Q3",
+      "source": "Fortinet Q3 2026 Form 10-Q & Earnings Release",
+      "date": "2026-10-28",
+      "tier": 1
+    },
+    {
+      "id": "FTNT_EOS",
+      "source": "Fortinet Product Lifecycle (FortiGate 60E EOS)",
+      "date": "2026-12-29",
+      "tier": 1
+    },
+    {
+      "id": "ABNB_Q3",
+      "source": "Airbnb Q3 2026 Form 10-Q & Shareholder Letter",
+      "date": "2026-11-05",
+      "tier": 1
+    },
+    {
+      "id": "AAPL_Q4FY26",
+      "source": "Apple Q4 FY26 Earnings Release & Call (Q1 FY27 GPM 45~46% 가이던스)",
+      "date": "2026-11-02",
+      "tier": 1
+    },
+    {
+      "id": "AAPL_10K",
+      "source": "Apple FY26 Form 10-K",
+      "date": "2026-11-03",
+      "tier": 1
+    },
+    {
+      "id": "PATH_SENS",
+      "source": "path_sensitivity.json (10년 갈래 민감도: ABNB SLOWDOWN t=-2.20, AAPL STRESS t=2.99)",
+      "date": "2026-12-11",
+      "tier": "internal"
+    },
+    {
+      "id": "QFACTS",
+      "source": "quarterly_facts.json (SPY 1M -7.18%, 3M -7.31%; PANW·FTNT 상대수익)",
+      "date": "2026-12-11",
+      "tier": "internal"
+    },
+    {
+      "id": "D1",
+      "source": "D1 복기 불리한 패턴 3건 (리더십 반전, 비관 극단 후 반전, 금리 경로 완화 편향)",
+      "date": "2026-12",
+      "tier": "internal"
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "verdict": "REJECT",
+  "issues": [
+    {
+      "id": 1,
+      "severity": "block",
+      "criterion": "Python 하드 블록 연동",
+      "location": "checks.json",
+      "problem": "checks.passed가 false예요. Q1·Q2·Q4·Q5·Q9·Q10·Q23에서 실패가 26건 나왔어요. 규칙상 이 상태로는 audit.passed를 true로 할 수 없어요.",
+      "fix": "아래 항목을 모두 고친 뒤 check_quarterly.py를 다시 돌려서 passed=true를 받아야 해요."
+    },
+    {
+      "id": 2,
+      "severity": "block",
+      "criterion": "Q23 · 기준11 · 헌법 제3조 2항(추세가 깨진 종목은 온도계로만)",
+      "location": "dissections[PWR], ch01 마지막 기록 문단, ch02 200일선 표·불리한 사실 문단, ch03 전체(특히 '주가는 지금 200일선 위로 돌아와 있고'), ch08, meta.honesty_notes, BP3",
+      "problem": "공식 계산값은 PWR vs200 -7.0%로 200일선 아래예요. 그런데 본문은 '200일선 회복', '다섯 후보 모두 200일선 위', above_200dma=true라고 써요. 숫자와 정반대예요. 베팅 대표 종목을 200일선 아래 종목으로 세울 수도 없어요.",
+      "fix": "PWR을 베팅 대표에서 내려 온도계로 옮기고, 잠긴 수주 축의 대표를 다시 정해요. 200일선 위라고 쓴 문장은 모두 지워요. PWR에서 나온 BP3를 그대로 둘지는 기준8에 맞춰 다시 판단해요. ch02 표의 '확정 대기' 칸과 needs_fill 4건도 계산값으로 채워요."
+    },
+    {
+      "id": 3,
+      "severity": "block",
+      "criterion": "Q1 구조",
+      "location": "playbooks[BASE/PIVOT/SLOWDOWN/STRESS].kill_switch/activation_trigger/milestones.event",
+      "problem": "EVENT 항목 14개가 객체가 아니라 문자열이에요.",
+      "fix": "스키마대로 id·문장·1차 출처 기준·check_by를 갖춘 객체로 바꿔요."
+    },
+    {
+      "id": 4,
+      "severity": "block",
+      "criterion": "Q5",
+      "location": "playbooks[BASE].macro_premise.core_tags, header.core_tags",
+      "problem": "core_tags에 premise_tags의 키가 아니라 값('HIGHER_FOR_LONGER' 등)을 넣었어요.",
+      "fix": "premise_tags의 키(예: rates, ai_capex) 가운데 1~2개를 넣어요."
+    },
+    {
+      "id": 5,
+      "severity": "block",
+      "criterion": "Q2 하루 늦은 값의 날짜 꼬리표",
+      "location": "header.lead, playbooks[0].macro_premise.text, story_blocks[23], [172], [175]",
+      "problem": "하이일드 가산금리 3.76%(12/10 기준)와 실업수당 청구 193K(12/05 기준)에 날짜 꼬리표가 없어요.",
+      "fix": "'(12/10 기준)', '(12/05 주간)'처럼 날짜 꼬리표를 붙여요."
+    },
+    {
+      "id": 6,
+      "severity": "block",
+      "criterion": "Q4 · 헌법 제3조 1항(싸다·비싸다 금지)",
+      "location": "ch05 story_blocks[86] '싸게 파는 하드웨어', story_blocks[88] '경쟁사보다 싼 값에'",
+      "problem": "금지된 가격 평가 표현을 썼어요.",
+      "fix": "'원가가 낮은 자체 칩 덕분에 하드웨어 마진을 지키는 구조'처럼 원가·구조를 말하는 표현으로 바꿔요. 유형 ③의 정의 문구도 함께 고쳐요."
+    },
+    {
+      "id": 7,
+      "severity": "block",
+      "criterion": "Q4 · 기준10(도구 이름 노출)",
+      "location": "citations[33], citations[75]",
+      "problem": "출처 이름에 'D1 복기'라는 내부 단계 이름이 드러나요.",
+      "fix": "'2026년 분기 종가·상대수익 공식 집계' 같은 중립적인 표현으로 바꿔요."
+    },
+    {
+      "id": 8,
+      "severity": "block",
+      "criterion": "Q10 공시 발췌",
+      "location": "dissections[PWR/PANW/FTNT/ABNB/AAPL]",
+      "problem": "해부 5건 모두 filing_excerpt(공시 원문 발췌)가 없어요.",
+      "fix": "10-Q·10-K·실적 발표문에서 원문을 1개 이상 발췌해 붙여요. 예: PWR Item 1A 백로그 정의, PANW RPO 주석, FTNT 빌링스 정의, ABNB 자사주 승인, AAPL 서비스 매출."
+    },
+    {
+      "id": 9,
+      "severity": "block",
+      "criterion": "Q9 · 기준7(표와 글 일치)",
+      "location": "dissections[PANW].evidence[1], ch04 FCF 문단, ch05 story_blocks[89]",
+      "problem": "PANW 본문의 FCF 계열($0.38B 시작)과 카드 값이 79% 어긋나요. FTNT는 빌링스 $2.34B를 매출 칸과 비교할 수 있게 써서 12.5% 차이가 났어요.",
+      "fix": "PANW FCF는 공식 계산값 한 계열로 통일하고 분기 표기를 맞춰요. FTNT는 '빌링스(매출 아님)'로 칸과 문장을 분명히 나눠 쓰고, 매출 $2.08B도 함께 적어요."
+    },
+    {
+      "id": 10,
+      "severity": "block",
+      "criterion": "기준7 · 불리한 표 숨김",
+      "location": "ch04 earnings_track(PANW rpo_bn 21.2→21.0), ch04 문턱 표·본문, playbooks[BASE].milestones.event[1]",
+      "problem": "표를 보면 PANW RPO가 Q4 FY26 $21.2B에서 Q1 FY27 $21.0B로 직전 분기보다 줄었어요. 그런데 본문은 '+35%'만 쓰고, 2월 문턱을 '직전보다 조금 높은' 쉬운 기준으로 설명해요. 줄어든 사실을 정면으로 다루지 않았어요.",
+      "fix": "직전 분기 대비 감소와 그 이유(인수·계약 시점 등, 1차 근거 포함)를 정직한 단서로 적어요. 마일스톤 '직전 $21.0B보다 늘어나요'는 가이던스 상단을 넘는 기준으로 바꿔요."
+    },
+    {
+      "id": 11,
+      "severity": "block",
+      "criterion": "기준10(너무 쉬운 깨짐 조건)",
+      "location": "dissections[PANW].invalidation, ch04 rule_line, ch09·ch10 레드팀 문단(200일선 $299.60)",
+      "problem": "PANW 폐기선인 200일선 $299.60이 종가 $439.82보다 30% 넘게 아래에 있어요. 기준에 예시로 든 '너무 쉬운 폐기선' 그대로예요. FTNT($137.12)와 ABNB($154.42)도 종가보다 20% 안팎 아래라서 분기 안에 닿기 어려워요.",
+      "fix": "사용자가 그은 선이 있으면 그 선을 쓰고, 없으면 50일선이나 실적 전후 지지선처럼 분기 안에 시험받을 수 있는 선으로 바꿔요."
+    },
+    {
+      "id": 12,
+      "severity": "block",
+      "criterion": "출처 정합(인용 오프셋)",
+      "location": "header.lead [c14][c16], PIVOT event [c17], dissections cite [c38], considered_dropped [c17][c19], ch02~ch10의 data_table·earnings_track·rule_line·rel_bars·path_chips·timeline·event_table의 cite 번호, missed_table S 행의 cite [30]",
+      "problem": "숫자 인용이 대부분 엉뚱한 출처를 가리켜요. 예: 연준 인상 [c14]=Quanta 10-Q, ch02 후보 표 [46][52][55][59]=유가·엔비디아·모딘·넷스코프 기사, 폐기 rule_line [64]=Axon, rel_bars [62]=Charter, path_chips [63]=SentinelOne, AAPL 실적 [58][59]=Trefis·Netskope, FTNT 지원 종료 [53]=Modine. S 행은 내부 집계 [30]을 가리켜요(본문은 [63]).",
+      "fix": "cite 번호를 citations 목록과 하나하나 다시 맞춰요. 'cN' 표기와 숫자 표기도 하나로 통일해요."
+    },
+    {
+      "id": 13,
+      "severity": "block",
+      "criterion": "기준1(앞뒤 정합)",
+      "location": "ch02·ch03·ch04·ch05·ch06·ch08·ch09 rule_line.text, ch07 rule_line.text",
+      "problem": "종목별 폐기 rule_line과 공통 재검토 rule_line의 text가 모두 BASE 전체 킬 목록 문장으로 똑같이 복사돼 있어서 caption과 서로 맞지 않아요. 'ICSA가 $240'처럼 단위도 틀렸어요. AAPL rule_line은 text가 비어 있어요. ch09의 common_review_trigger rule_line은 'PANW·FTNT 둘 다 200일선 이탈'로 정의돼 있어서 header의 '다섯 중 셋 이상 같은 주'와 다르고, caption은 '200일선 쪽으로 밀리면'처럼 판정할 수 없는 기준이에요.",
+      "fix": "rule_line마다 자기 조건만 담은 text를 만들어요. ICSA 단위는 K로 고쳐요. ch09는 ID와 조건을 공통 트리거와 맞추거나 별도 ID로 나눠요."
+    },
+    {
+      "id": 14,
+      "severity": "block",
+      "criterion": "기준1 · 기준9(독립 해부와 베팅의 분리)",
+      "location": "ch07 heading dissection_kind='bet', ch02 '다섯 후보' 표·문단, header.redteam_reflection, common_review_trigger",
+      "problem": "AAPL은 kind=independent인데 ch07 heading에는 'bet'으로 표시돼 있어요. ch02와 header는 AAPL을 '자기 현금' 베팅 바구니의 다섯 후보로 함께 세고, 공통 재검토 트리거에도 넣었어요. 이러면 '금리와 독립'이라는 ch07의 주장과 모순돼요.",
+      "fix": "AAPL은 독립 해부로 따로 표시하고, 베팅 바구니와 공통 트리거의 구성은 다시 정의해요. PWR을 내리면 바구니 구성도 다시 정해야 해요."
+    },
+    {
+      "id": 15,
+      "severity": "block",
+      "criterion": "기준8(큰 예측의 대담성)",
+      "location": "big_predictions.BP1, ch07 가이던스 대비 실제 표·문단",
+      "problem": "BP1의 문턱 +12%는 가이던스 상단 +10%보다 2%p 높을 뿐이에요. 지난 4분기 가운데 Q1 FY26은 상단을 4%p 넘었으니, 이번 예측이 '지난 4분기 상회 폭보다 크다'는 조건을 채우지 못해요. 또 Q3 FY26 실제 +16%는 가이던스 범위(+14~17%) 안이었는데, 본문은 '네 분기 모두 상단을 넘었다'고 읽히게 썼어요.",
+      "fix": "지난 4분기 최대 상회 폭을 넘는 문턱으로 다시 정해요. 또는 컨센서스와 확실히 다른 지표를 골라요. Q3 FY26을 '범위 안'으로 바르게 적어요. BP2 문턱도 3분기 상회 폭과 같은 수준인지 비율로 다시 확인해요."
+    },
+    {
+      "id": 16,
+      "severity": "warn",
+      "criterion": "기준11(놓친 승자 분류)",
+      "location": "missed_table INSM",
+      "problem": "INSM을 '맞힐 수 없는 재료'로 분류했지만, 인용 출처 [60]은 BRINSUPRI 매출 급증과 가이던스 상향이라는 실적 이유도 보도해요.",
+      "fix": "인수 이전 실적 구간의 상승분을 나눠서 보고, 분류를 '부분적으로 맞힐 수 있었음'으로 고치거나 근거를 보강해요."
+    },
+    {
+      "id": 17,
+      "severity": "warn",
+      "criterion": "기준4(쓰이지 않는 그림)",
+      "location": "figure_requests ch02-f1",
+      "problem": "'fed_gap 값이 자료에 없다'고 적었지만 macro_regime_snapshot에는 fed_gap 0.37이 있어요.",
+      "fix": "fed_gap을 표에 넣거나, 요청 사유를 사실에 맞게 고쳐요."
+    },
+    {
+      "id": 18,
+      "severity": "warn",
+      "criterion": "C4 문단·그림 간격",
+      "location": "story_blocks[45], [46]이 6문장이에요. 그림 없이 문단이 이어진 곳이 26곳이에요.",
+      "problem": "문단이 길고 숫자가 글 속에만 이어져요.",
+      "fix": "6문장 문단은 쪼개요. 숫자가 몰린 문단은 그림이나 표로 꺼내요."
+    }
+  ],
+  "fix_chapters": [
+    "header",
+    "playbooks",
+    "big_predictions",
+    "citations",
+    "ch01",
+    "ch02",
+    "ch03",
+    "ch04",
+    "ch05",
+    "ch06",
+    "ch07",
+    "ch08",
+    "ch09",
+    "ch10"
+  ]
+}

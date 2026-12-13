@@ -1,0 +1,448 @@
+{
+  "passed": false,
+  "fails": [
+    {
+      "check": "Q1",
+      "field": "playbooks[BASE].kill_switch.event[0].source_type",
+      "sentence": "",
+      "reason": "허용되지 않은 1차 자료 유형(연준 1차 발표)"
+    },
+    {
+      "check": "Q1",
+      "field": "playbooks[BASE].kill_switch.event[1].source_type",
+      "sentence": "",
+      "reason": "허용되지 않은 1차 자료 유형(SEC 공시·실적 발표)"
+    },
+    {
+      "check": "Q1",
+      "field": "playbooks[BASE].activation_trigger.event[0].source_type",
+      "sentence": "",
+      "reason": "허용되지 않은 1차 자료 유형(연준 1차 발표)"
+    },
+    {
+      "check": "Q1",
+      "field": "playbooks[BASE].milestones.event[0].source_type",
+      "sentence": "",
+      "reason": "허용되지 않은 1차 자료 유형(SEC 10-Q·실적 발표)"
+    },
+    {
+      "check": "Q1",
+      "field": "playbooks[BASE].milestones.event[1].source_type",
+      "sentence": "",
+      "reason": "허용되지 않은 1차 자료 유형(실적 발표·주주서한)"
+    },
+    {
+      "check": "Q1",
+      "field": "playbooks[PIVOT].kill_switch.event[0].source_type",
+      "sentence": "",
+      "reason": "허용되지 않은 1차 자료 유형(연준 1차 발표)"
+    },
+    {
+      "check": "Q1",
+      "field": "playbooks[PIVOT].activation_trigger.event[0].source_type",
+      "sentence": "",
+      "reason": "허용되지 않은 1차 자료 유형(연준 1차 발표)"
+    },
+    {
+      "check": "Q1",
+      "field": "playbooks[PIVOT].milestones.event[0].source_type",
+      "sentence": "",
+      "reason": "허용되지 않은 1차 자료 유형(상무부 BIS 1차 발표)"
+    },
+    {
+      "check": "Q1",
+      "field": "playbooks[SLOWDOWN].kill_switch.event[0].source_type",
+      "sentence": "",
+      "reason": "허용되지 않은 1차 자료 유형(노동부 1차 발표)"
+    },
+    {
+      "check": "Q1",
+      "field": "playbooks[SLOWDOWN].activation_trigger.event[0].source_type",
+      "sentence": "",
+      "reason": "허용되지 않은 1차 자료 유형(노동부 1차 발표)"
+    },
+    {
+      "check": "Q1",
+      "field": "playbooks[SLOWDOWN].milestones.event[0].source_type",
+      "sentence": "",
+      "reason": "허용되지 않은 1차 자료 유형(FactSet 집계)"
+    },
+    {
+      "check": "Q1",
+      "field": "playbooks[STRESS].kill_switch.event[0].source_type",
+      "sentence": "",
+      "reason": "허용되지 않은 1차 자료 유형(SEC 공시)"
+    },
+    {
+      "check": "Q1",
+      "field": "playbooks[STRESS].activation_trigger.event[0].source_type",
+      "sentence": "",
+      "reason": "허용되지 않은 1차 자료 유형(SEC 공시·신용평가사 발표)"
+    },
+    {
+      "check": "Q1",
+      "field": "playbooks[STRESS].milestones.event[0].source_type",
+      "sentence": "",
+      "reason": "허용되지 않은 1차 자료 유형(연준 1차 발표)"
+    },
+    {
+      "check": "Q9",
+      "field": "citations[24].source",
+      "sentence": "ABNB 4분기 매출 컨센서스 $3.16B~$3.26B (Seeking Alpha·TipRanks·BusinessQuant·MarketBeat)",
+      "reason": "ABNB 본문 매출($3.16B)과 카드 최신 분기 매출($4.87B) 차이가 35.1%예요(5% 초과)"
+    },
+    {
+      "check": "Q9",
+      "field": "citations[24].title",
+      "sentence": "ABNB 4분기 매출 컨센서스 $3.16B~$3.26B (Seeking Alpha·TipRanks·BusinessQuant·MarketBeat)",
+      "reason": "ABNB 본문 매출($3.16B)과 카드 최신 분기 매출($4.87B) 차이가 35.1%예요(5% 초과)"
+    },
+    {
+      "check": "Q13",
+      "field": "belief_vs_outcome[0].rows[0].belief_cite",
+      "sentence": "",
+      "reason": "2026-Q1 '시장이 믿었던 것' 출처 [62] 날짜(2026-11-06)가 허용 창(2025-12-02 ~ 2026-01-22) 밖이에요(사후 서술 금지)"
+    },
+    {
+      "check": "Q13",
+      "field": "belief_vs_outcome[0].rows[1].belief_cite",
+      "sentence": "",
+      "reason": "2026-Q2 '시장이 믿었던 것' 출처 [62] 날짜(2026-11-06)가 허용 창(2026-03-02 ~ 2026-04-22) 밖이에요(사후 서술 금지)"
+    },
+    {
+      "check": "Q13",
+      "field": "belief_vs_outcome[0].rows[2].belief_cite",
+      "sentence": "",
+      "reason": "2026-Q3 '시장이 믿었던 것' 출처 [62] 날짜(2026-11-06)가 허용 창(2026-06-01 ~ 2026-07-22) 밖이에요(사후 서술 금지)"
+    },
+    {
+      "check": "Q13",
+      "field": "belief_vs_outcome[0].rows[3].belief_cite",
+      "sentence": "",
+      "reason": "2026-Q4 '시장이 믿었던 것' 출처 [62] 날짜(2026-11-06)가 허용 창(2026-09-01 ~ 2026-10-22) 밖이에요(사후 서술 금지)"
+    },
+    {
+      "check": "Q16",
+      "field": "dissections[AAPL].bet_link",
+      "sentence": "",
+      "reason": "베팅 해부 AAPL의 'ACTIVE 베팅과 이어지는 한 줄'(bet_link)이 비어 있어요"
+    }
+  ],
+  "warns": [
+    {
+      "check": "C4",
+      "kind": "reader",
+      "field": "story_blocks[66].text",
+      "sentence": "단, 사용자가 그은 PANW $412 지지선을 종가로 깨면 이 의견은 폐기해요.",
+      "reason": "독자를 '사용자'라고 불렀어요 → '작업대의 ○○선', '그어 둔 박스'처럼 선 이름으로"
+    },
+    {
+      "check": "C4",
+      "kind": "reader",
+      "field": "story_blocks[67].text",
+      "sentence": "단, 사용자가 그은 PANW $412 지지선을 종가로 깨면 이 의견은 폐기해요.",
+      "reason": "독자를 '사용자'라고 불렀어요 → '작업대의 ○○선', '그어 둔 박스'처럼 선 이름으로"
+    },
+    {
+      "check": "C4",
+      "kind": "reader",
+      "field": "story_blocks[215].text",
+      "sentence": "단, 사용자가 그은 PANW $412 지지선을 종가로 깨면 이 의견은 폐기해요.",
+      "reason": "독자를 '사용자'라고 불렀어요 → '작업대의 ○○선', '그어 둔 박스'처럼 선 이름으로"
+    },
+    {
+      "check": "C4",
+      "kind": "visual_gap",
+      "field": "story_blocks[6]",
+      "sentence": "1분기에 시장은 '순탄한 인하와 기술주 전반 랠리'를 믿었어요[34][35][36]. 실제로는 2월 말 중동 충돌과 호르무즈 해협 봉쇄로 유가가 치솟았고, 연준은 연초 두 차례 회의에서 모두 금리를 동결했어요[41]",
+      "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+    },
+    {
+      "check": "C4",
+      "kind": "visual_gap",
+      "field": "story_blocks[18]",
+      "sentence": "정리하면, 지난 1년의 시장은 금리를 늘 실제보다 부드럽게 봤고 이익보다 돈값과 신용에 먼저 반응했어요. 그래서 이번 분기 우리의 출발점은 '인하는 늦게 온다'는 쪽이에요. 다만 그 출발점이 맞으려면 반대편 시장이 ",
+      "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+    },
+    {
+      "check": "C4",
+      "kind": "visual_gap",
+      "field": "story_blocks[26]",
+      "sentence": "그렇다면 시장이 맞을 때, 시장은 무엇을 알고 있는 걸까요? 신용 시장의 균열이 기업의 보안 예산과 소비자의 여행 지출 축소로 번진다는 걸 먼저 알고 있는 거예요. 그 경우 잠긴 계약도 갱신이 늦어지고, 자사주의 힘",
+      "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+    },
+    {
+      "check": "C4",
+      "kind": "visual_gap",
+      "field": "story_blocks[34]",
+      "sentence": "반전 위험도 정면으로 봐야 해요. (복기 · 2026년 2분기) 비관이 극에 달한 직후 휴전 하나로 패자였던 반도체가 기록적으로 올랐어요[29]. 그때와 다른 점은 지금의 연준이 쉬는 쪽이 아니라 올리는 쪽이라는 거",
+      "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+    },
+    {
+      "check": "C4",
+      "kind": "visual_gap",
+      "field": "story_blocks[45]",
+      "sentence": "이미 서명된 계약은 금리나 신용 환경과 상관없이 정해진 일정대로 매출이 돼요. 돈값이 오래 높은 분기에 이 회사를 '잠긴 계약' 쪽에 세우는 이유가 여기에 있어요. 1분기(FY27) 매출 다섯 중 넷 이상이 구독·지",
+      "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+    },
+    {
+      "check": "C4",
+      "kind": "visual_gap",
+      "field": "story_blocks[51]",
+      "sentence": "현금도 계약을 따라오고 있어요. 최신 분기인 1분기(FY27)의 표준 FCF(영업현금흐름에서 설비투자를 뺀 돈)는 $1.84B예요[6]. 이 흐름의 출발점이던 2분기(FY26)에는 $0.38B였어요. 인수 비용 때문",
+      "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+    },
+    {
+      "check": "C4",
+      "kind": "visual_gap",
+      "field": "story_blocks[60]",
+      "sentence": "날짜가 찍힌 기관 의견이나 추정치 자료로 시장의 믿음을 확인하지는 못했어요. 가격만 보면 시장은 PQC 교체 수요가 그대로 실적이 된다고 믿고 있어요. 우리는 다르게 봐요. 지금 가격을 떠받칠 다음 증거는 PQC 이",
+      "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+    },
+    {
+      "check": "C4",
+      "kind": "visual_gap",
+      "field": "story_blocks[66]",
+      "sentence": "[강한 의견 / 레드팀 경고] 12월 급등의 촉매인 'Y2K급 교체 주기'는 CEO의 발언이고, 회사 공시 수치로는 아직 확인되지 않았어요[30]. 같은 이야기로 포티넷도 함께 올라, 두 종목은 사실상 하나의 위험 ",
+      "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+    },
+    {
+      "check": "C4",
+      "kind": "visual_gap",
+      "field": "story_blocks[75]",
+      "sentence": "원리는 ⑧ 제품·가격 주기와 ③ 비용 구조 역전이라는 두 고리로 이어져요. 첫째 고리에서는 구형 장비의 지원이 끝나면 보안 구독을 갱신할 수 없어요. 그래서 고객은 새 장비와 구독을 함께 다시 계약해요[13].",
+      "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+    },
+    {
+      "check": "C4",
+      "kind": "visual_gap",
+      "field": "story_blocks[82]",
+      "sentence": "새 암호는 키 교환 계산이 훨씬 무거워요. 그래서 이 계산을 전용 칩으로 처리하는 새 장비로 바꾸는 시점을 앞당기는 재료가 돼요.",
+      "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+    },
+    {
+      "check": "C4",
+      "kind": "visual_gap",
+      "field": "story_blocks[105]",
+      "sentence": "비용 쪽부터 볼게요. 예약 한 건당 고객지원 단가는 1분기에 -10%, 2분기에 -16% 줄었어요[15]. 3분기에는 감소 폭이 -17%를 넘었어요. 자체 AI 상담이 문의 열 건 중 네 건 남짓을 사람 없이 해결하",
+      "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+    },
+    {
+      "check": "C4",
+      "kind": "visual_gap",
+      "field": "story_blocks[133]",
+      "sentence": "이렇게 깔린 기기는 그 자체로 두 번째 수입원이 돼요. 25억 대가 넘는 활성 기기 위에서 FY26 서비스 매출은 $123.30B까지 커졌어요[17]. 서비스의 매출총이익률은 76.2%이고, 회사 전체 매출총이익의 ",
+      "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+    },
+    {
+      "check": "C4",
+      "kind": "visual_gap",
+      "field": "story_blocks[139]",
+      "sentence": "체급도 이 회사만 가진 증거예요. FY26 설비투자는 $9.04B로 매출의 2%가 채 안 돼요[17]. 빚을 내 AI 설비를 짓는 대신 자기 현금으로 버티는 방식이라, 같은 해 표준 FCF(영업현금흐름−설비투자)는 ",
+      "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+    },
+    {
+      "check": "C4",
+      "kind": "visual_gap",
+      "field": "story_blocks[160]",
+      "sentence": "네 갈래는 끊기는 고리가 저마다 달라요. 기본 갈래는 돈값이 높게 머무는 동안 신용과 고용이 함께 견뎌야 이어져요. 신용이 먼저 끊기면 신용 경색 갈래로, 고용이 먼저 식으면 둔화 갈래로 넘어가요. 방향 전환 갈래는",
+      "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+    },
+    {
+      "check": "C4",
+      "kind": "visual_gap",
+      "field": "story_blocks[172]",
+      "sentence": "애플은 베팅 바구니와 떨어진 독립 해부예요. 그래서 이 공통 조건에 묶이지 않고, 자기 폐기선으로만 판단이 바뀌어요. 신용 경색 갈래에서 애플은 오히려 통계적으로 뚜렷한 방어 기록(t 2.99)을 가진 종목이에요[2",
+      "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+    },
+    {
+      "check": "C4",
+      "kind": "visual_gap",
+      "field": "story_blocks[183]",
+      "sentence": "솔직하게 인정할 것도 있어요. 대중 수출 금지 보도는 아직 1차로 확인되지 않은 [경보] 단계예요[28]. 그래서 반도체를 누르는 악재 하나가 사라질 여지도 있어요. 이 반론이 맞으면 우리 바구니는 틀리지 않고도 상",
+      "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+    },
+    {
+      "check": "C4",
+      "kind": "visual_gap",
+      "field": "story_blocks[193]",
+      "sentence": "에어비앤비의 재료는 자사주와 AI 비용 절감이라서 PQC 이야기와 상관없어요[15]. 다만 지수가 빠지는 지금은 세 종목 모두 '금리가 높아도 이익을 스스로 올린다'는 하나의 전제에 묶여 있어요. 그래서 우리는 보안",
+      "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+    },
+    {
+      "check": "C4",
+      "kind": "visual_gap",
+      "field": "story_blocks[202]",
+      "sentence": "이 실적에는 우리에게 불리할 수 있는 숫자도 섞여 있어요. 메모리 값이 계속 오른다는 신호는 반도체에는 반가운 소식이에요. 그런데 애플 쪽에서는 원가 부담이 더 커진다는 뜻이에요. 그래서 12월 반도체 소식은 1월 ",
+      "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+    },
+    {
+      "check": "C4",
+      "kind": "visual_gap",
+      "field": "story_blocks[224]",
+      "sentence": "3월 31일에는 분기 갈래 조건과 이정표가 모두 만기를 맞아요. 그때까지 하나도 켜지지 않은 조건이 있으면 그냥 넘기지 않아요. 우리가 무엇을 과대평가했는지 되묻는 복기 재료로 써요.",
+      "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+    }
+  ],
+  "meta": {
+    "style_warnings": [
+      {
+        "check": "C4",
+        "kind": "reader",
+        "field": "story_blocks[66].text",
+        "sentence": "단, 사용자가 그은 PANW $412 지지선을 종가로 깨면 이 의견은 폐기해요.",
+        "reason": "독자를 '사용자'라고 불렀어요 → '작업대의 ○○선', '그어 둔 박스'처럼 선 이름으로"
+      },
+      {
+        "check": "C4",
+        "kind": "reader",
+        "field": "story_blocks[67].text",
+        "sentence": "단, 사용자가 그은 PANW $412 지지선을 종가로 깨면 이 의견은 폐기해요.",
+        "reason": "독자를 '사용자'라고 불렀어요 → '작업대의 ○○선', '그어 둔 박스'처럼 선 이름으로"
+      },
+      {
+        "check": "C4",
+        "kind": "reader",
+        "field": "story_blocks[215].text",
+        "sentence": "단, 사용자가 그은 PANW $412 지지선을 종가로 깨면 이 의견은 폐기해요.",
+        "reason": "독자를 '사용자'라고 불렀어요 → '작업대의 ○○선', '그어 둔 박스'처럼 선 이름으로"
+      },
+      {
+        "check": "C4",
+        "kind": "visual_gap",
+        "field": "story_blocks[6]",
+        "sentence": "1분기에 시장은 '순탄한 인하와 기술주 전반 랠리'를 믿었어요[34][35][36]. 실제로는 2월 말 중동 충돌과 호르무즈 해협 봉쇄로 유가가 치솟았고, 연준은 연초 두 차례 회의에서 모두 금리를 동결했어요[41]",
+        "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+      },
+      {
+        "check": "C4",
+        "kind": "visual_gap",
+        "field": "story_blocks[18]",
+        "sentence": "정리하면, 지난 1년의 시장은 금리를 늘 실제보다 부드럽게 봤고 이익보다 돈값과 신용에 먼저 반응했어요. 그래서 이번 분기 우리의 출발점은 '인하는 늦게 온다'는 쪽이에요. 다만 그 출발점이 맞으려면 반대편 시장이 ",
+        "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+      },
+      {
+        "check": "C4",
+        "kind": "visual_gap",
+        "field": "story_blocks[26]",
+        "sentence": "그렇다면 시장이 맞을 때, 시장은 무엇을 알고 있는 걸까요? 신용 시장의 균열이 기업의 보안 예산과 소비자의 여행 지출 축소로 번진다는 걸 먼저 알고 있는 거예요. 그 경우 잠긴 계약도 갱신이 늦어지고, 자사주의 힘",
+        "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+      },
+      {
+        "check": "C4",
+        "kind": "visual_gap",
+        "field": "story_blocks[34]",
+        "sentence": "반전 위험도 정면으로 봐야 해요. (복기 · 2026년 2분기) 비관이 극에 달한 직후 휴전 하나로 패자였던 반도체가 기록적으로 올랐어요[29]. 그때와 다른 점은 지금의 연준이 쉬는 쪽이 아니라 올리는 쪽이라는 거",
+        "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+      },
+      {
+        "check": "C4",
+        "kind": "visual_gap",
+        "field": "story_blocks[45]",
+        "sentence": "이미 서명된 계약은 금리나 신용 환경과 상관없이 정해진 일정대로 매출이 돼요. 돈값이 오래 높은 분기에 이 회사를 '잠긴 계약' 쪽에 세우는 이유가 여기에 있어요. 1분기(FY27) 매출 다섯 중 넷 이상이 구독·지",
+        "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+      },
+      {
+        "check": "C4",
+        "kind": "visual_gap",
+        "field": "story_blocks[51]",
+        "sentence": "현금도 계약을 따라오고 있어요. 최신 분기인 1분기(FY27)의 표준 FCF(영업현금흐름에서 설비투자를 뺀 돈)는 $1.84B예요[6]. 이 흐름의 출발점이던 2분기(FY26)에는 $0.38B였어요. 인수 비용 때문",
+        "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+      },
+      {
+        "check": "C4",
+        "kind": "visual_gap",
+        "field": "story_blocks[60]",
+        "sentence": "날짜가 찍힌 기관 의견이나 추정치 자료로 시장의 믿음을 확인하지는 못했어요. 가격만 보면 시장은 PQC 교체 수요가 그대로 실적이 된다고 믿고 있어요. 우리는 다르게 봐요. 지금 가격을 떠받칠 다음 증거는 PQC 이",
+        "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+      },
+      {
+        "check": "C4",
+        "kind": "visual_gap",
+        "field": "story_blocks[66]",
+        "sentence": "[강한 의견 / 레드팀 경고] 12월 급등의 촉매인 'Y2K급 교체 주기'는 CEO의 발언이고, 회사 공시 수치로는 아직 확인되지 않았어요[30]. 같은 이야기로 포티넷도 함께 올라, 두 종목은 사실상 하나의 위험 ",
+        "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+      },
+      {
+        "check": "C4",
+        "kind": "visual_gap",
+        "field": "story_blocks[75]",
+        "sentence": "원리는 ⑧ 제품·가격 주기와 ③ 비용 구조 역전이라는 두 고리로 이어져요. 첫째 고리에서는 구형 장비의 지원이 끝나면 보안 구독을 갱신할 수 없어요. 그래서 고객은 새 장비와 구독을 함께 다시 계약해요[13].",
+        "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+      },
+      {
+        "check": "C4",
+        "kind": "visual_gap",
+        "field": "story_blocks[82]",
+        "sentence": "새 암호는 키 교환 계산이 훨씬 무거워요. 그래서 이 계산을 전용 칩으로 처리하는 새 장비로 바꾸는 시점을 앞당기는 재료가 돼요.",
+        "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+      },
+      {
+        "check": "C4",
+        "kind": "visual_gap",
+        "field": "story_blocks[105]",
+        "sentence": "비용 쪽부터 볼게요. 예약 한 건당 고객지원 단가는 1분기에 -10%, 2분기에 -16% 줄었어요[15]. 3분기에는 감소 폭이 -17%를 넘었어요. 자체 AI 상담이 문의 열 건 중 네 건 남짓을 사람 없이 해결하",
+        "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+      },
+      {
+        "check": "C4",
+        "kind": "visual_gap",
+        "field": "story_blocks[133]",
+        "sentence": "이렇게 깔린 기기는 그 자체로 두 번째 수입원이 돼요. 25억 대가 넘는 활성 기기 위에서 FY26 서비스 매출은 $123.30B까지 커졌어요[17]. 서비스의 매출총이익률은 76.2%이고, 회사 전체 매출총이익의 ",
+        "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+      },
+      {
+        "check": "C4",
+        "kind": "visual_gap",
+        "field": "story_blocks[139]",
+        "sentence": "체급도 이 회사만 가진 증거예요. FY26 설비투자는 $9.04B로 매출의 2%가 채 안 돼요[17]. 빚을 내 AI 설비를 짓는 대신 자기 현금으로 버티는 방식이라, 같은 해 표준 FCF(영업현금흐름−설비투자)는 ",
+        "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+      },
+      {
+        "check": "C4",
+        "kind": "visual_gap",
+        "field": "story_blocks[160]",
+        "sentence": "네 갈래는 끊기는 고리가 저마다 달라요. 기본 갈래는 돈값이 높게 머무는 동안 신용과 고용이 함께 견뎌야 이어져요. 신용이 먼저 끊기면 신용 경색 갈래로, 고용이 먼저 식으면 둔화 갈래로 넘어가요. 방향 전환 갈래는",
+        "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+      },
+      {
+        "check": "C4",
+        "kind": "visual_gap",
+        "field": "story_blocks[172]",
+        "sentence": "애플은 베팅 바구니와 떨어진 독립 해부예요. 그래서 이 공통 조건에 묶이지 않고, 자기 폐기선으로만 판단이 바뀌어요. 신용 경색 갈래에서 애플은 오히려 통계적으로 뚜렷한 방어 기록(t 2.99)을 가진 종목이에요[2",
+        "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+      },
+      {
+        "check": "C4",
+        "kind": "visual_gap",
+        "field": "story_blocks[183]",
+        "sentence": "솔직하게 인정할 것도 있어요. 대중 수출 금지 보도는 아직 1차로 확인되지 않은 [경보] 단계예요[28]. 그래서 반도체를 누르는 악재 하나가 사라질 여지도 있어요. 이 반론이 맞으면 우리 바구니는 틀리지 않고도 상",
+        "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+      },
+      {
+        "check": "C4",
+        "kind": "visual_gap",
+        "field": "story_blocks[193]",
+        "sentence": "에어비앤비의 재료는 자사주와 AI 비용 절감이라서 PQC 이야기와 상관없어요[15]. 다만 지수가 빠지는 지금은 세 종목 모두 '금리가 높아도 이익을 스스로 올린다'는 하나의 전제에 묶여 있어요. 그래서 우리는 보안",
+        "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+      },
+      {
+        "check": "C4",
+        "kind": "visual_gap",
+        "field": "story_blocks[202]",
+        "sentence": "이 실적에는 우리에게 불리할 수 있는 숫자도 섞여 있어요. 메모리 값이 계속 오른다는 신호는 반도체에는 반가운 소식이에요. 그런데 애플 쪽에서는 원가 부담이 더 커진다는 뜻이에요. 그래서 12월 반도체 소식은 1월 ",
+        "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+      },
+      {
+        "check": "C4",
+        "kind": "visual_gap",
+        "field": "story_blocks[224]",
+        "sentence": "3월 31일에는 분기 갈래 조건과 이정표가 모두 만기를 맞아요. 그때까지 하나도 켜지지 않은 조건이 있으면 그냥 넘기지 않아요. 우리가 무엇을 과대평가했는지 되묻는 복기 재료로 써요.",
+        "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
+      }
+    ],
+    "legacy_v1_notes": [],
+    "is_legacy_v1": false,
+    "is_v24": true
+  }
+}

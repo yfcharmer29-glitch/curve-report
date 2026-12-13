@@ -2458,7 +2458,9 @@ def run_quarterly_v24_pipeline(
             f"당신은 분기 전망 v2.4의 [D2 판정 세션(Opus A)]입니다.\n"
             f"중요: 도구(파일 읽기·검색·명령 실행 등)를 절대 호출하지 마세요. 필요한 모든 자료가 아래에 포함돼 있습니다. 1턴 안에 설명 없이 오직 순수 JSON 객체 하나만 출력하세요.\n"
             f"필수 키:\n"
-            f"- playbooks: 4개 [BASE(ACTIVE), PIVOT(STANDBY), SLOWDOWN(STANDBY), STRESS(ALERT)], 확률 합 100. 각 갈래에 macro_premise(text, premise_tags 5종 고정 열거값, BASE는 core_tags 1~2개), kill_switch(price/auto), activation_trigger(combine:'all'|'any', auto:[...]), milestones.auto(1~2개) 포함.\n"
+            f"- playbooks: 4개 [BASE, PIVOT, SLOWDOWN, STRESS], 확률 합 100. 각 갈래 필수 키: `id`, `role`('MAIN'|'PIVOT'|'SLOWDOWN'|'STRESS'), `state`('ACTIVE'|'STANDBY'|'ALERT', ACTIVE 1개 이하), `probability`(정수, 합 100), `title`, `one_liner`, `macro_premise`({{text, premise_tags:{{rates,credit,ai_capex,earnings,liquidity}}, core_tags(BASE 전용 1~2개)}}), `kill_switch`({{price:[...], auto:[...], event:[...]}}), `activation_trigger`({{combine:'all'|'any', auto:[...], event:[...]}}), `milestones`({{auto:[...], event:[...]}}).\n"
+            f"  - **기계 조건 필수 형식(02_schema.md 8-2 · 필드명 엄수!):** `kill_switch.price/auto`, `activation_trigger.auto`, `milestones.auto`의 모든 항목은 반드시 `{{id, target, level(숫자), direction('above'|'below'), basis:'close', days(>=1 정수), expires:'2027-03-31', grade_rule('touch_by_expiry'|'hold_until_expiry'|'close_at_expiry')}}` 형식으로 쓰세요 (`milestones.auto`는 `horizon:'1M'|'3M'|'6M'` 추가, 비-ACTIVE 킬의 '켜진 뒤 해제'는 `after_activation:true` 추가). 허용 `target` 예: `US02Y`, `US10Y`, `BAMLH0A0HYM2`, `VIX`, `SMH`, `SPY`, `HYG/IEF`, `ICSA`, `UNRATE`, 종목 티커.\n"
+            f"  - **premise_tags 고정 열거값(02_schema.md 8-3):** rates(`HIGHER_FOR_LONGER`|`REFLATION`|`HAWKISH_TIGHTENING`|`INFLATION_REACCEL`|`DISINFLATION_CUTS`|`RECESSION_EASING`|`DOVISH_PIVOT`|`RATE_PLUNGE`|`NEUTRAL_HOLD`), credit(`TIGHT_BENIGN`|`STRESS_WIDENING`|`CRUNCH_FREEZE`|`HEALING_NARROWING`), ai_capex(`ACCEL_BROAD`|`SELECTIVE_EARNERS`|`PLATEAU_DIGEST`|`CONTRACTION_CUT`), earnings(`BROAD_ACCEL`|`BIFURCATED_K`|`MARGIN_SQUEEZE`|`RECESSION_DROP`), liquidity(`EXPANDING`|`NEUTRAL_FLAT`|`DRAINING`|`EMERGENCY_INJECT`).\n"
             f"  - Q18 필수: '1월 고용' 등 특정 달 지표 금지 → '최근 3개월 평균 고용'·'실업률' 등 사용. 모든 갈래가 서로 다른 가격/지표 경로에서 먼저 ACTIVE가 될 수 있게 조건 설계!\n"
             f"  - Q24·Q25 필수: 기준일({asof})에 이미 충족된 조건(비-ACTIVE 킬의 '켜진 뒤 해제'는 `after_activation: true` 명시) 및 20일 변동폭 0.5σ 미만 문턱 금지! 금리 방향 전제가 반대인 두 갈래(예: BASE vs PIVOT, SLOWDOWN vs STRESS)가 한 상태에서 동시에 켜지지 않게 문턱을 비중복으로 분리하세요!\n"
             f"  - 주의: 옛 호 확률이나 이전 판정 확률은 제공하지 않습니다. 아래 거시·복기·후보 자료만 보고 4갈래 확률을 독립적으로 산정하세요.\n"
@@ -2571,7 +2573,8 @@ def run_quarterly_v24_pipeline(
                 f"- **시장 믿음 진단 정합(감사 기준 14번):** `'이미 반영'`이거나 1Y SPY 대비 상위 10%인 종목을 '시장이 차갑게 본다·외면한다'고 진단하지 마세요. 시장 믿음 진단은 날짜 찍힌 기관 의견·추정치·포지션 자료로만 세우세요.\n"
                 f"- **조건 관문 (Q24·Q25):** 기준일({asof})에 이미 충족된 조건(비-ACTIVE 킬의 '켜진 뒤 해제'는 `after_activation: true` 명시) 및 20거래일 변동폭 0.5σ 미만 문턱을 금지해요. 문턱을 바꿀 때는 `level_reason` 한 줄 이유를 꼭 적으세요. 금리 방향 전제가 반대인 두 갈래(예: BASE vs PIVOT)가 한 상태에서 동시에 ACTIVE가 되는 겹침 구간도 금지해요.\n"
                 f"- **1Y·2Y SPY 대비 및 52주 고점 숫자(I3):** 반드시 아래 `[candidates_wide 공식 수치]`를 그대로 쓰세요.\n"
-                f"- `playbooks` 4개는 D3 도달 가능성(Q18)과 고정 열거값(Q5)을 반드시 유지하세요.\n"
+                f"- `playbooks` 4개는 D3 도달 가능성(Q18)과 고정 열거값(Q5: `core_tags`는 반드시 `['rates', 'credit']` 등 `premise_tags` **키 이름** 1~2개)을 유지하고, `event[]` 항목은 반드시 객체(`{{id, what, source_type, check_by}}`)로 쓰세요.\n"
+                f"- **해부 대상 확정(2~4개):** 베팅 대표(`kind: 'bet'`)는 반드시 **종가 > 200일선**인 종목만 올리고(200일선 아래 종목은 `considered_dropped`로 빼고 온도계로만!), 독립 해부(`kind: 'independent'`)는 베팅 바구니·베팅 공통 재검토와 완전히 분리해 표기하세요.\n"
                 f"- `considered_dropped`: 시총 상위 5(AAPL, MSFT, GOOGL, NVDA, AMZN) + E1에서 탈락시킨 후보 모두 포함.\n\n"
                 f"=== [헌법] ===\n{constitution}\n\n=== [판정관 지침 · 분기 전망 v2.4 모드] ===\n{judge_q_rules}\n\n"
                 f"=== [candidates_wide 공식 수치 (단일 진실 원천)] ===\n{json.dumps(wide_ssot_narrowed, ensure_ascii=False)}\n\n"
@@ -2708,7 +2711,7 @@ def run_quarterly_v24_pipeline(
     if _want("F3"):
         p_f3 = (
             f"당신은 분기 전망 v2.4의 [F3 편집장(Opus)]입니다. 전체 산문을 통독해 흐름·연결·중복·용어만 다듬고, 5문장 넘는 긴 문단은 의미·숫자를 1개도 바꾸지 않고 3~4문장씩 두 문단으로 나누세요.\n"
-            f"중요: 도구(파일 읽기·검색·명령 실행 등)를 절대 호출하지 마세요. HTML 주석(`<!-- ... -->`)과 `[그림: ...]` 줄, 숫자 집합, 반론 핵심/출처, 정직한 단서 문단은 Q19가 자동 대조하므로 단 하나도 바꾸거나 지우지 말고 다듬은 마크다운 전체만 출력하세요.\n\n"
+            f"중요: 도구(파일 읽기·검색·명령 실행 등)를 절대 호출하지 마세요. HTML 주석(`<!-- ... -->`)과 `[그림: ...]` 줄, 숫자 집합(연도·월 표기 예: `'2027년'`, `'2월'` 및 단위 포함!), 반론 핵심/출처, 정직한 단서 문단은 Q19가 자동 대조하므로 단 하나도 빼거나 바꾸지 말고(연결 문장을 고칠 때도 기존 `'2월'`·`'2027년'` 같은 숫자·월 토큰을 그대로 유지!) 다듬은 마크다운 전체만 출력하세요.\n\n"
             f"=== [헌법] ===\n{constitution}\n\n=== [편집장 지침 (.agents/agents/editor.md)] ===\n{editor_rules}\n\n"
             f"=== [집필 지침 · 분기 전망 v2.4 모드] ===\n{writer_q_rules}\n\n"
             f"=== [F2 결합 산문] ===\n{f2_combined}\n"
@@ -2736,7 +2739,8 @@ def run_quarterly_v24_pipeline(
             f"- **1Y·2Y·52주 고점 단일 출처(I3):** `horizon_chips`에는 반드시 아래 `[candidates_wide 공식 수치]`만 쓰세요.\n"
             f"- 복기 장의 놓친 승자 표는 반드시 `type: \"missed_table\"` (rows 13개, D1 missed_winners 그대로 사용, 모든 행 cause·why_up·cite 채움)로 넣으세요(Q21).\n"
             f"- `rel_bars`의 `window`는 반드시 `\"3m\"`만 쓰세요(Q8).\n"
-            f"- 각 해부 장({', '.join(dis_tks_e3)})은 4-2 필수 3그림(원리 1 · `earnings_track`[`reports` 4분기 + `peers` 1~2곳] · `filing_excerpt` 1 이상)을 갖추되 유형과 무관한 `supply_map`/`cash_clock`은 넣지 마세요(Q10·Q14).\n"
+            f"- **공시 발췌 필수(Q10):** 각 해부 장({', '.join(dis_tks_e3)})마다 반드시 **`type: \"filing_excerpt\"` 블록을 1개 이상** 넣으세요(`data_table`로 대체 금지!) + 원리 그림 1 + `earnings_track`(reports 4분기 + peers 1~2곳). 유형과 무관한 `supply_map`/`cash_clock`은 넣지 마세요.\n"
+            f"- **종목 전용 `rule_line`:** 해부 장의 `rule_line`에는 그 종목의 실제 폐기선(종가 기준 지지선·50일선 등)을 `text`에 직접 적고 `playbook_id`는 비워 두세요(거시 갈래 `rule_line`은 깨지면 장에서만 `playbook_id` 지정).\n"
             f"- 달력 장에는 아래 `E3.quarter_calendar`와 `E3.event_table` 원본 행을 빠짐없이 반영하세요(I9).\n"
             f"- 깨지면 장에는 `rule_line` 블록(`playbook_id`, `kind`: `kill`|`activate`)을 포함하세요.\n\n"
             f"=== [헌법] ===\n{constitution}\n\n=== [그림 편집관 지침 (.agents/agents/figure_editor.md)] ===\n{fig_editor_rules}\n\n"
@@ -2803,7 +2807,9 @@ def run_quarterly_v24_pipeline(
             if b.get("type") == "rule_line":
                 pb_id = b.get("playbook_id") or b.get("playbook") or ""
                 rk = b.get("kind") or b.get("rule") or "kill"
-                if pb_id:
+                # 종목 전용 폐기선(ticker 또는 dissection_ticker가 있고 이미 text가 있으면)은 거시 갈래 문장으로 덮어쓰지 않음!
+                is_stock_rule = bool((b.get("ticker") or b.get("dissection_ticker")) and str(b.get("text") or "").strip())
+                if pb_id and not is_stock_rule:
                     b["playbook_id"] = pb_id
                     b["kind"] = rk
                     b["text"] = qe.format_rule_line(assembled, pb_id, rk)

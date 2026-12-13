@@ -1,0 +1,160 @@
+{
+  "verdict": "REJECT",
+  "issues": [
+    {
+      "id": "I01",
+      "severity": "block",
+      "criterion": "Python 하드 블록",
+      "chapter": "playbooks(ch_break·ch_calendar)",
+      "field": "playbooks[*].kill_switch/activation_trigger/milestones.event[*].source_type",
+      "problem": "Q1 불합격 14건이에요. 모든 event 조건의 source_type이 허용 목록에 없는 자유 서술('연준 1차 발표', 'SEC 공시·실적 발표', 'FactSet 집계' 등)로 적혀 있어요. checks.passed=false라서 audit.passed는 반드시 false예요.",
+      "fix": "source_type을 스키마(02_schema.md)의 허용 코드로 바꿔요. ch_calendar의 이벤트 대응표 '확인 출처' 열도 같은 값으로 맞춰요."
+    },
+    {
+      "id": "I02",
+      "severity": "block",
+      "criterion": "Python 하드 블록 / 1(앞뒤 정합)",
+      "chapter": "ch_dissect_AAPL",
+      "field": "story_blocks heading(ch_dissect_AAPL).dissection_kind",
+      "problem": "Q16 불합격이에요. AAPL 해부 장 제목 블록의 dissection_kind가 'bet'이라서, Python이 AAPL을 베팅 해부로 읽고 bet_link가 비었다고 막았어요. dissections[AAPL]·header.independent_box·본문은 모두 '독립 해부'라고 적고 있어 장 메타와 본문이 서로 어긋나요.",
+      "fix": "heading의 dissection_kind를 'independent'로 고쳐요. bet_link를 채워 넣는 식으로 우회하지 않아요."
+    },
+    {
+      "id": "I03",
+      "severity": "block",
+      "criterion": "Python 하드 블록 / 6(근거 창고)",
+      "chapter": "ch01_review",
+      "field": "belief_vs_outcome.rows[0..3].belief_cite, outcome_cite, data_table(same_vs_diff).cite",
+      "problem": "Q13 불합격 4건이에요. 네 분기의 '시장이 믿은 것' 출처가 모두 [62]인데, [62]는 2026-11-06 Charter 실적 자료라서 믿음과 무관하고 사후 자료예요. 출처 연결도 틀렸어요. Q3 outcome_cite [34]는 2025-12 BofA 전망이고, Q4 outcome_cite [35,60,36]은 BlackRock 전망·Insmed 실적·Goldman 전망이라 결과 출처가 아니에요. same_vs_diff 표의 cite [34,35,36,62]도 내용과 맞지 않아요.",
+      "fix": "belief_cite는 review_4q에 이미 있는 허용 창 안의 출처로 바꿔요(Q1 [34][35][36], Q2 [37], Q3 [38], Q4 [39]). outcome_cite는 [40][41][43][44][46][47][48][2][3][27] 등 결과·원인 출처나 내부 수치표로 다시 연결해요."
+    },
+    {
+      "id": "I04",
+      "severity": "block",
+      "criterion": "Python 하드 블록 / 10",
+      "chapter": "ch_dissect_ABNB",
+      "field": "citations[25] · big_predictions[BP2]",
+      "problem": "Q9 불합격이에요. 본문의 ABNB 4분기 컨센서스 $3.16B와 카드의 최신 분기(3분기) 매출 $4.87B가 35.1% 차이 나요. 계절성 때문에 생긴 비교일 가능성이 크지만, 분기 표기가 모호해서 Python 검사를 통과하지 못했어요.",
+      "fix": "출처 제목과 본문에 '2026년 4분기(가이던스 $3.22B~$3.28B 대비)'를 분명히 적어 Q9 비교 기준이 4분기 가이던스와 맞도록 고쳐요. 숫자는 facts에 있는 값만 써요."
+    },
+    {
+      "id": "I05",
+      "severity": "block",
+      "criterion": "1(앞뒤 정합) · 14(시장 믿음 근거)",
+      "chapter": "ch02_bet",
+      "field": "heading/claim, story_blocks(시장은 금리 인하가 머지않았다고 믿어요…[29][32]), header.macro_strip",
+      "problem": "베팅 장의 핵심 대립축인 '시장은 인하가 곧 온다고 믿는다'에 날짜가 찍힌 기관 의견·포지션 근거가 없어요. 내부 복기 기록 [29]와 fed_gap [32]만 댔어요. 게다가 fed_gap(2년물−3개월물)이 +0.37이라는 건 시장이 오히려 금리가 더 오래 높거나 더 오른다고 가격에 넣고 있다는 뜻이에요. header macro_strip도 '2년물 4.74% — 인하가 늦게 온다는 기대가 굳어 있어요'라고 써서, 장 제목('시장은 인하가 곧 온다고 믿지만')과 정면으로 모순돼요.",
+      "fix": "선물 가격·FOMC 이후 기관 전망처럼 날짜가 찍힌 1차·기관 자료로 시장 믿음을 다시 세워요. 자료가 없으면 대립축을 고쳐 써요(예: 시장은 '10년물 하락=완화 신호'로 읽는다). fed_gap 해석을 바로잡아 머리·베팅 장의 문장이 서로 맞게 해요."
+    },
+    {
+      "id": "I06",
+      "severity": "block",
+      "criterion": "10(확인 조건 너무 쉬움) · 8",
+      "chapter": "ch_dissect_PANW · ch_dissect_ABNB · ch_calendar",
+      "field": "playbooks[BASE].milestones.event BASE_M_E1, BASE_M_E2",
+      "problem": "BASE_M_E1의 'PANW 2분기 RPO가 $21.2B 초과'는 회사가 직접 낸 2분기 RPO 가이던스 $21.5~21.6B보다도 낮아서, 가이던스를 밑돌아도 적중이 되는 너무 쉬운 조건이에요. BASE_M_E2의 'ABNB 4분기 매출이 가이던스 상단 $3.28B 초과'도 지난 4분기 연속 상단을 넘은 회사에 '평소 넘기는 기준'을 그대로 건 거예요.",
+      "fix": "BASE_M_E1은 최소 가이던스 하단 $21.5B 이상으로 올려요. BASE_M_E2는 지난 4분기 상회 폭보다 높은 문턱으로 바꾸거나 BP2($3.40B)와 맞춰요."
+    },
+    {
+      "id": "I07",
+      "severity": "block",
+      "criterion": "1(앞뒤 수치 정합)",
+      "chapter": "ch_rebut · ch_break · playbooks[PIVOT]",
+      "field": "PIVOT.one_liner, ch_rebut 반론1 문단·사전부검 표('고점 대비 -29.88%')",
+      "problem": "-29.88%는 SMH의 4분기 분기 등락률(review_4q, quarter_strip)이에요. 그런데 PIVOT one_liner와 ch_rebut 본문·표에서는 '고점 대비 -29.88%'라고 해서 같은 숫자를 다른 뜻으로 써요.",
+      "fix": "'4분기 -29.88%(12/11 기준)'로 통일해요. 고점 대비 낙폭을 쓰려면 facts에 있는 vs_52w_high 값을 따로 인용해요."
+    },
+    {
+      "id": "I08",
+      "severity": "block",
+      "criterion": "7(골라 쓴 숫자)",
+      "chapter": "ch_dissect_PANW",
+      "field": "story_blocks FCF 문단, dissections[PANW].blocks[2]",
+      "problem": "최신 1분기(FY27) 표준 FCF $1.84B를 전년 동기(1분기 FY26)가 아니라 계절적으로 약한 2분기(FY26) $0.38B와 비교해 성장을 키워 보이게 했어요. dissections 블록은 이 2분기를 '1년 전'이라고 잘못 적기까지 했어요. PANW는 1분기에 청구가 몰려 FCF가 계절적으로 커요.",
+      "fix": "1분기(FY26) 전년 동기 FCF를 함께 대조하거나 연간·TTM 기준으로 다시 써요. '1년 전'이라는 오기도 고쳐요."
+    },
+    {
+      "id": "I09",
+      "severity": "block",
+      "criterion": "14(시장 믿음 진단 근거)",
+      "chapter": "ch_dissect_PANW",
+      "field": "story_blocks '가격만 보면 시장은 PQC 교체 수요가 그대로 실적이 된다고 믿고 있어요'",
+      "problem": "날짜 찍힌 기관 의견·추정치를 확보하지 못했다고 밝혀 놓고, 바로 다음 문장에서 주가 등락만으로 시장 믿음을 단정했어요. market_belief.diagnosis('진단을 세우지 않아요')와도 모순돼요.",
+      "fix": "가격 기반 믿음 진단 문장을 지우거나 날짜 찍힌 기관 자료로 바꿔요."
+    },
+    {
+      "id": "I10",
+      "severity": "block",
+      "criterion": "11(놓친 승자 핑계 남용)",
+      "chapter": "ch01_review",
+      "field": "missed_table rows INSM, MOD · 본문 '진짜 맞힐 수 없었던 건 인수 두 건과 임상 한 건'",
+      "problem": "INSM을 '맞힐 수 없는 재료'로 분류했지만, 인용한 [60]은 10/29 실적에서 BRINSUPRI 매출이 급증하고 연간 가이던스를 올렸다는 내용이에요. 인수 발표 전에 이미 실적·가이던스라는 맞힐 수 있는 재료가 있었다는 뜻이에요. MOD도 [53]의 10월 사업 분할(이미 있는 ⑨ 사업 구성 변화 유형)이 인수 전 재료였는데, 전부 '맞힐 수 없는 재료'로 묶었어요.",
+      "fix": "INSM·MOD를 실적·사업 분할 구간과 인수 구간으로 나눠 분류하고, 앞 구간을 놓친 원인(입구·유형)을 정직하게 적어요. 본문의 '진짜 맞힐 수 없었던 건' 문장도 함께 고쳐요."
+    },
+    {
+      "id": "I11",
+      "severity": "block",
+      "criterion": "2(정직한 단서) · 7(표와 글 일치)",
+      "chapter": "ch_break",
+      "field": "threshold_gauges(BASE_K_A4/A5, STRESS_T_A2/A3 current=null)",
+      "problem": "스냅숏에 VIX 23.25와 HYG/IEF 0.8298이 있는데 게이지 current를 비워 뒀어요. HYG/IEF는 0.80 문턱까지 약 3.6%밖에 남지 않아 가장 가까운 문턱인데, 이 사실이 화면에 드러나지 않아요. 신용 경계선을 하이일드 4.75%(현재 3.76%)로만 설명하면 거리가 실제보다 멀어 보여요.",
+      "fix": "facts의 VIX·HYG/IEF 현재값을 채우고, 본문에서 'HYG/IEF 0.80이 가장 가까운 문턱'이라는 점을 정면으로 다뤄요."
+    },
+    {
+      "id": "I12",
+      "severity": "block",
+      "criterion": "1(논리 정합) · 10",
+      "chapter": "ch_break · ch_calendar",
+      "field": "ch_break BASE kill rule_line 4개, ICSA 조건 문구",
+      "problem": "BASE 끄기 조건 전문이 같은 문장으로 네 번 반복돼서 ref 하나만 바꿔 복제한 장식이 됐어요. 또 ICSA(주간 지표)를 '3거래일 연속 마감'이라고 써서 측정 단위가 틀렸어요(ch_calendar는 '3회 연속'으로 써서 서로 다르기도 해요).",
+      "fix": "rule_line은 갈래 전환별로 한 번씩만 남기고, ICSA 조건은 '주간 발표 3회 연속'으로 통일해요."
+    },
+    {
+      "id": "I13",
+      "severity": "block",
+      "criterion": "4(미사용·부적합 그림) · 5(틀 복제)",
+      "chapter": "ch_rebut · ch02_bet · 해부 4장",
+      "field": "rel_bars(PANW·FTNT·ABNB 3m) 중복, 해부 장별 filing_excerpt+earnings_track+horizon_chips 동일 세트",
+      "problem": "같은 3개월 상대수익 막대(PANW·FTNT·ABNB, SPY -7.31%)가 ch02_bet과 ch_rebut에 그대로 다시 나오고, PANW 장에도 부분 복제돼 있어요. 해부 네 장은 유형(⑨②/⑧③/⑥③/⑧⑫)이 다른데도 공시 발췌·실적 트랙·가격 칩 세트를 똑같이 복제했어요.",
+      "fix": "ch_rebut에는 반론 2의 주장에 맞는 그림(같은 날 동조 움직임, compare_chart 결과 해석)만 남겨요. 해부 장은 유형별로 쓰이지 않는 공통 그림을 빼요."
+    },
+    {
+      "id": "I14",
+      "severity": "major",
+      "criterion": "3(해부 유형 정합)",
+      "chapter": "ch_dissect_FTNT",
+      "field": "types ['⑧ 제품·가격 주기','③ 비용 구조 역전']",
+      "problem": "③ 비용 구조 역전의 1차 증거로 제시된 건 제품 매출총이익률 하락(원가 상승, 역풍)과 서비스 비중 효과예요. 비용이 매출을 따라 늘던 관계가 뒤집혔다는 증거가 아니라 매출 구성(믹스) 효과예요.",
+      "fix": "③을 빼거나 맞는 유형(예: ⑨ 사업 구성 변화)으로 바꾸고, 원리 문단을 그 유형에 맞게 고쳐요."
+    },
+    {
+      "id": "I15",
+      "severity": "major",
+      "criterion": "6(근거 창고) · 1",
+      "chapter": "ch02_bet · ch01_review",
+      "field": "review_4q.quarters[2026-Q4].our_report(PWR 약세 판단 '200일선 회복으로 철회') vs header.dropped_to_thermometer(PWR 200일선 -7.0%)",
+      "problem": "지난 호에서 PWR 약세 판단을 '200일선 회복'을 이유로 철회했는데, 이번 호는 PWR이 200일선 아래라서 온도계로 내린다고 해요. 이 철회가 틀렸는지에 대한 복기와 '그때와 다른 점'이 본문에 없어요.",
+      "fix": "베팅 장의 PWR 문단에 철회 판단의 결과와 이후 200일선 재이탈 경위를 한두 문장으로 적어요."
+    },
+    {
+      "id": "I16",
+      "severity": "major",
+      "criterion": "7(표와 글 일치)",
+      "chapter": "ch02_bet · ch_calendar",
+      "field": "data_table.row_facts {'0': us02y.value}, {'3': us10y.pos_3m_pct}",
+      "problem": "AAPL 구분 표의 0행과 이벤트 대응표의 3행(BASE_M_E1)에 내용과 무관한 거시 수치(fact)가 연결돼 있어요. 표 값과 사실 출처가 맞지 않아요.",
+      "fix": "row_facts를 지우거나 해당 행 내용에 맞는 fact 키로 고쳐요."
+    }
+  ],
+  "fix_chapters": [
+    "ch01_review",
+    "ch02_bet",
+    "ch_dissect_PANW",
+    "ch_dissect_FTNT",
+    "ch_dissect_ABNB",
+    "ch_dissect_AAPL",
+    "ch_break",
+    "ch_rebut",
+    "ch_calendar"
+  ]
+}

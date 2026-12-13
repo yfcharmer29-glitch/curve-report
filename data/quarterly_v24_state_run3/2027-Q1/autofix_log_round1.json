@@ -1,0 +1,201 @@
+{
+  "generated_at": "2026-12-14T02:53:00",
+  "applied_count": 17,
+  "by_category": {
+    "fcf_def": 4,
+    "table_row_fact": 2,
+    "citation_tier": 9,
+    "citation_wording": 2
+  },
+  "entries": [
+    {
+      "category": "fcf_def",
+      "field": "story_blocks[52].fcf_def",
+      "before": "영업현금흐름 − 설비투자",
+      "after": "ocf_minus_capex",
+      "reason": "fcf_def 허용 열거값으로 정규화 (영업현금흐름 − 설비투자 → ocf_minus_capex)"
+    },
+    {
+      "category": "fcf_def",
+      "field": "story_blocks[86].fcf_def",
+      "before": "영업현금흐름 − 설비투자",
+      "after": "ocf_minus_capex",
+      "reason": "fcf_def 허용 열거값으로 정규화 (영업현금흐름 − 설비투자 → ocf_minus_capex)"
+    },
+    {
+      "category": "fcf_def",
+      "field": "story_blocks[106].fcf_def",
+      "before": "영업현금흐름 − 설비투자",
+      "after": "ocf_minus_capex",
+      "reason": "fcf_def 허용 열거값으로 정규화 (영업현금흐름 − 설비투자 → ocf_minus_capex)"
+    },
+    {
+      "category": "fcf_def",
+      "field": "story_blocks[147].fcf_def",
+      "before": "영업현금흐름 − 설비투자",
+      "after": "ocf_minus_capex",
+      "reason": "fcf_def 허용 열거값으로 정규화 (영업현금흐름 − 설비투자 → ocf_minus_capex)"
+    },
+    {
+      "category": "table_row_fact",
+      "field": "story_blocks[38].rows[0]",
+      "before": null,
+      "after": "macro_regime_snapshot.items.us02y.value",
+      "reason": "visual_snapshot/facts 일치 숫자 경로 자동 연결 (macro_regime_snapshot.items.us02y.value)"
+    },
+    {
+      "category": "table_row_fact",
+      "field": "story_blocks[226].rows[3]",
+      "before": null,
+      "after": "macro_regime_snapshot.items.us10y.pos_3m_pct",
+      "reason": "visual_snapshot/facts 일치 숫자 경로 자동 연결 (macro_regime_snapshot.items.us10y.pos_3m_pct)"
+    },
+    {
+      "category": "citation_tier",
+      "field": "citations[5]",
+      "before": {
+        "grade": "1차",
+        "tier": 2
+      },
+      "after": {
+        "grade": "2차·기관",
+        "tier": 2
+      },
+      "reason": "컨센서스·증권사 투자의견 출처 등급을 '2차·기관'(tier 2)으로 교정"
+    },
+    {
+      "category": "citation_tier",
+      "field": "citations[22]",
+      "before": {
+        "grade": "1차",
+        "tier": 2
+      },
+      "after": {
+        "grade": "2차·기관",
+        "tier": 2
+      },
+      "reason": "컨센서스·증권사 투자의견 출처 등급을 '2차·기관'(tier 2)으로 교정"
+    },
+    {
+      "category": "citation_tier",
+      "field": "citations[23]",
+      "before": {
+        "grade": "1차",
+        "tier": 2
+      },
+      "after": {
+        "grade": "2차·기관",
+        "tier": 2
+      },
+      "reason": "컨센서스·증권사 투자의견 출처 등급을 '2차·기관'(tier 2)으로 교정"
+    },
+    {
+      "category": "citation_tier",
+      "field": "citations[24]",
+      "before": {
+        "grade": "1차",
+        "tier": 2
+      },
+      "after": {
+        "grade": "2차·기관",
+        "tier": 2
+      },
+      "reason": "컨센서스·증권사 투자의견 출처 등급을 '2차·기관'(tier 2)으로 교정"
+    },
+    {
+      "category": "citation_tier",
+      "field": "citations[25]",
+      "before": {
+        "grade": "1차",
+        "tier": 2
+      },
+      "after": {
+        "grade": "2차·기관",
+        "tier": 2
+      },
+      "reason": "컨센서스·증권사 투자의견 출처 등급을 '2차·기관'(tier 2)으로 교정"
+    },
+    {
+      "category": "citation_tier",
+      "field": "citations[28]",
+      "before": {
+        "grade": "1차",
+        "tier": 2
+      },
+      "after": {
+        "grade": "2차·기관",
+        "tier": 2
+      },
+      "reason": "컨센서스·증권사 투자의견 출처 등급을 '2차·기관'(tier 2)으로 교정"
+    },
+    {
+      "category": "citation_tier",
+      "field": "citations[30]",
+      "before": {
+        "grade": "1차",
+        "tier": 2
+      },
+      "after": {
+        "grade": "2차·기관",
+        "tier": 2
+      },
+      "reason": "컨센서스·증권사 투자의견 출처 등급을 '2차·기관'(tier 2)으로 교정"
+    },
+    {
+      "category": "citation_tier",
+      "field": "citations[72]",
+      "before": {
+        "grade": "1차",
+        "tier": 2
+      },
+      "after": {
+        "grade": "2차·기관",
+        "tier": 2
+      },
+      "reason": "컨센서스·증권사 투자의견 출처 등급을 '2차·기관'(tier 2)으로 교정"
+    },
+    {
+      "category": "citation_wording",
+      "field": "citations[78]",
+      "before": {
+        "source": "path_sensitivity.json (10년 갈래 민감도: ABNB SLOWDOWN t=-2.20, AAPL STRESS t=2.99)",
+        "title": "path_sensitivity.json (10년 갈래 민감도: ABNB SLOWDOWN t=-2.20, AAPL STRESS t=2.99)"
+      },
+      "after": {
+        "source": "종가·상대수익 공식 집계",
+        "title": "종가·상대수익 공식 집계"
+      },
+      "reason": "화면 인용에서 도구명('(Python 확정)') 및 내부 파일명 제거"
+    },
+    {
+      "category": "citation_wording",
+      "field": "citations[79]",
+      "before": {
+        "source": "quarterly_facts.json (SPY 1M -7.18%, 3M -7.31%; PANW·FTNT 상대수익)",
+        "title": "quarterly_facts.json (SPY 1M -7.18%, 3M -7.31%; PANW·FTNT 상대수익)"
+      },
+      "after": {
+        "source": "종가·상대수익 공식 집계",
+        "title": "종가·상대수익 공식 집계"
+      },
+      "reason": "화면 인용에서 도구명('(Python 확정)') 및 내부 파일명 제거"
+    },
+    {
+      "category": "citation_tier",
+      "field": "citations[80]",
+      "before": {
+        "source": "D1 복기 불리한 패턴 3건 (리더십 반전, 비관 극단 후 반전, 금리 경로 완화 편향)",
+        "title": "D1 복기 불리한 패턴 3건 (리더십 반전, 비관 극단 후 반전, 금리 경로 완화 편향)",
+        "grade": "1차",
+        "tier": "internal"
+      },
+      "after": {
+        "source": "불리한 패턴 3건 (리더십 반전, 비관 극단 후 반전, 금리 경로 완화 편향)",
+        "title": "불리한 패턴 3건 (리더십 반전, 비관 극단 후 반전, 금리 경로 완화 편향)",
+        "grade": "2차",
+        "tier": 2
+      },
+      "reason": "내부 단계명('D2 판정 초안') 제거 및 요약 출처를 2차 등급으로 교정"
+    }
+  ]
+}

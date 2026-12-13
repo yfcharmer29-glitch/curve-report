@@ -640,6 +640,10 @@ TARGET_KR_NAME = {
     "US10Y": "미국 10년물 금리",
     "VIX": "변동성 지수(VIX)",
     "SMH": "반도체 지수(SMH)",
+    "ICSA": "신규 실업수당 청구",
+    "UNRATE": "실업률",
+    "DXY": "달러 지수(DXY)",
+    "HYG/IEF": "하이일드/국채 비율(HYG/IEF)",
 }
 
 
@@ -651,18 +655,35 @@ def format_rule_line(q_doc: dict, playbook_id: str, kind: str = "kill") -> str:
     pname = PATH_KR_NAME.get(playbook_id, playbook_id)
 
     def _fmt_c(c):
-        tgt = TARGET_KR_NAME.get(c.get("target"), str(c.get("target") or ""))
+        raw_t = str(c.get("target") or "")
+        tgt = TARGET_KR_NAME.get(raw_t, raw_t)
         lv = c.get("level")
-        unit = "%" if c.get("target") in FRED_RATE_TARGETS else ("$" if str(c.get("target", "")).isalpha() and c.get("target") != "VIX" else "")
-        lv_txt = f"{unit}{lv}" if unit == "$" else f"{lv}{unit}"
+        if raw_t in FRED_RATE_TARGETS or raw_t in ("UNRATE",):
+            lv_txt = f"{lv}%"
+        elif raw_t == "ICSA":
+            lv_txt = f"{lv}K"
+        elif raw_t in ("VIX", "DXY", "HYG/IEF") or "/" in raw_t:
+            lv_txt = f"{lv}"
+        elif raw_t.isalpha():
+            lv_txt = f"${lv}"
+        else:
+            lv_txt = f"{lv}"
         dir_txt = "위" if c.get("direction") == "above" else "아래"
         days = int(c.get("days") or 1)
+        if raw_t == "ICSA":
+            return f"{tgt}가 {lv_txt} {dir_txt}에서 주간 발표 {days}회 연속 기록"
+        if raw_t == "UNRATE":
+            return f"{tgt}가 {lv_txt} {dir_txt}에서 월간 발표 {days}회 연속 기록"
         return f"{tgt}가 {lv_txt} {dir_txt}에서 {days}거래일 연속 마감"
 
     if kind in ("kill", "switch"):
         ks = pb.get("kill_switch") or {}
         parts = [_fmt_c(c) for c in list(ks.get("price") or []) + list(ks.get("auto") or [])]
-        ev_parts = [e.get("what") for e in (ks.get("event") or []) if e.get("what")]
+        ev_parts = [
+            (e.get("what") if isinstance(e, dict) else str(e).strip())
+            for e in (ks.get("event") or [])
+            if (e.get("what") if isinstance(e, dict) else str(e).strip())
+        ]
         if not parts and not ev_parts:
             return f"{pname}의 종료 기준이 아직 등록되지 않았어요."
         cond_txt = "하거나, ".join(parts) + ("하면" if parts else "")

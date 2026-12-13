@@ -288,7 +288,7 @@ def assemble_quarterly_report(
 
 # 로컬 출처 목록 문단 감지(예: "[1] PANW 10-Q...", "출처: [1]...")
 LOCAL_REF_LINE_RE = re.compile(r"^(?:[-*•]\s*)?(?:\[([a-zA-Z]?\d+)\]|(\d+)\.)\s+(.{8,})$")
-ANY_CITE_TAG_RE = re.compile(r"\[([a-zA-Z]?\d+)\]")
+ANY_CITE_TAG_RE = re.compile(r"\[([a-zA-Z0-9_]+)\]")
 INTERNAL_META_KEYS = (
     "peer_reaction_source", "trail_source", "distance_source",
     "rank_source", "values_source", "null_fill", "data_ref",
@@ -706,7 +706,24 @@ def normalize_global_citations(
                         if isinstance(cell, str) and "[" in cell:
                             row[ci] = _rewrite_tags_in_text(cell, cur_ch, is_review_ch=is_rev)
 
-    # 4) review_4q 최상위 메타도 동일한 D1 대응표로 정규화
+    # 4) review_4q 최상위 메타 및 header / dissections / playbooks / big_predictions 내 문자열 인용 태그도 통일
+    for top_k in ("header", "playbooks", "dissections", "big_predictions"):
+        def _walk_rewrite(node, ch_hint):
+            if isinstance(node, dict):
+                for kk, vv in node.items():
+                    if isinstance(vv, str) and "[" in vv:
+                        node[kk] = _rewrite_tags_in_text(vv, ch_hint)
+                    elif isinstance(vv, (dict, list)):
+                        _walk_rewrite(vv, ch_hint)
+            elif isinstance(node, list):
+                for ii, vv in enumerate(node):
+                    if isinstance(vv, str) and "[" in vv:
+                        node[ii] = _rewrite_tags_in_text(vv, ch_hint)
+                    elif isinstance(vv, (dict, list)):
+                        _walk_rewrite(vv, ch_hint)
+        if doc.get(top_k) is not None:
+            _walk_rewrite(doc[top_k], "global")
+
     rev_doc = doc.get("review_4q")
     if isinstance(rev_doc, dict):
         for rq in (rev_doc.get("quarters") or []):
@@ -889,6 +906,15 @@ def _match_number_fact_path(val_nums: list, num_index: list, row_text: str = "",
                     continue
                 score = 4
             elif segs[0] in ("macro_atlas", "macro_regime_snapshot"):
+                macro_kw_map = {
+                    "us02y": ("2년물", "US02Y"), "us10y": ("10년물", "US10Y"), "hy_oas": ("가산금리", "하이일드", "HY_OAS", "BAMLH"),
+                    "vix": ("VIX", "변동성"), "dxy": ("달러", "DXY"), "icsa": ("실업수당", "ICSA"), "copper": ("구리",),
+                    "wti": ("유가", "WTI"), "fed_gap": ("피벗 격차", "fed_gap", "2년물"), "gold": ("금", "GOLD"),
+                }
+                mid = segs[-2].lower() if len(segs) >= 3 else ""
+                kws = macro_kw_map.get(mid)
+                if not kws or not any(kw.lower() in row_text.lower() for kw in kws):
+                    continue
                 score = 3
             else:
                 continue
@@ -953,7 +979,7 @@ def sanitize_citations_and_tiers(doc: dict, entries: list = None) -> dict:
         r"컨센서스|consensus|투자의견|의견\s*(?:하향|상향|변경)|bernstein|goldman|morgan\s*stanley|bofa|jpmorgan|citi|ubs|barclays|jefferies|wedbush|심층\s*자료에\s*인용",
         re.I,
     )
-    DRAFT_SUMMARY_RE = re.compile(r"D[123]\s*판정\s*초안이\s*인용한|초안이\s*인용한", re.I)
+    DRAFT_SUMMARY_RE = re.compile(r"D[123]\s*(?:판정\s*초안이\s*인용한|복기\s*|초안이\s*인용한)", re.I)
 
     for idx, c in enumerate(doc.get("citations") or []):
         if not isinstance(c, dict):
@@ -1031,29 +1057,111 @@ def autofix_quarterly_report(doc: dict, q_facts: dict = None) -> tuple:
     돌려주는 값: (doc, autofix_log_dict)."""
     entries = []
 
-    # 1) premise_tags 열거값 정규화
+    # 1) premise_tags 열거값 정규화 + core_tags 값→키 교정 + EVENT 문자열→객체 정규화
+    val_to_key = {v: k for k, vals in PREMISE_ENUM_ALLOWED.items() for v in vals}
     for pb in (doc.get("playbooks") or []):
         if not isinstance(pb, dict):
             continue
         pid = pb.get("id") or "?"
-        ptags = (pb.get("macro_premise") or {}).get("premise_tags")
-        if not isinstance(ptags, dict):
-            continue
-        for k, allowed in PREMISE_ENUM_ALLOWED.items():
-            raw_v = ptags.get(k)
-            if raw_v is None or raw_v in allowed:
-                continue
-            norm_k = str(raw_v).strip().upper().replace(" ", "_").replace("-", "_")
-            mapped = PREMISE_ENUM_SYNONYMS.get(k, {}).get(norm_k)
-            if mapped and mapped in allowed:
-                ptags[k] = mapped
+        mp = pb.get("macro_premise") or {}
+        ptags = mp.get("premise_tags")
+        if isinstance(ptags, dict):
+            for k, allowed in PREMISE_ENUM_ALLOWED.items():
+                raw_v = ptags.get(k)
+                if raw_v is None or raw_v in allowed:
+                    continue
+                norm_k = str(raw_v).strip().upper().replace(" ", "_").replace("-", "_")
+                mapped = PREMISE_ENUM_SYNONYMS.get(k, {}).get(norm_k)
+                if mapped and mapped in allowed:
+                    ptags[k] = mapped
+                    entries.append({
+                        "category": "premise_tags",
+                        "field": f"playbooks[{pid}].macro_premise.premise_tags.{k}",
+                        "before": raw_v,
+                        "after": mapped,
+                        "reason": f"02_schema.md 열거값 대응표로 정규화 ({raw_v} → {mapped})",
+                    })
+        # core_tags에 premise_tags 키 대신 enum 값이 들어온 경우 키로 자동 교정
+        ctags = mp.get("core_tags")
+        if isinstance(ctags, list) and ctags:
+            fixed_ct = []
+            changed_ct = False
+            for ct in ctags:
+                cts = str(ct).strip()
+                if cts in PREMISE_ENUM_ALLOWED:
+                    fixed_ct.append(cts)
+                elif cts.upper() in val_to_key:
+                    fixed_ct.append(val_to_key[cts.upper()])
+                    changed_ct = True
+                else:
+                    fixed_ct.append(cts)
+            fixed_ct = list(dict.fromkeys(fixed_ct))
+            if changed_ct:
                 entries.append({
-                    "category": "premise_tags",
-                    "field": f"playbooks[{pid}].macro_premise.premise_tags.{k}",
-                    "before": raw_v,
-                    "after": mapped,
-                    "reason": f"02_schema.md 열거값 대응표로 정규화 ({raw_v} → {mapped})",
+                    "category": "core_tags",
+                    "field": f"playbooks[{pid}].macro_premise.core_tags",
+                    "before": list(ctags),
+                    "after": fixed_ct,
+                    "reason": "core_tags의 열거값 문자열을 premise_tags 키 이름으로 정규화",
                 })
+                mp["core_tags"] = fixed_ct
+
+        # kill_switch/activation_trigger/milestones의 event[] 정규화 (문자열→객체 + source_type 허용 열거값 교정)
+        ALLOWED_ST = {"실적 발표", "가이던스", "10-Q/10-K", "연준", "정부 통계", "신용평가"}
+        def _norm_source_type(raw_st: str, what_txt: str = "") -> str:
+            s = str(raw_st or "").strip()
+            if s in ALLOWED_ST:
+                return s
+            blob = f"{s} {what_txt}"
+            if any(w in blob for w in ("신용평가", "Moody", "Fitch", "S&P Global", "신용등급", "등급 하향")):
+                return "신용평가"
+            if any(w in blob for w in ("연준", "FOMC", "점도표", "금리 결정")):
+                return "연준"
+            if any(w in blob for w in ("노동부", "상무부", "BIS", "BLS", "BEA", "정부", "CPI", "PCE", "고용", "실업", "물가", "GDP")):
+                return "정부 통계"
+            if any(w in blob for w in ("10-Q", "10-K", "SEC", "공시")):
+                return "10-Q/10-K"
+            if any(w in blob for w in ("가이던스", "전망치")):
+                return "가이던스"
+            return "실적 발표"
+
+        for sec_k in ("kill_switch", "activation_trigger", "milestones"):
+            sec = pb.get(sec_k)
+            if not isinstance(sec, dict) or not isinstance(sec.get("event"), list):
+                continue
+            new_evs = []
+            for ei, ev in enumerate(sec["event"]):
+                if isinstance(ev, str) and ev.strip():
+                    ev_obj = {
+                        "id": f"EV_{pid}_{sec_k[:2].upper()}_{ei+1:02d}",
+                        "what": ev.strip(),
+                        "source_type": _norm_source_type("", ev),
+                        "check_by": "2027-03-31",
+                    }
+                    new_evs.append(ev_obj)
+                    entries.append({
+                        "category": "event_object",
+                        "field": f"playbooks[{pid}].{sec_k}.event[{ei}]",
+                        "before": ev,
+                        "after": ev_obj,
+                        "reason": "문자열 EVENT 항목을 02_schema.md 객체 형식으로 정규화",
+                    })
+                elif isinstance(ev, dict):
+                    raw_st = ev.get("source_type")
+                    if raw_st and raw_st not in ALLOWED_ST:
+                        new_st = _norm_source_type(raw_st, str(ev.get("what") or ""))
+                        ev["source_type"] = new_st
+                        entries.append({
+                            "category": "event_source_type",
+                            "field": f"playbooks[{pid}].{sec_k}.event[{ei}].source_type",
+                            "before": raw_st,
+                            "after": new_st,
+                            "reason": f"EVENT source_type 허용값으로 정규화 ({raw_st} → {new_st})",
+                        })
+                    new_evs.append(ev)
+                else:
+                    new_evs.append(ev)
+            sec["event"] = new_evs
 
     # 2) fcf_def 정규화
     for bi, b in enumerate(doc.get("story_blocks") or []):
@@ -1157,7 +1265,60 @@ def autofix_quarterly_report(doc: dict, q_facts: dict = None) -> tuple:
                             "reason": f"visual_snapshot 일치 숫자 경로 자동 연결 ({matched_path})",
                         })
 
-    # 4) 인용 도구명·내부 파일명·출처 등급 교정 + 확률 표 SSOT 동기화
+    # 4) 인용 도구명·내부 파일명·출처 등급 교정 + 확률 표 SSOT + belief_vs_outcome/threshold_gauge 보정
+    # belief_vs_outcome의 belief_cite가 Q13 창 밖인데 review_4q에 유효한 분기 초 cite가 있으면 자동 동기화
+    rev_q_map = {
+        str(rq.get("q") or rq.get("quarter") or ""): rq.get("belief_cite")
+        for rq in ((doc.get("review_4q") or {}).get("quarters") or [])
+        if isinstance(rq, dict) and (rq.get("q") or rq.get("quarter"))
+    }
+    cits_list = doc.get("citations") or []
+    for bi, b in enumerate(doc.get("story_blocks") or []):
+        if not isinstance(b, dict):
+            continue
+        if b.get("type") == "belief_vs_outcome":
+            for ri, r in enumerate(b.get("rows") or []):
+                if not isinstance(r, dict) or not r.get("q"):
+                    continue
+                qk = str(r["q"])
+                cur_bc = r.get("belief_cite") or []
+                cur_ok = bool(cur_bc) and all(isinstance(x, int) and 1 <= x <= len(cits_list) and _cite_in_belief_window(cits_list[x - 1], qk) for x in cur_bc)
+                ref_bc = rev_q_map.get(qk) or []
+                ref_ok = bool(ref_bc) and all(isinstance(x, int) and 1 <= x <= len(cits_list) and _cite_in_belief_window(cits_list[x - 1], qk) for x in ref_bc)
+                if not cur_ok and ref_ok:
+                    entries.append({
+                        "category": "belief_cite_ssot",
+                        "field": f"story_blocks[{bi}].rows[{ri}].belief_cite",
+                        "before": cur_bc,
+                        "after": ref_bc,
+                        "reason": f"{qk} belief_cite를 review_4q의 유효 분기 초 출처({ref_bc})로 동기화",
+                    })
+                    r["belief_cite"] = list(ref_bc)
+        elif b.get("type") == "threshold_gauge":
+            # visual_snapshot에 있는 current 값이 비어 있으면 자동 채움 (I11 방지)
+            for gi, it in enumerate(b.get("items") or [b]):
+                if not isinstance(it, dict) or it.get("current") is not None:
+                    continue
+                sym = str(it.get("target") or it.get("symbol") or "").upper()
+                if not sym:
+                    continue
+                s_rows = (snap.get("series") or {}).get(sym)
+                val_fill = None
+                if isinstance(s_rows, list) and s_rows:
+                    last = s_rows[-1]
+                    val_fill = float(last[4] if len(last) >= 5 else last[1])
+                elif isinstance((snap.get("rel") or {}).get(sym), dict) and snap["rel"][sym].get("close") is not None:
+                    val_fill = float(snap["rel"][sym]["close"])
+                if val_fill is not None:
+                    it["current"] = round(val_fill, 4)
+                    entries.append({
+                        "category": "threshold_gauge_current",
+                        "field": f"story_blocks[{bi}].items[{gi}].current",
+                        "before": None,
+                        "after": it["current"],
+                        "reason": f"threshold_gauge {sym} 비어 있는 current 값을 visual_snapshot({it['current']})으로 보충",
+                    })
+
     sanitize_citations_and_tiers(doc, entries=entries)
     sync_playbook_probabilities_ssot(doc, entries=entries)
 
@@ -1178,10 +1339,13 @@ def sync_candidates_wide_ssot(doc: dict, wide_doc: dict = None, ps_doc: dict = N
     wide_by_tk = {str(c.get("ticker") or "").upper(): c for c in ((wide_doc or {}).get("candidates") or []) if isinstance(c, dict)}
     ps_items = (ps_doc or {}).get("items") or {}
 
+    indep_tks = {str(ind.get("ticker") or "").upper() for ind in (doc.get("independent_dissections") or []) if isinstance(ind, dict) and ind.get("ticker")}
     for d in (doc.get("dissections") or []):
         if not isinstance(d, dict) or not d.get("ticker"):
             continue
         tk = str(d["ticker"]).upper()
+        if tk in indep_tks:
+            d["kind"] = "independent"
         wc = wide_by_tk.get(tk) or {}
         if wc.get("reaction_verdict"):
             d["reaction_verdict"] = wc["reaction_verdict"]
@@ -1195,13 +1359,29 @@ def sync_candidates_wide_ssot(doc: dict, wide_doc: dict = None, ps_doc: dict = N
             d["ex_spy_2y"] = ps_items[tk]["ex_spy_2y"]
         if wc.get("ex_spy_3m") is not None:
             d["ex_spy_3m"] = wc["ex_spy_3m"]
-        if d.get("kind") == "independent" and tk in ps_items:
+        if d.get("kind") == "independent":
             ev = d.setdefault("path_independent_evidence", {})
-            ev["regimes"] = (ps_items[tk] or {}).get("regimes") or {}
+            if tk in ps_items:
+                ev["regimes"] = (ps_items[tk] or {}).get("regimes") or {}
+            # independent_dissections[]에 기록된 Q16 4조건 필드를 dissections[].path_independent_evidence로 자동 동기화
+            for ind in (doc.get("independent_dissections") or []):
+                if isinstance(ind, dict) and str(ind.get("ticker") or "").upper() == tk:
+                    for ik in ("ocf_positive", "ocf_ttm", "non_macro_primary_cite", "primary_driver"):
+                        if ind.get(ik) is not None and ev.get(ik) is None:
+                            ev[ik] = ind[ik]
+                    if ind.get("driver") and not ev.get("primary_driver"):
+                        ev["primary_driver"] = ind["driver"]
 
-    # horizon_chips 블록도 candidates_wide SSOT 값으로 자동 동기화
+    # horizon_chips 블록 동기화 + independent heading dissection_kind 동기화
     for b in (doc.get("story_blocks") or []):
-        if not isinstance(b, dict) or b.get("type") != "horizon_chips":
+        if not isinstance(b, dict):
+            continue
+        if b.get("type") == "heading":
+            htk = str(b.get("dissection_ticker") or "").upper()
+            if htk and htk in indep_tks:
+                b["dissection_kind"] = "independent"
+            continue
+        if b.get("type") != "horizon_chips":
             continue
         tk = str(b.get("ticker") or b.get("dissection_ticker") or "").upper()
         wc = wide_by_tk.get(tk) or {}
