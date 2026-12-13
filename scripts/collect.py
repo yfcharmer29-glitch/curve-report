@@ -24,6 +24,7 @@ import urllib.parse
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import line_judge  # noqa: E402  (차트 작업대 선 판정기 단일 기준)
 import tv_scan  # noqa: E402  (3-2 업종 스캔 공용 모듈)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -75,6 +76,20 @@ UNIVERSE_YF_MAP = {
     "US03MY": "^IRX",
 }
 SKIP_DIRECT_YF = {"HYG/IEF", "US02Y"}
+MAX_LINE_ONLY_TICKERS = 30
+SECTOR_REFERENCE_ETFS = {
+    "XLE": "에너지 ETF (XLE)",
+    "XLF": "금융 ETF (XLF)",
+    "XLK": "기술 ETF (XLK)",
+    "XLU": "유틸리티 ETF (XLU)",
+    "XLI": "산업재 ETF (XLI)",
+    "XLV": "헬스케어 ETF (XLV)",
+    "XLY": "경기소비재 ETF (XLY)",
+    "XLP": "필수소비재 ETF (XLP)",
+    "XLB": "소재 ETF (XLB)",
+    "XLRE": "부동산 ETF (XLRE)",
+    "XLC": "커뮤니케이션 ETF (XLC)",
+}
 
 FRED_SERIES = [
     "DGS2", "DGS10", "DFII10", "DGS3MO", "T10Y2Y",
@@ -1063,227 +1078,81 @@ def box_distance(close, top, bot):
     return {"distance_pct": 0.0, "distance_basis": "inside", "box_pos_pct": pos}
 
 
-def judge_user_line(line, bars):
-    role_code = normalize_role(line.get("role"))
-    role_lbl = role_label(role_code)
-    desc_full = shape_description(line)
-    base_meta = {
-        "line_id": line["id"],
-        "ticker": line["ticker"],
-        "type": line.get("type"),
-        "role": role_code,
-        "role_label": role_lbl,
-        "thesis_id": line.get("thesis_id") or None,
-        "description": desc_full,
-        "note": line.get("note", "") or desc_full[:80],
-        "whipsaw_rule": line.get("whipsaw_rule", ""),
-    }
-    if not bars or len(bars) < 2:
-        return {**base_meta, "box_state": None, "box_state_label": None, "status": "시세 없음", "recent_events": []}
-    dates = [b["time"] for b in bars]
-    n = len(bars) - 1
-    b0, b1 = bars[n], bars[n - 1]
-    b2 = bars[n - 2] if n >= 2 else b1
-    ltype = line.get("type")
-    confirm_days = parse_confirm_days(line)
-    recent_3d = [{"time": x["time"], "high": x["high"], "low": x["low"], "close": x["close"]} for x in (b2, b1, b0)]
-    recent_events = compute_recent_events(line, bars, dates, max_days=5)
+def evaluate_lines_with_judge(lines_doc, bars_map, market_date=None):
+    """선 판정기(scripts/line_judge.py) 단일 경로로 전체 선·묶음 판정 + 오늘의 선 + 지표 상관 계산."""
+    lines = (lines_doc or {}).get("lines") or []
+    verdicts, problems = line_judge.judge_all(lines, bars_map)
+    line_by_id = {l.get("id"): l for l in lines if l.get("id")}
 
-    if ltype == "triangle":
-        b_now = triangle_bounds_at(line, n, dates)
-        b_prev = triangle_bounds_at(line, n - 1, dates)
-        if not b_now:
-            return {**base_meta, "box_state": None, "box_state_label": None, "status": "꼭짓점 부족", "recent_events": []}
-        upper_now, lower_now, mid = b_now["upper"], b_now["lower"], b_now["mid"]
-        bars_to_apex = b_now["bars_to_apex"]
-        width_pct = b_now["width_pct"]
-
-        if b0["close"] > upper_now:
-            box_state = "BREAKOUT_UP"
-            status = f"삼각형 상단 종가 돌파 (상단 {upper_now}, 종가 {b0['close']})"
-        elif b0["close"] < lower_now:
-            box_state = "BREAKDOWN"
-            status = f"삼각형 하단 종가 이탈 (하단 {lower_now}, 종가 {b0['close']})"
+    chart_line_signals = []
+    line_hits = []
+    for v in verdicts:
+        sig = dict(v)
+        if sig.get("is_group"):
+            mids = sig.get("member_ids") or []
+            members = [line_by_id.get(mid) or {} for mid in mids]
+            needs_rev = any(bool(m.get("needs_review")) for m in members)
+            confs = [(m.get("review") or {}).get("confidence") for m in members if isinstance(m.get("review"), dict)]
+            conf = "low" if "low" in confs else ("high" if "high" in confs else None)
+            ln_ref = members[0] if members else {}
         else:
-            intra_out = (b0["high"] > upper_now) or (b0["low"] < lower_now)
-            prev_out = bool(b_prev and (b1["close"] > b_prev["upper"] or b1["close"] < b_prev["lower"]))
-            if intra_out or prev_out:
-                box_state = "WHIPSAW_RECOVERED"
-                status = f"휩쏘 방어 — 경계 이탈 후 삼각형 내부({lower_now}~{upper_now}) 종가 복귀"
-            elif (0 <= bars_to_apex <= 5) or width_pct <= 2.5:
-                box_state = "NEAR_APEX"
-                status = f"꼭짓점 근접 — 잔여 {max(0, bars_to_apex)}거래일, 수렴 폭 {width_pct}% (방향 분출 임박)"
-            else:
-                box_state = "IN_TRIANGLE"
-                status = f"삼각형 내부 수렴 중 — 잔여 {bars_to_apex}거래일, 수렴 폭 {width_pct}%"
+            ln_ref = line_by_id.get(sig.get("line_id")) or {}
+            needs_rev = bool(ln_ref.get("needs_review"))
+            conf = (ln_ref.get("review") or {}).get("confidence") if isinstance(ln_ref.get("review"), dict) else None
+        sig["needs_review"] = needs_rev
+        sig["confidence"] = conf
+        if market_date:
+            sig["asof"] = market_date
+        chart_line_signals.append(sig)
 
-        dist_upper = round((b0["close"] / upper_now - 1) * 100, 2) if upper_now else 0.0
-        dist_lower = round((b0["close"] / lower_now - 1) * 100, 2) if lower_now else 0.0
-        return {
-            **base_meta,
-            "upper_now": upper_now,
-            "lower_now": lower_now,
-            "bars_to_apex": bars_to_apex,
-            "convergence_width_pct": width_pct,
-            "close": b0["close"],
-            "confirm_days": confirm_days,
-            "box_state": box_state,
-            "box_state_label": BOX_STATE_LABELS[box_state],
-            **box_distance(b0["close"], upper_now, lower_now),
-            "distance_to_upper_pct": dist_upper,
-            "distance_to_lower_pct": dist_lower,
-            "recent_3d": recent_3d,
-            "recent_events": recent_events,
-            "status": status,
-        }
+        # 옛 장부 코드(update_ledger의 box_history·box_events) 호환용 — 글·화면에는 쓰지 않음
+        tk = sig.get("ticker")
+        bars = bars_map.get(tk) or []
+        close_px = bars[-1]["close"] if bars else None
+        bs = line_judge.legacy_box_state(sig)
+        line_hits.append({
+            "line_id": sig.get("line_id"),
+            "ticker": tk,
+            "type": "pair" if sig.get("is_group") else ln_ref.get("type"),
+            "role": "convergence" if sig.get("is_group") else (ln_ref.get("legacy_role") or ln_ref.get("role")),
+            "thesis_id": ln_ref.get("thesis_id") or None,
+            "description": sig.get("memo") or "",
+            "note": sig.get("memo") or "",
+            "whipsaw_rule": ln_ref.get("whipsaw_rule", ""),
+            "box_state": bs,
+            "state": sig.get("state"),
+            "state_ko": sig.get("state_ko"),
+            "status": sig.get("state_ko"),
+            "meaning": sig.get("meaning"),
+            "meaning_ko": sig.get("meaning_ko"),
+            "level": sig.get("level"),
+            "upper": sig.get("upper"),
+            "lower": sig.get("lower"),
+            "distance_pct": sig.get("distance_pct"),
+            "close": close_px,
+            "is_group": bool(sig.get("is_group")),
+            "in_group": sig.get("in_group"),
+        })
 
-    if ltype == "zone":
-        top = max(float(line["top"]), float(line["bottom"]))
-        bot = min(float(line["top"]), float(line["bottom"]))
-        mid = (top + bot) / 2.0
+    # 오늘의 선: needs_review이면서 confidence == "low"인 선은 제외하고 고름
+    eligible = [s for s in chart_line_signals if not (s.get("needs_review") and s.get("confidence") == "low")]
+    lines_today = line_judge.today_groups(eligible, 5)
 
-        # 5상태 정밀 박스·휩쏘 판정 (최근 3거래일 high/low/close 대조)
-        if b0["close"] > top:
-            box_state = "BREAKOUT_UP"
-            status = "박스 상단 종가 돌파 (오늘)" if b1["close"] <= top else ("상단 터치 후 돌파 유지" if b0["low"] <= top else "박스 상단 위 유지")
-        elif b0["close"] >= bot:
-            if b0["low"] < bot:
-                box_state = "WHIPSAW_RECOVERED"
-                status = "휩쏘 방어 — 장중 하단 이탈 후 당일 종가 복귀"
-            elif b1["close"] < bot:
-                box_state = "WHIPSAW_RECOVERED"
-                status = "휩쏘 방어 — 직전일 하단 이탈 후 당일 종가 복귀"
-            else:
-                box_state = "IN_BOX"
-                status = "박스 내부 수렴 중"
-        else:
-            # 오늘 종가 < 박스 하단
-            if confirm_days <= 1 or b1["close"] < bot:
-                box_state = "INVALIDATED"
-                status = "이탈 확정 — 연속 종가 이탈(또는 즉시 철회 기준 충족)"
-            else:
-                box_state = "BREACH_DAY1"
-                status = "하단 이탈 1일차 경계 — 다음 거래일 휩쏘 복귀 여부 확인"
+    # 지표 선(view == "neutral")이 오늘의 선에 들면 최근 60거래일 상관 계산
+    indicator_links = {}
+    for grp in lines_today:
+        tk = grp.get("ticker")
+        if any(v.get("view") == "neutral" for v in (grp.get("verdicts") or [])):
+            indicator_links[tk] = line_judge.co_move(tk, bars_map)
 
-        return {
-            **base_meta,
-            "top": top,
-            "bottom": bot,
-            "close": b0["close"],
-            "confirm_days": confirm_days,
-            "box_state": box_state,
-            "box_state_label": BOX_STATE_LABELS[box_state],
-            **box_distance(b0["close"], top, bot),
-            "recent_3d": recent_3d,
-            "recent_events": recent_events,
-            "status": status,
-        }
-
-    if ltype in ("hline", "trend", "ray"):
-        if ltype == "hline":
-            lv = lv_prev = float(line["price"])
-        else:
-            i1, i2 = idx_for_date(line["p1"]["time"], dates), idx_for_date(line["p2"]["time"], dates)
-            p1, p2 = float(line["p1"]["price"]), float(line["p2"]["price"])
-            lv = interp_edge_price(i1, p1, i2, p2, n, use_log=(p1 > 0 and p2 > 0))
-            lv_prev = interp_edge_price(i1, p1, i2, p2, n - 1, use_log=(p1 > 0 and p2 > 0))
-        dist = (b0["close"] / lv - 1) * 100 if lv else 0
-        is_inval_role = role_code == "invalidation"
-        is_target_role = role_code in ("breakout", "target")
-
-        box_state = None
-        if is_inval_role:
-            if b0["close"] < lv:
-                box_state = "INVALIDATED" if (confirm_days <= 1 or b1["close"] < lv_prev) else "BREACH_DAY1"
-            elif b0["low"] < lv or b1["close"] < lv_prev:
-                box_state = "WHIPSAW_RECOVERED"
-            else:
-                box_state = "IN_BOX"
-        elif is_target_role and b0["close"] >= lv:
-            box_state = "BREAKOUT_UP"
-
-        if b1["close"] < lv_prev and b0["close"] >= lv:
-            status = "오늘 상향 돌파"
-        elif b1["close"] > lv_prev and b0["close"] <= lv:
-            status = "이탈 확정 (논리 철회선)" if box_state == "INVALIDATED" else ("하향 이탈 1일차 경계" if box_state == "BREACH_DAY1" else "오늘 하향 이탈")
-        elif box_state == "WHIPSAW_RECOVERED":
-            status = "휩쏘 방어 — 철회선 장중/직전일 이탈 후 종가 복귀"
-        elif box_state == "INVALIDATED":
-            status = "이탈 확정 — 논리 철회선 연속 종가 이탈"
-        elif b0["low"] <= lv <= b0["high"]:
-            status = "장중 터치 후 위 마감" if b0["close"] >= lv else "장중 터치 후 아래 마감"
-        elif abs(dist) <= 0.5:
-            status = "터치 직전 (0.5% 이내)"
-        elif b0["close"] > lv:
-            status = "위에서 유지"
-        else:
-            status = "아래에서 눌림"
-        return {
-            **base_meta,
-            "level": round(lv, 4),
-            "close": b0["close"],
-            "confirm_days": confirm_days,
-            "box_state": box_state,
-            "box_state_label": BOX_STATE_LABELS.get(box_state),
-            "distance_pct": round(dist, 2),
-            "recent_3d": recent_3d,
-            "recent_events": recent_events,
-            "status": status,
-        }
-    if ltype in ("channel", "channel2"):
-        i1, i2 = idx_for_date(line["p1"]["time"], dates), idx_for_date(line["p2"]["time"], dates)
-        p1, p2 = float(line["p1"]["price"]), float(line["p2"]["price"])
-        use_log = (line.get("logScale") is not False) and p1 > 0 and p2 > 0
-        t = 1.0 if i1 == i2 else (n - i1) / (i2 - i1)
-        base = p1 * ((p2 / p1) ** t) if use_log else (p2 if i1 == i2 else p1 + (p2 - p1) * t)
-        ratio = float(line["ratio"]) if line.get("ratio") and float(line["ratio"]) > 0 else (max(0.05, (p1 + float(line.get("offset", 0))) / p1) if use_log else None)
-        l1 = base * ratio if use_log else base + float(line.get("offset", 0))
-        if ltype == "channel2":
-            l2 = base * ratio * ratio if use_log else base + float(line.get("offset", 0)) * 2
-            lo, mid, hi = sorted([base, l1, l2])
-            if b0["close"] > hi:
-                box_state, status = "BREAKOUT_UP", "이중 채널 최상단 돌파"
-            elif b0["close"] < lo:
-                box_state = "INVALIDATED" if (confirm_days <= 1 or b1["close"] < lo) else "BREACH_DAY1"
-                status = "이중 채널 최하단 이탈"
-            else:
-                box_state = "IN_BOX"
-                status = "이중 채널 상단 구간" if b0["close"] >= mid else "이중 채널 하단 구간"
-            return {**base_meta, "level": round(mid, 4), "top": round(hi, 4), "bottom": round(lo, 4), "close": b0["close"], "box_state": box_state, "box_state_label": BOX_STATE_LABELS.get(box_state), **box_distance(b0["close"], hi, lo), "recent_3d": recent_3d, "status": status}
-        top, bot = max(base, l1), min(base, l1)
-        mid = (top + bot) / 2.0
-        if b0["close"] > top:
-            box_state, status = "BREAKOUT_UP", "채널 상단 돌파"
-        elif b0["close"] < bot:
-            box_state = "INVALIDATED" if (confirm_days <= 1 or b1["close"] < bot) else "BREACH_DAY1"
-            status = "채널 하단 이탈"
-        else:
-            box_state, status = "IN_BOX", "채널 안에서 움직임"
-        return {**base_meta, "level": round(mid, 4), "top": round(top, 4), "bottom": round(bot, 4), "close": b0["close"], "box_state": box_state, "box_state_label": BOX_STATE_LABELS.get(box_state), **box_distance(b0["close"], top, bot), "recent_3d": recent_3d, "status": status}
-
-    return {**base_meta, "box_state": None, "box_state_label": None, "status": "참고 도형", "recent_events": recent_events}
-
-
-def build_chart_line_signal(hit):
-    """judge_user_line 결과를 풍부한 chart_line_signals 표준 구조로 변환해요 (description 원문 100% 보존)."""
-    cur_level = {"close": hit.get("close"), "distance_pct": hit.get("distance_pct")}
-    for k in ("level", "top", "bottom", "upper_now", "lower_now", "bars_to_apex", "convergence_width_pct", "distance_to_upper_pct", "distance_to_lower_pct", "distance_basis", "box_pos_pct"):
-        if hit.get(k) is not None:
-            cur_level[k] = hit[k]
+    futures_hits = [h for h in line_hits if h.get("ticker") in ("NQ=F", "ES=F", "RTY=F", "YM=F")]
     return {
-        "id": hit.get("line_id"),
-        "symbol": hit.get("ticker"),
-        "shape_type": hit.get("type"),
-        "role": hit.get("role"),
-        "role_label": hit.get("role_label"),
-        "description": hit.get("description") or hit.get("note") or "",
-        "whipsaw_rule": hit.get("whipsaw_rule", ""),
-        "thesis_id": hit.get("thesis_id"),
-        "current_level": cur_level,
-        "status": hit.get("status"),
-        "state": hit.get("box_state"),
-        "state_label": hit.get("box_state_label"),
-        "recent_events": hit.get("recent_events") or [],
+        "chart_line_signals": chart_line_signals,
+        "line_group_problems": problems,
+        "lines_today": lines_today,
+        "indicator_links": indicator_links,
+        "line_hits": line_hits,
+        "futures_line_hits": futures_hits,
     }
 
 
@@ -1685,7 +1554,7 @@ def refresh_daily_fundamentals(existing_fds, bars_map, market_date, tv_by_sym=No
     return updated, summary
 
 
-def sync_bundle_facts(macro_atlas, line_hits=None, futures_hits=None, market_date=None, report_date=None, futures_regime=None, yf_bars=None, replace_syms=None, track_d=None, ipo_metrics=None, chart_line_signals=None, fundamentals=None):
+def sync_bundle_facts(macro_atlas, line_hits=None, futures_hits=None, market_date=None, report_date=None, futures_regime=None, yf_bars=None, replace_syms=None, track_d=None, ipo_metrics=None, chart_line_signals=None, fundamentals=None, line_group_problems=None, lines_today=None, indicator_links=None, extra_uni_meta=None):
     """app/data/sample_bundle.js의 FACTS_STATIC(날짜·macro_atlas·line_hits·fundamentals)와 최신 시세(BARS)를 동기화해요."""
     if not os.path.exists(BUNDLE_PATH):
         return
@@ -1708,6 +1577,20 @@ def sync_bundle_facts(macro_atlas, line_hits=None, futures_hits=None, market_dat
         bundle["FACTS_STATIC"]["ipo_metrics"] = ipo_metrics
     if chart_line_signals is not None:
         bundle["FACTS_STATIC"]["chart_line_signals"] = chart_line_signals
+    if line_group_problems is not None:
+        bundle["FACTS_STATIC"]["line_group_problems"] = line_group_problems
+    if lines_today is not None:
+        bundle["FACTS_STATIC"]["lines_today"] = lines_today
+    if indicator_links is not None:
+        bundle["FACTS_STATIC"]["indicator_links"] = indicator_links
+    gs_path = os.path.join(DATA_DIR, "line_group_suggestions.json")
+    if os.path.exists(gs_path):
+        gs_doc = load_json(gs_path, {})
+        if isinstance(gs_doc, dict) and isinstance(gs_doc.get("group_suggestions"), list):
+            bundle["LINE_GROUP_SUGGESTIONS"] = gs_doc["group_suggestions"]
+    lines_file_doc = load_json(os.path.join(DATA_DIR, "lines.json"), None)
+    if isinstance(lines_file_doc, dict) and isinstance(lines_file_doc.get("lines"), list):
+        bundle["DEFAULT_LINES"] = lines_file_doc
     if market_date:
         bundle["FACTS_STATIC"]["market_date"] = market_date
         bundle["END"] = market_date
@@ -1717,6 +1600,7 @@ def sync_bundle_facts(macro_atlas, line_hits=None, futures_hits=None, market_dat
         uni = bundle.get("UNIVERSE", {})
         bars_dict = bundle.setdefault("BARS", {})
         rep = set(replace_syms or [])
+        extra_meta = extra_uni_meta or {}
         pruned_set = {
             str(x.get("symbol", "")).upper()
             for x in ((bundle.get("LEDGER") or {}).get("stock_role_judgments") or [])
@@ -1734,6 +1618,13 @@ def sync_bundle_facts(macro_atlas, line_hits=None, futures_hits=None, market_dat
                     bars_dict[sym] = merge_bars(bars_dict.get(sym, []), nb, max_len=260)
                 if sym in YIELD_SPIKE_SYMS:
                     bars_dict[sym] = sanitize_yield_spikes(bars_dict[sym], sym)
+                if sym in extra_meta:
+                    for fk in ("line_only", "reference"):
+                        if extra_meta[sym].get(fk):
+                            uni[sym][fk] = True
+            elif sym in extra_meta:
+                bars_dict[sym] = merge_bars(bars_dict.get(sym, []), nb, max_len=260)
+                uni[sym] = dict(extra_meta[sym])
             elif track_d and sym not in pruned_set and any(td["ticker"] == sym for td in track_d):
                 td_item = next(td for td in track_d if td["ticker"] == sym)
                 bars_dict[sym] = merge_bars(bars_dict.get(sym, []), nb, max_len=260)
@@ -1807,6 +1698,7 @@ def main():
 
     replace_syms = set()
     track_d_candidates = []
+    extra_uni_meta = {}
     if args.offline or args.replay_scorefix:
         # 오프라인·미리보기 모드는 새 시세를 받지 않고 현재 기준일의 일봉을 그대로 쓰되,
         # --replay-scorefix는 실시간 스캐너로 전 종목 점수 칸만 새로 계산해 out/replay_scorefix/에만 저장해요.
@@ -1839,7 +1731,34 @@ def main():
                 except Exception as e:
                     print(f"[경고] FRED {fid} 수집 실패: {e}", file=sys.stderr)
 
-        # 1) 핵심 거시·선물 + 2) UNIVERSE 전 종목 + 3) 트랙 D 포착 주도주 병렬 최신 캔들 수집
+        # 1) 핵심 거시·선물 + 2) UNIVERSE 전 종목 + 3) 트랙 D 포착 주도주 + 4) 선 전용/업종 참고 시세(깔때기 밖)
+        regular_uni_keys = {
+            k for k, m in bundle_uni.items()
+            if not (isinstance(m, dict) and (m.get("line_only") or m.get("reference")))
+        }
+        extra_uni_meta = {}
+        for etf_sym, etf_name in SECTOR_REFERENCE_ETFS.items():
+            if etf_sym not in regular_uni_keys:
+                extra_uni_meta[etf_sym] = {
+                    "name": etf_name,
+                    "group": "업종 참고 ETF",
+                    "unit": "$",
+                    "dec": 2,
+                    "reference": True,
+                }
+        line_only_tickers = [
+            tk for tk in sorted({l.get("ticker") for l in lines_doc.get("lines", []) if l.get("ticker")})
+            if tk not in regular_uni_keys and tk not in SKIP_DIRECT_YF and tk not in SECTOR_REFERENCE_ETFS
+        ][:MAX_LINE_ONLY_TICKERS]
+        for tk in line_only_tickers:
+            extra_uni_meta[tk] = {
+                "name": tk,
+                "group": "선 전용 시세",
+                "unit": "$",
+                "dec": 2,
+                "line_only": True,
+            }
+
         fetch_plan = []  # (yf_sym, key, period)
         planned_keys = set()
         for yf_sym, key in CORE_YF_SYMBOLS:
@@ -1849,7 +1768,7 @@ def main():
             fetch_plan.append((yf_sym, key, period))
             planned_keys.add(key)
 
-        for sym in list(bundle_uni.keys()) + [td["ticker"] for td in track_d_candidates]:
+        for sym in list(bundle_uni.keys()) + [td["ticker"] for td in track_d_candidates] + line_only_tickers:
             if sym in planned_keys or sym in SKIP_DIRECT_YF:
                 continue
             yf_sym = UNIVERSE_YF_MAP.get(sym, sym)
@@ -2050,9 +1969,13 @@ def main():
     ratepeak = compute_ratepeak(macro_atlas, next((x["state"] for x in signals if x["key"] == "rate"), None))
     ratesens = compute_ratesens(bars_map, market_date)
 
-    line_hits = [judge_user_line(l, bars_map[l["ticker"]]) for l in lines_doc.get("lines", []) if l.get("ticker") in bars_map]
-    chart_line_signals = [build_chart_line_signal(h) for h in line_hits]
-    futures_hits = [h for h in line_hits if h["ticker"] in ("NQ=F", "ES=F", "RTY=F", "YM=F")]
+    eval_res = evaluate_lines_with_judge(lines_doc, bars_map, market_date=market_date)
+    chart_line_signals = eval_res["chart_line_signals"]
+    line_group_problems = eval_res["line_group_problems"]
+    lines_today = eval_res["lines_today"]
+    indicator_links = eval_res["indicator_links"]
+    line_hits = eval_res["line_hits"]
+    futures_hits = eval_res["futures_line_hits"]
 
     # 기준일(market_date)은 위에서 주식 ETF의 마지막 완성 일봉으로 이미 정했어요.
     # 발행일(date)은 한국 날짜: 보통 실행한 날, 재현 모드는 기준일 다음 날.
@@ -2073,9 +1996,13 @@ def main():
     }
     if macro_atlas:
         facts["macro_atlas"] = macro_atlas
-    # 신규 상장주(200일선 부재) 전용 지표 자동 계산
+    # 신규 상장주(200일선 부재) 전용 지표 자동 계산 (선 전용·업종 참고 시세는 깔때기 밖이라 제외)
+    non_funnel_syms = {k for k, m in extra_uni_meta.items() if m.get("line_only") or m.get("reference")}
+    non_funnel_syms |= {k for k, m in bundle_uni.items() if isinstance(m, dict) and (m.get("line_only") or m.get("reference"))}
     ipo_metrics = {}
     for sym, bs in bars_map.items():
+        if sym in non_funnel_syms:
+            continue
         if bs and len(bs) < 200:
             im = compute_ipo_metrics(bs)
             if im:
@@ -2097,11 +2024,18 @@ def main():
     facts["futures_regime"] = futures_summary
     facts["line_hits"] = line_hits
     facts["chart_line_signals"] = chart_line_signals
+    facts["line_group_problems"] = line_group_problems
+    facts["lines_today"] = lines_today
+    facts["indicator_links"] = indicator_links
     facts["futures_line_hits"] = futures_hits
     facts["track_d_candidates"] = track_d_candidates
     facts["ipo_metrics"] = ipo_metrics
     facts["fundamentals"] = updated_fds
     facts["fundamentals_summary"] = fds_summary
+    if extra_uni_meta:
+        um = dict(facts.get("universe_meta") or {})
+        um.update(extra_uni_meta)
+        facts["universe_meta"] = um
 
     # 1회성 data_fix_note 전달: pending_data_fix_note.json이 미소비 상태일 때만 facts.json에 1회 실어 판정관에게 넘기고, 소비 후엔 제거해요.
     fix_note_path = os.path.join(DATA_DIR, "pending_data_fix_note.json")
@@ -2150,6 +2084,10 @@ def main():
         ipo_metrics=ipo_metrics,
         chart_line_signals=chart_line_signals,
         fundamentals=updated_fds if not args.offline else None,
+        line_group_problems=line_group_problems,
+        lines_today=lines_today,
+        indicator_links=indicator_links,
+        extra_uni_meta=extra_uni_meta if not args.offline else None,
     )
 
     wb_info = None

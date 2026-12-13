@@ -215,6 +215,9 @@ RETIRED_LEVEL_SPECS = [
     ("PANW", ["PANW", "팔로알토", "팔로 알토"], [r"(?<![\d.,])398\.72(?![\d])", r"(?<![\d.,])421\.22(?![\d])"]),
 ]
 RETIRED_LINE_WORDS = ("확인선", "관문", "박스", "선")
+DISTANCE_RECITAL_RE = re.compile(r"(?:추세선|저항선|지지선|철회선|넥라인|상단선|하단선|라인|선)[^.!?。\n]{0,24}[+-]\s?\d+(?:\.\d+)?%")
+NUM_TOKEN_RE = re.compile(r"(?<!\[)\b\d+(?:,\d{3})*(?:\.\d+)?%?(?!\])")
+INDICATOR_TICKERS_C4 = {"US02Y", "US10Y", "US30Y", "US03MY", "WTICOUSD", "BCOUSD", "XAUUSD", "XCUUSD", "HYG/IEF", "HYG", "IEF", "DXY", "VIX", "BTCUSDT"}
 
 
 def _word_re(w):
@@ -224,7 +227,7 @@ def _word_re(w):
     return re.compile(re.escape(w))
 
 
-def check_c4(narr, terms):
+def check_c4(narr, terms, facts=None):
     """C4 문체 경고 (2026-12-12) — 발행을 막지 않고 보고만 해요. checks.json의 style_warnings로 남겨요.
     ① 우리 도구·내부 이름(Python·판정관·장부·신호판·영문 상태 코드 등)이 글에 나옴, 독자를 '사용자'라고 부름
     ② 장부 동사(~로 둬요·적어요·판정됐어요·켜졌어요 등)
@@ -272,6 +275,10 @@ def check_c4(narr, terms):
                     warns.append({"check": "C4", "kind": "retired_level", "field": field, "sentence": s,
                                   "reason": f"지운 시스템 기준선({rtk})을 '그어 둔 선'처럼 썼어요 → 새 주장·기준선 표현에 쓰지 않아요"})
                     break
+        dm = DISTANCE_RECITAL_RE.search(s)
+        if dm:
+            warns.append({"check": "C4", "kind": "distance_recital", "field": field, "sentence": s,
+                          "reason": f"선 거리 낭독('{dm.group(0)}') → 거리%는 칩에 맡기고 시장 뜻만 써요"})
     # ⑥ 주장 사슬 모양 (주장 한두 문장 → 자료 → 그림이 보여 주는 것)
     blocks = narr.get("story_blocks") or []
     sent_n = lambda t: len([x for x in SENT_SPLIT.split(str(t or "")) if x.strip()])
@@ -322,12 +329,52 @@ def check_c4(narr, terms):
         if pre:
             warns.append({"check": "C4", "kind": "delta", "field": f"thesis.changed_from_yesterday.items[{i}]", "sentence": str(it),
                           "reason": f"머리말 '{pre}' → '어제 ~라고 봤어요. 오늘 ~. 그래서 ~.'로 (틀린 것만 '틀렸어요.'로 시작)"})
+    # ⑦ 그어 둔 선이 오늘 말한 것 (lines_today) — C4 line_numbers / fixed_valence + C5 구조 경고
+    n_lt = narr.get("lines_today")
+    f_lt = (facts or {}).get("lines_today")
+    ind_links = (facts or {}).get("indicator_links") or {}
+    neutral_tks = set(INDICATOR_TICKERS_C4)
+    if isinstance(f_lt, list):
+        for g in f_lt:
+            if any(v.get("view") == "neutral" for v in (g.get("verdicts") or [])):
+                neutral_tks.add(g.get("ticker"))
+    if isinstance(n_lt, list):
+        for idx, item in enumerate(n_lt):
+            if not isinstance(item, dict):
+                continue
+            txt = str(item.get("text") or "")
+            tk = str(item.get("ticker") or "")
+            # 숫자 개수 > 2 경고 (각주 [1] 제외)
+            nums = NUM_TOKEN_RE.findall(re.sub(r"\[\d+\]", "", txt))
+            if len(nums) > 2:
+                warns.append({"check": "C4", "kind": "line_numbers", "field": f"lines_today[{idx}].text", "sentence": txt[:160],
+                              "reason": f"{tk} 선 설명에 숫자가 {len(nums)}개예요(최대 2개 이하 권장 · 칩에 맡기고 뜻만 써요)"})
+            # 지표 선 호재/악재 고정 단정 경고
+            if tk in neutral_tks and ("호재" in txt or "악재" in txt):
+                link_obj = ind_links.get(tk) if isinstance(ind_links, dict) else None
+                link_tks = []
+                if isinstance(link_obj, dict):
+                    for lk in ("together", "opposite", "macro_together", "macro_opposite"):
+                        link_tks.extend([z.get("ticker") for z in (link_obj.get(lk) or []) if isinstance(z, dict) and z.get("ticker")])
+                has_rel_basis = bool(link_obj) and (
+                    any(lt_k in txt for lt_k in link_tks)
+                    or any(w in txt for w in ("같이", "반대로", "상관", "업종", "밀렸", "올랐"))
+                )
+                if not has_rel_basis:
+                    warns.append({"check": "C4", "kind": "fixed_valence", "field": f"lines_today[{idx}].text", "sentence": txt[:160],
+                                  "reason": f"지표 선({tk})에 indicator_links 근거 없이 '호재/악재'로 단정했어요 → 거시 판단 + 같이/반대로 움직인 쪽을 함께 써요"})
+        if isinstance(f_lt, list):
+            n_sig = [(str(x.get("ticker") or ""), list(x.get("line_ids") or [])) for x in n_lt if isinstance(x, dict)]
+            f_sig = [(str(x.get("ticker") or ""), list(x.get("line_ids") or [])) for x in f_lt if isinstance(x, dict)]
+            if n_sig != f_sig:
+                warns.append({"check": "C5", "kind": "lines_today_mismatch", "field": "lines_today", "sentence": "",
+                              "reason": f"narr.lines_today({n_sig})가 facts.lines_today({f_sig})와 종목·아이디 순서가 달라요"})
     return warns
 
 
-def run_style(narr, terms):
+def run_style(narr, terms, facts=None):
     seen, uniq = set(), []
-    for x in check_c4(narr, terms):
+    for x in check_c4(narr, terms, facts=facts):
         k = (x["kind"], x["field"], x["sentence"])
         if k not in seen:
             seen.add(k)
@@ -341,8 +388,14 @@ def style_summary(warns):
         by[w["kind"]] = by.get(w["kind"], 0) + 1
     names = {"machine": "도구 이름", "reader": "'사용자' 호칭", "ledger_verb": "장부 동사", "status_quote": "상태 이름 인용", "yardstick": "잣대 없는 금액", "delta": "어제 칸",
              "long_para": "긴 문단", "caption": "설명 캡션", "visual_gap": "자료 없는 문단 줄", "claim": "주장 블록 없음", "quarterly_line": "분기 끝 채점 줄",
-             "retired_level": "지운 시스템 선"}
-    return " · ".join(f"{names.get(k, k)} {v}" for k, v in by.items()) or "없음"
+             "retired_level": "지운 시스템 선", "line_numbers": "선 숫자 과다", "distance_recital": "거리 낭독", "fixed_valence": "지표 호재/악재 고정",
+             "lines_today_mismatch": "C5 lines_today 불일치"}
+    parts = []
+    for k, v in by.items():
+        if k == "distance_recital" and v <= 3:
+            continue
+        parts.append(f"{names.get(k, k)} {v}")
+    return " · ".join(parts) or "없음"
 
 
 def run_checks(facts, narr, terms, market_date, archive=None):
@@ -608,7 +661,7 @@ def main():
     ctx_path = args.writer_context or os.path.join(DATA_DIR, "writer_context.json")
     if os.path.exists(ctx_path):
         fails.extend(check_writer_independence(ctx_path))
-    style = run_style(narr, terms)
+    style = run_style(narr, terms, facts=facts)
     ap_live = load_json(os.path.join(DATA_DIR, "quarterly", "active_playbook.json"), None)
     if isinstance(ap_live, dict) and ap_live.get("enabled") is True:
         q_line_warn = check_daily_quarterly_line_warning(ap_live, narr, md)

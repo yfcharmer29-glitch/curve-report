@@ -10,10 +10,9 @@
   const E = window.CR_ENGINE;
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  // 차트 작도 기본색: 트레이딩뷰 시그니처 블루 (#2962FF) + 7종 세분화 역할
+  // 차트 작도 기본색: 트레이딩뷰 시그니처 블루 (#2962FF)
   const TV_BLUE = E.TV_BLUE || '#2962FF';
-  const ROLE_COLOR = Object.fromEntries((E.ROLE_DEFS || []).map(r => [r.id, r.color]));
-  const TYPE_LABEL = { hline: '수평선', trend: '추세선', ray: '연장 사선', channel: '평행 채널', channel2: '이중 채널', zone: '박스(FVG)', triangle: '삼각형', fib: '피보나치', fibext: '피보 확장' };
+  const TYPE_LABEL = { hline: '수평선', trend: '추세선', ray: '연장 사선', channel: '평행 채널', channel2: '이중 채널', zone: '박스(FVG)', triangle: '삼각형', fib: '피보나치', fibext: '피보 확장', pair: '묶음 수렴' };
   const LIGHT_LABEL = { green: '양호', yellow: '주의', red: '경고' };
 
   const hexA = (hex, a) => {
@@ -23,12 +22,51 @@
     return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
   };
 
-  function roleTag(role) {
-    return `<span class="tag">${esc(E.roleShort(role))}</span>`;
+  function roleTag(lineOrRole) {
+    if (lineOrRole && typeof lineOrRole === 'object') {
+      return `<span class="tag">${esc(E.lineTagShort(lineOrRole))}</span>`;
+    }
+    return `<span class="tag">${esc(E.roleShort(lineOrRole))}</span>`;
   }
   function toneChip(text, tone) {
     const dot = tone === 'up' ? '<i class="sdot sdot-up"></i>' : tone === 'down' ? '<i class="sdot sdot-down"></i>' : tone === 'warn' ? '<i class="sdot sdot-warn"></i>' : '';
     return `<span class="chip">${dot}${esc(text)}</span>`;
+  }
+  function meaningChip(text, colorName) {
+    const cls = colorName ? `chip-m-${colorName}` : 'chip-m-gray';
+    return `<span class="chip ${cls}"><i class="mdot mdot-${colorName || 'gray'}"></i>${esc(text)}</span>`;
+  }
+  function lineVerdictChips(sig, line) {
+    if (!sig) {
+      const lp = line ? E.livePosition(line) : null;
+      if (lp && !lp.hasData) return `<span class="chip chip-m-gray">시세가 없어 아직 판정 못 해요</span>`;
+      return `<span class="chip chip-m-gray">다음 리포트에서 판정해요</span>${lp && lp.label ? `<span class="chip tnum">${esc(lp.label)}</span>` : ''}`;
+    }
+    if (sig.state === 'nodata') {
+      return `<span class="chip chip-m-gray">시세가 없어 아직 판정 못 해요</span>`;
+    }
+    const chips = [];
+    const col = E.meaningColor(sig.meaning, sig.state);
+    const sinceTxt = E.formatSince(sig.since);
+    const stTxt = sig.state_ko + (sinceTxt ? ` · ${sinceTxt}` : '');
+    chips.push(meaningChip(stTxt, col));
+    // 한 줄 선의 역할 칩(지금 받침 / 지금 천장) + 역할 전환
+    if (sig.level !== undefined && sig.level !== null && (sig.acting_as === 'support' || sig.acting_as === 'resistance')) {
+      let rTxt = sig.acting_as === 'support' ? '지금 받침' : '지금 천장';
+      if (sig.flip && sig.flip.from && sig.flip.to) {
+        const fTxt = sig.flip.to === 'support' ? '저항→지지 전환' : '지지→저항 전환';
+        rTxt += ` · ${fTxt}${sig.flip.retested ? ' · 확인' : ''}`;
+      }
+      chips.push(`<span class="chip chip-role">${esc(rTxt)}</span>`);
+    }
+    // 거래량 주의 칩
+    const vNote = sig.volume && sig.volume.note;
+    if (vNote === 'light') {
+      chips.push(`<span class="chip chip-m-orange">거래량 적음 — 가짜일 수 있어요</span>`);
+    } else if (vNote === 'heavy') {
+      chips.push(`<span class="chip chip-m-green">거래량 실림</span>`);
+    }
+    return chips.join(' ');
   }
 
   // ---------- ① 4단계 가로 에디토리얼 돈의 흐름 ----------
@@ -650,7 +688,7 @@
 
       const showTip = (l, px, py) => {
         if (!tipEl || !l) { if (tipEl) tipEl.classList.remove('show'); return; }
-        const rLbl = E.roleLabel(l.role);
+        const rLbl = E.lineTagShort ? E.lineTagShort(l) : E.roleLabel(l);
         const tLbl = TYPE_LABEL[l.type] || l.type;
         const desc = E.shapeDescription(l);
         const col = l.color || TV_BLUE;
@@ -1152,7 +1190,7 @@
   }
 
   window.CR_UI = {
-    esc, ROLE_COLOR, TYPE_LABEL, roleTag, toneChip, moneyFlow, posBar,
+    esc, TYPE_LABEL, roleTag, toneChip, meaningChip, lineVerdictChips, moneyFlow, posBar,
     miniChartsPlaceholder, mountMiniCharts, destroyMiniCharts, hasMountedMiniCharts,
     mountInlineCharts, destroyInlineCharts, hasMountedInlineCharts, refreshInlineOverlays,
     macroAtlasBoard, macroStripHtml, bindMacroAtlas,

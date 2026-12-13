@@ -178,22 +178,21 @@ def summarize_weekly_ledger_and_boxes(lines_doc: dict, bars_map: dict) -> dict:
             "invalidation_rule": th.get("invalidation_rule"),
         })
 
-    # 사용자 차트 박스·선·삼각형의 이번 주(최근 5거래일) 이벤트 집계 + 전체 chart_line_signals 생성
+    # 사용자 차트 선·박스·수렴의 이번 주(최근 5거래일) 이벤트 집계 + 전체 chart_line_signals 생성 (line_judge 단일 기준)
+    import line_judge as _lj
     box_events = []
-    chart_line_signals = []
+    eval_res = daily_collect.evaluate_lines_with_judge(lines_doc, bars_map)
+    chart_line_signals = eval_res["chart_line_signals"]
+    sig_by_id = {s.get("line_id"): s for s in chart_line_signals if s.get("line_id")}
     for ln in lines_doc.get("lines", []):
         tk = ln.get("ticker")
         bars = bars_map.get(tk)
-        if not bars or len(bars) < 2:
+        if not bars or len(bars) < 6:
             continue
-        latest = daily_collect.judge_user_line(ln, bars)
-        chart_line_signals.append(daily_collect.build_chart_line_signal(latest))
-        if len(bars) < 6:
-            continue
-        role_code = daily_collect.normalize_role(ln.get("role"))
+        latest_v = sig_by_id.get(ln.get("id")) or _lj.judge(ln, bars)
         is_key = (
             ln.get("type") in ("zone", "triangle")
-            or role_code in ("support", "breakout", "invalidation", "convergence", "liquidity_fvg")
+            or bool(ln.get("exit"))
             or bool(ln.get("thesis_id"))
             or bool(daily_collect.shape_description(ln))
         )
@@ -202,11 +201,12 @@ def summarize_weekly_ledger_and_boxes(lines_doc: dict, bars_map: dict) -> dict:
         day_states = []
         for offset in range(4, -1, -1):
             sub_bars = bars[: len(bars) - offset]
-            if len(sub_bars) < 2:
+            if len(sub_bars) < 3:
                 continue
-            j = daily_collect.judge_user_line(ln, sub_bars)
-            if j.get("box_state"):
-                day_states.append({"date": sub_bars[-1]["time"], "state": j["box_state"], "status": j["status"]})
+            j = _lj.judge(ln, sub_bars)
+            bs = _lj.legacy_box_state(j)
+            if bs:
+                day_states.append({"date": sub_bars[-1]["time"], "state": bs, "status": j.get("state_ko")})
         had_whipsaw = any(d["state"] == "WHIPSAW_RECOVERED" for d in day_states)
         had_breakout = any(d["state"] == "BREAKOUT_UP" for d in day_states)
         had_inval = any(d["state"] in ("INVALIDATED", "BREAKDOWN") for d in day_states)
@@ -214,15 +214,14 @@ def summarize_weekly_ledger_and_boxes(lines_doc: dict, bars_map: dict) -> dict:
             "line_id": ln.get("id"),
             "ticker": tk,
             "shape_type": ln.get("type"),
-            "role": role_code,
-            "role_label": daily_collect.role_label(role_code),
+            "role": ln.get("legacy_role") or ln.get("role"),
             "thesis_id": ln.get("thesis_id"),
             "description": daily_collect.shape_description(ln),
             "note": ln.get("note", ""),
             "whipsaw_rule": ln.get("whipsaw_rule", ""),
-            "latest_state": latest.get("box_state"),
-            "latest_status": latest.get("status"),
-            "current_level": daily_collect.build_chart_line_signal(latest).get("current_level"),
+            "latest_state": _lj.legacy_box_state(latest_v),
+            "latest_status": latest_v.get("state_ko"),
+            "current_level": {k: latest_v[k] for k in ("level", "upper", "lower", "distance_pct", "position_pct") if k in latest_v},
             "week_flags": {
                 "whipsaw_defended": had_whipsaw,
                 "breakout_up": had_breakout,
@@ -240,6 +239,9 @@ def summarize_weekly_ledger_and_boxes(lines_doc: dict, bars_map: dict) -> dict:
         "exclusivity_check": ledger.get("exclusivity_check", {"passed": True, "conflicts": []}),
         "box_events": box_events,
         "chart_line_signals": chart_line_signals,
+        "line_group_problems": eval_res["line_group_problems"],
+        "lines_today": eval_res["lines_today"],
+        "indicator_links": eval_res["indicator_links"],
     }
 
 

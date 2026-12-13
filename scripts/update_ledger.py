@@ -938,6 +938,7 @@ def sync_bundle_ledger(bundle_path: str, ledger_doc: dict, archive_doc: dict, ne
     facts_doc = load_json(FACTS_PATH, None)
     if facts_doc and isinstance(bundle.get("FACTS_STATIC"), dict):
         for k in ("date", "market_date", "signals", "signal_stage", "macro", "futures_regime", "macro_atlas", "line_hits", "futures_line_hits",
+                  "chart_line_signals", "line_group_problems", "lines_today", "indicator_links",
                   "rel_perf", "ratesens", "fundamentals"):
             if facts_doc.get(k) is not None:
                 bundle["FACTS_STATIC"][k] = facts_doc[k]
@@ -1028,24 +1029,46 @@ def run_simulation():
     else:
         print("  [PASS 2/4] 업종 범위 일치(Scope Mismatch): ABNB→CYBER 억지 라벨링 REJECT 확인")
 
-    # 2. 5상태 박스·휩쏘 정밀 판독 테스트
+    # 2. 선 판정기(line_judge.py) + 옛 장부 호환 legacy_box_state 테스트
+    import line_judge as _lj
     box = {
-        "id": "sim_box", "ticker": "PANW", "type": "zone", "role": "지지/방어 박스", "thesis_id": "TH_MAIN_CYBER",
-        "top": 390.0, "bottom": 360.0,
-        "whipsaw_rule": "박스 하단 장중 이탈 후 당일 또는 1거래일 내 복귀 시 휩쏘 유지, 2거래일 연속 종가 이탈 시 논리 철회",
+        "id": "sim_box", "ticker": "PANW", "type": "zone", "shape": "box", "view": "long", "exit": True,
+        "thesis_id": "TH_MAIN_CYBER", "t1": "2026-11-25", "t2": "2026-12-01", "top": 390.0, "bottom": 360.0,
     }
     cases = [
-        ("IN_BOX", [{"time": "2026-12-01", "high": 382, "low": 366, "close": 374}, {"time": "2026-12-02", "high": 385, "low": 368, "close": 378}]),
-        ("BREAKOUT_UP", [{"time": "2026-12-01", "high": 389, "low": 370, "close": 388}, {"time": "2026-12-02", "high": 398, "low": 387, "close": 395}]),
-        ("WHIPSAW_RECOVERED", [{"time": "2026-12-01", "high": 375, "low": 362, "close": 368}, {"time": "2026-12-02", "high": 372, "low": 352, "close": 366}]),
-        ("WHIPSAW_RECOVERED", [{"time": "2026-12-01", "high": 368, "low": 354, "close": 356}, {"time": "2026-12-02", "high": 371, "low": 355, "close": 365}]),
-        ("BREACH_DAY1", [{"time": "2026-12-01", "high": 372, "low": 361, "close": 364}, {"time": "2026-12-02", "high": 365, "low": 353, "close": 356}]),
-        ("INVALIDATED", [{"time": "2026-12-01", "high": 365, "low": 353, "close": 356}, {"time": "2026-12-02", "high": 358, "low": 348, "close": 351}]),
+        ("IN_BOX", [
+            {"time": "2026-11-28", "high": 380, "low": 366, "close": 374, "volume": 100},
+            {"time": "2026-12-01", "high": 382, "low": 366, "close": 374, "volume": 100},
+            {"time": "2026-12-02", "high": 385, "low": 368, "close": 378, "volume": 100},
+        ]),
+        ("BREAKOUT_UP", [
+            {"time": "2026-11-28", "high": 385, "low": 368, "close": 378, "volume": 100},
+            {"time": "2026-12-01", "high": 389, "low": 370, "close": 388, "volume": 100},
+            {"time": "2026-12-02", "high": 398, "low": 387, "close": 395, "volume": 100},
+        ]),
+        ("WHIPSAW_RECOVERED", [
+            {"time": "2026-11-27", "high": 380, "low": 366, "close": 374, "volume": 100},
+            {"time": "2026-11-28", "high": 375, "low": 362, "close": 368, "volume": 100},
+            {"time": "2026-12-01", "high": 368, "low": 354, "close": 356, "volume": 100},
+            {"time": "2026-12-02", "high": 371, "low": 355, "close": 365, "volume": 100},
+        ]),
+        ("BREACH_DAY1", [
+            {"time": "2026-11-28", "high": 380, "low": 366, "close": 374, "volume": 100},
+            {"time": "2026-12-01", "high": 372, "low": 361, "close": 364, "volume": 100},
+            {"time": "2026-12-02", "high": 365, "low": 353, "close": 356, "volume": 100},
+        ]),
+        ("INVALIDATED", [
+            {"time": "2026-11-27", "high": 380, "low": 366, "close": 374, "volume": 100},
+            {"time": "2026-11-28", "high": 375, "low": 362, "close": 368, "volume": 100},
+            {"time": "2026-12-01", "high": 365, "low": 353, "close": 356, "volume": 100},
+            {"time": "2026-12-02", "high": 358, "low": 348, "close": 351, "volume": 100},
+        ]),
     ]
     for expected, bars in cases:
-        res = collect_mod.judge_user_line(box, bars)
-        assert res["box_state"] == expected, f"Expected {expected}, got {res['box_state']}"
-    print("  [PASS 3/4] 5상태 박스·휩쏘 판정: IN_BOX · BREAKOUT_UP · WHIPSAW(당일/익일) · BREACH_DAY1 · INVALIDATED 6/6 통과")
+        v = _lj.judge(box, bars)
+        got = _lj.legacy_box_state(v)
+        assert got == expected, f"Expected {expected}, got {got} (state={v.get('state')}, meaning={v.get('meaning')})"
+    print("  [PASS 3/4] line_judge + legacy_box_state 호환 판정: IN_BOX · BREAKOUT_UP · WHIPSAW · BREACH_DAY1 · INVALIDATED 5/5 통과")
 
     # 3. 장부 자동 누적 + 휩쏘 방어 유지 + 이탈 확정 즉시 아카이브 + 채점 성적표 + 멱등성
     with tempfile.TemporaryDirectory() as tmp:
@@ -1332,6 +1355,10 @@ def save_daily_archive(daily_dir: str, facts_doc: dict, narr_doc: dict, audit_do
             "ratesens": (facts_doc or {}).get("ratesens"),
         },
     }
+    if (facts_doc or {}).get("lines_today") is not None:
+        record["lines_today"] = facts_doc["lines_today"]
+    if (facts_doc or {}).get("chart_line_signals") is not None:
+        record["chart_line_signals"] = facts_doc["chart_line_signals"]
     if isinstance(quarterly_daily_line, dict) and quarterly_daily_line.get("line"):
         record["quarterly_daily_line"] = quarterly_daily_line
     os.makedirs(daily_dir, exist_ok=True)

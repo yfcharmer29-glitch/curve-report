@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "updated_at": "2026-12-14T06:07:41+09:00",
-  "updated_by": "antigravity · 시스템 선 4개 삭제(사용자 결정 12/14)",
-  "source": "yfcharmer29-glitch/curve-sync@37991f4",
+  "updated_at": "2026-12-14T06:12:20+09:00",
+  "updated_by": "antigravity · 선 칸 이사 제안 반영(확인 필요 · 2026-12-14)",
+  "source": "yfcharmer29-glitch/curve-sync@696bb04",
   "lines": [
     {
       "id": "ln_mx8zh6algf8",
@@ -18,7 +18,17 @@
       "top": 422.8,
       "bottom": 308.46,
       "extend": false,
-      "color": "#2962FF"
+      "color": "#2962FF",
+      "shape": "box",
+      "view": "any",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "지지/방어 박스",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "메모 '돌파시 위든 아래든 크게 쏟음' → 방향 무관(수렴→발산)"
+      }
     },
     {
       "id": "ln_mx8zqglngym",
@@ -38,7 +48,17 @@
         "price": 401.6
       },
       "extend": true,
-      "color": "#2f7de1"
+      "color": "#2f7de1",
+      "shape": "line",
+      "view": "any",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "돌파 목표선",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "메모: 사이버보안 삼각수렴선 돌파시 위든 아래든 쏟"
+      }
     },
     {
       "id": "ln_mx8zvyqarmn",
@@ -58,7 +78,17 @@
         "price": 350.7
       },
       "extend": false,
-      "color": "#2f7de1"
+      "color": "#2f7de1",
+      "shape": "line",
+      "view": "long",
+      "exit": true,
+      "confirm_days": 2,
+      "legacy_role": "논리 철회선",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "메모: panw 삼각수렴 하단 선"
+      }
     },
     {
       "id": "ln_mx904hmx6tv",
@@ -78,7 +108,17 @@
         "price": 1014.95
       },
       "extend": true,
-      "color": "#2962FF"
+      "color": "#2962FF",
+      "shape": "line",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "돌파 목표선",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "메모: GEV 2차 저항선"
+      }
     },
     {
       "id": "ln_mx905r2tvbh",
@@ -98,7 +138,17 @@
         "price": 918.2
       },
       "extend": true,
-      "color": "#2962FF"
+      "color": "#2962FF",
+      "shape": "line",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "돌파 목표선",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "메모: GEV 1차 저항선"
+      }
     },
     {
       "id": "ln_mx90me4d61c",
@@ -119,7 +169,17 @@
       },
       "extend": true,
       "color": "#2962FF",
-      "description": "하락 저항선"
+      "description": "하락 저항선",
+      "shape": "line",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "breakout",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "메모: 하락 저항선"
+      }
     },
     {
       "id": "ln_mx90q46c2x4",
@@ -142,7 +202,17 @@
       "ratio": 0.975273,
       "logScale": true,
       "extend": true,
-      "color": "#2962FF"
+      "color": "#2962FF",
+      "shape": "channel",
+      "view": "neutral",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "돌파 목표선",
+      "needs_review": true,
+      "review": {
+        "confidence": "low",
+        "why": "메모 없음 — 채널"
+      }
     },
     {
       "id": "ln_mx90x1j6n6r",
@@ -154,7 +224,17 @@
       "ticker": "PANW",
       "type": "hline",
       "price": 432.33,
-      "color": "#2f7de1"
+      "color": "#2f7de1",
+      "shape": "line",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "가설검증",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "메모: 전고점 수평선"
+      }
     },
     {
       "id": "ln_mx97bof1913",
@@ -174,7 +254,17 @@
         "price": 4.887
       },
       "extend": true,
-      "color": "#2f7de1"
+      "color": "#2f7de1",
+      "shape": "line",
+      "view": "neutral",
+      "exit": true,
+      "confirm_days": 2,
+      "legacy_role": "논리 철회선",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "메모: 금리 하락 저항선"
+      }
     },
     {
       "id": "ln_mx97cbzgxyx",
@@ -194,7 +284,17 @@
         "price": 4.564
       },
       "extend": true,
-      "color": "#2f7de1"
+      "color": "#2f7de1",
+      "shape": "line",
+      "view": "neutral",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "돌파 목표선",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "메모: 금리 상승지지선"
+      }
     },
     {
       "id": "ln_mx9f87eybaj",
@@ -206,7 +306,17 @@
       "ticker": "FTNT",
       "type": "hline",
       "price": 139.1,
-      "color": "#2962FF"
+      "color": "#2962FF",
+      "shape": "line",
+      "view": "long",
+      "exit": true,
+      "confirm_days": 2,
+      "legacy_role": "논리 철회선",
+      "needs_review": true,
+      "review": {
+        "confidence": "low",
+        "why": "메모 없음. 옛 역할 '논리 철회선' → 철회선으로 제안"
+      }
     },
     {
       "id": "ln_mx9fdunsal8",
@@ -226,7 +336,17 @@
         "price": 4146.74
       },
       "extend": true,
-      "color": "#2f7de1"
+      "color": "#2f7de1",
+      "shape": "line",
+      "view": "neutral",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "돌파 목표선",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "메모: 하락 저항선"
+      }
     },
     {
       "id": "ln_mx9fixu14v9",
@@ -249,7 +369,17 @@
       "ratio": 1.459828,
       "logScale": true,
       "extend": true,
-      "color": "#2f7de1"
+      "color": "#2f7de1",
+      "shape": "channel",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "지지/방어 박스",
+      "needs_review": true,
+      "review": {
+        "confidence": "low",
+        "why": "NVDA 상승 채널. 반도체를 관망 지표로만 보시면 '지표'로"
+      }
     },
     {
       "id": "ln_mx9fn5tmf8c",
@@ -272,7 +402,17 @@
       "ratio": 1.402259,
       "logScale": true,
       "extend": true,
-      "color": "#2962FF"
+      "color": "#2962FF",
+      "shape": "channel",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "돌파 목표선",
+      "needs_review": true,
+      "review": {
+        "confidence": "low",
+        "why": "메모 없음 — 채널"
+      }
     },
     {
       "id": "ln_mx9fsqqnd0l",
@@ -295,7 +435,17 @@
       "ratio": 0.362646,
       "logScale": true,
       "extend": true,
-      "color": "#2f7de1"
+      "color": "#2f7de1",
+      "shape": "channel",
+      "view": "short",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "지지/방어 박스",
+      "needs_review": true,
+      "review": {
+        "confidence": "low",
+        "why": "CRWV는 숏 관찰 종목이라 숏 제안(아래로 깨면 관점 쪽)"
+      }
     },
     {
       "id": "ln_mx9fv1q0jvo",
@@ -315,7 +465,17 @@
         "price": 5.428
       },
       "extend": true,
-      "color": "#2962FF"
+      "color": "#2962FF",
+      "shape": "line",
+      "view": "neutral",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "돌파 목표선",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "메모 없음 · 옛 역할 '돌파 목표선' — 지표라 방향만 봐요"
+      }
     },
     {
       "id": "ln_mx9fvqi9t4i",
@@ -335,7 +495,17 @@
         "price": 105.315
       },
       "extend": true,
-      "color": "#2962FF"
+      "color": "#2962FF",
+      "shape": "line",
+      "view": "neutral",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "돌파 목표선",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "메모 없음 · 옛 역할 '돌파 목표선' — 지표라 방향만 봐요"
+      }
     },
     {
       "id": "ln_mx9fw0am023",
@@ -355,7 +525,17 @@
         "price": 81.427
       },
       "extend": true,
-      "color": "#2962FF"
+      "color": "#2962FF",
+      "shape": "line",
+      "view": "neutral",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "돌파 목표선",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "메모 없음 · 옛 역할 '돌파 목표선' — 지표라 방향만 봐요"
+      }
     },
     {
       "id": "ln_mx9fxbyvbey",
@@ -375,7 +555,17 @@
         "price": 123.14
       },
       "extend": true,
-      "color": "#2f7de1"
+      "color": "#2f7de1",
+      "shape": "line",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "돌파 목표선",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "메모: 하락 추세선"
+      }
     },
     {
       "id": "ln_mx9fxy9xwc3",
@@ -395,7 +585,17 @@
         "price": 17.38
       },
       "extend": true,
-      "color": "#2f7de1"
+      "color": "#2f7de1",
+      "shape": "line",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "돌파 목표선",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "메모: 삼각수렴 저항선"
+      }
     },
     {
       "id": "ln_mx9fyj5jppt",
@@ -415,7 +615,17 @@
         "price": 12.35
       },
       "extend": true,
-      "color": "#2f7de1"
+      "color": "#2f7de1",
+      "shape": "line",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "지지/방어 박스",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "메모: 삼각수렴 지지선"
+      }
     },
     {
       "id": "ln_mx9fzlaeajf",
@@ -435,7 +645,17 @@
         "price": 42.41
       },
       "extend": true,
-      "color": "#2f7de1"
+      "color": "#2f7de1",
+      "shape": "line",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "지지/방어 박스",
+      "needs_review": true,
+      "review": {
+        "confidence": "low",
+        "why": "메모 없음 · 옛 역할 '지지/방어 박스'"
+      }
     },
     {
       "id": "ln_mx9g0f7xmyt",
@@ -455,7 +675,17 @@
         "price": 81.5
       },
       "extend": true,
-      "color": "#2f7de1"
+      "color": "#2f7de1",
+      "shape": "line",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "돌파 목표선",
+      "needs_review": true,
+      "review": {
+        "confidence": "low",
+        "why": "메모 없음 · 옛 역할 '돌파 목표선'"
+      }
     },
     {
       "id": "ln_mx9g1dgo5nw",
@@ -478,7 +708,17 @@
       "ratio": 0.683938,
       "logScale": true,
       "extend": true,
-      "color": "#2f7de1"
+      "color": "#2f7de1",
+      "shape": "channel",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "지지/방어 박스",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "채널 · 하락 채널"
+      }
     },
     {
       "id": "ln_mx9g30x47ev",
@@ -501,7 +741,17 @@
       "ratio": 0.758333,
       "logScale": true,
       "extend": true,
-      "color": "#2f7de1"
+      "color": "#2f7de1",
+      "shape": "channel",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "돌파 목표선",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "채널 · 하락 횡보 채널"
+      }
     },
     {
       "id": "ln_mx9g4txabn5",
@@ -521,7 +771,17 @@
         "price": 410.09
       },
       "extend": true,
-      "color": "#2f7de1"
+      "color": "#2f7de1",
+      "shape": "line",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "돌파 목표선",
+      "needs_review": true,
+      "review": {
+        "confidence": "low",
+        "why": "메모 없음 · 옛 역할 '돌파 목표선'"
+      }
     },
     {
       "id": "ln_mx9g6tuxnpc",
@@ -541,7 +801,17 @@
         "price": 190.63
       },
       "extend": true,
-      "color": "#2f7de1"
+      "color": "#2f7de1",
+      "shape": "line",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "돌파 목표선",
+      "needs_review": true,
+      "review": {
+        "confidence": "low",
+        "why": "메모 없음 · 옛 역할 '돌파 목표선'"
+      }
     },
     {
       "id": "ln_mx9g79gx9et",
@@ -561,7 +831,17 @@
         "price": 492.63
       },
       "extend": true,
-      "color": "#2f7de1"
+      "color": "#2f7de1",
+      "shape": "line",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "돌파 목표선",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "메모: 하락 저항선"
+      }
     },
     {
       "id": "ln_mxagvislfst",
@@ -577,7 +857,17 @@
       "top": 187.67,
       "bottom": 159,
       "extend": true,
-      "color": "#9A6B2F"
+      "color": "#9A6B2F",
+      "shape": "box",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "지지/방어 박스",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "박스 · 매물대"
+      }
     },
     {
       "id": "ln_mxah2a670dh",
@@ -597,7 +887,17 @@
         "price": 166
       },
       "extend": true,
-      "color": "#2f7de1"
+      "color": "#2f7de1",
+      "shape": "line",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "지지/방어 박스",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "메모: 상승 추세선"
+      }
     },
     {
       "id": "ln_mxbbdcx8p4c",
@@ -617,7 +917,17 @@
         "price": 2578.9
       },
       "extend": true,
-      "color": "#2f7de1"
+      "color": "#2f7de1",
+      "shape": "line",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "지지/방어 박스",
+      "needs_review": true,
+      "review": {
+        "confidence": "low",
+        "why": "메모 없음 · 옛 역할 '지지/방어 박스'"
+      }
     },
     {
       "id": "ln_mxcbfijwmi0",
@@ -638,7 +948,17 @@
         "time": "2026-11-17",
         "price": 174.54
       },
-      "extend": true
+      "extend": true,
+      "shape": "line",
+      "view": "long",
+      "exit": true,
+      "confirm_days": 2,
+      "legacy_role": "invalidation",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "메모: 장기 상승 추세선. 6개월간 이어진 상승 랠"
+      }
     },
     {
       "id": "ln_mxcbhu1gov1",
@@ -651,7 +971,17 @@
       "whipsaw_rule": "",
       "ticker": "OKTA",
       "type": "hline",
-      "price": 233.75
+      "price": 233.75,
+      "shape": "line",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "resistance",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "메모: 전고점 저항선. 개별종목 호재나 섹터의 밸류"
+      }
     },
     {
       "id": "ln_mxcbm0kdiqh",
@@ -675,7 +1005,17 @@
       "offset": -182.33,
       "ratio": 0.472622,
       "logScale": true,
-      "extend": true
+      "extend": true,
+      "shape": "channel",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "support",
+      "needs_review": true,
+      "review": {
+        "confidence": "low",
+        "why": "ORCL 하락 채널. 옛 역할 '지지' → 롱 제안. 숏으로 보시면 바꿔 주세요"
+      }
     },
     {
       "id": "ln_mxcbp7v54g8",
@@ -688,7 +1028,17 @@
       "whipsaw_rule": "",
       "ticker": "ANT",
       "type": "hline",
-      "price": 83.05
+      "price": 83.05,
+      "shape": "line",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "breakout",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "메모: 상장 공모가. 이 선을 기준으로 당분간 강세"
+      }
     },
     {
       "id": "ln_mxcbt3xbzko",
@@ -712,7 +1062,17 @@
       "offset": 570.64,
       "ratio": 2.050571,
       "logScale": true,
-      "extend": true
+      "extend": true,
+      "shape": "channel",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "support",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "채널 · 하락채널"
+      }
     },
     {
       "id": "ln_mxcbwpzsgi1",
@@ -736,7 +1096,17 @@
       "offset": 10.71,
       "ratio": 1.62904,
       "logScale": true,
-      "extend": true
+      "extend": true,
+      "shape": "channel",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "support",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "채널 · 상승채널. 채널 하단 부근에서 매수시"
+      }
     },
     {
       "id": "ln_mxccsr582od",
@@ -760,7 +1130,17 @@
       "offset": -40.96,
       "ratio": 0.767364,
       "logScale": true,
-      "extend": true
+      "extend": true,
+      "shape": "channel",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "support",
+      "needs_review": true,
+      "review": {
+        "confidence": "low",
+        "why": "메모 없음 — 채널"
+      }
     },
     {
       "id": "ln_mxcctx04irm",
@@ -777,7 +1157,17 @@
       "t2": "2026-11-23",
       "top": 202.7,
       "bottom": 154.57,
-      "extend": true
+      "extend": true,
+      "shape": "box",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "convergence",
+      "needs_review": true,
+      "review": {
+        "confidence": "low",
+        "why": "메모 없음. 옛 역할 '수렴' → 박스 제안. 위든 아래든이면 '방향 무관'"
+      }
     },
     {
       "id": "ln_mxceuwtzhli",
@@ -790,7 +1180,17 @@
       "whipsaw_rule": "",
       "ticker": "ABNB",
       "type": "hline",
-      "price": 193.45
+      "price": 193.45,
+      "shape": "line",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "resistance",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "메모: 전고점 저항선."
+      }
     },
     {
       "id": "ln_mxcforbppmv",
@@ -814,7 +1214,17 @@
       "offset": -196.85,
       "ratio": 0.749311,
       "logScale": true,
-      "extend": true
+      "extend": true,
+      "shape": "channel",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "convergence",
+      "needs_review": true,
+      "review": {
+        "confidence": "low",
+        "why": "PWR 6개월 하락 채널. 롱 제안"
+      }
     },
     {
       "id": "ln_mxcfq2vb922",
@@ -835,7 +1245,17 @@
         "time": "2026-11-19",
         "price": 617.48
       },
-      "extend": true
+      "extend": true,
+      "shape": "line",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "support",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "메모: 2개월 하락 추세선"
+      }
     },
     {
       "id": "ln_mxcfsvhjt14",
@@ -859,7 +1279,17 @@
       "offset": -433.97,
       "ratio": 0.745864,
       "logScale": true,
-      "extend": true
+      "extend": true,
+      "shape": "channel",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "resistance",
+      "needs_review": true,
+      "review": {
+        "confidence": "low",
+        "why": "MPWR 하락 채널. 위로 벗어나면 관점 쪽인 롱 제안"
+      }
     },
     {
       "id": "ln_mxcfwn8cmlf",
@@ -880,7 +1310,17 @@
         "time": "2026-11-13",
         "price": 5.174
       },
-      "extend": true
+      "extend": true,
+      "shape": "line",
+      "view": "neutral",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "resistance",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "메모: 하락 추세선. 4차 돌파 시도 시에는 돌파할"
+      }
     },
     {
       "id": "ln_mxfulk79g5o",
@@ -901,7 +1341,17 @@
         "time": "2026-10-28",
         "price": 272.29
       },
-      "extend": true
+      "extend": true,
+      "shape": "line",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "support",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "메모: 저항선이 4차에 뚫려 지지선으로 바뀜. 단기"
+      }
     },
     {
       "id": "ln_mxfupg05u80",
@@ -922,7 +1372,17 @@
         "time": "2026-10-28",
         "price": 567.67
       },
-      "extend": true
+      "extend": true,
+      "shape": "line",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "resistance",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "메모: 이 선을 뚫기 전까지 하락추세로 간주"
+      }
     },
     {
       "id": "ln_mxfurplvg1p",
@@ -943,7 +1403,17 @@
         "time": "2026-03-30",
         "price": 184.95
       },
-      "extend": true
+      "extend": true,
+      "shape": "line",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "support",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "메모: 1년 동안 이어진 상승 추세 지지선"
+      }
     },
     {
       "id": "ln_mxfut209dh4",
@@ -964,7 +1434,17 @@
         "time": "2026-11-04",
         "price": 317.2
       },
-      "extend": true
+      "extend": true,
+      "shape": "line",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "convergence",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "메모: 삼각수렴 상단 저항선"
+      }
     },
     {
       "id": "ln_mxgi4jvozxo",
@@ -989,7 +1469,17 @@
         "time": "2026-11-13",
         "price": 362.97
       },
-      "extend": true
+      "extend": true,
+      "shape": "target",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "target",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "피보나치 확장 목표"
+      }
     },
     {
       "id": "ln_mxgiap68ls9",
@@ -1013,7 +1503,17 @@
       "offset": -173.96,
       "ratio": 0.497648,
       "logScale": true,
-      "extend": true
+      "extend": true,
+      "shape": "channel",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "support",
+      "needs_review": true,
+      "review": {
+        "confidence": "low",
+        "why": "메모 없음 — 채널"
+      }
     },
     {
       "id": "ln_mxhe9iihnkg",
@@ -1026,7 +1526,17 @@
       "whipsaw_rule": "",
       "ticker": "NQ=F",
       "type": "hline",
-      "price": 26350.8
+      "price": 26350.8,
+      "shape": "line",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "support",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "메모: 쌍바닥 넥라인"
+      }
     },
     {
       "id": "ln_mxhjyk0n9ti",
@@ -1047,7 +1557,17 @@
         "time": "2026-12-07",
         "price": 383.54
       },
-      "extend": true
+      "extend": true,
+      "shape": "line",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "convergence",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "메모: 어센딩 트라이앵글 하단 지지선"
+      }
     },
     {
       "id": "ln_mxhjyrrja8b",
@@ -1068,7 +1588,17 @@
         "time": "2026-12-09",
         "price": 437
       },
-      "extend": true
+      "extend": true,
+      "shape": "line",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "breakout",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "메모: 어센딩 트라이앵글 상단지지선. 뚫으면 위로 "
+      }
     },
     {
       "id": "ln_mxhk0m71y9d",
@@ -1093,7 +1623,17 @@
         "time": "2026-12-11",
         "price": 440.17
       },
-      "extend": true
+      "extend": true,
+      "shape": "target",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "target",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "피보나치 확장 목표"
+      }
     },
     {
       "id": "ln_mxhk3g3mk6x",
@@ -1119,7 +1659,17 @@
           "time": "2026-12-18",
           "price": 53.96
         }
-      ]
+      ],
+      "shape": "converge",
+      "view": "any",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "convergence",
+      "needs_review": true,
+      "review": {
+        "confidence": "low",
+        "why": "삼각수렴. 방향 무관(발산)으로 제안 — 위로 뚫는 쪽만 보시면 '롱'"
+      }
     },
     {
       "id": "ln_mxhk3x6pz8s",
@@ -1144,7 +1694,17 @@
         "time": "2026-12-11",
         "price": 54.14
       },
-      "extend": true
+      "extend": true,
+      "shape": "target",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "target",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "피보나치 확장 목표"
+      }
     },
     {
       "id": "ln_mxhk5ehbda9",
@@ -1170,7 +1730,17 @@
           "time": "2026-12-14",
           "price": 190.19
         }
-      ]
+      ],
+      "shape": "converge",
+      "view": "any",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "convergence",
+      "needs_review": true,
+      "review": {
+        "confidence": "low",
+        "why": "삼각수렴. 방향 무관(발산)으로 제안 — 위로 뚫는 쪽만 보시면 '롱'"
+      }
     },
     {
       "id": "ln_mxhk5vrov9r",
@@ -1195,7 +1765,17 @@
         "time": "2026-12-09",
         "price": 188.41
       },
-      "extend": true
+      "extend": true,
+      "shape": "target",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "target",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "피보나치 확장 목표"
+      }
     },
     {
       "id": "ln_mxhk7dmavp5",
@@ -1220,7 +1800,17 @@
         "time": "2026-12-17",
         "price": 193.12
       },
-      "extend": true
+      "extend": true,
+      "shape": "target",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "target",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "피보나치 확장 목표"
+      }
     },
     {
       "id": "ln_mxhk8gerkn3",
@@ -1241,7 +1831,17 @@
         "time": "2026-08-26",
         "price": 181.24
       },
-      "extend": true
+      "extend": true,
+      "shape": "line",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "support",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "메모: 하단지지선. 뚫리면 추세 의심"
+      }
     },
     {
       "id": "ln_mxhlh1nj0hw",
@@ -1262,7 +1862,17 @@
         "time": "2026-11-19",
         "price": 740.33
       },
-      "extend": true
+      "extend": true,
+      "shape": "line",
+      "view": "long",
+      "exit": false,
+      "confirm_days": 2,
+      "legacy_role": "support",
+      "needs_review": true,
+      "review": {
+        "confidence": "low",
+        "why": "메모 없음 · 옛 역할 'support'"
+      }
     },
     {
       "id": "ln_mxj9p5lvl1v",
@@ -1275,7 +1885,17 @@
       "whipsaw_rule": "종가 몸통으로 뚫고 하락하면 손절",
       "ticker": "PLTR",
       "type": "hline",
-      "price": 173.59
+      "price": 173.59,
+      "shape": "line",
+      "view": "long",
+      "exit": true,
+      "confirm_days": 2,
+      "legacy_role": "invalidation",
+      "needs_review": true,
+      "review": {
+        "confidence": "high",
+        "why": "메모: 손절선"
+      }
     }
   ]
 }

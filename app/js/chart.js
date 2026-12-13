@@ -18,8 +18,35 @@
   let pending = [], hover = null, measureBox = null;
   let selectedId = null, highlightId = null, hoverShapeId = null;
   let drag = null, dragDraft = null, lastTap = { id: null, t: 0 };
-  let priceLines = [], rafId = null, running = false, dlgState = null;
-  let undoStack = [], searchQuery = '';
+  let priceLines = [], rafId = null, running = false, dlgState = null, pairDlgState = null;
+  let undoStack = [], searchQuery = '', drawerTab = 'all';
+  const KEY_DISMISSED_GS = 'cr_dismissed_group_sug_v1';
+
+  function getDismissedGroupSugs() {
+    try { return new Set(JSON.parse(localStorage.getItem(KEY_DISMISSED_GS) || '[]')); } catch { return new Set(); }
+  }
+  function dismissGroupSug(key) {
+    const s = getDismissedGroupSugs();
+    s.add(key);
+    try { localStorage.setItem(KEY_DISMISSED_GS, JSON.stringify([...s])); } catch (_) {}
+  }
+  function groupSugKey(g) {
+    return `${g.ticker}:${(g.member_ids || []).slice().sort().join('+')}`;
+  }
+  function getOpenGroupSuggestions(allLines) {
+    const raw = S.LINE_GROUP_SUGGESTIONS || [];
+    if (!Array.isArray(raw) || !raw.length) return [];
+    const dismissed = getDismissedGroupSugs();
+    const byId = Object.fromEntries((allLines || []).map(l => [l.id, l]));
+    return raw.filter(g => {
+      if (!Array.isArray(g.member_ids) || g.member_ids.length !== 2) return false;
+      if (dismissed.has(groupSugKey(g))) return false;
+      const [a, b] = g.member_ids.map(id => byId[id]);
+      if (!a || !b) return false;
+      if (a.group_id && a.group_id === b.group_id) return false;
+      return true;
+    });
+  }
 
   // ---------- 4년치 지연 로딩 캐시 (작업대 전용 · 최초 1회 fetch) ----------
   const WB_4Y_URL = 'data/workbench_bars_4y.json?v=20261207';
@@ -573,7 +600,7 @@
         lineWidth: isAct ? 2 : 1,
         lineStyle: 0,
         axisLabelVisible: true,
-        title: showLabels ? E.roleShort(l.role) : '',
+        title: showLabels ? E.lineChartLabel(l) : '',
       }));
     }
   }
@@ -1258,6 +1285,17 @@
     initSplitters();
     initFloatBar();
     initDialog();
+    initPairDialog();
+    const wlTabsEl = document.getElementById('wlTabs');
+    if (wlTabsEl) {
+      wlTabsEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-wltab]');
+        if (!btn) return;
+        drawerTab = btn.dataset.wltab || 'all';
+        wlTabsEl.querySelectorAll('.wl-tab').forEach(b => b.classList.toggle('active', b.dataset.wltab === drawerTab));
+        renderDrawer();
+      });
+    }
     setTicker(ticker);
     ensure4yBars();
   }
@@ -1274,7 +1312,28 @@
   }
   function updateShape(id, patch, recordUndo = true) {
     if (recordUndo) pushUndo();
-    const lines = api.getLines().map(l => l.id === id ? { ...l, ...patch } : l);
+    const all = api.getLines();
+    const target = all.find(l => l.id === id);
+    const geomOrMetaChanged = Object.keys(patch || {}).some(k =>
+      ['price', 'p1', 'p2', 'p3', 't1', 't2', 'top', 'bottom', 'points', 'offset', 'ratio', 'extend', 'shape', 'view', 'exit', 'confirm_days', 'group_id', 'group_kind', 'group_view'].includes(k)
+    );
+    const stamp = geomOrMetaChanged ? { local_modified_at: new Date().toISOString(), _dirty_local: true } : {};
+    const gid = target?.group_id;
+    const syncGroupPatch = {};
+    for (const gk of ['group_kind', 'group_view', 'group_name']) {
+      if (patch && gk in patch) syncGroupPatch[gk] = patch[gk];
+    }
+    const lines = all.map(l => {
+      if (l.id === id) {
+        const next = { ...l, ...patch, ...stamp };
+        if (patch && 'ungroup_notice' in patch && !patch.ungroup_notice) delete next.ungroup_notice;
+        return next;
+      }
+      if (gid && l.group_id === gid && Object.keys(syncGroupPatch).length) {
+        return { ...l, ...syncGroupPatch, ...stamp };
+      }
+      return l;
+    });
     api.saveLines(lines);
     syncFloatBar();
   }
@@ -1284,7 +1343,21 @@
     pushUndo();
     markDeletedIds([...idSet]);
     if (selectedId && idSet.has(selectedId)) selectShape(null);
-    api.saveLines(api.getLines().filter(l => !idSet.has(l.id)));
+    const before = api.getLines();
+    const affectedGroups = new Set();
+    before.forEach(l => { if (idSet.has(l.id) && l.group_id) affectedGroups.add(l.group_id); });
+    const remaining = before.filter(l => !idSet.has(l.id)).map(l => {
+      if (l.group_id && affectedGroups.has(l.group_id)) {
+        const next = { ...l, ungroup_notice: '짝이 지워져 묶음이 풀렸어요', local_modified_at: new Date().toISOString(), _dirty_local: true };
+        delete next.group_id;
+        delete next.group_kind;
+        delete next.group_view;
+        delete next.group_name;
+        return next;
+      }
+      return l;
+    });
+    api.saveLines(remaining);
   }
   function deleteShape(id) {
     deleteShapes([id]);
@@ -1298,26 +1371,25 @@
   function createShape(draft) {
     pushUndo();
     const id = 'ln_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-    const defaultRole = draft.type === 'triangle' ? 'convergence'
-      : draft.type === 'zone' ? 'liquidity_fvg'
-      : draft.type === 'fibext' ? 'target'
-      : 'support';
+    const tk = E.resolveSymbol(draft.ticker || ticker);
+    const defaultShape = E.defaultShapeForType(draft.type);
+    const defaultView = E.defaultViewForLine(tk, draft.type);
     const defaultColor = draft.type === 'fibext' ? FIB_EXT_GRAY : TV_BLUE;
-    const defaultWhipsaw = (draft.type === 'zone' || draft.type === 'triangle')
-      ? '장중 이탈 후 당일 복귀는 휩쏘, 2일 연속 종가 이탈 시 무효'
-      : '';
     const item = {
       id,
       created_at: new Date().toISOString().slice(0, 10),
-      role: defaultRole,
+      shape: defaultShape,
+      view: defaultView,
+      exit: false,
+      confirm_days: 2,
       color: defaultColor,
       thesis_id: '',
       description: '',
       note: '',
-      whipsaw_rule: defaultWhipsaw,
+      local_modified_at: new Date().toISOString(),
+      _dirty_local: true,
       ...draft,
     };
-    item.role = E.normalizeRole(item.role);
     if (!item.color) item.color = defaultColor;
     if (item.description && !item.note) item.note = item.description.slice(0, 80);
     api.saveLines([...api.getLines(), item]);
@@ -1417,10 +1489,23 @@
       const btn = e.target.closest('[data-fbc]'); if (!btn || !selectedId) return;
       updateShape(selectedId, { color: btn.dataset.fbc });
     });
-    document.getElementById('fbRole').addEventListener('change', (e) => {
-      if (!selectedId) return;
-      updateShape(selectedId, { role: e.target.value });
-    });
+    const fbView = document.getElementById('fbView');
+    const fbExit = document.getElementById('fbExit');
+    if (fbView) {
+      fbView.addEventListener('change', (e) => {
+        if (!selectedId) return;
+        const v = e.target.value;
+        const patch = { view: v };
+        if (v === 'any' || v === 'neutral') patch.exit = false;
+        updateShape(selectedId, patch);
+      });
+    }
+    if (fbExit) {
+      fbExit.addEventListener('change', (e) => {
+        if (!selectedId) return;
+        updateShape(selectedId, { exit: !!e.target.checked });
+      });
+    }
     const fbThesis = document.getElementById('fbThesis');
     if (fbThesis) {
       populateThesisSelect(fbThesis, '시나리오 미연결');
@@ -1478,7 +1563,13 @@
     bar.classList.add('show');
     bottomBar?.classList.add('editing');
     document.getElementById('fbType').textContent = U.TYPE_LABEL[l.type] || l.type;
-    document.getElementById('fbRole').value = E.normalizeRole(l.role);
+    const vw = E.normView(l);
+    const fbView = document.getElementById('fbView');
+    if (fbView) fbView.value = vw;
+    const fbExitWrap = document.getElementById('fbExitWrap');
+    const fbExit = document.getElementById('fbExit');
+    if (fbExitWrap) fbExitWrap.style.display = (vw === 'any' || vw === 'neutral') ? 'none' : '';
+    if (fbExit) fbExit.checked = !!l.exit;
     const fbThesis = document.getElementById('fbThesis');
     if (fbThesis) fbThesis.value = l.thesis_id || '';
     const noteEl = document.getElementById('fbNote');
@@ -1781,8 +1872,9 @@
     const tip = document.getElementById('tvShapeTip');
     if (!tip || !l || !wrap) return;
     const desc = E.shapeDescription(l);
-    const rLbl = E.roleLabel ? E.roleLabel(l.role) : E.roleShort(l.role);
-    tip.innerHTML = `<div class="st-role">[${esc(rLbl)}] ${esc(U.TYPE_LABEL[l.type] || l.type)}</div>${desc ? `<div class="st-desc">${esc(desc)}</div>` : ''}`;
+    const rLbl = E.lineTagShort(l);
+    const grpTxt = l.group_name ? ` · ${l.group_name}` : (l.group_id ? ' · 묶음 수렴' : '');
+    tip.innerHTML = `<div class="st-role">[${esc(rLbl)}${esc(grpTxt)}] ${esc(U.TYPE_LABEL[l.type] || l.type)}</div>${desc ? `<div class="st-desc">${esc(desc)}</div>` : ''}`;
     tip.classList.add('show');
     const maxL = Math.max(8, wrap.clientWidth - tip.offsetWidth - 12);
     const maxT = Math.max(8, wrap.clientHeight - tip.offsetHeight - 12);
@@ -2310,6 +2402,50 @@
     const Y  = (p) => candleS.priceToCoordinate(p);
     const drawLbl = (txt, lx, ly, col, act) => drawLabelOn(c2d, txt, lx, ly, col, act, darkFlag, tc);
 
+    // 묶인 사선 쌍(수렴/채널) 사이를 옅게 칠하기
+    const groupedPairs = {};
+    for (const l of lines) {
+      if (l.group_id && (l.type === 'ray' || l.type === 'trend') && l.p1 && l.p2) {
+        (groupedPairs[l.group_id] = groupedPairs[l.group_id] || []).push(l);
+      }
+    }
+    for (const [gid, pair] of Object.entries(groupedPairs)) {
+      if (pair.length !== 2) continue;
+      const [a, b] = pair;
+      const ax1 = Xd(a.p1.time), ay1 = Y(a.p1.price), ax2 = Xd(a.p2.time), ay2 = Y(a.p2.price);
+      const bx1 = Xd(b.p1.time), by1 = Y(b.p1.price), bx2 = Xd(b.p2.time), by2 = Y(b.p2.price);
+      if ([ax1, ay1, ax2, ay2, bx1, by1, bx2, by2].some(v => v === null || !isFinite(v))) continue;
+      if (ax2 === ax1 || bx2 === bx1) continue;
+      const ma = (ay2 - ay1) / (ax2 - ax1), mb = (by2 - by1) / (bx2 - bx1);
+      const xStart = Math.max(Math.min(ax1, ax2), Math.min(bx1, bx2));
+      let xEnd = paneW;
+      if (Math.abs(ma - mb) > 1e-6) {
+        const xCross = ((by1 - mb * bx1) - (ay1 - ma * ax1)) / (ma - mb);
+        if (xCross > xStart && xCross < paneW) xEnd = xCross;
+      }
+      if (xEnd <= xStart) continue;
+      const yaS = ay1 + ma * (xStart - ax1), ybS = by1 + mb * (xStart - bx1);
+      const yaE = ay1 + ma * (xEnd - ax1), ybE = by1 + mb * (xEnd - bx1);
+      const col = shapeColor(a);
+      const act = pair.some(m => m.id === selId || m.id === hiId || m.id === hovId);
+      c2d.save();
+      c2d.fillStyle = hexA(col, act ? 0.13 : 0.065);
+      c2d.beginPath();
+      c2d.moveTo(xStart, yaS);
+      c2d.lineTo(xEnd, yaE);
+      c2d.lineTo(xEnd, ybE);
+      c2d.lineTo(xStart, ybS);
+      c2d.closePath();
+      c2d.fill();
+      if (lblOn) {
+        const gLabel = a.group_name ? `[수렴·발산] ${a.group_name}` : '[수렴·발산]';
+        const lx = Math.max(8, Math.min(paneW - 120, (xStart + xEnd) / 2 - 20));
+        const ly = Math.min(yaS, ybS, yaE, ybE) - 6;
+        drawLbl(gLabel, lx, ly, col, act);
+      }
+      c2d.restore();
+    }
+
     for (const l of lines) {
       const col = shapeColor(l);
       const active = l.id === selId || l.id === hiId || l.id === hovId;
@@ -2319,7 +2455,8 @@
       c2d.strokeStyle = strokeCol;
       c2d.setLineDash([]);
       const lblTxt = E.shapeDescription(l);
-      const shortSummary = lblTxt ? `[${E.roleShort(l.role)}] ${lblTxt.length > 18 ? lblTxt.slice(0, 18) + '…' : lblTxt}` : `[${E.roleShort(l.role)}]`;
+      const shortTag = E.lineChartLabel(l);
+      const shortSummary = lblTxt ? `[${shortTag}] ${lblTxt.length > 18 ? lblTxt.slice(0, 18) + '…' : lblTxt}` : `[${shortTag}]`;
 
       if (l.type === 'hline') {
         const y = Y(l.price); if (y === null || !isFinite(y)) continue;
@@ -2616,12 +2753,253 @@
     flashSaved();
   }
 
+  function formatAsofShort(d) {
+    if (!d) return '';
+    const s = String(d).slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return `${Number(s.slice(5, 7))}/${Number(s.slice(8, 10))} 종가 기준`;
+    return `${s} 종가 기준`;
+  }
+
+  function formatLevelSummary(l, sig) {
+    const tk = l.ticker;
+    if (sig && sig.level != null) return E.fmtPrice(tk, sig.level);
+    if (sig && sig.upper != null && sig.lower != null) return `${E.fmtPrice(tk, sig.lower)}~${E.fmtPrice(tk, sig.upper)}`;
+    if (l.type === 'hline') return E.fmtPrice(tk, l.price);
+    if (l.type === 'trend' || l.type === 'ray') return '오늘 ' + E.fmtPrice(tk, E.todayLevel(l));
+    if (l.type === 'zone') return `${E.fmtPrice(tk, Math.min(l.top, l.bottom))}~${E.fmtPrice(tk, Math.max(l.top, l.bottom))}`;
+    if (l.type === 'triangle') {
+      const bars = S.BARS[E.resolveSymbol(tk)];
+      const tb = bars && bars.length ? E.triangleBoundsAt(l, bars.length - 1, bars.map(b => b.time)) : null;
+      if (tb) return `${E.fmtPrice(tk, tb.lower)}~${E.fmtPrice(tk, tb.upper)}`;
+    }
+    return U.TYPE_LABEL[l.type] || l.type;
+  }
+
+  function ungroupPair(gid) {
+    if (!gid) return;
+    pushUndo();
+    const next = api.getLines().map(l => {
+      if (l.group_id !== gid) return l;
+      const copy = { ...l, local_modified_at: new Date().toISOString(), _dirty_local: true };
+      delete copy.group_id;
+      delete copy.group_kind;
+      delete copy.group_view;
+      delete copy.group_name;
+      return copy;
+    });
+    api.saveLines(next);
+  }
+
+  function approveLineReview(id) {
+    const next = api.getLines().map(l => {
+      if (l.id !== id) return l;
+      const copy = { ...l };
+      delete copy.needs_review;
+      return copy;
+    });
+    api.saveLines(next);
+  }
+
+  function approveAllHighReview() {
+    const all = api.getLines();
+    const targets = all.filter(l => l.needs_review && (l.review?.confidence === 'high'));
+    if (!targets.length) { alert('확신 높은 선 제안이 남아 있지 않아요.'); return; }
+    if (!confirm(`확신 높은 제안 ${targets.length}개를 한 번에 모두 맞아요로 확정할까요?`)) return;
+    pushUndo();
+    const idSet = new Set(targets.map(l => l.id));
+    const next = all.map(l => {
+      if (!idSet.has(l.id)) return l;
+      const copy = { ...l };
+      delete copy.needs_review;
+      return copy;
+    });
+    api.saveLines(next);
+  }
+
+  function applyPairGroup(ids, opts) {
+    const idSet = new Set(ids);
+    const gid = 'grp_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    pushUndo();
+    const next = api.getLines().map(l => {
+      if (!idSet.has(l.id)) return l;
+      const copy = {
+        ...l,
+        group_id: gid,
+        group_kind: opts.group_kind || 'converge',
+        group_view: opts.group_view || 'any',
+        group_name: opts.group_name || '',
+        local_modified_at: new Date().toISOString(),
+        _dirty_local: true,
+      };
+      delete copy.ungroup_notice;
+      return copy;
+    });
+    api.saveLines(next);
+  }
+
+  function setDrawerTab(tab) {
+    drawerTab = tab || 'all';
+    const wlTabsEl = document.getElementById('wlTabs');
+    if (wlTabsEl) wlTabsEl.querySelectorAll('.wl-tab').forEach(b => b.classList.toggle('active', b.dataset.wltab === drawerTab));
+    renderDrawer();
+  }
+
   function renderDrawer() {
-    const ls = tickerLines();
     const box = document.getElementById('wbLines');
     if (!box) return;
+    const allLines = api.getLines();
+    const ls = tickerLines();
+    const sigMap = E.getSignalMap();
+    const openGroupSugs = getOpenGroupSuggestions(allLines);
+    const reviewLines = allLines.filter(l => l.needs_review);
+    const totalReviewCount = reviewLines.length + openGroupSugs.length;
+
+    const revCntEl = document.getElementById('wlReviewCnt');
+    if (revCntEl) {
+      revCntEl.textContent = String(totalReviewCount);
+      revCntEl.style.display = totalReviewCount > 0 ? '' : 'none';
+    }
+
+    // ---------- 탭 3: 확인 필요 ----------
+    if (drawerTab === 'review') {
+      const highCnt = reviewLines.filter(l => l.review?.confidence === 'high').length;
+      const sortedLines = [...reviewLines].sort((a, b) => {
+        const ca = a.review?.confidence === 'low' ? 0 : 1;
+        const cb = b.review?.confidence === 'low' ? 0 : 1;
+        return ca - cb || String(a.ticker || '').localeCompare(String(b.ticker || ''));
+      });
+      const sortedSugs = [...openGroupSugs].sort((a, b) => {
+        const ca = a.confidence === 'low' ? 0 : 1;
+        const cb = b.confidence === 'low' ? 0 : 1;
+        return ca - cb || String(a.ticker || '').localeCompare(String(b.ticker || ''));
+      });
+
+      if (!sortedLines.length && !sortedSugs.length) {
+        box.innerHTML = '<p class="muted small" style="padding:10px 4px">확인할 제안이 모두 정리됐어요.</p>';
+        return;
+      }
+
+      const topBar = highCnt > 0 ? `
+        <div class="wl-review-top">
+          <span class="muted small">확신 낮음부터 보여 드려요</span>
+          <button type="button" class="btn xs primary" id="btnApproveAllHigh">확신 높은 제안 모두 맞아요 (${highCnt})</button>
+        </div>` : '<div class="wl-review-top"><span class="muted small">확신 낮은 제안부터 확인해 주세요</span></div>';
+
+      const kindKo = { converge: '수렴', channel: '채널', broaden: '확산' };
+      const groupCardsHtml = sortedSugs.map(g => {
+        const key = groupSugKey(g);
+        const isLow = g.confidence === 'low';
+        return `<div class="wl-rev-card is-group-sug ${isLow ? 'is-low' : ''}">
+          <div class="wl-rev-head">
+            <b class="tk-link" data-jump="${esc(g.ticker)}">${esc(g.ticker)}</b>
+            <span class="tag">묶기 제안</span>
+            <span class="chip ${isLow ? 'chip-m-orange' : 'chip-m-blue'}">${isLow ? '확신 낮음' : '확신 높음'}</span>
+          </div>
+          <div class="wl-rev-prop">${esc(g.ticker)}의 두 사선을 하나의 ${esc(kindKo[g.group_kind] || '수렴')}으로 묶을까요?</div>
+          <div class="wl-rev-why">이유: ${esc(g.why || '두 사선이 좁아지며 수렴 모양을 이뤄요')}</div>
+          <div class="wl-rev-acts">
+            <button type="button" class="btn xs primary" data-gs-accept="${esc(key)}">묶기</button>
+            <button type="button" class="btn xs" data-gs-dismiss="${esc(key)}">따로 두기</button>
+          </div>
+        </div>`;
+      }).join('');
+
+      const lineCardsHtml = sortedLines.map(l => {
+        const isLow = l.review?.confidence === 'low';
+        const shTxt = E.SHAPE_KO[E.normShape(l)] || '선';
+        const vwTxt = E.VIEW_KO[E.normView(l)] || '롱';
+        const exTxt = (l.exit && E.normView(l) !== 'any' && E.normView(l) !== 'neutral') ? ' · 철회선' : '';
+        const why = l.review?.why || '기존 선 정보로 추정했어요';
+        const memo = E.shapeDescription(l);
+        return `<div class="wl-rev-card ${isLow ? 'is-low' : ''}">
+          <div class="wl-rev-head">
+            <b class="tk-link" data-jump="${esc(l.ticker)}">${esc(l.ticker)}</b>
+            <span class="type">${esc(U.TYPE_LABEL[l.type] || l.type)}</span>
+            <span class="chip ${isLow ? 'chip-m-orange' : 'chip-m-green'}">${isLow ? '확신 낮음' : '확신 높음'}</span>
+          </div>
+          <div class="wl-rev-prop">제안: ${esc(shTxt)} · ${esc(vwTxt)}${esc(exTxt)}</div>
+          <div class="wl-rev-why">이유: ${esc(why)}</div>
+          ${memo ? `<div class="wl-note" style="margin-top:4px">${esc(memo)}</div>` : ''}
+          <div class="wl-rev-acts">
+            <button type="button" class="btn xs primary" data-rev-ok="${esc(l.id)}">맞아요</button>
+            <button type="button" class="btn xs" data-rev-edit="${esc(l.id)}">고칠게요</button>
+          </div>
+        </div>`;
+      }).join('');
+
+      box.innerHTML = topBar + groupCardsHtml + lineCardsHtml;
+
+      document.getElementById('btnApproveAllHigh')?.addEventListener('click', approveAllHighReview);
+      box.querySelectorAll('[data-jump]').forEach(el => el.addEventListener('click', () => setTicker(el.dataset.jump)));
+      box.querySelectorAll('[data-rev-ok]').forEach(b => b.addEventListener('click', () => approveLineReview(b.dataset.revOk)));
+      box.querySelectorAll('[data-rev-edit]').forEach(b => b.addEventListener('click', () => {
+        const l = findLine(b.dataset.revEdit);
+        if (!l) return;
+        if (l.ticker !== ticker && S.UNIVERSE[l.ticker]) setTicker(l.ticker);
+        openDialog({ editId: l.id, draft: clone(l) });
+      }));
+      box.querySelectorAll('[data-gs-accept]').forEach(b => b.addEventListener('click', () => {
+        const g = openGroupSugs.find(x => groupSugKey(x) === b.dataset.gsAccept);
+        if (!g) return;
+        applyPairGroup(g.member_ids, {
+          group_kind: g.group_kind || 'converge',
+          group_view: g.group_view || 'any',
+          group_name: `${g.ticker} 수렴`,
+        });
+      }));
+      box.querySelectorAll('[data-gs-dismiss]').forEach(b => b.addEventListener('click', () => {
+        dismissGroupSug(b.dataset.gsDismiss);
+        renderDrawer();
+      }));
+      return;
+    }
+
+    // ---------- 탭 2: 오늘 일어난 일 ----------
+    if (drawerTab === 'today') {
+      const signals = Array.isArray(S.FACTS_STATIC?.chart_line_signals) ? S.FACTS_STATIC.chart_line_signals : [];
+      const todaySigs = signals
+        .filter(s => !s.in_group && (s.event_today || (s.exit && s.state === 'approach')))
+        .sort((a, b) => E.meaningPriority(a.meaning) - E.meaningPriority(b.meaning));
+      if (!todaySigs.length) {
+        box.innerHTML = '<p class="muted small" style="padding:10px 4px">오늘은 그어 둔 선에서 새로 일어난 일이 없어요.</p>';
+        return;
+      }
+      box.innerHTML = todaySigs.map(sig => {
+        const l = allLines.find(x => x.id === sig.line_id);
+        const tag = sig.is_group
+          ? `[수렴·${E.VIEW_KO[sig.view] || '방향 무관'}]`
+          : `[${l ? E.lineTagShort(l) : `${sig.shape_ko || '선'}·${E.VIEW_KO[sig.view] || '롱'}`}]`;
+        const asofTxt = formatAsofShort(sig.asof || S.FACTS_STATIC?.market_date || S.END);
+        return `<div class="wl" data-jump-tk="${esc(sig.ticker)}" data-jump-id="${esc(sig.line_id)}">
+          <div class="wl-top">
+            <b class="tk-link">${esc(sig.ticker)}</b>
+            <span class="tag">${esc(tag)}</span>
+            ${sig.needs_review && sig.confidence === 'low' ? '<span class="chip chip-m-orange">확인 전</span>' : ''}
+          </div>
+          <div class="wl-chips">${U.lineVerdictChips(sig, l)}</div>
+          ${sig.meaning_ko ? `<div class="wl-meaning">${esc(sig.meaning_ko)}</div>` : ''}
+          ${sig.memo ? `<div class="wl-note">${esc(sig.memo)}</div>` : ''}
+          ${asofTxt ? `<div class="wl-asof">${esc(asofTxt)}</div>` : ''}
+        </div>`;
+      }).join('');
+      box.querySelectorAll('[data-jump-tk]').forEach(el => el.addEventListener('click', () => {
+        const tk = el.dataset.jumpTk;
+        if (tk && S.UNIVERSE[tk]) setTicker(tk);
+        if (el.dataset.jumpId && !el.dataset.jumpId.startsWith('grp_')) selectShape(el.dataset.jumpId);
+      }));
+      return;
+    }
+
+    // ---------- 탭 1: 전체 (현재 종목) ----------
+    const problems = (S.FACTS_STATIC?.line_group_problems || []).filter(p =>
+      (p.member_ids || []).some(mid => ls.some(l => l.id === mid))
+    );
+    const probBanner = problems.map(p =>
+      `<div class="wl-warn-banner">묶음 경고: ${esc(p.reason)}</div>`
+    ).join('');
+
     if (!ls.length) {
-      box.innerHTML = '<p class="muted small">아직 이 종목에 그은 선이 없어요. 왼쪽 도구바에서 골라 차트 위에 그려 보세요!</p>';
+      box.innerHTML = probBanner + '<p class="muted small">아직 이 종목에 그은 선이 없어요. 왼쪽 도구바에서 골라 차트 위에 그려 보세요!</p>';
       return;
     }
 
@@ -2629,39 +3007,86 @@
       <div class="wl-bulkbar">
         <label class="wl-chk-all"><input type="checkbox" id="wlChkAll"><span>전체 (${ls.length})</span></label>
         <div class="wl-bulk-btns">
+          <button type="button" class="btn xs" id="btnGroupSelected" disabled title="같은 종목의 사선 두 개를 골라 묶어요">두 선 묶기</button>
           <button type="button" class="btn xs danger" id="btnDelSelected" disabled>선택 삭제</button>
-          <button type="button" class="btn xs danger" id="btnDelAllTicker">이 종목 선 모두 삭제</button>
+          <button type="button" class="btn xs danger" id="btnDelAllTicker">모두 삭제</button>
         </div>
       </div>`;
 
-    const itemsHtml = ls.map(l => {
-      const j = E.judgeLine(l);
-      let lv = '';
-      if (l.type === 'hline') lv = E.fmtPrice(ticker, l.price);
-      else if (l.type === 'trend' || l.type === 'ray') lv = '오늘 ' + E.fmtPrice(ticker, E.todayLevel(l));
-      else if (l.type === 'zone') lv = `${E.fmtPrice(ticker, Math.min(l.top, l.bottom))}~${E.fmtPrice(ticker, Math.max(l.top, l.bottom))}`;
-      else if (l.type === 'triangle' && j.upper_now != null) lv = `${E.fmtPrice(ticker, j.lower_now)}~${E.fmtPrice(ticker, j.upper_now)}`;
-      else lv = U.TYPE_LABEL[l.type] || l.type;
-      const desc = E.shapeDescription(l);
-      const dateTag = l.created_at
-        ? l.created_at
-        : (l.migrated ? '옛 이관 선' : '내 작도');
-      return `<div class="wl ${l.id === selectedId ? 'is-sel' : ''}" data-id="${l.id}">
+    // 묶인 쌍과 단독 선 분리
+    const groupMap = {};
+    const singles = [];
+    for (const l of ls) {
+      if (l.group_id) (groupMap[l.group_id] = groupMap[l.group_id] || []).push(l);
+      else singles.push(l);
+    }
+
+    const groupItemsHtml = Object.entries(groupMap).map(([gid, members]) => {
+      if (members.length < 2) {
+        members.forEach(m => singles.push(m));
+        return '';
+      }
+      const gSig = sigMap[gid] || null;
+      const anyDirty = members.some(m => m._dirty_local);
+      const showSig = (!anyDirty && gSig) ? gSig : null;
+      const gKindKo = { converge: '수렴', channel: '채널', broaden: '확산' }[members[0].group_kind || 'converge'] || '수렴';
+      const gViewKo = E.VIEW_KO[members[0].group_view || 'any'] || '방향 무관';
+      const gName = members[0].group_name || `${ticker} ${gKindKo}`;
+      const asofTxt = showSig ? formatAsofShort(showSig.asof || S.FACTS_STATIC?.market_date || S.END) : '';
+      const chipsHtml = showSig
+        ? U.lineVerdictChips(showSig, null)
+        : '<span class="chip chip-m-gray">다음 리포트에서 판정해요</span>';
+      return `<div class="wl wl-group-card" data-gid="${esc(gid)}">
         <div class="wl-top">
-          <input type="checkbox" class="wl-chk" data-chk="${esc(l.id)}" aria-label="선택">
-          ${U.roleTag(l.role)}${l.thesis_id ? `<span class="chip">${esc(l.thesis_id)}</span>` : ''}<span class="type">${U.TYPE_LABEL[l.type] || l.type}</span><span class="lv tnum">${lv}</span>
-          <span class="wl-btns"><button class="btn xs" data-edit="${l.id}">수정</button> <button class="btn xs danger" data-del="${l.id}">삭제</button></span>
+          <span class="tag">[${esc(gKindKo)}·${esc(gViewKo)}]</span>
+          <b>${esc(gName)}</b>
+          <span class="wl-btns"><button type="button" class="btn xs" data-ungroup="${esc(gid)}">묶음 풀기</button></span>
         </div>
-        <div class="wl-meta"><span class="wl-date">${esc(dateTag)}</span></div>
-        <div class="wl-note">${esc(desc || '(작도 의도 메모 없음 — 수정 버튼으로 시나리오 메모를 적어 보세요)')}</div>
-        ${l.whipsaw_rule ? `<div class="wl-rule muted small">규칙: ${esc(l.whipsaw_rule)}</div>` : ''}
-        <div>${U.toneChip(j.status, j.tone)}</div>
+        <div class="wl-chips">${chipsHtml}</div>
+        ${showSig?.meaning_ko ? `<div class="wl-meaning">${esc(showSig.meaning_ko)}</div>` : ''}
+        ${asofTxt ? `<div class="wl-asof">${esc(asofTxt)}</div>` : ''}
+        <details class="wl-group-members">
+          <summary>묶인 사선 ${members.length}개 펼치기</summary>
+          ${members.map(m => `
+            <div class="wl-member-sub">
+              <span>${esc(U.TYPE_LABEL[m.type] || m.type)} · ${esc(E.shapeDescription(m) || formatLevelSummary(m, null))}</span>
+              <span>
+                <button type="button" class="btn xs" data-edit="${esc(m.id)}">수정</button>
+                <button type="button" class="btn xs danger" data-del="${esc(m.id)}">삭제</button>
+              </span>
+            </div>`).join('')}
+        </details>
       </div>`;
     }).join('');
 
-    box.innerHTML = bulkBar + itemsHtml;
+    const singleItemsHtml = singles.map(l => {
+      const { signal, isPending, asof } = E.getSignalForLine(l);
+      const sig = isPending ? null : signal;
+      const lv = formatLevelSummary(l, sig);
+      const desc = E.shapeDescription(l);
+      const tag = `[${E.lineTagShort(l)}]`;
+      const asofTxt = sig ? formatAsofShort(asof) : '';
+      return `<div class="wl ${l.id === selectedId ? 'is-sel' : ''}" data-id="${esc(l.id)}">
+        ${l.ungroup_notice ? `<div class="wl-warn-banner">${esc(l.ungroup_notice)} <button type="button" class="btn xs" data-dismiss-notice="${esc(l.id)}">확인</button></div>` : ''}
+        <div class="wl-top">
+          <input type="checkbox" class="wl-chk" data-chk="${esc(l.id)}" aria-label="선택">
+          <span class="tag">${esc(tag)}</span>
+          ${l.thesis_id ? `<span class="chip">${esc(l.thesis_id)}</span>` : ''}
+          <span class="type">${esc(U.TYPE_LABEL[l.type] || l.type)}</span>
+          <span class="lv tnum">${esc(lv)}</span>
+          <span class="wl-btns"><button type="button" class="btn xs" data-edit="${esc(l.id)}">수정</button> <button type="button" class="btn xs danger" data-del="${esc(l.id)}">삭제</button></span>
+        </div>
+        <div class="wl-chips">${U.lineVerdictChips(sig, l)}</div>
+        ${sig?.meaning_ko ? `<div class="wl-meaning">${esc(sig.meaning_ko)}</div>` : ''}
+        <div class="wl-note">${esc(desc || '(메모 없음 — 수정에서 적어 주세요)')}</div>
+        ${asofTxt ? `<div class="wl-asof">${esc(asofTxt)}</div>` : ''}
+      </div>`;
+    }).join('');
+
+    box.innerHTML = probBanner + bulkBar + groupItemsHtml + singleItemsHtml;
 
     const chkAll = document.getElementById('wlChkAll');
+    const btnGroupSel = document.getElementById('btnGroupSelected');
     const btnDelSel = document.getElementById('btnDelSelected');
     const btnDelAll = document.getElementById('btnDelAllTicker');
     const getCheckedIds = () => Array.from(box.querySelectorAll('.wl-chk:checked')).map(c => c.dataset.chk);
@@ -2671,7 +3096,16 @@
         btnDelSel.disabled = checked.length === 0;
         btnDelSel.textContent = checked.length ? `선택 삭제 (${checked.length})` : '선택 삭제';
       }
-      if (chkAll) chkAll.checked = checked.length > 0 && checked.length === ls.length;
+      if (btnGroupSel) {
+        const picked = checked.map(id => findLine(id)).filter(Boolean);
+        const canPair = picked.length === 2
+          && picked[0].ticker === picked[1].ticker
+          && ['ray', 'trend'].includes(picked[0].type)
+          && ['ray', 'trend'].includes(picked[1].type);
+        btnGroupSel.disabled = checked.length < 2;
+        btnGroupSel.classList.toggle('primary', canPair);
+      }
+      if (chkAll) chkAll.checked = checked.length > 0 && checked.length === singles.length;
     };
 
     chkAll?.addEventListener('change', () => {
@@ -2679,6 +3113,10 @@
       syncBulkBtn();
     });
     box.querySelectorAll('.wl-chk').forEach(c => c.addEventListener('change', syncBulkBtn));
+    btnGroupSel?.addEventListener('click', () => {
+      const ids = getCheckedIds();
+      openPairDialog(ids);
+    });
     btnDelSel?.addEventListener('click', () => {
       const ids = getCheckedIds();
       if (!ids.length) return;
@@ -2687,8 +3125,8 @@
     });
     btnDelAll?.addEventListener('click', clearCurrentTickerLines);
 
-    box.querySelectorAll('.wl').forEach(el => {
-      el.addEventListener('click', (e) => { if (!e.target.closest('button, input, label')) selectShape(el.dataset.id); });
+    box.querySelectorAll('.wl[data-id]').forEach(el => {
+      el.addEventListener('click', (e) => { if (!e.target.closest('button, input, label, summary')) selectShape(el.dataset.id); });
       el.addEventListener('mouseenter', () => highlightId = el.dataset.id);
       el.addEventListener('mouseleave', () => highlightId = null);
     });
@@ -2696,24 +3134,83 @@
     box.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => {
       const l = findLine(b.dataset.edit); if (l) openDialog({ editId: l.id, draft: clone(l) });
     }));
+    box.querySelectorAll('[data-ungroup]').forEach(b => b.addEventListener('click', () => {
+      if (confirm('두 선의 묶음을 풀까요? 선 자체는 그대로 남아요.')) ungroupPair(b.dataset.ungroup);
+    }));
+    box.querySelectorAll('[data-dismiss-notice]').forEach(b => b.addEventListener('click', () => {
+      updateShape(b.dataset.dismissNotice, { ungroup_notice: '' }, false);
+    }));
+  }
+
+  // ---------- 두 선 묶기(수렴) 다이얼로그 ----------
+  function initPairDialog() {
+    const dlg = document.getElementById('pairDlg');
+    if (!dlg) return;
+    document.getElementById('pairViews').innerHTML = (E.VIEW_DEFS || []).map((v, i) =>
+      `<label class="role-opt"><input type="radio" name="pview" value="${v.id}" ${v.id === 'any' ? 'checked' : ''}><span>${esc(v.label)}</span></label>`
+    ).join('');
+    document.getElementById('pairCancel')?.addEventListener('click', () => dlg.close());
+    document.getElementById('pairForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!pairDlgState) return;
+      if (pairDlgState.geo.crossed && !confirm('이미 끝난 수렴이에요. 그래도 묶을까요?')) return;
+      const view = dlg.querySelector('input[name=pview]:checked')?.value || 'any';
+      const name = (document.getElementById('pairNameInput')?.value || '').trim();
+      const ids = pairDlgState.ids;
+      const kind = pairDlgState.geo.detected_kind || 'converge';
+      dlg.close();
+      applyPairGroup(ids, { group_kind: kind, group_view: view, group_name: name });
+    });
+  }
+
+  function openPairDialog(ids) {
+    const picked = (ids || []).map(id => findLine(id)).filter(Boolean);
+    const geo = E.detectPairGeometry(picked);
+    if (!geo.ok) {
+      alert(geo.error);
+      return false;
+    }
+    const dlg = document.getElementById('pairDlg');
+    if (!dlg) return false;
+    pairDlgState = { ids: picked.map(l => l.id), geo };
+    document.getElementById('pairTitle').textContent = `두 선 묶기 · ${picked[0].ticker}`;
+    document.getElementById('pairMembers').textContent = picked.map((l, i) =>
+      `${i + 1}) ${U.TYPE_LABEL[l.type] || l.type}${E.shapeDescription(l) ? ' · ' + E.shapeDescription(l) : ''}`
+    ).join(' / ');
+    document.getElementById('pairDetectBox').textContent = geo.kind_ko;
+    const warnBox = document.getElementById('pairWarnBox');
+    if (geo.warn_apex) {
+      warnBox.style.display = '';
+      warnBox.textContent = geo.warn_apex;
+    } else {
+      warnBox.style.display = 'none';
+      warnBox.textContent = '';
+    }
+    const defView = E.INDICATOR_TICKERS.has(E.resolveSymbol(picked[0].ticker)) ? 'neutral' : 'any';
+    dlg.querySelectorAll('input[name=pview]').forEach(r => { r.checked = r.value === defView; });
+    const nameEl = document.getElementById('pairNameInput');
+    if (nameEl) nameEl.value = '';
+    dlg.showModal();
+    return true;
   }
 
   // ---------- 상세 설정 다이얼로그 (더블클릭 / 상세 버튼) ----------
   function initDialog() {
     const dlg = document.getElementById('lineDlg');
-    document.getElementById('dlgRoles').innerHTML = (E.ROLE_DEFS || []).map((r, i) =>
-      `<label class="role-opt" style="--tc:${r.color}"><input type="radio" name="role" value="${r.id}" ${i === 0 ? 'checked' : ''}><span>${esc(r.label)}</span></label>`).join('');
+    document.getElementById('dlgShapes').innerHTML = (E.SHAPE_DEFS || []).map((s, i) =>
+      `<label class="role-opt"><input type="radio" name="shape" value="${s.id}" ${i === 0 ? 'checked' : ''}><span>${esc(s.label)}</span></label>`).join('');
+    document.getElementById('dlgViews').innerHTML = (E.VIEW_DEFS || []).map((v, i) =>
+      `<label class="role-opt"><input type="radio" name="view" value="${v.id}" ${i === 0 ? 'checked' : ''}><span>${esc(v.label)}</span></label>`).join('');
     document.getElementById('dlgColors').innerHTML =
       COLORS.map((c, i) => `<label class="col-opt" title="${i === 0 ? 'TradingView 블루 (기본)' : c}"><input type="radio" name="color" value="${c}" ${i === 0 ? 'checked' : ''}><span style="background:${c}"></span></label>`).join('');
     populateThesisSelect(document.getElementById('dlgThesis'), '연결 없음 (일반 선)');
 
-    const fillBtn = document.getElementById('dlgFillWhipsaw');
-    if (fillBtn) {
-      fillBtn.addEventListener('click', () => {
-        document.getElementById('dlgWhipsaw').value =
-          '장중 이탈 후 당일 복귀는 휩쏘, 2일 연속 종가 이탈 시 무효';
-      });
-    }
+    const syncExitVisibility = () => {
+      const vw = dlg.querySelector('input[name=view]:checked')?.value || 'long';
+      const wrap = document.getElementById('dlgExitWrap');
+      if (wrap) wrap.style.display = (vw === 'any' || vw === 'neutral') ? 'none' : '';
+    };
+    dlg.querySelectorAll('input[name=view]').forEach(r => r.addEventListener('change', syncExitVisibility));
 
     document.getElementById('dlgCancel').addEventListener('click', () => dlg.close());
     document.getElementById('dlgDelete').addEventListener('click', () => {
@@ -2723,13 +3220,16 @@
     });
     document.getElementById('dlgForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      const role = dlg.querySelector('input[name=role]:checked')?.value || 'support';
+      const shape = dlg.querySelector('input[name=shape]:checked')?.value || E.defaultShapeForType(dlgState.draft.type);
+      const view = dlg.querySelector('input[name=view]:checked')?.value || 'long';
+      const exit = (view === 'any' || view === 'neutral') ? false : !!document.getElementById('dlgExit')?.checked;
+      const confirm_days = Math.max(1, Math.min(3, parseInt(document.getElementById('dlgConfirmDays')?.value || '2', 10) || 2));
       const color = dlg.querySelector('input[name=color]:checked')?.value || TV_BLUE;
       const description = (document.getElementById('dlgDescInput')?.value || '').trim();
       const note = description.slice(0, 80);
       const thesis_id = (document.getElementById('dlgThesis')?.value || '').trim();
-      const whipsaw_rule = (document.getElementById('dlgWhipsaw')?.value || '').trim();
-      const d = { ...dlgState.draft, role, color, description, note, thesis_id, whipsaw_rule };
+      const d = { ...dlgState.draft, shape, view, exit, confirm_days, color, description, note, thesis_id };
+      delete d.needs_review;
       if (d.type === 'hline') {
         const v = parseFloat(document.getElementById('dlgPrice').value);
         if (!isNaN(v)) d.price = roundP(d.ticker, v);
@@ -2744,7 +3244,7 @@
     dlgState = state;
     const d = state.draft;
     const dlg = document.getElementById('lineDlg');
-    document.getElementById('dlgTitle').textContent = `${state.editId ? '도형 상세 편집' : '새 ' + (U.TYPE_LABEL[d.type] || d.type)} · ${d.ticker}`;
+    document.getElementById('dlgTitle').textContent = `${state.editId ? '선 상세 수정' : '새 ' + (U.TYPE_LABEL[d.type] || d.type)} · ${d.ticker}`;
     let desc = '';
     if (d.type === 'trend' || d.type === 'ray' || d.type === 'channel' || d.type === 'channel2' || d.type === 'fib') desc = `${d.p1.time} ${E.fmtPrice(d.ticker, d.p1.price)} → ${d.p2.time} ${E.fmtPrice(d.ticker, d.p2.price)}`;
     if (d.type === 'fibext' && d.p1 && d.p2 && d.p3) desc = `P1(${d.p1.time} ${E.fmtPrice(d.ticker, d.p1.price)}) → P2(${d.p2.time} ${E.fmtPrice(d.ticker, d.p2.price)}) → P3(${d.p3.time} ${E.fmtPrice(d.ticker, d.p3.price)})`;
@@ -2753,18 +3253,41 @@
     document.getElementById('dlgDesc').textContent = desc;
     document.getElementById('dlgPriceRow').style.display = d.type === 'hline' ? '' : 'none';
     if (d.type === 'hline') document.getElementById('dlgPrice').value = d.price;
+
+    const shape = E.normShape(d);
+    dlg.querySelectorAll('input[name=shape]').forEach(r => { r.checked = r.value === shape; });
+    const view = E.normView(d);
+    dlg.querySelectorAll('input[name=view]').forEach(r => { r.checked = r.value === view; });
+    const exitWrap = document.getElementById('dlgExitWrap');
+    const exitEl = document.getElementById('dlgExit');
+    if (exitWrap) exitWrap.style.display = (view === 'any' || view === 'neutral') ? 'none' : '';
+    if (exitEl) exitEl.checked = !!d.exit;
+    const cdEl = document.getElementById('dlgConfirmDays');
+    if (cdEl) cdEl.value = String(d.confirm_days || 2);
+
     const descEl = document.getElementById('dlgDescInput');
     if (descEl) descEl.value = E.shapeDescription(d);
+
+    const legacyWrap = document.getElementById('dlgLegacyWhipsawWrap');
+    const legacyEl = document.getElementById('dlgLegacyWhipsaw');
+    if (legacyWrap && legacyEl) {
+      if (d.whipsaw_rule) {
+        legacyWrap.style.display = '';
+        legacyEl.textContent = d.whipsaw_rule;
+      } else {
+        legacyWrap.style.display = 'none';
+        legacyEl.textContent = '';
+      }
+    }
+
+    const thFold = document.getElementById('dlgThesisFold');
+    if (thFold) thFold.open = false;
     const thSel = document.getElementById('dlgThesis');
     if (thSel) {
       populateThesisSelect(thSel, '연결 없음 (일반 선)');
       thSel.value = d.thesis_id || '';
     }
-    const whEl = document.getElementById('dlgWhipsaw');
-    if (whEl) whEl.value = d.whipsaw_rule || '';
     document.getElementById('dlgDelete').style.display = state.editId ? '' : 'none';
-    const role = E.normalizeRole(d.role || (d.type === 'triangle' ? 'convergence' : d.type === 'zone' ? 'liquidity_fvg' : d.type === 'fibext' ? 'target' : 'support'));
-    dlg.querySelectorAll('input[name=role]').forEach(r => r.checked = r.value === role);
     const col = (d.color || (d.type === 'fibext' ? FIB_EXT_GRAY : TV_BLUE)).toUpperCase();
     let matchedCol = false;
     dlg.querySelectorAll('input[name=color]').forEach(r => {
@@ -2801,6 +3324,7 @@
 
   window.CR_CHART = {
     init, setTicker, refresh, applyTheme, start, stop,
+    openDialog, openPairDialog, setDrawerTab, ungroupPair,
     get ready() { return !!chart; },
     // Single Source of Truth 공용 작도 API (본문 chart_single과 100% 동일 엔진)
     TV_BLUE,
