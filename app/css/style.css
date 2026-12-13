@@ -2013,6 +2013,15 @@ table.top15-table th, table.top15-table td { vertical-align: top; padding: 8px 1
 .qv-hchip b { display: block; font-size: 18px; margin-top: 2px; }
 @media (max-width: 480px) { .qv-hchips { grid-template-columns: 1fr; } }
 
+.usage-footer {
+  margin: 14px 0 0;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
 /* 5. path_chips (네 갈래 민감도 −/0/+ + 표본 달 수) */
 .qv-pchips-wrap { margin: 10px 0 14px; }
 .qv-pchips-lbl { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }

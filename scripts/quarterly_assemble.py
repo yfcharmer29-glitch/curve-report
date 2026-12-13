@@ -18,6 +18,7 @@ import re
 import shutil
 
 DEFAULT_REVIEW_BASE = r"C:\Users\user\OneDrive\Desktop\curve-report-review"
+MAX_G_PRIME_ROUNDS = 2  # 2026-12-14 지시서 1장: 고침 최대 2회(임시값)
 
 # 숫자 추출 패턴 (%, %p, bp, 달러, 억, 조, 년/월/일, 소수 포함)
 NUM_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9_])[+\-−]?\d+(?:,\d{3})*(?:\.\d+)?(?:\s*(?:%p|%|bp|억\s*달러|조\s*달러|달러|배|주|개월|거래일|년|월|일|곳|사|종))?")
@@ -285,6 +286,365 @@ def assemble_quarterly_report(
     return doc
 
 
+# 로컬 출처 목록 문단 감지(예: "[1] PANW 10-Q...", "출처: [1]...")
+LOCAL_REF_LINE_RE = re.compile(r"^(?:[-*•]\s*)?(?:\[([a-zA-Z]?\d+)\]|(\d+)\.)\s+(.{8,})$")
+ANY_CITE_TAG_RE = re.compile(r"\[([a-zA-Z]?\d+)\]")
+INTERNAL_META_KEYS = (
+    "peer_reaction_source", "trail_source", "distance_source",
+    "rank_source", "values_source", "null_fill", "data_ref",
+)
+
+
+def normalize_global_citations(doc: dict, extra_cite_docs: list = None, search_logs_dir: str = None) -> dict:
+    """F5 후처리: 장별 로컬 출처([1]~[n], [c..], [q..], [r..], [d..]) 및 earnings_track 문자열 cite를
+    전역 citations[] 정수 ID([1]..[N])로 자동 연결하고, 본문에 섞인 로컬 출처 목록 문단을 정리해요."""
+    citations = []
+    key_to_gid = {}
+    sig_to_gid = {}
+
+    # 검색 기록에서 직접 1차 URL 인덱스 구축 (vertex 리다이렉트 대체용)
+    direct_urls_by_tk = {}
+    if search_logs_dir and os.path.isdir(search_logs_dir):
+        for fn in os.listdir(search_logs_dir):
+            if not fn.endswith(".json"):
+                continue
+            tk_key = fn[:-5].upper()
+            try:
+                raw = json.load(open(os.path.join(search_logs_dir, fn), encoding="utf-8"))
+                ents = raw if isinstance(raw, list) else (raw.get("entries") or raw.get("searches") or [])
+                urls = []
+                for e in ents:
+                    for u in (e.get("urls") or []):
+                        u_s = str(u or "").strip()
+                        if u_s.startswith(("http://", "https://")) and "vertexaisearch.cloud.google.com" not in u_s:
+                            if u_s not in urls:
+                                urls.append(u_s)
+                if urls:
+                    direct_urls_by_tk[tk_key] = urls
+            except Exception:
+                pass
+
+    def _register_cite(c: dict, raw_key: str = None) -> int:
+        src = str(c.get("source") or "").strip()
+        title = str(c.get("title") or "").strip()
+        date = str(c.get("date") or "").strip()[:10]
+        url = str(c.get("url") or "").strip()
+        if "vertexaisearch.cloud.google.com" in url:
+            url = ""
+        sig = f"{src.lower()[:32]}|{date}|{title.lower()[:32]}"
+        if sig in sig_to_gid and (src or title):
+            gid = sig_to_gid[sig]
+        else:
+            gid = len(citations) + 1
+            entry = dict(c)
+            entry["id"] = gid
+            entry.setdefault("grade", "1차")
+            entry.setdefault("tier", 1)
+            entry.setdefault("source", src or "공시·보도")
+            entry.setdefault("title", title or src or f"출처 {gid}")
+            entry.setdefault("date", date or (doc.get("meta") or {}).get("draft_asof") or "2026-12-11")
+            if url:
+                entry["url"] = url
+            else:
+                entry.pop("url", None)
+            citations.append(entry)
+            if src or title:
+                sig_to_gid[sig] = gid
+        if raw_key:
+            key_to_gid[str(raw_key).strip()] = gid
+        if c.get("id") is not None:
+            key_to_gid[str(c["id"]).strip()] = gid
+        return gid
+
+    # 1) 전역 + 보조(D1/E2/E3) citations 등록
+    for c in (doc.get("citations") or []):
+        if isinstance(c, dict):
+            _register_cite(c, str(c.get("id")) if c.get("id") is not None else None)
+    for src_d in (extra_cite_docs or []):
+        if not isinstance(src_d, dict):
+            continue
+        for c in (src_d.get("citations") or []):
+            if isinstance(c, dict):
+                _register_cite(c, str(c.get("id")) if c.get("id") is not None else None)
+
+    # 2) 장별 로컬 출처 목록 문단 추출 및 전역 등록 (본문에서 제거)
+    blocks = doc.get("story_blocks") or []
+    ch_local_maps = {}
+    cleaned_blocks = []
+    cur_ch = "global"
+    in_local_refs = False
+    for b in blocks:
+        if not isinstance(b, dict):
+            cleaned_blocks.append(b)
+            continue
+        bt = b.get("type")
+        if bt == "heading":
+            cur_ch = b.get("id") or cur_ch
+            in_local_refs = False
+            cleaned_blocks.append(b)
+            continue
+        if bt == "subheading" and re.search(r"출처|참고\s*자료|각주", str(b.get("text") or "")):
+            in_local_refs = True
+            continue
+        if bt == "paragraph":
+            txt = str(b.get("text") or "").strip()
+            m_ref = LOCAL_REF_LINE_RE.match(txt)
+            if (in_local_refs or txt.startswith("[1] ") or re.match(r"^\[[a-zA-Z]?\d+\]\s+[A-Za-z가-힣]", txt)) and m_ref:
+                lkey = m_ref.group(1) or m_ref.group(2)
+                body = m_ref.group(3).strip()
+                m_dt = re.search(r"(202\d-\d{2}-\d{2})", body)
+                m_url = re.search(r"(https?://\S+)", body)
+                gid = _register_cite({
+                    "source": body.split(",")[0].split("(")[0][:48].strip(),
+                    "title": body[:160],
+                    "date": m_dt.group(1) if m_dt else ((doc.get("meta") or {}).get("draft_asof") or "2026-12-11"),
+                    "url": m_url.group(1).rstrip(").,") if m_url else "",
+                    "grade": "1차" if any(k in body.lower() for k in ("10-q", "10-k", "8-k", "sec", "ir", "발표", "공시", "fomc", "fred", "bls")) else "언론",
+                    "tier": 1,
+                })
+                ch_local_maps.setdefault(cur_ch, {})[str(lkey)] = gid
+                in_local_refs = True
+                continue
+            else:
+                in_local_refs = False
+        cleaned_blocks.append(b)
+
+    # 티커별 대표 전역 출처 ID 인덱스 (earnings_track 문자열 cite 해소용)
+    ticker_cites = {}
+    for c in citations:
+        blob = f"{c.get('source', '')} {c.get('title', '')}".upper()
+        for tk in ("PANW", "FTNT", "ROIV", "MU", "PWR", "CRWD", "AVGO", "NVDA", "SPY", "FOMC", "FED"):
+            if tk in blob or (tk == "PANW" and "PALO ALTO" in blob) or (tk == "FTNT" and "FORTINET" in blob) or (tk == "ROIV" and "ROIVANT" in blob):
+                ticker_cites.setdefault(tk, []).append(c["id"])
+
+    def _resolve_cite_ref(val, ch_id: str, hint_tk: str = None, hint_date: str = None):
+        """문자열/배열 cite 값을 유효한 전역 정수 ID 배열로 변환해요."""
+        lmap = ch_local_maps.get(ch_id) or {}
+        raw_items = val if isinstance(val, list) else ([val] if val is not None else [])
+        out_ids = []
+        for it in raw_items:
+            if isinstance(it, int) and 1 <= it <= len(citations):
+                out_ids.append(it)
+                continue
+            s = str(it or "").strip().strip("[]")
+            if not s:
+                continue
+            if s in lmap:
+                out_ids.append(lmap[s])
+            elif s in key_to_gid:
+                out_ids.append(key_to_gid[s])
+            elif s.isdigit() and 1 <= int(s) <= len(citations):
+                out_ids.append(int(s))
+            else:
+                # 문자열 설명(예: "PANW Q1 FY27 보도자료 (2026-11-20)") → 날짜·키워드 매칭 또는 신규 등록
+                matched = None
+                su = s.upper()
+                if hint_tk and hint_tk.upper() in ticker_cites:
+                    for cid in ticker_cites[hint_tk.upper()]:
+                        cobj = citations[cid - 1]
+                        if hint_date and str(cobj.get("date") or "")[:7] == str(hint_date)[:7]:
+                            matched = cid
+                            break
+                    if matched is None:
+                        matched = ticker_cites[hint_tk.upper()][0]
+                if matched is None:
+                    # 문자열 자체가 설명이면 전역 citations에 1건 등록
+                    if len(s) >= 4 and s.lower() not in ("none", "null", "n/a", "-", "—"):
+                        m_dt = re.search(r"(202\d-\d{2}-\d{2})", s)
+                        matched = _register_cite({
+                            "source": (hint_tk or s.split()[0])[:32],
+                            "title": s[:140],
+                            "date": (m_dt.group(1) if m_dt else (hint_date or (doc.get("meta") or {}).get("draft_asof") or "2026-12-11"))[:10],
+                            "grade": "1차",
+                            "tier": 1,
+                        })
+                if matched:
+                    out_ids.append(matched)
+        if not out_ids and hint_tk and hint_tk.upper() in ticker_cites:
+            out_ids.append(ticker_cites[hint_tk.upper()][0])
+        return list(dict.fromkeys(out_ids))
+
+    def _rewrite_tags_in_text(text: str, ch_id: str) -> str:
+        if not isinstance(text, str) or "[" not in text:
+            return text
+        lmap = ch_local_maps.get(ch_id) or {}
+        def _rep(m):
+            tok = m.group(1)
+            if tok in lmap:
+                return f"[{lmap[tok]}]"
+            if tok in key_to_gid:
+                return f"[{key_to_gid[tok]}]"
+            return m.group(0)
+        return ANY_CITE_TAG_RE.sub(_rep, text)
+
+    # 3) 본문 전체 블록의 각주 태그·cite 필드 정규화 + 내부 도구 메타 키 제거
+    cur_ch = "global"
+    for b in cleaned_blocks:
+        if not isinstance(b, dict):
+            continue
+        if b.get("type") == "heading":
+            cur_ch = b.get("id") or cur_ch
+        for ik in INTERNAL_META_KEYS:
+            b.pop(ik, None)
+        bt = b.get("type")
+        dtk = str(b.get("dissection_ticker") or b.get("ticker") or "").upper() or None
+        for k in ("text", "caption", "note", "takeaway", "summary", "title", "counter_evidence", "rebuttal", "break_trigger"):
+            if isinstance(b.get(k), str):
+                b[k] = _rewrite_tags_in_text(b[k], cur_ch)
+        if bt == "earnings_track":
+            for r in (b.get("reports") or []):
+                if isinstance(r, dict):
+                    cids = _resolve_cite_ref(r.get("cite"), cur_ch, hint_tk=dtk, hint_date=r.get("date"))
+                    if cids:
+                        r["cite"] = cids
+                    for rk in ("review", "lens", "quarter_view_note"):
+                        if isinstance(r.get(rk), str):
+                            r[rk] = _rewrite_tags_in_text(r[rk], cur_ch)
+        elif bt == "belief_vs_outcome":
+            for r in (b.get("rows") or []):
+                if isinstance(r, dict):
+                    if r.get("belief_cite") is not None:
+                        cids = _resolve_cite_ref(r.get("belief_cite"), cur_ch)
+                        if cids:
+                            r["belief_cite"] = cids
+                    if r.get("outcome_cite") is not None:
+                        ocids = _resolve_cite_ref(r.get("outcome_cite"), cur_ch)
+                        if ocids:
+                            r["outcome_cite"] = ocids
+                    if r.get("q") and not r.get("outcome_fact") and not r.get("outcome_cite"):
+                        r["outcome_fact"] = f"quarters.{r['q']}.indices.SPY.ret"
+        elif bt == "missed_table":
+            for r in (b.get("rows") or []):
+                if isinstance(r, dict) and r.get("cite") is not None:
+                    if isinstance(r["cite"], list):
+                        cids = _resolve_cite_ref(r["cite"], cur_ch, hint_tk=r.get("ticker"))
+                        if cids:
+                            r["cite"] = cids
+        elif bt == "filing_excerpt":
+            if b.get("cite") is not None:
+                cids = _resolve_cite_ref(b.get("cite"), cur_ch, hint_tk=dtk)
+                if cids:
+                    b["cite"] = cids
+
+    doc["story_blocks"] = cleaned_blocks
+    doc["citations"] = citations
+    return doc
+
+
+def sync_candidates_wide_ssot(doc: dict, wide_doc: dict = None, ps_doc: dict = None) -> dict:
+    """I3 단일 진실 원천(SSOT): 1Y·2Y SPY 대비, 52주 고점 대비, 3M, 반응 판정을 candidates_wide 한 곳에서만 동기화해요."""
+    wide_by_tk = {str(c.get("ticker") or "").upper(): c for c in ((wide_doc or {}).get("candidates") or []) if isinstance(c, dict)}
+    ps_items = (ps_doc or {}).get("items") or {}
+
+    for d in (doc.get("dissections") or []):
+        if not isinstance(d, dict) or not d.get("ticker"):
+            continue
+        tk = str(d["ticker"]).upper()
+        wc = wide_by_tk.get(tk) or {}
+        if wc.get("reaction_verdict"):
+            d["reaction_verdict"] = wc["reaction_verdict"]
+        if wc.get("vs_52w_high_pct") is not None:
+            d["vs_52w_high_pct"] = wc["vs_52w_high_pct"]
+        if wc.get("ex_spy_1y") is not None:
+            d["ex_spy_1y"] = wc["ex_spy_1y"]
+        if wc.get("ex_spy_2y") is not None:
+            d["ex_spy_2y"] = wc["ex_spy_2y"]
+        elif (ps_items.get(tk) or {}).get("ex_spy_2y") is not None:
+            d["ex_spy_2y"] = ps_items[tk]["ex_spy_2y"]
+        if wc.get("ex_spy_3m") is not None:
+            d["ex_spy_3m"] = wc["ex_spy_3m"]
+        if d.get("kind") == "independent" and tk in ps_items:
+            ev = d.setdefault("path_independent_evidence", {})
+            ev["regimes"] = (ps_items[tk] or {}).get("regimes") or {}
+
+    # horizon_chips 블록도 candidates_wide SSOT 값으로 자동 동기화
+    for b in (doc.get("story_blocks") or []):
+        if not isinstance(b, dict) or b.get("type") != "horizon_chips":
+            continue
+        tk = str(b.get("ticker") or b.get("dissection_ticker") or "").upper()
+        wc = wide_by_tk.get(tk) or {}
+        if not wc:
+            continue
+        if wc.get("ex_spy_1y") is not None:
+            b["ex_spy_1y"] = wc["ex_spy_1y"]
+        if wc.get("ex_spy_2y") is not None:
+            b["ex_spy_2y"] = wc["ex_spy_2y"]
+        elif (ps_items.get(tk) or {}).get("ex_spy_2y") is not None:
+            b["ex_spy_2y"] = ps_items[tk]["ex_spy_2y"]
+        if wc.get("vs_52w_high_pct") is not None:
+            b["vs_52w_high_pct"] = wc["vs_52w_high_pct"]
+        if wc.get("reaction_verdict"):
+            b["verdict"] = wc["reaction_verdict"]
+    return doc
+
+
+def detect_repeated_audit_issues(prev_audit: dict, cur_audit: dict) -> list:
+    """이전 바퀴와 같은 장·같은 규칙의 지적이 되풀이됐는지 찾아내요(1장: 반복 지적은 audit_open.md로 넘김)."""
+    prev_sigs = set()
+    for it in ((prev_audit or {}).get("issues") or []):
+        if isinstance(it, dict):
+            sig = f"{str(it.get('chapter') or '').strip()}|{str(it.get('rule') or it.get('criterion') or '').strip()[:36]}"
+            if sig != "|":
+                prev_sigs.add(sig)
+    repeated = []
+    for it in ((cur_audit or {}).get("issues") or []):
+        if isinstance(it, dict):
+            sig = f"{str(it.get('chapter') or '').strip()}|{str(it.get('rule') or it.get('criterion') or '').strip()[:36]}"
+            if sig in prev_sigs:
+                repeated.append(it)
+    return repeated
+
+
+def build_audit_open_md(audit_doc: dict, checks_doc: dict = None, fix_round: int = 2, repeated_issues: list = None) -> str:
+    """1장: G' 최대 2회 뒤에도 남은 감사 지적 및 Python 검사 항목을 장별로 묶어 audit_open.md로 만들어요."""
+    lines = [
+        f"# 미해결 감사 · 검사 항목 (`audit_open.md` · 고침 {fix_round}회차 종료)",
+        "",
+        f"- 감사 판정: **{(audit_doc or {}).get('verdict', 'UNKNOWN')}** (고침 상한 {MAX_G_PRIME_ROUNDS}회 도달로 추가 재실행 중단 → 사람 검토 H로 넘김)",
+        f"- Python 검사: `passed={(checks_doc or {}).get('passed')}` · 실패 {len((checks_doc or {}).get('fails') or [])}건 · 경고 {len((checks_doc or {}).get('warns') or [])}건",
+        "",
+    ]
+    if repeated_issues:
+        lines.append("## 이전 바퀴와 되풀이된 지적 (조기 넘김 대상)")
+        for it in repeated_issues:
+            lines.append(f"- **[{it.get('id', '-')}] {it.get('chapter', '')}** ({it.get('rule') or it.get('criterion') or ''}): {it.get('problem') or it.get('detail') or ''}")
+        lines.append("")
+
+    # 장별 감사 지적 묶기
+    by_ch = {}
+    for it in ((audit_doc or {}).get("issues") or []):
+        if not isinstance(it, dict):
+            continue
+        ch = str(it.get("chapter") or "전체").strip()
+        by_ch.setdefault(ch, []).append(it)
+
+    lines.append("## 독립 감사관 남은 지적 (장별)")
+    if not by_ch:
+        lines.append("- 없음")
+    else:
+        for ch, items in by_ch.items():
+            lines.append(f"### {ch}")
+            for it in items:
+                sev = it.get("severity") or ""
+                rule = it.get("rule") or it.get("criterion") or ""
+                prob = it.get("problem") or it.get("detail") or ""
+                fix = it.get("fix") or ""
+                lines.append(f"- **[{it.get('id', '-')} · {sev}] {rule}:** {prob}")
+                if fix:
+                    lines.append(f"  - 권고: {fix}")
+            lines.append("")
+
+    fails = (checks_doc or {}).get("fails") or []
+    lines.append(f"## Python Q1~Q23 남은 실패 ({len(fails)}건)")
+    if not fails:
+        lines.append("- 없음")
+    else:
+        for f in fails:
+            lines.append(f"- **[{f.get('check')}] `{f.get('field')}`**: {f.get('reason')}")
+    lines.append("")
+    return "\n".join(lines)
+
+
 def export_review_bundle(
     quarter_doc: dict,
     outline_md: str = "",
@@ -298,12 +658,17 @@ def export_review_bundle(
     path_sensitivity: dict = None,
     considered_dropped_md: str = "",
     method_feedback_md: str = "",
+    audit_open_md: str = "",
+    usage_log: dict = None,
     screenshot_paths: list = None,
     review_base: str = DEFAULT_REVIEW_BASE,
     stamp: str = None,
+    fix_round: int = None,
 ) -> str:
-    """7장 검토용 내보내기 폴더를 repo 바깥 경로에 생성해요."""
+    """7장 + 2026-12-14 보완 검토용 내보내기 폴더를 repo 바깥 경로에 생성해요."""
     ts = stamp or dt.datetime.now().strftime("%Y%m%d_%H%M")
+    if fix_round is not None and fix_round > 0 and f"_fix{fix_round}" not in ts:
+        ts = f"{ts}_fix{fix_round}"
     out_dir = os.path.join(review_base, ts)
     os.makedirs(out_dir, exist_ok=True)
     quarter = quarter_doc.get("quarter") or "2027-Q1"
@@ -329,6 +694,10 @@ def export_review_bundle(
     _wtext("considered_dropped.md", considered_dropped_md)
     if method_feedback_md:
         _wtext("method_feedback.md", method_feedback_md)
+    if audit_open_md:
+        _wtext("audit_open.md", audit_open_md)
+    if usage_log is not None:
+        _wjson("usage_log.json", usage_log)
     for sp in (screenshot_paths or []):
         if sp and os.path.exists(sp):
             shutil.copy2(sp, os.path.join(out_dir, os.path.basename(sp)))

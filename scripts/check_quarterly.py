@@ -1484,17 +1484,46 @@ def check_q15(q_doc, search_logs_dir: str = None, require_logs: bool = False):
     return fails
 
 
+VISIBLE_TOOL_RE = re.compile(r"(?<![A-Za-z])Python(?![A-Za-z])|파이썬|판정관|감사관|장부\s*동사|기계\s*판정", re.I)
+
+
+def check_q4_visible_tools(q_doc):
+    """I10: 화면에 보이는 캡션·문단·주장·그림 메모에 'Python' 같은 도구 이름이 나오지 않게 하드 차단해요."""
+    fails = []
+    if not ((q_doc.get("schema_version") == "v2.4") or ((q_doc.get("meta") or {}).get("format") == "v2.4")):
+        return fails
+    VISIBLE_KEYS = ("text", "caption", "title", "note", "takeaway", "fallback_note", "summary", "headline", "subtitle", "claim", "detail")
+    for idx, b in enumerate(q_doc.get("story_blocks") or []):
+        if not isinstance(b, dict):
+            continue
+        for k in VISIBLE_KEYS:
+            v = b.get(k)
+            if isinstance(v, str) and v.strip():
+                m = VISIBLE_TOOL_RE.search(v)
+                if m:
+                    fails.append({
+                        "check": "Q4",
+                        "field": f"story_blocks[{idx}].{k}",
+                        "sentence": v[:160],
+                        "reason": f"화면에 보이는 칸에 내부 도구 이름('{m.group(0)}')이 들어 있어요 — 시장 말로 바꿔야 해요(I10)",
+                    })
+    return fails
+
+
 def check_q16(q_doc):
-    """Q16 연결 (v2.4 개정 · 사용자 12/13 반영):
+    """Q16 연결 (v2.4 개정 · 사용자 12/13 반영 2차):
     - 베팅 해부: 'ACTIVE 베팅과 이어지는 한 줄'(bet_link) + 베팅 장 공통 축 단어
-    - 독립 해부 (최대 1편):
+    - 독립 해부 (최대 1편 · 맞는 후보 없으면 0편 허용):
       1) 1차 자료 근거(이익을 움직이는 변수가 금리·신용·고용이 아니라는 공시·숫자: non_macro_primary_cite) **필수**
       2) 갈래 민감도는 거부용(veto)만: 네 갈래 중 '-'가 하나라도 있으면 독립 해부 불가
+      3) **영업현금흐름(OCF) 플러스 회사만** 허용 (ocf_positive가 False이거나 ocf_ttm <= 0이면 불가)
+      4) **임상·허가(FDA/NDA/PDUFA)·소송 같은 맞힐 수 없는 재료가 주된 이유면 불가**
     """
     fails = []
     dissections = q_doc.get("dissections") or []
     indep_list = []
     bet_axis_words = []
+    UNPRED_PRIMARY_RE = re.compile(r"임상|FDA|NDA|sNDA|PDUFA|허가\s*일정|승인\s*일정|소송|항소|특허\s*분쟁|인수\s*소문|M&A\s*소문", re.I)
 
     for d in dissections:
         if not isinstance(d, dict):
@@ -1522,6 +1551,34 @@ def check_q16(q_doc):
                     "field": f"dissections[{tk}].path_independent_evidence.regimes",
                     "sentence": "",
                     "reason": f"독립 해부 {tk}의 10년 갈래 민감도에 '-'({', '.join(neg_regs)})가 있어 거부 기준에 걸렸어요(네 갈래 중 '-' 0개 필수)",
+                })
+            # 영업현금흐름(OCF) 플러스 필수
+            ocf_pos = ev.get("ocf_positive")
+            ocf_val = ev.get("ocf_ttm")
+            if ocf_pos is False or (isinstance(ocf_val, (int, float)) and ocf_val <= 0):
+                fails.append({
+                    "check": "Q16",
+                    "field": f"dissections[{tk}].path_independent_evidence.ocf",
+                    "sentence": "",
+                    "reason": f"독립 해부 {tk}의 영업현금흐름(OCF)이 플러스가 아니에요 — 영업현금흐름 플러스 회사만 독립 해부할 수 있어요",
+                })
+            elif ocf_pos is None and ocf_val is None:
+                # 구 픽스처 하위 호환: 명시적 ocf_ttm/ocf_positive가 있으면 검사하고, v2.4 본 보고서에서 누락 시 차단
+                if (q_doc.get("meta") or {}).get("revision") != "v2-sample":
+                    fails.append({
+                        "check": "Q16",
+                        "field": f"dissections[{tk}].path_independent_evidence.ocf",
+                        "sentence": "",
+                        "reason": f"독립 해부 {tk}에 영업현금흐름(OCF) 플러스 확인(`ocf_positive`/`ocf_ttm`)이 빠졌어요",
+                    })
+            # 임상·허가·소송 등 맞힐 수 없는 재료가 주된 이유면 불가
+            driver_blob = " ".join(str(x or "") for x in (ev.get("primary_driver"), ev.get("non_macro_primary_cite"), d.get("one_liner")))
+            if UNPRED_PRIMARY_RE.search(driver_blob):
+                fails.append({
+                    "check": "Q16",
+                    "field": f"dissections[{tk}].path_independent_evidence.primary_driver",
+                    "sentence": driver_blob[:140],
+                    "reason": f"독립 해부 {tk}의 주된 이유에 임상·허가·소송 같은 맞힐 수 없는 재료가 들어 있어요 — 독립 해부 불가 대상이에요",
                 })
         else:
             bl = str(d.get("bet_link") or "").strip()
@@ -1571,7 +1628,12 @@ def check_q16(q_doc):
 
 
 def check_q17(q_doc):
-    """Q17 큰 예측: 정확히 3개, 해부 출신 ≥ 1(기대 범위 숫자), 컨센서스 대비 ≥ 1(출처 포함), 킬·승격 부정형 0개."""
+    """Q17 큰 예측 (v2.4 강화 · 12/13 반영):
+    - 정확히 3개, 해부 출신 ≥ 1(기대 범위 숫자), 컨센서스 대비 ≥ 1(출처 포함), 킬·승격 부정형 0개
+    - 해부·베팅에서 뺀 종목(`considered_dropped`에 있고 활성 해부/ACTIVE 축에 없는 종목)으로 큰 예측 생성 금지(I5)
+    - '회사 가이던스 상단 도달 / 범위 안 / 위쪽 절반'처럼 평소 넘기는 기준은 지난 4분기 가이던스 대비 실적(`past_4q_vs_guide`)과
+      평소 상회 폭 초과(`exceeds_4q_beat_norm: true`) 또는 컨센서스 대비 숫자가 없으면 대담한 예측 불인정
+    """
     fails = []
     bps = q_doc.get("big_predictions") or []
     if len(bps) != 3:
@@ -1580,12 +1642,18 @@ def check_q17(q_doc):
             return fails
 
     dis_tks = {str(d.get("ticker") or "").upper() for d in (q_doc.get("dissections") or []) if isinstance(d, dict)}
+    active_pb = next((p for p in (q_doc.get("playbooks") or []) if isinstance(p, dict) and p.get("state") == "ACTIVE"), {})
+    active_basket = {str(t).upper() for ax in (active_pb.get("long_axes") or []) for t in (ax.get("basket") or []) if t}
+    dropped_tks = {str(r.get("ticker") if isinstance(r, dict) else r).upper() for r in (q_doc.get("considered_dropped") or []) if r}
+    dropped_only = dropped_tks - dis_tks - active_basket
+
     from_dis = 0
     vs_cons = 0
     NEG_KILL_RE = re.compile(
         r"(?:킬|종료|승격|전환)\s*(?:조건|선|스위치)?[이가은는]?\s*(?:안\s*켜|켜지지\s*않|발동(?:하지|되지)\s*않|일어나지\s*않|깨지지\s*않|미발동)"
         r"|(?:가산금리|2년물|VIX|실업률)[^.。]{0,20}(?:넘지\s*않는다|깨지\s*않는다|내려가지\s*않는다|일어나지\s*않는다)"
     )
+    SOFT_GUIDE_RE = re.compile(r"가이던스\s*(?:상단[에을]?\s*(?:닿|도달)|위쪽\s*절반|범위\s*안|부합)")
 
     for idx, bp in enumerate(bps):
         if not isinstance(bp, dict):
@@ -1599,10 +1667,28 @@ def check_q17(q_doc):
                 "reason": "킬·승격 조건의 부정형('○○가 일어나지 않는다')은 큰 예측으로 쓸 수 없어요",
             })
         tk = str(bp.get("ticker") or "").upper()
+        if tk and tk in dropped_only:
+            fails.append({
+                "check": "Q17",
+                "field": f"big_predictions[{idx}].ticker",
+                "sentence": txt[:140],
+                "reason": f"해부·베팅에서 뺀 종목({tk})으로는 큰 예측을 만들 수 없어요(I5)",
+            })
+        has_cons = (bp.get("consensus_value") is not None and str(bp.get("consensus_source") or "").strip())
+        if SOFT_GUIDE_RE.search(str(bp.get("title") or "") + " " + str(bp.get("claim") or "")):
+            has_4q = bool(str(bp.get("past_4q_vs_guide") or "").strip())
+            exceeds = bool(bp.get("exceeds_4q_beat_norm"))
+            if not (has_4q and (exceeds or has_cons)):
+                fails.append({
+                    "check": "Q17",
+                    "field": f"big_predictions[{idx}]",
+                    "sentence": str(bp.get("title") or bp.get("claim") or "")[:140],
+                    "reason": "회사가 평소 넘기는 '가이던스 상단 도달·위쪽 절반' 수준은 대담한 예측이 아니에요 — 지난 4분기 가이던스 대비 실적(past_4q_vs_guide)을 적고 그 평소 폭보다 높거나 컨센서스와 다른 숫자여야 해요",
+                })
         if bp.get("from_dissection") or (tk and tk in dis_tks):
             if _has_number(bp.get("expected_range") or bp.get("title") or bp.get("claim")):
                 from_dis += 1
-        if bp.get("consensus_value") is not None and str(bp.get("consensus_source") or "").strip():
+        if has_cons:
             vs_cons += 1
 
     if from_dis < 1:
@@ -1802,6 +1888,71 @@ def check_q22(q_doc, candidates_wide=None):
     return fails
 
 
+def check_q23(q_doc, candidates_wide=None):
+    """Q23 이미 오른 종목의 '아직 반응하지 않은 각도' 필수 (2026-12-14 지시서 2장 · 운행 3부터 적용):
+    - 베팅 쪽 해부 대상(kind != 'independent') 중 반응 판정이 '이미 반영'이면
+      unreacted_angle: {type: 'next_link'|'metric_gap'|'dated_event', claim, numbers, cite} 필수.
+    - type == 'next_link'이면 다음 고리 회사의 반응 판정이 반드시 '미반영'이어야 함('이미 반영'이면 불합격).
+    """
+    fails = []
+    cw = candidates_wide if isinstance(candidates_wide, dict) else (q_doc.get("candidates_wide") or {})
+    wide_verdict = {
+        str(c.get("ticker") or "").upper(): str(c.get("reaction_verdict") or "").strip()
+        for c in (cw.get("candidates") or [])
+        if isinstance(c, dict) and c.get("ticker")
+    }
+    ALLOWED_TYPES = {"next_link", "metric_gap", "dated_event"}
+    for d in (q_doc.get("dissections") or []):
+        if not isinstance(d, dict):
+            continue
+        if str(d.get("kind") or "bet").lower() == "independent":
+            continue
+        tk = str(d.get("ticker") or "?").upper()
+        verdict = str(d.get("reaction_verdict") or wide_verdict.get(tk) or "").strip()
+        if verdict != "이미 반영":
+            continue
+        ua = d.get("unreacted_angle")
+        if not isinstance(ua, dict) or not ua:
+            fails.append({
+                "check": "Q23",
+                "field": f"dissections[{tk}].unreacted_angle",
+                "sentence": "",
+                "reason": f"{tk}의 반응 판정이 '이미 반영'인데 '아직 반응하지 않은 각도'(unreacted_angle)가 비어 있어요",
+            })
+            continue
+        utype = str(ua.get("type") or "").strip()
+        if utype not in ALLOWED_TYPES:
+            fails.append({
+                "check": "Q23",
+                "field": f"dissections[{tk}].unreacted_angle.type",
+                "sentence": utype,
+                "reason": f"{tk}의 unreacted_angle.type('{utype}')이 허용값(next_link · metric_gap · dated_event)이 아니에요",
+            })
+        claim = str(ua.get("claim") or "").strip()
+        nums = ua.get("numbers")
+        nums_txt = json.dumps(nums, ensure_ascii=False) if isinstance(nums, (dict, list)) else str(nums or "")
+        cite = ua.get("cite")
+        has_cite = (isinstance(cite, list) and len(cite) > 0) or (isinstance(cite, int)) or bool(str(cite or "").strip())
+        if not claim or not nums_txt.strip() or not _has_number(nums_txt) or not has_cite:
+            fails.append({
+                "check": "Q23",
+                "field": f"dissections[{tk}].unreacted_angle",
+                "sentence": claim[:140],
+                "reason": f"{tk}의 unreacted_angle에 claim · 숫자 근거(numbers) · 출처(cite)가 모두 있어야 해요",
+            })
+        if utype == "next_link":
+            nl_tk = str(ua.get("next_link_ticker") or ua.get("target_ticker") or "").upper()
+            nl_verdict = str(ua.get("next_link_verdict") or wide_verdict.get(nl_tk) or "").strip()
+            if nl_verdict != "미반영":
+                fails.append({
+                    "check": "Q23",
+                    "field": f"dissections[{tk}].unreacted_angle.next_link_verdict",
+                    "sentence": f"{nl_tk}:{nl_verdict}",
+                    "reason": f"{tk}의 다음 고리({nl_tk or '?'}) 반응 판정이 '{nl_verdict or '미확인'}'이에요 — 다음 고리 회사는 반드시 '미반영'이어야 해요",
+                })
+    return fails
+
+
 def audit_v24_precheck(q_doc):
     """6-2 감사관(4_auditor.md)용 사전 검수 도우미 — 8장 감사관 반려 시나리오 2종 포함:
     1) 유형과 무관한 그림(예: 회복형 ⑤ 해부에 공급망 위치도 supply_map)
@@ -1885,6 +2036,7 @@ def run_quarterly_checks(q_doc, q_facts=None, terms=None, lines_path=LINES_PATH,
     v23_fails.extend(check_q14(q_doc, bars_map=bars_map))
 
     if is_v24:
+        v23_fails.extend(check_q4_visible_tools(q_doc))
         v23_fails.extend(check_q15(q_doc))
         v23_fails.extend(check_q16(q_doc))
         v23_fails.extend(check_q17(q_doc))
@@ -1893,6 +2045,9 @@ def run_quarterly_checks(q_doc, q_facts=None, terms=None, lines_path=LINES_PATH,
         v23_fails.extend(check_q20(q_doc))
         v23_fails.extend(check_q21(q_doc))
         v23_fails.extend(check_q22(q_doc, candidates_wide=candidates_wide))
+        # Q23: 운행 3부터 본 적용 (run2 revision에서는 경고/시험용, 그 외 v2.4 본 보고서 및 심은 오류 시험에서 하드 적용)
+        if str((q_doc.get("meta") or {}).get("revision") or "") != "v2-run2":
+            v23_fails.extend(check_q23(q_doc, candidates_wide=candidates_wide))
 
     if not is_legacy_v1:
         fails.extend(v23_fails)

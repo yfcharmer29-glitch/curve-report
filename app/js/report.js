@@ -11,7 +11,8 @@
   const { esc } = U;
 
   function richText(text, lines, fnPrefix = 'fn-') {
-    const filled = E.fillPlaceholders(text || '', lines);
+    const rawStr = typeof text === 'string' ? text : (text == null ? '' : (Array.isArray(text) ? text.join(' ') : String(text)));
+    const filled = E.fillPlaceholders(rawStr, lines);
     let html = esc(filled).replace(/\[(\d+)\]/g, `<sup class="fn-ref"><a href="#${fnPrefix}$1" data-fn="$1" data-fnp="${fnPrefix}">[$1]</a></sup>`);
     // 분기 전망 복기 꼬리표 연결: (복기 · 2026년 3분기) 또는 (복기 · 2026-Q3) → #qrev-2026-Q3
     if (fnPrefix === 'qfn-') {
@@ -1600,6 +1601,37 @@
   }
 
   // ================= 오늘의 리포트 (v2.2 story_blocks + 과거 데일리 아카이브 선택) =================
+  function renderUsageFooter(doc) {
+    const us = doc && (doc.usage_summary || (doc.usage_log && doc.usage_log.summary));
+    if (!us) return '';
+    let line = us.display_line || '';
+    if (!line) {
+      const fmtTok = (n) => {
+        const v = Number(n || 0);
+        if (v <= 0) return '';
+        if (v >= 10000) return `${Math.round(v / 10000).toLocaleString()}만`;
+        if (v >= 1000) return `${(v / 1000).toFixed(1)}천`;
+        return v.toLocaleString();
+      };
+      const parts = [];
+      if (us.searches > 0) parts.push(`검색 ${Number(us.searches).toLocaleString()}번`);
+      if (us.total_tokens > 0) {
+        const sub = [];
+        const bm = us.by_model || {};
+        ['Opus', 'Sonnet', 'Gemini', 'Haiku'].forEach(k => {
+          if (bm[k] > 0) sub.push(`${k} ${fmtTok(bm[k])}`);
+        });
+        const mTxt = sub.length ? sub.join(' · ') : '';
+        const cTxt = us.cache_read > 0 ? `캐시 읽기 ${fmtTok(us.cache_read)} 포함` : '';
+        const paren = [mTxt, cTxt].filter(Boolean).join(' / ');
+        parts.push(`토큰 약 ${fmtTok(us.total_tokens)}${paren ? ` (${paren})` : ''}`);
+      }
+      if (us.has_incomplete) parts.push('일부 단계 기록 없음');
+      line = parts.length ? `이번 호를 쓰는 데 ${parts.join(' · ')}` : '이번 호 사용량: 일부 단계 기록 없음';
+    }
+    return `<p class="usage-footer tnum">${esc(line)}</p>`;
+  }
+
   function renderDaily(root, state) {
     const F = S.FACTS_STATIC, NE = S.NEON, lines = state.lines;
     const dArchive = S.DAILY_ARCHIVE || { dates: [], reports: {} };
@@ -1800,6 +1832,7 @@
           ${ch4Html}
           ${ch5Html}
           ${appendixHtml}
+          ${renderUsageFooter(N)}
         </article>
         <p class="disclaimer">이 리포트는 매매 권유가 아니에요. 모든 판단과 책임은 본인에게 있어요.</p>
       </div>`;
@@ -2141,6 +2174,7 @@
           ${predHtml}
           ${watchHtml}
           ${weeklyAppendixHtml}
+          ${renderUsageFooter(W)}
         </article>
         <p class="disclaimer">이 리포트는 매매 권유가 아니에요. 매매·손절선·차트 박스 결정과 책임은 본인에게 있어요.</p>
       </div>`;
@@ -2578,7 +2612,7 @@
         <article class="paper">
           <header class="paper-head">
             <div class="paper-kicker tnum">QUARTERLY OUTLOOK · ${esc(fmtQuarterKr(meta.quarter || ''))} · ${esc(meta.revision || 'v1')} · ${meta.published_at ? `확정일 ${esc(meta.published_at)}` : `잠금 전 초안${meta.draft_asof ? ` (자료 ${esc(meta.draft_asof)})` : ''}`}${isDraft ? ' · 초안 · 연동 꺼짐' : ''}</div>
-            <h1 class="paper-title q-paper-title">${esc(meta.title || `${fmtQuarterKr(meta.quarter)} 분기 전망`)}</h1>
+            <h1 class="paper-title q-paper-title">${esc((Q.header && Q.header.headline) || meta.title || `${fmtQuarterKr(meta.quarter)} 분기 전망`)}</h1>
             ${meta.subtitle ? `<p class="paper-lead">${esc(meta.subtitle)}</p>` : ''}
             ${holdBannerHtml}
             ${probBarHtml}
@@ -2588,6 +2622,7 @@
           ${trendHtml}
           <div class="story-flow">${storyHtml}</div>
           ${citeHtml}
+          ${renderUsageFooter(Q)}
         </article>
         <p class="disclaimer">분기 전망은 3~12개월 시야의 채점받는 가설이며 매매 권유나 손절 보류 근거가 아니에요.</p>
       </div>`;

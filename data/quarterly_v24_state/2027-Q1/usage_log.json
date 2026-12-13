@@ -1,0 +1,166 @@
+{
+  "mode": "quarterly",
+  "asof": "2026-12-11",
+  "updated_at": "2026-12-14T00:10:02",
+  "stages": [
+    {
+      "stage": "C_research(review+shallow)",
+      "model": "Gemini",
+      "raw_model": "Gemini",
+      "fix_round": 0,
+      "sessions": 2,
+      "input": 0,
+      "output": 0,
+      "cache_read": 0,
+      "cache_write": 0,
+      "searches": 68,
+      "recorded": false,
+      "timestamp": "2026-12-14T00:10:02"
+    },
+    {
+      "stage": "E1_research(5종)",
+      "model": "Gemini",
+      "raw_model": "Gemini",
+      "fix_round": 0,
+      "sessions": 5,
+      "input": 0,
+      "output": 0,
+      "cache_read": 0,
+      "cache_write": 0,
+      "searches": 179,
+      "recorded": false,
+      "timestamp": "2026-12-14T00:10:02"
+    },
+    {
+      "stage": "D1~G_initial",
+      "model": "Opus",
+      "raw_model": "opus",
+      "fix_round": 0,
+      "sessions": 15,
+      "input": 0,
+      "output": 0,
+      "cache_read": 0,
+      "cache_write": 0,
+      "searches": 0,
+      "recorded": false,
+      "timestamp": "2026-12-14T00:10:02"
+    },
+    {
+      "stage": "Gprime_fix1(E3,F2x2,F3,F4,G)",
+      "model": "Opus",
+      "raw_model": "opus",
+      "fix_round": 1,
+      "sessions": 6,
+      "input": 0,
+      "output": 0,
+      "cache_read": 0,
+      "cache_write": 0,
+      "searches": 0,
+      "recorded": false,
+      "timestamp": "2026-12-14T00:10:02"
+    },
+    {
+      "stage": "Gprime_fix2(E3,F1,F2x5,F3,F4,G)",
+      "model": "Opus",
+      "raw_model": "opus",
+      "fix_round": 2,
+      "sessions": 10,
+      "input": 0,
+      "output": 0,
+      "cache_read": 0,
+      "cache_write": 0,
+      "searches": 0,
+      "recorded": false,
+      "timestamp": "2026-12-14T00:10:02"
+    }
+  ],
+  "fix_rounds": [
+    {
+      "sessions": 22,
+      "input": 0,
+      "output": 0,
+      "cache_read": 0,
+      "cache_write": 0,
+      "total_tokens": 0,
+      "searches": 247,
+      "unrecorded_sessions": 22,
+      "round": 0,
+      "label": "최초 운행"
+    },
+    {
+      "sessions": 6,
+      "input": 0,
+      "output": 0,
+      "cache_read": 0,
+      "cache_write": 0,
+      "total_tokens": 0,
+      "searches": 0,
+      "unrecorded_sessions": 6,
+      "round": 1,
+      "label": "고침 1회차(fix1)"
+    },
+    {
+      "sessions": 10,
+      "input": 0,
+      "output": 0,
+      "cache_read": 0,
+      "cache_write": 0,
+      "total_tokens": 0,
+      "searches": 0,
+      "unrecorded_sessions": 10,
+      "round": 2,
+      "label": "고침 2회차(fix2)"
+    }
+  ],
+  "incomplete_stages": [
+    "C_research(review+shallow)",
+    "E1_research(5종)",
+    "D1~G_initial",
+    "Gprime_fix1(E3,F2x2,F3,F4,G)(fix1)",
+    "Gprime_fix2(E3,F1,F2x5,F3,F4,G)(fix2)"
+  ],
+  "totals": {
+    "sessions": 38,
+    "searches": 247,
+    "input": 0,
+    "output": 0,
+    "cache_read": 0,
+    "cache_write": 0,
+    "total_tokens": 0,
+    "by_model": {
+      "Gemini": {
+        "sessions": 7,
+        "input": 0,
+        "output": 0,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 0
+      },
+      "Opus": {
+        "sessions": 31,
+        "input": 0,
+        "output": 0,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 0
+      }
+    },
+    "has_incomplete": true
+  },
+  "summary": {
+    "searches": 247,
+    "total_tokens": 0,
+    "cache_read": 0,
+    "by_model": {},
+    "has_incomplete": true,
+    "incomplete_stages": [
+      "C_research(review+shallow)",
+      "E1_research(5종)",
+      "D1~G_initial",
+      "Gprime_fix1(E3,F2x2,F3,F4,G)(fix1)",
+      "Gprime_fix2(E3,F1,F2x5,F3,F4,G)(fix2)"
+    ],
+    "display_line": "이번 호를 쓰는 데 검색 247번 · 일부 단계 기록 없음"
+  },
+  "note": "운행 2는 Claude CLI --output-format json 사용량 수집 도입 직전에 실행되어, 검색 횟수(247회)와 세션 수(38세션)만 실측 기록됐고 토큰 수는 '일부 단계 기록 없음'으로 표시돼요. 운행 3부터 모든 호출의 입력·출력·캐시 토큰이 자동 누적돼요."
+}

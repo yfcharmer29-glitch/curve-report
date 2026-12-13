@@ -1,10 +1,10 @@
 {
   "passed": true,
-  "numbers_before_count": 749,
-  "numbers_after_count": 749,
-  "rebuttals_before": 3,
-  "rebuttals_after": 3,
-  "caveats_before": 2,
-  "caveats_after": 2,
+  "numbers_before_count": 443,
+  "numbers_after_count": 443,
+  "rebuttals_before": 2,
+  "rebuttals_after": 2,
+  "caveats_before": 1,
+  "caveats_after": 1,
   "failures": []
 }
