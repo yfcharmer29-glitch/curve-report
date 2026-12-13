@@ -1,0 +1,123 @@
+{
+  "mode": "weekly",
+  "asof": "2026-12-11",
+  "updated_at": "2026-12-14T08:08:43",
+  "stages": [
+    {
+      "stage": "weekly_judge",
+      "model": "Opus",
+      "raw_model": "opus",
+      "fix_round": 0,
+      "sessions": 1,
+      "input": 48,
+      "output": 57909,
+      "cache_read": 3439361,
+      "cache_write": 229107,
+      "searches": 0,
+      "recorded": true,
+      "timestamp": "2026-12-14T07:45:51"
+    },
+    {
+      "stage": "weekly_writer",
+      "model": "Opus",
+      "raw_model": "opus",
+      "fix_round": 0,
+      "sessions": 1,
+      "input": 2,
+      "output": 59182,
+      "cache_read": 23076,
+      "cache_write": 308143,
+      "searches": 0,
+      "recorded": true,
+      "timestamp": "2026-12-14T07:53:58"
+    },
+    {
+      "stage": "weekly_audit",
+      "model": "Opus",
+      "raw_model": "opus",
+      "fix_round": 0,
+      "sessions": 1,
+      "input": 84,
+      "output": 33115,
+      "cache_read": 6758939,
+      "cache_write": 213163,
+      "searches": 0,
+      "recorded": true,
+      "timestamp": "2026-12-14T07:59:22"
+    },
+    {
+      "stage": "weekly_writer",
+      "model": "Opus",
+      "raw_model": "opus",
+      "fix_round": 0,
+      "sessions": 1,
+      "input": 2,
+      "output": 35553,
+      "cache_read": 25127,
+      "cache_write": 352568,
+      "searches": 0,
+      "recorded": true,
+      "timestamp": "2026-12-14T08:04:17"
+    },
+    {
+      "stage": "weekly_audit",
+      "model": "Opus",
+      "raw_model": "opus",
+      "fix_round": 0,
+      "sessions": 1,
+      "input": 64,
+      "output": 28617,
+      "cache_read": 4972192,
+      "cache_write": 176709,
+      "searches": 0,
+      "recorded": true,
+      "timestamp": "2026-12-14T08:08:43"
+    }
+  ],
+  "fix_rounds": [
+    {
+      "sessions": 5,
+      "input": 200,
+      "output": 214376,
+      "cache_read": 15218695,
+      "cache_write": 1279690,
+      "total_tokens": 16712961,
+      "searches": 0,
+      "unrecorded_sessions": 0,
+      "round": 0,
+      "label": "최초 운행"
+    }
+  ],
+  "incomplete_stages": [],
+  "totals": {
+    "sessions": 5,
+    "searches": 0,
+    "input": 200,
+    "output": 214376,
+    "cache_read": 15218695,
+    "cache_write": 1279690,
+    "total_tokens": 16712961,
+    "by_model": {
+      "Opus": {
+        "sessions": 5,
+        "input": 200,
+        "output": 214376,
+        "cache_read": 15218695,
+        "cache_write": 1279690,
+        "total_tokens": 16712961
+      }
+    },
+    "has_incomplete": false
+  },
+  "summary": {
+    "searches": 0,
+    "total_tokens": 16712961,
+    "cache_read": 15218695,
+    "by_model": {
+      "Opus": 16712961
+    },
+    "has_incomplete": false,
+    "incomplete_stages": [],
+    "display_line": "이번 호를 쓰는 데 토큰 약 1,671만 (Opus 1,671만 / 캐시 읽기 1,522만 포함)"
+  }
+}
