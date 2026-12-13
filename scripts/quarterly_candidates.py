@@ -296,16 +296,21 @@ def compute_path_sensitivity(tickers: list, asof: str = None, regime_info: dict 
             tk_2y = (mclose[yms[-1]] / mclose[yms[-24]] - 1.0) * 100.0
             ex_spy_2y = round(tk_2y - spy_2y_ret, 2)
 
+        neg_regimes = [reg for reg in ("BASE", "PIVOT", "SLOWDOWN", "STRESS") if per_reg[reg]["sign"] == "-"]
+        has_negative = len(neg_regimes) > 0
         items[tk] = {
             "ticker": tk,
             "regimes": per_reg,
             "valid_regimes": valid_regimes,
             "non_negative_count": non_neg_ok,
-            "path_independent_ok": non_neg_ok >= 3,
+            "negative_regimes": neg_regimes,
+            "path_veto": has_negative,
+            "path_independent_ok": (not has_negative) and (valid_regimes >= 3),
             "ex_spy_2y": ex_spy_2y,
         }
 
     pass_tks = [tk for tk, v in items.items() if v["path_independent_ok"]]
+    veto_tks = [tk for tk, v in items.items() if v["path_veto"]]
     valid_tks = [tk for tk, v in items.items() if v["valid_regimes"] >= 3]
     return {
         "asof": asof,
@@ -317,8 +322,11 @@ def compute_path_sensitivity(tickers: list, asof: str = None, regime_info: dict 
         "summary": {
             "total_tickers": len(items),
             "valid_sample_tickers": len(valid_tks),
-            "pass_3plus_count": len(pass_tks),
-            "pass_3plus_tickers": pass_tks,
+            "no_negative_count": len(pass_tks),
+            "veto_count": len(veto_tks),
+            "veto_tickers": veto_tks,
+            "pass_3plus_count": len([tk for tk, v in items.items() if v["non_negative_count"] >= 3]),
+            "pass_no_negative_tickers": pass_tks,
         },
         "items": items,
     }

@@ -395,9 +395,10 @@
           ['STRESS', '신용 경색'],
         ];
         const signCls = (s) => (s === '+' ? 'up' : (s === '-' ? 'down' : 'muted'));
+        const periodLabel = blk.period_label || blk.window_label || '';
         return `
           <div class="qv-pchips-wrap">
-            ${blk.title ? `<div class="qv-pchips-lbl">${esc(blk.title)}</div>` : ''}
+            ${(blk.title || periodLabel) ? `<div class="qv-pchips-lbl">${esc(blk.title || '10년 갈래 민감도')}${periodLabel ? ` <span class="muted small">(${esc(periodLabel)})</span>` : ''}</div>` : ''}
             <div class="qv-pchips tnum">
               ${order.map(([k, lbl]) => {
                 const r = regs[k] || {};
@@ -2372,17 +2373,21 @@
       <div class="q-prob-wrap">
         <div class="q-prob-top tnum">
           <div class="q-prob-items">
-            ${pbs.map(p => {
+            ${pbs.map((p, idx) => {
               const prob = pbProbMap[p.id] ?? p.probability;
-              return `<span class="q-prob-item q-pi-${esc(String(p.id || '').toLowerCase())}"><i></i><b>${esc(qPathShort(p.id))}</b> ${prob}%</span>`;
+              const isBet = idx === 0 || (pbStateMap[p.id] || p.state) === 'ACTIVE';
+              const segLbl = isBet ? '우리의 베팅' : qPathShort(p.id);
+              return `<span class="q-prob-item q-pi-${esc(String(p.id || '').toLowerCase())}"><i></i><b>${esc(segLbl)}</b> ${prob}%</span>`;
             }).join('')}
           </div>
           ${rtParts ? `<span class="q-rt-note">${rtParts}</span>` : ''}
         </div>
         <div class="q-prob-bar" role="img" aria-label="시나리오 확률 분할 바">
-          ${pbs.map(p => {
+          ${pbs.map((p, idx) => {
             const prob = pbProbMap[p.id] ?? p.probability;
-            return `<div class="q-seg q-seg-${esc(String(p.id || '').toLowerCase())}" style="width:${prob}%">${prob >= 15 ? `${esc(qPathShort(p.id))} ${prob}%` : `${prob}%`}</div>`;
+            const isBet = idx === 0 || (pbStateMap[p.id] || p.state) === 'ACTIVE';
+            const segLbl = isBet ? '우리의 베팅' : qPathShort(p.id);
+            return `<div class="q-seg q-seg-${esc(String(p.id || '').toLowerCase())}" style="width:${prob}%">${prob >= 15 ? `${esc(segLbl)} ${prob}%` : `${prob}%`}</div>`;
           }).join('')}
         </div>
       </div>`;
@@ -2573,7 +2578,7 @@
         <article class="paper">
           <header class="paper-head">
             <div class="paper-kicker tnum">QUARTERLY OUTLOOK · ${esc(fmtQuarterKr(meta.quarter || ''))} · ${esc(meta.revision || 'v1')} · ${meta.published_at ? `확정일 ${esc(meta.published_at)}` : `잠금 전 초안${meta.draft_asof ? ` (자료 ${esc(meta.draft_asof)})` : ''}`}${isDraft ? ' · 초안 · 연동 꺼짐' : ''}</div>
-            <h1 class="paper-title">${esc(meta.title || `${fmtQuarterKr(meta.quarter)} 분기 전망`)}</h1>
+            <h1 class="paper-title q-paper-title">${esc(meta.title || `${fmtQuarterKr(meta.quarter)} 분기 전망`)}</h1>
             ${meta.subtitle ? `<p class="paper-lead">${esc(meta.subtitle)}</p>` : ''}
             ${holdBannerHtml}
             ${probBarHtml}

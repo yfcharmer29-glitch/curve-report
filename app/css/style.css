@@ -1683,14 +1683,24 @@ body.tv-focus .tv-stage .chart-wrap { min-height: 0 !important; }
 .q-pi-slowdown i, .q-seg-slowdown { background: #8C7250; }
 .q-pi-stress i, .q-seg-stress { background: #9E5A5A; }
 .q-rt-note { font-size: 11.5px; color: var(--muted); }
+.q-paper-title {
+  font-size: clamp(28px, 4.6vw, 44px);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin-bottom: 12px;
+}
 .q-prob-bar {
-  display: flex; width: 100%; height: 24px; border-radius: 6px; overflow: hidden;
+  display: flex; width: 100%; height: 28px; border-radius: 6px; overflow: hidden;
   border: 1px solid var(--border); background: var(--badge-bg);
 }
 .q-seg {
   display: flex; align-items: center; justify-content: center;
-  color: #FFFFFF; font-size: 11px; font-weight: 600; white-space: nowrap; overflow: hidden;
+  color: #FFFFFF; font-size: 11.5px; font-weight: 600; white-space: nowrap; overflow: hidden;
   font-variant-numeric: tabular-nums;
+}
+@media (max-width: 520px) {
+  .q-prob-bar { height: 14px; }
+  .q-prob-bar .q-seg { font-size: 0; color: transparent; }
 }
 
 .q-pb-grid {

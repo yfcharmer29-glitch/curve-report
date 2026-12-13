@@ -216,13 +216,10 @@ def load_auditor_rules_for_mode(mode: str, path: str = None) -> str:
     raw = load_text(path or os.path.join(ROOT, ".agents", "agents", "4_auditor.md"))
     if mode == "daily":
         out = strip_h2_section(raw, "## 주간 모드")
-        out = strip_h2_section(out, "## 분기 전망 모드")
-        out = strip_h2_section(out, "## 분기 전망 v2.3")
+        out = strip_h2_section(out, "## 분기 전망")
         return out
     if mode == "weekly":
-        out = strip_h2_section(raw, "## 분기 전망 모드")
-        out = strip_h2_section(out, "## 분기 전망 v2.3")
-        return out
+        return strip_h2_section(raw, "## 분기 전망")
     if mode == "quarterly":
         out = strip_h2_section(raw, "## 검수 체크리스트")
         out = strip_h2_section(out, "## 주간 모드")
@@ -2342,10 +2339,10 @@ def run_quarterly_v24_pipeline(
     research_meta_path = os.path.join(store.base_dir, "research_meta.json")
     research_meta = load_json(research_meta_path, None)
     if _want("E1_gate") or (_want("E2") and isinstance(research_meta, dict)):
-        q15_fails = cq.check_q15(research_meta or {})
+        q15_fails = cq.check_q15(research_meta or {}, require_logs=True)
         store.save_step("E1_Q15", {"passed": len(q15_fails) == 0, "failures": q15_fails})
         if q15_fails:
-            raise RuntimeError(f"v2.4 E1 조사 하한(Q15) 불합격: {q15_fails[:3]}")
+            raise RuntimeError(f"v2.4 E1 조사 하한(Q15 · 검색 기록 집계) 불합격: {q15_fails[:3]}")
 
     # E2: 레드팀 (Opus B · 새 프로세스 · A 추론 비공개)
     e2_res = store.load_step("E2") if store.has_step("E2") else None

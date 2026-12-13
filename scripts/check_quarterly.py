@@ -1375,23 +1375,80 @@ def check_q11_v24(q_doc):
     return fails
 
 
-def check_q15(q_doc):
-    """Q15 조사 하한: dossier마다 검색 20번·원문 10개, 공통+유형 칸 모두 값 또는 not_found, 복기 분기당 검색 6번."""
+def _load_search_log_entries(log_path: str):
+    if not log_path or not os.path.exists(log_path):
+        return None
+    try:
+        raw = json.load(open(log_path, "r", encoding="utf-8"))
+        if isinstance(raw, list):
+            return raw
+        if isinstance(raw, dict):
+            return raw.get("entries") or raw.get("searches") or []
+    except Exception:
+        return None
+    return None
+
+
+def _count_from_search_log(entries: list):
+    """검색 기록 파일([{'query', 'timestamp', 'urls'}])에서 유효 검색 수와 고유 URL/원문 수를 직접 집계해요."""
+    valid_searches = 0
+    unique_urls = set()
+    for e in (entries or []):
+        if not isinstance(e, dict):
+            continue
+        q = str(e.get("query") or "").strip()
+        ts = str(e.get("timestamp") or "").strip()
+        urls = e.get("urls") or e.get("opened_urls") or []
+        if isinstance(urls, str):
+            urls = [urls]
+        clean_urls = [str(u).strip() for u in urls if str(u).strip().startswith(("http://", "https://"))]
+        if q and ts:
+            valid_searches += 1
+        for u in clean_urls:
+            unique_urls.add(u)
+    return valid_searches, len(unique_urls)
+
+
+def check_q15(q_doc, search_logs_dir: str = None, require_logs: bool = False):
+    """Q15 조사 하한: 별도 조사 세션의 검색 기록 파일(검색어·시각·연 주소)에서 직접 집계해
+    dossier마다 검색 20번·원문 10개, 공통+유형 칸 모두 값 또는 not_found, 복기 분기당 검색 6번을 검증해요."""
     fails = []
     rm = q_doc.get("research_meta") or {}
     dossiers = rm.get("dossiers") or []
     COMMON_SLOTS = ("earnings_4q", "external_source", "bear_report", "news_90d", "catalysts_3", "peer_earnings")
+    logs_dir = search_logs_dir or os.path.join(DATA_DIR, "quarterly_search_logs")
 
     for d in dossiers:
         if not isinstance(d, dict):
             continue
         tk = str(d.get("ticker") or "?")
-        sc = int(d.get("search_count") or 0)
-        ps = int(d.get("primary_sources") or 0)
+        # 검색 기록 파일 또는 인라인 search_log에서 직접 집계 (자기 보고 숫자만 믿지 않음)
+        entries = None
+        if isinstance(d.get("search_log"), list):
+            entries = d["search_log"]
+        else:
+            cand_paths = [d.get("log_path"), os.path.join(logs_dir, f"{tk.upper()}.json")]
+            for cp in cand_paths:
+                if cp:
+                    abs_cp = cp if os.path.isabs(cp) else os.path.join(ROOT, cp)
+                    loaded = _load_search_log_entries(abs_cp)
+                    if loaded is not None:
+                        entries = loaded
+                        break
+
+        if entries is not None:
+            sc, ps = _count_from_search_log(entries)
+        elif require_logs:
+            fails.append({"check": "Q15", "field": f"dossier[{tk}].search_log", "sentence": "", "reason": f"{tk} 별도 조사 세션의 검색 기록 파일이 없어요(검색어·시각·연 주소 필수)"})
+            sc, ps = 0, 0
+        else:
+            sc = int(d.get("search_count") or 0)
+            ps = int(d.get("primary_sources") or 0)
+
         if sc < 20:
-            fails.append({"check": "Q15", "field": f"dossier[{tk}].search_count", "sentence": "", "reason": f"{tk} dossier 검색 수가 {sc}번이에요(하한 20번 미달)"})
+            fails.append({"check": "Q15", "field": f"dossier[{tk}].search_count", "sentence": "", "reason": f"{tk} 검색 기록 집계 수가 {sc}번이에요(하한 20번 미달)"})
         if ps < 10:
-            fails.append({"check": "Q15", "field": f"dossier[{tk}].primary_sources", "sentence": "", "reason": f"{tk} dossier 원문 수가 {ps}개예요(하한 10개 미달)"})
+            fails.append({"check": "Q15", "field": f"dossier[{tk}].primary_sources", "sentence": "", "reason": f"{tk} 검색 기록 고유 원문 URL이 {ps}개예요(하한 10개 미달)"})
         slots = d.get("slots") or {}
         for k in COMMON_SLOTS:
             v = slots.get(k)
@@ -1402,18 +1459,38 @@ def check_q15(q_doc):
             if v is None or v == "" or v == []:
                 fails.append({"check": "Q15", "field": f"dossier[{tk}].slots.{tk_key}", "sentence": "", "reason": f"{tk} dossier 유형별 칸 '{tk_key}'이 비어 있어요(값 또는 not_found 필요)"})
 
+    # 복기 분기별 검색 기록 검증 (별도 파일 review_4q.json 또는 인라인 search_log)
+    rev_log_all = _load_search_log_entries(os.path.join(logs_dir, "review_4q.json"))
     for rq in (rm.get("review_quarters") or []):
         if not isinstance(rq, dict):
             continue
-        q_lbl = rq.get("quarter") or "?"
-        sc = int(rq.get("search_count") or 0)
+        q_lbl = str(rq.get("quarter") or "?")
+        if isinstance(rq.get("search_log"), list):
+            sc, _ = _count_from_search_log(rq["search_log"])
+        elif rq.get("log_path"):
+            abs_rp = rq["log_path"] if os.path.isabs(rq["log_path"]) else os.path.join(ROOT, rq["log_path"])
+            ent = _load_search_log_entries(abs_rp)
+            sc, _ = _count_from_search_log(ent or [])
+        elif rev_log_all is not None:
+            q_ents = [e for e in rev_log_all if isinstance(e, dict) and str(e.get("quarter") or "").strip() == q_lbl]
+            sc, _ = _count_from_search_log(q_ents)
+        elif require_logs:
+            fails.append({"check": "Q15", "field": f"review_quarters[{q_lbl}].search_log", "sentence": "", "reason": f"복기 {q_lbl} 검색 기록 파일이 없어요"})
+            sc = 0
+        else:
+            sc = int(rq.get("search_count") or 0)
         if sc < 6:
-            fails.append({"check": "Q15", "field": f"review_quarters[{q_lbl}].search_count", "sentence": "", "reason": f"복기 {q_lbl} 검색 수가 {sc}번이에요(분기당 하한 6번 미달)"})
+            fails.append({"check": "Q15", "field": f"review_quarters[{q_lbl}].search_count", "sentence": "", "reason": f"복기 {q_lbl} 검색 기록 집계 수가 {sc}번이에요(분기당 하한 6번 미달)"})
     return fails
 
 
 def check_q16(q_doc):
-    """Q16 연결 (v2.4 개정): 베팅 해부는 베팅 연결 한 줄 + 베팅 장 공통 축 단어, 독립 해부는 3-10 갈래 무관 근거 + 최대 1편."""
+    """Q16 연결 (v2.4 개정 · 사용자 12/13 반영):
+    - 베팅 해부: 'ACTIVE 베팅과 이어지는 한 줄'(bet_link) + 베팅 장 공통 축 단어
+    - 독립 해부 (최대 1편):
+      1) 1차 자료 근거(이익을 움직이는 변수가 금리·신용·고용이 아니라는 공시·숫자: non_macro_primary_cite) **필수**
+      2) 갈래 민감도는 거부용(veto)만: 네 갈래 중 '-'가 하나라도 있으면 독립 해부 불가
+    """
     fails = []
     dissections = q_doc.get("dissections") or []
     indep_list = []
@@ -1428,14 +1505,21 @@ def check_q16(q_doc):
             indep_list.append(tk)
             ev = d.get("path_independent_evidence") or {}
             sens = ev.get("regimes") or {}
-            non_neg = sum(1 for reg in ("BASE", "PIVOT", "SLOWDOWN", "STRESS") if (sens.get(reg) or {}).get("sign") in ("+", "0"))
             has_primary = bool(str(ev.get("non_macro_primary_cite") or "").strip())
-            if non_neg < 3 and not has_primary:
+            neg_regs = [reg for reg in ("BASE", "PIVOT", "SLOWDOWN", "STRESS") if (sens.get(reg) or {}).get("sign") == "-"]
+            if not has_primary:
                 fails.append({
                     "check": "Q16",
-                    "field": f"dissections[{tk}].path_independent_evidence",
+                    "field": f"dissections[{tk}].path_independent_evidence.non_macro_primary_cite",
                     "sentence": "",
-                    "reason": f"독립 해부 {tk}에 갈래 무관 근거(4갈래 중 3개 이상 0/+ 또는 비거시 1차 자료)가 없어요",
+                    "reason": f"독립 해부 {tk}에 필수 1차 자료 근거(이익 변수가 금리·신용·고용이 아니라는 공시·숫자)가 없어요",
+                })
+            if neg_regs:
+                fails.append({
+                    "check": "Q16",
+                    "field": f"dissections[{tk}].path_independent_evidence.regimes",
+                    "sentence": "",
+                    "reason": f"독립 해부 {tk}의 10년 갈래 민감도에 '-'({', '.join(neg_regs)})가 있어 거부 기준에 걸렸어요(네 갈래 중 '-' 0개 필수)",
                 })
         else:
             bl = str(d.get("bet_link") or "").strip()

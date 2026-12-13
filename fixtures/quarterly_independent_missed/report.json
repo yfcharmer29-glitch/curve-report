@@ -1999,7 +1999,8 @@
     {
       "type": "path_chips",
       "dissection_ticker": "APEX",
-      "title": "네 갈래 민감도 (최근 3년 월별 · 4갈래 중 4개 0/+)",
+      "title": "네 갈래 민감도 · 4갈래 중 '-' 0개",
+      "period_label": "최근 10년 월별 · BAA10Y · 대칭 0bp · 표준오차 1배",
       "regimes": {
         "BASE": {
           "sign": "+",
