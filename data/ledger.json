@@ -1363,7 +1363,6 @@
       ],
       "invalidation_rule": "PANW 지지 박스($390) 2거래일 연속 종가 이탈 또는 핵심 보안주(PANW·FTNT·CRWD) 실적 추정치 하향 시 즉시 철회해요.",
       "linked_chart_ids": [
-        "ln_panw_box",
         "ln_mxcbhu1gov1",
         "ln_mxgi4jvozxo"
       ],
@@ -1613,9 +1612,7 @@
         }
       ],
       "invalidation_rule": "SMH가 $480 저항선을 거래량 동반 종가로 돌파 안착하면 대기 시나리오를 종료해요.",
-      "linked_chart_ids": [
-        "ln_smh_target"
-      ],
+      "linked_chart_ids": [],
       "status": "유지",
       "started_at": "2026-11-27",
       "asof": "2026-12-11",
@@ -1687,7 +1684,8 @@
       "scored": true,
       "easy_z": 0.41,
       "whipsaw_days": [],
-      "graded_by": "python"
+      "graded_by": "python",
+      "whipsaw_ok": false
     },
     {
       "id": "CL_20261211_01",
@@ -1707,7 +1705,8 @@
       "scored": true,
       "easy_z": 0.21,
       "whipsaw_days": [],
-      "graded_by": "python"
+      "graded_by": "python",
+      "whipsaw_ok": false
     },
     {
       "id": "CL_20261210_02",
@@ -1726,7 +1725,8 @@
       "ai_grade_before": "진행 중",
       "whipsaw_days": [],
       "graded_by": "python",
-      "easy_z": 1.4
+      "easy_z": 1.4,
+      "whipsaw_ok": false
     },
     {
       "id": "CL_20261210_01",
@@ -1746,7 +1746,8 @@
       "ai_grade_before": "진행 중",
       "whipsaw_days": [],
       "graded_by": "python",
-      "easy_z": 0.52
+      "easy_z": 0.52,
+      "whipsaw_ok": true
     },
     {
       "id": "CL_20261209_02",
@@ -1765,7 +1766,8 @@
       "ai_grade_before": "진행 중",
       "whipsaw_days": [],
       "graded_by": "python",
-      "easy_z": 0.98
+      "easy_z": 0.98,
+      "whipsaw_ok": false
     },
     {
       "id": "CL_20261209_01",
@@ -1785,7 +1787,8 @@
       "ai_grade_before": "진행 중",
       "whipsaw_days": [],
       "graded_by": "python",
-      "easy_z": 0.8
+      "easy_z": 0.8,
+      "whipsaw_ok": true
     },
     {
       "id": "CL_20261208_02",
@@ -1804,7 +1807,8 @@
       "ai_grade_before": "진행 중",
       "whipsaw_days": [],
       "graded_by": "python",
-      "easy_z": 0.44
+      "easy_z": 0.44,
+      "whipsaw_ok": false
     },
     {
       "id": "CL_20261208_01",
@@ -1823,7 +1827,8 @@
       "ai_grade_before": "진행 중",
       "whipsaw_days": [],
       "graded_by": "python",
-      "easy_z": 0.68
+      "easy_z": 0.68,
+      "whipsaw_ok": false
     },
     {
       "id": "CL_20261207_02",
@@ -1842,7 +1847,8 @@
       "ai_grade_before": "진행 중",
       "whipsaw_days": [],
       "graded_by": "python",
-      "easy_z": 2.37
+      "easy_z": 2.37,
+      "whipsaw_ok": false
     },
     {
       "id": "CL_20261207_01",
@@ -1861,7 +1867,8 @@
       "ai_grade_before": "진행 중",
       "whipsaw_days": [],
       "graded_by": "python",
-      "easy_z": 1.44
+      "easy_z": 1.44,
+      "whipsaw_ok": false
     },
     {
       "id": "CL_20261204_02",
@@ -1878,7 +1885,8 @@
       "grade_rule": "manual",
       "manual_reason": "두 선물의 상대 강도 주장이라 한 종목 종가로 못 재요",
       "prob": null,
-      "ai_grade": "진행 중"
+      "ai_grade": "진행 중",
+      "whipsaw_ok": false
     },
     {
       "id": "CL_20261204_01",
@@ -1898,7 +1906,8 @@
       "ai_grade_before": "진행 중",
       "whipsaw_days": [],
       "graded_by": "python",
-      "easy_z": 0.69
+      "easy_z": 0.69,
+      "whipsaw_ok": true
     },
     {
       "id": "CL_20261203_02",
@@ -1917,7 +1926,8 @@
       "ai_grade_before": "적중",
       "whipsaw_days": [],
       "graded_by": "python",
-      "easy_z": 0.0
+      "easy_z": 0.0,
+      "whipsaw_ok": false
     },
     {
       "id": "CL_20261203_01",
@@ -1936,7 +1946,8 @@
       "ai_grade_before": "진행 중",
       "whipsaw_days": [],
       "graded_by": "python",
-      "easy_z": 0.77
+      "easy_z": 0.77,
+      "whipsaw_ok": false
     },
     {
       "id": "CL_20261202_01",
@@ -1954,7 +1965,8 @@
       "scored": false,
       "manual_reason": "만기가 없고 낸 날 바로 채점돼 성적에서 빼요",
       "prob": null,
-      "ai_grade": "적중"
+      "ai_grade": "적중",
+      "whipsaw_ok": false
     },
     {
       "id": "CL_20261202_02",
@@ -1972,7 +1984,8 @@
       "scored": false,
       "manual_reason": "종목·기준가·만기가 없어 성적에서 빼요",
       "prob": null,
-      "ai_grade": "휩쏘 방어"
+      "ai_grade": "휩쏘 방어",
+      "whipsaw_ok": false
     },
     {
       "id": "CL_20261202_03",
@@ -1990,7 +2003,8 @@
       "scored": false,
       "manual_reason": "기준가·만기가 없어 성적에서 빼요",
       "prob": null,
-      "ai_grade": "틀림·철회"
+      "ai_grade": "틀림·철회",
+      "whipsaw_ok": false
     },
     {
       "id": "CL_20261202_04",
@@ -2010,7 +2024,8 @@
       "ai_grade_before": "적중",
       "whipsaw_days": [],
       "graded_by": "python",
-      "easy_z": 0.55
+      "easy_z": 0.55,
+      "whipsaw_ok": true
     }
   ],
   "scorecard": {

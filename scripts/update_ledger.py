@@ -125,7 +125,7 @@ def default_active_theses(asof: str):
                 {"ticker": "CRWD", "reason": "엔드포인트 보안 매출 성장 및 거래대금 최상위 주도"},
             ],
             "invalidation_rule": "PANW 사용자 지지 박스 하단을 2거래일 연속 종가 이탈하거나 차기 실적 이익 추정치가 하향 전환되면 즉시 철회해요.",
-            "linked_chart_ids": ["ln_panw_box"],
+            "linked_chart_ids": [],
             "status": "유지",
             "started_at": "2026-11-27",
             "asof": asof,
@@ -151,7 +151,7 @@ def default_active_theses(asof: str):
                 {"ticker": "STRL", "reason": "데이터센터 부지·전기 인프라 시공 동반 강세"},
             ],
             "invalidation_rule": "PWR가 200일선 논리 철회선 아래로 2거래일 연속 종가 이탈하거나 법안 시행 지연이 공시되면 즉시 철회해요.",
-            "linked_chart_ids": ["ln_pwr_inval"],
+            "linked_chart_ids": [],
             "status": "유지",
             "started_at": "2026-12-01",
             "asof": asof,
@@ -176,7 +176,7 @@ def default_active_theses(asof: str):
                 {"ticker": "SMH", "reason": "반등 저항 $480 돌파 여부가 반도체 재진입 판단 기준선"},
             ],
             "invalidation_rule": "SMH가 $480 돌파 목표선을 거래량 동반 종가로 돌파 안착하면 대기 시나리오를 종료하고 상승 추세로 전환해요.",
-            "linked_chart_ids": ["ln_smh_target"],
+            "linked_chart_ids": [],
             "status": "유지",
             "started_at": "2026-11-27",
             "asof": asof,
@@ -1058,8 +1058,8 @@ def run_simulation():
         sim_facts = {
             "market_date": "2026-12-04",
             "line_hits": [
-                {"line_id": "ln_panw_box", "ticker": "PANW", "role": "지지/방어 박스", "thesis_id": "TH_MAIN_CYBER", "box_state": "WHIPSAW_RECOVERED", "status": "휩쏘 방어 — 장중 하단 이탈 후 당일 종가 복귀"},
-                {"line_id": "ln_pwr_inval", "ticker": "PWR", "role": "논리 철회선", "thesis_id": "TH_SUB_POWER", "box_state": "INVALIDATED", "status": "이탈 확정 — 논리 철회선 연속 종가 이탈"},
+                {"line_id": "ln_mx8zh6algf8", "ticker": "PANW", "role": "지지/방어 박스", "thesis_id": "TH_MAIN_CYBER", "box_state": "WHIPSAW_RECOVERED", "status": "휩쏘 방어 — 장중 하단 이탈 후 당일 종가 복귀"},
+                {"line_id": "ln_sim_pwr_inval", "ticker": "PWR", "role": "논리 철회선", "thesis_id": "TH_SUB_POWER", "box_state": "INVALIDATED", "status": "이탈 확정 — 논리 철회선 연속 종가 이탈"},
             ],
         }
         sim_neon = {

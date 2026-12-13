@@ -208,6 +208,13 @@ def check_c3(facts, narr, terms):
 
 AMOUNT_RE = re.compile(r"\$\s?[\d,]+(?:\.\d+)?\s?[BMK](?![A-Za-z])|[\d,.]+\s?(?:억|조)\s?달러")
 STATUS_QUOTE_TMPL = r"['‘\"“]\s*(?:{})\s*['’\"”]"
+RETIRED_LEVEL_SPECS = [
+    ("SMH", ["SMH"], [r"(?<![\d.,])480(?:\.0+)?(?![\d])"]),
+    ("ES=F", ["ES=F", "S&P 500 선물", "S&P500 선물", "S&P 선물"], [r"(?<![\d.,])7,?450(?:\.0+)?(?![\d])"]),
+    ("PWR", ["PWR", "콴타"], [r"(?<![\d.,])641\.08(?![\d])"]),
+    ("PANW", ["PANW", "팔로알토", "팔로 알토"], [r"(?<![\d.,])398\.72(?![\d])", r"(?<![\d.,])421\.22(?![\d])"]),
+]
+RETIRED_LINE_WORDS = ("확인선", "관문", "박스", "선")
 
 
 def _word_re(w):
@@ -254,6 +261,16 @@ def check_c4(narr, terms):
                 if "거래대금" in cl and AMOUNT_RE.search(cl) and not any(y in cl for y in yard):
                     warns.append({"check": "C4", "kind": "yardstick", "field": field, "sentence": s,
                                   "reason": f"거래대금 금액에 잣대가 없어요: '{AMOUNT_RE.search(cl).group(0)}' → 평소 대비(vt_x30)·비중(vt_share_pct)으로"})
+                    break
+        if any(lw in s for lw in RETIRED_LINE_WORDS):
+            for rtk, rnames, rpats in RETIRED_LEVEL_SPECS:
+                tk_hit = any(
+                    (re.search(r"(?<![A-Za-z0-9=/])" + re.escape(rn) + r"(?![A-Za-z0-9=/])", s) if re.fullmatch(r"[A-Za-z0-9=/]+", rn) else (rn in s))
+                    for rn in rnames
+                )
+                if tk_hit and any(re.search(rp, s) for rp in rpats):
+                    warns.append({"check": "C4", "kind": "retired_level", "field": field, "sentence": s,
+                                  "reason": f"지운 시스템 기준선({rtk})을 '그어 둔 선'처럼 썼어요 → 새 주장·기준선 표현에 쓰지 않아요"})
                     break
     # ⑥ 주장 사슬 모양 (주장 한두 문장 → 자료 → 그림이 보여 주는 것)
     blocks = narr.get("story_blocks") or []
@@ -323,7 +340,8 @@ def style_summary(warns):
     for w in warns:
         by[w["kind"]] = by.get(w["kind"], 0) + 1
     names = {"machine": "도구 이름", "reader": "'사용자' 호칭", "ledger_verb": "장부 동사", "status_quote": "상태 이름 인용", "yardstick": "잣대 없는 금액", "delta": "어제 칸",
-             "long_para": "긴 문단", "caption": "설명 캡션", "visual_gap": "자료 없는 문단 줄", "claim": "주장 블록 없음", "quarterly_line": "분기 끝 채점 줄"}
+             "long_para": "긴 문단", "caption": "설명 캡션", "visual_gap": "자료 없는 문단 줄", "claim": "주장 블록 없음", "quarterly_line": "분기 끝 채점 줄",
+             "retired_level": "지운 시스템 선"}
     return " · ".join(f"{names.get(k, k)} {v}" for k, v in by.items()) or "없음"
 
 

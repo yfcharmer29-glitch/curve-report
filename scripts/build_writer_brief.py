@@ -484,6 +484,15 @@ def build_context(mode: str, asof: str = None):
             "lines": lines_doc.get("lines", []),
             "line_hits": line_hits,
         },
+        "retired_levels": {
+            "levels": [
+                {"ticker": "SMH", "level": 480},
+                {"ticker": "ES=F", "level": 7450},
+                {"ticker": "PWR", "level": 641.08},
+                {"ticker": "PANW", "level": [398.72, 421.22]},
+            ],
+            "note": "근거 없이 만들어진 시스템 기준선이라 지웠어요. 이 숫자를 '그어 둔 선'이라고 부르지 말고, 이 숫자로 새 주장을 만들지 않아요. 이미 낸 주장은 만기까지 채점만 해요.",
+        },
         "user_portfolio_context": pf_clean,
         "previous_report_full": prev_report,
     }

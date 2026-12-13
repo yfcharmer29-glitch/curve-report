@@ -138,7 +138,10 @@ def grade_claim(c, price_map, market_date, whipsaw_line_ids):
     end = min(exp, market_date)
     win = [b for b in _bars(price_map, t, end) if b["time"] > (made or "")]
     expired = market_date >= exp
-    whip_ok = bool(c.get("line_id")) and c.get("line_id") in whipsaw_line_ids
+    if c.get("whipsaw_ok") is not None:
+        whip_ok = bool(c["whipsaw_ok"])
+    else:
+        whip_ok = bool(c.get("line_id")) and c.get("line_id") in whipsaw_line_ids
     grade, gdate, ev, whips = OPEN, None, "", []
 
     if rule == "hold_until_expiry":
@@ -286,6 +289,7 @@ def ingest_and_grade(claims, incoming, price_map, market_date, lines_doc, made_d
             report["rejected"].append({"id": cid, "claim": raw.get("claim"), "reason": why, "asof": market_date})
             continue
         c["level"], c["prob"] = float(c["level"]), int(round(float(c["prob"])))
+        c["whipsaw_ok"] = bool(c.get("line_id")) and c.get("line_id") in whipsaw_ids
         c.update({"grade": OPEN, "grade_date": None, "evidence": "", "scored": True})
         if z:
             c["easy_z"] = z["z"]

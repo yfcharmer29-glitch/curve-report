@@ -2645,7 +2645,7 @@
       const desc = E.shapeDescription(l);
       const dateTag = l.created_at
         ? l.created_at
-        : (l.migrated ? '옛 이관 선' : (['es_key_top', 'ln_panw_box', 'ln_pwr_inval', 'ln_smh_target'].includes(l.id) ? '시나리오 기준선' : '내 작도'));
+        : (l.migrated ? '옛 이관 선' : '내 작도');
       return `<div class="wl ${l.id === selectedId ? 'is-sel' : ''}" data-id="${l.id}">
         <div class="wl-top">
           <input type="checkbox" class="wl-chk" data-chk="${esc(l.id)}" aria-label="선택">
