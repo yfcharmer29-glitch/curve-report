@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "updated_at": "2026-12-13T22:07:31.390Z",
-  "updated_by": "Windows PC",
-  "source": "yfcharmer29-glitch/curve-sync@f45b514",
+  "updated_at": "2026-12-13T23:35:33.900Z",
+  "updated_by": "claude-code · PRUNE 종목 선 10개 삭제(사용자 결정 12/14)",
+  "source": "yfcharmer29-glitch/curve-sync@0011063",
   "lines": [
     {
       "id": "ln_mx8zh6algf8",
@@ -24,7 +24,6 @@
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "지지/방어 박스",
-      "needs_review": true,
       "review": {
         "confidence": "high",
         "why": "메모 '돌파시 위든 아래든 크게 쏟음' → 방향 무관(수렴→발산)"
@@ -56,11 +55,16 @@
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "돌파 목표선",
-      "needs_review": true,
       "review": {
         "confidence": "high",
         "why": "메모: 사이버보안 삼각수렴선 돌파시 위든 아래든 쏟"
-      }
+      },
+      "group_id": "grp_mxmess86257",
+      "group_kind": "converge",
+      "group_view": "any",
+      "group_name": "PANW 수렴",
+      "local_modified_at": "2026-12-13T22:22:20.646Z",
+      "_dirty_local": true
     },
     {
       "id": "ln_mx8zvyqarmn",
@@ -86,11 +90,16 @@
       "exit": true,
       "confirm_days": 2,
       "legacy_role": "논리 철회선",
-      "needs_review": true,
       "review": {
         "confidence": "high",
         "why": "메모: panw 삼각수렴 하단 선"
-      }
+      },
+      "group_id": "grp_mxmess86257",
+      "group_kind": "converge",
+      "group_view": "any",
+      "group_name": "PANW 수렴",
+      "local_modified_at": "2026-12-13T22:22:20.646Z",
+      "_dirty_local": true
     },
     {
       "id": "ln_mx904hmx6tv",
@@ -116,7 +125,6 @@
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "돌파 목표선",
-      "needs_review": true,
       "review": {
         "confidence": "high",
         "why": "메모: GEV 2차 저항선"
@@ -146,7 +154,6 @@
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "돌파 목표선",
-      "needs_review": true,
       "review": {
         "confidence": "high",
         "why": "메모: GEV 1차 저항선"
@@ -177,7 +184,6 @@
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "breakout",
-      "needs_review": true,
       "review": {
         "confidence": "high",
         "why": "메모: 하락 저항선"
@@ -210,7 +216,6 @@
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "돌파 목표선",
-      "needs_review": true,
       "review": {
         "confidence": "low",
         "why": "메모 없음 — 채널"
@@ -232,7 +237,6 @@
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "가설검증",
-      "needs_review": true,
       "review": {
         "confidence": "high",
         "why": "메모: 전고점 수평선"
@@ -262,11 +266,16 @@
       "exit": true,
       "confirm_days": 2,
       "legacy_role": "논리 철회선",
-      "needs_review": true,
       "review": {
         "confidence": "high",
         "why": "메모: 금리 하락 저항선"
-      }
+      },
+      "group_id": "grp_mxmesksceaq",
+      "group_kind": "converge",
+      "group_view": "neutral",
+      "group_name": "US02Y 수렴",
+      "local_modified_at": "2026-12-13T22:22:11.005Z",
+      "_dirty_local": true
     },
     {
       "id": "ln_mx97cbzgxyx",
@@ -292,11 +301,16 @@
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "돌파 목표선",
-      "needs_review": true,
       "review": {
         "confidence": "high",
         "why": "메모: 금리 상승지지선"
-      }
+      },
+      "group_id": "grp_mxmesksceaq",
+      "group_kind": "converge",
+      "group_view": "neutral",
+      "group_name": "US02Y 수렴",
+      "local_modified_at": "2026-12-13T22:22:11.005Z",
+      "_dirty_local": true
     },
     {
       "id": "ln_mx9f87eybaj",
@@ -314,7 +328,6 @@
       "exit": true,
       "confirm_days": 2,
       "legacy_role": "논리 철회선",
-      "needs_review": true,
       "review": {
         "confidence": "low",
         "why": "메모 없음. 옛 역할 '논리 철회선' → 철회선으로 제안"
@@ -344,7 +357,6 @@
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "돌파 목표선",
-      "needs_review": true,
       "review": {
         "confidence": "high",
         "why": "메모: 하락 저항선"
@@ -410,7 +422,6 @@
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "돌파 목표선",
-      "needs_review": true,
       "review": {
         "confidence": "low",
         "why": "메모 없음 — 채널"
@@ -443,7 +454,6 @@
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "지지/방어 박스",
-      "needs_review": true,
       "review": {
         "confidence": "low",
         "why": "CRWV는 숏 관찰 종목이라 숏 제안(아래로 깨면 관점 쪽)"
@@ -473,7 +483,6 @@
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "돌파 목표선",
-      "needs_review": true,
       "review": {
         "confidence": "high",
         "why": "메모 없음 · 옛 역할 '돌파 목표선' — 지표라 방향만 봐요"
@@ -503,11 +512,16 @@
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "돌파 목표선",
-      "needs_review": true,
       "review": {
         "confidence": "high",
         "why": "메모 없음 · 옛 역할 '돌파 목표선' — 지표라 방향만 봐요"
-      }
+      },
+      "group_id": "grp_mxmesqm1vkw",
+      "group_kind": "converge",
+      "group_view": "neutral",
+      "group_name": "WTICOUSD 수렴",
+      "local_modified_at": "2026-12-13T22:22:18.553Z",
+      "_dirty_local": true
     },
     {
       "id": "ln_mx9fw0am023",
@@ -533,161 +547,16 @@
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "돌파 목표선",
-      "needs_review": true,
       "review": {
         "confidence": "high",
         "why": "메모 없음 · 옛 역할 '돌파 목표선' — 지표라 방향만 봐요"
-      }
-    },
-    {
-      "id": "ln_mx9fxbyvbey",
-      "created_at": "2026-12-04",
-      "role": "돌파 목표선",
-      "thesis_id": "",
-      "note": "하락 추세선",
-      "whipsaw_rule": "돌파시 하락 끝",
-      "ticker": "LEN",
-      "type": "ray",
-      "p1": {
-        "time": "2025-09-05",
-        "price": 144.24
       },
-      "p2": {
-        "time": "2026-02-18",
-        "price": 123.14
-      },
-      "extend": true,
-      "color": "#2f7de1",
-      "shape": "line",
-      "view": "long",
-      "exit": false,
-      "confirm_days": 2,
-      "legacy_role": "돌파 목표선",
-      "needs_review": true,
-      "review": {
-        "confidence": "high",
-        "why": "메모: 하락 추세선"
-      }
-    },
-    {
-      "id": "ln_mx9fxy9xwc3",
-      "created_at": "2026-12-04",
-      "role": "돌파 목표선",
-      "thesis_id": "",
-      "note": "삼각수렴 저항선",
-      "whipsaw_rule": "",
-      "ticker": "SOFI",
-      "type": "ray",
-      "p1": {
-        "time": "2025-11-12",
-        "price": 32.73
-      },
-      "p2": {
-        "time": "2026-11-04",
-        "price": 17.38
-      },
-      "extend": true,
-      "color": "#2f7de1",
-      "shape": "line",
-      "view": "long",
-      "exit": false,
-      "confirm_days": 2,
-      "legacy_role": "돌파 목표선",
-      "needs_review": true,
-      "review": {
-        "confidence": "high",
-        "why": "메모: 삼각수렴 저항선"
-      }
-    },
-    {
-      "id": "ln_mx9fyj5jppt",
-      "created_at": "2026-12-04",
-      "role": "지지/방어 박스",
-      "thesis_id": "",
-      "note": "삼각수렴 지지선",
-      "whipsaw_rule": "",
-      "ticker": "SOFI",
-      "type": "ray",
-      "p1": {
-        "time": "2025-04-07",
-        "price": 8.74
-      },
-      "p2": {
-        "time": "2026-11-27",
-        "price": 12.35
-      },
-      "extend": true,
-      "color": "#2f7de1",
-      "shape": "line",
-      "view": "long",
-      "exit": false,
-      "confirm_days": 2,
-      "legacy_role": "지지/방어 박스",
-      "needs_review": true,
-      "review": {
-        "confidence": "high",
-        "why": "메모: 삼각수렴 지지선"
-      }
-    },
-    {
-      "id": "ln_mx9fzlaeajf",
-      "created_at": "2026-12-04",
-      "role": "지지/방어 박스",
-      "thesis_id": "",
-      "note": "",
-      "whipsaw_rule": "",
-      "ticker": "AFRM",
-      "type": "ray",
-      "p1": {
-        "time": "2025-04-04",
-        "price": 30.9
-      },
-      "p2": {
-        "time": "2026-03-30",
-        "price": 42.41
-      },
-      "extend": true,
-      "color": "#2f7de1",
-      "shape": "line",
-      "view": "long",
-      "exit": false,
-      "confirm_days": 2,
-      "legacy_role": "지지/방어 박스",
-      "needs_review": true,
-      "review": {
-        "confidence": "low",
-        "why": "메모 없음 · 옛 역할 '지지/방어 박스'"
-      }
-    },
-    {
-      "id": "ln_mx9g0f7xmyt",
-      "created_at": "2026-12-04",
-      "role": "돌파 목표선",
-      "thesis_id": "",
-      "note": "",
-      "whipsaw_rule": "",
-      "ticker": "AFRM",
-      "type": "ray",
-      "p1": {
-        "time": "2025-08-29",
-        "price": 100
-      },
-      "p2": {
-        "time": "2026-10-14",
-        "price": 81.5
-      },
-      "extend": true,
-      "color": "#2f7de1",
-      "shape": "line",
-      "view": "long",
-      "exit": false,
-      "confirm_days": 2,
-      "legacy_role": "돌파 목표선",
-      "needs_review": true,
-      "review": {
-        "confidence": "low",
-        "why": "메모 없음 · 옛 역할 '돌파 목표선'"
-      }
+      "group_id": "grp_mxmesqm1vkw",
+      "group_kind": "converge",
+      "group_view": "neutral",
+      "group_name": "WTICOUSD 수렴",
+      "local_modified_at": "2026-12-13T22:22:18.553Z",
+      "_dirty_local": true
     },
     {
       "id": "ln_mx9g1dgo5nw",
@@ -716,159 +585,9 @@
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "지지/방어 박스",
-      "needs_review": true,
       "review": {
         "confidence": "high",
         "why": "채널 · 하락 채널"
-      }
-    },
-    {
-      "id": "ln_mx9g30x47ev",
-      "created_at": "2026-12-04",
-      "role": "돌파 목표선",
-      "thesis_id": "",
-      "note": "하락 횡보 채널",
-      "whipsaw_rule": "",
-      "ticker": "PHM",
-      "type": "channel",
-      "p1": {
-        "time": "2025-06-23",
-        "price": 149.61
-      },
-      "p2": {
-        "time": "2026-11-05",
-        "price": 139.87
-      },
-      "offset": -36.37,
-      "ratio": 0.758333,
-      "logScale": true,
-      "extend": true,
-      "color": "#2f7de1",
-      "shape": "channel",
-      "view": "long",
-      "exit": false,
-      "confirm_days": 2,
-      "legacy_role": "돌파 목표선",
-      "needs_review": true,
-      "review": {
-        "confidence": "high",
-        "why": "채널 · 하락 횡보 채널"
-      }
-    },
-    {
-      "id": "ln_mx9g4txabn5",
-      "created_at": "2026-12-04",
-      "role": "돌파 목표선",
-      "thesis_id": "",
-      "note": "",
-      "whipsaw_rule": "",
-      "ticker": "ADI",
-      "type": "ray",
-      "p1": {
-        "time": "2026-10-29",
-        "price": 433.39
-      },
-      "p2": {
-        "time": "2026-11-13",
-        "price": 410.09
-      },
-      "extend": true,
-      "color": "#2f7de1",
-      "shape": "line",
-      "view": "long",
-      "exit": false,
-      "confirm_days": 2,
-      "legacy_role": "돌파 목표선",
-      "needs_review": true,
-      "review": {
-        "confidence": "low",
-        "why": "메모 없음 · 옛 역할 '돌파 목표선'"
-      }
-    },
-    {
-      "id": "ln_mx9g6tuxnpc",
-      "created_at": "2026-12-04",
-      "role": "돌파 목표선",
-      "thesis_id": "",
-      "note": "",
-      "whipsaw_rule": "",
-      "ticker": "MTZ",
-      "type": "ray",
-      "p1": {
-        "time": "2026-06-30",
-        "price": 429.68
-      },
-      "p2": {
-        "time": "2026-11-12",
-        "price": 190.63
-      },
-      "extend": true,
-      "color": "#2f7de1",
-      "shape": "line",
-      "view": "long",
-      "exit": false,
-      "confirm_days": 2,
-      "legacy_role": "돌파 목표선",
-      "needs_review": true,
-      "review": {
-        "confidence": "low",
-        "why": "메모 없음 · 옛 역할 '돌파 목표선'"
-      }
-    },
-    {
-      "id": "ln_mx9g79gx9et",
-      "created_at": "2026-12-04",
-      "role": "돌파 목표선",
-      "thesis_id": "",
-      "note": "하락 저항선",
-      "whipsaw_rule": "",
-      "ticker": "HUBB",
-      "type": "ray",
-      "p1": {
-        "time": "2026-04-23",
-        "price": 565.5
-      },
-      "p2": {
-        "time": "2026-10-06",
-        "price": 492.63
-      },
-      "extend": true,
-      "color": "#2f7de1",
-      "shape": "line",
-      "view": "long",
-      "exit": false,
-      "confirm_days": 2,
-      "legacy_role": "돌파 목표선",
-      "needs_review": true,
-      "review": {
-        "confidence": "high",
-        "why": "메모: 하락 저항선"
-      }
-    },
-    {
-      "id": "ln_mxagvislfst",
-      "created_at": "2026-12-05",
-      "role": "지지/방어 박스",
-      "thesis_id": "",
-      "note": "매물대",
-      "whipsaw_rule": "박스 하단 장중 이탈 후 당일 또는 1거래일 내 복귀 시 휩쏘(매물 소화)로 유지, 2거래일 연속 종가 이탈 시 논리 철회",
-      "ticker": "POWL",
-      "type": "zone",
-      "t1": "2026-01-14",
-      "t2": "2028-01-06",
-      "top": 187.67,
-      "bottom": 159,
-      "extend": true,
-      "color": "#9A6B2F",
-      "shape": "box",
-      "view": "long",
-      "exit": false,
-      "confirm_days": 2,
-      "legacy_role": "지지/방어 박스",
-      "needs_review": true,
-      "review": {
-        "confidence": "high",
-        "why": "박스 · 매물대"
       }
     },
     {
@@ -895,7 +614,6 @@
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "지지/방어 박스",
-      "needs_review": true,
       "review": {
         "confidence": "high",
         "why": "메모: 상승 추세선"
@@ -956,7 +674,6 @@
       "exit": true,
       "confirm_days": 2,
       "legacy_role": "invalidation",
-      "needs_review": true,
       "review": {
         "confidence": "high",
         "why": "메모: 장기 상승 추세선. 6개월간 이어진 상승 랠"
@@ -979,7 +696,6 @@
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "resistance",
-      "needs_review": true,
       "review": {
         "confidence": "high",
         "why": "메모: 전고점 저항선. 개별종목 호재나 섹터의 밸류"
@@ -1036,7 +752,6 @@
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "breakout",
-      "needs_review": true,
       "review": {
         "confidence": "high",
         "why": "메모: 상장 공모가. 이 선을 기준으로 당분간 강세"
@@ -1070,7 +785,6 @@
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "support",
-      "needs_review": true,
       "review": {
         "confidence": "high",
         "why": "채널 · 하락채널"
@@ -1106,7 +820,6 @@
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "support",
-      "needs_review": true,
       "review": {
         "confidence": "high",
         "why": "채널 · 상승채널. 채널 하단 부근에서 매수시"
@@ -1167,7 +880,6 @@
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "convergence",
-      "needs_review": true,
       "review": {
         "confidence": "low",
         "why": "메모 없음. 옛 역할 '수렴' → 박스 제안. 위든 아래든이면 '방향 무관'"
@@ -1190,7 +902,6 @@
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "resistance",
-      "needs_review": true,
       "review": {
         "confidence": "high",
         "why": "메모: 전고점 저항선."
@@ -1255,7 +966,6 @@
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "support",
-      "needs_review": true,
       "review": {
         "confidence": "high",
         "why": "메모: 2개월 하락 추세선"
@@ -1320,7 +1030,6 @@
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "resistance",
-      "needs_review": true,
       "review": {
         "confidence": "high",
         "why": "메모: 하락 추세선. 4차 돌파 시도 시에는 돌파할"
@@ -1351,13 +1060,16 @@
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "support",
-      "needs_review": true,
       "review": {
         "confidence": "high",
         "why": "메모: 저항선이 4차에 뚫려 지지선으로 바뀜. 단기"
       },
-      "local_modified_at": "2026-12-13T22:06:00.101Z",
-      "_dirty_local": true
+      "local_modified_at": "2026-12-13T22:22:03.124Z",
+      "_dirty_local": true,
+      "group_id": "grp_mxmesepfm2w",
+      "group_kind": "converge",
+      "group_view": "any",
+      "group_name": "CRWD 수렴"
     },
     {
       "id": "ln_mxfupg05u80",
@@ -1384,7 +1096,6 @@
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "resistance",
-      "needs_review": true,
       "review": {
         "confidence": "high",
         "why": "메모: 이 선을 뚫기 전까지 하락추세로 간주"
@@ -1415,11 +1126,16 @@
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "support",
-      "needs_review": true,
       "review": {
         "confidence": "high",
         "why": "메모: 1년 동안 이어진 상승 추세 지지선"
-      }
+      },
+      "group_id": "grp_mxmesirb8k6",
+      "group_kind": "converge",
+      "group_view": "any",
+      "group_name": "TXN 수렴",
+      "local_modified_at": "2026-12-13T22:22:08.375Z",
+      "_dirty_local": true
     },
     {
       "id": "ln_mxfut209dh4",
@@ -1446,11 +1162,16 @@
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "convergence",
-      "needs_review": true,
       "review": {
         "confidence": "high",
         "why": "메모: 삼각수렴 상단 저항선"
-      }
+      },
+      "group_id": "grp_mxmesirb8k6",
+      "group_kind": "converge",
+      "group_view": "any",
+      "group_name": "TXN 수렴",
+      "local_modified_at": "2026-12-13T22:22:08.375Z",
+      "_dirty_local": true
     },
     {
       "id": "ln_mxgi4jvozxo",
@@ -1481,7 +1202,6 @@
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "target",
-      "needs_review": true,
       "review": {
         "confidence": "high",
         "why": "피보나치 확장 목표"
@@ -1511,15 +1231,16 @@
       "logScale": true,
       "extend": true,
       "shape": "channel",
-      "view": "long",
+      "view": "short",
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "support",
-      "needs_review": true,
       "review": {
         "confidence": "low",
         "why": "메모 없음 — 채널"
-      }
+      },
+      "local_modified_at": "2026-12-13T22:22:48.222Z",
+      "_dirty_local": true
     },
     {
       "id": "ln_mxhe9iihnkg",
@@ -1538,7 +1259,6 @@
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "support",
-      "needs_review": true,
       "review": {
         "confidence": "high",
         "why": "메모: 쌍바닥 넥라인"
@@ -1569,13 +1289,16 @@
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "convergence",
-      "needs_review": true,
       "review": {
         "confidence": "high",
         "why": "메모: 어센딩 트라이앵글 하단 지지선"
       },
-      "local_modified_at": "2026-12-13T22:06:38.612Z",
-      "_dirty_local": true
+      "local_modified_at": "2026-12-13T22:22:19.919Z",
+      "_dirty_local": true,
+      "group_id": "grp_mxmesrnzbgm",
+      "group_kind": "converge",
+      "group_view": "any",
+      "group_name": "APP 수렴"
     },
     {
       "id": "ln_mxhjyrrja8b",
@@ -1602,13 +1325,16 @@
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "breakout",
-      "needs_review": true,
       "review": {
         "confidence": "high",
         "why": "메모: 어센딩 트라이앵글 상단지지선. 뚫으면 위로 "
       },
-      "local_modified_at": "2026-12-13T22:06:31.539Z",
-      "_dirty_local": true
+      "local_modified_at": "2026-12-13T22:22:19.919Z",
+      "_dirty_local": true,
+      "group_id": "grp_mxmesrnzbgm",
+      "group_kind": "converge",
+      "group_view": "any",
+      "group_name": "APP 수렴"
     },
     {
       "id": "ln_mxhk0m71y9d",
@@ -1639,7 +1365,6 @@
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "target",
-      "needs_review": true,
       "review": {
         "confidence": "high",
         "why": "피보나치 확장 목표"
@@ -1675,7 +1400,6 @@
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "convergence",
-      "needs_review": true,
       "review": {
         "confidence": "low",
         "why": "삼각수렴. 방향 무관(발산)으로 제안 — 위로 뚫는 쪽만 보시면 '롱'"
@@ -1712,7 +1436,6 @@
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "target",
-      "needs_review": true,
       "review": {
         "confidence": "high",
         "why": "피보나치 확장 목표"
@@ -1748,7 +1471,6 @@
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "convergence",
-      "needs_review": true,
       "review": {
         "confidence": "low",
         "why": "삼각수렴. 방향 무관(발산)으로 제안 — 위로 뚫는 쪽만 보시면 '롱'"
@@ -1783,7 +1505,6 @@
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "target",
-      "needs_review": true,
       "review": {
         "confidence": "high",
         "why": "피보나치 확장 목표"
@@ -1818,7 +1539,6 @@
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "target",
-      "needs_review": true,
       "review": {
         "confidence": "high",
         "why": "피보나치 확장 목표"
@@ -1849,13 +1569,16 @@
       "exit": false,
       "confirm_days": 2,
       "legacy_role": "support",
-      "needs_review": true,
       "review": {
         "confidence": "high",
         "why": "메모: 하단지지선. 뚫리면 추세 의심"
       },
-      "local_modified_at": "2026-12-13T22:05:50.359Z",
-      "_dirty_local": true
+      "local_modified_at": "2026-12-13T22:22:03.124Z",
+      "_dirty_local": true,
+      "group_id": "grp_mxmesepfm2w",
+      "group_kind": "converge",
+      "group_view": "any",
+      "group_name": "CRWD 수렴"
     },
     {
       "id": "ln_mxhlh1nj0hw",
@@ -1905,7 +1628,6 @@
       "exit": true,
       "confirm_days": 2,
       "legacy_role": "invalidation",
-      "needs_review": true,
       "review": {
         "confidence": "high",
         "why": "메모: 손절선"
