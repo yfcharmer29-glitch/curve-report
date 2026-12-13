@@ -323,7 +323,7 @@ def style_summary(warns):
     for w in warns:
         by[w["kind"]] = by.get(w["kind"], 0) + 1
     names = {"machine": "도구 이름", "reader": "'사용자' 호칭", "ledger_verb": "장부 동사", "status_quote": "상태 이름 인용", "yardstick": "잣대 없는 금액", "delta": "어제 칸",
-             "long_para": "긴 문단", "caption": "설명 캡션", "visual_gap": "자료 없는 문단 줄", "claim": "주장 블록 없음"}
+             "long_para": "긴 문단", "caption": "설명 캡션", "visual_gap": "자료 없는 문단 줄", "claim": "주장 블록 없음", "quarterly_line": "분기 끝 채점 줄"}
     return " · ".join(f"{names.get(k, k)} {v}" for k, v in by.items()) or "없음"
 
 
@@ -528,8 +528,10 @@ def main():
     ap.add_argument("--archive-dry-run", action="store_true", help="보관된 데일리 리포트 전부를 검사해 표로만 보여 줌 (파일 변경 없음)")
     ap.add_argument("--facts", default=None, help="검사할 facts.json 경로 직접 지정 (기본: data/facts.json)")
     ap.add_argument("--dry-run", action="store_true", help="data/checks.json을 쓰지 않고 검사 결과만 출력")
-    ap.add_argument("--weekly", default=None, help="주간 리포트 JSON 경로 — 사각지대 표(missed_table) 완성도를 경고 전용으로 검사해요")
+    ap.add_argument("--writer-context", default=None, help="독립 판단 검사할 writer_context JSON 경로 (미지정 시 data/writer_context.json 확인)")
+    ap.add_argument("--weekly", default=None, help="주간 리포트 JSON 경로 — 사각지대 표(missed_table) 완성도 및 분기 연동을 검사해요")
     ap.add_argument("--weekly-facts", default=None, help="주간 facts_<asof>.json 경로 (장부 초안 행 수 대조용)")
+    ap.add_argument("--weekly-review", default=None, help="주간 분기 확률 재채점 JSON 경로 (미지정 시 data/weekly/quarterly_review_<asof>.json)")
     args = ap.parse_args()
     if args.weekly:
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -545,6 +547,36 @@ def main():
                 print(f"  [{w['code']}] {w['message']}")
         else:
             print(f"WEEKLY BLINDSPOT PASS (checked_rows={res.get('checked_rows', 0)} · 경고 0건)")
+
+        # 주간 독립 판단 입력 검사 (writer_context_<asof>.json 존재 시)
+        w_asof = str((w_doc or {}).get("asof") or "")[:10]
+        w_ctx_path = args.writer_context or (os.path.join(DATA_DIR, "weekly", f"writer_context_{w_asof}.json") if w_asof else None)
+        if w_ctx_path and os.path.exists(w_ctx_path):
+            indep_fails = check_writer_independence(w_ctx_path)
+            if indep_fails:
+                for x in indep_fails:
+                    print(f"  [Q_INDEP] {x['field']}: {x['reason']}", file=sys.stderr)
+                sys.exit(1)
+            print(f"WEEKLY WRITER INDEPENDENCE PASS ({os.path.basename(w_ctx_path)} · 분기 파일 0건)")
+
+        # 주간 분기 연동 하드 검사 (±10%p 제한 · 만기 EVENT 1차 출처 채점 · 합리화 경보 의무)
+        ap_live = load_json(os.path.join(DATA_DIR, "quarterly", "active_playbook.json"), None)
+        if isinstance(ap_live, dict) and ap_live.get("enabled") is True and ap_live.get("quarter"):
+            w_rev_path = args.weekly_review or (os.path.join(DATA_DIR, "weekly", f"quarterly_review_{w_asof}.json") if w_asof else None)
+            if w_rev_path and os.path.exists(w_rev_path):
+                import quarterly_engine as qe
+                q_doc = load_json(os.path.join(DATA_DIR, "quarterly", f"{ap_live['quarter']}.json"), None)
+                w_rev = load_json(w_rev_path, {})
+                ledger_doc = load_json(os.path.join(DATA_DIR, "ledger.json"), {})
+                ok_w, errs_w, _ = qe.apply_weekly_quarterly_update(
+                    q_doc, ap_live, w_rev, w_asof, ledger_claims=ledger_doc.get("claims"), dry_run=True
+                )
+                if not ok_w:
+                    print(f"WEEKLY QUARTERLY FAIL ({len(errs_w)}건):")
+                    for e in errs_w:
+                        print(f"  [Q_WEEKLY] {e}")
+                    sys.exit(1)
+                print(f"WEEKLY QUARTERLY PASS ({w_asof} · ±10%p·EVENT·합리화 경보 의무 통과)")
         return
     terms = load_json(TERMS_PATH, {})
     if args.archive_dry_run:
@@ -555,7 +587,15 @@ def main():
     narr = load_json(narr_path, {})
     md = facts.get("market_date")
     fails = run_checks(facts, narr, terms, md)
+    ctx_path = args.writer_context or os.path.join(DATA_DIR, "writer_context.json")
+    if os.path.exists(ctx_path):
+        fails.extend(check_writer_independence(ctx_path))
     style = run_style(narr, terms)
+    ap_live = load_json(os.path.join(DATA_DIR, "quarterly", "active_playbook.json"), None)
+    if isinstance(ap_live, dict) and ap_live.get("enabled") is True:
+        q_line_warn = check_daily_quarterly_line_warning(ap_live, narr, md)
+        if q_line_warn:
+            style.append(q_line_warn)
     bundle = _bundle() if os.path.exists(BUNDLE_PATH) else {}
     freshness_warns = check_score_freshness(facts, bundle=bundle, market_date=md, max_trading_days=SCORE_STALE_MAX_TRADING_DAYS)
     doc = {
@@ -591,6 +631,86 @@ def main():
             print(f"  [{x['check']}] {x['field']}: {x['reason']}" + (f" — \"{x['sentence'][:140]}\"" if x["sentence"] else ""))
         sys.exit(1)
     print(f"CHECKS PASS ({md}): C1·C2·C3 모두 통과 (점수 신선도 경고 {len(freshness_warns)}건)")
+
+
+FORBIDDEN_QUARTERLY_CTX_KEYS = {
+    "active_playbook",
+    "playbooks",
+    "playbooks_state",
+    "initial_probabilities",
+    "current_probabilities",
+    "lock_sha256",
+    "visual_snapshot",
+    "quarterly_registry",
+    "quarterly_facts",
+    "premise_check",
+    "premise_check_reason",
+    "premise_check_asof",
+    "rationalization_alert",
+    "activation_trigger",
+    "kill_switch",
+}
+
+
+def check_writer_independence(writer_context_path: str) -> list:
+    """새 검사(Q_INDEP): 데일리·주간 글쓴이(독립 판단 단계) 입력에 분기 JSON·갈래·확률이 들어가면 실패."""
+    ctx = load_json(writer_context_path, None)
+    if not isinstance(ctx, dict):
+        return []
+    fails = []
+
+    def _walk(node, path):
+        if isinstance(node, dict):
+            for k, v in node.items():
+                p = f"{path}.{k}" if path else k
+                if k in FORBIDDEN_QUARTERLY_CTX_KEYS:
+                    fails.append({
+                        "check": "Q_INDEP",
+                        "field": p,
+                        "sentence": "",
+                        "reason": f"독립 판단 입력({os.path.basename(writer_context_path)})에 분기 전용 키 '{k}'가 들어 있어요",
+                    })
+                _walk(v, p)
+        elif isinstance(node, list):
+            for i, v in enumerate(node):
+                _walk(v, f"{path}[{i}]")
+
+    _walk(ctx, "")
+    return fails
+
+
+def check_daily_quarterly_line_warning(ap_live: dict, narr: dict, market_date: str):
+    """분기 연동이 켜졌을 때 데일리 끝 채점 한 줄(지지/반박/중립 + 숫자 1개) 누락·숫자 없음 경고 (발행 차단 안 함)."""
+    q_line = None
+    if isinstance(narr, dict) and isinstance(narr.get("quarterly_line"), dict):
+        q_line = narr.get("quarterly_line")
+    elif isinstance(ap_live, dict) and isinstance(ap_live.get("daily_score_line"), dict):
+        dl = ap_live["daily_score_line"]
+        if not market_date or str(dl.get("asof") or "")[:10] == str(market_date)[:10]:
+            q_line = dl
+    if not q_line and market_date:
+        arc = load_json(os.path.join(DATA_DIR, "daily", f"{str(market_date)[:10]}.json"), None)
+        if isinstance(arc, dict) and isinstance(arc.get("quarterly_daily_line"), dict):
+            q_line = arc.get("quarterly_daily_line")
+
+    line_txt = str((q_line or {}).get("line") or "").strip()
+    if not line_txt:
+        return {
+            "check": "C4",
+            "kind": "quarterly_line",
+            "field": "daily_score_line",
+            "sentence": "",
+            "reason": "분기 연동 중인데 데일리 끝 채점 한 줄('지지/반박/중립 + 근거 숫자 1개')이 아직 없어요 (경고 전용)",
+        }
+    if not re.search(r"\d", line_txt):
+        return {
+            "check": "C4",
+            "kind": "quarterly_line",
+            "field": "daily_score_line",
+            "sentence": line_txt,
+            "reason": "데일리 끝 채점 한 줄에 근거 숫자 1개가 빠져 있어요 (경고 전용)",
+        }
+    return None
 
 
 if __name__ == "__main__":

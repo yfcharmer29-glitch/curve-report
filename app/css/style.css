@@ -1661,6 +1661,20 @@ body.tv-focus .tv-stage .chart-wrap { min-height: 0 !important; }
 .qbadge-warn { color: var(--warn-dot); font-weight: 600; }
 .qbadge-sep { color: var(--caption); }
 
+.q-daily-score-line {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin: 14px 0 6px; padding: 10px 14px;
+  background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent);
+  border-radius: var(--radius); font-size: 13.5px; line-height: 1.5;
+}
+.q-sl-up { border-color: var(--up); color: var(--up); font-weight: 600; }
+.q-sl-down { border-color: var(--down); color: var(--down); font-weight: 600; }
+.q-sup-card {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+  padding: 10px 12px; margin-bottom: 8px;
+}
+.q-sup-hd { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
 .q-draft-chip { background: #F5EFE6; border-color: #E2D4BE; color: #7C531E; font-weight: 600; }
 [data-theme="dark"] .q-draft-chip { background: #2A2319; border-color: #463722; color: #D9B077; }
 

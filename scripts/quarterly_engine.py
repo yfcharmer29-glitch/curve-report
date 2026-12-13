@@ -140,7 +140,7 @@ def init_active_playbook(q_doc: dict, enabled: bool = False) -> dict:
             active_id = max(cands, key=lambda x: (probs.get(x, 0), TIE_PRIORITY.get(x, 0)))
             states[active_id] = "ACTIVE"
     pub = meta.get("published_at")
-    init_date = pub or meta.get("draft_asof") or dt.date.today().isoformat()
+    init_date = str(pub)[:10] if pub else (meta.get("draft_asof") or dt.date.today().isoformat())
     return {
         "enabled": bool(enabled),
         "quarter": meta.get("quarter"),
@@ -166,6 +166,25 @@ def init_active_playbook(q_doc: dict, enabled: bool = False) -> dict:
         },
         "last_evaluated": None,
     }
+
+
+def _get_active_basket_tickers(q_doc: dict, active_id: str) -> list:
+    """ACTIVE 플레이북의 바구니 종목 목록을 가져와요 (v2.3 long_axes 우선, v2.4 header.bet_basket 폴백)."""
+    pbs = q_doc.get("playbooks") or []
+    active_pb = next((p for p in pbs if p.get("id") == active_id), None)
+    basket_tks = []
+    for ax in ((active_pb or {}).get("long_axes") or []):
+        for tk in (ax.get("basket") or []):
+            if tk not in basket_tks:
+                basket_tks.append(tk)
+    if not basket_tks:
+        hdr = q_doc.get("header") or {}
+        hdr_active = hdr.get("active_playbook") or "BASE"
+        if (not active_id) or (active_id == hdr_active):
+            for tk in (hdr.get("bet_basket") or []):
+                if tk not in basket_tks:
+                    basket_tks.append(tk)
+    return basket_tks
 
 
 def _build_axis_baskets(q_doc: dict) -> dict:
@@ -823,7 +842,8 @@ def evaluate_condition(cond: dict, price_map: dict, fred_map: dict, axis_baskets
 
     series = _resolve_series(target, price_map, fred_map, axis_baskets, cutoff, published_at=published_at)
     if published_at:
-        series_win = [(d, v) for d, v in series if d > published_at]
+        pub_s = str(published_at)[:10]
+        series_win = [(d, v) for d, v in series if d > pub_s]
     else:
         series_win = list(series)
     if not series_win and series:
@@ -998,32 +1018,28 @@ def evaluate_rationalization_alert(q_doc: dict, active_state: dict, price_map: d
         return out
 
     pub = str(active_state.get("published_at") or (q_doc.get("meta") or {}).get("published_at") or "")[:10]
+    base_asof = str((q_doc.get("meta") or {}).get("asof") or (q_doc.get("meta") or {}).get("draft_asof") or pub)[:10]
     spy = _spy_map(price_map, market_date)
-    if not spy or not pub:
-        out["reason"] = "SPY 시세 또는 발행일 없음"
+    if not spy or not base_asof:
+        out["reason"] = "SPY 시세 또는 기준일 없음"
         return out
 
     spy_dates = sorted(spy.keys())
-    pub_dates = [d for d in spy_dates if d <= pub]
+    pub_dates = [d for d in spy_dates if d <= base_asof]
     if not pub_dates:
-        out["reason"] = "발행일 기준 SPY 종가 없음"
+        out["reason"] = "기준일 SPY 종가 없음"
         return out
     base_date = pub_dates[-1]
     after_dates = [d for d in spy_dates if d > base_date and d <= market_date]
     trading_days_since = len(after_dates)
     out["trading_days_since"] = trading_days_since
 
-    active_pb = next((p for p in (q_doc.get("playbooks") or []) if p.get("id") == active_id), None)
-    basket_tks = []
-    for ax in ((active_pb or {}).get("long_axes") or []):
-        for tk in (ax.get("basket") or []):
-            if tk not in basket_tks:
-                basket_tks.append(tk)
+    basket_tks = _get_active_basket_tickers(q_doc, active_id)
     if not basket_tks:
-        out["reason"] = "ACTIVE long_axes 바구니 종목 없음"
+        out["reason"] = "ACTIVE 바구니 종목 없음"
         return out
 
-    ex_series = [(d, v) for d, v in _basket_excess_series(basket_tks, price_map, market_date, pub) if d > base_date]
+    ex_series = [(d, v) for d, v in _basket_excess_series(basket_tks, price_map, market_date, base_date) if d > base_date]
     consec = 0
     for _, ex_pp in reversed(ex_series):
         if ex_pp <= RATIONALIZATION_EX_SPY_PP:
@@ -1065,6 +1081,7 @@ def evaluate_quarterly_daily(
     """매일 종가(+FRED 관측일)로 분기 플레이북 킬·승격(combine=all|any)·검증(claims_grader 규칙)·변동성 근접경보·합리화 경보를 판정해요."""
     st = copy.deepcopy(active_state)
     pub = str(st.get("published_at") or (q_doc.get("meta") or {}).get("published_at") or "")[:10]
+    base_asof = str((q_doc.get("meta") or {}).get("asof") or (q_doc.get("meta") or {}).get("draft_asof") or pub)[:10]
     axis_baskets = _build_axis_baskets(q_doc)
     pbs = {p["id"]: p for p in (q_doc.get("playbooks") or []) if p.get("id")}
     pb_states = st.setdefault("playbooks_state", {pid: p.get("state", "STANDBY") for pid, p in pbs.items()})
@@ -1082,7 +1099,7 @@ def evaluate_quarterly_daily(
         # 1) 킬 스위치 (하나만 켜져도 킬)
         ks = pb.get("kill_switch") or {}
         for cond in list(ks.get("price") or []) + list(ks.get("auto") or []):
-            res = evaluate_condition(cond, price_map, fred_map or {}, axis_baskets, market_date, published_at=pub)
+            res = evaluate_condition(cond, price_map, fred_map or {}, axis_baskets, market_date, published_at=base_asof)
             cond_snapshots[cond["id"]] = res
             if res["triggered"] and pb_states.get(pid) != "SUSPENDED":
                 killed_now[pid] = res
@@ -1095,7 +1112,7 @@ def evaluate_quarterly_daily(
         combine = str(at.get("combine") or "all").lower()
         at_results = []
         for cond in at_auto:
-            res = evaluate_condition(cond, price_map, fred_map or {}, axis_baskets, market_date, published_at=pub)
+            res = evaluate_condition(cond, price_map, fred_map or {}, axis_baskets, market_date, published_at=base_asof)
             cond_snapshots[cond["id"]] = res
             at_results.append(res)
             if res["near"] and pb_states.get(pid) in ("STANDBY", "ALERT"):
@@ -1110,7 +1127,7 @@ def evaluate_quarterly_daily(
         # 3) 검증 숫자 (milestones.auto): claims_grader 규칙 + 확정 결과 보존
         for cond in ((pb.get("milestones") or {}).get("auto") or []):
             cid = cond["id"]
-            ms_results[cid] = grade_milestone(cond, ms_results.get(cid), price_map, fred_map or {}, axis_baskets, market_date, pub)
+            ms_results[cid] = grade_milestone(cond, ms_results.get(cid), price_map, fred_map or {}, axis_baskets, market_date, base_asof)
             cond_snapshots[cid] = ms_results[cid]
 
     # 킬 발동 → 즉시 SUSPENDED (판정관·감사관 번복 불가)
@@ -1188,6 +1205,8 @@ def evaluate_quarterly_daily(
     st["daily_top_near_alerts"] = [a for a in near_alerts if a.get("show_in_daily_top")]
     st["activation_alerts"] = act_alerts
     st["condition_snapshots"] = cond_snapshots
+    st["superseded_results"] = evaluate_superseded_v1(q_doc, st, price_map, fred_map or {}, market_date)
+    st["daily_score_line"] = compute_daily_quarterly_line(q_doc, st, price_map, market_date, killed_now=killed_now)
     st["last_evaluated"] = market_date
     return st
 
@@ -2008,3 +2027,382 @@ def run_e3_condition_gate(
         "overlap_zones": q25.get("overlaps") or [],
         "failures": all_fails,
     }
+
+
+# ==================== 2026-12-14 잠금·등록·v1 채점·데일리 끝 줄·주간 연동 ====================
+
+def build_quarterly_registry(q_doc: dict) -> dict:
+    """잠금 시 장부에 등록할 4갈래 기계 조건(AUTO·EVENT) + 큰 예측 3개(EVENT) + 해부 폐기선(PANW·FTNT 2단계)을 정리해요."""
+    playbooks_reg = []
+    for pb in (q_doc.get("playbooks") or []):
+        if not isinstance(pb, dict):
+            continue
+        ks = pb.get("kill_switch") or {}
+        at = pb.get("activation_trigger") or {}
+        ms = pb.get("milestones") or {}
+        playbooks_reg.append({
+            "id": pb.get("id"),
+            "state": pb.get("state"),
+            "probability": pb.get("probability"),
+            "kill_switch": {
+                "auto": list(ks.get("price") or []) + list(ks.get("auto") or []),
+                "event": list(ks.get("event") or []),
+            },
+            "activation_trigger": {
+                "combine": at.get("combine"),
+                "auto": list(at.get("auto") or []),
+                "event": list(at.get("event") or []),
+            },
+            "milestones": {
+                "auto": list(ms.get("auto") or []),
+                "event": list(ms.get("event") or []),
+            },
+        })
+
+    big_preds_reg = []
+    for bp in (q_doc.get("big_predictions") or []):
+        if not isinstance(bp, dict):
+            continue
+        big_preds_reg.append({
+            "id": bp.get("id"),
+            "ticker": bp.get("ticker"),
+            "metric": bp.get("metric"),
+            "threshold": bp.get("threshold"),
+            "direction": bp.get("direction"),
+            "check_by": bp.get("check_by"),
+            "source": bp.get("source") or bp.get("source_event"),
+            "definition": bp.get("definition") or bp.get("metric"),
+        })
+
+    dis_kills = []
+    for d in (q_doc.get("dissections") or []):
+        if not isinstance(d, dict) or not d.get("kill_line"):
+            continue
+        dis_kills.append({
+            "ticker": d.get("ticker"),
+            "name": d.get("name"),
+            "kind": d.get("dissection_kind") or d.get("kind"),
+            "kill_line": d.get("kill_line"),
+            "kill_watch": d.get("kill_watch"),
+        })
+
+    return {
+        "quarter": (q_doc.get("meta") or {}).get("quarter") or q_doc.get("quarter"),
+        "revision": (q_doc.get("meta") or {}).get("revision"),
+        "lock_sha256": (q_doc.get("meta") or {}).get("lock_sha256"),
+        "playbooks": playbooks_reg,
+        "big_predictions": big_preds_reg,
+        "dissection_kills": dis_kills,
+    }
+
+
+def evaluate_superseded_v1(
+    q_doc: dict,
+    active_state: dict,
+    price_map: dict,
+    fred_map: dict,
+    market_date: str,
+) -> list:
+    """개정 이력(meta.superseded[])에 보관된 옛 판(v1) 조건을 만기까지 계속 채점해요."""
+    sup_list = ((q_doc.get("meta") or {}).get("superseded") or [])
+    if not sup_list:
+        return []
+    prev_by_rev = {
+        str(x.get("revision") or ""): x
+        for x in (active_state.get("superseded_results") or [])
+        if isinstance(x, dict)
+    }
+    axis_baskets = _build_axis_baskets(q_doc)
+    out = []
+    for sup in sup_list:
+        if not isinstance(sup, dict):
+            continue
+        rev = str(sup.get("revision") or "v1")
+        prev = prev_by_rev.get(rev) or {}
+        prev_ms = dict(prev.get("milestones") or {})
+        base_d = str(sup.get("base_asof") or "2026-12-11")[:10]
+        ks_res = {}
+        at_res = {}
+        ms_res = {}
+        for pb in (sup.get("playbooks_conditions") or []):
+            if not isinstance(pb, dict):
+                continue
+            pid = pb.get("id") or ""
+            ks = pb.get("kill_switch") or {}
+            for cond in list(ks.get("price") or []) + list(ks.get("auto") or []):
+                cid = cond.get("id")
+                if cid:
+                    ks_res[cid] = evaluate_condition(cond, price_map, fred_map, axis_baskets, market_date, published_at=base_d)
+            at = pb.get("activation_trigger") or {}
+            for cond in (at.get("auto") or []):
+                cid = cond.get("id")
+                if cid:
+                    at_res[cid] = evaluate_condition(cond, price_map, fred_map, axis_baskets, market_date, published_at=base_d)
+            ms = pb.get("milestones") or {}
+            for cond in (ms.get("auto") or []):
+                cid = cond.get("id")
+                if cid:
+                    ms_res[cid] = grade_milestone(cond, prev_ms.get(cid), price_map, fred_map, axis_baskets, market_date, base_d)
+        out.append({
+            "revision": rev,
+            "published_at": sup.get("published_at"),
+            "superseded_at": sup.get("superseded_at"),
+            "last_evaluated": market_date,
+            "kill_switch": ks_res,
+            "activation_trigger": at_res,
+            "milestones": ms_res,
+        })
+    return out
+
+
+def _basket_1d_excess_median(tks: list, price_map: dict, market_date: str):
+    """특정 기준일(market_date)의 바구니 1거래일 수익률 중앙값 − SPY 1일 수익률(%p) 계산."""
+    spy = _spy_map(price_map, market_date)
+    spy_dates = sorted(spy.keys())
+    if len(spy_dates) < 2 or market_date not in spy:
+        return None
+    idx = spy_dates.index(market_date)
+    if idx < 1:
+        return None
+    prev_d = spy_dates[idx - 1]
+    spy_r1 = (spy[market_date] / spy[prev_d] - 1.0) * 100.0
+    rets = []
+    for tk in tks:
+        bars = (price_map or {}).get(tk) or []
+        m = {b["time"][:10]: float(b["close"]) for b in bars if b.get("time") and b["time"][:10] <= market_date and b.get("close")}
+        if market_date in m and prev_d in m and m[prev_d] > 0:
+            rets.append((m[market_date] / m[prev_d] - 1.0) * 100.0)
+    if not rets:
+        return None
+    return round(statistics.median(rets) - spy_r1, 2)
+
+
+def compute_daily_quarterly_line(
+    q_doc: dict,
+    active_state: dict,
+    price_map: dict,
+    market_date: str,
+    killed_now: dict = None,
+) -> dict:
+    """데일리 본문 확정 뒤 붙이는 끝 채점 1줄: '오늘 시장은 분기 베팅을 지지 / 반박 / 중립 + 근거 숫자 1개'.
+    내부 상태 코드(BASE·ACTIVE 등)는 화면 문구에 쓰지 않아요."""
+    killed_now = killed_now or {}
+    active_id = active_state.get("active_id")
+    basket_tks = _get_active_basket_tickers(q_doc, active_id or ((q_doc.get("header") or {}).get("active_playbook") or "BASE"))
+    tks_txt = "·".join(basket_tks) if basket_tks else "베팅 바구니"
+
+    # 1) 오늘 킬 스위치 발동 또는 북극성 보류
+    if active_id is None or killed_now:
+        k_res = next(iter(killed_now.values()), None)
+        if k_res and k_res.get("current_value") is not None:
+            val = k_res["current_value"]
+            tgt = k_res.get("target") or "기준 지표"
+            line = f"오늘 시장은 분기 베팅을 반박해요 · {tgt}가 {val}로 경계선을 건드렸어요."
+            return {"asof": market_date, "verdict": "반박", "line": line, "metric_label": tgt, "metric_value": val}
+        line = "오늘 시장은 분기 베팅을 반박해요 · 기준선 이탈로 북극성이 보류(0%) 상태예요."
+        return {"asof": market_date, "verdict": "반박", "line": line, "metric_label": "북극성", "metric_value": 0}
+
+    # 2) 합리화 경보 발동 중
+    rat = active_state.get("rationalization_alert") or {}
+    if rat.get("triggered") and rat.get("latest_ex_spy_pp") is not None:
+        ex_cum = float(rat["latest_ex_spy_pp"])
+        line = f"오늘 시장은 분기 베팅을 반박해요 · 발행 이후 {tks_txt} 중앙값이 SPY 대비 {ex_cum:+.2f}%p예요."
+        return {"asof": market_date, "verdict": "반박", "line": line, "metric_label": "발행 후 SPY 대비", "metric_value": ex_cum}
+
+    # 3) 당일 바구니 1일 초과수익 중앙값 기준 지지 / 반박 / 중립
+    ex_1d = _basket_1d_excess_median(basket_tks, price_map, market_date)
+    if ex_1d is not None:
+        if ex_1d >= 0.5:
+            verdict = "지지"
+            line = f"오늘 시장은 분기 베팅을 지지해요 · {tks_txt} 중앙값이 SPY보다 {ex_1d:+.2f}%p 앞섰어요."
+        elif ex_1d <= -0.5:
+            verdict = "반박"
+            line = f"오늘 시장은 분기 베팅을 반박해요 · {tks_txt} 중앙값이 SPY보다 {ex_1d:+.2f}%p 뒤처졌어요."
+        else:
+            verdict = "중립"
+            line = f"오늘 시장은 분기 베팅에 중립이에요 · {tks_txt} 중앙값이 SPY 대비 {ex_1d:+.2f}%p로 팽팽했어요."
+        return {"asof": market_date, "verdict": verdict, "line": line, "metric_label": "1일 SPY 대비 중앙값", "metric_value": ex_1d}
+
+    # 4) 폴백: 가장 가까운 근접 경보 거리 숫자 1개
+    near_top = active_state.get("daily_top_near_alerts") or []
+    if near_top:
+        n0 = near_top[0]
+        d_txt = n0.get("distance_display") or f"{n0.get('distance_pct', 0):+.2f}%"
+        line = f"오늘 시장은 분기 베팅에 중립이에요 · {n0.get('target')}가 문턱까지 {d_txt} 남았어요."
+        return {"asof": market_date, "verdict": "중립", "line": line, "metric_label": n0.get("target"), "metric_value": n0.get("current_value")}
+
+    return {"asof": market_date, "verdict": "중립", "line": "오늘 시장은 분기 베팅에 중립이에요 · 기준일 SPY 대비 변동 0.00%p예요.", "metric_label": "SPY 대비", "metric_value": 0.0}
+
+
+def _iter_due_quarterly_events(q_doc: dict, asof: str) -> list:
+    """만기(check_by)가 asof 이하로 도래한 모든 분기 EVENT(큰 예측 + 플레이북 EVENT)를 수집해요."""
+    out = []
+    for bp in (q_doc.get("big_predictions") or []):
+        cb = str(bp.get("check_by") or "")[:10]
+        if cb and cb <= asof:
+            out.append({"id": bp.get("id"), "kind": "big_prediction", "check_by": cb, "what": bp.get("statement") or bp.get("metric")})
+    for pb in (q_doc.get("playbooks") or []):
+        pid = pb.get("id")
+        for sec in ("kill_switch", "activation_trigger", "milestones"):
+            for ev in ((pb.get(sec) or {}).get("event") or []):
+                cb = str(ev.get("check_by") or "")[:10]
+                if cb and cb <= asof:
+                    out.append({"id": ev.get("id"), "kind": f"{pid}.{sec}", "check_by": cb, "what": ev.get("what")})
+    return out
+
+
+def apply_weekly_quarterly_update(
+    q_doc: dict,
+    active_state: dict,
+    weekly_q_review: dict,
+    asof: str,
+    ledger_claims: list = None,
+    dry_run: bool = False,
+):
+    """주간 별도 단계:
+    1) 4갈래 확률 재채점 (합 100, 한 주 ±10%p 상한 — 킬·승격 발동 주 예외) → probability_history[] 적재
+    2) 만기 도래 EVENT(큰 예측 포함) 1차 출처 채점 (적중 / 빗나감 / 미확인 · 출처 주소 필수, 미확인은 적중 제외)
+    3) 합리화 경보 발동 시 확률 하향 또는 만기 4주 이내 채점 가능 주장 등록 의무 검증
+    돌려주는 값: (ok: bool, errors: list[str], updated_state: dict).
+    """
+    st = copy.deepcopy(active_state)
+    errors = []
+    pbs = [p for p in (q_doc.get("playbooks") or []) if isinstance(p, dict) and p.get("id")]
+    pb_ids = [p["id"] for p in pbs]
+    old_probs = dict(st.get("current_probabilities") or {p["id"]: p.get("probability", 0) for p in pbs})
+
+    rev = weekly_q_review or {}
+    new_probs = rev.get("probabilities")
+    if not isinstance(new_probs, dict) or set(new_probs.keys()) != set(pb_ids):
+        errors.append(f"4갈래 확률 키({pb_ids})가 모두 있어야 해요")
+        return False, errors, st
+
+    try:
+        num_probs = {k: float(new_probs[k]) for k in pb_ids}
+    except Exception:
+        errors.append("확률 값이 숫자가 아니에요")
+        return False, errors, st
+
+    if abs(sum(num_probs.values()) - 100.0) > 1e-6:
+        errors.append(f"네 갈래 확률 합이 {sum(num_probs.values())}이에요(반드시 100이어야 해요)")
+
+    # 킬·승격 발동 주인지 확인 (최근 7일 이내 events에 킬·승격 포함 여부)
+    try:
+        asof_d = dt.date.fromisoformat(asof[:10])
+        week_start = (asof_d - dt.timedelta(days=6)).isoformat()
+    except Exception:
+        week_start = asof[:10]
+    week_events = [
+        e for e in (st.get("events") or [])
+        if week_start <= str(e.get("date") or "")[:10] <= asof[:10]
+        and any(kw in str(e.get("what") or "") for kw in ("킬", "승격", "SUSPENDED", "ACTIVE"))
+    ]
+    has_switch_event = len(week_events) > 0
+
+    deltas = {}
+    for k in pb_ids:
+        d = round(num_probs[k] - float(old_probs.get(k, 0)), 2)
+        deltas[k] = d
+        if (not has_switch_event) and abs(d) > WEEKLY_PROB_MOVE_LIMIT + 1e-9:
+            errors.append(f"{k} 주간 확률 변동폭 {d:+.1f}%p가 상한(±{WEEKLY_PROB_MOVE_LIMIT:.0f}%p)을 넘었어요(킬·승격 발동 주가 아님)")
+
+    # 만기 지난 EVENT 채점 검증
+    due_events = _iter_due_quarterly_events(q_doc, asof[:10])
+    ev_grades_in = rev.get("event_grades") or []
+    ev_by_id = {str(x.get("id") or ""): x for x in ev_grades_in if isinstance(x, dict) and x.get("id")}
+    existing_ev_results = dict(st.get("event_results") or {})
+    VALID_EV_STATUS = ("적중", "빗나감", "미확인")
+
+    for dev in due_events:
+        eid = dev["id"]
+        if eid in existing_ev_results and existing_ev_results[eid].get("status") in ("적중", "빗나감"):
+            continue
+        g = ev_by_id.get(eid)
+        if not g:
+            errors.append(f"만기가 지난 EVENT({eid}, {dev['check_by']}) 채점이 빠졌어요")
+            continue
+        st_val = str(g.get("status") or "").strip()
+        if st_val not in VALID_EV_STATUS:
+            errors.append(f"EVENT({eid}) 채점 상태 '{st_val}'가 잘못됐어요(적중/빗나감/미확인만 허용)")
+        src_url = str(g.get("source_url") or "").strip()
+        if not re.match(r"^https?://\S+", src_url):
+            errors.append(f"EVENT({eid}) 채점에는 1차 출처 주소(http/https URL)가 필수예요")
+
+    for eid, g in ev_by_id.items():
+        st_val = str(g.get("status") or "").strip()
+        if st_val not in VALID_EV_STATUS:
+            errors.append(f"EVENT({eid}) 채점 상태 '{st_val}' 오류")
+        src_url = str(g.get("source_url") or "").strip()
+        if st_val in ("적중", "빗나감") and not re.match(r"^https?://\S+", src_url):
+            errors.append(f"EVENT({eid}) 채점에는 출처 주소(http/https URL)가 필수예요")
+        existing_ev_results[eid] = {
+            "id": eid,
+            "status": st_val,
+            "source_url": src_url,
+            "actual": g.get("actual"),
+            "graded_at": asof[:10],
+            "note": g.get("note") or "",
+        }
+
+    # 합리화 경보 의무 검사
+    rat = st.get("rationalization_alert") or {}
+    active_id = st.get("active_id")
+    rat_checked = {"triggered": bool(rat.get("triggered")), "satisfied": True, "mode": "해당 없음"}
+    if rat.get("triggered"):
+        lowered = bool(active_id and num_probs.get(active_id, 0) < float(old_probs.get(active_id, 0)))
+        # 만기 4주(28일) 이내 채점 가능한 주장 확인
+        max_exp = (dt.date.fromisoformat(asof[:10]) + dt.timedelta(days=28)).isoformat()
+        cand_claims = list(ledger_claims or []) + list(rev.get("rationalization_claims") or [])
+        has_4w_claim = any(
+            isinstance(c, dict)
+            and str(c.get("made_at") or "")[:10] == asof[:10]
+            and str(c.get("expires") or "")[:10]
+            and asof[:10] < str(c.get("expires") or "")[:10] <= max_exp
+            and c.get("ticker") and c.get("level") is not None and c.get("direction") in ("above", "below")
+            for c in cand_claims
+        )
+        if not (lowered or has_4w_claim):
+            rat_checked["satisfied"] = False
+            rat_checked["mode"] = "미이행"
+            errors.append("합리화 경보가 켜져 있어요: 확률을 내리거나 '왜 가격이 틀렸다고 보는지' 만기 4주 이내 채점 가능한 주장을 장부에 올려야 해요")
+        else:
+            rat_checked["mode"] = "확률 하향" if lowered else "4주 이내 주장 등록"
+
+    if errors:
+        return False, errors, st
+
+    if dry_run:
+        return True, [], st
+
+    int_probs = {k: (int(v) if float(v).is_integer() else round(v, 2)) for k, v in num_probs.items()}
+    st["current_probabilities"] = int_probs
+    hist = st.setdefault("probability_history", [])
+    hist_entry = {"date": asof[:10], **int_probs, "note": rev.get("rationale") or "주간 확률 재채점"}
+    hist = [h for h in hist if str(h.get("date") or "")[:10] != asof[:10]]
+    hist.append(hist_entry)
+    hist.sort(key=lambda x: str(x.get("date") or ""))
+    st["probability_history"] = hist
+
+    # 미확인은 적중으로 세지 않음
+    ev_vals = list(existing_ev_results.values())
+    ev_hit = sum(1 for x in ev_vals if x.get("status") == "적중")
+    ev_miss = sum(1 for x in ev_vals if x.get("status") == "빗나감")
+    ev_unk = sum(1 for x in ev_vals if x.get("status") == "미확인")
+    st["event_results"] = existing_ev_results
+    st["event_scorecard"] = {
+        "total": len(ev_vals),
+        "hit": ev_hit,
+        "miss": ev_miss,
+        "unknown": ev_unk,
+        "hit_rate_pct": round((ev_hit / len(ev_vals)) * 100.0, 1) if ev_vals else None,
+    }
+    st["weekly_review_latest"] = {
+        "asof": asof[:10],
+        "prev_probabilities": old_probs,
+        "new_probabilities": int_probs,
+        "deltas": deltas,
+        "has_switch_event": has_switch_event,
+        "rationale": rev.get("rationale") or "",
+        "rationalization_checked": rat_checked,
+    }
+    return True, [], st

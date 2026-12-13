@@ -66,9 +66,10 @@ description: Curve Report v2.2 주간 리포트를 5단계(중복방지·수집 
      - **02장 · 한 주간 자금 이동과 반론 검증:** 초반에 `NQ=F`·`ES=F`를 각각 전체 폭 `chart_single`(사용자 `lines.json` 자동 오버레이)로 순차 배치하고, 단순 일일 등락이 아니라 **월~금 5거래일 동안의 흔들림(휩쏘)과 금요일 종가 기준 주간 국면 귀결**을 명확히 서술 + 1주/1개월 업종 자금 지도 표(`data_table`) + 무료 기관 리포트 인용(`news_quote`) + 우리 논리에 반하는 반대 자료와 논리적 반박(`callout: rebuttal`) 또는 내러티브 훼손 전환 선언.
      - **03장 · 다음 주 전략 지도 (어디를 볼까):** 다음 주 유지·신설 `MAIN`/`SUB` 시나리오, 다음 주 핵심 경제지표·실적 일정표(`data_table`), 스캐너 2단 깔때기+뉴스+시각자료로 검증한 다음 주 주목 업종·종목(각 종목별 전체 폭 `chart_single` + `stock_metrics` + **다음 주 `[차트 작업대]`에 미리 그려둘 핵심 가격 구간: 지지·방어 박스 / 돌파 확인선 / 논리 철회선을 구체적 숫자와 함께 표 또는 요약 줄로 필수 제시**), 다음 주 자동 채점용 구조화 주간 예측(`weekly_predictions`), 말미 운영 개선 아이디어(`proposals[]`).
 
-## 5단계. 독립 감사(`4_auditor.md`) · 주간 장부 갱신 · 자동 배포
-1. 감사관이 수치 충돌·금지어(매수/매도 지시)·PER 평가·`chart_grid` 금지·억지 반박(확증 편향)·방향 배타 위반·차트 박스 휩쏘 정합성·신규 종목 작도 기준선 제시 여부·**사각지대 표(`missed_table`) 핑계 남용 여부**를 교차 검수한다. (집필 직후 `python scripts/check_report.py --weekly data/weekly/<asof>.json --weekly-facts data/weekly/facts_<asof>.json`으로 사각지대 표 경고 전용 검사를 먼저 돌린다. 불합격 시 최대 2회 수정)
-2. 감사 통과 직후 주간 장부·자동 예측 채점·주차 목록·웹 번들을 자동 갱신한다:
+## 5단계. 독립 감사(`4_auditor.md`) · 주간 분기 재채점 · 주간 장부 갱신 · 자동 배포
+1. 감사관이 수치 충돌·금지어(매수/매도 지시)·PER 평가·`chart_grid` 금지·억지 반박(확증 편향)·방향 배타 위반·차트 박스 휩쏘 정합성·신규 종목 작도 기준선 제시 여부·**사각지대 표(`missed_table`) 핑계 남용 여부**를 교차 검수한다. (집필 직후 `python scripts/check_report.py --weekly data/weekly/<asof>.json --weekly-facts data/weekly/facts_<asof>.json`으로 사각지대 표 경고 및 독립 판단·분기 연동 검사를 먼저 돌린다. 불합격 시 최대 2회 수정)
+2. **별도 단계 · 분기 시나리오 확률 재채점 (분기 연동 활성 시):** 한 주를 독립 정리한 뒤 별도 단계(`data/weekly/quarterly_review_<asof>.json`)에서 네 갈래 확률을 재채점한다(한 주 ±10%p 상한, 킬·승격 발동 주 예외 · 만기 도래 EVENT 1차 출처 URL 채점 · 합리화 경보 시 확률 하향 또는 4주 이내 채점 가능 주장 등록 필수).
+3. 감사 통과 직후 주간 장부·자동 예측 채점·주차 목록·웹 번들을 자동 갱신한다:
    ```powershell
    python scripts/update_ledger.py --mode weekly --asof <asof>
    ```

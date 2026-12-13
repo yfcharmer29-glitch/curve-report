@@ -1834,7 +1834,18 @@
       </section>`;
 
     const atlasHtml = U.macroAtlasBoard(F.macro_atlas);
-    const qTopBadgeHtml = buildQuarterlyTopBadgeHtml();
+    const qTopBadgeHtml = buildQuarterlyTopBadgeHtml(marketDate);
+
+    // 2장 3번: 본문 확정 뒤 별도 단계(Python 규칙)가 붙이는 데일리 끝 채점 1줄 (enabled===true일 때만)
+    const apLive = S.ACTIVE_PLAYBOOK;
+    const qDailyLine = (apLive && apLive.enabled === true)
+      ? (archivedRec?.quarterly_daily_line || (!isPastDaily && apLive.daily_score_line?.asof === marketDate ? apLive.daily_score_line : null))
+      : null;
+    const qDailyLineHtml = (qDailyLine && qDailyLine.line) ? `
+      <div class="q-daily-score-line tnum">
+        <span class="chip ${qDailyLine.verdict === '지지' ? 'q-sl-up' : qDailyLine.verdict === '반박' ? 'q-sl-down' : ''}">분기 베팅 대조 · ${esc(qDailyLine.verdict || '')}</span>
+        <span>${esc(qDailyLine.line)}</span>
+      </div>` : '';
 
     root.innerHTML = `
       <div class="report-shell">
@@ -1848,6 +1859,7 @@
           <div class="story-flow">${storyHtml}</div>
           ${ch4Html}
           ${ch5Html}
+          ${qDailyLineHtml}
           ${appendixHtml}
           ${renderUsageFooter(N)}
         </article>
@@ -2167,7 +2179,8 @@
         ${proposalsFoldHtml}
       </section>`;
 
-    const qTopBadgeHtml = buildQuarterlyTopBadgeHtml();
+    const qTopBadgeHtml = buildQuarterlyTopBadgeHtml(W.asof || '');
+    const weeklyQuarterlyHtml = buildWeeklyQuarterlyRebalanceHtml(W.asof || '');
     root.innerHTML = `
       <div class="report-shell">
         ${qTopBadgeHtml}
@@ -2190,6 +2203,7 @@
           <div class="story-flow">${storyHtml}</div>
           ${predHtml}
           ${watchHtml}
+          ${weeklyQuarterlyHtml}
           ${weeklyAppendixHtml}
           ${renderUsageFooter(W)}
         </article>
@@ -2242,7 +2256,19 @@
   const qPathShort = (id) => Q_PATH_LABEL[id]?.short || String(id || '');
   const fmtQuarterKr = (q) => String(q || '').replace(/^(\d{4})-Q(\d)$/i, '$1 $2분기');
 
-  function buildQuarterlyTopBadgeHtml() {
+  function _sanitizeInternalTermsKr(txt) {
+    return String(txt || '')
+      .replace(/\bBASE\b/g, '우리의 베팅')
+      .replace(/\bPIVOT\b/g, '금리 전환')
+      .replace(/\bSLOWDOWN\b/g, '경기 둔화')
+      .replace(/\bSTRESS\b/g, '신용 경색')
+      .replace(/\bACTIVE\b/g, '지금 보는 길')
+      .replace(/\bSUSPENDED\b/g, '접힌 길')
+      .replace(/\bSTANDBY\b/g, '대기')
+      .replace(/\bALERT\b/g, '경계');
+  }
+
+  function buildQuarterlyTopBadgeHtml(todayAsof = '') {
     const ap = S.ACTIVE_PLAYBOOK;
     if (!ap || ap.enabled !== true) return '';
     const qLabel = fmtQuarterKr(ap.quarter || '');
@@ -2250,6 +2276,8 @@
     const activeId = ap.active_id;
     const rat = ap.rationalization_alert;
     const actAlerts = ap.activation_alerts || [];
+    const evalDate = todayAsof || ap.last_evaluated || '';
+    const todayEvents = (ap.events || []).filter(e => evalDate && String(e.date || '').slice(0, 10) === String(evalDate).slice(0, 10));
     // 사용자 12/12 승인: 데일리 맨 위에는 지금 보는 길의 틀림 신호 근접 + 대비 길의 전환 신호 근접만 올림
     const rawNear = ap.near_trigger_alerts || [];
     const nearAlerts = Array.isArray(ap.daily_top_near_alerts)
@@ -2258,7 +2286,10 @@
 
     let alertPart = '';
     if (rat && rat.triggered) {
-      alertPart = `<span class="qbadge-alert">${esc(rat.banner || '가격과 서사가 엇갈리고 있어요')}</span>`;
+      alertPart = `<span class="qbadge-alert">${esc(rat.banner || '가격과 서사가 엇갈림')}</span>`;
+    } else if (todayEvents.length) {
+      const ev0 = todayEvents[todayEvents.length - 1];
+      alertPart = `<span class="qbadge-alert">${esc(_sanitizeInternalTermsKr(ev0.what || '시나리오 전환'))}</span>`;
     } else if (actAlerts.length) {
       const a0 = actAlerts[0];
       alertPart = `<span class="qbadge-alert">판이 넘어가는 신호: ${esc(qPathShort(a0.playbook))} 조건 충족</span>`;
@@ -2268,17 +2299,75 @@
       alertPart = `<span class="qbadge-warn">신호 근접: ${esc(qPathShort(n0.playbook))} ${esc(n0.target)} (${esc(dTxt)})</span>`;
     }
 
-    const allIds = ['BASE', 'PIVOT', 'SLOWDOWN', 'STRESS'].filter(x => probs[x] !== undefined);
-    const others = allIds.filter(x => x !== activeId).map(x => `${qPathShort(x)} ${probs[x] ?? '-'}%`).join(' / ');
+    const allIds = ['BASE', 'SLOWDOWN', 'STRESS', 'PIVOT'].filter(x => probs[x] !== undefined);
+    const orderedIds = activeId
+      ? [activeId, ...allIds.filter(x => x !== activeId).sort((a, b) => (probs[b] ?? 0) - (probs[a] ?? 0))]
+      : [...allIds].sort((a, b) => (probs[b] ?? 0) - (probs[a] ?? 0));
+    const segs = orderedIds.map(x => {
+      const lbl = (x === activeId) ? '우리의 베팅' : qPathShort(x);
+      return `${lbl} ${probs[x] ?? '-'}%`;
+    });
     const statusPart = activeId
-      ? `${esc(qLabel)} 큰 그림 · <b>${esc(qPathShort(activeId))} (${probs[activeId] ?? '-'}%)</b> · ${esc(others)}`
-      : `${esc(qLabel)} 큰 그림 · <b>방향 재점검 중</b> (주간판에서 다음 길 결정)`;
+      ? `${esc(qLabel)} · ${segs.map((s, i) => i === 0 ? `<b>${esc(s)}</b>` : esc(s)).join(' · ')}`
+      : `${esc(qLabel)} · <b>방향 재점검 중</b> · ${esc(segs.join(' · '))}`;
 
     return `
       <div class="q-top-banner ${alertPart ? 'has-alert' : ''}">
         <div class="q-top-banner-main tnum">${alertPart}${alertPart ? '<span class="qbadge-sep">·</span>' : ''}<span>${statusPart}</span></div>
-        <button type="button" class="btn xs" data-goto-tab="quarterly">자세히 →</button>
+        <button type="button" class="btn xs" data-goto-tab="quarterly">→ 자세히</button>
       </div>`;
+  }
+
+  function buildWeeklyQuarterlyRebalanceHtml(weekAsof = '') {
+    const ap = S.ACTIVE_PLAYBOOK;
+    if (!ap || ap.enabled !== true) return '';
+    const probs = ap.current_probabilities || {};
+    const rev = ap.weekly_review_latest || null;
+    const deltas = (rev && rev.deltas) ? rev.deltas : {};
+    const activeId = ap.active_id;
+    const allIds = ['BASE', 'SLOWDOWN', 'STRESS', 'PIVOT'].filter(x => probs[x] !== undefined);
+    const orderedIds = activeId
+      ? [activeId, ...allIds.filter(x => x !== activeId).sort((a, b) => (probs[b] ?? 0) - (probs[a] ?? 0))]
+      : allIds;
+    const rat = ap.rationalization_alert || {};
+    const evList = Object.values(ap.event_results || {});
+    const evSc = ap.event_scorecard || null;
+
+    return `
+      <section class="chapter q-weekly-rebalance">
+        <div class="ch-kicker">QUARTERLY PROBABILITY REVIEW</div>
+        <h2>분기 시나리오 확률 재채점 <small>${esc(fmtQuarterKr(ap.quarter || ''))} · 한 주 ±10%p 상한</small></h2>
+        <div class="table-scroll">
+          <table class="simple">
+            <thead><tr><th>시나리오 갈래</th><th class="r">현재 확률</th><th class="r">주간 변화</th><th>상태</th></tr></thead>
+            <tbody>
+              ${orderedIds.map(id => {
+                const lbl = (id === activeId) ? '우리의 베팅' : qPathShort(id);
+                const p = probs[id] ?? '-';
+                const d = deltas[id];
+                const dTxt = (d === undefined || d === null) ? '—' : `${d > 0 ? '+' : ''}${d}%p`;
+                const stKey = (ap.playbooks_state || {})[id] || 'STANDBY';
+                const stLbl = (Q_STATE_META[stKey]?.label) || '대기';
+                return `<tr>
+                  <td><b>${esc(lbl)}</b></td>
+                  <td class="r tnum"><b>${esc(String(p))}%</b></td>
+                  <td class="r tnum ${d > 0 ? 'up' : d < 0 ? 'down' : 'muted'}">${esc(dTxt)}</td>
+                  <td><span class="chip">${esc(stLbl)}</span></td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+        ${rev && rev.rationale ? `<p class="muted small" style="margin-top:8px"><b>재채점 근거 (${esc(rev.asof || weekAsof)}):</b> ${esc(rev.rationale)}</p>` : ''}
+        <p class="muted small" style="margin-top:6px"><b>합리화 경보 점검:</b> ${rat.triggered ? `<span class="qbadge-alert">${esc(rat.banner || '발동')}</span> — ${esc(rat.reason || '')}` : `미발동 (${esc(rat.reason || '정상')})`}</p>
+        ${evList.length ? `
+          <div style="margin-top:10px">
+            <div class="q-sec-lbl">만기 도래 발표(EVENT) 채점 ${evSc ? `· 적중 ${evSc.hit}/${evSc.total}건 (미확인 ${evSc.unknown}건 제외)` : ''}</div>
+            <ul class="q-cond-list">
+              ${evList.map(ev => `<li><span class="chip">${esc(ev.status)}</span> <b>${esc(ev.id)}</b> ${ev.actual ? `(${esc(String(ev.actual))})` : ''} ${ev.source_url ? `<a href="${esc(ev.source_url)}" target="_blank" rel="noopener">출처</a>` : ''}</li>`).join('')}
+            </ul>
+          </div>` : ''}
+      </section>`;
   }
 
   // ================= 분기 전망 (v2.3 Quarterly Outlook — 저널 에디션) =================
@@ -2325,7 +2414,7 @@
       const isEv = eventDates.has(h.date);
       const x = xAt(i).toFixed(1);
       const yBase = yAt(h.BASE).toFixed(1);
-      const lbl = (i === 0 || i === n - 1 || isEv) ? `<text x="${x}" y="${H - 7}" text-anchor="middle" fill="var(--muted)" font-size="10">${esc(String(h.date || '').slice(5))}</text>` : '';
+      const lbl = (i === 0 || i === n - 1 || isEv) ? `<text x="${x}" y="${H - 7}" text-anchor="middle" fill="var(--muted)" font-size="10">${esc(String(h.date || '').slice(5, 10))}</text>` : '';
       const dot = isEv ? `<circle cx="${x}" cy="${yBase}" r="4" fill="#991B1B" stroke="#FFFFFF" stroke-width="1.5"><title>${esc(h.date)} 전환·경보</title></circle>` : '';
       return lbl + dot;
     }).join('');
@@ -2378,7 +2467,8 @@
     const ap = S.ACTIVE_PLAYBOOK || null;
     const isCurrentQ = ap && ap.quarter === meta.quarter && ap.revision === (meta.revision || 'v1');
     const linkEnabled = Boolean(isCurrentQ && ap.enabled === true);
-    const isDraft = meta.status !== 'published' || !linkEnabled;
+    const isPublished = meta.status === 'published' || meta.status === 'locked';
+    const isDraft = !isPublished;
     const rtEst = Q.redteam_estimate || {};
 
     const pickerHtml = qDates.length ? `
@@ -2386,7 +2476,7 @@
         <div class="weekly-bar-left">
           <span class="ch-kicker" style="margin:0">QUARTERLY OUTLOOK</span>
           <span class="muted small">분기 전망 (${qDates.length}건)</span>
-          ${isDraft ? '<span class="chip q-draft-chip">잠금 전 초안</span>' : '<span class="chip">데일리·주간 연동 중</span>'}
+          ${isDraft ? '<span class="chip q-draft-chip">잠금 전 초안</span>' : (linkEnabled ? '<span class="chip">데일리·주간 연동 중</span>' : '<span class="chip">기준선 잠김 (연동 꺼짐)</span>')}
           ${meta.lock_sha256 ? `<span class="chip tnum" title="기준선 잠금 해시: ${esc(meta.lock_sha256)}">기준선 잠김</span>` : ''}
         </div>
         <label class="weekly-pick-wrap">
@@ -2581,10 +2671,34 @@
         </div>
       </div>` : '';
 
-    const supersededBlockHtml = (meta.superseded || []).length ? `
+    const supList = Array.isArray(meta.superseded) ? meta.superseded : [];
+    const supResults = (ap && Array.isArray(ap.superseded_results)) ? ap.superseded_results : [];
+    const supersededBlockHtml = supList.length ? `
       <div class="q-sec" style="margin-top:14px">
-        <div class="q-sec-lbl">개정 이력 (${(meta.superseded || []).length}건 — 이전 기준선은 만기까지 채점 유지)</div>
-        <pre class="q-pre">${esc(JSON.stringify(meta.superseded, null, 2))}</pre>
+        <div class="q-sec-lbl">개정 이력 (${supList.length}건 — 이전 기준선은 만기까지 채점 유지)</div>
+        ${supList.map(s => {
+          const rev = s.revision || 'v1';
+          const probsTxt = s.probabilities
+            ? Object.entries(s.probabilities).map(([k, v]) => `${qPathShort(k)} ${v}%`).join(' · ')
+            : '';
+          const sr = supResults.find(x => x.revision === rev);
+          const msVals = sr ? Object.values(sr.milestones || {}) : [];
+          const ksVals = sr ? Object.values(sr.kill_switch || {}) : [];
+          const trigKs = ksVals.filter(x => x.triggered).length;
+          return `
+            <div class="q-sup-card">
+              <div class="q-sup-hd tnum">
+                <b>${esc(rev)}</b>
+                <span class="chip">${esc(s.published_at || '')} 발행 → ${esc(s.superseded_at || '')} 개정</span>
+                ${s.lock_sha256 ? `<span class="muted small">잠금 ${esc(String(s.lock_sha256).slice(0, 12))}</span>` : ''}
+              </div>
+              ${s.title ? `<div class="small" style="margin-top:4px"><b>${esc(s.title)}</b></div>` : ''}
+              ${probsTxt ? `<div class="muted small tnum" style="margin-top:2px">당시 확률: ${esc(probsTxt)}</div>` : ''}
+              ${s.reason ? `<p class="muted small" style="margin:4px 0 0">${esc(s.reason)}</p>` : ''}
+              ${sr ? `<div class="muted small tnum" style="margin-top:4px">만기 채점 유지(${esc(sr.last_evaluated || '')} 기준): 킬 ${ksVals.length}건(발동 ${trigKs}건) · 이정표 ${msVals.length}건 추적 중</div>` : ''}
+              <details style="margin-top:6px"><summary class="muted small" style="cursor:pointer">옛 기준선 상세 보기</summary><pre class="q-pre" style="margin-top:6px">${esc(JSON.stringify(s, null, 2))}</pre></details>
+            </div>`;
+        }).join('')}
       </div>` : `
       <div class="q-sec" style="margin-top:14px">
         <div class="q-sec-lbl">개정 이력 (0건 · ${esc(meta.revision || 'v1')} 최초 버전)</div>
@@ -2635,8 +2749,11 @@
     const headKickerParts = ['QUARTERLY OUTLOOK', fmtQuarterKr(meta.quarter || '')];
     if (isDraft) {
       headKickerParts.push(meta.draft_asof ? `잠금 전 초안 · ${meta.draft_asof} 자료` : '잠금 전 초안');
-    } else if (meta.published_at) {
-      headKickerParts.push(`확정일 ${meta.published_at}`);
+    } else {
+      const pubDate = meta.published_at ? String(meta.published_at).slice(0, 10) : '';
+      const dataAsof = meta.draft_asof || meta.asof || snap?.asof || '';
+      if (pubDate) headKickerParts.push(`${pubDate} 발행`);
+      if (dataAsof) headKickerParts.push(`${dataAsof} 자료`);
     }
 
     root.innerHTML = `

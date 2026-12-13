@@ -17,12 +17,12 @@ description: Curve Report 데일리 리포트를 네온(수집·검색·판정·
 3. **팩트·판정 (`2_judge.md` · 네온 · `Gemini 4 Neon`):**
    - `data/facts.json`, `data/news.md`, `data/ledger.json`을 읽고 16대 매크로 교차 추론 + 방향 배타 자체 검수 + 사용자 박스 휩쏘 판독 + 3단계 스트레스 테스트(`Tier A/B/C`)를 수행해 `data/neon_judge.json`을 저장한다.
 4. **풀 컨텍스트 패키지 생성 (Python):**
-   - `python scripts/build_writer_brief.py --mode daily`를 실행해 장기 차트 좌표만 제외한 모든 재료(16대 매크로·10일 OHLCV 캔들·뉴스 원문·판정·장부·사용자 선·직전 리포트)를 `data/writer_context.json`에 묶는다.
+   - `python scripts/build_writer_brief.py --mode daily`를 실행해 장기 차트 좌표만 제외한 모든 재료(16대 매크로·10일 OHLCV 캔들·뉴스 원문·판정·장부·사용자 선·직전 리포트)를 `data/writer_context.json`에 묶는다. (**독립 판단 원칙:** 분기 JSON·갈래·확률은 절대 넣지 않는다.)
 5. **최종 칼럼 원샷 집필 (`3_writer.md` · 내 클로드 Pro Opus):**
    - `python scripts/run_opus_writer.py --mode daily`를 실행한다 (`claude.cmd -p --model opus` 1턴 원샷 → `data/narr.json` 저장, `writer_model` 기록).
    - **3단 자동 폴백:** `opus` 실패 시 스크립트가 즉시 `sonnet`으로 자동 재시도한다. 둘 다 실패해 종료 코드 `2`(`NEON_FALLBACK_REQUIRED`)를 반환하면, 안티그래비티의 **네온(`Gemini 4 Neon`)**이 `data/writer_context.json`을 읽어 즉시 `data/narr.json`(`writer_model: "neon"`)을 대신 집필한다.
 5-B. **Python 검사 3종 + 문체 경고 (`python scripts/check_report.py`):**
-   - 집필 직후, 감사 전에 실행한다. C1 신호판 당일성 · C2 숫자 날짜(하루 늦은 값 꼬리표) · C3 상대수익('버텼다·선방'은 SPY보다 나았을 때만) · C4 문체 경고(도구 이름·장부 동사·상태 이름 인용·잣대 없는 거래대금·'어제 한 말' 칸 모양). 결과는 `data/checks.json`.
+   - 집필 직후, 감사 전에 실행한다. C1 신호판 당일성 · C2 숫자 날짜(하루 늦은 값 꼬리표) · C3 상대수익('버텼다·선방'은 SPY보다 나았을 때만) · Q_INDEP(글쓴이 입력에 분기 자료 미혼입) · C4 문체 경고(도구 이름·장부 동사·상태 이름 인용·잣대 없는 거래대금·'어제 한 말' 칸 모양 · 분기 연동 시 끝 채점 줄 유무/숫자 경고). 결과는 `data/checks.json`.
    - 종료 코드 1(불합격)이면 실패 문장과 이유를 글쓴이에게 돌려 고치게 하고 다시 검사한다(최대 2회).
    - **하드 블록이 켜져 있으면**(`scripts/update_ledger.py`의 `CHECKS_HARD_BLOCK = True`) 2회 뒤에도 불합격일 때 **발행하지 않고** 사용자에게 걸린 문장과 이유를 "~요"체로 보고한다. 전날 리포트는 그대로 둔다.
    - **하드 블록이 꺼져 있는 동안**(사용자 승인 전, 기본값)은 2회 뒤에도 불합격이면 그대로 발행하되, 걸린 문장과 이유를 사용자에게 반드시 보고한다.

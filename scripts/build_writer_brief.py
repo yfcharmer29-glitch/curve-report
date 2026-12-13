@@ -173,9 +173,12 @@ def build_bounded_ledger(ledger: dict, archive: dict, asof: str) -> dict:
     cut = cutoff_date_iso(asof, SLIDING_WINDOW_CALENDAR_DAYS)
 
     # 1) 활성 시나리오 전체 (각 history / box_history 최근 20건 이내)
+    # 독립 판단 원칙: 분기 전망 관련 필드(premise_check* 등)는 집필 입력에서 완전히 제거해요.
     bounded_theses = []
     for th in ledger.get("theses", []):
         t = copy.deepcopy(th)
+        for qk in ("premise_check", "premise_check_reason", "premise_check_asof"):
+            t.pop(qk, None)
         if isinstance(t.get("history"), list):
             t["history"] = [x for x in t["history"] if (x.get("date") or "") >= cut][-SLIDING_WINDOW_DAYS:] or t["history"][-3:]
         if isinstance(t.get("box_history"), list):
@@ -497,8 +500,9 @@ def build_context(mode: str, asof: str = None):
             if isinstance(fn_doc, dict) and fn_doc.get("note") and not fn_doc.get("consumed"):
                 dfn = fn_doc["note"]
         if dfn:
-            ctx["data_fix_note"] = dfn
+            context["data_fix_note"] = dfn
 
+    verify_writer_context_independence(context)
     save_compact_json(out_path, context)
     size_kb = os.path.getsize(out_path) / 1024.0
     char_cnt = len(open(out_path, encoding="utf-8").read())
@@ -508,7 +512,48 @@ def build_context(mode: str, asof: str = None):
         f"stats={len(symbol_stats)}종 | ohlcv_10d={len(candle_targets)}종 | "
         f"claims={len(bounded_ledger['claims_recent_20d'])} | archive={len(bounded_ledger['recent_archive_hypotheses_max5'])}"
     )
+    print(f"[독립 판단 확인] ({mode}) 분기 JSON·갈래·확률 0건 (입력 분리 통과)")
     return out_path
+
+
+FORBIDDEN_QUARTERLY_KEYS = {
+    "active_playbook",
+    "playbooks",
+    "playbooks_state",
+    "initial_probabilities",
+    "current_probabilities",
+    "lock_sha256",
+    "visual_snapshot",
+    "quarterly_registry",
+    "quarterly_facts",
+    "premise_check",
+    "premise_check_reason",
+    "premise_check_asof",
+    "rationalization_alert",
+    "activation_trigger",
+    "kill_switch",
+}
+
+
+def verify_writer_context_independence(context: dict):
+    """독립 판단 단계(데일리·주간) 입력에 분기 JSON·갈래·확률이 들어가지 않았는지 검증해요."""
+    hits = []
+
+    def _walk(node, path):
+        if isinstance(node, dict):
+            for k, v in node.items():
+                p = f"{path}.{k}" if path else k
+                if k in FORBIDDEN_QUARTERLY_KEYS:
+                    hits.append(f"금지 분기 키({p})")
+                _walk(v, p)
+        elif isinstance(node, list):
+            for i, v in enumerate(node):
+                _walk(v, f"{path}[{i}]")
+
+    _walk(context, "")
+    if hits:
+        raise RuntimeError(f"독립 판단 입력 위반: 분기 자료 혼입 감지 -> {', '.join(hits[:5])}")
+    return True
 
 
 def main():

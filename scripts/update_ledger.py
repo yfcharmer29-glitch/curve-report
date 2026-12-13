@@ -926,6 +926,9 @@ def sync_bundle_ledger(bundle_path: str, ledger_doc: dict, archive_doc: dict, ne
     }
     if neon_doc:
         bundle["NEON"] = neon_doc
+    ap_live = load_json(ACTIVE_PLAYBOOK_PATH, None)
+    if ap_live is not None:
+        bundle["ACTIVE_PLAYBOOK"] = ap_live
     narr_doc = load_json(os.path.join(DATA_DIR, "narr.json"), None)
     if narr_doc and isinstance(narr_doc.get("story_blocks"), list):
         bundle["NARR"] = narr_doc
@@ -1288,7 +1291,7 @@ def upsert_weekly_dates(weekly_dir: str, asof: str, report_doc: dict):
     return entries
 
 
-def save_daily_archive(daily_dir: str, facts_doc: dict, narr_doc: dict, audit_doc: dict = None, neon_doc: dict = None):
+def save_daily_archive(daily_dir: str, facts_doc: dict, narr_doc: dict, audit_doc: dict = None, neon_doc: dict = None, quarterly_daily_line: dict = None):
     """오늘의 데일리 리포트를 data/daily/<asof>.json으로 영구 보관하고 data/daily/dates.json을 최신순 갱신.
     facts.market_date가 과거에 머물러 있더라도 futures_regime / macro_atlas / neon_judge / narr 중 최신 마감일을 자동 채택해
     이전 날짜 리포트를 덮어쓰는 사고를 원천 차단합니다."""
@@ -1329,6 +1332,8 @@ def save_daily_archive(daily_dir: str, facts_doc: dict, narr_doc: dict, audit_do
             "ratesens": (facts_doc or {}).get("ratesens"),
         },
     }
+    if isinstance(quarterly_daily_line, dict) and quarterly_daily_line.get("line"):
+        record["quarterly_daily_line"] = quarterly_daily_line
     os.makedirs(daily_dir, exist_ok=True)
     save_json(os.path.join(daily_dir, f"{asof}.json"), record)
 
@@ -1530,8 +1535,8 @@ def run_quarterly_update(
     facts_now = load_json(FACTS_PATH, {})
     q_facts = load_json(os.path.join(DATA_DIR, "quarterly_facts.json"), {})
 
-    # 2-1: 초안 생성·잠금 시 또는 visual_snapshot 누락 시 발행 시점 그림 자료 영구 동결
-    need_snap = (not q_doc.get("visual_snapshot")) or (meta.get("status") != "published") or do_lock
+    # 2-1: visual_snapshot 누락 시에만 발행 시점 그림 자료 영구 동결 (v2.4 기존 동결 스냅샷은 그대로 보존)
+    need_snap = not q_doc.get("visual_snapshot")
     if need_snap:
         snap_asof = str(
             (lock_asof if do_lock else None)
@@ -1568,18 +1573,16 @@ def run_quarterly_update(
         )
         save_json(q_path, q_doc)
 
-    if do_lock and not meta.get("lock_sha256"):
-        # 기준일 = 3단계 잠금일의 market_date 종가 (초안 날짜가 아님)
-        lock_date = (
+    if do_lock:
+        # 기준일 = 3단계 잠금일의 market_date 종가, published_at = 잠금/발행 시각(KST)
+        lock_ts = (
             lock_asof
-            or facts_now.get("market_date")
-            or facts_now.get("asof")
-            or dt.date.today().isoformat()
+            or dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec="seconds")
         )
-        meta["published_at"] = str(lock_date)[:10]
-        meta["lock_sha256"] = quarterly_engine.compute_lock_sha256(q_doc)
-        if enable_link:
-            meta["status"] = "published"
+        meta["published_at"] = str(lock_ts)
+        if not meta.get("lock_sha256"):
+            meta["lock_sha256"] = quarterly_engine.compute_lock_sha256(q_doc)
+        meta["status"] = "locked"
         save_json(q_path, q_doc)
         print(f"  [잠금 완료] published_at={meta['published_at']} | lock_sha256={meta['lock_sha256'][:16]}...")
 
@@ -1589,13 +1592,26 @@ def run_quarterly_update(
         ap["status"] = meta.get("status", "draft")
         ap["published_at"] = meta.get("published_at")
         if do_lock and meta.get("published_at") and ap.get("probability_history"):
-            ap["probability_history"][0]["date"] = meta["published_at"]
+            ap["probability_history"][0]["date"] = str(meta["published_at"])[:10]
         if enable_link:
             ap["enabled"] = True
     else:
         ap = quarterly_engine.init_active_playbook(q_doc, enabled=enable_link)
 
+    # 장부 등록: 4갈래 AUTO·EVENT + 큰 예측 3개(source·definition) + 해부 폐기선(PANW·FTNT 2단계)
+    registry = quarterly_engine.build_quarterly_registry(q_doc)
+    ap["registry"] = registry
+    if meta.get("superseded"):
+        pm_init = quarterly_engine.ensure_spy_in_price_map(claims_grader.load_price_map(bundle_path, facts_now), facts_now, bundle_path)
+        fm_init = quarterly_engine.load_fred_map(facts_now, bundle_path)
+        md_init = str(meta.get("asof") or meta.get("draft_asof") or facts_now.get("market_date") or dt.date.today().isoformat())[:10]
+        ap["superseded_results"] = quarterly_engine.evaluate_superseded_v1(q_doc, ap, pm_init, fm_init, md_init)
+
     save_json(ap_path, ap)
+    if os.path.exists(LEDGER_PATH):
+        ledger_reg = load_json(LEDGER_PATH, {"version": 3, "theses": [], "claims": [], "active": []})
+        ledger_reg["quarterly_registry"] = registry
+        save_json(LEDGER_PATH, ledger_reg)
     entries = upsert_quarterly_dates(quarterly_dir, quarter, q_doc)
 
     synced = False
@@ -1624,6 +1640,7 @@ def main():
     parser.add_argument("--offline", action="store_true", help="누락 티커 네트워크 보충 수집 생략")
     parser.add_argument("--claims-dry-run", action="store_true", help="핵심 주장 기계 채점·쉬운 주장(z) 표만 출력 (파일은 하나도 안 바꿈)")
     parser.add_argument("--override-checks", type=str, default=None, help="검사 불합격이어도 발행 — 사용자가 대화에서 직접 지시할 때만. 사유를 적어요 (에이전트 스스로 사용 금지)")
+    parser.add_argument("--weekly-quarterly-review", type=str, default=None, help="주간 분기 재채점 JSON 경로 (미지정 시 data/weekly/quarterly_review_<asof>.json 탐색)")
     parser.add_argument("--skip-missed", action="store_true", help="사각지대 장부(missed.py) 기록 생략 (안전·바이트 동일성 시험용)")
     args = parser.parse_args()
 
@@ -1718,6 +1735,28 @@ def main():
         ledger_doc["weekly_prediction_scorecard"] = wp_sc
 
         ledger_doc["last_weekly_asof"] = asof
+
+        # 7-2 주간 분기 연동 (enabled=True이고 quarterly_review가 있을 때 확률 재채점·EVENT 채점·합리화 경보 검증)
+        ap_w = load_json(ACTIVE_PLAYBOOK_PATH, None)
+        if isinstance(ap_w, dict) and ap_w.get("enabled") is True and ap_w.get("quarter"):
+            q_w_path = os.path.join(QUARTERLY_DIR, f"{ap_w['quarter']}.json")
+            q_w_doc = load_json(q_w_path, None)
+            if q_w_doc:
+                l_ok, l_msg = quarterly_engine.verify_lock_integrity(q_w_doc, ap_w)
+                if not l_ok:
+                    print(f"[중단] 분기 잠금 무결성 위반: {l_msg}", file=sys.stderr)
+                    sys.exit(2)
+                w_rev_path = args.weekly_quarterly_review or os.path.join(weekly_dir, f"quarterly_review_{asof}.json")
+                if os.path.exists(w_rev_path):
+                    w_rev_doc = load_json(w_rev_path, {})
+                    ok_w, errs_w, ap_w_new = quarterly_engine.apply_weekly_quarterly_update(
+                        q_w_doc, ap_w, w_rev_doc, asof, ledger_claims=ledger_doc.get("claims")
+                    )
+                    if not ok_w:
+                        print("[중단] 주간 분기 재채점 검사 불합격: " + " · ".join(errs_w), file=sys.stderr)
+                        sys.exit(2)
+                    save_json(ACTIVE_PLAYBOOK_PATH, ap_w_new)
+
         save_json(LEDGER_PATH, ledger_doc)
         save_json(ARCHIVE_PATH, archive_doc)
 
@@ -1775,7 +1814,9 @@ def main():
     stats = apply_stress_tests(ledger_doc, archive_doc, neon_doc, facts_doc)
 
     # 7-1 분기 전망 매일 연동 (active_playbook.json의 enabled=True일 때만 동작 — 1·2단계에서는 완전히 꺼짐)
+    # 사각지대 관찰 보호: 데일리 필터·점수·후보·본문 서술·theses 전제는 건드리지 않아요.
     ap_live = load_json(ACTIVE_PLAYBOOK_PATH, None)
+    quarterly_daily_line = None
     if isinstance(ap_live, dict) and ap_live.get("enabled") is True and ap_live.get("quarter"):
         q_live_path = os.path.join(QUARTERLY_DIR, f"{ap_live['quarter']}.json")
         q_live_doc = load_json(q_live_path, None)
@@ -1788,8 +1829,8 @@ def main():
             pm_q = quarterly_engine.ensure_spy_in_price_map(claims_grader.load_price_map(BUNDLE_PATH, facts_doc), facts_doc, BUNDLE_PATH)
             fm_q = quarterly_engine.load_fred_map(facts_doc, BUNDLE_PATH)
             ap_updated = quarterly_engine.evaluate_quarterly_daily(q_live_doc, ap_live, pm_q, md_q, fred_map=fm_q)
-            quarterly_engine.apply_quarterly_premise_check(ledger_doc.get("theses", []), q_live_doc, ap_updated, md_q)
             save_json(ACTIVE_PLAYBOOK_PATH, ap_updated)
+            quarterly_daily_line = ap_updated.get("daily_score_line")
 
     moved = retire_legacy_predictions(facts_doc, archive_doc, claims_grader.load_price_map(BUNDLE_PATH, facts_doc))
     if moved:
@@ -1798,7 +1839,9 @@ def main():
     save_json(LEDGER_PATH, ledger_doc)
     save_json(ARCHIVE_PATH, archive_doc)
 
-    archived_asof, daily_entries = save_daily_archive(DAILY_DIR, facts_doc, narr_doc, audit_doc, neon_doc=neon_doc)
+    archived_asof, daily_entries = save_daily_archive(
+        DAILY_DIR, facts_doc, narr_doc, audit_doc, neon_doc=neon_doc, quarterly_daily_line=quarterly_daily_line
+    )
     if archived_asof and narr_doc and narr_doc.get("asof") != archived_asof:
         narr_doc["asof"] = archived_asof
         save_json(os.path.join(DATA_DIR, "narr.json"), narr_doc)

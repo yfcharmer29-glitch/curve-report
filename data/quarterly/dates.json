@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-12",
+  "updated": "2026-12-14T06:00:44+09:00",
   "dates": [
     {
       "quarter": "2027-Q1",
-      "published_at": "2026-12-12",
+      "published_at": "2026-12-14T06:00:44+09:00",
       "draft_asof": "2026-12-11",
-      "revision": "v1",
-      "status": "published",
-      "title": "고금리가 이어지는 동안 현금으로 증명하는 AI 도입 기업을 가려내는 분기"
+      "revision": "v2",
+      "status": "locked",
+      "title": "고금리가 오래가는 분기, 잠긴 계약과 자기 현금으로 이익을 올리는 PANW·FTNT·ABNB가 지수를 이겨요"
     }
   ]
 }
