@@ -40,17 +40,19 @@
 | 0 선·포트폴리오 받기 | Python | 그대로 (`sync_pull.py`) |
 | 1 수집·계산 | Python | 그대로 (`collect.py`). 종료 코드 3이면 발행하지 않고 끝낸다 |
 | 2 뉴스·반론 검색 | 네온 | **진행 세션(지금의 Claude Code)**이 웹 검색으로 모아 `data/news.md`에 원문 정리. 검색은 넉넉하게(대략 15~30회). 1차 출처 우선, 활성 시나리오에 반하는 증거를 일부러 찾는다 |
-| 3 판정 | 네온 | **새 세션**: `claude -p --model sonnet`. `.agents/agents/2_judge.md`를 지침으로 `facts.json`·`news.md`·`ledger.json`을 읽고 `data/neon_judge.json`을 쓴다. JSON 형식 검사 통과 후 다음 단계 |
+| 3 판정 | 네온 | **새 세션**: `claude -p --model opus`. `.agents/agents/2_judge.md`를 지침으로 `facts.json`·`news.md`·`ledger.json`을 읽고 `data/neon_judge.json`을 쓴다. JSON 형식 검사 통과 후 다음 단계 |
 | 4 집필 자료 묶기 | Python | 그대로 (`build_writer_brief.py --mode daily`). 분기 자료는 들어가지 않는다 |
 | 5 집필 | 내 Claude Pro Opus | 그대로 (`run_opus_writer.py --mode daily`, opus → sonnet 자동 재시도). **둘 다 실패하면 네온 대신 쓰지 않는다.** 발행하지 않고 사용자에게 알린다 |
 | 5-B Python 검사 | Python | 그대로 (`check_report.py`). C1~C3 불합격은 글쓴이에게 되돌려 최대 2회 |
-| 6 독립 감사 | 네온 | **새 세션**: `claude -p --model sonnet`. `.agents/agents/4_auditor.md`를 지침으로 쓴다. 판정 세션과 다른 세션이어야 한다. 출력 파일은 워크플로·지침이 정한 이름 그대로. 불합격이면 글쓴이에게 되돌려 최대 2회 |
+| 6 독립 감사 | 네온 | **새 세션**: `claude -p --model opus`. `.agents/agents/4_auditor.md`를 지침으로 쓴다. 판정 세션과 다른 세션이어야 한다. 출력 파일은 워크플로·지침이 정한 이름 그대로. 불합격이면 글쓴이에게 되돌려 최대 2회 |
 | 7 장부·보관·배포 | Python + git | 그대로 (`update_ledger.py --mode daily` → 개인정보 확인 → push) |
 
 **독립성 규칙(중요)**
 - 진행 세션은 명령 실행, 뉴스 모으기, 파일 옮기기만 한다. **판정·본문·감사 내용을 직접 쓰거나 고치지 않는다.**
 - 판정·감사는 매번 새 `claude -p` 세션이다. 서로의 대화를 넘기지 않고 파일로만 주고받는다.
-- 판정 모델은 기본 sonnet이다. 첫날 사용량에 여유가 있으면 사용자에게 물은 뒤 opus로 바꿀 수 있다. 바꾸면 기록한다.
+- **모델(사용자 결정 12/14)**: 진행 세션은 opus(`/model opus`). 판정(`2_judge`)·감사(`4_auditor`)·분기 재채점은 모두 `claude -p --model opus` 새 세션이다. 집필은 `run_opus_writer.py` 그대로(opus 먼저).
+- **사용량이 모자랄 때**: 모델을 내리기 전에 **먼저 사용자에게 묻는다.** 사용자가 허락하면 내리는 순서는 **감사 → 진행 세션**이다. **판정·집필은 내리지 않는다.** (집필 스크립트가 opus 실패 때 sonnet으로 다시 시도하는 자동 재시도는 고장 대비라 그대로 둔다.) 내렸으면 그날 기록에 남긴다.
+- 12/14 주간판(12/11 주)은 처음에 sonnet 판정을 시작했으나 결과가 나오기 전에 멈추고 opus로 다시 판정했다(집필 전).
 
 **멈춰야 할 때**
 - 사용량 한도에 걸리면 그 자리에서 멈춘다. **7단계(장부·배포) 전이면 아무것도 쓰지 않는다**(전날 리포트가 그대로 남는다). 사용자에게 어디서 멈췄는지 알린다.
@@ -70,10 +72,10 @@
 
 `weekly_report.md`의 1~5단계를 순서 그대로 한다. 네온 칸만 바꾼다.
 - **2단계 딥리서치·반론 사냥·사각지대 조사**: 진행 세션이 웹 검색으로 한다. 넉넉하게(데일리보다 많이). 결과는 `data/weekly/news_<asof>.md`.
-- **3단계 주간 판정**: 새 세션 `claude -p --model sonnet`, `2_judge.md` 주간 모드. 주간 예측 2~3개는 **`check` 칸 필수**다(없으면 집필 검사가 막는다). 만기일 종가 한 번으로 판정할 수 있게 쓴다.
+- **3단계 주간 판정**: 새 세션 `claude -p --model opus`, `2_judge.md` 주간 모드. 주간 예측 2~3개는 **`check` 칸 필수**다(없으면 집필 검사가 막는다). 만기일 종가 한 번으로 판정할 수 있게 쓴다.
 - **4단계 집필**: 그대로(`run_opus_writer.py --mode weekly`). opus·sonnet 둘 다 실패하면 발행하지 않는다.
-- **5단계 감사**: 새 세션 `claude -p --model sonnet`, `4_auditor.md`.
-- **5단계 분기 재채점**: 감사와도 다른 **새 세션**에서 `quarterly_review_<asof>.json`을 만든다. 한 주 독립 정리가 끝난 뒤에만 한다. 규칙(±10%p, 킬·승격 예외, EVENT 1차 출처 채점, 합리화 경보 의무)은 워크플로 그대로다.
+- **5단계 감사**: 새 세션 `claude -p --model opus`, `4_auditor.md`.
+- **5단계 분기 재채점**: 감사와도 다른 **새 세션**(`claude -p --model opus`)에서 `quarterly_review_<asof>.json`을 만든다. 한 주 독립 정리가 끝난 뒤에만 한다. 규칙(±10%p, 킬·승격 예외, EVENT 1차 출처 채점, 합리화 경보 의무)은 워크플로 그대로다.
 - 배포 전에 PC·390px 화면 넘침·JS 오류·빈 차트 0건을 확인한다(워크플로 그대로).
 
 ---
@@ -92,7 +94,7 @@
 ```
 ## 12/15 데일리 (기준일 12/12)
 - 실행: 시작 08:20 · 끝 08:58 · 단계 0~7 모두
-- 모델: 뉴스 진행세션(Claude Code) · 판정 sonnet · 집필 opus(재시도 0) · 감사 sonnet
+- 모델: 뉴스 진행세션(Claude Code opus) · 판정 opus · 집필 opus(재시도 0) · 감사 opus · (내린 것 있으면 무엇을·왜·사용자 허락 시각)
 - 검색: 22회 · 원문 9개
 - 검사: C1 0 · C2 0 · C3 0 · C4 N건(요약) · grade_recital 0 · lines_today 4항목 · 분기 끝 줄 있음
 - 다시 쓰기: 0회 · 감사 불합격: 0회
