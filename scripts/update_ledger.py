@@ -1761,6 +1761,17 @@ def main():
         synced = sync_bundle_ledger(BUNDLE_PATH, ledger_doc, archive_doc, neon_doc)
         synced_daily = sync_bundle_daily(BUNDLE_PATH, DAILY_DIR)
 
+    # 1회성 data_fix_note 소비 처리: 다음 데일리 1회 발행이 끝나면 consumed=True로 잠가 그 뒤 날짜에는 넘기지 않아요.
+    fix_note_path = os.path.join(DATA_DIR, "pending_data_fix_note.json")
+    if os.path.exists(fix_note_path):
+        fn_doc = load_json(fix_note_path, None)
+        if isinstance(fn_doc, dict) and not fn_doc.get("consumed"):
+            fn_doc["consumed"] = True
+            fn_doc["consumed_on"] = archived_asof or ledger_doc.get("updated")
+            fn_doc["consumed_at"] = dt.datetime.now().isoformat(timespec="seconds")
+            save_json(fix_note_path, fn_doc)
+            print(f"  [안내] 1회성 data_fix_note 소비 완료 ({fn_doc['consumed_on']}) — 다음 날부터는 전달하지 않아요")
+
     ex = stats["exclusivity"]
     sc = stats["scorecard"]
     print(

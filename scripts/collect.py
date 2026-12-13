@@ -2096,6 +2096,15 @@ def main():
     facts["fundamentals"] = updated_fds
     facts["fundamentals_summary"] = fds_summary
 
+    # 1회성 data_fix_note 전달: pending_data_fix_note.json이 미소비 상태일 때만 facts.json에 1회 실어 판정관에게 넘기고, 소비 후엔 제거해요.
+    fix_note_path = os.path.join(DATA_DIR, "pending_data_fix_note.json")
+    if not (args.offline or args.asof or args.replay_scorefix):
+        fn_doc = load_json(fix_note_path, None) if os.path.exists(fix_note_path) else None
+        if isinstance(fn_doc, dict) and fn_doc.get("note") and not fn_doc.get("consumed"):
+            facts["data_fix_note"] = fn_doc["note"]
+        else:
+            facts.pop("data_fix_note", None)
+
     if args.replay_scorefix:
         out_dir = os.path.join(ROOT, "out", "replay_scorefix")
         save_json(os.path.join(out_dir, "facts.json"), facts)
