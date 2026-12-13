@@ -98,6 +98,7 @@ def load_fred_map(facts_doc: dict = None, bundle_path: str = None) -> dict:
     out = {}
 
     def _ingest_atlas(atlas):
+        by_id = {}
         for it in (atlas or {}).get("items") or []:
             iid = it.get("id")
             hist = it.get("history") or []
@@ -109,9 +110,21 @@ def load_fred_map(facts_doc: dict = None, bundle_path: str = None) -> dict:
                 if isinstance(p, dict) and p.get("t") and p.get("v") is not None
             ]
             pts.sort(key=lambda x: x["t"])
+            by_id[iid] = pts
             for fk in ATLAS_TO_FRED.get(iid, ()):
                 if len(pts) >= len(out.get(fk) or []):
                     out[fk] = pts
+        # US03M (FRED DGS3MO): us02y - fed_gap 로 정확히 복원
+        if by_id.get("us02y") and by_id.get("fed_gap"):
+            fg_map = {p["t"]: p["v"] for p in by_id["fed_gap"]}
+            us03m_pts = [
+                {"t": p["t"], "v": round(p["v"] - fg_map[p["t"]], 4)}
+                for p in by_id["us02y"]
+                if p["t"] in fg_map
+            ]
+            if len(us03m_pts) >= len(out.get("US03M") or []):
+                out["US03M"] = us03m_pts
+                out["DGS3MO"] = us03m_pts
 
     if bundle_path and os.path.exists(bundle_path):
         try:
@@ -499,7 +512,7 @@ def build_visual_snapshot(
     ensure_spy_in_price_map(bars_map, q_facts)
 
     # 보고서 본문·플레이북에서 참조하는 모든 종목 수집
-    ref_syms = {"SPY", "QQQ", "SMH", "IGV", "RSP", "IWM", "US02Y", "US10Y", "VIX", "DXY", "HYG/IEF"}
+    ref_syms = {"SPY", "QQQ", "SMH", "IGV", "RSP", "IWM", "US02Y", "US03M", "US10Y", "VIX", "DXY", "HYG/IEF"}
     for pb in (q_doc.get("playbooks") or []):
         for ax in (pb.get("long_axes") or []):
             ref_syms.update(ax.get("basket") or [])
@@ -517,11 +530,15 @@ def build_visual_snapshot(
         for k in ("symbol", "ticker"):
             if blk.get(k):
                 ref_syms.add(blk[k])
-        for k in ("symbols", "peers", "items", "highlight"):
+        for k in ("symbols", "tickers", "peers", "items", "highlight", "series"):
             if isinstance(blk.get(k), list):
                 for x in blk[k]:
                     if isinstance(x, str):
                         ref_syms.add(x)
+                    elif isinstance(x, dict):
+                        for dk in ("key", "symbol", "ticker"):
+                            if isinstance(x.get(dk), str) and x.get(dk):
+                                ref_syms.add(x[dk])
 
     rel_map = _calc_rel_from_bars(bars_map, snap_asof)
     # q_facts.top_layer_etf_rel / ticker_rel_perf 보강 (BARS에 없는 심볼용)
@@ -580,10 +597,25 @@ def build_visual_snapshot(
                 else:
                     rows_s.append([t, c])
             frozen_series[sym] = rows_s
-    for fk in ("BAMLH0A0HYM2", "US02Y", "US10Y"):
+    for fk in ("BAMLH0A0HYM2", "US02Y", "US03M", "US10Y"):
         pts = [p for p in ((fred_map or {}).get(fk) or []) if p.get("t", "")[:10] <= snap_asof and p.get("v") is not None]
-        if pts and (fk not in frozen_series or fk == "BAMLH0A0HYM2"):
+        if pts and (fk not in frozen_series or fk in ("BAMLH0A0HYM2", "US03M")):
             frozen_series[fk] = [[p["t"][:10], round(float(p["v"]), 4)] for p in pts[-300:]]
+    # US03M 폴백: macro_atlas(us02y - fed_gap)에서 복원
+    if "US03M" not in frozen_series:
+        ma_items = {it.get("id"): it for it in (((q_facts or {}).get("macro_atlas") or {}).get("items") or []) if isinstance(it, dict)}
+        u2_hist = (ma_items.get("us02y") or {}).get("history") or []
+        fg_hist = (ma_items.get("fed_gap") or {}).get("history") or []
+        if u2_hist and fg_hist:
+            fg_map = {str(p["t"])[:10]: float(p["v"]) for p in fg_hist if p.get("t") and p.get("v") is not None}
+            u3_rows = [
+                [str(p["t"])[:10], round(float(p["v"]) - fg_map[str(p["t"])[:10]], 4)]
+                for p in u2_hist
+                if p.get("t") and p.get("v") is not None and str(p["t"])[:10] <= snap_asof and str(p["t"])[:10] in fg_map
+            ]
+            u3_rows.sort(key=lambda r: r[0])
+            if u3_rows:
+                frozen_series["US03M"] = u3_rows[-300:]
 
     quarters = (q_facts or {}).get("quarters") or compute_four_quarters_summary(bars_map, fred_map or {}, snap_asof)
     macro_atlas_snap = copy.deepcopy((q_facts or {}).get("macro_atlas")) if isinstance((q_facts or {}).get("macro_atlas"), dict) else None

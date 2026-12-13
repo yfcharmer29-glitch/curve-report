@@ -2489,6 +2489,244 @@ def check_q25(q_doc):
     return list(res.get("fails") or [])
 
 
+def _q26_series_aliases(key: str) -> list:
+    ku = str(key or "").strip().upper()
+    if ku == "US03M":
+        return ["US03M", "DGS3MO", "US03MY"]
+    if ku == "US02Y":
+        return ["US02Y", "DGS2"]
+    if ku == "US10Y":
+        return ["US10Y", "DGS10"]
+    if ku in ("HY_OAS", "BAMLH0A0HYM2"):
+        return ["BAMLH0A0HYM2", "HY_OAS"]
+    return [str(key or "").strip(), ku]
+
+
+def check_q26(q_doc):
+    """Q26 빈 그림 (2026-12-14 화면 수정):
+    숫자 칸이 비었거나, 표 행 0개, 시세 0개, 막대·게이지 값 null, '없어요'·'[object Object]' 대체 문구가
+    하나라도 있는 그림 블록을 차단해요."""
+    fails = []
+    snap = q_doc.get("visual_snapshot") or {}
+    snap_series = snap.get("series") or {}
+    snap_rel = snap.get("rel") or {}
+    blocks = q_doc.get("story_blocks") or []
+
+    BAD_PHRASES = ("겹쳐 볼 시세가 없어요", "자료가 없어요", "[object Object]")
+    VISUAL_TYPES = {
+        "quarter_strip", "data_table", "missed_table", "compare_chart", "rel_bars",
+        "horizon_chips", "path_chips", "earnings_track", "filing_excerpt", "causal_chain",
+        "threshold_gauge", "threshold_gauges", "timeline", "quarter_calendar",
+        "belief_vs_outcome", "reaction_map", "chart_single", "supply_map", "cash_clock",
+        "est_vs_price", "macro_atlas",
+    }
+
+    def _add(idx, btype, reason):
+        fails.append({
+            "check": "Q26",
+            "field": f"story_blocks[{idx}]({btype})",
+            "sentence": "",
+            "reason": reason,
+        })
+
+    def _has_series(sym):
+        for cand in _q26_series_aliases(sym):
+            arr = snap_series.get(cand)
+            if isinstance(arr, list) and len(arr) >= 5:
+                return True
+        return False
+
+    for i, b in enumerate(blocks):
+        if not isinstance(b, dict):
+            continue
+        bt = str(b.get("type") or "").strip()
+        if bt not in VISUAL_TYPES:
+            continue
+
+        raw_txt = json.dumps(b, ensure_ascii=False)
+        for bad in BAD_PHRASES:
+            if bad in raw_txt:
+                _add(i, bt, f"그림 블록 안에 대체·오류 문구('{bad}')가 들어 있어요")
+
+        if bt == "quarter_strip":
+            qs = b.get("quarters") or []
+            if not qs:
+                _add(i, bt, "quarter_strip에 분기 카드가 0개예요")
+            else:
+                for qi, qit in enumerate(qs):
+                    if not isinstance(qit, dict):
+                        _add(i, bt, f"quarter_strip 카드[{qi}] 형식이 비어 있어요")
+                        continue
+                    has_m = isinstance(qit.get("metrics"), list) and any(
+                        isinstance(m, dict) and (m.get("value") is not None or m.get("fact"))
+                        for m in qit["metrics"]
+                    )
+                    has_alt = any(qit.get(k) not in (None, "", []) for k in ("spy_q", "leader", "laggard"))
+                    if not (has_m or has_alt):
+                        _add(i, bt, f"quarter_strip 카드[{qi}]({qit.get('q') or qit.get('label') or '?'})에 표시할 숫자가 하나도 없어요")
+
+        elif bt == "data_table":
+            rows = b.get("rows") or []
+            if not rows:
+                _add(i, bt, "data_table 행(rows)이 0개예요")
+            else:
+                empty_r = 0
+                for r in rows:
+                    cells = r if isinstance(r, list) else (r.get("cells") if isinstance(r, dict) else None)
+                    if not isinstance(cells, list) or not any(str(c).strip() for c in cells if c is not None):
+                        empty_r += 1
+                if empty_r > 0:
+                    _add(i, bt, f"data_table에 비어 있거나 셀이 없는 행이 {empty_r}개 있어요")
+
+        elif bt == "missed_table":
+            rows = b.get("rows") or []
+            if not rows:
+                _add(i, bt, "missed_table 행이 0개예요")
+
+        elif bt == "compare_chart":
+            # Mode A: category x + numeric series[].values
+            x_vals = b.get("x")
+            ser = b.get("series")
+            is_cat = (
+                isinstance(x_vals, list) and len(x_vals) >= 2
+                and isinstance(ser, list) and len(ser) >= 1
+                and all(isinstance(s, dict) and isinstance(s.get("values"), list) and any(isinstance(v, (int, float)) for v in s["values"]) for s in ser)
+            )
+            if not is_cat:
+                # Mode B: time-series keys from symbols / tickers / series
+                keys = []
+                for field_k in ("symbols", "tickers"):
+                    if isinstance(b.get(field_k), list):
+                        for x in b[field_k]:
+                            if isinstance(x, str) and x.strip():
+                                keys.append(x.strip())
+                if not keys and isinstance(ser, list):
+                    for x in ser:
+                        if isinstance(x, str) and x.strip():
+                            keys.append(x.strip())
+                        elif isinstance(x, dict):
+                            k = x.get("key") or x.get("symbol") or x.get("ticker")
+                            if isinstance(k, str) and k.strip():
+                                keys.append(k.strip())
+                if not keys:
+                    _add(i, bt, "compare_chart에 시세 키(symbols/tickers/series)가 없어요")
+                else:
+                    missing = [k for k in keys if not _has_series(k)]
+                    if missing:
+                        _add(i, bt, f"compare_chart가 가리키는 시세 키가 visual_snapshot.series에 없어요: {', '.join(missing)}")
+
+        elif bt == "chart_single":
+            sym = b.get("symbol") or b.get("ticker")
+            if not sym or not _has_series(sym):
+                _add(i, bt, f"chart_single 시세 키({sym or '?'})가 visual_snapshot.series에 없어요")
+
+        elif bt == "rel_bars":
+            bars = b.get("bars")
+            syms = b.get("symbols")
+            if isinstance(bars, list) and bars:
+                bad_bars = [
+                    x for x in bars
+                    if not isinstance(x, dict) or not any(isinstance(x.get(k), (int, float)) for k in ("value", "v", "ex_spy", "ex_spy_3m", "ret"))
+                ]
+                if bad_bars:
+                    _add(i, bt, f"rel_bars에 막대 값이 비어 있는 항목이 {len(bad_bars)}개 있어요")
+            elif isinstance(syms, list) and syms:
+                win = str(b.get("window") or "3m").lower()
+                miss = [s for s in syms if not isinstance((snap_rel.get(s) or {}).get(win), (int, float))]
+                if miss:
+                    _add(i, bt, f"rel_bars 종목({', '.join(miss)})의 {win} 상대수익 값이 visual_snapshot.rel에 없어요")
+            else:
+                _add(i, bt, "rel_bars에 bars/symbols 자료가 없어요")
+
+        elif bt == "horizon_chips":
+            chips = b.get("chips")
+            if isinstance(chips, list) and chips:
+                if not any(isinstance(c, dict) and (c.get("value") is not None or c.get("text")) for c in chips):
+                    _add(i, bt, "horizon_chips에 값이 채워진 칩이 없어요")
+            else:
+                tk = str(b.get("ticker") or "").upper()
+                has_inline = any(b.get(k) is not None for k in ("ex_spy_3m", "ex_spy_1y", "ex_spy_2y", "vs_52w_high_pct"))
+                if not has_inline and tk not in snap_rel:
+                    _add(i, bt, f"horizon_chips 종목({tk or '?'})의 기간별 수익 숫자가 없어요")
+
+        elif bt == "path_chips":
+            chips = b.get("chips")
+            regs = b.get("regimes")
+            if isinstance(chips, list) and chips:
+                num_ok = sum(
+                    1 for c in chips
+                    if isinstance(c, dict) and any(isinstance(c.get(k), (int, float)) for k in ("avg_ex_spy_pp", "ex_spy_pp", "value"))
+                )
+                if num_ok == 0:
+                    _add(i, bt, "path_chips에 숫자 값이 채워진 갈래 칩이 0개예요")
+            elif isinstance(regs, dict) and regs:
+                num_ok = sum(
+                    1 for v in regs.values()
+                    if isinstance(v, dict) and any(isinstance(v.get(k), (int, float)) for k in ("avg_ex_spy_pp", "ex_spy_pp"))
+                )
+                if num_ok == 0:
+                    _add(i, bt, "path_chips regimes에 숫자 값이 채워진 갈래가 0개예요")
+            else:
+                _add(i, bt, "path_chips에 chips/regimes 자료가 없어요")
+
+        elif bt == "earnings_track":
+            reps = b.get("reports") or b.get("quarters") or []
+            if not reps:
+                _add(i, bt, "earnings_track에 실적 행(reports)이 0개예요")
+            else:
+                for ri, r in enumerate(reps):
+                    if not isinstance(r, dict):
+                        _add(i, bt, f"earnings_track 행[{ri}]이 비어 있어요")
+                        continue
+                    has_rev = any(r.get(k) not in (None, "", "-") for k in ("rev", "revenue", "revenue_b", "revenue_bn"))
+                    has_mgn = any(r.get(k) not in (None, "", "-") for k in ("op_margin", "non_gaap_op_margin_pct", "gaap_op_margin_pct", "gaap_opm_pct", "opm_pct", "gpm_actual_pct", "adj_ebitda_margin_pct"))
+                    if not (has_rev and has_mgn):
+                        _add(i, bt, f"earnings_track 행[{ri}]({r.get('q') or r.get('quarter') or '?'})에 매출 또는 마진 숫자가 비어 있어요")
+
+        elif bt == "filing_excerpt":
+            body_items = b.get("rows") or b.get("excerpts") or b.get("lines") or b.get("items") or []
+            has_txt = bool(str(b.get("quote") or b.get("text") or "").strip())
+            if not body_items and not has_txt:
+                _add(i, bt, "filing_excerpt에 본문 행(rows/excerpts/lines/items)이 0개예요")
+
+        elif bt == "causal_chain":
+            nodes = b.get("nodes") or b.get("steps") or []
+            if not nodes:
+                _add(i, bt, "causal_chain에 단계(nodes/steps)가 0개예요")
+
+        elif bt in ("threshold_gauge", "threshold_gauges"):
+            items = b.get("items") or b.get("gauges") or []
+            if not items:
+                _add(i, bt, f"{bt}에 게이지 항목이 0개예요")
+            else:
+                for gi, g in enumerate(items):
+                    if not isinstance(g, dict):
+                        _add(i, bt, f"{bt}[{gi}] 형식이 비어 있어요")
+                        continue
+                    cur = g.get("current") if g.get("current") is not None else g.get("value")
+                    th = g.get("threshold") if g.get("threshold") is not None else g.get("level")
+                    if cur is None or th is None:
+                        _add(i, bt, f"{bt}[{gi}]({g.get('label') or g.get('target') or '?'})의 current 또는 threshold 값이 null이에요")
+
+        elif bt in ("timeline", "quarter_calendar"):
+            items = b.get("items") or b.get("events") or []
+            if not items:
+                _add(i, bt, f"{bt}에 일정 항목이 0개예요")
+
+        elif bt == "belief_vs_outcome":
+            rows = b.get("rows") or []
+            if not rows:
+                _add(i, bt, "belief_vs_outcome에 분기 행이 0개예요")
+
+        elif bt == "reaction_map":
+            pts = b.get("points") or []
+            items = b.get("items") or []
+            if not pts and not items:
+                _add(i, bt, "reaction_map에 점(points/items)이 0개예요")
+
+    return fails
+
+
 def audit_v24_precheck(q_doc, candidates_wide=None):
     """6-2 감사관(4_auditor.md)용 사전 검수 도우미 — 8장 감사관 반려 시나리오 + 2-3 시장 믿음 진단 정합성 포함:
     1) 유형과 무관한 그림(예: 회복형 ⑤ 해부에 공급망 위치도 supply_map)
@@ -2633,6 +2871,8 @@ def run_quarterly_checks(q_doc, q_facts=None, terms=None, lines_path=LINES_PATH,
         # Q24 · Q25 (2026-12-14 2-2): E3 조건 관문 (이미 충족/0.5σ 미만 · 반대 금리 갈래 동시 켜짐)
         v23_fails.extend(check_q24(q_doc, q_facts=q_facts, bars_map=bars_map, fred_map=fred_map))
         v23_fails.extend(check_q25(q_doc))
+        # Q26 (2026-12-14 화면 수정): 빈 그림 차단 (숫자 비움·표 행 0·시세 0·게이지 null·대체 문구)
+        v23_fails.extend(check_q26(q_doc))
 
     if not is_legacy_v1:
         fails.extend(v23_fails)
@@ -2717,7 +2957,7 @@ def main():
         for x in fails:
             print(f"  [{x['check']}] {x['field']}: {x['reason']}" + (f" — \"{x['sentence'][:140]}\"" if x["sentence"] else ""))
         sys.exit(1)
-    scope_lbl = "Q1~Q6 통과 (v1 아카이브)" if extra["is_legacy_v1"] else "Q1~Q14 모두 통과"
+    scope_lbl = "Q1~Q6 통과 (v1 아카이브)" if extra["is_legacy_v1"] else ("Q1~Q26 모두 통과" if extra.get("is_v24") else "Q1~Q14 모두 통과")
     print(f"QUARTERLY CHECKS PASS ({quarter}): {scope_lbl} | 문체 경고 {len(extra['style_warnings'])}건")
 
 

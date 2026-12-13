@@ -1674,6 +1674,9 @@ body.tv-focus .tv-stage .chart-wrap { min-height: 0 !important; }
   padding: 10px 12px; margin-bottom: 8px;
 }
 .q-sup-hd { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.qv-tl li.is-hl { background: rgba(30, 58, 95, 0.06); border-left: 3px solid var(--accent); padding-left: 8px; border-radius: 4px; }
+[data-theme="dark"] .qv-tl li.is-hl { background: rgba(120, 162, 224, 0.10); }
+.qv-tg-row.is-nearest { border-color: var(--warn-dot); background: rgba(154, 107, 47, 0.06); }
 
 .q-draft-chip { background: #F5EFE6; border-color: #E2D4BE; color: #7C531E; font-weight: 600; }
 [data-theme="dark"] .q-draft-chip { background: #2A2319; border-color: #463722; color: #D9B077; }

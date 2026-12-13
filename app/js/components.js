@@ -782,28 +782,31 @@
       try { spec = JSON.parse(el.dataset.cmp || '{}'); } catch {}
       const days = Math.max(20, Math.min(300, Number(spec.days) || 120));
       const invert = new Set((spec.invert || []).map(x => E.resolveSymbol(x)));
-      const series = (spec.symbols || []).slice(0, 2).map(x => {
+      const series = (spec.symbols || []).slice(0, 2).map((x, idx) => {
         const sym = E.resolveSymbol(x);
+        const label = (Array.isArray(spec.labels) && spec.labels[idx]) ? spec.labels[idx] : x;
         if (spec.qmode) {
-          const snapS = window.CR_QUARTERLY_SNAP?.series?.[sym] || window.CR_QUARTERLY_SNAP?.series?.[x];
+          const snapSeries = window.CR_QUARTERLY_SNAP?.series || {};
+          const snapS = snapSeries[x] || snapSeries[sym] || (x === 'US03M' ? snapSeries['US03MY'] : null);
           if (Array.isArray(snapS) && snapS.length) {
-            const pts = snapS
-              .filter(r => !spec.end || String(r[0]) <= spec.end)
-              .slice(-days)
-              .map(r => ({ time: r[0], value: r.length >= 5 ? r[4] : r[1] }));
-            return { sym, pts };
+            let filtered = snapS.filter(r => (!spec.end || String(r[0]) <= spec.end) && (!spec.start || String(r[0]) >= spec.start));
+            if (!spec.start) filtered = filtered.slice(-days);
+            const pts = filtered.map(r => ({ time: r[0], value: r.length >= 5 ? r[4] : r[1] }));
+            return { rawKey: x, sym, label, pts };
           }
         }
-        const bars = (S.BARS[sym] || []).filter(b => !spec.end || b.time <= spec.end);
-        return { sym, pts: bars.slice(-days).map(b => ({ time: b.time, value: b.close })) };
+        const bars = (S.BARS[sym] || S.BARS[x] || []).filter(b => (!spec.end || b.time <= spec.end) && (!spec.start || b.time >= spec.start));
+        const sliced = spec.start ? bars : bars.slice(-days);
+        return { rawKey: x, sym, label, pts: sliced.map(b => ({ time: b.time, value: b.close })) };
       }).filter(x => x.pts.length > 5);
-      if (series.length < 2) {
+      const minNeeded = (spec.mode === 'single' || (spec.symbols || []).length === 1) ? 1 : 2;
+      if (series.length < minNeeded) {
         el.innerHTML = '<div class="muted small" style="padding:12px">겹쳐 볼 시세가 없어요.</div>';
         return;
       }
       const cw = el.clientWidth;
       if (cw < 40) return;
-      const mode = spec.mode || (series.some(x => RATE_SYM.test(x.sym)) ? 'dual' : 'rebase');
+      const mode = spec.mode || (series.length === 1 ? 'single' : (series.some(x => RATE_SYM.test(x.sym)) ? 'dual' : 'rebase'));
       const h = window.innerWidth <= 640 ? 240 : 300;
       const colors = [tc.accent, tc.warn];
       el.innerHTML = '';
@@ -811,24 +814,72 @@
         width: cw, height: h,
         layout: { background: { type: 'solid', color: tc.bg }, textColor: tc.text, fontFamily: 'Pretendard, Malgun Gothic, sans-serif', fontSize: 12, attributionLogo: false },
         grid: { vertLines: { color: tc.grid }, horzLines: { color: tc.grid } },
-        rightPriceScale: { visible: true, borderColor: tc.border, invertScale: mode === 'dual' && invert.has(series[0].sym) },
-        leftPriceScale: { visible: mode === 'dual', borderColor: tc.border, invertScale: mode === 'dual' && invert.has(series[1].sym) },
+        rightPriceScale: { visible: true, borderColor: tc.border, invertScale: mode === 'dual' && (invert.has(series[0].sym) || invert.has(series[0].rawKey)) },
+        leftPriceScale: { visible: mode === 'dual' && series.length >= 2, borderColor: tc.border, invertScale: mode === 'dual' && series.length >= 2 && (invert.has(series[1].sym) || invert.has(series[1].rawKey)) },
         timeScale: { borderColor: tc.border, rightOffset: 3, timeVisible: false },
         crosshair: { mode: 0 },
         handleScroll: { mouseWheel: false, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
         handleScale: { mouseWheel: false, pinch: true, axisPressedMouseMove: true },
         localization: { locale: 'ko-KR' },
       });
+      const lineSeriesList = [];
       series.forEach((x, i) => {
         const opt = { color: colors[i], lineWidth: 2, priceLineVisible: false, lastValueVisible: true, crosshairMarkerVisible: true };
         if (mode === 'dual') opt.priceScaleId = i === 0 ? 'right' : 'left';
+        else opt.priceScaleId = 'right';
         let data = x.pts;
         if (mode === 'rebase') {
           const b0 = x.pts[0].value;
-          data = x.pts.map(p => ({ time: p.time, value: invert.has(x.sym) ? 200 - p.value / b0 * 100 : p.value / b0 * 100 }));
+          const isInv = invert.has(x.sym) || invert.has(x.rawKey);
+          data = x.pts.map(p => ({ time: p.time, value: isInv ? 200 - p.value / b0 * 100 : p.value / b0 * 100 }));
         }
-        chart.addLineSeries(opt).setData(data);
+        const ls = chart.addLineSeries(opt);
+        ls.setData(data);
+        lineSeriesList.push({ ls, meta: x, data });
       });
+      // 단일 시세 오버레이(200일선, 52주 고점 등)
+      if (lineSeriesList.length && Array.isArray(spec.overlays)) {
+        spec.overlays.forEach((ov, oi) => {
+          if (typeof ov?.value !== 'number') return;
+          lineSeriesList[0].ls.createPriceLine({
+            price: ov.value,
+            color: oi === 0 ? tc.warn : '#8E8D86',
+            lineWidth: 1,
+            lineStyle: 2,
+            axisLabelVisible: true,
+            title: ov.label || '',
+          });
+        });
+      }
+      // 문턱선(threshold_lines)
+      if (Array.isArray(spec.threshold_lines)) {
+        spec.threshold_lines.forEach(tl => {
+          if (typeof tl?.value !== 'number') return;
+          const targetObj = lineSeriesList.find(o => o.meta.rawKey === tl.series || o.meta.sym === tl.series) || lineSeriesList[0];
+          if (targetObj) {
+            targetObj.ls.createPriceLine({
+              price: tl.value,
+              color: '#991B1B',
+              lineWidth: 1,
+              lineStyle: 2,
+              axisLabelVisible: true,
+              title: tl.label || String(tl.value),
+            });
+          }
+        });
+      }
+      // 사건 마커(marks)
+      if (lineSeriesList.length && Array.isArray(spec.marks) && spec.marks.length) {
+        const pts0 = lineSeriesList[0].data;
+        const markers = spec.marks.map(m => {
+          const d = String(m.date || '').slice(0, 10);
+          const hit = pts0.find(p => p.time >= d) || pts0[pts0.length - 1];
+          return hit ? { time: hit.time, position: 'aboveBar', color: '#991B1B', shape: 'circle', text: m.label || d } : null;
+        }).filter(Boolean).sort((a, b) => (a.time < b.time ? -1 : a.time > b.time ? 1 : 0));
+        if (markers.length && typeof lineSeriesList[0].ls.setMarkers === 'function') {
+          lineSeriesList[0].ls.setMarkers(markers);
+        }
+      }
       chart.timeScale().fitContent();
       let lastW = cw;
       const resizeIfNeeded = () => {

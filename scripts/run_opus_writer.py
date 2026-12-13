@@ -2892,6 +2892,39 @@ def run_quarterly_v24_pipeline(
             else:
                 f4_res = _run_json_step("F4", p_f4)
 
+        # F4 직후 Python 확인 (2026-12-14 Q26 방지): F4가 고른 자료 키가 visual_snapshot에 실존하는지 즉시 검사
+        try:
+            _b_map = {}
+            _bundle_p = os.path.join(ROOT, "app", "data", "sample_bundle.js")
+            if os.path.exists(_bundle_p):
+                _mb = re.search(r"window\.CR_SAMPLE\s*=\s*(\{.*\})\s*;?\s*$", open(_bundle_p, "r", encoding="utf-8").read(), re.S)
+                if _mb:
+                    _b_map.update(json.loads(_mb.group(1)).get("BARS") or {})
+            _facts_daily = load_json(os.path.join(DATA_DIR, "facts.json"), {}) or {}
+            _fred_map = qe.load_fred_map(_facts_daily, _bundle_p)
+            _probe_doc = {
+                "meta": {"quarter": quarter, "draft_asof": asof},
+                "playbooks": (e3_res or {}).get("playbooks") or [],
+                "story_blocks": [
+                    x.get("block") for x in ((f4_res or {}).get("figures") or [])
+                    if isinstance(x, dict) and isinstance(x.get("block"), dict)
+                ],
+            }
+            _probe_doc["visual_snapshot"] = qe.build_visual_snapshot(
+                _probe_doc, facts_doc, bars_map=_b_map, fundamentals_map={}, fred_map=_fred_map, asof=asof,
+            )
+            _f4_q26 = cq.check_q26(_probe_doc)
+            store.save_step("F4_key_check", {"passed": len(_f4_q26) == 0, "failures": _f4_q26})
+            if _f4_q26:
+                print(f"  [F4 직후 Q26 경고] visual_snapshot 누락·빈 그림 {len(_f4_q26)}건 발견:", flush=True)
+                for _x in _f4_q26[:8]:
+                    print(f"    - {_x['field']}: {_x['reason']}", flush=True)
+                raise RuntimeError(f"F4 직후 Q26 빈 그림/자료 키 검증 실패({len(_f4_q26)}건): {_f4_q26[0]['reason']}")
+        except RuntimeError:
+            raise
+        except Exception as _f4e:
+            print(f"  [경고] F4 직후 자료 키 검증 생략: {_f4e}", flush=True)
+
     # F5: 변환 (Python · quarterly_assemble + 전역 출처 매핑 + wide SSOT + visual_snapshot + check_quarterly Q1~Q22)
     assembled = load_json(output_path, None) if os.path.exists(output_path) else None
     checks_doc = None
