@@ -418,20 +418,146 @@ def archive_dry_run(terms):
     print("  ※ 보관본 재현: 신호판은 보관본 그대로, 하루 늦은 값은 FRED 계열 지표의 '전날 값'으로 가정, 선물 스냅샷 검사는 재현 불가라 뺐어요.")
 
 
+SCORE_STALE_MAX_TRADING_DAYS = 5  # 임시값(사용자 확인 필요): 점수 칸 asof가 기준일보다 5거래일 넘게 오래되면 경고만 출력
+ETF_SKIP_FRESHNESS = {
+    "IGV", "SMH", "SPY", "QQQ", "IWM", "RSP", "HYG", "IEF",
+    "XLK", "XLF", "XLV", "XLE", "XLI", "XLU", "XLP", "XLY", "XLB", "XLRE", "XLC",
+}
+
+
+def _trading_days_between(asof_str, market_date_str, trading_dates=None):
+    """asof_str부터 market_date_str까지 경과한 거래일 수를 계산해요."""
+    if not asof_str or not market_date_str:
+        return None
+    a = str(asof_str)[:10]
+    m = str(market_date_str)[:10]
+    if a >= m:
+        return 0
+    if trading_dates:
+        td = sorted({str(d)[:10] for d in trading_dates if d})
+        if td and a >= td[0]:
+            return sum(1 for d in td if a < d <= m)
+    # 거래일 배열보다 오래된 날짜는 평일(월~금) 수로 계산해요.
+    try:
+        d0 = dt.date.fromisoformat(a)
+        d1 = dt.date.fromisoformat(m)
+        cnt = 0
+        cur = d0 + dt.timedelta(days=1)
+        while cur <= d1:
+            if cur.weekday() < 5:
+                cnt += 1
+            cur += dt.timedelta(days=1)
+        return cnt
+    except Exception:
+        return None
+
+
+def check_score_freshness(facts, bundle=None, market_date=None, max_trading_days=SCORE_STALE_MAX_TRADING_DAYS):
+    """점수 칸 신선도 검사 (경고 전용 · 발행 차단 안 함).
+    각 종목의 점수 칸(ev·eps_accel·rs1m·trend) asof가 market_date보다 max_trading_days(임시값 5거래일) 넘게
+    오래됐거나 비어 있으면 경고를 돌려줘요."""
+    warns = []
+    md = str(market_date or (facts or {}).get("market_date") or "")[:10]
+    if not md:
+        return warns
+    bundle = bundle or {}
+    fds = (facts or {}).get("fundamentals") or ((bundle.get("FACTS_STATIC") or {}).get("fundamentals") or {})
+    if not fds:
+        return warns
+
+    trading_dates = list(bundle.get("DATES") or [])
+    if not trading_dates:
+        spy_bars = (bundle.get("BARS") or {}).get("SPY") or []
+        trading_dates = [b.get("time") for b in spy_bars if isinstance(b, dict) and b.get("time")]
+
+    sectors = (facts or {}).get("sectors") or ((bundle.get("FACTS_STATIC") or {}).get("sectors") or [])
+    funnel_set = {t for s in sectors for t in (s.get("peers") or [])}
+
+    for sym in sorted(fds.keys()):
+        fd = fds.get(sym)
+        if not isinstance(fd, dict):
+            continue
+        if fd.get("is_etf") or sym in ETF_SKIP_FRESHNESS:
+            continue
+        fa = fd.get("field_asof") if isinstance(fd.get("field_asof"), dict) else {}
+        top_asof = fd.get("asof")
+        in_funnel = sym in funnel_set
+        check_fields = ("ev", "eps_accel", "rs1m", "trend") if fa else ("ev", "eps_accel")
+        if fd.get("fundamentals_stale"):
+            warns.append({
+                "check": "FRESHNESS",
+                "ticker": sym,
+                "field": "fundamentals",
+                "in_funnel": in_funnel,
+                "asof": str(top_asof)[:10] if top_asof else None,
+                "market_date": md,
+                "age_trading_days": _trading_days_between(top_asof, md, trading_dates) if top_asof else None,
+                "reason": f"{sym} 실적 자료 미수신으로 직전 값 유지 중 (기준일 {str(top_asof)[:10] if top_asof else '없음'} · asof 미갱신)",
+            })
+        for fld in check_fields:
+            f_asof = fa.get(fld) if fld in fa else top_asof
+            if not f_asof:
+                warns.append({
+                    "check": "FRESHNESS",
+                    "ticker": sym,
+                    "field": fld,
+                    "in_funnel": in_funnel,
+                    "asof": None,
+                    "market_date": md,
+                    "age_trading_days": None,
+                    "reason": f"{sym}.{fld} 기준일(asof)이 없어요 (고정·미갱신 의심)",
+                })
+                continue
+            age = _trading_days_between(f_asof, md, trading_dates)
+            if age is not None and age > max_trading_days:
+                warns.append({
+                    "check": "FRESHNESS",
+                    "ticker": sym,
+                    "field": fld,
+                    "in_funnel": in_funnel,
+                    "asof": str(f_asof)[:10],
+                    "market_date": md,
+                    "age_trading_days": age,
+                    "reason": f"{sym}.{fld} 기준일({str(f_asof)[:10]})이 {md}보다 {age}거래일 오래됐어요 (임시 기준 {max_trading_days}거래일 초과)",
+                })
+    return warns
+
+
 def main():
-    ap = argparse.ArgumentParser(description="리포트 Python 검사 3종 (C1 신호판 당일성 · C2 숫자 날짜 · C3 상대수익) + C4 문체 경고")
+    ap = argparse.ArgumentParser(description="리포트 Python 검사 3종 (C1 신호판 당일성 · C2 숫자 날짜 · C3 상대수익) + C4 문체 경고 + 점수 신선도 경고 + 주간 사각지대 경고")
     ap.add_argument("--archive-dry-run", action="store_true", help="보관된 데일리 리포트 전부를 검사해 표로만 보여 줌 (파일 변경 없음)")
+    ap.add_argument("--facts", default=None, help="검사할 facts.json 경로 직접 지정 (기본: data/facts.json)")
+    ap.add_argument("--dry-run", action="store_true", help="data/checks.json을 쓰지 않고 검사 결과만 출력")
+    ap.add_argument("--weekly", default=None, help="주간 리포트 JSON 경로 — 사각지대 표(missed_table) 완성도를 경고 전용으로 검사해요")
+    ap.add_argument("--weekly-facts", default=None, help="주간 facts_<asof>.json 경로 (장부 초안 행 수 대조용)")
     args = ap.parse_args()
+    if args.weekly:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import missed as blindspot_mod
+        w_doc = load_json(args.weekly, {})
+        wf_doc = load_json(args.weekly_facts, {}) if args.weekly_facts else {}
+        draft = wf_doc.get("blindspot_weekly") if isinstance(wf_doc, dict) else None
+        res = blindspot_mod.check_weekly_missed(w_doc, draft_doc=draft)
+        warns = res.get("warnings") or []
+        if warns:
+            print(f"WEEKLY BLINDSPOT WARNING ({len(warns)}건 · 관찰 기간 경고 전용 · 발행 차단 안 함):")
+            for w in warns:
+                print(f"  [{w['code']}] {w['message']}")
+        else:
+            print(f"WEEKLY BLINDSPOT PASS (checked_rows={res.get('checked_rows', 0)} · 경고 0건)")
+        return
     terms = load_json(TERMS_PATH, {})
     if args.archive_dry_run:
         archive_dry_run(terms)
         return
-    facts = load_json(os.path.join(DATA_DIR, "facts.json"), {})
+    facts = load_json(args.facts or os.path.join(DATA_DIR, "facts.json"), {})
     narr_path = os.path.join(DATA_DIR, "narr.json")
     narr = load_json(narr_path, {})
     md = facts.get("market_date")
     fails = run_checks(facts, narr, terms, md)
     style = run_style(narr, terms)
+    bundle = _bundle() if os.path.exists(BUNDLE_PATH) else {}
+    freshness_warns = check_score_freshness(facts, bundle=bundle, market_date=md, max_trading_days=SCORE_STALE_MAX_TRADING_DAYS)
     doc = {
         "market_date": md,
         "narr_sha256": file_sha256(narr_path) if os.path.exists(narr_path) else None,
@@ -440,9 +566,19 @@ def main():
         "failures": fails,
         "style_warnings": style,
         "style_summary": style_summary(style),
+        "freshness_max_trading_days": SCORE_STALE_MAX_TRADING_DAYS,
+        "freshness_warnings": freshness_warns,
     }
-    with open(CHECKS_PATH, "w", encoding="utf-8") as f:
-        json.dump(doc, f, ensure_ascii=False, indent=2)
+    if not args.dry_run:
+        with open(CHECKS_PATH, "w", encoding="utf-8") as f:
+            json.dump(doc, f, ensure_ascii=False, indent=2)
+    if freshness_warns:
+        uniq_tks = sorted({w["ticker"] for w in freshness_warns})
+        print(f"점수 신선도 경고 ({md}, 기준 {SCORE_STALE_MAX_TRADING_DAYS}거래일): {len(freshness_warns)}건 · {len(uniq_tks)}종목 (경고 전용 · 발행 차단 안 함)")
+        for w in freshness_warns[:12]:
+            print(f"  [FRESHNESS] {w['reason']}")
+        if len(freshness_warns) > 12:
+            print(f"  … 외 {len(freshness_warns) - 12}건")
     if style:
         print(f"C4 문체 경고 ({md}): {len(style)}건 — {style_summary(style)} (발행에는 영향 없음)")
         for x in style[:12]:
@@ -454,7 +590,7 @@ def main():
         for x in fails:
             print(f"  [{x['check']}] {x['field']}: {x['reason']}" + (f" — \"{x['sentence'][:140]}\"" if x["sentence"] else ""))
         sys.exit(1)
-    print(f"CHECKS PASS ({md}): C1·C2·C3 모두 통과")
+    print(f"CHECKS PASS ({md}): C1·C2·C3 모두 통과 (점수 신선도 경고 {len(freshness_warns)}건)")
 
 
 if __name__ == "__main__":

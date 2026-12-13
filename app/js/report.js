@@ -428,6 +428,75 @@
           </div>`;
       }
 
+      case 'missed_table': {
+        const rows = Array.isArray(blk.rows) ? blk.rows : [];
+        const fmtPct = (v) => {
+          if (v === null || v === undefined || v === '') return '—';
+          const n = Number(v);
+          if (Number.isNaN(n)) return esc(String(v));
+          return `${n >= 0 ? '+' : ''}${n.toFixed(1)}%p`;
+        };
+        const clsTone = (c) => {
+          if (c === '잡았다') return 'ms-caught';
+          if (c === '후보였지만 뺐다') return 'ms-dropped';
+          return 'ms-missed';
+        };
+        const bodyRows = rows.map(r => {
+          const tk = String(r.ticker || '').trim();
+          const exVal = r.ex_spy_1m ?? r.ex_spy_4w ?? r.rel_4w;
+          const exNum = Number(exVal);
+          const exCls = !Number.isNaN(exNum) ? (exNum >= 0 ? 'up' : 'down') : '';
+          const cls = String(r.classification || '후보에도 없었다');
+          const cause = String(r.cause || '');
+          const why = String(r.why_up || '');
+          const cite = String(r.cite || r.source || '');
+          const rep = r.repeatable === true;
+          const bucketTag = r.bucket === 'top15_mcap' ? '<span class="ms-chip ms-mcap">시총15</span>' : (r.bucket === 'both' ? '<span class="ms-chip ms-mcap">상위10·시총15</span>' : '');
+          const repTag = rep ? '<span class="ms-chip ms-rep">되풀이</span>' : '';
+          const fsText = r.first_seen ? `첫 등장 ${esc(r.first_seen)}` : '';
+          const after20 = r.after_20d_ex_spy !== null && r.after_20d_ex_spy !== undefined ? ` · 20일 뒤 ${fmtPct(r.after_20d_ex_spy)}` : '';
+          const metaLine = (fsText || after20) ? `<div class="ms-meta tnum">${fsText}${after20}</div>` : '';
+          return `
+            <tr>
+              <td class="tnum ms-col-tk">
+                <b class="tk-link" data-chart="${esc(tk)}">${esc(tk)}</b>
+                ${bucketTag}
+                ${r.industry ? `<div class="ms-sub">${esc(r.industry)}</div>` : ''}
+              </td>
+              <td class="tnum r ${exCls}"><b>${fmtPct(exVal)}</b></td>
+              <td><span class="ms-badge ${clsTone(cls)}">${esc(cls)}</span></td>
+              <td class="ms-col-cause">${esc(cause)}${r.blocked_by && r.blocked_by.length ? `<div class="ms-sub">${esc(Array.isArray(r.blocked_by) ? r.blocked_by.join(' · ') : r.blocked_by)}</div>` : ''}</td>
+              <td class="ms-col-why">
+                <div>${rt(why)} ${repTag}</div>
+                ${cite ? `<div class="ms-cite">출처: ${esc(cite)}</div>` : ''}
+                ${metaLine}
+              </td>
+            </tr>`;
+        }).join('');
+        const takeaway = blk.takeaway || blk.summary || blk.paragraph || '';
+        return `
+          <figure class="fig sb-table-fig sb-missed-fig">
+            <div class="sb-fig-title">${esc(blk.title || '놓친 승자 사각지대 표 (지난 4주)')}</div>
+            ${blk.subtitle ? `<div class="ms-subtitle muted small">${esc(blk.subtitle)}</div>` : ''}
+            <div class="table-scroll">
+              <table class="simple missed-table">
+                <thead>
+                  <tr>
+                    <th>종목</th>
+                    <th class="r">4주 SPY 대비</th>
+                    <th>분류</th>
+                    <th>원인</th>
+                    <th>오른 이유 · 출처</th>
+                  </tr>
+                </thead>
+                <tbody>${bodyRows || '<tr><td colspan="5" class="muted">기록된 항목이 없어요.</td></tr>'}</tbody>
+              </table>
+            </div>
+            ${takeaway ? `<div class="missed-takeaway">${rt(takeaway)}</div>` : ''}
+            ${blk.caption ? `<figcaption>${rt(blk.caption)}</figcaption>` : ''}
+          </figure>`;
+      }
+
       case 'data_table': {
         if (blk.kind === 'peer_funnel') {
           const rankHtml = `<div class="rankline"><span>2단계 정렬 (이익 가속 × 상대강도)</span>${funnel.ranked.map(p => `<span class="rankchip tnum" data-chart="${p.ticker}"><b>${p.rank}</b>${p.ticker}</span>`).join('')}</div>`;
@@ -1794,6 +1863,45 @@
         <ul class="closing-list" style="margin:4px 0 0">${cleanProposals.map(p => `<li>${richText(p, lines, 'wfn-')}</li>`).join('')}</ul>
       </details>` : '';
 
+    const top15Rows = Array.isArray(W.top15_4w) ? W.top15_4w : (Array.isArray(W.blindspot_top15_4w) ? W.blindspot_top15_4w : []);
+    const top15FoldHtml = top15Rows.length ? `
+      <details class="fold" id="foldWeeklyTop15">
+        <summary>시총 상위 15의 4주 (${top15Rows.length}종 · 코드 집계)</summary>
+        <div class="table-scroll">
+          <table class="simple top15-table">
+            <thead>
+              <tr>
+                <th class="r">#</th>
+                <th>종목</th>
+                <th class="r">시총($B)</th>
+                <th class="r">4주 SPY 대비</th>
+                <th>우리 목록</th>
+                <th>막는 필터</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${top15Rows.map((r, idx) => {
+                const ex = r.ex_spy_1m ?? r.ex_spy_4w;
+                const exNum = Number(ex);
+                const exTxt = (ex === null || ex === undefined || Number.isNaN(exNum)) ? '—' : `${exNum >= 0 ? '+' : ''}${exNum.toFixed(1)}%p`;
+                const exCls = !Number.isNaN(exNum) ? (exNum >= 0 ? 'up' : 'down') : '';
+                const il = Array.isArray(r.in_lists) && r.in_lists.length ? r.in_lists.join(', ') : '없음';
+                const blk = Array.isArray(r.blocked_by) && r.blocked_by.length ? r.blocked_by.join(' · ') : '통과';
+                const mcapTxt = r.mcap_bn !== null && r.mcap_bn !== undefined ? Number(r.mcap_bn).toLocaleString('en-US', { maximumFractionDigits: 1 }) : '—';
+                return `<tr>
+                  <td class="r tnum muted">${idx + 1}</td>
+                  <td class="tnum"><b class="tk-link" data-chart="${esc(r.ticker || '')}">${esc(r.ticker || '')}</b></td>
+                  <td class="r tnum">${mcapTxt}</td>
+                  <td class="r tnum ${exCls}"><b>${exTxt}</b></td>
+                  <td class="small">${esc(il)}</td>
+                  <td class="small muted">${esc(blk)}</td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </details>` : '';
+
     const weeklyAuditHtml = buildAuditAccordionHtml(W.audit);
     const weeklyLedgerHtml = buildLedgerAccordionHtml(ledgerData, S.NEON, 'foldWeeklyLedger');
 
@@ -1808,6 +1916,7 @@
               ${W.citations.map(c => `<li id="wfn-${c.id}"><span class="chip">Tier ${c.tier || 1}</span> <b>${esc(c.source)}</b> — ${esc(c.title)} <span class="muted small tnum">(${esc(c.date || '')})</span></li>`).join('')}
             </ol>
           </details>` : ''}
+        ${top15FoldHtml}
         ${weeklyLedgerHtml}
         ${weeklyAuditHtml}
         ${proposalsFoldHtml}

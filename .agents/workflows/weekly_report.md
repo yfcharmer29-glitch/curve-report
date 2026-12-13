@@ -29,12 +29,14 @@ description: Curve Report v2.2 주간 리포트를 5단계(중복방지·수집 
      - ③ 한 주간 활성 시나리오·주장 채점 결산 + 사용자 차트 박스(`lines.json`) 5거래일 휩쏘/돌파/이탈 이력 + **미채점 주간 예측(`weekly_predictions`) 자동 채점 결과**
      - ④ TradingView 스캐너 API 기반 1주/1개월 업종 자금 이동 지도 + 2단 깔때기 다음 주 후보 종목군(상위 15종목)
      - ⑤ **신규 스캐너 후보(상위 15) + 활성 시나리오 + 감시 종목의 최근 1년 일봉 OHLCV(`bars`) 및 실적·52주·200일선·마진·FCF(`fundamentals`) 자동 수집**
+     - ⑥ **사각지대 장부 4주 초안(`blindspot_weekly`: 상위 10 + 시총 상위 15 중 3 + 접힘용 `top15_4w`) 자동 집계** (첫 주간판은 그날 스캐너 1개월 수익 기준, 과거 역산 없음)
 
 ## 2단계. 주간 딥리서치 & 의도적 반론 사냥 (`data/weekly/news_<asof>.md`)
 1. 이번 주 시장 핵심 변수, 연준·거시 일정, 정치·정책 이해관계, 자금 유입 업종·종목을 폭넓게 조사한다.
 2. **Tier 1 1차 출처와 무료 기관 주간 리포트 원문 5~8건**을 반드시 직접 확인해 출처·날짜·핵심 수치를 `data/weekly/news_<asof>.md`에 정리한다:
    - 예: BlackRock Weekly Commentary, Charles Schwab Market Perspective, FactSet Earnings Insight, 연준(Fed) 연설문·FOMC 의사록, Reuters·Bloomberg·WSJ·정부 공식 통계.
 3. **의도적 반론 사냥(필수):** 현재 활성 시나리오(`MAIN` / `SUB`)에 정면으로 반하는 비관·반대 리포트와 역행 지표를 일부러 수집해 별도 섹션에 기록한다.
+4. **사각지대 놓친 승자 조사 (주간 검색 예산 +10~20회):** `facts_<asof>.json`의 `blindspot_weekly.rows` 중 우리 목록에 없던 종목마다 '왜 올랐나'를 1~2회 검색해 1차·언론 출처와 함께 `news_<asof>.md`에 기록한다.
 
 ## 3단계. 주간 판정 (`2_judge.md` 주간 모드 · Gemini 4 Neon)
 - 입력: `data/weekly/facts_<asof>.json`, `data/weekly/news_<asof>.md`, `data/ledger.json`.
@@ -65,7 +67,7 @@ description: Curve Report v2.2 주간 리포트를 5단계(중복방지·수집 
      - **03장 · 다음 주 전략 지도 (어디를 볼까):** 다음 주 유지·신설 `MAIN`/`SUB` 시나리오, 다음 주 핵심 경제지표·실적 일정표(`data_table`), 스캐너 2단 깔때기+뉴스+시각자료로 검증한 다음 주 주목 업종·종목(각 종목별 전체 폭 `chart_single` + `stock_metrics` + **다음 주 `[차트 작업대]`에 미리 그려둘 핵심 가격 구간: 지지·방어 박스 / 돌파 확인선 / 논리 철회선을 구체적 숫자와 함께 표 또는 요약 줄로 필수 제시**), 다음 주 자동 채점용 구조화 주간 예측(`weekly_predictions`), 말미 운영 개선 아이디어(`proposals[]`).
 
 ## 5단계. 독립 감사(`4_auditor.md`) · 주간 장부 갱신 · 자동 배포
-1. 감사관이 수치 충돌·금지어(매수/매도 지시)·PER 평가·`chart_grid` 금지·억지 반박(확증 편향)·방향 배타 위반·차트 박스 휩쏘 정합성·신규 종목 작도 기준선 제시 여부를 교차 검수한다. (불합격 시 최대 2회 수정)
+1. 감사관이 수치 충돌·금지어(매수/매도 지시)·PER 평가·`chart_grid` 금지·억지 반박(확증 편향)·방향 배타 위반·차트 박스 휩쏘 정합성·신규 종목 작도 기준선 제시 여부·**사각지대 표(`missed_table`) 핑계 남용 여부**를 교차 검수한다. (집필 직후 `python scripts/check_report.py --weekly data/weekly/<asof>.json --weekly-facts data/weekly/facts_<asof>.json`으로 사각지대 표 경고 전용 검사를 먼저 돌린다. 불합격 시 최대 2회 수정)
 2. 감사 통과 직후 주간 장부·자동 예측 채점·주차 목록·웹 번들을 자동 갱신한다:
    ```powershell
    python scripts/update_ledger.py --mode weekly --asof <asof>

@@ -259,11 +259,12 @@ def refresh_quarterly_fundamentals(target_equities: list, bars_map: dict, equity
                 except Exception:
                     continue
 
-    # 기존 종목은 데일리 채점·편입 칸(liquidity_ok, ev, eps_accel, e0, e1, er_date)을 100% 보존하고
-    # 분기 시계열·출처·fcf_def·비달력 결산월 메타만 교체해요 (데일리 점수·순위 불변 보장).
+    # main의 데일리 매일 갱신 경로(refresh_daily_fundamentals · field_asof · score_source)와 충돌하지 않도록
+    # 데일리 점수 칸(liquidity_ok, ev, eps_accel, e0, e1, er_date, field_asof, score_source, asof)은 건드리지 않고
+    # 분기 시계열·fcf_def·비달력 결산월 메타만 교체해요 (baad7a0 ↔ daily-scorefix 정합 정리).
     SERIES_KEYS = (
         "periods", "period_end", "revenue", "op_margin", "fcf", "fcf_def",
-        "source", "asof", "report_date", "quarterly_missing",
+        "source", "report_date", "quarterly_missing",
         "non_calendar_fy", "fy_end_month", "fiscal_periods", "fiscal_short_periods", "latest_fiscal_label",
     )
     merged = {}
@@ -273,19 +274,22 @@ def refresh_quarterly_fundamentals(target_equities: list, bars_map: dict, equity
             for k in SERIES_KEYS:
                 if k in refreshed[sym]:
                     item[k] = refreshed[sym][k]
+            item["quarterly_series_asof"] = refreshed[sym].get("asof") or equity_asof
             item.pop("quarterly_missing", None) if not refreshed[sym].get("quarterly_missing") else None
             merged[sym] = item
         else:
             item = dict(fd)
             item.setdefault("source", "yfinance_bundle" if "close" in item else "legacy_seed")
-            item.setdefault("asof", equity_asof)
+            item.setdefault("quarterly_series_asof", equity_asof)
             item.setdefault("fcf_def", "ocf_minus_capex")
             if item.get("period_end") and "non_calendar_fy" not in item:
                 item.update(collect_weekly.compute_fiscal_metadata(sym, item.get("period_end"), item.get("periods")))
             merged[sym] = item
     for sym, fd in refreshed.items():
         if sym not in merged:
-            merged[sym] = fd
+            item = dict(fd)
+            item.setdefault("quarterly_series_asof", item.get("asof") or equity_asof)
+            merged[sym] = item
     missing_q_warns = collect_weekly.detect_missing_latest_quarters(merged, equity_asof)
     for w in missing_q_warns:
         print(f"  [경고 · 최신 분기 누락 의심] {w['ticker']}: {w['reason']}")

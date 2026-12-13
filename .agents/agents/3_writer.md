@@ -169,6 +169,7 @@ model: Claude Opus 5.5
 ---
 
 ## 주간 모드 (매주 일요일 09:40 KST · `data/weekly/<asof>.json`)
+> **주간 전용 칸:** 이 아래 내용은 주간 모드에서만 읽고 적용한다 (`run_opus_writer.py --mode daily`는 이 섹션을 프롬프트에서 자동 제외한다).
 - 입력은 `scripts/build_writer_brief.py --mode weekly`가 생성한 **풀 컨텍스트 패키지(`data/weekly/writer_context_<asof>.json`)**다. (16대 매크로 주간 요약, 최근 10일 OHLCV 캔들, TradingView 스캐너 자금 지도, 지난주 주간 예측 자동 채점 결과 `graded_weekly_predictions`, `news_<asof>.md` 원문, `judge_<asof>.json`, `ledger.json`, `lines.json`, 직전 주간판 전문 포함.)
 - 데일리와 동일한 `story_blocks` 인라인 소환 엔진으로 **단일 흐름의 3막 주간 칼럼**을 집필한다 (**`chart_grid` 전면 금지, 모든 차트는 전체 폭 `chart_single` 단독 순차 소환**):
   - **도입(`thesis`):** 이번 주 판의 결론 1문장(40자 이내) + 3줄 핵심 불릿(각 45자 이내) + 요약 문단 + 주간 핵심 채점 요약 (`score_summary`, 철회 시 `narrative_pivot` 포함).
@@ -178,6 +179,10 @@ model: Claude Opus 5.5
   - **다음 주 자동 채점용 주간 예측(`weekly_predictions`, 2~3개):** 구조화 필드(`id`, `claim`, `target_symbol`, `check: {type, op, target}`, `deadline`, `prob`, `status: "진행 중"`, 기존 호환용 `ticker`/`expires`/`result` 병기)를 반드시 채운다. 동일 종목·동일 만기 중복 금지.
   - **말미 개선 제안(`proposals[]`):** 운영·관찰 아이디어가 있을 때만 기록(없으면 빈 배열 `[]`).
 - 매매 지시 금지. 박스·손절선 결정은 사용자 몫이며 리포트에서는 관찰 가격 구간만 차분히 제안한다.
+
+### 사각지대 놓친 승자 표 (`missed_table` · 주간 전용 · 데일리 미적용)
+- `writer_context.blindspot_weekly.rows`와 주간 판정 결과를 바탕으로 `01장`(한 주 돌아보기) 안에 `{"type": "missed_table", "title": "...", "rows": [{ "ticker", "industry", "bucket", "ex_spy_1m", "classification", "cause", "blocked_by", "why_up", "cite", "repeatable", "first_seen", "after_20d_ex_spy" }], "takeaway": "우리 논리 밖에서 오른 것이 우리 논리에 무엇을 뜻하는지 한 문단"}` 블록 1개를 넣는다.
+- 행 수는 장부 초안과 정확히 같아야 하며, 모든 행에 분류·원인·오른 이유·출처·`first_seen`·`repeatable`을 채운다. (접힌 자료 칸 '시총 상위 15의 4주' 표는 코드가 자동 부착하므로 본문에 중복 나열하지 않는다.)
 
 ---
 
