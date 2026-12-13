@@ -688,7 +688,11 @@ def format_rule_line(q_doc: dict, playbook_id: str, kind: str = "kill") -> str:
             return f"{pname}의 종료 기준이 아직 등록되지 않았어요."
         cond_txt = "하거나, ".join(parts) + ("하면" if parts else "")
         if ev_parts:
-            ev_txt = f" 또는 '{ev_parts[0]}'이 확인되면"
+            ev_clean = ev_parts[0].strip().strip("'\"“”")
+            ev_clean = re.sub(r"(?:발표해요|확인돼요|나와요|전환해요|해요|예요|이에요|합니다|입니다|된다|한다)\s*\.?$", "", ev_clean).strip().rstrip(".")
+            if not ev_clean:
+                ev_clean = ev_parts[0].strip().strip("'\"“”").rstrip(".")
+            ev_txt = f" 또는 {ev_clean} 상황이 공식 발표로 확인되면"
         else:
             ev_txt = ""
         return f"{cond_txt}{ev_txt} {pname}은 미련 없이 접고 다음 길로 넘어가요."

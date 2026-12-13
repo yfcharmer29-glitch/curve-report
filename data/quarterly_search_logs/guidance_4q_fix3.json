@@ -1,0 +1,454 @@
+{
+  "ticker": "PANW_FTNT_4Q",
+  "asof": "2026-12-11",
+  "searches": [
+    {
+      "query": "\"Palo Alto Networks Reports Fiscal First Quarter 2026\" \"Remaining performance obligation\" guidance",
+      "timestamp": "2026-12-13T18:42:40Z",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFGO3DK53peE0qzfuJYIrhxOVoAHwW-QF6wkVmZ2byj3z8nPfj_hxaOsuoM03ffSwA-FuMKD7npRPrc-4869E05kKYsF4UsmPmlMfRFB2Abc9wjZ1TaWl4n1O6T1mkXVn3j8JcnHH6C3UNsLlCwg7dN1l3rr_ct",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEpU__p_wylPOVbpcW4hkgJHNxO4KluFr1-_MRYBnB1XGqkR3o5aV6HHaxsgHH8cJ5OIxk_rXfqhdCdjhYzi850CKSX4xX_NAKom9HDUdadwJKL70FlJCu04oXFgAqjVQ_goqxB8UO6-0sJ6B7tYT-ijO5lbl__4bBxGiEuPBUqGQpzD9NZRyPq4zAvRpTMaAMwOblbao0SvhKnG9VCs6akTM0k3e1cwNpsIf6j6fhN75-62HQ=",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGMtjEy01iZ6I3qUY7HI81OpiBI7xrSL_kuHwULwOhXzTPV3K3BpuWNSIk_47QKz73XRBQAsY5XzV5EJx_Pv2jS__0VuUie3gwh2LrHmSyV8pb_ix8xfLggB24wHtGiscZjrFBqrE5G56dF6CSeLq56FGQNWtwU5Z3xmSMx0XLjI6IrfoKXih5fgVM7l4DuwWQQFkDzpQ3aU-85X8o1O9YMr-dKWq4fMWfEVQ-5TFQklZRRO-P9oSLjp_Ll7aSeAA=="
+      ]
+    },
+    {
+      "query": "\"Palo Alto Networks Reports Fiscal Second Quarter 2026\" \"Remaining performance obligation\" guidance",
+      "timestamp": "2026-12-13T18:42:40Z",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHNwtThweoIZA3lu0PfOZmgvBiySWcnOQFtsaOHc-nrORniV2HvOJwCsUwJM7uuIfsLEmVXHJHr_1qECfIDl7l2QRwoC-qmnzImmzlwXHyg6o7bnYkjm6L1vaqtP8YYSk62CjqQVm1rIpLe7nXN1nYa73lY5ZL5UQRERMu-qTnctoVz6xB6fE-nChLusWZyD8IaqNUlZxW0PajJtlmIUOE-i6Lm3zI43BQ_EbJOpN7f03IDKxk=",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHUX0jYGQa1LJEx0maUz7gaA61N7W1d1VRmPlY3eEK1w1yeQDvXDV72NXJIDyH1hFW8zGTH8y1AIwwHMrP9ZqIhzzp9ROw9wcIwZ_Lc52kZLabOLavEV6bQCAEiVfFjKq1p-KGvp3o0rxtjSzPBDWspdlYzIOwWCaVgW2F-A-HGVRRgQfxljhPq1iR3qeE="
+      ]
+    },
+    {
+      "query": "\"Palo Alto Networks Reports Fiscal Third Quarter 2026\" \"Remaining performance obligation\" guidance",
+      "timestamp": "2026-12-13T18:42:40Z",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFwjxrbO67o4YRRPmA_Ki8bqgPl1rD3kMi66_JDBkCxxfRL3Gtym2ZQVwAlpFCImxtqWeXnYhGP6LpBi-N9VDxCTL7NtInP6IoOOl9aQSxDdHItrxzSI08HGo1OLSNsEO4n3xY8UG8-mMdya3pNKfPaeGIugAnHDOX6z7ht9Lw00fd5Kw6_4Ea29tRGcb5u6yerMDIwe2cfyYeLPBlryX6IClXi67UWsxqDutHJUYsQfnGn7FA=",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGhiPkWDzaljjcX1GWF73_ixseZszzNDQWha35St4v04Z67d9hupow7nhMMzKrrLYFCgirJqH-4BUDutsdupL0Fv513ZnlCHuvy1NbwlLlGyYX8ETR5UnK11CzdtTQMtNEuer4-FUTKlbFzDJFi5AbCP85d-iaRGsS3JuesADNY0I3MjQKC5qyph2753_adY0RBXlPtO6PhbNZh58JVsCaK-bamplvbYMvd19vGurwXyQ==",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE7bLNqK51m8WaOL4mQ-PzX5_g3OUdkGSpFTk3nM-LuqQVv4MHUiG7fl6km6-uxBe2YKFqYzVL4m8K3sUNS0px8KHXZE7Hm80biuxU5NANFZ9_MNjK5VQN2m1J2A-CcVWVkrhCSgH84sJKfo-M4k7_nW63KaIfI0b4xJf5NeCE63NAi6PpDU4SuLulDIjCUrZrwFxysZB3AsGPtYFb3odYy3iNo0qXfesHd2kRbkI66teWpQw_7PCvrqR-UKpB8qREsnjIWjg==",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHLw_9Zd8XqOj4t_a8ZcIihYswDuAMWU_NB3uG0-O6pM4FPOSjwUnvlzozsqJBuUktuFg4g_z7unPZfcdxlkFJzU4cEqMP-wkpu8-X1ku-eDdExISPUrzzoFOzSp8dS6SvdGV3wkV3CqIjYjnt-GLIoXe6FH-RltAWQnN5P-s36HFdLMw-56gL9Op5I0YRmc5UTkKezwalLt56POTPs"
+      ]
+    },
+    {
+      "query": "\"Palo Alto Networks Reports Fiscal Fourth Quarter 2026\" \"Remaining performance obligation\" guidance",
+      "timestamp": "2026-12-13T18:42:40Z",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQERhUg50bmnMmjJSToIyEphF5pQ1d4X1V3oTNN50mT93_uML0iIjasXcXtLVmY5x95fE_S6rsgAPE0m2XKaWC--qzBKjUzilkFlMzhC2DvVc3ZDWyXrLIN9b4xP-O2MeyO2QYTjxQsgoBVmeEWbqfOhq-86027rMBGAHIR7MqrkDN_wR3V5QZEzp4-cRaFz13w198aThjou3Nb8znNPwGOePzx0oyh25tw1-FX79VrRPgYFpTgD_LGMGdn7IQsSF1Sz",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF6EnYz3mNi1NfBmRVUcj2gXC05XYnWl0UEskXVfO34gF1C_KPGOku-YI4uh48QEOjgU2tZlBEmVB1VjOmknD2DkAMJVyWSq4trQZh4Kl2ctTjY2-OFtI9BHE1Vxk1fHogXSWxRoYY=",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGhfHio8p3Qq94yA7uEwaZ8dMeCI7oTwc2qMW8XYLOod_9yLSxZFz3HvkJJeu9aKRSMjB7FSzCjjip5cEYMK2uMtkyz7N8cf0TA_zN793-tH-uF-44qZagAnXRIc_yImB_V9nI=",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGh9m-b4L2G5NHSZXrSwOvz6BSQAcZwlP4Kx8L_jouJLs22h_f62tozjkuyL2Q1Zr79p3vzQwggvcRLkR8KlECzBus-5_YPzBb6AYa74Z9ZjQUN0MNkGwaVy4beJ9X76ZZ0PbsdHfm8iReG23Nosmwa7gcnVUWK5d3Da4ZGWkdk5QPv6AAubvDK7joBEko=",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHEDpYGM3qt8gL0l-GK4J3H5T4BcbVjvxTbUOg3ullARK0MiVngVqNLj3uXxBHqxEvLEGZwROPT0feDVsGp-ij5xG7SMlXX7Of19RRSnKxw2UiIENLvXjbzLQscVZgzn9iqO24Im5MUN03ASJtC1Oy2XIpJEI3SGcAMnVo5Vs3v",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEtCPTsQLFHZBV190eHqqpAsnuSbVjakO8Hu08eodY2GcN6AY7JYtz7ME-lnrrttnQJueqZ1DYXitO6hSryK4YJbAFM6WboEGs1jAb4_6-orl5jifu2jshhGhhebjQev2nKk0VPdRQ_f0EJzVLVVPdMlOLyPWhO0l3NSUMSmM5TwKy-mtUHdj-OEPuoLW2igAc13oNsuUbhvvmx"
+      ]
+    },
+    {
+      "query": "\"Palo Alto Networks Reports Fiscal First Quarter 2027\" \"Remaining performance obligation\" guidance",
+      "timestamp": "2026-12-13T18:42:40Z",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHzNj68s2T4b7MeQGoo3_e0Tm_ZHDMMM3Zn1i8-uS1uLkQHz-UllKpcSmi-4n5k22rbkDW03-b0UDLN54WIvXLfwKWXobToKM75v5VCt2Ilodm8m0RsIaoCx6BdrYnwZ2qvLdkRSw6H0HLiQaCls51vzblS9YF0zHB57_fVMhg_cP4meE5RaZV9xGSqKj3gAAJCelsJ1-dlYst6piBcdhgzk8zcxNzsBrdWNfQP05oEeDMd3Pdxa3s-h5c_rhDN2w==",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE8t2xVggN0CSPpdxjvoRE2CjVk5_UD5rzv66Ks1_2ZwZ68FsIOl8Wa6zY1iVlUhF0f0JEg6Q8NOvOGv7W9qsmcyE4ThlxU-AACbymrckpqbt8FrTkDUbA2HjEEDWopZnBbVuI8Gtb38eR17DFckYlZPz4xiD0fBtBImUYFsLWi53W6xLLdwohpZJPP-ghtTMCpxI6N62FR"
+      ]
+    },
+    {
+      "query": "\"Palo Alto Networks Reports Fiscal Fourth Quarter 2026\" \"Remaining performance obligation\" \"$20.8\" OR \"$20.9\" OR \"20.8 billion\" (domain: prnewswire.com)",
+      "timestamp": "2026-12-13T18:43:05Z",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFDj9MfOJv-b8Eg-Y1avYnYyNzWLwAPmpvX2pqbgyziVkjUJH4VVfDftURuH_emN_ZvyEAvwDVgcW_zX_-1HnsE1U7Ng0M5M5guMYp5UjC4psXRutuDxTTfREOUW36K3j30HJLFuRs_3ONvTPFzSscRbpaiUyum6QUVjFnJ7JLz62-_fZeXkoZlXZYREmGXrFqubGspNVho7kUIFh8fF8eDBkMpiVCkAUxG5oHpuTYO9U3Ckn3rlvRcG4iLALO1gbbeMyszqyo=",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGdLOYIVAtkH9p5AFSaMVL_NICbQE4yNkHkslnl8vSfQEu5HSkSThZNKyN8jS0un2f2gyG6YBgGHlMt-CCitRpZS9dhzLD4LnccXhLqVXKoWkOnhDv5WwA8xdHp6jrP5fOxHSQCAS6G-KCa22fDZKB4tyRkMs8sLLKmFox1iuovNNZsN_1bglhopkFGRODnPswjVYojwmXwPEdplYTHZLpxbW7WBZE3-IbvEioom4CuyQIXkP4lSiWiCwlk1nH_"
+      ]
+    },
+    {
+      "query": "\"Palo Alto Networks Reports Fiscal First Quarter 2027\" \"Remaining performance obligation\" \"21.5\" OR \"21.6\" (domain: paloaltonetworks.com)",
+      "timestamp": "2026-12-13T18:43:05Z",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGUy9P_wnqvSQIJWU0Cr0aw8sQlY5AyAFwD_EtlFb4WnV3AQ4E-NZTOOkBQXsTkuD11-NqRa1MMTGcxXM1KtEv5mNiRw1XuySuIoNI-t-ZsdWRg0SXxX8myDOLOLO1mDCA0e62i5EPsyBNRvMaMz8vfbpNfQa5cMwSN6l_u1kem9axC9GG3by5lxY80y66bJjAuNg8UfhHDraC9r74c2xwiTV48fXIJTkgj4n5pwdx8CIVUbCKChNCV4wE5r6fRrA==",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQETkWIRZe-RhSJdaA96VqzXet9JlcUZiBhLTwzwyVHqq3YUIp4_cSnb4ohtDlAtQXEtPNWaVn11G6hZL71ocfAmMyPr0DpLvSb7rYdBdiXx1TCZRiu5KJG7th1K9ajcicomHZb_w0Zq_U2wLdcAEyX_b0K7RDB3xfjIj798n1UEWgZMdZUW_g4Wrp4X-gJsZ6vNGo-Y6Ips"
+      ]
+    },
+    {
+      "query": "\"Fortinet Reports Third Quarter 2025 Financial Results\" \"Fourth Quarter 2025\" revenue guidance",
+      "timestamp": "2026-12-13T18:43:05Z",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHvf4iSc0cBw-i0yhVMWCaEJZQ6QS_ChnerJXF7wlqbm6hj0Rzq4NB0iD2BPOUGTck8Xct9Ji58N0wupgL2_m6fzubW6E6ttzdW7fFcsQ2tOcTUtksDNPxcOttdfb_OrY9W2fy8qDcHLlqL2z2xYWrzX0TnV8-l11Rnepz8UNPWHjnNsfGTHY9xr0SfNly_Jutx-w6F_apCyAM_FSNTQSrYzIDVeY6EEQO0-VM=",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGFw0CfKw-SQdGKM5waw2P7oyfIKvtQ96u5p5k3Ns3KW7WpW_syxiWiSk9zhLP76qjHde6UKSYwDKBUW-ZavaakKDUbnpv_pVQi7949m0griE1pqoZ4Mz_HyE6Fk45SNCmCQRox08UMZGJ30jOjV2FwUVY4n4xauW_30Y3YjZB_I6K8EtqhMtBczYH2dRDbJYg2dGMLvIEK5aJLWAiU8LXNcVKJdun7dX02dDFNO-fHc-imDfMmfBg="
+      ]
+    },
+    {
+      "query": "\"Fortinet Reports Fourth Quarter and Full Year 2025 Financial Results\" \"First Quarter 2026\" \"Fiscal Year 2026\" revenue guidance",
+      "timestamp": "2026-12-13T18:43:05Z",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQESk6MLRVyuYsAfMQUtiJmp1SLerCgx2KbCJLf7g2dxmkMdAhuBHNt9zceD5EXt9haWiJeLugLde_jl5Q3lMpsjiIpa5HeUHFNUKNkZnge8CFGHdobPOMicUQSTFTnEb4B6nwWju0hsfgBZ3qc2ObJohIhaMYjKg8r5F7JQE06vNYhU6LHS5dihr3hRwo8mW0SY1eF9aXmPqJFJw_WrgbSMBsbm0RJ3R3ZmbnB_BIe9ba1K",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFinmJLkNkfTJmLoJapYiRk8xqR8jg-u4c-5xqej2qTfpr9o-QexJZ_wiGYUrnNsi6aPQ2K1bMSfOTvXfJWO9-y7XGyiwmc7uEskza1uTwq-FP7bTXRv9esAGFMXVK_eRdEdOZBqUIbjx7NMr-NLS9r0Beh7pMvZiHp5Lv04JCq1mvDXtXbRdpBnWqGUyAbpkswUB99IDo7KhY9ehTK0laeOrAbBEdbO1KCDNaGjEIvO1c="
+      ]
+    },
+    {
+      "query": "\"Fortinet Reports First Quarter 2026 Financial Results\" \"Second Quarter 2026\" revenue guidance",
+      "timestamp": "2026-12-13T18:43:05Z",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQESkkbqMgi_xc-hO0zZds1-dw_BSFlJMdjXDv7ZFBP9rveo5dQQPa06ndmQY21XUgRzg3XJ3AJ5xgfxVQXrTgl_hJslRerTcD13tTinbj-oWBSTf0bRdpPiPS42Kagg3jC6sAeVZdPIrLqo0MxSdpLf5fNVsv7vn3q1HaSG3snexEwmpzd1XzwDKKCG4ILfPgiR4X61NJQy12YkRVdgKUrrBl4zTgKFZd5gHkP0hXEF1Ng3jPc=",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEchZjaI0sRpFM_rAVRgJwzfTWfl95rxoSTGxOVwZhkO7qCi9DlhZPTaygdAHg5b6LpLFHjnmEilDj0g3XcIMC5EQCJ43wuY8AHNaFReSKMDopfx4vIm2p8oH2qWh8KQAeawr7oSEF-13PidcLxV379MRKcrsuaDyzu4zjvTsc="
+      ]
+    },
+    {
+      "query": "\"Fortinet Reports Second Quarter 2026 Financial Results\" \"Third Quarter 2026\" revenue guidance",
+      "timestamp": "2026-12-13T18:43:35Z",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFktMhaVGRSLq2rGObsQFZC__7ZhdYKYj_I3moFtx0_RpKbef0LOWofMlynsHK1GYMhHXt24K5h2wE4fHsIhaCP1m2fI1AGncKCyb7qDcPBjV1GDWqkqL_k6GPTyyx4sLr8AHbzNO9UAtGlQwEljZgsJA3MSKN3IcBasHQl97GjYV4HuedseVHOBng8eGx0UpponRYl0vWVY4vgbwGFo4US-dnMT3h_kuj1HBAflqho6Vfh_hEvcHGkjF1vCvqdp6gG",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEPPtixeRw70Fvcp_6mh8H3IR3o_iZPybJEWfix1LWd3Kf_9419-jw5joCxVnX9i4XtYPx6BRx5N99LP3IFXIBn5-6rDAjxNGeempiWG4ukRMmHUjTA3t2C-bW5g6bESnhnTJh6yi-TbVqMegPPbq5n5iXVMxzGkwb5d5nSQzYAVhkmlFtl5mC7j111PSsdmFgMnAjJHaIEvXQB8dzi7OtI1xSKiXR3alSFXi-aQHozuz-zzunu6Cz9nk1aUR4="
+      ]
+    },
+    {
+      "query": "\"Fortinet Reports Third Quarter 2026 Financial Results\" \"Total revenue\" billion",
+      "timestamp": "2026-12-13T18:43:35Z",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFi284Z1gnkbygZGnDMVocATxwdtCHcgabnXJQkA3mawH1MwLJh7FOM9DhlP-87fKlyirspa1xFUkrJ-cdrkI55eSgz1-JjlEg7N9b0FpEDM3m01q1DgZcTdrCMF2xXWEEmrDGxcdPPJD2xrBdWciTP7yOIkuXxwcgDWU5dPSuLDbMg4Z0MAY09ZI2OaZHMZymfsqdkPuv87Ky7Xyex8iS0_rlStB0lj1kPqw0nxClQfX2JH2Y="
+      ]
+    },
+    {
+      "query": "\"Fortinet Reports Fourth Quarter and Full Year 2025 Financial Results\" \"Fiscal Year 2026\" \"Revenue in the range of\" (domain: fortinet.com)",
+      "timestamp": "2026-12-13T18:43:35Z",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFAk_gsGEbfanXYI1plihcSIgtxwrVJvWiDT3SkAXuc2fE6MROUVu4_Q3Lp_ExD39WQjBofADGAuXGRGnfpkMvO4fC_4xnzqtg76RqDsWBj5GSyG3SeIaJiitnNZ4q1TBpzh9dGK-L_uaMj-7WlWzxtLfxqYR8CQ5OMprB2_9LgUBm_af0a",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFlgBxOrxmT0jruNenKuaSopWTue-rbBU8pWZn0uqeQhu64cjhDjgfRBys5trnLY7SgVdctl-kRdixfy_vT8Wgl17_AHWQWVacFu_F0ExUOGBwLDKG0FW5xCLgW-m_spcZXpO30rbux7uYO01ewsvPsrlC_GXjsJg4fkagHgK9C4s6B",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG0Sn8uVR0ekVkovlgZd-lq3dSdWsKf9Xnl4uHDnJrPuNDjZTwjWKYQiP46PfrPgWBCe8Qy7Eadjbo7XIw6TW_tMgt1toeShsBt4uGtsm7qDv1RGPO2PL7dwsr6yBYh_OqDaxc9bRTZwpoBCS7fchdDMlKigQjbdD_Gsd42xS-yy817k-kF9CFrTt9CwhcMJ-HfExHLn6lKqDp0lCXo14ROzltLNFMvFFWQHnZNRy6StgW-T-0="
+      ]
+    },
+    {
+      "query": "\"For the fiscal first quarter 2027\" \"Remaining performance obligation\" \"Palo Alto Networks\" (domain: paloaltonetworks.com)",
+      "timestamp": "2026-12-13T18:43:35Z",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGmLfwbavvqKyQEjpkupQkvO6-lkaqTw1yJMfHqIZIDF3V4HIgLEVmEyFVpnyIhXxrRcBPbQZZ9CwkOUwxa-NgeeZL5_y3PGH-g4Mt0yfI7toFAAQhMVpqQyQXGXCdZDUrVqGeidYVVJFkSMUYmesn_lVNjvVMix6_3WL8pzffPGXrZF0BJDes4tCkfOWLWVIQRQjXKFjq7wW02GO0oJuqRVSuMB756pMnrHCLRI5p3gHCMmHqSyWdGXG6xYY8r"
+      ]
+    },
+    {
+      "query": "\"For the fiscal second quarter 2027\" \"Remaining performance obligation\" \"Palo Alto Networks\" (domain: paloaltonetworks.com)",
+      "timestamp": "2026-12-13T18:43:35Z",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHF8PwstXT2FliJq6aEza3KdpLCWmMiu0vUUjpkN0fVgEkyRxB46eIUxzpPb364-NvEAl9kBSdy9Ht7ewBfweVRaHYVmqCN1Ks-2E0x7eCAX7IX_bDB-r_RzYCuuvqrvw8PgaYQ468Fu_rUxPQjAu6nB8D8jI3YCoFm_Iho8UIAgOT5QKsTnB6PrrMrNtTWxREq7J5EsKmJ7bKOMwaGOO1Nra87vuxpSnaKiry8dANruw=="
+      ]
+    },
+    {
+      "query": "\"For the fiscal first quarter 2027, we expect\" \"Remaining performance obligation\" OR \"20.8\" OR \"20.9\" (domain: paloaltonetworks.com)",
+      "timestamp": "2026-12-13T18:44:00Z",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHTIt3nKTfbyb8bF1T_aDfvsligz7jrdt8tbFUyxpXz5iJP85WXbvzOprevQsLtYvim0SGf7LdNHxECyfmQ_ERbrvMCKt7TlDf7qSDHgYCzhTxd0e9Bv7MTcKXLDUu7Sn_OmGPQ_yH729rA"
+      ]
+    },
+    {
+      "query": "\"For the fiscal first quarter 2027, we expect\" \"Palo Alto Networks\" \"Remaining performance\" (domain: prnewswire.com)",
+      "timestamp": "2026-12-13T18:44:00Z",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF1vlS6lXJzoieEB45UUQPPr-3P5XjqKqwEMWwkgE85AAGn8NvYQqFY1H5WEleUL4GzTjqbW4Xco0rPsmAEU_3rsufbSN26odWRhoXI8Hs7ci1FU_nlU6mEdg5Wqu5GRYdrkUq5et10ED2j4zxeZhyZKfEsYaij66lSOmjJUZi_dWB2njELDIBov2p8tO7hTqZ0SbviDEEqhJSrf1EFxWHoOxxaTJhvmoHGZA8U7crW17iCXRi5t0t2lhpo5WWoUzSznkkQBg=="
+      ]
+    },
+    {
+      "query": "\"Fortinet Reports Fourth Quarter and Full Year 2025 Financial Results\" \"Total revenue of\" OR \"Total revenue\" million billion (domain: fortinet.com)",
+      "timestamp": "2026-12-13T18:44:00Z",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF2_DCRP3_1IeOT0L-h01DYMzD2iCIfOxyYCMpwk9wzqtQiw_wARCG0VKHEbsJ1CrDtDfWi4w5Yvur8uBtnWfqjrPh_8BfTrs3wh3fcMam2XGbmW8pGAPf3_XnVMt7GPlgTf-dAZ3FHkdqP8l9iJZKAtauFczyibqdq14_FQvCYQNnFXOjdPTOA4uXOY9Te4ujAe0noxoDscDdwRSEWGQId5A_IvvrcnbqwvFoXHEpQxJ9JHl-KbjiOeoMQmzsjB6w="
+      ]
+    },
+    {
+      "query": "\"Fortinet Reports First Quarter 2026 Financial Results\" \"Total revenue\" million billion (domain: fortinet.com)",
+      "timestamp": "2026-12-13T18:44:00Z",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFDCPu73FrtP8SMCRr6vd-vG_uQQ6fKZ-1U_ppjoogaeCmGhB0Je3AJV3aPNzYUuqIy9RZxMQpymDGYIh6Ch-PIDU8YNS6E6JzVT6WQ5J0Ukj0Uf8Ev6r_HhIguPtNQA5gV7zFda_GEWO0Kj2E7TmOpxLc9rJ3XIO7WI52qiNVxmfwyB_aYB4oeeUbojWgeGyCFotBcBYhWQ4fkkAJthvd3sDdzU8eSdxEop8Xa_F_3OoNlLsYfvyFmJN0="
+      ]
+    },
+    {
+      "query": "\"Fortinet Reports Second Quarter 2026 Financial Results\" \"Total revenue\" million billion (domain: fortinet.com)",
+      "timestamp": "2026-12-13T18:44:00Z",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEqzbDf-gjmW5cb9dnq5jgYyB3hg5Vm0_jogj629bI4XJCbg0C3kHZRtI0GTbBlxS0Zwg5TbqGa2uSID8cuLLHTTonmWhQpaA-IUpNoD-FAbhrRhMnvHJqat3L3uQ7ElDPeVnIsrznIyKSO9yYGUcQNH2loJU9l64TBrght829tWHLyUTE8GEVhPj0nnlR-d_8ydMuTsgOYrgIlFh-1Lky6se60oEiR9Wm8ZihnIsDd7nS30AFMBCFrd2ymsg==",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEQ23Onybeqd7ytT0_mTLAbKJ3uhbp2i9JCQqRanZV7O20I5OOoc5vtt0Y9BQx8RxHzq4oT7xHa3dBPLUNCrzscH-99U1JBcat-b_uFPN92Y9bgCyBMW-tNSQAlP-nPP7nf65tK_buv4Nb67RAfzuwKhHxIZ8nJYvAW1PTCphTxWvfIgZoL4eoGlIznVnkafhaclIzRO62NhgnPBtUSKJT3goSk9NYMUnr9Ay3ilq2302S0H3ohlpxZO5-9"
+      ]
+    },
+    {
+      "query": "\"Fortinet\" \"1,90\" OR \"1,91\" \"Fourth Quarter\" \"2025\" \"Total revenue\" million",
+      "timestamp": "2026-12-13T18:44:25Z",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHjqFnm8hCQvV8LVTwxFfIoj3J1WNt6FmwPhW508n4HQqWRzSQ1pxGdKbTAEfQWfFPztJogpBLyh8cZswWg-npdRyDNkM57OehFHPC_ZSvAeo1UwX0dwGnAbMkfWqNLMaOSvUL6qgRC-MgkPBnX0XXDAFFqTk2HJojk7VbyszV0K4A2ZvOtuXRBD99YJeg-7t8860E5eHrw0L--p0RgGxtpK-Xf7sFWVVDV1Dubd8lzt7X_-kxw4sxyOg-e2wzXlA==",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHeOtxv5OGKSQFq6FjH-5_v2EvopdkQPslvGTvquoZHCJG5aBb29G8cb7wR0k_9cGMKKwpN5sYDnHz6tRIRgDlDrmKmMqEeCV9ae678tHYkNMTaHVMSO9LcywXLLRCLeBu4SOzm1z0zMeK2XuUjHBy3u5fQ3OPD22R67Pmqh0C8_9Vy_24="
+      ]
+    },
+    {
+      "query": "\"Fortinet\" \"1,84\" OR \"1,85\" \"First Quarter\" \"2026\" \"Total revenue\" million",
+      "timestamp": "2026-12-13T18:44:25Z",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQExbTVynojuWdp0kDUGC165_GOl987AaC75aI8dzgwxzTXqPZPQZK5hhREeRx_W5DeyrIIwIlEY46tXP0EJO8q1xSdIRAJunuzk8JdSx5ZLh2KxRwI34o6UOUG1agoDdW7FGjkSKllCds0jhj4rU63_Ds6MC2GhsFsZIFzMuLifG1Op-UgA5S_RkAWEKr28nKYO0h-tU8jSW9juOyTusl7YyXfMXwc_-7Si95mFMC5or_jTgck5RerBP6inyw==",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHVf-bytOIyHkmcL47-0jHSnd9LbTBu1mRnkRnTN9LMswmljieQKMjTEBuKECzteb0mAvna8gEaB8u6M-QAQbmAKliMqYIh4sjq1dxOleAkN7hbk6arh_pNlkX5QocldsF5LwmF99Lo0gfldUcwlQAhC-EQtoLueNE5Ksygqg=="
+      ]
+    },
+    {
+      "query": "\"Fortinet\" \"2,07\" OR \"2,08\" \"Third Quarter\" \"2026\" \"Total revenue\" million",
+      "timestamp": "2026-12-13T18:44:25Z",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHK5L8dRiwhVODG3hBGckRfy4JdZKXpJBRMmXHvVDEGij6sK6re6T7_JmhpXuXcMS5WnnnIHquvLYm2rogiW7Dkm4M3Rh89qWBQFfdE9TjMoWjjY5n959T3zd7LlRzHEESEDm4ipb-99GDchtTJ2vdqsqZMPLlg9w87pjU_drnUmE_NVk39SL0SG6X5vglWtkarNNqvBv2NH9vOErBwO8nlUMMzPUBiMDc=",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHlXXii-cN2GEQU0AEKTYd9Ambwdqpt0djVJHk41O6M69MQhuFZjo5p3J7fBTZBml6plq0cWBfy28CnNecdqt0xKKyugFe-96zrwYlVfPddy2EqbIIHFdAl6trf8zyYtqTc"
+      ]
+    },
+    {
+      "query": "\"Fortinet Reports Third Quarter 2026 Financial Results\" \"October 28, 2026\" OR \"October 29, 2026\" OR \"2026\" (domain: fortinet.com)",
+      "timestamp": "2026-12-13T18:44:25Z",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGIgsrYDDdLW7Qkd15xbzZLJYx3NNsOZxVRLjvUN8DLYvvnRbkI5vuZ74Oan83rt2BYk-WkDKKwJD2Z6RkCJZ6mkvc-7lj5P5bthWy5QrGALWcAMmPaUWfyEmDTEzX4yUQ2NURfClDxnLXyKP9el3yj801xSvTRl-GFqsM74cP655k4NE7VlPPqDZW3dW6VB8q-Ry-RNLasPWXE2ldj8WxPOlg5mB5WU3BudKiIGFfOjFJ5Xxo=",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHt9_ryU8OalopKSP2-Xu8vGMfxESUDid9Lzc-l5_eIwZ2Ls_yMy8uDM6Om5YKZncMXPK5vL6LIQIIfI3gZBScIkoi0glmEwEHQX_UXkmJ67SYUfCSQaZwbxv_jDnWRGRGJErGaIZMj7XM8sXnWGSkW1qY8M-Z9yjGZkr4HtIpjYw==",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGcgKIyhPdzrT0-HgdMcLdQtlzDGAXrzTM38gFIs7XN4jfOgF8WSKhqFj3vgP7OfF9P7KKbDtQrHuQuuQRZAdRFc2Dm4mxsdlBujIF2jDtaD8i2JGGDs8BpWEecRcXQhDCbWEG5WtJs0SUoGz28_wWybkiwRg=="
+      ]
+    },
+    {
+      "query": "\"For the third quarter of 2026, Fortinet currently expects\" \"Revenue in the range of\" (domain: fortinet.com)",
+      "timestamp": "2026-12-13T18:44:50Z",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEfMtMWAqcaRWzhbOfhuD_IwZTlw9qIGEjrgC4ei8Deo7nXucfXrDClOf8alByjlto911yK8ZnFg9KT_I5EUYcDhVa7IUdmb0Uh1wp1xj62eIfLxu23Lu48e0XUgK1UwZljkwZahCYyMhex3fMCaYxjKBBLShAaW2sy_Rbq_VQc2p8Kry5DxWqreUhd2je4hYmLAbvl4k5O6Uakhw0Vx19bC72Z1j5FnPJ3Sgk0K6dujceU_fEHKiU9BuklrQ=="
+      ]
+    },
+    {
+      "query": "\"Fortinet\" \"March 31, 2026\" \"Total revenue\" \"1,8\" \"1,54\" OR \"1,540\" million",
+      "timestamp": "2026-12-13T18:44:50Z",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE2FUg7mHWkg00jbFTHMwswcvPra58SSwc6FZulWJ9PgIp62msEtE8bA3_2byGbmiiew81GTWynAHmObibBhIMD9iyWtSlYtXpAF8eVYo0Ybjk-ipj6-mUlG_YWH6XpVoHVKGcbLO1LVuhjYH7yI-zxA8RnvPWY3CElvfXWy45aswQk3VJeEvO6Blzpma29YaxV0TkFsrWCWUQQIBDBE5COnSXSiyNNMMWcNawL3-PJ9uxtnsRoknoX8Q=="
+      ]
+    },
+    {
+      "query": "\"For the second quarter of 2026, Fortinet currently expects\" \"Revenue in the range of\" (domain: fortinet.com)",
+      "timestamp": "2026-12-13T18:44:50Z",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEn4D0TWQ2-98sG62YwCN95JQrGd2rIzSaWzptqNKrJs5K2YrTZPvCldM0e1yhjNFpUslY5j2U8t6j5oCGiyk23EvsN6BEKHnhiWUQSrKop2MMvx3ccJyketiHntvYJk8auYqetV_EboC6ENah9Lyl321njybw5El9wsyQRSiNkRDQ3TuZ5i67mNMeK6SxSSgv9pXqhRg_SeDASmC6dgEfURiHWWOKzUYk8ZVw14Uoxh_g7Fd8="
+      ]
+    },
+    {
+      "query": "\"Fortinet\" \"Condensed Consolidated Statements of Income\" \"March 31, 2026\" \"Total revenue\"",
+      "timestamp": "2026-12-13T18:45:10Z",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEYvx0zf2ovBLhDwrHKE6-zWYCfh-enyN3Z-S0qABo54FP-0KwMnUp9v4ghTCodNjXALoe2PoSGnBuScig1vjskdAOl1Tq9apU_ZHJ4DxrxLRLrFDJFfAVbKRJyrPjKoEdhntGuInjbxpa5tgnwv_CAPUtey4bNlViSud3FRR47ds5FslQmzfUOBecguqDpMQ-wVh2YLH08SN0IYj1BjBa0asu7eB2zK-ZqNzl1FR5F9YBr",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGUjRYwhqNsKPnXucc41utW_TFGUG9Y6HbulfLrkTuiNbDhpksRSKnER7O1QnJtndK0C82HLztBfp-tJqBbkcSR8TwcCP2SyWpLBnWFEvPt2NjvrFsSWfa-3VW_UAQ1Rj4RrS4RfFsl8TnB11z87OV1jjvTMmFZIFTWtSPMAaXFJDYOK98UQa3dD2xurVMfVxsDqqO7rCM71yhIfe4JpmEsfpPzjL5WDTCIdlhzmpcXn9Kn_g=="
+      ]
+    },
+    {
+      "query": "\"Palo Alto Networks Reports Fiscal First Quarter 2026\" \"November 19, 2025\" \"15.75\" \"15.85\" (domain: paloaltonetworks.com)",
+      "timestamp": "2026-12-13T18:45:10Z",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEEbH_OAt_w9Q6fW-QkCGwQT9q2FB6g1_q1Dl-wqEgP_1G6r0_L_1mfNwTobsSjFzckwpxwbUhKWo4Gx1DVqB1edWLuBCLV0S4EB37KDZCaxMNiOCjOVWWFTkIUH6C0T3kBGDFSLhF7QEQumoKGbuxIB3hry1hafyGx2IiHucEMV89n-d6NFtDJx4HX6vDGyQvy9nq9pPvMijjXdAXKRU7yfOujPvlYe6HwtukvoUSLxUmXyDSEoA6yH3o3OsRuLw==",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEdSZJEFLlZsLlE2MQSb9go3ZNN4ZL611uoiMUEI6zcA-gRZIZP9urQ8-cNtPF17pML5s7ZBPBZl0B26LlTEYY0Ln4rnIYgnol5zhuYEZGLN2xU2KCxG8nzJjtEKb-0e9C_dQpiAsQ7DRrQalHWfnEY74gUzmz922tvIrt3w44z285uArgD1ChKzAixsrMgfMQpWMR-ivC9cxSLg84tDJWoTbWoQB8_52cxGxA="
+      ]
+    }
+  ],
+  "findings": {
+    "PANW": [
+      {
+        "quarter": "Q2 FY26",
+        "period_end": "2026-01-31",
+        "metric": "RPO",
+        "guidance_release": "Q1 FY26 Earnings Release",
+        "guidance_date": "2025-11-19",
+        "guidance_low_usd_b": 15.75,
+        "guidance_high_usd_b": 15.85,
+        "guidance_yoy": "21%-22%",
+        "actual_release": "Q2 FY26 Earnings Release",
+        "actual_date": "2026-02-17",
+        "actual_usd_b": 16.0,
+        "actual_yoy": "23%",
+        "beat_vs_top_usd_b": 0.15,
+        "beat_vs_top_pct": 0.95,
+        "beat_vs_mid_pct": 1.27,
+        "status": "beat_top",
+        "notes": "Actual $16.0B included ~$150M RPO from Chronosphere acquisition.",
+        "primary_sources": [
+          "paloaltonetworks.com (Q1 FY26 & Q2 FY26 earnings releases)",
+          "prnewswire.com (Q1 FY26 & Q2 FY26 earnings releases)"
+        ]
+      },
+      {
+        "quarter": "Q3 FY26",
+        "period_end": "2026-04-30",
+        "metric": "RPO",
+        "guidance_release": "Q2 FY26 Earnings Release",
+        "guidance_date": "2026-02-17",
+        "guidance_low_usd_b": 17.85,
+        "guidance_high_usd_b": 17.95,
+        "guidance_yoy": "32%-33%",
+        "actual_release": "Q3 FY26 Earnings Release",
+        "actual_date": "2026-06-02",
+        "actual_usd_b": 18.4,
+        "actual_yoy": "36%",
+        "beat_vs_top_usd_b": 0.45,
+        "beat_vs_top_pct": 2.51,
+        "beat_vs_mid_pct": 2.79,
+        "status": "beat_top",
+        "notes": "Actual $18.4B included $1.8B contributed by CyberArk & Chronosphere acquisitions; organic RPO grew 22% YoY.",
+        "primary_sources": [
+          "paloaltonetworks.com (Q2 FY26 & Q3 FY26 earnings releases)",
+          "prnewswire.com (Q2 FY26 & Q3 FY26 earnings releases)"
+        ]
+      },
+      {
+        "quarter": "Q4 FY26",
+        "period_end": "2026-07-31",
+        "metric": "RPO",
+        "guidance_release": "Q3 FY26 Earnings Release",
+        "guidance_date": "2026-06-02",
+        "guidance_low_usd_b": 20.9,
+        "guidance_high_usd_b": 21.0,
+        "guidance_yoy": "32%-33%",
+        "actual_release": "Q4 FY26 Earnings Release",
+        "actual_date": "2026-09-01",
+        "actual_usd_b": 21.2,
+        "actual_yoy": "34%",
+        "beat_vs_top_usd_b": 0.2,
+        "beat_vs_top_pct": 0.95,
+        "beat_vs_mid_pct": 1.19,
+        "status": "beat_top",
+        "notes": "First quarter crossing $20B RPO threshold; ~$9.3B expected to be recognized over next 12 months.",
+        "primary_sources": [
+          "paloaltonetworks.com (Q3 FY26 & Q4 FY26 earnings releases)",
+          "prnewswire.com (Q3 FY26 & Q4 FY26 earnings releases)"
+        ]
+      },
+      {
+        "quarter": "Q1 FY27",
+        "period_end": "2026-10-31",
+        "metric": "RPO",
+        "guidance_release": "Q4 FY26 Earnings Release",
+        "guidance_date": "2026-09-01",
+        "guidance_low_usd_b": 20.8,
+        "guidance_high_usd_b": 20.9,
+        "guidance_yoy": "34%-35%",
+        "actual_release": "Q1 FY27 Earnings Release",
+        "actual_date": "2026-11-18",
+        "actual_usd_b": 21.0,
+        "actual_yoy": "35%",
+        "beat_vs_top_usd_b": 0.1,
+        "beat_vs_top_pct": 0.48,
+        "beat_vs_mid_pct": 0.72,
+        "status": "beat_top",
+        "notes": "Confirmed Q1 FY27 guidance directly from Q4 FY26 release on paloaltonetworks.com and prnewswire.com.",
+        "primary_sources": [
+          "paloaltonetworks.com (Q4 FY26 & Q1 FY27 earnings releases)",
+          "prnewswire.com (Q4 FY26 earnings release)"
+        ]
+      },
+      {
+        "quarter": "Q2 FY27 (Forward Guidance)",
+        "period_end": "2027-01-31",
+        "metric": "RPO",
+        "guidance_release": "Q1 FY27 Earnings Release",
+        "guidance_date": "2026-11-18",
+        "guidance_low_usd_b": 21.5,
+        "guidance_high_usd_b": 21.6,
+        "guidance_yoy": "34%-35%",
+        "actual_usd_b": null,
+        "status": "forward_guidance_confirmed",
+        "primary_sources": [
+          "paloaltonetworks.com (Q1 FY27 earnings release)"
+        ]
+      }
+    ],
+    "FTNT": [
+      {
+        "quarter": "Q4 2025",
+        "period_end": "2025-12-31",
+        "metric": "Total Revenue",
+        "guidance_release": "Q3 2025 Earnings Release",
+        "guidance_date": "2025-11-05",
+        "guidance_low_usd_m": 1825.0,
+        "guidance_high_usd_m": 1885.0,
+        "actual_release": "Q4 2025 Earnings Release",
+        "actual_date": "2026-02-05",
+        "actual_exact_usd_m": 1905.0,
+        "actual_headline_usd_b": 1.91,
+        "actual_yoy": "15%",
+        "beat_vs_top_usd_m": 20.0,
+        "beat_vs_top_pct_exact": 1.06,
+        "beat_vs_top_pct_headline": 1.33,
+        "beat_vs_mid_pct_exact": 2.7,
+        "status": "beat_top",
+        "primary_sources": [
+          "fortinet.com (Q3 2025 & Q4 2025 earnings releases)"
+        ]
+      },
+      {
+        "quarter": "Q1 2026",
+        "period_end": "2026-03-31",
+        "metric": "Total Revenue",
+        "guidance_release": "Q4 2025 Earnings Release",
+        "guidance_date": "2026-02-05",
+        "guidance_low_usd_m": 1700.0,
+        "guidance_high_usd_m": 1760.0,
+        "actual_release": "Q1 2026 Earnings Release",
+        "actual_date": "2026-05-06",
+        "actual_exact_usd_m": 1849.6,
+        "actual_headline_usd_b": 1.85,
+        "actual_yoy": "20%",
+        "beat_vs_top_usd_m": 89.6,
+        "beat_vs_top_pct_exact": 5.09,
+        "beat_vs_top_pct_headline": 5.11,
+        "beat_vs_mid_pct_exact": 6.91,
+        "status": "beat_top",
+        "primary_sources": [
+          "fortinet.com (Q4 2025 & Q1 2026 earnings releases)"
+        ]
+      },
+      {
+        "quarter": "Q2 2026",
+        "period_end": "2026-06-30",
+        "metric": "Total Revenue",
+        "guidance_release": "Q1 2026 Earnings Release",
+        "guidance_date": "2026-05-06",
+        "guidance_low_usd_m": 1830.0,
+        "guidance_high_usd_m": 1930.0,
+        "actual_release": "Q2 2026 Earnings Release",
+        "actual_date": "2026-07-29",
+        "actual_exact_usd_m": 2047.9,
+        "actual_headline_usd_b": 2.05,
+        "actual_yoy": "26%",
+        "beat_vs_top_usd_m": 117.9,
+        "beat_vs_top_pct_exact": 6.11,
+        "beat_vs_top_pct_headline": 6.22,
+        "beat_vs_mid_pct_exact": 8.93,
+        "status": "beat_top",
+        "primary_sources": [
+          "fortinet.com (Q1 2026 & Q2 2026 earnings releases)"
+        ]
+      },
+      {
+        "quarter": "Q3 2026",
+        "period_end": "2026-09-30",
+        "metric": "Total Revenue",
+        "guidance_release": "Q2 2026 Earnings Release",
+        "guidance_date": "2026-07-29",
+        "guidance_low_usd_m": 2010.0,
+        "guidance_high_usd_m": 2100.0,
+        "actual_release": "Q3 2026 Earnings Release",
+        "actual_date": "2026-10-28",
+        "actual_exact_usd_m": 2078.4,
+        "actual_headline_usd_b": 2.08,
+        "actual_yoy": "20.5%",
+        "beat_vs_top_usd_m": -21.6,
+        "beat_vs_top_pct_exact": -1.03,
+        "beat_vs_top_pct_headline": -0.95,
+        "beat_vs_mid_pct_exact": 1.14,
+        "status": "within_range_above_mid_below_top",
+        "notes": "Actual $2,078.4M landed within guidance ($2.010B-$2.100B), beating midpoint ($2.055B) by +1.14% but below the high end ($2.100B) by -1.03%.",
+        "primary_sources": [
+          "fortinet.com (Q2 2026 & Q3 2026 earnings releases)"
+        ]
+      },
+      {
+        "quarter": "FY2026 Initial Full-Year Guidance",
+        "period_end": "2026-12-31",
+        "metric": "Total Revenue",
+        "guidance_release": "Q4 2025 Earnings Release",
+        "guidance_date": "2026-02-05",
+        "guidance_low_usd_m": 7500.0,
+        "guidance_high_usd_m": 7700.0,
+        "actual_exact_usd_m": null,
+        "status": "initial_fy_guidance_verified",
+        "notes": "Subsequently raised 3 consecutive quarters, reaching $8.125B-$8.215B in the Q3 2026 release (2026-10-28).",
+        "primary_sources": [
+          "fortinet.com (Q4 2025 & Q3 2026 earnings releases)"
+        ]
+      }
+    ]
+  }
+}

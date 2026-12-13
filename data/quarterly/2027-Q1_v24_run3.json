@@ -14,7 +14,48 @@
     "status": "draft",
     "published_at": null,
     "lock_sha256": null,
-    "draft_asof": "2026-12-11"
+    "draft_asof": "2026-12-11",
+    "_ch01_cites_normalized": true,
+    "_d1_cite_map": {
+      "1": 29,
+      "2": 30,
+      "3": 31,
+      "4": 32,
+      "5": 33,
+      "6": 34,
+      "7": 35,
+      "8": 36,
+      "9": 37,
+      "10": 38,
+      "11": 39,
+      "12": 40,
+      "13": 41,
+      "14": 42,
+      "15": 43,
+      "16": 44,
+      "17": 45,
+      "18": 46,
+      "19": 47,
+      "20": 48,
+      "21": 49,
+      "22": 50,
+      "23": 51,
+      "24": 52,
+      "25": 53,
+      "26": 54,
+      "27": 55,
+      "28": 56,
+      "29": 57,
+      "30": 58,
+      "31": 59,
+      "32": 60,
+      "33": 61,
+      "34": 62,
+      "35": 63,
+      "36": 64,
+      "37": 65,
+      "38": 66
+    }
   },
   "header": {
     "headline": "고금리가 오래가는 분기, 잠긴 계약과 자기 현금으로 이익을 올리는 PANW·FTNT·ABNB가 지수를 이겨요",
@@ -40,7 +81,7 @@
       {
         "id": "HY_OAS",
         "value_ref": "hy_oas",
-        "text": "하이일드 가산금리 3.76%는 한 달 새 46bp 넓어졌어요. 신용 경계는 켜졌지만 STRESS 켜기 문턱 4.75%와는 아직 거리가 있어요.",
+        "text": "하이일드 가산금리 3.76%(12/10 기준)는 한 달 새 46bp 넓어졌어요. 신용 경계는 켜졌지만 STRESS 켜기 문턱 4.75%와는 아직 거리가 있어요.",
         "cite": [
           "f_hy"
         ]
@@ -64,7 +105,7 @@
       {
         "id": "ICSA",
         "value_ref": "icsa",
-        "text": "신규 실업수당 청구 193K는 BASE 끄기 문턱 240K(주간 발표 3회 연속)보다 한참 아래예요. 고용은 아직 단단해요.",
+        "text": "신규 실업수당 청구 193K(12/05 기준)는 BASE 끄기 문턱 240K(주간 발표 3회 연속)보다 한참 아래예요. 고용은 아직 단단해요.",
         "cite": [
           "f_snapshot"
         ]
@@ -88,7 +129,7 @@
         "earnings"
       ],
       "bet_axis_keyword": "잠긴 계약(RPO·청구액)과 자기 현금",
-      "thesis_summary": "연준이 9월(c14)과 12월(c16)에 금리를 올리고 2027 점도표도 높였어요. 복기에서 시장은 네 분기 중 세 분기나 금리를 실제보다 완화 쪽으로 기대했다가 틀렸어요. 그래서 이번 분기도 '인하가 늦게 온다'를 기본 길로 둬요. 하이일드 가산금리 3.76%와 AI 인프라 CDS 급등[경보](c18)은 빚에 기대는 AI 사슬을 피하라는 신호예요. 반대로 PANW의 RPO $21.0B, FTNT의 청구액 $2.34B(+29%), ABNB의 $12.0B 신규 자사주 한도는 금리가 높아도 이익으로 바뀌는 재료예요. 시장이 맞다면 시장은 신용 균열이 계약 지연과 소비 둔화로 번질 것을 알고 있는 셈이에요."
+      "thesis_summary": "연준이 9월(c14)과 12월(c16)에 금리를 올리고 2027 점도표도 높였어요. 복기에서 시장은 네 분기 중 세 분기나 금리를 실제보다 완화 쪽으로 기대했다가 틀렸어요. 그래서 이번 분기도 '인하가 늦게 온다'를 기본 길로 둬요. 하이일드 가산금리 3.76%(12/10 기준)와 AI 인프라 CDS 급등[경보](c18)은 빚에 기대는 AI 사슬을 피하라는 신호예요. 반대로 PANW의 RPO $21.0B, FTNT의 청구액 $2.34B(+29%), ABNB의 $12.0B 신규 자사주 한도는 금리가 높아도 이익으로 바뀌는 재료예요. 시장이 맞다면 시장은 신용 균열이 계약 지연과 소비 둔화로 번질 것을 알고 있는 셈이에요."
     },
     "bet_basket": [
       "PANW",
@@ -401,7 +442,7 @@
       "title": "고금리가 오래가는 장에서 '잠긴 계약'과 자기 현금을 가진 소수만 이기는 분기",
       "one_liner": "연준이 9월과 12월에 금리를 올리고 2027 점도표까지 높였어요. 돈값이 비싼 채로 남는 동안에는 RPO(계약 잔고)·청구액·자사주처럼 스스로 이익을 끌어올리는 재료가 있는 종목만 지수를 이기는 길이에요.",
       "macro_premise": {
-        "text": "2년물이 4.74%로 3개월물 4.37%보다 높게 머물러요. 2027 점도표 상향은 '인하가 늦게 온다'는 뜻이에요. 하이일드 가산금리는 3.76%로 넓어졌지만 4.75% 아래에서 멈추고, 신규 실업수당 청구는 193K로 고용이 아직 단단한 상태를 전제해요. AI 설비투자는 전부가 아니라 이익으로 증명하는 곳에만 돈이 몰리는 선별 국면이에요.",
+        "text": "2년물이 4.74%로 3개월물 4.37%보다 높게 머물러요. 2027 점도표 상향은 '인하가 늦게 온다'는 뜻이에요. 하이일드 가산금리는 3.76%(12/10 기준)로 넓어졌지만 4.75% 아래에서 멈추고, 신규 실업수당 청구는 193K로 고용이 아직 단단한 상태를 전제해요. AI 설비투자는 전부가 아니라 이익으로 증명하는 곳에만 돈이 몰리는 선별 국면이에요.",
         "premise_tags": {
           "rates": "HIGHER_FOR_LONGER",
           "credit": "STRESS_WIDENING",
@@ -580,7 +621,7 @@
         "event": [
           {
             "id": "BASE_M_E1",
-            "what": "PANW 2027 회계연도 2분기 RPO가 $21.7B 이상으로 공시돼요(회사 가이던스 $21.5B~$21.6B 상단 초과).",
+            "what": "PANW 2027 회계연도 2분기 RPO가 $22.2B 이상으로 공시돼요(회사 가이던스 $21.5B~$21.6B 상단 대비 +2.78%, 지난 4분기 평소 상회 폭 +0.48%~+2.51% 초과).",
             "source_type": "실적 발표",
             "check_by": "2027-02-28"
           },
@@ -1031,9 +1072,9 @@
         "q": "2026-Q1",
         "belief": "시장은 2026년을 '순탄한 금리 인하 + 기술주 전반 랠리'의 해로 봤어요. 대형 기관들은 미국 성장률이 컨센서스 상단까지 갈 거라고 봤어요. AI 설비투자 거품 걱정은 지나치다고 했고, 친기업 재정과 통화 완화가 랠리를 이끈다고 봤어요. S&P 500 연말 목표치 7,600과 연준의 비침체형 인하가 기본 경로였어요.",
         "belief_cite": [
-          27,
-          28,
-          29
+          29,
+          30,
+          31
         ],
         "outcome": "SPY는 -4.63%로 밀렸어요. 기술 안에서는 반도체(SMH +6.46%)와 소프트웨어(IGV -24.26%)가 극단적으로 갈렸어요. 에너지(XLE)는 SPY보다 41.65%p 앞서 1위였고, 소재·유틸리티가 그 뒤를 이었어요. 금융(XLF)·경기소비재(XLY)·기술(XLK)은 꼴찌권이었어요.",
         "why": "2월 말~3월 초 중동 충돌과 호르무즈 해협 봉쇄로 유가가 폭등했어요. 1월·3월 FOMC는 모두 동결해 시장이 기대한 연속 인하가 무너졌어요. 여기에 자율형 AI 에이전트가 좌석(Seat) 기반 SaaS(구독형 소프트웨어)를 잠식할 거라는 공포가 겹쳐 소프트웨어가 2008년 이후 최악의 분기를 보냈어요.",
@@ -1046,7 +1087,7 @@
         "q": "2026-Q2",
         "belief": "4월 초 펀드매니저들은 최근 10개월 중 가장 비관적인 포지션을 쌓았어요. 유가 100달러 돌파와 스태그플레이션(물가 상승 속 경기 정체)을 가장 큰 꼬리 위험(드물지만 큰 위험)으로 꼽고 현금을 늘렸어요.",
         "belief_cite": [
-          30
+          32
         ],
         "outcome": "SPY가 +14.83% 올랐고 반도체(SMH)는 +71.07%로 폭등했어요. 기술(XLK)이 SPY보다 28.53%p 앞섰고 중소형(IWM)도 시장을 이겼어요. 1분기 1위였던 에너지(XLE)는 SPY보다 28.13%p 뒤처져 꼴찌로 떨어졌어요.",
         "why": "4월 8일 미국-이란 임시 휴전으로 유가가 하루 만에 급락했어요. 전쟁 프리미엄이 빠졌고, HBM(고대역폭 메모리) 공급 부족과 마이크론의 폭발적 실적으로 AI 랠리가 메모리·장비까지 번졌어요. 분기 이익 성장률도 초기 예상을 크게 넘었어요.",
@@ -1059,7 +1100,7 @@
         "q": "2026-Q3",
         "belief": "시장은 '연내 금리 동결 + 탄탄한 이익 + 반도체·AI 인프라 주도'를 믿었어요. 분기 초 FactSet 집계로는 높은 두 자릿수 이익 성장이 이어질 거라는 기대가 컸어요. 같은 시기 펀드매니저 다수는 반도체 매수를 가장 쏠린 거래로 꼽았어요.",
         "belief_cite": [
-          31
+          33
         ],
         "outcome": "SPY는 +2.12%에 그쳤어요. 반도체(SMH)는 SPY보다 9.27%p, 중소형(IWM)은 9.63%p 뒤처졌어요. 소프트웨어(IGV)는 +17.53%로 반등했고, 에너지(XLE)가 다시 1위로 돌아왔어요. 10년물 금리는 4.83%에서 5.29%로 뛰었고 하이일드 가산금리도 0.47%p 넓어졌어요.",
         "why": "9월 16일 FOMC가 3년 만에 처음으로 금리를 올렸어요. 10년물 금리가 5%를 넘었고, 7월 초 휴전에 금이 가면서 유가도 다시 올랐어요. 가장 쏠렸던 반도체와 변동금리 빚이 많은 중소형·유틸리티가 먼저 무너졌어요.",
@@ -1072,7 +1113,7 @@
         "q": "2026-Q4",
         "belief": "분기 초 시장은 '강한 기업 이익이 고금리를 계속 이긴다'고 봤어요. FactSet 집계로 4분기 이익 추정치가 오히려 상향되며 고성장이 이어질 거라고 기대했어요.",
         "belief_cite": [
-          32
+          34
         ],
         "outcome": "SPY는 -7.52%(12/11 기준), 반도체(SMH)는 -29.88%로 무너졌어요. 기술(XLK)은 SPY보다 12.75%p 뒤처졌고, 필수소비(XLP)·헬스케어(XLV)·리츠(XLRE)·동일가중(RSP)이 시장을 이겼어요. 10년물 금리는 내려왔지만 하이일드 가산금리는 0.64%p 넓어졌고(12/10 기준) 달러도 강해졌어요.",
         "why": "12월 9일 FOMC가 올해 두 번째로 금리를 올렸고, 2027년 점도표(위원별 금리 전망)도 높여 잡았어요. 11월 16일 상무부가 AI 칩 원격 접속과 우회 수출을 막는 규칙을 냈고, 12월 11일 의회 국방수권법(NDAA) 대중 수출 금지 보도[경보]와 코어위브·오라클 CDS(부도 위험 보험료) 급등 보도[경보]가 겹치며 AI 부채 사슬에 균열이 생겼어요.",
@@ -1173,11 +1214,74 @@
       "fcf_note": "PANW는 회계연도 1분기(8~10월)에 연간 청구가 몰려 FCF가 계절적으로 크게 나와요. Q1 FY27 표준 FCF $1.84B를 계절적으로 약한 다른 분기와 비교하지 않고, 연간 기준(FY26 조정 FCF $4.41B, 마진 38.4%)과 회사 FY27 조정 FCF 마진 가이던스 38.0%로 읽어요.",
       "unreacted_angle": {
         "type": "dated_event",
+        "claim": "PANW의 2027 회계연도 2분기 RPO(남은 계약 잔고)가 $22.2B 이상으로 공시돼요. 회사 가이던스 $21.5B~$21.6B 상단보다 +2.78% 높은 숫자로, 지난 4분기 동안 평소 상단을 넘은 폭(+0.48%~+2.51%, 평균 +1.22%)을 모두 넘어야 닿아요. 이 숫자가 나오면 잔고가 매출보다 빨리 쌓이는 흐름이 시장 예상보다 강하다는 1차 확인이 돼요.",
         "event": "Q2 FY27 실적 발표",
         "event_date": "2027-02-16~2027-02-24",
-        "numeric_basis": "회사 가이던스는 매출 $3.53B~$3.55B, NGS ARR $10.20B~$10.22B, RPO $21.5B~$21.6B예요. RPO가 가이던스 상단을 넘으면(BASE_M_E1 $21.7B 이상) 잔고가 매출보다 빨리 쌓이는 흐름이 이어진다는 1차 확인이 돼요.",
+        "numbers": {
+          "guide_range": "$21.5B~$21.6B",
+          "guide_top": 21.6,
+          "threshold": 22.2,
+          "threshold_vs_guide_pct": 2.78,
+          "past_4q_norm_beat_pct": 2.51,
+          "past_4q_avg_beat_pct": 1.22,
+          "past_4q_vs_guide": [
+            {
+              "quarter": "Q2 FY26",
+              "guide": "$15.75B~$15.85B",
+              "actual": "$16.0B",
+              "vs_guide_top_pct": 0.95
+            },
+            {
+              "quarter": "Q3 FY26",
+              "guide": "$17.85B~$17.95B",
+              "actual": "$18.4B",
+              "vs_guide_top_pct": 2.51
+            },
+            {
+              "quarter": "Q4 FY26",
+              "guide": "$20.9B~$21.0B",
+              "actual": "$21.2B",
+              "vs_guide_top_pct": 0.95
+            },
+            {
+              "quarter": "Q1 FY27",
+              "guide": "$20.8B~$20.9B",
+              "actual": "$21.0B",
+              "vs_guide_top_pct": 0.48
+            }
+          ],
+          "exceeds_4q_beat_norm": true
+        },
+        "past_4q_vs_guide": [
+          {
+            "quarter": "Q2 FY26",
+            "guide": "$15.75B~$15.85B",
+            "actual": "$16.0B",
+            "vs_guide_top_pct": 0.95
+          },
+          {
+            "quarter": "Q3 FY26",
+            "guide": "$17.85B~$17.95B",
+            "actual": "$18.4B(CyberArk·Chronosphere 기여 포함)",
+            "vs_guide_top_pct": 2.51
+          },
+          {
+            "quarter": "Q4 FY26",
+            "guide": "$20.9B~$21.0B",
+            "actual": "$21.2B",
+            "vs_guide_top_pct": 0.95
+          },
+          {
+            "quarter": "Q1 FY27",
+            "guide": "$20.8B~$20.9B",
+            "actual": "$21.0B",
+            "vs_guide_top_pct": 0.48
+          }
+        ],
+        "exceeds_4q_beat_norm": true,
         "cite": [
-          "p_panw_q1fy27"
+          "p_panw_q1fy27",
+          "p_panw_4q_pr"
         ],
         "note": "duration 각도에 필요한 FY28 컨센서스 1차 집계는 확보하지 못해 대표 근거로 쓰지 않아요."
       },
@@ -1563,7 +1667,7 @@
       "mcap_bn": 238.5,
       "bull_reason": "순신규 ARR $419M(+58%)이 사상 최대이고 Zscaler 인수에 합의했어요.",
       "bear_reason": "12/10 $244.24 아래로 내려가 지난 주장이 틀렸어요. 대형 인수의 규제·통합 위험도 있어요.",
-      "drop_reason": "사용자 기준선 이탈로 추세가 손상돼 보안 대표는 PANW·FTNT로 둬요."
+      "drop_reason": "작업대의 $244.24 선 이탈로 추세가 손상돼 보안 대표는 PANW·FTNT로 둬요."
     },
     {
       "ticker": "MU",
@@ -1668,36 +1772,45 @@
       "check_by": "2027-02-10",
       "source_event": "FTNT 2026년 4분기 실적 발표 및 2027년 첫 가이던스",
       "statement": "Fortinet이 2027년 2월 실적 발표에서 내놓는 2027년 연간 매출 가이던스의 중간값이 $9.20B 이상이에요. 현재 2027년 연간 매출 컨센서스 약 $9.04B보다 높은 숫자예요.",
-      "why_bold": "시장의 의심은 방화벽 교체 주기가 2026년에 정점을 찍고 2027년에 역기저 절벽이 온다는 쪽이에요. 우리는 반대로 봐요. 청구액이 매출보다 빨리 늘고(+29% 대 +20%), 이연매출이 $7.9B를 넘었고, 60E 지원 종료(12/29)와 FortiOS 버전 지원 종료가 2027년 상반기까지 교체 수요를 날짜로 묶어 두기 때문이에요.",
+      "why_bold": "시장의 의심은 방화벽 교체 주기가 2026년에 정점을 찍고 2027년에 역기저 절벽이 온다는 쪽이에요. 게다가 직전 2026년 3분기 매출은 $2.08B로 가이던스 범위 안에서 마감해 상단을 -1.03% 밑돌았어요. 앞선 세 분기(상단 대비 +1.06%, +5.09%, +6.11%)와 달리 상단을 넘지 못하면서 의심이 더 커진 직후예요. 회사는 첫 연간 가이던스를 보수적으로 내는 편이라, 2026년 첫 가이던스도 $7.500B~$7.700B에서 출발해 세 번 올린 뒤에야 $8.125B~$8.215B가 됐어요. $9.20B는 FY26 가이던스 중간값 $8.17B 대비 +12.6%이고 컨센서스 약 $9.04B보다 +$0.16B(+1.77%) 높아서, 평소의 보수적 첫 가이던스와 최근 상단 미달 흐름을 모두 넘어야 닿는 숫자예요. 우리는 반대로 봐요. 청구액이 매출보다 빨리 늘고(+29% 대 +20%), 이연매출이 $7.9B를 넘었고, 60E 지원 종료(12/29)와 FortiOS 버전 지원 종료가 2027년 상반기까지 교체 수요를 날짜로 묶어 두기 때문이에요.",
       "past_4q_vs_guide": [
         {
           "quarter": "2025 Q4",
-          "guide": "분기 매출 가이던스 제시",
-          "actual": "$1.91B, 컨센서스 상회"
+          "guide": "$1.825B~$1.885B",
+          "actual": "$1.905B",
+          "vs_guide_top_pct": 1.06,
+          "vs_guide_mid_pct": 2.7
         },
         {
           "quarter": "2026 Q1",
-          "guide": "컨센서스 $1.73B",
-          "actual": "$1.85B"
+          "guide": "$1.700B~$1.760B",
+          "actual": "$1.850B",
+          "vs_guide_top_pct": 5.09,
+          "vs_guide_mid_pct": 6.91
         },
         {
           "quarter": "2026 Q2",
-          "guide": "연간 가이던스 2연속 상향",
-          "actual": "$2.05B"
+          "guide": "$1.830B~$1.930B",
+          "actual": "$2.048B",
+          "vs_guide_top_pct": 6.11,
+          "vs_guide_mid_pct": 8.93
         },
         {
           "quarter": "2026 Q3",
-          "guide": "컨센서스 $2.06B",
-          "actual": "$2.08B, FY26 가이던스 3연속 상향($8.125B~$8.215B)"
+          "guide": "$2.010B~$2.100B",
+          "actual": "$2.078B(가이던스 범위 내 마감)",
+          "vs_guide_top_pct": -1.03,
+          "vs_guide_mid_pct": 1.14
         }
       ],
-      "exceeds_4q_beat_norm": null,
+      "exceeds_4q_beat_norm": true,
       "consensus_value": "약 $9.04B",
       "consensus_source": "Seeking Alpha·TIKR 등 2차 집계(2026년 12월)",
-      "sample_note": "분기별 매출 가이던스 범위 전체를 1차로 확보하지 못해 컨센서스 대비 숫자로 기준을 세워요. 컨센서스도 2차 집계라 표본이 적어요.",
+      "sample_note": "지난 4분기 분기 매출 가이던스 범위와 실적은 Fortinet 1차 보도자료(p_ftnt_4q_pr)로 확인했어요. 다만 이번 예측은 연간 첫 가이던스라 비교 표본이 2026년 첫 가이던스($7.500B~$7.700B) 한 번뿐이고, 2027년 컨센서스도 2차 집계라 표본이 적어요.",
       "contrarian": true,
       "cite": [
         "p_ftnt_q3",
+        "p_ftnt_4q_pr",
         "p_ftnt_eos",
         "s_ftnt_cons"
       ]
@@ -1711,38 +1824,41 @@
       "check_by": "2027-01-28",
       "source_event": "AAPL FY27 1분기 실적 발표",
       "statement": "애플의 2026년 12월 분기 매출총이익률이 46.5% 이상으로 나와요. 회사 가이던스 45.0%~46.0%의 상단을 넘는 숫자예요.",
-      "why_bold": "경영진은 '전례 없는' 메모리 가격 상승을 경고했고, 시장의 걱정도 마진 압박에 쏠려 있어요. 우리는 iPhone 18 Pro의 $100 가격 인상과 $1,999 폴더블 iPhone Duo의 첫 홀리데이 분기 판매가 제품 믹스를 끌어올리고, 연말 들어 메모리 가격이 안정되기 시작했다는 업계 자료를 근거로 반대로 봐요. 지난 4분기 동안 애플은 일회성 관세 환급을 빼면 매출총이익률 가이던스 상단 근처에서 멈췄어요. 그래서 상단 위로 확실히 넘는 숫자는 평소 수준을 넘는 예측이에요.",
+      "why_bold": "경영진은 '전례 없는' 메모리 가격 상승을 경고했고, 시장의 걱정도 마진 압박에 쏠려 있어요. 우리는 1차 공시 근거로 반대로 봐요. iPhone 18 Pro가 $1,199로 $100 올랐고, $1,999짜리 첫 폴더블 iPhone Duo가 처음 맞는 홀리데이 분기라 제품 믹스(비싼 제품 비중)가 올라가요. 여기에 서비스 매출총이익률 76.2%가 전체 마진을 받쳐 줘요. 지난 4분기 동안 애플은 일회성 관세 환급을 빼면 가이던스 상단 대비 +0.0%p~+0.3%p 사이에서 멈췄어요. 46.5%는 상단보다 +0.5%p 높아서, 평소 상회 폭을 확실히 넘어야 닿는 예측이에요.",
       "past_4q_vs_guide": [
         {
           "quarter": "Q1 FY26",
-          "guide": "47%~48%",
-          "actual": "48.2%"
+          "guide": "47.0%~48.0%",
+          "actual": "48.2%",
+          "vs_guide_top_pp": 0.2
         },
         {
           "quarter": "Q2 FY26",
           "guide": "48.0%~49.0%",
-          "actual": "49.3%"
+          "actual": "49.3%",
+          "vs_guide_top_pp": 0.3
         },
         {
           "quarter": "Q3 FY26",
           "guide": "약 48.0%",
-          "actual": "50.1%(관세 환급 약 2%p 포함, 기저 약 48%)"
+          "actual": "50.1%(관세 환급 약 +2.0%p 포함, 기저 약 48.0%)",
+          "vs_guide_top_pp": 0.0
         },
         {
           "quarter": "Q4 FY26",
-          "guide": "47%~48%",
-          "actual": "47.9%(관세 환급 약 1%p 포함, 기저 약 46.9%)"
+          "guide": "47.0%~48.0%",
+          "actual": "47.9%(관세 환급 약 +1.0%p 포함, 기저 약 46.9%)",
+          "vs_guide_top_pp": -1.1
         }
       ],
       "exceeds_4q_beat_norm": true,
       "consensus_value": null,
       "consensus_source": null,
-      "sample_note": "매출총이익률 컨센서스 1차 집계는 확보하지 못해 지난 4분기 가이던스 대비 실적으로만 기준을 세워요.",
+      "sample_note": "매출총이익률 컨센서스 1차 집계는 확보하지 못해 지난 4분기 가이던스 대비 실적(관세 환급 제외 기저 기준 상단 대비 최대 +0.3%p)으로만 기준을 세워요. 이번 예측은 상단 대비 +0.5%p예요.",
       "contrarian": true,
       "cite": [
         "p_aapl_prior",
-        "p_aapl_q4fy26",
-        "p_ftnt_q3"
+        "p_aapl_q4fy26"
       ]
     }
   ],
@@ -2085,6 +2201,24 @@
     },
     {
       "id": 27,
+      "title": "Palo Alto Networks Q1 FY26~Q1 FY27 실적 보도자료 4건 종합(분기별 RPO 가이던스 vs 실적)",
+      "publisher": "Palo Alto Networks(paloaltonetworks.com / prnewswire.com)",
+      "tier": "1차",
+      "date": "2026-11-18",
+      "source": "Palo Alto Networks IR",
+      "grade": "1차"
+    },
+    {
+      "id": 28,
+      "title": "Fortinet Q3 2025~Q3 2026 실적 보도자료 5건 종합(분기 매출 가이던스 vs 실적, 2026년 연간 가이던스 변화)",
+      "publisher": "Fortinet(fortinet.com)",
+      "tier": "1차",
+      "date": "2026-10-28",
+      "source": "Fortinet IR",
+      "grade": "1차"
+    },
+    {
+      "id": 29,
       "grade": "기관",
       "tier": "Tier2",
       "source": "Bank of America Global Research (PR Newswire)",
@@ -2093,7 +2227,7 @@
       "url": "https://www.prnewswire.com/news-releases/bofa-global-research-forecasts-stronger-than-expected-economic-growth-in-2026-302630516.html"
     },
     {
-      "id": 28,
+      "id": 30,
       "grade": "기관",
       "tier": "Tier2",
       "source": "BlackRock Investment Institute",
@@ -2102,7 +2236,7 @@
       "url": "https://www.scribd.com/document/1055888060/BLACKROCK-2026-Global-Outlook-Pushing-Limits-05Dec2025"
     },
     {
-      "id": 29,
+      "id": 31,
       "grade": "기관",
       "tier": "Tier2",
       "source": "Goldman Sachs Research",
@@ -2111,7 +2245,7 @@
       "url": "https://www.goldmansachs.com/insights/goldman-sachs-research/markets-outlook-2026-some-like-it-hot"
     },
     {
-      "id": 30,
+      "id": 32,
       "grade": "기관",
       "tier": "Tier2",
       "source": "Bank of America Global Fund Manager Survey (InvestingLive 보도)",
@@ -2120,7 +2254,7 @@
       "url": "https://investinglive.com/news/investors-surveyed-in-early-april-were-most-bearish-in-10-months-bofa-20260414/"
     },
     {
-      "id": 31,
+      "id": 33,
       "grade": "기관",
       "tier": "Tier1",
       "source": "FactSet",
@@ -2129,7 +2263,7 @@
       "url": "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_071026.pdf"
     },
     {
-      "id": 32,
+      "id": 34,
       "grade": "기관",
       "tier": "Tier1",
       "source": "FactSet",
@@ -2138,7 +2272,7 @@
       "url": "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_101626.pdf"
     },
     {
-      "id": 33,
+      "id": 35,
       "grade": "1차",
       "tier": "Tier1",
       "source": "Federal Reserve",
@@ -2147,7 +2281,7 @@
       "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260128a.htm"
     },
     {
-      "id": 34,
+      "id": 36,
       "grade": "언론",
       "tier": "Tier2",
       "source": "The Guardian",
@@ -2156,7 +2290,7 @@
       "url": "https://www.theguardian.com/business/2026/mar/01/oil-price-surge-iran-us-israel-strikes-markets"
     },
     {
-      "id": 35,
+      "id": 37,
       "grade": "기관",
       "tier": "Tier1",
       "source": "FactSet",
@@ -2165,7 +2299,7 @@
       "url": "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_050126.pdf"
     },
     {
-      "id": 36,
+      "id": 38,
       "grade": "언론",
       "tier": "Tier2",
       "source": "Morningstar",
@@ -2174,7 +2308,7 @@
       "url": "https://global.morningstar.com/en-nd/markets/stock-markets-soar-oil-prices-tumble-us-iran-ceasefire"
     },
     {
-      "id": 37,
+      "id": 39,
       "grade": "1차",
       "tier": "Tier1",
       "source": "Federal Reserve",
@@ -2183,7 +2317,7 @@
       "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260617a.htm"
     },
     {
-      "id": 38,
+      "id": 40,
       "grade": "기관",
       "tier": "Tier1",
       "source": "FactSet",
@@ -2192,7 +2326,7 @@
       "url": "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_080726.pdf"
     },
     {
-      "id": 39,
+      "id": 41,
       "grade": "언론",
       "tier": "Tier2",
       "source": "S&P Global Commodity Insights",
@@ -2201,7 +2335,7 @@
       "url": "https://www.spglobal.com/energy/en/news-research/latest-news/crude-oil/070826-factbox-oil-futures-pass-80b-as-us-iran-ceasefire-appears-to-collapse"
     },
     {
-      "id": 40,
+      "id": 42,
       "grade": "1차",
       "tier": "Tier1",
       "source": "Federal Reserve",
@@ -2210,7 +2344,7 @@
       "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260916a.htm"
     },
     {
-      "id": 41,
+      "id": 43,
       "grade": "기관",
       "tier": "Tier1",
       "source": "FactSet",
@@ -2219,7 +2353,7 @@
       "url": "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_112026.pdf"
     },
     {
-      "id": 42,
+      "id": 44,
       "grade": "기관",
       "tier": "Tier2",
       "source": "KPMG",
@@ -2228,7 +2362,7 @@
       "url": "https://kpmg.com/us/en/articles/2026/december-2026-fomc-meeting.html"
     },
     {
-      "id": 43,
+      "id": 45,
       "grade": "1차",
       "tier": "Tier1",
       "source": "U.S. Department of Commerce, BIS",
@@ -2237,7 +2371,7 @@
       "url": "https://www.bis.gov/press-release/bis-issues-rule-addressing-remote-access-american-super-intelligence-technology"
     },
     {
-      "id": 44,
+      "id": 46,
       "grade": "언론",
       "tier": "Tier2",
       "source": "AI Weekly",
@@ -2246,7 +2380,7 @@
       "url": "https://aiweekly.co/alerts/coreweave-five-year-cds-blows-out-to-1233bp-as-ai-credit-trade-cracks-oracle"
     },
     {
-      "id": 45,
+      "id": 47,
       "grade": "언론",
       "tier": "Tier2",
       "source": "Business Standard",
@@ -2255,7 +2389,7 @@
       "url": "https://www.business-standard.com/world-news/us-lawmakers-blast-nvidia-despite-fresh-move-to-curb-chip-smuggling-126121101055_1.html"
     },
     {
-      "id": 46,
+      "id": 48,
       "grade": "1차",
       "tier": "Tier1",
       "source": "Modine Investor Relations",
@@ -2264,7 +2398,7 @@
       "url": "https://investors.modine.com/news/news-details/2026/Modine-Completes-Spin-off-and-Combination-of-its-Performance-Technologies-Business-with-Gentherm/default.aspx"
     },
     {
-      "id": 47,
+      "id": 49,
       "grade": "1차",
       "tier": "Tier1",
       "source": "Modexus/Modine Investor Relations",
@@ -2273,7 +2407,7 @@
       "url": "https://investors.modine.com/news/news-details/2026/Modexus-Solutions-and-Samsung-Announce-Definitive-Agreement-for-Samsung-to-Acquire-Modexus-for-267-35-Per-Share-in-Cash/default.aspx"
     },
     {
-      "id": 48,
+      "id": 50,
       "grade": "언론",
       "tier": "Tier2",
       "source": "StockInvest",
@@ -2282,7 +2416,7 @@
       "url": "https://stockinvest.us/digest/digest-samsung-modexus-cooling-acquisition-2026-12-09"
     },
     {
-      "id": 49,
+      "id": 51,
       "grade": "언론",
       "tier": "Tier2",
       "source": "Motley Fool",
@@ -2291,7 +2425,7 @@
       "url": "https://www.fool.com/coverage/stock-market-today/2026/11/30/stock-market-today-nov-30-summit-therapeutics-just-delivered-a-major-cancer-drug-breakthrough-is-the-stock-a-buy/"
     },
     {
-      "id": 50,
+      "id": 52,
       "grade": "언론",
       "tier": "Tier2",
       "source": "Motley Fool",
@@ -2300,7 +2434,7 @@
       "url": "https://www.fool.com/investing/2026/12/11/roblox-just-posted-its-best-retention-since-2021-here-s-why-that-matters-for-2027/"
     },
     {
-      "id": 51,
+      "id": 53,
       "grade": "언론",
       "tier": "Tier2",
       "source": "Trefis",
@@ -2309,7 +2443,7 @@
       "url": "https://www.trefis.com/stock/ftnt/articles/632444/could-you-have-seen-fortinet-stock-s-run-coming/2026-12-09"
     },
     {
-      "id": 52,
+      "id": 54,
       "grade": "1차",
       "tier": 1,
       "source": "Netskope IR",
@@ -2317,7 +2451,7 @@
       "date": "2026-12-02"
     },
     {
-      "id": 53,
+      "id": 55,
       "grade": "1차",
       "tier": 1,
       "source": "Insmed IR",
@@ -2325,7 +2459,7 @@
       "date": "2026-10-29"
     },
     {
-      "id": 54,
+      "id": 56,
       "grade": "1차",
       "tier": 1,
       "source": "Insmed IR · Sanofi",
@@ -2333,7 +2467,7 @@
       "date": "2026-11-24"
     },
     {
-      "id": 55,
+      "id": 57,
       "grade": "1차",
       "tier": 1,
       "source": "Charter Communications IR",
@@ -2341,7 +2475,7 @@
       "date": "2026-11-06"
     },
     {
-      "id": 56,
+      "id": 58,
       "grade": "1차",
       "tier": 1,
       "source": "SentinelOne IR",
@@ -2349,7 +2483,7 @@
       "date": "2026-12-03"
     },
     {
-      "id": 57,
+      "id": 59,
       "grade": "1차",
       "tier": 1,
       "source": "Axon Enterprise IR · SEC Form 8-K",
@@ -2357,7 +2491,7 @@
       "date": "2026-11-05"
     },
     {
-      "id": 58,
+      "id": 60,
       "grade": "1차",
       "tier": 1,
       "source": "Anthropic · SEC",
@@ -2365,7 +2499,7 @@
       "date": "2026-11-19"
     },
     {
-      "id": 59,
+      "id": 61,
       "grade": "1차",
       "tier": 1,
       "source": "Nasdaq",
@@ -2373,7 +2507,7 @@
       "date": "2026-12-11"
     },
     {
-      "id": 60,
+      "id": 62,
       "grade": "1차",
       "tier": 1,
       "source": "Meta Investor Relations",
@@ -2381,7 +2515,7 @@
       "date": "2026-10-21"
     },
     {
-      "id": 61,
+      "id": 63,
       "grade": "언론",
       "tier": 2,
       "source": "TradingView · FinanceFeeds",
@@ -2389,7 +2523,7 @@
       "date": "2026-12-11"
     },
     {
-      "id": 62,
+      "id": 64,
       "grade": "1차",
       "tier": 1,
       "source": "SpaceX IR",
@@ -2397,7 +2531,7 @@
       "date": "2026-10-20"
     },
     {
-      "id": 63,
+      "id": 65,
       "grade": "1차",
       "tier": 1,
       "source": "SEC Form 8-K (SpaceX)",
@@ -2405,7 +2539,7 @@
       "date": "2026-12-07"
     },
     {
-      "id": 64,
+      "id": 66,
       "grade": "1차",
       "tier": 1,
       "source": "Palo Alto Networks IR · Form 10-Q",
@@ -2413,7 +2547,7 @@
       "date": "2026-11-18"
     },
     {
-      "id": 65,
+      "id": 67,
       "source": "Quanta Services $2.00B Senior Notes issuance",
       "date": "2026-08",
       "tier": 1,
@@ -2421,7 +2555,7 @@
       "title": "Quanta Services $2.00B Senior Notes issuance"
     },
     {
-      "id": 66,
+      "id": 68,
       "source": "GE Vernova Q3 2026 Earnings Release",
       "date": "2026-10-28",
       "tier": 1,
@@ -2429,7 +2563,7 @@
       "title": "GE Vernova Q3 2026 Earnings Release"
     },
     {
-      "id": 67,
+      "id": 69,
       "source": "Fortinet Q3 2026 Form 10-Q & Earnings Release",
       "date": "2026-10-28",
       "tier": 1,
@@ -2437,7 +2571,7 @@
       "title": "Fortinet Q3 2026 Form 10-Q & Earnings Release"
     },
     {
-      "id": 68,
+      "id": 70,
       "source": "Apple FY26 Form 10-K",
       "date": "2026-11-03",
       "tier": 1,
@@ -2445,7 +2579,7 @@
       "title": "Apple FY26 Form 10-K"
     },
     {
-      "id": 69,
+      "id": 71,
       "source": "불리한 패턴 3건 (리더십 반전, 비관 극단 후 반전, 금리 경로 완화 편향)",
       "date": "2026-12",
       "tier": 2,
@@ -2556,10 +2690,95 @@
         "big_predictions.BP2"
       ],
       "why_needed": "기준점 막대 부품이 없어 표로 대신했어요."
+    },
+    {
+      "slot_id": "ch_dissect_PANW-1",
+      "chapter": "ch_dissect_PANW",
+      "dissection_ticker": "PANW",
+      "claim": "매출보다 잠긴 계약이 먼저 쌓이고 있어요.",
+      "requested_visual": "분기별 RPO·cRPO·매출 증가율 3선 겹침 차트(재무 지표 시계열 선 그래프)",
+      "data_keys": [
+        "p_panw_q1fy27",
+        "p_panw_q3fy26",
+        "p_panw_4q_pr"
+      ],
+      "why_needed": "재무 지표의 분기 증가율을 선으로 겹쳐 보여 주는 부품이 없어 원리 사슬 그림으로 대신했어요. 잔고와 매출이 나란히 달리는 모양은 선 그래프가 가장 선명해요."
+    },
+    {
+      "slot_id": "ch_dissect_PANW-2",
+      "chapter": "ch_dissect_PANW",
+      "dissection_ticker": "PANW",
+      "claim": "FCF는 1분기에 몰리는 계절성이 있어 연간 마진으로 봐야 해요.",
+      "requested_visual": "회계연도별 조정 FCF 마진 막대(FY26 실적 38.4% 대 FY27 가이던스 38.0%)",
+      "data_keys": [
+        "p_panw_q1fy27",
+        "p_panw_4q_pr"
+      ],
+      "why_needed": "실적 대 가이던스를 같은 축의 막대로 비교하는 부품이 없어 공시 발췌로 대신했어요."
+    },
+    {
+      "slot_id": "ch_dissect_PANW-5",
+      "chapter": "ch_dissect_PANW",
+      "dissection_ticker": "PANW",
+      "claim": "2월 실적에서 넘어야 할 숫자가 정해져 있어요.",
+      "requested_visual": "분기별 가이던스 범위 띠 위에 실제값 점과 이번 분기 확인 문턱 선을 겹친 그림",
+      "data_keys": [
+        "unreacted_angle.numbers.past_4q_vs_guide",
+        "unreacted_angle.numbers.threshold"
+      ],
+      "why_needed": "가이던스 범위 대 실제·문턱을 띠로 보여 주는 부품이 없어 표로 대신했어요. 같은 모양이 AAPL 매출총이익률, FTNT·ABNB 큰 예측에도 반복해서 쓰여요."
+    },
+    {
+      "slot_id": "ch_dissect_FTNT-1",
+      "chapter": "ch_dissect_FTNT",
+      "dissection_ticker": "FTNT",
+      "claim": "제품 이익률이 깎인 자리를 서비스 비중이 메웠어요.",
+      "requested_visual": "제품 대 서비스 매출총이익률(선)과 매출 금액·비중(막대) 2축 차트",
+      "data_keys": [
+        "p_ftnt_q3",
+        "p_ftnt_4q_pr"
+      ],
+      "why_needed": "이익률과 매출 구성을 한 그림에 겹치는 2축 부품이 없어 원리 사슬 그림으로 대신했어요."
+    },
+    {
+      "slot_id": "ch_dissect_AAPL-2",
+      "chapter": "ch_dissect_AAPL",
+      "dissection_ticker": "AAPL",
+      "claim": "설비투자가 매출의 2%도 안 되는 구조라 현금이 거의 그대로 주주에게 돌아가요.",
+      "requested_visual": "영업현금흐름 → 설비투자 → 표준 FCF → 자사주·배당으로 이어지는 폭포형 막대",
+      "data_keys": [
+        "p_aapl_10k"
+      ],
+      "why_needed": "현금 흐름의 단계별 차감을 보여 주는 폭포형 부품이 없어 공시 발췌로 대신했어요."
+    },
+    {
+      "slot_id": "ch_calendar-2",
+      "chapter": "ch_calendar",
+      "dissection_ticker": "",
+      "claim": "포티넷 2027년 첫 가이던스가 시장 기대와 우리 예측 사이 어디에 떨어지는지 보여 줘요.",
+      "requested_visual": "가로 막대 위 기준점 3개(시장 기대·우리 예측·실제 발표 자리) 마커 그림",
+      "data_keys": [
+        "big_predictions.BP2.threshold",
+        "big_predictions.BP2.consensus_value"
+      ],
+      "why_needed": "한 축 위에 기준점 여러 개를 찍는 부품이 없어 표로 대신했어요."
+    },
+    {
+      "slot_id": "ch_calendar-3",
+      "chapter": "ch_calendar",
+      "dissection_ticker": "",
+      "claim": "2월 중순 같은 주에 두 회사가 각기 다른 논리를 시험해요.",
+      "requested_visual": "2열 비교 카드(가이던스 범위 띠와 확인선)",
+      "data_keys": [
+        "quarter_calendar",
+        "big_predictions.BP1",
+        "playbooks.BASE.milestones"
+      ],
+      "why_needed": "큰 예측 카드 외에 두 종목의 시험 기준을 나란히 놓는 카드 부품이 없어 표로 대신했어요."
     }
   ],
   "writer_model": "opus",
-  "writer_generated_at": "2026-12-14T03:31:30",
+  "writer_generated_at": "2026-12-14T03:58:59",
   "schema_version": "v2.4",
   "outline": {
     "structure_reason": "이번 호는 닻 7개를 그대로 따르면서 해부를 종목당 1장씩 4장(베팅 3·독립 1)으로 나눠 총 9장으로 짰어요. 복기에서 찾은 '금리를 실제보다 완화 쪽으로 기대한 오류'가 베팅의 대립축이 되고, 해부 4장이 그 축을 종목 숫자로 증명한 뒤 깨지면·반론·달력이 가장 가까운 경계선(HYG/IEF 0.80)과 날짜로 이어받는 흐름이에요.",
@@ -2739,7 +2958,7 @@
         "id": "ch_break",
         "anchor": "깨지면",
         "title": "가장 먼저 깨질 수 있는 곳은 하이일드 가산금리가 아니라 HYG/IEF 0.80이에요",
-        "claim": "이 베팅을 가장 먼저 시험할 선은 HYG/IEF 0.80이에요. 지금 0.8298이라 약 3.6%만 남았고, 모든 갈래 문턱 가운데 가장 가까워요. 하이일드 가산금리 3.76%는 문턱 4.75%까지 아직 여유가 있고, VIX 23.25도 35와는 떨어져 있어요. 고용 쪽 문턱은 신규 실업수당 청구 240K를 주간 발표 3회 연속 넘는 것이고, 지금 193K라 멀어요. 갈래가 바뀌는 조건은 갈래 전환마다 한 번씩만 규칙 문장으로 둬요. 반도체는 4분기 -29.88%(12/11 기준)로 무너졌기 때문에, 완화 갈래가 켜지면 자금이 그쪽으로 옮겨 갈 위험도 함께 표시해요.",
+        "claim": "이 베팅을 가장 먼저 시험할 선은 HYG/IEF 0.80이에요. 지금 0.8298이라 약 3.6%만 남았고, 모든 갈래 문턱 가운데 가장 가까워요. 하이일드 가산금리 3.76%(12/10 기준)는 문턱 4.75%까지 아직 여유가 있고, VIX 23.25도 35와는 떨어져 있어요. 고용 쪽 문턱은 신규 실업수당 청구 240K를 주간 발표 3회 연속 넘는 것이고, 지금 193K(12/05 기준)라 멀어요. 갈래가 바뀌는 조건은 갈래 전환마다 한 번씩만 규칙 문장으로 둬요. 반도체는 4분기 -29.88%(12/11 기준)로 무너졌기 때문에, 완화 갈래가 켜지면 자금이 그쪽으로 옮겨 갈 위험도 함께 표시해요.",
         "author_group": "break_rebut",
         "dissection_ticker": null,
         "dissection_types": [],
@@ -2761,7 +2980,7 @@
         "id": "ch_rebut",
         "anchor": "반론",
         "title": "우리가 틀린다면 이유는 둘이에요: 비관 끝에서 반도체가 뒤집히거나, 보안 두 종목이 한 덩어리로 꺾이는 거예요",
-        "claim": "첫 반론은 복기에서 나와요. 2분기 초처럼 비관이 극에 달한 직후 촉매 하나가 풀리면, 패자였던 반도체가 기록적으로 올랐어요. 반도체가 4분기 -29.88%(12/11 기준)까지 빠진 지금, 신용이 안정되거나 정책이 풀리면 자금이 우리 바구니에서 반도체로 옮겨 갈 수 있어요. 두 번째 반론은 해부에서 공통으로 나와요. PANW와 FTNT는 같은 양자내성암호(PQC) 교체 이야기에 묶여 있어서, 2월 실적이 함께 느려지면 분산이 아니라 하나의 위험이에요. 사전 부검은 위·아래로 나눠 써요. 위로 틀리면 바구니가 반도체 반등을 놓치고, 아래로 틀리면 세 종목이 같은 주에 200일선 아래로 마감하면서 붐비는 거래로 바뀐 거예요.",
+        "claim": "첫 반론은 복기에서 나와요. 2분기 초처럼 비관이 극에 달한 직후 촉매 하나가 풀리면, 패자였던 반도체가 기록적으로 올랐어요. 반도체가 4분기 -29.88%(12/11 기준)까지 빠진 지금, 신용이 안정되거나 정책이 풀리면 자금이 우리 바구니에서 반도체로 옮겨 갈 수 있어요. 두 번째 반론은 해부에서 공통으로 나와요. PANW와 FTNT는 같은 양자내성암호(PQC) 교체 이야기에 묶여 있어서, 2월 실적이 함께 느려지면 분산이 아니라 하나의 위험이에요. 사전 부검은 위·아래로 나눠 써요. 위로 틀리면 바구니가 반도체 반등을 놓치고, 아래로 틀리면 세 종목 중 둘 이상이 같은 주에 200일선 아래로 마감하면서 붐비는 거래로 바뀐 거예요.",
         "author_group": "break_rebut",
         "dissection_ticker": null,
         "dissection_types": [],
@@ -2873,14 +3092,14 @@
           "q": "2026-Q1",
           "belief": "순탄한 금리 인하와 기술주 전반 랠리, S&P 500 연말 목표 7,600이 기본 경로였어요.",
           "belief_cite": [
-            27,
-            28,
-            29
+            29,
+            30,
+            31
           ],
           "outcome": "SPY -4.63%. 에너지(XLE)가 SPY보다 41.65%p 앞서 1위였고 소프트웨어(IGV)는 -24.26%였어요.",
           "outcome_cite": [
-            33,
-            34
+            35,
+            36
           ],
           "gap": "인하 대신 동결, 기술 전반 상승 대신 유가 충격이 왔어요."
         },
@@ -2888,12 +3107,12 @@
           "q": "2026-Q2",
           "belief": "펀드매니저들은 10개월 만에 가장 비관적으로 돌아서 현금을 늘렸어요.",
           "belief_cite": [
-            30
+            32
           ],
           "outcome": "SPY +14.83%, 반도체(SMH) +71.07%. 에너지(XLE)는 SPY보다 28.13%p 뒤처져 꼴찌였어요.",
           "outcome_cite": [
-            36,
-            35
+            38,
+            37
           ],
           "gap": "방어 쪽으로 쏠린 직후 휴전이라는 촉매 하나에 패자가 승자로 뒤집혔어요."
         },
@@ -2901,13 +3120,13 @@
           "q": "2026-Q3",
           "belief": "연내 금리 동결, 탄탄한 이익, 반도체 주도를 믿었어요.",
           "belief_cite": [
-            31
+            33
           ],
           "outcome": "SPY +2.12%. 반도체는 SPY보다 9.27%p, 중소형은 9.63%p 뒤처졌고 10년물은 4.83%에서 5.29%로 뛰었어요.",
           "outcome_cite": [
-            40,
-            39,
-            38
+            42,
+            41,
+            40
           ],
           "gap": "동결을 믿었는데 3년 만의 첫 인상이 나왔어요."
         },
@@ -2915,13 +3134,13 @@
           "q": "2026-Q4",
           "belief": "강한 기업 이익이 고금리를 계속 이긴다고 봤어요.",
           "belief_cite": [
-            32
+            34
           ],
           "outcome": "SPY -7.52%, 반도체 4분기 -29.88%(12/11 기준). 필수소비·헬스케어·리츠·동일가중이 시장을 이겼어요.",
           "outcome_cite": [
-            42,
-            43,
-            41
+            44,
+            45,
+            43
           ],
           "gap": "이익 방어 대신 추가 인상·수출 통제·신용 균열이 한꺼번에 왔어요."
         }
@@ -2931,7 +3150,7 @@
     {
       "type": "paragraph",
       "chapter_id": "ch01_review",
-      "text": "1분기 초 대형 기관들은 2026년을 '순탄한 인하와 기술주 전반 랠리'의 해로 보고, S&P 500 연말 목표치를 7,600으로 잡았어요[1][2][3]. 실제로 연준은 1분기 두 차례 회의에서 모두 금리를 묶었어요[7]. 2월 말 중동 충돌과 호르무즈 해협 봉쇄로 유가도 폭등했어요[8]. SPY는 -4.63% 밀렸고, 에너지(XLE)가 SPY보다 41.65%p 앞서 1위에 올랐어요."
+      "text": "1분기 초 대형 기관들은 2026년을 '순탄한 인하와 기술주 전반 랠리'의 해로 보고, S&P 500 연말 목표치를 7,600으로 잡았어요[29][30][31]. 실제로 연준은 1분기 두 차례 회의에서 모두 금리를 묶었어요[35]. 2월 말 중동 충돌과 호르무즈 해협 봉쇄로 유가도 폭등했어요[36]. SPY는 -4.63% 밀렸고, 에너지(XLE)가 SPY보다 41.65%p 앞서 1위에 올랐어요."
     },
     {
       "type": "paragraph",
@@ -2941,7 +3160,7 @@
     {
       "type": "paragraph",
       "chapter_id": "ch01_review",
-      "text": "2분기에는 거꾸로 비관이 지나쳤어요. 4월 초 펀드매니저들은 10개월 만에 가장 비관적으로 돌아서 현금을 늘렸어요[4]. 그런데 4월 8일 미국-이란 임시 휴전으로 유가가 하루 만에 급락했어요[10]. 그러자 1분기 패자였던 반도체(SMH)가 +71.07% 폭등했고, 1위였던 에너지는 꼴찌로 떨어졌어요."
+      "text": "2분기에는 거꾸로 비관이 지나쳤어요. 4월 초 펀드매니저들은 10개월 만에 가장 비관적으로 돌아서 현금을 늘렸어요[32]. 그런데 4월 8일 미국-이란 임시 휴전으로 유가가 하루 만에 급락했어요[38]. 그러자 1분기 패자였던 반도체(SMH)가 +71.07% 폭등했고, 1위였던 에너지는 꼴찌로 떨어졌어요."
     },
     {
       "type": "quarter_strip",
@@ -2990,23 +3209,23 @@
         }
       ],
       "cite": [
-        7,
-        8,
-        10,
-        14,
-        16
+        35,
+        36,
+        38,
+        42,
+        44
       ],
       "chapter_id": "ch01_review"
     },
     {
       "type": "paragraph",
       "chapter_id": "ch01_review",
-      "text": "3분기 초 시장은 '연내 동결과 탄탄한 이익, 반도체 주도'를 믿었어요[5]. 하지만 9월 16일 연준은 3년 만에 처음으로 금리를 올렸어요[14]. 10년물은 4.83%에서 5.29%로 뛰었고, 휴전에 금이 가면서 유가도 다시 올랐어요[13]. 가장 쏠렸던 반도체는 SPY보다 9.27%p 뒤처졌고, 변동금리 빚이 많은 중소형도 함께 무너졌어요."
+      "text": "3분기 초 시장은 '연내 동결과 탄탄한 이익, 반도체 주도'를 믿었어요[33]. 하지만 9월 16일 연준은 3년 만에 처음으로 금리를 올렸어요[42]. 10년물은 4.83%에서 5.29%로 뛰었고, 휴전에 금이 가면서 유가도 다시 올랐어요[41]. 가장 쏠렸던 반도체는 SPY보다 9.27%p 뒤처졌고, 변동금리 빚이 많은 중소형도 함께 무너졌어요."
     },
     {
       "type": "paragraph",
       "chapter_id": "ch01_review",
-      "text": "4분기 초 시장은 '강한 이익이 고금리를 계속 이긴다'고 봤고, 이익 추정치도 오히려 올라가고 있었어요[6]. 하지만 12월 9일 연준은 올해 두 번째로 금리를 올리고 2027년 점도표(위원별 금리 전망)도 높였어요[16]. 상무부의 AI 칩 원격 접속 규칙[17]에 이어 대중 수출 금지 보도[경보][19]와 코어위브·오라클 CDS(부도 위험 보험료) 급등 보도[경보][18]가 겹쳤어요. 빚에 기대는 AI 사슬에 금이 간 거예요."
+      "text": "4분기 초 시장은 '강한 이익이 고금리를 계속 이긴다'고 봤고, 이익 추정치도 오히려 올라가고 있었어요[34]. 하지만 12월 9일 연준은 올해 두 번째로 금리를 올리고 2027년 점도표(위원별 금리 전망)도 높였어요[44]. 상무부의 AI 칩 원격 접속 규칙[45]에 이어 대중 수출 금지 보도[경보][47]와 코어위브·오라클 CDS(부도 위험 보험료) 급등 보도[경보][46]가 겹쳤어요. 빚에 기대는 AI 사슬에 금이 간 거예요."
     },
     {
       "type": "paragraph",
@@ -3029,8 +3248,8 @@
             "올해 두 번째 인상과 2027 점도표 상향, 긴축이 더 길어질 신호예요"
           ],
           "cite": [
-            14,
-            16
+            42,
+            44
           ]
         },
         {
@@ -3040,8 +3259,8 @@
             "10년물이 5.29%에서 4.88%로 내려왔어요. 다만 경기 걱정이 섞인 하락이에요"
           ],
           "cite": [
-            14,
-            16
+            42,
+            44
           ]
         },
         {
@@ -3051,7 +3270,7 @@
             "0.64%p 더 넓어졌고(12/10 기준) AI 인프라 CDS 급등 보도[경보]도 나왔어요"
           ],
           "cite": [
-            18
+            46
           ]
         },
         {
@@ -3069,7 +3288,7 @@
             "4분기 -29.88%(12/11 기준)로 무너졌고 수출 통제라는 새 정책 역풍이 붙었어요"
           ],
           "cite": [
-            17
+            45
           ]
         },
         {
@@ -3091,12 +3310,12 @@
     {
       "type": "paragraph",
       "chapter_id": "ch01_review",
-      "text": "놓친 승자도 정직하게 나눠 봐야 해요. 진짜 맞힐 수 없었던 건 두 회사의 인수 발표 구간과 써밋(SMMT)의 11/30 폐암 3상 임상 결과 하나뿐이에요[23]. 로블록스(RBLX)·차터(CHTR)처럼 이미 아는 유형인데 입구와 점수 컷에 걸린 종목도 있었어요[24]. 그래서 이번 복기에서 고칠 것은 예측력이 아니라 확인하는 입구예요."
+      "text": "놓친 승자도 정직하게 나눠 봐야 해요. 진짜 맞힐 수 없었던 건 두 회사의 인수 발표 구간과 써밋(SMMT)의 11/30 폐암 3상 임상 결과 하나뿐이에요[51]. 로블록스(RBLX)·차터(CHTR)처럼 이미 아는 유형인데 입구와 점수 컷에 걸린 종목도 있었어요[52]. 그래서 이번 복기에서 고칠 것은 예측력이 아니라 확인하는 입구예요."
     },
     {
       "type": "paragraph",
       "chapter_id": "ch01_review",
-      "text": "인스메드(INSM)가 11/24 사노피의 $41.0B 전액 현금 인수 발표로 뛴 구간은 미리 알 방법이 없었어요[28]. 하지만 그보다 앞선 10/29 실적에서 신약 BRINSUPRI 매출이 $400.1M으로 급증했어요[27]. 회사는 연간 가이던스 하단도 올렸어요. 실적 가속이라는 맞힐 수 있는 구간이 있었는데, 제약 대형주를 보는 입구가 없어서 놓쳤어요."
+      "text": "인스메드(INSM)가 11/24 사노피의 $41.0B 전액 현금 인수 발표로 뛴 구간은 미리 알 방법이 없었어요[56]. 하지만 그보다 앞선 10/29 실적에서 신약 BRINSUPRI 매출이 $400.1M으로 급증했어요[55]. 회사는 연간 가이던스 하단도 올렸어요. 실적 가속이라는 맞힐 수 있는 구간이 있었는데, 제약 대형주를 보는 입구가 없어서 놓쳤어요."
     },
     {
       "type": "missed_table",
@@ -3113,9 +3332,9 @@
           "cause": "분할 구간은 입구 없음, 인수 구간은 맞힐 수 없는 재료",
           "why_up": "10월 사업 분할로 AI 데이터센터 냉각 중심 회사로 바뀌었고, 12월 8일 삼성전자가 전액 현금 인수 본계약을 발표하며 주가가 인수가 근처까지 올랐어요.",
           "cite": [
-            46,
-            47,
-            48
+            48,
+            49,
+            50
           ],
           "repeatable": false,
           "segments": [
@@ -3124,7 +3343,7 @@
               "predictable": true,
               "cause": "입구 없음 · 이미 있는 ⑨ 사업 구성 변화 유형인데 분할 뒤 회사를 다시 확인하는 입구가 없었어요",
               "cite": [
-                20
+                48
               ]
             },
             {
@@ -3132,8 +3351,8 @@
               "predictable": false,
               "cause": "맞힐 수 없는 재료",
               "cite": [
-                21,
-                22
+                49,
+                50
               ]
             }
           ]
@@ -3147,7 +3366,7 @@
           "cause": "입구 없음",
           "why_up": "12월 2일 Q3 FY27 실적에서 매출 $233.3M(+27%), 순증 ARR $61M(사상 최대)을 기록하고 연간 가이던스를 상향했어요. AI 에이전트 보안 수요가 부각됐지만 주간 스캐너 16위로 15위 컷에 한 칸 차로 잘렸어요.",
           "cite": [
-            52
+            54
           ],
           "repeatable": true
         },
@@ -3160,8 +3379,8 @@
           "cause": "실적 구간은 입구 없음, 인수 구간은 맞힐 수 없는 재료",
           "why_up": "10월 29일 Q3 실적에서 신약 BRINSUPRI 매출($400.1M) 급증으로 연간 가이던스 하단을 올린 뒤, 11월 24일 사노피가 주당 $175($41.0B) 전액 현금 인수 확정 계약을 발표하며 인수가 부근으로 급등했어요.",
           "cite": [
-            53,
-            54
+            55,
+            56
           ],
           "repeatable": false,
           "segments": [
@@ -3170,7 +3389,7 @@
               "predictable": true,
               "cause": "입구 없음 · 제약 대형주를 보는 입구가 없었어요",
               "cite": [
-                27
+                55
               ]
             },
             {
@@ -3178,7 +3397,7 @@
               "predictable": false,
               "cause": "맞힐 수 없는 재료",
               "cite": [
-                28
+                56
               ]
             }
           ]
@@ -3192,7 +3411,7 @@
           "cause": "입구 없음",
           "why_up": "2021년 이후 최고 리텐션(② 잠긴 수요)과 AI 제작 도구 출시(⑧ 제품·가격 주기), BofA 두 단계 투자의견 상향이 겹쳤어요. 기존 유형으로 설명되지만 소비자 플랫폼을 보는 입구가 좁아 후보에 못 들어왔어요.",
           "cite": [
-            50
+            52
           ],
           "repeatable": true
         },
@@ -3205,7 +3424,7 @@
           "cause": "잡았다 · 분기 바구니에 들어 있었어요",
           "why_up": "3분기 호실적과 연간 가이던스 상향이 나왔어요. 여기에 포스트양자암호(양자컴퓨터에도 안전한 암호) 전환으로 방화벽 하드웨어 교체 수요가 생길 거라는 기대가 겹쳤어요. 데일리 피어·작업대 선·활성 시나리오·분기 바구니에 모두 들어 있었어요.",
           "cite": [
-            51
+            53
           ],
           "repeatable": true
         },
@@ -3218,7 +3437,7 @@
           "cause": "맞힐 수 없는 재료",
           "why_up": "11월 30일 폐암 3상 임상 HARMONi-3에서 1차 평가지표를 충족했다는 발표로 하루 만에 폭등했어요.",
           "cite": [
-            49
+            51
           ],
           "repeatable": false
         },
@@ -3231,7 +3450,7 @@
           "cause": "입구 없음",
           "why_up": "11월 6일 Q3 실적과 함께 향후 18개월간 연간 $2B 운영비 추가 절감('신규 운영 모델')과 설비투자 강도 완화 전략을 발표해 반등했어요. 이미 있는 ③ 비용 구조 역전 유형인데, 버는 증거 점수 컷에 걸려 입구에서 빠졌어요.",
           "cite": [
-            55
+            57
           ],
           "repeatable": true
         },
@@ -3244,7 +3463,7 @@
           "cause": "잡았다 · 분기 바구니에 들어 있었고 $390 위 유지 주장도 맞혔어요",
           "why_up": "실적·가이던스와 인수, 양자암호 전환 기대가 함께 작용했어요. 작업대 선·활성 시나리오·롱 후보·분기 바구니에 들어 있었고, $390 위 유지 주장도 맞혔어요.",
           "cite": [
-            64
+            66
           ],
           "repeatable": true
         },
@@ -3257,7 +3476,7 @@
           "cause": "입구 없음",
           "why_up": "12월 3일 Q3 FY27 실적에서 매출 $314.7M(+22%), 사상 최대 순증 ARR $58M, Non-GAAP 영업이익률 14.4%를 달성하고 $300M 자사주 매입과 가이던스 상향을 발표했어요. 시총 600위 컷 때문에 같은 보안 이야기인데도 입구에서 잘렸어요.",
           "cite": [
-            30
+            58
           ],
           "repeatable": true
         },
@@ -3270,7 +3489,7 @@
           "cause": "분기 패자(1개월 반등 집계 예외)",
           "why_up": "11월 5일 Q3 실적에서 연방 대드론(Dedrone) 계약 3건($130M) 이연으로 연간 가이던스를 낮추고 Skydio $1.2B 투자를 발표하며 약 18% 급락했어요. 분기 전체 초과수익은 -10.67%p로 시장에 진 종목이라 승자가 아니에요.",
           "cite": [
-            57
+            59
           ],
           "repeatable": false
         },
@@ -3283,8 +3502,8 @@
           "cause": "후보였지만 뺐다 · 실적 이력이 부족해 온도계로만 봤어요",
           "why_up": "11월 19일 공모가 $83($81.3B 조달)로 나스닥 상장한 뒤, 12월 3일·11일 나스닥100 패스트트랙 편입(효력일 12/21)이 확정되며 패시브 수급 기대가 붙었어요. 실적 이력 부족으로 트랙 D 온도계로만 두고 베팅에서는 뺐어요.",
           "cite": [
-            58,
-            59
+            60,
+            61
           ],
           "repeatable": false
         },
@@ -3297,8 +3516,8 @@
           "cause": "입구 없음",
           "why_up": "10월 21일 Q3 광고 매출 +26% 호조 뒤 CapEx 가이던스($135B~$145B) 부담으로 조정받았으나, 12월 7일 AI 에이전트 'Muse'의 EU 27개국 앱스토어 1위와 12월 11일 기관 최선호주 선정으로 반등했어요. 시총 상위 입구 부재와 주간 순위 34위 컷에 걸렸어요.",
           "cite": [
-            60,
-            61
+            62,
+            63
           ],
           "repeatable": true
         },
@@ -3311,8 +3530,8 @@
           "cause": "후보였지만 뺐다 · 200일선 이력이 없어 온도계로만 봤어요",
           "why_up": "10월 20일 Q3 실적에서 매출 $14.575B(+161.4%)·순이익 $4.404B를 기록했고, 12월 7일 테슬라 합병 논의 종료(Form 8-K)와 180일 락업 물량을 소화하며 반등했어요. 200일선 이력이 없어 트랙 D 온도계로만 뒀어요.",
           "cite": [
-            62,
-            63
+            64,
+            65
           ],
           "repeatable": false
         }
@@ -3322,12 +3541,12 @@
     {
       "type": "paragraph",
       "chapter_id": "ch01_review",
-      "text": "모딘(MOD)도 같은 구조예요. 12/08 삼성의 전액 현금 인수 본계약 발표는 맞힐 수 없는 재료였어요[21][22]. 하지만 그 전인 10/01에 사업 분할을 마치고 AI 데이터센터 냉각 중심 회사로 바뀐 구간이 먼저 있었어요[20]. 이미 있는 ⑨ 사업 구성 변화 유형인데, 분할 뒤 달라진 회사를 다시 확인하는 입구가 없어서 놓쳤어요."
+      "text": "모딘(MOD)도 같은 구조예요. 12/08 삼성의 전액 현금 인수 본계약 발표는 맞힐 수 없는 재료였어요[49][50]. 하지만 그 전인 10/01에 사업 분할을 마치고 AI 데이터센터 냉각 중심 회사로 바뀐 구간이 먼저 있었어요[48]. 이미 있는 ⑨ 사업 구성 변화 유형인데, 분할 뒤 달라진 회사를 다시 확인하는 입구가 없어서 놓쳤어요."
     },
     {
       "type": "paragraph",
       "chapter_id": "ch01_review",
-      "text": "가장 아픈 건 우리가 이미 쫓던 보안 이야기 안에서 놓친 두 종목이에요. 넷스코프(NTSK)는 12/02 실적에서 사상 최대 순증 ARR(연간 반복 매출)을 내고 가이던스를 올렸지만, 주간 순위 컷에 한 칸 차이로 잘렸어요[26]. 센티넬원(S)도 12/03 실적에서 사상 최대 순증 ARR과 $300M 자사주 매입을 발표했지만 시총 컷에 막혔어요[30]. 이번 호부터 넓힌 후보 입구(유동성 기준과 시총 상위 15)가 바로 이 구멍을 줄이려는 장치예요."
+      "text": "가장 아픈 건 우리가 이미 쫓던 보안 이야기 안에서 놓친 두 종목이에요. 넷스코프(NTSK)는 12/02 실적에서 사상 최대 순증 ARR(연간 반복 매출)을 내고 가이던스를 올렸지만, 주간 순위 컷에 한 칸 차이로 잘렸어요[54]. 센티넬원(S)도 12/03 실적에서 사상 최대 순증 ARR과 $300M 자사주 매입을 발표했지만 시총 컷에 막혔어요[58]. 이번 호부터 넓힌 후보 입구(유동성 기준과 시총 상위 15)가 바로 이 구멍을 줄이려는 장치예요."
     },
     {
       "type": "paragraph",
@@ -3634,7 +3853,7 @@
     {
       "type": "paragraph",
       "chapter_id": "ch_dissect_PANW",
-      "text": "이런 변화는 매출 구성에서 먼저 보여요. 팔로알토는 7월에 회계연도를 마감해서, 이번 회계연도 1분기는 8~10월이에요. 그 분기 매출 가운데 구독·지원 매출이 82.7%를 차지했어요[7]. 다섯 중 넷 넘게가 해마다 다시 들어오는 돈이라는 뜻이에요.",
+      "text": "이런 변화는 매출 구성에서 먼저 보여요. 팔로알토는 7월에 회계연도를 마감해서, 이번 회계연도 1분기는 8~10월이에요. 그 분기 매출 가운데 구독·지원 매출이 82.7%를 차지했어요[7]. 매출 다섯 중 넷 넘게가 해마다 다시 들어오는 돈이라는 뜻이에요.",
       "dissection_ticker": "PANW",
       "answers": [
         "원리"
@@ -3650,71 +3869,48 @@
       ]
     },
     {
-      "type": "data_table",
-      "caption": "RPO 증가율이 1년 전 같은 분기 +24%에서 +35%로 빨라졌고, 1년 안에 매출이 될 cRPO는 매출과 나란히 달려요.",
-      "columns": [
-        "분기(7월 결산)",
-        "RPO 증가율",
-        "cRPO 증가율",
-        "매출 증가율"
-      ],
-      "rows": [
+      "type": "causal_chain",
+      "title": "보안을 한 플랫폼으로 묶으면 계약이 매출보다 먼저 쌓여요",
+      "steps": [
         {
-          "cells": [
-            "Q1 FY26 (2025-10)",
-            "+24%",
-            "—",
-            "—"
-          ],
+          "label": "플랫폼으로 묶기",
+          "text": "고객이 방화벽·클라우드 보안·아이덴티티 보안을 한 회사 제품으로 묶으면 계약 기간이 길어지고 한 번에 서명하는 금액이 커져요.",
           "cite": [
             7
           ]
         },
         {
-          "cells": [
-            "Q2 FY26 (2026-01)",
-            "+23%",
-            "—",
-            "+15%"
-          ],
-          "cite": [
-            8
-          ]
-        },
-        {
-          "cells": [
-            "Q3 FY26 (2026-04)",
-            "+36% (인수 잔고 $1.8B 포함)",
-            "+34%",
-            "+31%"
-          ],
-          "cite": [
-            8
-          ]
-        },
-        {
-          "cells": [
-            "Q4 FY26 (2026-07)",
-            "+34%",
-            "+34%",
-            "+34%"
-          ],
+          "label": "계약 잔고(RPO)",
+          "text": "1분기 말 RPO는 $21.0B로 1년 전보다 35% 늘었어요. 1년 전 같은 분기의 증가율은 24%였어요.",
           "cite": [
             7
-          ]
+          ],
+          "emphasis": true
         },
         {
-          "cells": [
-            "Q1 FY27 (2026-10)",
-            "+35% ($21.0B)",
-            "+36% ($9.4B)",
-            "+39% ($3.445B)"
+          "label": "1년 안에 매출이 될 몫(cRPO)",
+          "text": "cRPO는 $9.4B로 36% 늘었어요.",
+          "cite": [
+            7
           ],
+          "emphasis": true
+        },
+        {
+          "label": "매출",
+          "text": "같은 분기 매출은 $3.445B로 39% 늘었고, 구독·지원 매출 비중은 82.7%예요.",
           "cite": [
             7
           ]
         }
       ],
+      "branch": {
+        "label": "따로 봐야 할 몫",
+        "text": "지난 회계연도 3분기 RPO에는 인수한 두 회사의 잔고 $1.8B가 들어 있었어요.",
+        "cite": [
+          8
+        ]
+      },
+      "caption": "계약 잔고와 단기 잔고가 매출과 나란히 30%대 중후반으로 늘고 있어요. 지금의 매출 속도가 이미 서명된 계약에 받쳐져 있다는 뜻이에요.",
       "chapter_id": "ch_dissect_PANW",
       "dissection_ticker": "PANW",
       "answers": [
@@ -3754,45 +3950,35 @@
       ]
     },
     {
-      "type": "data_table",
-      "caption": "1분기에는 연간 청구가 몰려 FCF가 크게 나와요. 그래서 연간 마진으로 보면, 빠르게 크는 해에도 매출의 3분의 1 넘게를 현금으로 남기겠다는 약속이 보여요.",
-      "columns": [
-        "구분",
-        "조정 FCF 마진",
-        "비고"
-      ],
-      "rows": [
+      "type": "filing_excerpt",
+      "company": "Palo Alto Networks",
+      "ticker": "PANW",
+      "source": "Palo Alto Networks Q1 FY27 실적 보도자료·Form 10-Q / Q4 FY26 실적 보도자료",
+      "date": "2026-11-18",
+      "excerpts": [
         {
-          "cells": [
-            "FY26 실적",
-            "38.4%",
-            "조정 FCF $4.41B"
-          ],
+          "label": "Q1 FY27 표준 FCF",
+          "text": "영업현금흐름 $1,929M에서 설비투자 $87M을 뺀 표준 FCF는 $1.84B예요. 연간 청구가 몰리는 회계연도 1분기라 계절적으로 크게 나와요.",
           "cite": [
             7
           ]
         },
         {
-          "cells": [
-            "FY27 회사 가이던스",
-            "38.0%",
-            "연간 기준"
-          ],
+          "label": "FY26 조정 FCF",
+          "text": "지난 회계연도 조정 FCF는 $4.41B, 마진은 38.4%예요.",
           "cite": [
-            7
+            27
           ]
         },
         {
-          "cells": [
-            "Q1 FY27 표준 FCF",
-            "—",
-            "$1.84B · 청구가 몰리는 계절적 분기라 다른 분기와 견주지 않아요"
-          ],
+          "label": "FY27 가이던스",
+          "text": "이번 회계연도 조정 FCF 마진 가이던스는 38.0%예요.",
           "cite": [
             7
           ]
         }
       ],
+      "caption": "1분기 현금은 계절적으로 부풀어 있어서 연간 마진으로 읽어야 해요. 매출이 빠르게 늘어나는 해에도 매출의 3분의 1 넘게를 현금으로 남기겠다는 계획이에요.",
       "chapter_id": "ch_dissect_PANW",
       "dissection_ticker": "PANW",
       "answers": [
@@ -3846,7 +4032,6 @@
         "PANW"
       ],
       "window": "1y",
-      "close": 439.82,
       "overlays": [
         {
           "kind": "sma200",
@@ -3854,15 +4039,17 @@
           "value": 299.6
         },
         {
-          "kind": "high_52w",
+          "kind": "52w_high",
           "label": "52주 고점",
           "value": 481.24
         }
       ],
-      "caption": "종가 $439.82는 52주 고점보다 8.61% 낮지만, 200일선 $299.60보다 한참 위라 큰 추세는 살아 있어요.",
+      "last_close": 439.82,
+      "vs_52w_high_pct": -8.61,
       "cite": [
         24
       ],
+      "caption": "종가 $439.82는 52주 고점보다 8.61% 낮지만, 200일선 $299.60보다 한참 위에 있어요. 12월에는 숨을 골랐어도 큰 추세는 살아 있어요.",
       "chapter_id": "ch_dissect_PANW",
       "dissection_ticker": "PANW",
       "answers": [
@@ -3905,62 +4092,87 @@
     {
       "type": "earnings_track",
       "ticker": "PANW",
-      "caption": "Non-GAAP 영업이익률은 30% 안팎을 지켰지만 회계 기준 영업이익률은 인수 비용 탓에 한 자릿수에 머물러요. 1분기 FCF는 청구가 몰리는 계절성이 있어 연간 마진으로 읽어요.",
-      "fcf_def": "ocf_minus_capex",
-      "fcf_note": "회계연도 1분기(8~10월)에 연간 청구가 몰려 FCF가 계절적으로 커요. 분기끼리 견주지 말고 연간 조정 FCF 마진(FY26 38.4%, FY27 가이던스 38.0%)으로 읽어요.",
+      "fiscal_note": "7월 결산이라 회계연도 1분기는 8~10월이에요.",
       "reports": [
         {
-          "period": "Q2 FY26",
-          "date": "2026-02-17",
+          "quarter": "Q2 FY26",
+          "period_end": "2026-01-31",
+          "report_date": "2026-02-17",
+          "session": "AMC",
           "revenue_b": 2.594,
           "revenue_yoy_pct": 15,
           "gaap_opm_pct": 15.3,
           "nongaap_opm_pct": 30.3,
           "fcf_b": 0.38,
+          "fcf_def": "ocf_minus_capex",
+          "rpo_b": 16.0,
+          "rpo_yoy_pct": 23,
           "reaction": "-5.1%~-5.2%",
-          "gaze": "인수 희석에 따른 연간 EPS 가이던스 하향",
+          "lens": "인수 희석으로 연간 EPS 가이던스를 내렸어요.",
           "cite": [
-            8
+            27
           ]
         },
         {
-          "period": "Q3 FY26",
-          "date": "2026-06-02",
+          "quarter": "Q3 FY26",
+          "period_end": "2026-04-30",
+          "report_date": "2026-06-02",
+          "session": "AMC",
           "revenue_b": 3.002,
           "revenue_yoy_pct": 31,
           "gaap_opm_pct": -6.1,
           "nongaap_opm_pct": 27.1,
           "fcf_b": 0.79,
+          "fcf_def": "ocf_minus_capex",
+          "rpo_b": 18.4,
+          "rpo_yoy_pct": 36,
+          "crpo_b": 8.3,
+          "crpo_yoy_pct": 34,
           "reaction": "-6.7%",
-          "gaze": "유기적 NGS ARR +28%와 회계 기준 영업적자",
+          "lens": "통합 비용으로 회계 기준 영업적자가 났고, 유기적 NGS ARR 성장은 28%였어요.",
           "cite": [
-            8
+            8,
+            27
           ]
         },
         {
-          "period": "Q4 FY26",
-          "date": "2026-09-01",
+          "quarter": "Q4 FY26",
+          "period_end": "2026-07-31",
+          "report_date": "2026-09-01",
+          "session": "AMC",
           "revenue_b": 3.41,
           "revenue_yoy_pct": 34,
           "gaap_opm_pct": 5.0,
           "nongaap_opm_pct": 29.6,
           "fcf_b": 1.25,
+          "fcf_def": "ocf_minus_capex",
+          "rpo_b": 21.2,
+          "rpo_yoy_pct": 34,
+          "crpo_b": 9.3,
+          "crpo_yoy_pct": 34,
           "reaction": "-5.2%",
-          "gaze": "회계 기준 순손실과 마진 마찰",
+          "lens": "연간 조정 FCF 마진 38.4%를 냈지만 회계 기준 순손실이 부담이었어요.",
           "cite": [
-            7
+            27
           ]
         },
         {
-          "period": "Q1 FY27",
-          "date": "2026-11-18",
+          "quarter": "Q1 FY27",
+          "period_end": "2026-10-31",
+          "report_date": "2026-11-18",
+          "session": "AMC",
           "revenue_b": 3.445,
           "revenue_yoy_pct": 39,
           "gaap_opm_pct": 2.8,
           "nongaap_opm_pct": 30.7,
           "fcf_b": 1.84,
+          "fcf_def": "ocf_minus_capex",
+          "rpo_b": 21.0,
+          "rpo_yoy_pct": 35,
+          "crpo_b": 9.4,
+          "crpo_yoy_pct": 36,
           "reaction": "+6.4%~+10%",
-          "gaze": "연간 매출 가이던스 상향과 추가 주식 인수",
+          "lens": "연간 매출 가이던스를 $14.52B~$14.57B로 올리며 실적 후 하락 흐름을 끊었어요.",
           "cite": [
             7
           ]
@@ -3969,17 +4181,34 @@
       "peers": [
         {
           "ticker": "FTNT",
-          "event": "2026-10-28 Q3 실적",
-          "reaction": "익일 -20%~-25%",
-          "note": "제품 이익률 하락이 문제가 됐어요"
+          "quarter": "2026 Q3",
+          "report_date": "2026-10-28",
+          "revenue_b": 2.08,
+          "revenue_yoy_pct": 20.5,
+          "gaap_opm_pct": 33.9,
+          "reaction": "-20%~-25%",
+          "lens": "제품 매출총이익률 하락에 크게 밀렸어요.",
+          "cite": [
+            11
+          ]
         },
         {
           "ticker": "CRWD",
-          "event": "2026-11-23 Q3 실적",
-          "reaction": "익일 +0.90%",
-          "note": "전액 주식 인수 희석 우려가 반응을 눌렀어요"
+          "quarter": "FY27 Q3",
+          "report_date": "2026-11-23",
+          "revenue_b": 1.58,
+          "revenue_yoy_pct": 28,
+          "gaap_opm_pct": -0.1,
+          "reaction": "+0.90%",
+          "lens": "Zscaler 전액 주식 인수에 따른 희석 우려가 반응을 눌렀어요."
         }
       ],
+      "highlight": [
+        "gaap_opm_pct",
+        "nongaap_opm_pct"
+      ],
+      "note": "영업권 $14.8B와 희석주식수 838M주는 같은 분기 공시에 함께 나와요.",
+      "caption": "회사가 강조하는 Non-GAAP 영업이익률은 30% 안팎인데, 회계 기준 영업이익률은 1분기 2.8%에 머물러요. 인수로 키운 숫자를 약세 쪽이 의심하는 이유가 이 간격이에요.",
       "chapter_id": "ch_dissect_PANW",
       "dissection_ticker": "PANW",
       "answers": [
@@ -4015,10 +4244,10 @@
     },
     {
       "type": "rule_line",
-      "kind": "kill",
-      "playbook_id": "",
-      "text": "종가가 200일선 $299.60 아래로 내려가면 이 해부의 강한 의견은 폐기해요. 2월 RPO가 가이던스 하단 $21.5B에 못 미치거나 cRPO 증가율이 +36%보다 크게 느려져도 잠긴 계약 논리는 약해져요.",
       "ticker": "PANW",
+      "playbook_id": "",
+      "kind": "kill",
+      "text": "단, 종가가 200일선 $299.60 아래로 내려가면 이 해부의 강한 의견은 폐기해요. 2월 실적에서 RPO가 가이던스 하단 $21.5B에 못 미치거나 cRPO 증가율이 +36%보다 크게 느려져도 잠긴 계약 논리는 약해져요.",
       "level": 299.6,
       "basis": "close",
       "cite": [
@@ -4039,7 +4268,7 @@
     {
       "type": "paragraph",
       "chapter_id": "ch_dissect_PANW",
-      "text": "이 해부의 결론을 가를 날은 2027년 2월 16~24일 사이로 예정된 회계연도 2분기 실적 발표예요. 회사는 이 분기 RPO 가이던스로 $21.5B~$21.6B를 내놨어요[7]. 우리가 보는 확인 문턱은 그 상단을 넘는 $21.7B 이상이에요. 이 숫자가 나오면, 잔고가 매출보다 빨리 쌓이는 흐름이 한 분기 더 이어졌다는 1차 확인이 돼요.",
+      "text": "이 해부의 결론을 가를 날은 2027년 2월 16~24일 사이로 예정된 회계연도 2분기 실적 발표예요. 회사는 이 분기 RPO 가이던스로 $21.5B~$21.6B를 내놨어요[7]. 그런데 팔로알토는 지난 4개 분기 내내 RPO 가이던스 상단을 넘겼고, 넘긴 폭은 +0.48%에서 +2.51%까지, 평균 +1.22%였어요. 상단을 살짝 넘는 정도로는 평소 하던 만큼일 뿐이에요. 그래서 우리가 보는 확인 문턱은 상단보다 2.78% 높은 $22.2B 이상이에요. 이 숫자가 나오면, 잔고가 매출보다 빨리 쌓이는 흐름이 한 분기 더 이어졌다는 1차 확인이 돼요.",
       "dissection_ticker": "PANW",
       "answers": [
         "확인"
@@ -4055,43 +4284,52 @@
       ]
     },
     {
-      "type": "filing_excerpt",
-      "ticker": "PANW",
-      "source": "Palo Alto Networks Q1 FY27 Earnings Release & Form 10-Q",
-      "date": "2026-11-18",
-      "lines": [
-        {
-          "label": "Q1 FY27 RPO",
-          "value": "$21.0B (+35%)"
-        },
-        {
-          "label": "Q1 FY27 cRPO",
-          "value": "$9.4B (+36%)"
-        },
-        {
-          "label": "Q2 FY27 RPO 가이던스",
-          "value": "$21.5B~$21.6B"
-        },
-        {
-          "label": "Q2 FY27 매출 가이던스",
-          "value": "$3.53B~$3.55B"
-        },
-        {
-          "label": "Q2 FY27 NGS ARR 가이던스",
-          "value": "$10.20B~$10.22B"
-        },
-        {
-          "label": "우리 확인 문턱",
-          "value": "RPO $21.7B 이상",
-          "is_our_threshold": true
-        }
+      "type": "data_table",
+      "title": "PANW RPO: 회사 가이던스 대비 실제와 이번 확인 문턱",
+      "columns": [
+        "분기",
+        "회사 가이던스",
+        "실제",
+        "가이던스 상단 대비"
       ],
-      "event": "Q2 FY27 실적 발표",
-      "event_date": "2027-02-16~2027-02-24",
-      "caption": "RPO가 가이던스 상단을 넘는 $21.7B 이상으로 나와야 인수 잔고 위에 새 서명이 더 얹혔다는 1차 확인이 돼요.",
+      "rows": [
+        [
+          "Q2 FY26",
+          "$15.75B~$15.85B",
+          "$16.0B",
+          "+0.95%"
+        ],
+        [
+          "Q3 FY26",
+          "$17.85B~$17.95B",
+          "$18.4B(인수 기여 포함)",
+          "+2.51%"
+        ],
+        [
+          "Q4 FY26",
+          "$20.9B~$21.0B",
+          "$21.2B",
+          "+0.95%"
+        ],
+        [
+          "Q1 FY27",
+          "$20.8B~$20.9B",
+          "$21.0B",
+          "+0.48%"
+        ],
+        [
+          "Q2 FY27(2027-02-16~24 발표)",
+          "$21.5B~$21.6B",
+          "확인 문턱 $22.2B 이상",
+          "+2.78%"
+        ]
+      ],
       "cite": [
-        7
+        7,
+        27
       ],
+      "caption": "지난 네 분기 동안 RPO는 가이던스 상단을 평균 +1.22% 넘었어요. 확인 문턱 $22.2B는 그 평소 폭을 모두 넘어야 닿는 숫자라서, 여기에 닿아야 잠긴 계약 흐름이 한 분기 더 이어졌다는 1차 확인이 돼요.",
+      "fallback_note": "가이던스 범위와 확인 문턱을 띠 하나로 겹쳐 보여 주는 그림 대신 표로 정리했어요.",
       "chapter_id": "ch_dissect_PANW",
       "dissection_ticker": "PANW",
       "answers": [
@@ -4112,7 +4350,7 @@
       "id": "ch_dissect_FTNT",
       "anchor": "해부",
       "kicker": "",
-      "text": "포티넷은 메모리 원가로 깎인 제품 이익률을 고마진 서비스가 메우면서 교체 주기를 다음 해로 넘겨요",
+      "text": "포티넷은 메모리 원가로 깎인 제품 이익률을 고마진 서비스로 메우면서, 교체 주기를 다음 해로 이어 가요",
       "dissection_ticker": "FTNT",
       "dissection_kind": "bet",
       "dissection_types": [
@@ -4138,7 +4376,7 @@
     {
       "type": "paragraph",
       "chapter_id": "ch_dissect_FTNT",
-      "text": "2026년 3분기는 이 구조를 시험한 분기였어요. 제품 매출총이익률은 직전 분기 69.8%에서 64.4%로 내려왔어요[11]. 메모리 같은 부품 값이 오르고, 싸게 사 둔 재고가 바닥났기 때문이에요. 장비만 놓고 보면 분명히 나빠진 분기예요.",
+      "text": "2026년 3분기는 이 구조를 시험한 분기였어요. 제품 매출총이익률은 직전 분기 69.8%에서 64.4%로 내려왔어요[11]. 메모리 같은 부품 값이 오르고, 이전 원가로 확보한 재고가 바닥났기 때문이에요. 장비만 놓고 보면 분명히 나빠진 분기예요.",
       "dissection_ticker": "FTNT",
       "answers": [
         "원리"
@@ -4154,44 +4392,41 @@
       ]
     },
     {
-      "type": "filing_excerpt",
-      "ticker": "FTNT",
-      "source": "Fortinet Q3 2026 Form 10-Q & Earnings Release",
-      "date": "2026-10-28",
-      "lines": [
+      "type": "causal_chain",
+      "title": "장비 이익률이 깎여도 구독이 전체 이익률을 지켜요",
+      "steps": [
         {
-          "label": "제품 매출총이익률",
-          "value": "69.8% → 64.4% (직전 분기 대비)"
+          "label": "원가 충격",
+          "text": "메모리 같은 부품 값이 오르고 이전 원가로 확보한 재고가 바닥나, 제품 매출총이익률이 직전 분기 69.8%에서 64.4%로 내려왔어요.",
+          "cite": [
+            11
+          ]
         },
         {
-          "label": "제품 매출",
-          "value": "$765.0M (+37%)"
+          "label": "고마진 서비스",
+          "text": "매출총이익률 87.4%인 서비스 매출이 $1,313.4M까지 커졌어요.",
+          "cite": [
+            11
+          ],
+          "emphasis": true
         },
         {
-          "label": "서비스 매출",
-          "value": "$1,313.4M"
-        },
-        {
-          "label": "서비스 매출총이익률",
-          "value": "87.4%"
-        },
-        {
-          "label": "Non-GAAP 영업이익률",
-          "value": "38.2% (1년 전 36.9%)"
-        },
-        {
-          "label": "청구액",
-          "value": "$2.34B (+29%)"
-        },
-        {
-          "label": "이연매출",
-          "value": "$7.9B 이상"
+          "label": "전체 이익률",
+          "text": "Non-GAAP 영업이익률은 38.2%로 3분기 기준 역대 최고였고, 1년 전 36.9%보다 높아요.",
+          "cite": [
+            11
+          ],
+          "emphasis": true
         }
       ],
-      "caption": "메모리 원가로 제품 이익률이 깎인 분기에도, 고마진 서비스가 커지면서 회사 전체 영업이익률은 오히려 올라갔어요.",
-      "cite": [
-        11
-      ],
+      "branch": {
+        "label": "아직 남은 약점",
+        "text": "서비스 매출의 연간 전망이 미세하게 내려가, 장비에서 구독으로 넘어가는 고리가 기대보다 느릴 수 있어요.",
+        "cite": [
+          11
+        ]
+      },
+      "caption": "장비에서 잃은 이익을 구독이 메웠어요. 장비가 팔릴 때마다 그 위에 이익률 높은 구독이 붙는 구조가 이익률을 지키고 있어요.",
       "chapter_id": "ch_dissect_FTNT",
       "dissection_ticker": "FTNT",
       "answers": [
@@ -4217,61 +4452,35 @@
       ]
     },
     {
-      "type": "timeline",
-      "caption": "지원 종료 날짜가 하나씩 이어져, 교체가 선택이 아니라 일정이 돼요.",
-      "events": [
+      "type": "filing_excerpt",
+      "company": "Fortinet",
+      "ticker": "FTNT",
+      "source": "Fortinet Product Lifecycle(제품 수명주기 공지)",
+      "date": "2026-12-29",
+      "excerpts": [
         {
-          "date": "2026-09-30",
-          "event": "FortiOS 7.2 표준 지원 종료",
-          "tickers": [
-            "FTNT"
-          ],
-          "role": "교체 압박 시작",
+          "label": "2026-09-30",
+          "text": "운영체제 FortiOS 7.2의 표준 지원이 끝났어요.",
           "cite": [
             12
           ]
         },
         {
-          "date": "2026-12-29",
-          "event": "FortiGate 60E 지원 종료",
-          "tickers": [
-            "FTNT"
-          ],
-          "link_to": [
-            "BP2"
-          ],
-          "role": "교체 수요 확인",
+          "label": "2026-12-29",
+          "text": "가장 널리 깔린 보급형 FortiGate 60E의 지원이 끝나요. 교체하지 않은 고객은 구독과 보증을 갱신할 수 없어요.",
           "cite": [
             12
           ]
         },
         {
-          "date": "2027-02-04~2027-02-10",
-          "event": "2026년 4분기 실적·2027년 첫 가이던스",
-          "tickers": [
-            "FTNT"
-          ],
-          "link_to": [
-            "BP2",
-            "BCR2"
-          ],
-          "role": "교체 주기 지속 vs 정점",
-          "cite": [
-            11
-          ]
-        },
-        {
-          "date": "2027-05-11",
-          "event": "FortiOS 7.4 엔지니어링 지원 종료",
-          "tickers": [
-            "FTNT"
-          ],
-          "role": "다음 업그레이드 고리",
+          "label": "2027-05-11",
+          "text": "FortiOS 7.4의 엔지니어링 지원이 끝나 다음 업그레이드 고리가 이어져요.",
           "cite": [
             12
           ]
         }
       ],
+      "caption": "지원 종료 날짜가 2026년 가을부터 2027년 5월까지 줄지어 있어요. 교체가 선택이 아니라 일정이 되면서 수요가 2027년 상반기까지 묶여 있어요.",
       "chapter_id": "ch_dissect_FTNT",
       "dissection_ticker": "FTNT",
       "answers": [
@@ -4290,7 +4499,7 @@
     {
       "type": "paragraph",
       "chapter_id": "ch_dissect_FTNT",
-      "text": "회사 밖에서도 같은 방향의 신호가 나왔어요. 미국 국가안보국(NSA)은 12/02 기업들에 양자내성암호(PQC, 양자컴퓨터로도 풀기 어려운 암호)로 서둘러 바꾸라고 권고했어요[9]. 암호 연산이 무거워지면 처리 성능이 낮은 구형 장비부터 교체 대상이 돼요. 다만 이 권고가 실제 주문으로 이어졌다는 숫자는 아직 없어요. 그래서 우리는 교체 주기의 근거로 지원 종료 날짜를 앞에 세워요.",
+      "text": "회사 밖에서도 같은 방향의 신호가 나왔어요. 미국 국가안보국(NSA)은 12/02 기업들에 양자내성암호(PQC, 양자컴퓨터로도 풀기 어려운 암호)로 서둘러 바꾸라고 권고했어요[9]. 암호 연산이 무거워지면 처리 성능이 낮은 구형 장비부터 교체 대상이 돼요. 다만 이 권고가 실제 주문으로 이어졌다는 숫자는 아직 없어요. 그래서 교체 주기의 근거로는 지원 종료 날짜가 앞에 서요.",
       "dissection_ticker": "FTNT",
       "answers": [
         "증거"
@@ -4299,88 +4508,124 @@
     {
       "type": "earnings_track",
       "ticker": "FTNT",
-      "caption": "제품 매출 증가율은 2분기 +52%에서 3분기 +37%로 낮아졌지만, 청구액은 매출보다 빠르게 늘어 다음 분기 매출의 바닥을 받쳐요.",
-      "fcf_def": "ocf_minus_capex",
+      "fiscal_note": "12월 결산이에요.",
       "reports": [
         {
-          "period": "2025 Q4",
-          "date": "2026-02-05",
+          "quarter": "2025 Q4",
+          "report_date": "2026-02-05",
+          "session": "AMC",
           "revenue_b": 1.91,
           "revenue_yoy_pct": 15,
-          "product_yoy_pct": 20,
+          "product_revenue_yoy_pct": 20,
+          "billings_b": 2.37,
           "billings_yoy_pct": 18,
+          "product_gpm_pct": 66.9,
+          "service_gpm_pct": 86.8,
           "gaap_opm_pct": 32.8,
           "nongaap_opm_pct": 37.0,
           "fcf_b": 0.58,
+          "fcf_def": "ocf_minus_capex",
           "reaction": "-2.5%~-4%",
-          "gaze": "높아진 기대 속 성장 정상화 우려",
+          "lens": "호실적에도 성장 정상화 우려로 차익실현이 나왔어요.",
           "cite": [
-            11
+            28
           ]
         },
         {
-          "period": "2026 Q1",
-          "date": "2026-05-06",
+          "quarter": "2026 Q1",
+          "report_date": "2026-05-06",
+          "session": "AMC",
           "revenue_b": 1.85,
           "revenue_yoy_pct": 20.1,
-          "product_yoy_pct": 41,
+          "product_revenue_yoy_pct": 41,
+          "billings_b": 2.09,
           "billings_yoy_pct": 31,
+          "product_gpm_pct": 67.7,
+          "service_gpm_pct": 87.0,
           "gaap_opm_pct": 31.4,
           "nongaap_opm_pct": 35.8,
           "fcf_b": 1.01,
+          "fcf_def": "ocf_minus_capex",
           "reaction": "+20.0%",
-          "gaze": "방화벽 교체 주기 본격화 확인",
+          "lens": "제품 매출 +41%로 교체 주기 본격화가 확인됐어요.",
           "cite": [
-            11
+            28
           ]
         },
         {
-          "period": "2026 Q2",
-          "date": "2026-07-29",
+          "quarter": "2026 Q2",
+          "report_date": "2026-07-29",
+          "session": "AMC",
           "revenue_b": 2.05,
           "revenue_yoy_pct": 26,
-          "product_yoy_pct": 52,
+          "product_revenue_yoy_pct": 52,
+          "billings_b": 2.37,
           "billings_yoy_pct": 33,
+          "product_gpm_pct": 69.8,
+          "service_gpm_pct": 86.6,
           "gaap_opm_pct": 33.7,
           "nongaap_opm_pct": 38.0,
           "fcf_b": 0.97,
+          "fcf_def": "ocf_minus_capex",
           "reaction": "+0.7%",
-          "gaze": "높아진 기대치 대비 소화",
+          "lens": "높아진 기대 탓에 반응은 보합에 그쳤어요.",
           "cite": [
-            11
+            28
           ]
         },
         {
-          "period": "2026 Q3",
-          "date": "2026-10-28",
+          "quarter": "2026 Q3",
+          "report_date": "2026-10-28",
+          "session": "AMC",
           "revenue_b": 2.08,
           "revenue_yoy_pct": 20.5,
-          "product_yoy_pct": 37,
+          "product_revenue_yoy_pct": 37,
+          "billings_b": 2.34,
           "billings_yoy_pct": 29,
+          "product_gpm_pct": 64.4,
+          "service_gpm_pct": 87.4,
           "gaap_opm_pct": 33.9,
           "nongaap_opm_pct": 38.2,
           "fcf_b": 0.88,
-          "reaction": "-20%~-25.5%",
-          "gaze": "제품 이익률 하락과 서비스 전망 미세 하향",
+          "fcf_def": "ocf_minus_capex",
+          "reaction": "-20%~-25%",
+          "lens": "제품 이익률 하락과 서비스 연간 전망 미세 하향을 문제 삼았어요.",
           "cite": [
-            11
+            11,
+            28
           ]
         }
       ],
       "peers": [
         {
           "ticker": "PANW",
-          "event": "2026-11-18 Q1 FY27 실적",
+          "quarter": "Q1 FY27",
+          "report_date": "2026-11-18",
+          "revenue_b": 3.445,
+          "revenue_yoy_pct": 39,
+          "gaap_opm_pct": 2.8,
           "reaction": "+6.4%~+10%",
-          "note": "가이던스 상향이 인수 희석 우려를 덮었어요"
+          "lens": "가이던스 상향으로 실적 후 하락 흐름을 끊었어요.",
+          "cite": [
+            7
+          ]
         },
         {
           "ticker": "CRWD",
-          "event": "2026-08-26 Q2 실적",
-          "reaction": "익일 +20.50%",
-          "note": "보안 비교군의 실적 반응 폭이 커요"
+          "quarter": "FY27 Q3",
+          "report_date": "2026-11-23",
+          "revenue_b": 1.58,
+          "revenue_yoy_pct": 28,
+          "gaap_opm_pct": -0.1,
+          "reaction": "+0.90%",
+          "lens": "대형 인수 희석 우려가 반응을 눌렀어요."
         }
       ],
+      "highlight": [
+        "product_revenue_yoy_pct",
+        "billings_yoy_pct"
+      ],
+      "caption": "제품 매출 증가율은 2분기 +52%에서 3분기 +37%로 꺾였어요. 그래도 3분기 청구액은 +29%로 매출 +20%보다 빨라서, 앞으로 매출이 될 돈은 계속 쌓이고 있어요.",
       "chapter_id": "ch_dissect_FTNT",
       "dissection_ticker": "FTNT",
       "answers": [
@@ -4416,41 +4661,41 @@
       ]
     },
     {
-      "type": "horizon_chips",
-      "ticker": "FTNT",
-      "close": 173.11,
-      "reaction_verdict": "되돌림",
-      "chips": [
+      "type": "compare_chart",
+      "tickers": [
+        "FTNT"
+      ],
+      "window": "1y",
+      "overlays": [
         {
-          "label": "2Y SPY 대비",
-          "value": 25.35,
-          "unit": "%p"
+          "kind": "sma200",
+          "label": "200일선",
+          "value": 137.12
         },
         {
-          "label": "1Y SPY 대비",
-          "value": 109.8,
-          "unit": "%p"
-        },
-        {
-          "label": "52주 고점 대비",
-          "value": -12.18,
-          "unit": "%"
+          "kind": "52w_high",
+          "label": "52주 고점",
+          "value": 197.13
         }
       ],
-      "note": "종가는 200일선 $137.12 위에 있어 추세는 살아 있어요.",
-      "caption": "길게 보면 지수를 크게 이겼지만, 실적 뒤 급락에서 되돌아오는 중이라 고점까지는 아직 거리가 있어요.",
-      "cite": [
-        24
+      "marks": [
+        {
+          "date": "2026-10-28",
+          "label": "3분기 실적 발표(다음 날 -20%~-25%)"
+        }
       ],
+      "last_close": 173.11,
+      "vs_52w_high_pct": -12.18,
+      "cite": [
+        24,
+        11
+      ],
+      "caption": "실적 다음 날 크게 밀린 뒤 200일선 $137.12 위에서 다시 올라왔어요. 다만 종가 $173.11은 52주 고점보다 12.18% 아래라, 시장이 의심을 거뒀다고 보기는 일러요.",
       "chapter_id": "ch_dissect_FTNT",
       "dissection_ticker": "FTNT",
       "answers": [
         "가격"
-      ],
-      "ex_spy_1y": 109.8,
-      "ex_spy_2y": 25.35,
-      "vs_52w_high_pct": -12.18,
-      "verdict": "되돌림"
+      ]
     },
     {
       "type": "paragraph",
@@ -4490,10 +4735,10 @@
     },
     {
       "type": "rule_line",
-      "kind": "kill",
-      "playbook_id": "",
-      "text": "종가가 200일선 $137.12 아래로 마감하면 이 해부의 강한 의견은 폐기해요.",
       "ticker": "FTNT",
+      "playbook_id": "",
+      "kind": "kill",
+      "text": "단, 종가가 200일선 $137.12 아래로 마감하면 이 해부의 강한 의견은 폐기해요.",
       "level": 137.12,
       "basis": "close",
       "cite": [
@@ -4517,7 +4762,7 @@
     {
       "type": "paragraph",
       "chapter_id": "ch_dissect_FTNT",
-      "text": "고금리가 이어지는 길에서는 이 종목이 지닌 성격이 유리해요. 지난 10년 동안 돈값이 비싼 기본 길에서 월평균 성과가 뚜렷하게 좋았고(t 2.33), 신용이 흔들리는 갈래에서도 약점이 보이지 않았어요(t 1.72)[25]. 다만 팔로알토와 같은 양자내성암호 이야기에 묶여 있다는 점은 짚어 둬야 해요. 2월에 두 회사의 성장이 함께 느려지면 둘을 하나의 위험 덩어리로 봐야 해요.",
+      "text": "고금리가 이어지는 길에서는 포티넷의 성격이 유리해요. 지난 10년 동안 돈값이 비싼 기본 길에서 월평균 성과가 뚜렷하게 좋았고(t 2.33), 신용이 흔들리는 갈래에서도 약점이 보이지 않았어요(t 1.72)[25]. 다만 앞 장에서 짚었듯 팔로알토와 같은 양자내성암호 이야기에 묶여 있어서, 2월에 두 회사의 성장이 함께 느려지면 둘을 하나의 위험 덩어리로 봐야 해요.",
       "dissection_ticker": "FTNT",
       "answers": [
         "반대"
@@ -5102,7 +5347,7 @@
       "kicker": "",
       "text": "애플은 베팅과 따로 보는 체급 종목이고, 메모리 원가를 제품 가격으로 얼마나 흡수하는지가 이번 분기 시험이에요",
       "dissection_ticker": "AAPL",
-      "dissection_kind": "bet",
+      "dissection_kind": "independent",
       "dissection_types": [
         "⑧ 제품·가격 주기",
         "⑫ 체급·대차대조표"
@@ -5117,47 +5362,52 @@
     {
       "type": "paragraph",
       "chapter_id": "ch_dissect_AAPL",
-      "text": "이 장은 보안·여행 플랫폼 바구니를 거드는 장이 아니에요. 애플의 이익을 움직이는 건 금리·신용·고용이 아니라 신제품 가격표와 그 위에 쌓인 서비스 매출이에요. 그래서 바구니 공통 점검 기준은 애플에 쓰지 않고, 애플은 애플의 날짜로만 평가해요. 다만 '거시와 완전히 무관하다'고는 말하지 않아요. 메모리 원가·관세·소비 경기에는 분명히 노출돼 있어서, '독립'이라는 이름은 조건부로만 붙여요.",
+      "text": "이 장은 보안·여행 플랫폼 바구니를 거드는 장이 아니에요. 애플의 이익을 움직이는 건 금리·신용·고용이 아니라 신제품 가격표와 그 위에 쌓인 서비스 매출이에요. 그래서 바구니 공통 점검 기준 대신 애플만의 날짜로 평가해요. 다만 '거시와 완전히 무관하다'고는 말하지 않아요. 메모리 원가·관세·소비 경기에는 분명히 노출돼 있어서, '독립'이라는 이름은 조건부로만 붙여요.",
       "dissection_ticker": "AAPL"
     },
     {
       "type": "path_chips",
       "ticker": "AAPL",
-      "dissection_kind": "independent",
+      "window": "10년(월별)",
       "chips": [
         {
-          "regime": "BASE",
-          "label": "기본 길",
+          "path": "BASE",
+          "label": "고금리 장기화(기본 길)",
+          "sign": "0",
           "avg_ex_spy_pp": 0.02,
           "t_stat": 0.03,
-          "sign": "0"
+          "months": 50
         },
         {
-          "regime": "PIVOT",
+          "path": "PIVOT",
           "label": "완화 전환",
+          "sign": "+",
           "avg_ex_spy_pp": 1.64,
           "t_stat": 1.4,
-          "sign": "+"
+          "months": 20
         },
         {
-          "regime": "SLOWDOWN",
-          "label": "경기 둔화",
+          "path": "SLOWDOWN",
+          "label": "둔화",
+          "sign": "+",
           "avg_ex_spy_pp": 1.82,
           "t_stat": 1.33,
-          "sign": "+"
+          "months": 30
         },
         {
-          "regime": "STRESS",
+          "path": "STRESS",
           "label": "신용 경색",
+          "sign": "+",
           "avg_ex_spy_pp": 3.25,
           "t_stat": 2.99,
-          "sign": "+"
+          "months": 20,
+          "emphasis": true
         }
       ],
-      "caption": "네 갈래 어디에서도 시장에 뚜렷하게 뒤처지지 않았고 신용 경색 갈래에서 가장 강했어요. 다만 지금 기본 길에서는 시장과 거의 같이 움직였어요.",
       "cite": [
         25
       ],
+      "caption": "애플은 네 갈래 어디에서도 시장에 뚜렷하게 뒤처지지 않았고, 신용이 조이던 달에 가장 강했어요. 다만 지금 기본 길에서는 시장과 거의 똑같이 움직였어요.",
       "chapter_id": "ch_dissect_AAPL",
       "dissection_ticker": "AAPL"
     },
@@ -5178,7 +5428,7 @@
     {
       "type": "paragraph",
       "chapter_id": "ch_dissect_AAPL",
-      "text": "두 번째 힘은 가격표예요(유형 ⑧ 제품·가격 주기). iPhone 18 Pro 시작가는 $1,199로, 전작보다 $100 올랐어요[19]. 첫 폴더블인 iPhone Duo는 $1,999에서 시작해요. 판매 대수가 조금 흔들려도 비싸게 팔아서 매출을 지키는 구조예요.",
+      "text": "두 번째 힘은 가격표예요(유형 ⑧ 제품·가격 주기). iPhone 18 Pro 시작가는 $1,199로, 전작보다 $100 올랐어요[19]. 첫 폴더블인 iPhone Duo는 $1,999에서 시작해요. 판매 대수가 조금 흔들려도 높은 가격표로 매출을 지키는 구조예요.",
       "dissection_ticker": "AAPL",
       "answers": [
         "원리"
@@ -5195,40 +5445,48 @@
     },
     {
       "type": "filing_excerpt",
+      "company": "Apple",
       "ticker": "AAPL",
-      "dissection_kind": "independent",
       "source": "Apple FY26 Form 10-K",
       "date": "2026-11-03",
-      "lines": [
+      "excerpts": [
         {
           "label": "영업현금흐름",
-          "value": "$145.10B"
+          "text": "FY26 영업현금흐름은 $145.10B예요.",
+          "cite": [
+            20
+          ]
         },
         {
           "label": "설비투자",
-          "value": "$9.04B (매출의 1.89%)"
+          "text": "설비투자는 $9.04B로 매출 $478.83B의 1.89%예요.",
+          "cite": [
+            20
+          ]
         },
         {
           "label": "표준 FCF",
-          "value": "$136.06B"
+          "text": "영업현금흐름에서 설비투자를 뺀 표준 FCF는 $136.06B예요.",
+          "cite": [
+            20
+          ]
         },
         {
-          "label": "주주환원(자사주 + 배당)",
-          "value": "약 $101.6B~$102.1B"
+          "label": "주주환원",
+          "text": "자사주 매입 현금유출 $85.83B와 배당 $15.73B를 합쳐 약 $101.6B~$102.1B가 주주에게 돌아갔어요.",
+          "cite": [
+            20
+          ]
         },
         {
-          "label": "순현금",
-          "value": "$56.82B"
-        },
-        {
-          "label": "신용등급",
-          "value": "S&P AA+"
+          "label": "체급",
+          "text": "순현금은 $56.82B이고 신용등급은 S&P AA+예요.",
+          "cite": [
+            20
+          ]
         }
       ],
-      "caption": "설비투자로 새는 현금이 거의 없어 번 돈의 대부분이 주주에게 돌아가요. 이 체급이 신용이 흔들릴 때 방어력을 만들어요.",
-      "cite": [
-        20
-      ],
+      "caption": "버는 현금에서 설비로 새는 몫이 매출의 2%도 안 돼요. 그래서 현금이 거의 그대로 주주에게 돌아가고, 이 체급이 신용이 흔들릴 때 방어력을 만들어요.",
       "chapter_id": "ch_dissect_AAPL",
       "dissection_ticker": "AAPL",
       "answers": [
@@ -5279,98 +5537,118 @@
     {
       "type": "earnings_track",
       "ticker": "AAPL",
-      "dissection_kind": "independent",
-      "caption": "관세 환급을 빼면 매출총이익률은 가이던스 상단 근처에서 멈췄어요. 12월 분기 46.5% 이상은 낮아진 가이던스 45.0%~46.0% 위로 확실히 넘어야 하는 숫자예요.",
-      "fcf_def": "ocf_minus_capex",
+      "fiscal_note": "9월 결산이라 FY27 1분기는 2026년 10~12월이에요.",
       "reports": [
         {
-          "period": "Q1 FY26",
-          "date": "2026-01-29",
+          "quarter": "Q1 FY26",
+          "period_end": "2025-12-27",
+          "report_date": "2026-01-29",
+          "session": "AMC",
           "revenue_b": 143.76,
           "revenue_yoy_pct": 16,
-          "gpm_guide": "47%~48%",
+          "gpm_guide": "47.0%~48.0%",
           "gpm_pct": 48.2,
-          "gpm_underlying_pct": null,
-          "opm_pct": 35.4,
+          "gpm_vs_guide_top_pp": 0.2,
+          "gaap_opm_pct": 35.4,
           "fcf_b": 51.56,
+          "fcf_def": "ocf_minus_capex",
           "reaction": "+0.5%",
-          "gaze": "메모리 원가 상승 첫 경고",
+          "lens": "메모리 원가 상승 경고가 처음 나왔어요.",
           "cite": [
             21
           ]
         },
         {
-          "period": "Q2 FY26",
-          "date": "2026-04-30",
+          "quarter": "Q2 FY26",
+          "period_end": "2026-03-28",
+          "report_date": "2026-04-30",
+          "session": "AMC",
           "revenue_b": 111.18,
           "revenue_yoy_pct": 17,
           "gpm_guide": "48.0%~49.0%",
           "gpm_pct": 49.3,
-          "gpm_underlying_pct": null,
-          "opm_pct": 32.3,
+          "gpm_vs_guide_top_pp": 0.3,
+          "gaap_opm_pct": 32.3,
           "fcf_b": 26.74,
+          "fcf_def": "ocf_minus_capex",
           "reaction": "+3.2%",
-          "gaze": "추가 $100B 자사주 승인",
+          "lens": "추가 $100B 자사주 한도와 배당 인상이 함께 나왔어요.",
           "cite": [
             21
           ]
         },
         {
-          "period": "Q3 FY26",
-          "date": "2026-07-30",
+          "quarter": "Q3 FY26",
+          "period_end": "2026-06-27",
+          "report_date": "2026-07-30",
+          "session": "AMC",
           "revenue_b": 109.42,
           "revenue_yoy_pct": 16,
           "gpm_guide": "약 48.0%",
           "gpm_pct": 50.1,
-          "gpm_underlying_pct": 48,
-          "gpm_note": "관세 환급 약 2%p 포함",
-          "opm_pct": 32.6,
+          "gpm_base_pct": 48.0,
+          "gpm_note": "관세 환급 약 +2.0%p 포함",
+          "gpm_vs_guide_top_pp": 0.0,
+          "gaap_opm_pct": 32.6,
           "fcf_b": 31.91,
+          "fcf_def": "ocf_minus_capex",
           "reaction": "-6.7%~-7.4%",
-          "gaze": "보수적 다음 분기 가이던스와 CEO 교체",
+          "lens": "보수적 다음 분기 가이던스와 CEO 교체 발표가 겹쳤어요.",
           "cite": [
             21
           ]
         },
         {
-          "period": "Q4 FY26",
-          "date": "2026-11-02",
+          "quarter": "Q4 FY26",
+          "period_end": "2026-09-26",
+          "report_date": "2026-11-02",
+          "session": "AMC",
           "revenue_b": 114.48,
           "revenue_yoy_pct": 12,
-          "gpm_guide": "47%~48%",
+          "gpm_guide": "47.0%~48.0%",
           "gpm_pct": 47.9,
-          "gpm_underlying_pct": 46.9,
-          "gpm_note": "관세 환급 약 1%p 포함",
-          "opm_pct": 31.1,
+          "gpm_base_pct": 46.9,
+          "gpm_note": "관세 환급 약 +1.0%p 포함",
+          "gpm_vs_guide_top_pp": -1.1,
+          "gaap_opm_pct": 31.1,
           "fcf_b": 25.84,
+          "fcf_def": "ocf_minus_capex",
           "reaction": "-1.9%",
-          "gaze": "12월 분기 매출총이익률 가이던스 45.0%~46.0%",
+          "lens": "다음 분기 매출총이익률 가이던스를 45.0%~46.0%로 낮추며 '전례 없는' 메모리 가격 상승을 짚었어요.",
           "cite": [
             19,
             20
           ]
         }
       ],
-      "next_guide": {
-        "period": "Q1 FY27",
+      "next": {
+        "quarter": "Q1 FY27",
+        "report_date": "2027-01-27~2027-01-28",
         "gpm_guide": "45.0%~46.0%",
-        "our_threshold": "46.5% 이상",
-        "check_by": "2027-01-28"
+        "our_threshold_pct": 46.5,
+        "cite": [
+          19
+        ]
       },
+      "peer_group_label": "초대형 비교군 (시총 상위 10)",
       "peers": [
         {
           "ticker": "MSFT",
-          "metric": "매출 대비 설비투자 비율",
-          "value": 0.392,
-          "note": "AI 데이터센터 투자로 현금흐름을 깎는 구조예요"
+          "lens": "Q1 FY27 현금 설비투자만 $39.4B로, 매출 대비 설비투자 비중이 애플보다 훨씬 커요.",
+          "reaction": "분기 실적 반응 자료는 확보하지 못했어요."
         },
         {
           "ticker": "GOOGL",
-          "metric": "매출 대비 설비투자 비율",
-          "value": 0.339,
-          "note": "설비투자 확대로 FCF가 압박받아요"
+          "lens": "2026년 3분기 설비투자 $51.4B, 연간 $195B~$205B로 FCF가 압박받아요.",
+          "reaction": "분기 실적 반응 자료는 확보하지 못했어요."
         }
       ],
+      "highlight": [
+        "gpm_pct",
+        "gpm_base_pct",
+        "gpm_guide"
+      ],
+      "caption": "관세 환급을 빼면 애플의 매출총이익률은 가이던스 상단 근처에서 멈췄어요. 12월 분기 46.5% 이상은 그 평소 폭을 분명히 넘어야 닿는 숫자예요.",
       "chapter_id": "ch_dissect_AAPL",
       "dissection_ticker": "AAPL",
       "answers": [
@@ -5389,7 +5667,7 @@
     {
       "type": "paragraph",
       "chapter_id": "ch_dissect_AAPL",
-      "text": "시장이 맞다면 시장은 무엇을 알고 있을까요? 메모리 원가가 12월 분기 뒤에도 계속 오르고 관세 환급까지 빠지면, 다음 회계연도 이익 성장이 크게 꺾일 수 있다는 점이에요. 가격 인상은 한 번이지만 원가 압박은 여러 분기 이어질 수 있다는 걱정이에요. 우리는 이 걱정을 가볍게 보지 않아요. 그래서 판단을 1월 실적이라는 날짜 하나에 묶어 둬요.",
+      "text": "시장이 맞다면 시장은 무엇을 알고 있을까요? 메모리 원가가 12월 분기 뒤에도 계속 오르고 관세 환급까지 빠지면, 다음 회계연도 이익 성장이 크게 꺾일 수 있다는 점이에요. 가격 인상은 한 번이지만 원가 압박은 여러 분기 이어질 수 있다는 걱정이에요. 우리는 이 걱정을 가볍게 보지 않아요. 그래서 판단을 1월 실적이라는 날짜 하나에 묶어요.",
       "dissection_ticker": "AAPL",
       "answers": [
         "증거"
@@ -5439,7 +5717,7 @@
     {
       "type": "paragraph",
       "chapter_id": "ch_dissect_AAPL",
-      "text": "'아직 반응하지 않았다'는 말은 그 한 각도에만 써요. 시장의 걱정이 마진에 쏠려 있는 만큼, 마진이 가이던스 상단을 넘으면 그 걱정의 크기가 다시 매겨질 수 있어요. 머리의 큰 예측 하나가 바로 여기에 걸려 있어요. 12월 분기 매출총이익률이 46.5% 이상 나온다는 예측이에요.",
+      "text": "'아직 반응하지 않았다'는 말은 그 한 각도에만 써요. 시장의 걱정이 마진에 쏠려 있는 만큼, 마진이 가이던스 상단을 넘으면 그 걱정의 크기가 다시 매겨질 수 있어요. 이 리포트 첫머리의 큰 예측 하나가 바로 여기에 걸려 있어요. 12월 분기 매출총이익률이 46.5% 이상 나온다는 예측이에요.",
       "dissection_ticker": "AAPL",
       "answers": [
         "가격"
@@ -5512,7 +5790,7 @@
     {
       "type": "paragraph",
       "chapter_id": "ch_dissect_AAPL",
-      "text": "세 번째는 2027년 6월 초 WWDC와 상반기 규제 흐름이에요. 구글 수익배분을 대신할 모델이 보이는지, DOJ 소송의 상호운용성 합의 윤곽이 어떤지를 확인해요. 이건 서비스 고리, 즉 애플 이익의 가장 두꺼운 층이 지켜지는지에 대한 질문이에요. 여기서 서비스 성장 둔화가 굳어지면 체급의 근거 하나가 얇아져요.",
+      "text": "세 번째는 2027년 6월 초 WWDC와 상반기 규제 흐름이에요. 구글 수익배분을 대신할 모델이 보이는지, DOJ(미국 법무부) 소송의 상호운용성 합의 윤곽이 어떤지를 확인해요. 이건 서비스 고리, 즉 애플 이익의 가장 두꺼운 층이 지켜지는지에 대한 질문이에요. 여기서 서비스 성장 둔화가 굳어지면 체급의 근거 하나가 얇아져요.",
       "dissection_ticker": "AAPL",
       "answers": [
         "확인"
@@ -5546,7 +5824,7 @@
     },
     {
       "type": "threshold_gauges",
-      "caption": "게이지 여섯 개 가운데 바늘이 문턱 바로 앞까지 온 건 HYG/IEF 하나예요. 0.80까지 약 3.6%만 남았어요.",
+      "asof": "2026-12-11",
       "gauges": [
         {
           "id": "HYG_IEF",
@@ -5555,9 +5833,8 @@
           "threshold": 0.8,
           "direction": "below",
           "rule": "5거래일 연속 종가",
-          "effect": "스트레스 갈래 켜짐 · 기본 길 내림",
-          "distance_note": "약 3.6% 남음",
           "nearest": true,
+          "distance_note": "약 3.6%",
           "cite": [
             6
           ]
@@ -5569,8 +5846,6 @@
           "threshold": 4.75,
           "direction": "above",
           "rule": "3거래일 연속 종가",
-          "effect": "스트레스 갈래 켜짐 · 기본 길 내림",
-          "nearest": false,
           "cite": [
             5
           ]
@@ -5582,34 +5857,28 @@
           "threshold": 35,
           "direction": "above",
           "rule": "2거래일 연속 종가",
-          "effect": "스트레스 갈래 켜짐 · 기본 길 내림",
-          "nearest": false,
           "cite": [
             6
           ]
         },
         {
           "id": "US02Y_LOW",
-          "label": "2년물(%) 아래 경계",
+          "label": "2년물 금리(%) 아래 경계",
           "current": 4.74,
           "threshold": 4.3,
           "direction": "below",
           "rule": "5거래일 연속 종가",
-          "effect": "완화 전환 조건 · 기본 길 내림",
-          "nearest": false,
           "cite": [
             4
           ]
         },
         {
           "id": "US02Y_HIGH",
-          "label": "2년물(%) 위 경계",
+          "label": "2년물 금리(%) 위 경계",
           "current": 4.74,
           "threshold": 4.95,
           "direction": "above",
           "rule": "5거래일 연속 종가",
-          "effect": "기본 길 재확인",
-          "nearest": false,
           "cite": [
             4
           ]
@@ -5621,19 +5890,18 @@
           "threshold": 240,
           "direction": "above",
           "rule": "주간 발표 3회 연속",
-          "effect": "기본 길 내림 · 둔화 갈래 조건",
-          "nearest": false,
           "cite": [
             6
           ]
         }
       ],
+      "caption": "게이지 여섯 개 가운데 바늘이 문턱 바로 앞까지 온 건 HYG/IEF 하나예요. 금리와 고용은 아직 이야기를 바꿀 자리에 오지 않았어요.",
       "chapter_id": "ch_break"
     },
     {
       "type": "paragraph",
       "chapter_id": "ch_break",
-      "text": "게이지 여섯 개를 나란히 놓으면 바늘이 문턱 바로 앞까지 온 건 HYG/IEF 하나예요. 공포 지수인 VIX 23.25는 평소보다 높지만, 35와는 아직 거리가 있어요[6]. 신규 실업수당 청구 193K도 240K를 주간 발표 3회 연속 넘어야 하는 경계선과는 멀어요[6]. 2년물 금리도 아래위 경계선 어느 쪽과도 떨어져 있어서, 금리와 고용은 아직 이야기를 바꿀 자리에 오지 않았어요[4]."
+      "text": "게이지 여섯 개를 나란히 놓으면 바늘이 문턱 바로 앞까지 온 건 HYG/IEF 하나예요. 공포 지수인 VIX 23.25는 평소보다 높지만, 35와는 아직 거리가 있어요[6]. 신규 실업수당 청구 193K(12/05 기준)도 240K를 주간 발표 3회 연속 넘어야 하는 경계선과는 멀어요[6]. 2년물 금리도 아래위 경계선 어느 쪽과도 떨어져 있어서, 금리와 고용은 아직 이야기를 바꿀 자리에 오지 않았어요[4]."
     },
     {
       "type": "paragraph",
@@ -5643,32 +5911,36 @@
     {
       "type": "compare_chart",
       "series": [
-        "HYG/IEF",
-        "BAMLH0A0HYM2"
+        {
+          "key": "HYG/IEF",
+          "label": "HYG/IEF",
+          "axis": "left"
+        },
+        {
+          "key": "BAMLH0A0HYM2",
+          "label": "하이일드 가산금리(%)",
+          "axis": "right",
+          "invert": true
+        }
       ],
       "window": "3m",
-      "latest": {
-        "HYG/IEF": 0.8298,
-        "BAMLH0A0HYM2": 3.76
-      },
       "threshold_lines": [
         {
           "series": "HYG/IEF",
           "value": 0.8,
-          "label": "스트레스 켜기 0.80"
+          "label": "0.80"
         },
         {
           "series": "BAMLH0A0HYM2",
           "value": 4.75,
-          "label": "스트레스 켜기 4.75%"
+          "label": "4.75%"
         }
       ],
-      "caption": "가산금리가 넓어지고 경기 걱정으로 국채 값이 오르는 두 힘이 한꺼번에 HYG/IEF를 눌러, 이 비율이 먼저 문턱에 다가왔어요.",
       "cite": [
         5,
-        6,
-        3
+        6
       ],
+      "caption": "가산금리가 넓어지는 날에도, 국채 값이 오르는 날에도 HYG/IEF는 함께 내려가요. 두 힘이 한꺼번에 이 비율을 누르면서 신용 경고가 가산금리 문턱보다 먼저 가까워졌어요.",
       "chapter_id": "ch_break"
     },
     {
@@ -5679,65 +5951,67 @@
     {
       "type": "paragraph",
       "chapter_id": "ch_break",
-      "text": "이 선이 우리에게 불리한 이유도 지금 바로 밝혀 둘게요. 이 비율이 무너지는 시장에서는 그동안 많이 오른 소수 승자가 현금을 마련하려는 매도에 먼저 걸리는 일이 잦아요. PANW·FTNT·ABNB는 모두 200일선 위에 있고, SPY가 3개월 -7.31% 빠지는 동안 지수보다 크게 앞서 왔어요[24][26]. 그래서 문턱까지 남은 약 3.6%는 넉넉한 거리가 아니에요."
+      "text": "이 선이 우리에게 불리한 이유도 지금 밝혀 둘게요. 이 비율이 무너지는 시장에서는 그동안 많이 오른 소수 승자가 현금을 마련하려는 매도에 먼저 걸리는 일이 잦아요. PANW·FTNT·ABNB는 모두 200일선 위에 있고, SPY가 3개월 -7.31% 빠지는 동안 지수보다 크게 앞서 왔어요[24][26]. 그래서 문턱까지 남은 약 3.6%는 넉넉한 거리가 아니에요."
     },
     {
       "type": "paragraph",
       "chapter_id": "ch_break",
-      "text": "선이 하나씩 켜질 때 어느 길로 넘어가는지는 지도 한 장으로 볼 수 있어요. 길은 넷이고, 지금 걷는 길은 고금리가 오래가는 기본 길이에요. 가격 선 말고 사건도 있어요. 하이퍼스케일러 여러 곳이 내년 설비투자를 줄이거나, AI 인프라 기업의 신용등급이 하이일드로 떨어지면 기본 길의 전제가 흔들려요."
+      "text": "선이 하나씩 켜질 때 어느 길로 넘어가는지는 지도 한 장으로 볼 수 있어요. 길은 넷이고, 지금 걷는 길은 고금리가 오래가는 기본 길이에요. 가격 선 말고 사건도 있어요. 하이퍼스케일러(초대형 클라우드 회사) 여러 곳이 내년 설비투자를 줄이거나, AI 인프라 기업의 신용등급이 하이일드로 떨어지면 기본 길의 전제가 흔들려요."
     },
     {
       "type": "scenario_map",
-      "caption": "지금은 고금리가 오래가는 기본 길 위에 있고, 가장 가까운 갈림길은 신용 쪽 스트레스 갈래예요.",
       "now": "BASE",
       "cells": [
         {
           "id": "BASE",
-          "label": "기본 길 · 고금리 장기화",
-          "probability": 37,
-          "state": "ACTIVE"
+          "label": "기본 길: 고금리 장기화",
+          "state": "ACTIVE",
+          "probability": 37
         },
         {
           "id": "PIVOT",
           "label": "완화 전환",
-          "probability": 15,
-          "state": "STANDBY"
+          "state": "STANDBY",
+          "probability": 15
         },
         {
           "id": "SLOWDOWN",
-          "label": "경기 둔화",
-          "probability": 27,
-          "state": "STANDBY"
+          "label": "둔화",
+          "state": "STANDBY",
+          "probability": 27
         },
         {
           "id": "STRESS",
           "label": "신용 경색",
-          "probability": 21,
-          "state": "ALERT"
+          "state": "ALERT",
+          "probability": 21
         }
       ],
       "transitions": [
         {
           "from": "BASE",
           "to": "STRESS",
-          "rule": "HYG/IEF가 0.80 아래에서 5거래일, 하이일드 가산금리가 4.75% 위에서 3거래일, VIX가 35 위에서 2거래일 연속 마감 중 하나면 넘어가요."
+          "rule": "HYG/IEF가 0.80 아래에서 5거래일 연속, 하이일드 가산금리가 4.75% 위에서 3거래일 연속, VIX가 35 위에서 2거래일 연속 중 하나라도 마감하면 넘어가요."
         },
         {
           "from": "BASE",
           "to": "SLOWDOWN",
-          "rule": "신규 실업수당 청구 240K 초과가 주간 발표 3회 연속, 10년물 4.50% 아래 5거래일 연속, 실업률 월간 발표 2회 연속 상승이 모두 맞으면 넘어가요."
+          "rule": "신규 실업수당 청구가 주간 발표 3회 연속 240K를 넘고, 10년물이 4.50% 아래에서 5거래일 연속 마감하고, 실업률이 월간 발표 2회 연속 직전 3개월 평균을 넘으면 넘어가요."
         },
         {
           "from": "BASE",
           "to": "PIVOT",
-          "rule": "2년물 4.30% 아래와 하이일드 가산금리 3.3% 아래가 각각 5거래일 이어지고 연준이 추가 인상 가능성을 지우면 넘어가요."
+          "rule": "2년물이 4.30% 아래, 하이일드 가산금리가 3.3% 아래에서 각각 5거래일 연속 마감하고 연준이 추가 인상 가능성을 지우면 넘어가요."
         }
       ],
       "cite": [
+        1,
+        2,
         4,
         5,
         6
       ],
+      "caption": "지금 걷는 길은 고금리가 오래가는 기본 길이에요. 가장 가까운 갈림길은 신용 쪽 선 하나만 넘어도 열리는 스트레스 갈래예요.",
       "chapter_id": "ch_break"
     },
     {
@@ -5747,12 +6021,10 @@
     },
     {
       "type": "rule_line",
-      "kind": "activate",
       "playbook_id": "STRESS",
-      "also_kills": [
-        "BASE"
-      ],
-      "ref_ids": [
+      "kind": "activate",
+      "text": "하이일드 가산금리가 4.75% 위에서 3거래일 연속 마감하거나, 하이일드/국채 비율(HYG/IEF)가 0.8 아래에서 5거래일 연속 마감하거나, 변동성 지수(VIX)가 35 위에서 2거래일 연속 마감하면(하나 이상 충족) 신용이 흔들리는 길의 문이 열려요.",
+      "rule_ids": [
         "STRESS_T_A1",
         "STRESS_T_A2",
         "STRESS_T_A3",
@@ -5760,7 +6032,6 @@
         "BASE_K_A4",
         "BASE_K_A5"
       ],
-      "text": "하이일드 가산금리가 4.75% 위에서 3거래일 연속 마감하거나, 하이일드/국채 비율(HYG/IEF)가 0.8 아래에서 5거래일 연속 마감하거나, 변동성 지수(VIX)가 35 위에서 2거래일 연속 마감하면(하나 이상 충족) 신용이 흔들리는 길의 문이 열려요.",
       "cite": [
         5,
         6
@@ -5774,19 +6045,17 @@
     },
     {
       "type": "rule_line",
-      "kind": "activate",
       "playbook_id": "SLOWDOWN",
-      "also_kills": [
-        "BASE"
-      ],
-      "ref_ids": [
+      "kind": "activate",
+      "text": "신규 실업수당 청구가 240K 위에서 주간 발표 3회 연속 기록하고 동시에 미국 10년물 금리가 4.5% 아래에서 5거래일 연속 마감하면(모두 충족) 경기가 식는 길의 문이 열려요.",
+      "rule_ids": [
         "BASE_K_A3",
         "SLOW_T_A1",
         "SLOW_T_A2",
         "SLOW_T_E1"
       ],
-      "text": "신규 실업수당 청구가 240K 위에서 주간 발표 3회 연속 기록하고 동시에 미국 10년물 금리가 4.5% 아래에서 5거래일 연속 마감하면(모두 충족) 경기가 식는 길의 문이 열려요.",
       "cite": [
+        4,
         6
       ],
       "chapter_id": "ch_break"
@@ -5798,19 +6067,17 @@
     },
     {
       "type": "rule_line",
-      "kind": "activate",
       "playbook_id": "PIVOT",
-      "also_kills": [
-        "BASE"
-      ],
-      "ref_ids": [
+      "kind": "activate",
+      "text": "미국 2년물 금리가 4.3% 아래에서 5거래일 연속 마감하고 동시에 하이일드 가산금리가 3.3% 아래에서 5거래일 연속 마감하면(모두 충족) 금리가 꺾이는 길의 문이 열려요.",
+      "rule_ids": [
         "PIVOT_T_A1",
         "PIVOT_T_A2",
         "PIVOT_T_E1",
         "BASE_K_A1"
       ],
-      "text": "미국 2년물 금리가 4.3% 아래에서 5거래일 연속 마감하고 동시에 하이일드 가산금리가 3.3% 아래에서 5거래일 연속 마감하면(모두 충족) 금리가 꺾이는 길의 문이 열려요.",
       "cite": [
+        2,
         4,
         5
       ],
@@ -5818,30 +6085,29 @@
     },
     {
       "type": "rule_line",
-      "kind": "kill",
       "playbook_id": "BASE",
-      "ref_ids": [
+      "kind": "kill",
+      "text": "반도체 지수(SMH)가 $360 아래에서 2거래일 연속 마감하거나, 미국 2년물 금리가 4.3% 아래에서 5거래일 연속 마감하거나, 하이일드 가산금리가 4.75% 위에서 3거래일 연속 마감하거나, 신규 실업수당 청구가 240K 위에서 주간 발표 3회 연속 기록하거나, 하이일드/국채 비율(HYG/IEF)가 0.8 아래에서 5거래일 연속 마감하거나, 변동성 지수(VIX)가 35 위에서 2거래일 연속 마감하면 또는 FOMC가 정례 회의 사이에 긴급 금리 인하를 상황이 공식 발표로 확인되면 가장 유력한 길은 미련 없이 접고 다음 길로 넘어가요.",
+      "rule_ids": [
         "BASE_K_P1"
       ],
-      "text": "반도체 지수(SMH)가 $360 아래에서 2거래일 연속 마감하거나, 미국 2년물 금리가 4.3% 아래에서 5거래일 연속 마감하거나, 하이일드 가산금리가 4.75% 위에서 3거래일 연속 마감하거나, 신규 실업수당 청구가 240K 위에서 주간 발표 3회 연속 기록하거나, 하이일드/국채 비율(HYG/IEF)가 0.8 아래에서 5거래일 연속 마감하거나, 변동성 지수(VIX)가 35 위에서 2거래일 연속 마감하면 또는 'FOMC가 정례 회의 사이에 긴급 금리 인하를 발표해요.'이 확인되면 가장 유력한 길은 미련 없이 접고 다음 길로 넘어가요.",
-      "cite": [
-        24
-      ],
+      "level": 360,
+      "basis": "close",
       "chapter_id": "ch_break"
     },
     {
       "type": "rule_line",
-      "kind": "activate",
       "playbook_id": "BASE",
-      "ref_ids": [
+      "kind": "activate",
+      "text": "미국 2년물 금리가 4.95% 위에서 5거래일 연속 마감하거나, 미국 10년물 금리가 5.15% 위에서 5거래일 연속 마감하면(하나 이상 충족) 가장 유력한 길의 문이 열려요.",
+      "rule_ids": [
         "BASE_T_A1",
         "BASE_T_A2",
         "BASE_T_E1"
       ],
-      "text": "미국 2년물 금리가 4.95% 위에서 5거래일 연속 마감하거나, 미국 10년물 금리가 5.15% 위에서 5거래일 연속 마감하면(하나 이상 충족) 가장 유력한 길의 문이 열려요.",
       "cite": [
-        4,
-        2
+        2,
+        4
       ],
       "chapter_id": "ch_break"
     },
@@ -5878,17 +6144,19 @@
         "SMH",
         "SPY"
       ],
-      "window": "1y",
-      "quarter_marks": [
-        "2026-Q1",
-        "2026-Q2",
-        "2026-Q3",
-        "2026-Q4"
+      "range": "2026-01-01~2026-12-11",
+      "mode": "quarter_cumulative",
+      "marks": [
+        {
+          "date": "2026-04-01",
+          "label": "2분기 초 비관 극단 직후 반전"
+        }
       ],
-      "caption": "2분기에 SPY가 +14.83% 오르는 동안 반도체는 +71.07% 폭등했어요. 지금 반도체도 4분기 -29.88%(12/11 기준)로 그때만큼 깊이 빠져 있어, 촉매 하나에 뒤집힐 수 있어요.",
       "cite": [
-        24
+        24,
+        26
       ],
+      "caption": "2분기 초 비관이 극에 달한 직후 촉매 하나가 풀리자 반도체가 패자에서 승자로 뒤집혔어요. 지금 반도체도 4분기에 그때만큼 깊이 무너져 있어서 같은 장면을 경계해야 해요.",
       "chapter_id": "ch_rebut"
     },
     {
@@ -5903,14 +6171,14 @@
     },
     {
       "type": "rule_line",
-      "kind": "activate",
       "playbook_id": "",
-      "ref_ids": [
+      "kind": "activate",
+      "text": "2년물이 4.30% 아래에서, 하이일드 가산금리가 3.3% 아래에서 각각 5거래일 연속 마감하면 이 반론이 이긴 것으로 보고 바구니 구성을 다시 봐요. SMH가 480 위에서 종가로 마감하면 반도체가 주도권을 되찾은 것으로 봐요.",
+      "rule_ids": [
         "PIVOT_T_A1",
         "PIVOT_T_A2",
         "PIVOT_M1"
       ],
-      "text": "2년물이 4.30% 아래에서, 하이일드 가산금리가 3.3% 아래에서 각각 5거래일 연속 마감하면 이 반론이 이긴 것으로 보고 바구니 구성을 다시 봐요. SMH가 480 위에서 종가로 마감하면 반도체가 주도권을 되찾은 것으로 봐요.",
       "cite": [
         4,
         5
@@ -5934,17 +6202,21 @@
         "FTNT"
       ],
       "window": "3m",
-      "event_marks": [
+      "marks": [
         {
           "date": "2026-12-02",
           "label": "NSA 양자내성암호 권고"
+        },
+        {
+          "date": "2026-10-28",
+          "label": "FTNT 3분기 실적"
         }
       ],
-      "caption": "12월 초 두 종목은 같은 양자내성암호 이야기에 함께 뛰었어요. 같은 재료로 오른 종목은 같은 실망에 같이 빠지기 쉬워요.",
       "cite": [
-        24,
-        9
+        9,
+        24
       ],
+      "caption": "12월 초 두 종목은 같은 양자내성암호 이야기에 함께 뛰었어요. 같은 재료로 오른 두 종목은 같은 실망이 오면 같이 빠지기 쉬워요.",
       "chapter_id": "ch_rebut"
     },
     {
@@ -5964,12 +6236,12 @@
     },
     {
       "type": "rule_line",
-      "kind": "kill",
       "playbook_id": "",
-      "ref_ids": [
+      "kind": "kill",
+      "text": "PANW와 FTNT의 2월 실적에서 제품 매출과 NGS ARR 증가율이 함께 직전 분기보다 느려지면, 두 종목을 하나의 위험 덩어리로 묶고 바구니 비중을 다시 판단해요.",
+      "rule_ids": [
         "BCR2"
       ],
-      "text": "PANW와 FTNT의 2월 실적에서 제품 매출과 NGS ARR 증가율이 함께 직전 분기보다 느려지면, 두 종목을 하나의 위험 덩어리로 묶고 바구니 비중을 다시 판단해요.",
       "cite": [
         7,
         11
@@ -5988,56 +6260,44 @@
     },
     {
       "type": "data_table",
-      "caption": "위로 틀리는 길과 아래로 틀리는 길은 처음 켜지는 신호가 달라서 따로 지켜봐야 해요.",
+      "title": "사전 부검: 석 달 뒤 틀렸다면 어느 쪽이었을까요",
       "columns": [
-        "단계",
+        "구분",
         "위로 틀리는 길",
         "아래로 틀리는 길"
       ],
       "rows": [
-        {
-          "cells": [
-            "시작 신호",
-            "AI 인프라 CDS [경보]가 1차 확인 없이 사라지고 신용이 안정돼요",
-            "1월 말 AAPL 매출총이익률이 가이던스 하단 근처로 나와요"
-          ],
-          "cite": [
-            3,
-            19
-          ]
-        },
-        {
-          "cells": [
-            "번지는 경로",
-            "반도체가 촉매 하나에 크게 반등하고 주도권이 반도체·하이퍼스케일러로 넘어가요",
-            "메모리 원가 걱정이 FTNT로 번지고, 같은 이야기로 오른 PANW도 함께 내려요"
-          ],
-          "cite": [
-            11
-          ]
-        },
-        {
-          "cells": [
-            "먼저 뒤처지는 종목",
-            "이미 많이 오른 PANW·FTNT와 방어 성격의 AAPL",
-            "FTNT·PANW, 이어서 2월 중순 예약 지표가 약해지는 ABNB"
-          ],
-          "cite": [
-            24
-          ]
-        },
-        {
-          "cells": [
-            "가장 이른 경고",
-            "신용 지표가 좁아지고 SMH가 회복해요",
-            "PANW·FTNT가 200일선 쪽으로 함께 밀리고 HYG/IEF가 0.80 쪽으로 다가가요"
-          ],
-          "cite": [
-            6,
-            24
-          ]
-        }
+        [
+          "한 줄 요약",
+          "매크로 진단은 맞았는데 돈이 다른 곳으로 간 경우",
+          "'선별된 소수'가 실은 하나의 붐비는 거래였던 경우"
+        ],
+        [
+          "시작 신호",
+          "AI 인프라 CDS [경보]가 1차 확인 없이 사라지고 신용이 안정돼요",
+          "1월 말 AAPL 매출총이익률이 가이던스 하단 근처로 나와요"
+        ],
+        [
+          "이어지는 장면",
+          "반도체가 촉매 하나에 크게 반등하고 주도권이 반도체와 하이퍼스케일러로 넘어가요",
+          "메모리 원가 걱정이 FTNT로 번지고, 2월 FTNT 가이던스가 식으면 PANW도 함께 내리고 ABNB 예약 지표도 약해져요"
+        ],
+        [
+          "상대적으로 지는 쪽",
+          "이미 많이 오른 PANW·FTNT와 방어 성격이 강한 AAPL",
+          "분산이라고 믿은 바구니 전체"
+        ],
+        [
+          "가장 이른 경고",
+          "신용 지표가 안정 쪽으로 돌아서요",
+          "PANW·FTNT가 200일선 쪽으로 함께 밀리고, HYG/IEF가 0.80 쪽으로 빨리 다가가요"
+        ]
       ],
+      "cite": [
+        3,
+        19
+      ],
+      "caption": "위로 틀리는 길과 아래로 틀리는 길은 처음 켜지는 신호가 달라요. 그래서 두 길을 따로 지켜봐야 해요.",
       "chapter_id": "ch_rebut"
     },
     {
@@ -6048,7 +6308,7 @@
     {
       "type": "paragraph",
       "chapter_id": "ch_rebut",
-      "text": "아래로 틀리는 길은 1월 말 AAPL 매출총이익률이 가이던스 하단 근처로 나오면서 시작돼요[19]. 메모리 원가 걱정이 FTNT 제품 이익률로 번지고, 2월 초 FTNT 가이던스가 식으면 같은 이야기로 오른 PANW도 함께 내려요. 2월 중순에는 ABNB 예약 지표가 둔화 쪽으로 약해져요. 세 종목이 한 방향으로 움직이는 순간, 분산이라고 믿은 바구니가 하나의 거래였다는 게 드러나요."
+      "text": "아래로 틀리는 길은 1월 말 AAPL 매출총이익률이 가이던스 하단 근처로 나오면서 시작돼요[19]. 메모리 원가 걱정이 FTNT 제품 이익률로 번지고, 2월 초 FTNT 가이던스가 식으면 같은 이야기로 오른 PANW도 함께 내려요. 2월 중순에는 ABNB 예약 지표가 둔화 쪽으로 약해져요. 세 종목 중 둘 이상이 한 방향으로 움직이는 순간, 분산이라고 믿은 바구니가 하나의 거래였다는 게 드러나요."
     },
     {
       "type": "paragraph",
@@ -6057,12 +6317,12 @@
     },
     {
       "type": "rule_line",
-      "kind": "kill",
       "playbook_id": "",
-      "ref_ids": [
+      "kind": "kill",
+      "text": "베팅 세 종목(PANW·FTNT·ABNB) 중 둘 이상이 같은 주에 200일선 아래로 종가 마감하면, 선별 승자가 붐비는 거래로 바뀐 것으로 보고 바구니 전체를 다시 봐요.",
+      "rule_ids": [
         "BCR1"
       ],
-      "text": "베팅 세 종목 중 둘 이상이 같은 주에 200일선 아래로 종가 마감하면, 선별 승자가 붐비는 거래로 바뀐 것으로 보고 바구니 전체를 다시 봐요. 200일선은 PANW $299.60, FTNT $137.12, ABNB $154.42예요.",
       "cite": [
         24
       ],
@@ -6097,8 +6357,8 @@
     },
     {
       "type": "timeline",
-      "caption": "12월 예고편 두 번 뒤, 1월 말부터 2월 중순 사이 실적 네 건이 큰 예측과 잠긴 계약 논리를 차례로 시험해요.",
-      "events": [
+      "title": "2027년 1분기 달력",
+      "items": [
         {
           "date": "2026-12-17",
           "event": "MU FY27 1분기 실적",
@@ -6122,7 +6382,10 @@
             "BP2"
           ],
           "role": "교체 수요 확인",
-          "source_type": "가이던스"
+          "source_type": "가이던스",
+          "cite": [
+            12
+          ]
         },
         {
           "date": "2027-01-27~2027-01-28",
@@ -6134,7 +6397,10 @@
             "BP3"
           ],
           "role": "독립 해부 채점",
-          "source_type": "실적 발표"
+          "source_type": "실적 발표",
+          "cite": [
+            19
+          ]
         },
         {
           "date": "2027-02-04~2027-02-10",
@@ -6147,7 +6413,11 @@
             "BCR2"
           ],
           "role": "교체 주기 지속 vs 정점",
-          "source_type": "가이던스"
+          "source_type": "가이던스",
+          "cite": [
+            11,
+            14
+          ]
         },
         {
           "date": "2027-02-16~2027-02-24",
@@ -6160,7 +6430,10 @@
             "BCR2"
           ],
           "role": "잠긴 계약 전환 속도",
-          "source_type": "실적 발표"
+          "source_type": "실적 발표",
+          "cite": [
+            7
+          ]
         },
         {
           "date": "2027-02-17",
@@ -6174,7 +6447,10 @@
             "SLOW_M_E1"
           ],
           "role": "자기 재료 vs 소비 둔화",
-          "source_type": "실적 발표"
+          "source_type": "실적 발표",
+          "cite": [
+            15
+          ]
         },
         {
           "date": "2027-02-18",
@@ -6184,7 +6460,10 @@
           ],
           "link_to": [],
           "role": "전력망 온도계",
-          "source_type": "실적 발표"
+          "source_type": "실적 발표",
+          "cite": [
+            23
+          ]
         },
         {
           "date": "2027-03-03",
@@ -6194,7 +6473,10 @@
           ],
           "link_to": [],
           "role": "전력망 온도계",
-          "source_type": "가이던스"
+          "source_type": "가이던스",
+          "cite": [
+            23
+          ]
         },
         {
           "date": "2027-03-31",
@@ -6210,78 +6492,82 @@
           "source_type": "연준"
         }
       ],
+      "caption": "12월의 두 예고편 뒤로, 판단의 무게는 2월 초부터 2월 중순까지 3주 남짓한 구간에 몰려 있어요. 3/31에는 네 갈래와 큰 예측 세 개가 한꺼번에 채점돼요.",
       "chapter_id": "ch_calendar"
     },
     {
       "type": "paragraph",
       "chapter_id": "ch_calendar",
-      "text": "타임라인에서 보듯 무게는 2월 초부터 2월 중순까지 3주 남짓한 구간에 몰려 있어요. 그 앞에서 1월 말 애플 실적이 먼저 열리는데, 이 실적은 바구니와 따로 떨어진 독립 해부를 채점하는 자리예요. 회사는 12월 분기 매출총이익률 가이던스를 45.0%~46.0%로 낮춰 잡았고, 원인으로 '전례 없는' 메모리 가격 상승을 들었어요[19]. 우리는 46.5% 이상을 예측했는데, 가격 인상과 폴더블 신제품이 원가 부담을 얼마나 흡수하는지가 갈림길이에요."
+      "text": "타임라인에서 보듯 무게는 2월 초부터 2월 중순까지 3주 남짓한 구간에 몰려 있어요. 그 앞에서 1월 말 애플 실적이 먼저 열리는데, 이 실적은 바구니와 따로 떨어진 독립 해부를 채점하는 자리예요. 회사는 12월 분기 매출총이익률 가이던스를 45.0%~46.0%로 낮춰 잡았고, 원인으로 '전례 없는' 메모리 가격 상승을 들었어요[19]. 우리는 46.5% 이상을 예측했는데, 이는 가이던스 상단보다 0.5%p(퍼센트포인트) 높은 숫자예요. 관세 환급 효과를 뺀 기저(일회성 효과를 걷어 낸 바탕 숫자) 기준으로 지난 네 분기 동안 애플이 상단을 넘은 폭은 0.0%p~+0.3%p였어요. 그 평소 폭을 분명히 넘어야 닿는 예측이라는 뜻이에요."
     },
     {
       "type": "paragraph",
       "chapter_id": "ch_calendar",
-      "text": "애플 숫자는 포티넷을 읽는 데도 쓸모가 있어요. 두 회사 모두 메모리 원가라는 같은 바람을 맞고 있어서예요. 포티넷은 3분기 제품 매출총이익률이 메모리 원가 때문에 크게 깎였어요[11]. 애플이 그 바람을 버텨 내면, 원가 압박이 연말에 누그러지고 있다는 업계 자료에 힘이 실려요."
+      "text": "관전 지점은 회사가 공개한 사실들이 메모리 원가 부담을 얼마나 흡수하느냐예요. iPhone 18 Pro 가격은 $1,199로 $100 올랐어요. $1,999짜리 첫 폴더블 iPhone Duo가 처음 맞는 연말 분기에서 판매 비중(믹스)을 얼마나 차지하는지, 매출총이익률 76.2%인 서비스가 전체 마진을 얼마나 받쳐 주는지가 갈림길이에요."
     },
     {
       "type": "paragraph",
       "chapter_id": "ch_calendar",
-      "text": "2월 4일에서 10일 사이에는 포티넷의 2027년 첫 연간 가이던스가 나와요. 시장의 2027년 매출 기대는 약 $9.04B이고[14], 우리는 가이던스 중간값이 $9.20B 이상일 거라고 반대로 봐요. 청구액이 매출보다 빨리 늘고 있고, 지원 종료 일정이 상반기까지 교체 수요를 잡아 두기 때문이에요. 같은 날 제품 매출총이익률이 어떤 경로로 회복하는지도 함께 봐야 해요."
+      "text": "애플 숫자는 포티넷을 읽는 데도 쓸모가 있어요. 두 회사 모두 메모리 원가라는 같은 바람을 맞고 있어서예요. 포티넷은 3분기 제품 매출총이익률이 메모리 원가 때문에 크게 깎였어요[11]. 그래서 1월 말 애플이 원가 부담을 얼마나 흡수했는지는, 2월에 포티넷이 내놓을 제품 매출총이익률 회복 경로를 가늠하는 참고 자료가 돼요."
     },
     {
       "type": "paragraph",
       "chapter_id": "ch_calendar",
-      "text": "여기서 불리한 사실도 함께 밝혀 둘게요. 포티넷은 10/28 실적 직후 하루 만에 20%가 넘게 빠진 전례가 있어요[11]. 최근 가격도 올랐다가 되돌려진 흐름이라, 가이던스가 기대에 조금만 못 미쳐도 같은 반응이 되풀이될 수 있어요. 2월 실적은 교체 주기가 이어지는지, 아니면 2026년이 정점이었는지를 가르는 날이에요."
+      "text": "2월 4일에서 10일 사이에는 포티넷의 2027년 첫 연간 가이던스가 나와요. 시장의 2027년 매출 기대는 약 $9.04B이고[14], 우리는 가이던스 중간값이 $9.20B 이상일 거라고 반대로 봐요. 포티넷은 지난 네 분기 중 세 분기에 매출이 가이던스 상단을 넘었어요(2025년 4분기 $1.825B~$1.885B → $1.91B, +1.06% · 2026년 1분기 $1.70B~$1.76B → $1.85B, +5.09% · 2분기 $1.83B~$1.93B → $2.05B, +6.11%). 하지만 직전 3분기에는 $2.01B~$2.10B 범위에서 $2.08B로 상단에 1.03% 못 미쳤어요. 상단을 놓친 바로 다음에 나오는 첫 연간 가이던스는 보수적으로 잡히기 쉬워서, 중간값 $9.20B 이상은 시장 기대를 넘어서는 대담한 예측이에요. 그래도 이 예측을 거는 이유는 청구액이 매출보다 빨리 늘고 있고, 지원 종료 일정이 상반기까지 교체 수요를 잡아 두기 때문이에요. 같은 날 제품 매출총이익률이 어떤 경로로 회복하는지도 함께 봐야 해요."
+    },
+    {
+      "type": "paragraph",
+      "chapter_id": "ch_calendar",
+      "text": "여기서 불리한 사실도 숨기지 않을게요. 포티넷은 10/28 실적 직후 하루 만에 20%가 넘게 빠진 전례가 있어요[11]. 최근 가격도 올랐다가 되돌려진 흐름이라, 가이던스가 기대에 조금만 못 미쳐도 같은 반응이 되풀이될 수 있어요. 2월 실적은 교체 주기가 이어지는지, 아니면 2026년이 정점이었는지를 가르는 날이에요."
     },
     {
       "type": "data_table",
-      "caption": "시장은 2027년 매출을 약 $9.04B로 보고, 우리는 첫 가이던스 중간값이 $9.20B 이상이라고 반대로 봐요. 실제 숫자는 2월 초에 이 사이 어딘가에 떨어져요.",
+      "title": "포티넷 2027년 연간 매출 가이던스 중간값의 기준점",
       "columns": [
         "기준점",
-        "2027년 연간 매출",
-        "비고"
+        "값",
+        "설명"
       ],
       "rows": [
-        {
-          "cells": [
-            "시장 기대(2차 집계 컨센서스)",
-            "약 $9.04B",
-            "교체 주기 정점·역기저 가정"
-          ],
-          "cite": [
-            14
-          ]
-        },
-        {
-          "cells": [
-            "우리 큰 예측",
-            "가이던스 중간값 $9.20B 이상",
-            "청구액 +29%가 매출 +20%보다 빠르고 지원 종료 일정이 이어져요"
-          ],
-          "cite": [
-            11,
-            12
-          ]
-        },
-        {
-          "cells": [
-            "실제 발표 자리",
-            "2027-02-04~2027-02-10 발표 예정",
-            "—"
-          ],
-          "cite": []
-        }
+        [
+          "시장 기대(2차 집계)",
+          "약 $9.04B",
+          "2027년 연간 매출 컨센서스"
+        ],
+        [
+          "우리 예측",
+          "$9.20B 이상",
+          "첫 연간 가이던스 중간값 기준"
+        ],
+        [
+          "실제 발표 자리",
+          "2027-02-04~2027-02-10 발표 예정",
+          "발표 뒤 채워요"
+        ],
+        [
+          "참고: 2026년 첫 가이던스",
+          "$7.500B~$7.700B",
+          "세 번 올린 뒤 $8.125B~$8.215B가 됐어요"
+        ]
       ],
+      "cite": [
+        11,
+        14,
+        28
+      ],
+      "caption": "우리 예측 $9.20B는 시장 기대 약 $9.04B보다 높아요. 상단을 놓친 직후의 첫 연간 가이던스는 보수적으로 잡히기 쉬워서, 이 자리에 닿으면 교체 주기가 이어진다는 강한 증거가 돼요.",
+      "fallback_note": "가로 막대 위에 기준점 세 개를 찍는 그림 대신 표로 정리했어요.",
       "chapter_id": "ch_calendar"
     },
     {
       "type": "paragraph",
       "chapter_id": "ch_calendar",
-      "text": "2월 중순에는 팔로알토와 에어비앤비가 거의 같은 주에 실적을 내요. 팔로알토는 2분기 RPO(계약 잔고, 이미 서명된 앞으로 받을 매출) 가이던스를 $21.5B~$21.6B로 제시했어요[7]. 우리는 $21.7B 이상이 나와야 잔고가 매출보다 빨리 쌓이는 흐름이 이어진다고 봐요. 가이던스 범위 안에 머물면 그것만으로 잠긴 계약 논리를 굳힐 새 숫자라고 보기는 어려워요."
+      "text": "2월 중순에는 팔로알토와 에어비앤비가 거의 같은 주에 실적을 내요. 팔로알토는 2분기 RPO(계약 잔고, 이미 서명된 앞으로 받을 매출) 가이던스를 $21.5B~$21.6B로 제시했어요[7]. 우리는 $22.2B 이상이 나와야 잔고가 매출보다 빨리 쌓이는 흐름이 이어진다고 봐요. 이 문턱은 가이던스 상단보다 2.78% 높아서, 지난 네 분기 동안 RPO가 상단을 넘은 폭(+0.48%~+2.51%, 평균 +1.22%)을 모두 넘어야 닿는 기준이에요. 가이던스 범위 안에 머물면 그것만으로 잠긴 계약 논리를 굳힐 새 숫자라고 보기는 어려워요."
     },
     {
       "type": "paragraph",
       "chapter_id": "ch_calendar",
-      "text": "팔로알토와 포티넷은 같은 양자내성암호 교체 이야기에 묶여 있다는 점도 이 구간에서 확인해요. 두 회사의 2월 실적에서 성장 속도가 함께 느려지면, 둘은 서로 다른 두 베팅이 아니라 하나의 위험 덩어리라는 뜻이에요. 반대로 한쪽만 느려지면 그 회사만의 문제로 읽을 수 있어요. 이번 분기 바구니의 집중도를 가르는 시험이에요."
+      "text": "같은 구간에서 앞 장의 두 번째 반론도 시험대에 올라요. 팔로알토와 포티넷의 2월 실적에서 성장 속도가 함께 느려지면, 둘은 서로 다른 두 베팅이 아니라 하나의 위험 덩어리라는 뜻이에요. 반대로 한쪽만 느려지면 그 회사만의 문제로 읽을 수 있어요. 이번 분기 바구니의 집중도를 가르는 시험이에요."
     },
     {
       "type": "paragraph",
@@ -6290,190 +6576,178 @@
     },
     {
       "type": "data_table",
-      "caption": "같은 주에 팔로알토는 잠긴 계약을, 에어비앤비는 자기 재료 대 소비 둔화를 시험해요.",
+      "title": "2월 중순 같은 주의 두 시험",
       "columns": [
         "항목",
         "팔로알토(PANW)",
         "에어비앤비(ABNB)"
       ],
       "rows": [
-        {
-          "cells": [
-            "발표일",
-            "2027-02-16~2027-02-24",
-            "2027-02-17"
-          ],
-          "cite": [
-            7,
-            15
-          ]
-        },
-        {
-          "cells": [
-            "회사 가이던스",
-            "RPO $21.5B~$21.6B",
-            "4분기 매출 $3.22B~$3.28B"
-          ],
-          "cite": [
-            7,
-            15
-          ]
-        },
-        {
-          "cells": [
-            "2차 집계 컨센서스",
-            "—",
-            "2026년 4분기 $3.16B~$3.26B"
-          ],
-          "cite": [
-            17
-          ]
-        },
-        {
-          "cells": [
-            "확인선",
-            "RPO $21.7B 이상",
-            "매출 $3.40B 이상"
-          ],
-          "cite": [
-            7,
-            15
-          ]
-        },
-        {
-          "cells": [
-            "함께 볼 숫자",
-            "매출 $3.53B~$3.55B, NGS ARR $10.20B~$10.22B 가이던스",
-            "2027년 1분기 가이던스 증가율 vs 4분기 실제 증가율"
-          ],
-          "cite": [
-            7,
-            15
-          ]
-        }
+        [
+          "발표일",
+          "2027-02-16~2027-02-24",
+          "2027-02-17"
+        ],
+        [
+          "시험하는 논리",
+          "잠긴 계약 전환 속도",
+          "자기 재료 vs 소비 둔화"
+        ],
+        [
+          "회사 가이던스",
+          "RPO $21.5B~$21.6B",
+          "4분기 매출 $3.22B~$3.28B"
+        ],
+        [
+          "시장 기대",
+          "—",
+          "2026년 4분기 컨센서스 $3.16B~$3.26B"
+        ],
+        [
+          "우리 확인선",
+          "RPO $22.2B 이상",
+          "4분기 매출 $3.40B 이상"
+        ],
+        [
+          "함께 볼 것",
+          "유기적 성장률 공개 여부",
+          "2027년 1분기 가이던스 증가율"
+        ]
       ],
+      "cite": [
+        7,
+        15,
+        17
+      ],
+      "caption": "같은 주에 팔로알토는 잠긴 계약을, 에어비앤비는 금리와 무관한 자기 재료를 시험해요. 두 확인선 모두 회사 가이던스 상단을 평소보다 크게 넘어야 닿아요.",
+      "fallback_note": "2열 카드 그림 대신 표로 정리했어요.",
       "chapter_id": "ch_calendar"
     },
     {
       "type": "paragraph",
       "chapter_id": "ch_calendar",
-      "text": "바구니 밖 온도계도 2월과 3월에 하나씩 있어요. 콴타 서비스는 2/18 전후 실적과 2027년 가이던스를 내고, 3/3에는 인허가 개혁법의 90일 법정 기한이 돌아와요[23]. 백로그는 사상 최대지만 종가가 200일선 아래라 전력망 업종의 온도를 재는 데만 써요[24]. 지난 호에 200일선 회복 하나로 약세 판단을 거둔 것이 일렀던 만큼, 이번에는 추세가 먼저 살아나는지를 봐요."
+      "text": "바구니 밖 온도계도 2월과 3월에 하나씩 있어요. 퀀타 서비스는 2/18 전후 실적과 2027년 가이던스를 내고, 3/3에는 인허가 개혁법의 90일 법정 기한이 돌아와요[23]. 백로그(수주 잔고)는 사상 최대지만 종가가 200일선 아래라 전력망 업종의 온도를 재는 데만 써요[24]. 지난 호에 200일선 회복 하나로 약세 판단을 거둔 것이 일렀던 만큼, 이번에는 추세가 먼저 살아나는지를 봐요."
     },
     {
       "type": "paragraph",
       "chapter_id": "ch_calendar",
-      "text": "날짜만큼 중요한 것은 매주, 매일 움직이는 거시 변수예요. 신규 실업수당 청구는 193K로 아직 단단해요[6]. 둔화 갈래가 열리려면 240K 초과가 주간 발표 3회 연속으로 이어져야 해서, 매주 목요일 발표가 쌓여 가는 모양을 봐야 해요. 한 번 튀는 숫자로는 판단을 바꾸지 않아요."
+      "text": "날짜만큼 중요한 것은 매주, 매일 움직이는 거시 변수예요. 신규 실업수당 청구는 193K(12/05 기준)로 아직 단단해요[6]. 둔화 갈래가 열리려면 240K 초과가 주간 발표 3회 연속으로 이어져야 해서, 매주 목요일 발표가 쌓여 가는 모양을 봐야 해요. 한 번 튀는 숫자로는 판단을 바꾸지 않아요."
     },
     {
       "type": "paragraph",
       "chapter_id": "ch_calendar",
-      "text": "매일 봐야 할 선은 따로 있어요. 하이일드 채권과 중기 국채의 가격 비율(HYG/IEF, 신용 시장 체온계)이 0.8298로, 0.80까지 약 3.6%만 남았어요[6]. 모든 경계선 가운데 지금 가장 가까운 선이에요. 하이일드 가산금리는 3.76%로 한 달 새 46bp 넓어졌지만[5], 경계선까지 남은 거리로 보면 체온계 비율이 먼저 울릴 가능성이 커요."
+      "text": "매일 봐야 할 선은 따로 있어요. 하이일드 채권과 중기 국채의 가격 비율(HYG/IEF, 신용 시장 체온계)이 0.8298로, 0.80까지 약 3.6%만 남았어요[6]. 모든 경계선 가운데 지금 가장 가까운 선이에요. 하이일드 가산금리는 3.76%(12/10 기준)로 한 달 새 46bp 넓어졌지만[5], 경계선까지 남은 거리로 보면 체온계 비율이 먼저 울릴 가능성이 커요."
     },
     {
       "type": "paragraph",
       "chapter_id": "ch_calendar",
-      "text": "변동성 지수(VIX, 시장 공포 지수)는 23.25로 평시보다 높지만 아직 공포 구간과는 떨어져 있어요[6]. 2년물 금리는 4.74%로 3개월물보다 높아서[4], 시장은 고금리가 더 오래 가는 쪽을 가격에 담고 있어요. 금리가 한쪽으로 크게 움직이면 갈래 판단도 따라 움직이므로, 아래 표에서 변수별로 무엇이 바뀌는지 정리했어요."
+      "text": "변동성 지수(VIX, 시장 공포 지수)는 23.25로 평시보다 높지만 아직 공포 구간과는 떨어져 있어요[6]. 2년물 금리는 4.74%로 3개월물보다 높아서[4], 시장은 고금리가 더 오래 가는 쪽을 가격에 담고 있어요. 금리가 한쪽으로 크게 움직이면 갈래 판단도 따라 움직이므로, 변수별로 무엇이 바뀌는지는 아래 표에 모았어요."
     },
     {
       "type": "data_table",
-      "caption": "지금 가장 가까운 변수는 HYG/IEF 0.80이에요. 금리와 고용 선은 아직 이야기를 바꿀 자리에 오지 않았어요.",
+      "title": "변수 대응표",
       "columns": [
+        "구분",
         "사건",
         "현재값",
         "갈래 영향",
-        "바구니 영향"
+        "바구니 영향",
+        "출처"
       ],
       "rows": [
-        {
-          "id": "EV1",
-          "nearest": true,
-          "cells": [
-            "HYG/IEF 0.80 하향 이탈(5거래일)",
-            "0.8298",
-            "STRESS 켜짐, BASE 꺼짐(BASE_K_A4)",
-            "바구니 전체 재검토(BCR1과 함께 확인)"
-          ],
-          "cite": [
-            6
-          ]
-        },
-        {
-          "id": "EV2",
-          "cells": [
-            "하이일드 가산금리 4.75% 상향 돌파(3거래일)",
-            "3.76",
-            "STRESS 켜짐, BASE·SLOWDOWN 꺼짐",
-            "빚에 기대는 사슬 회피 전제 강화, 바구니 상대수익 동반 하락 위험"
-          ],
-          "cite": [
-            5
-          ]
-        },
-        {
-          "id": "EV3",
-          "cells": [
-            "신규 실업수당 청구 240K 초과(주간 발표 3회 연속) + 10년물 4.50% 하회(5거래일)",
-            "193",
-            "SLOWDOWN 켜짐, BASE 꺼짐",
-            "ABNB 먼저 내림(BCR3)"
-          ],
-          "cite": [
-            6,
-            25
-          ]
-        },
-        {
-          "id": "EV4",
-          "cells": [
-            "2년물 4.30% 하회 + 하이일드 가산금리 3.3% 하회(각 5거래일)",
-            "4.74",
-            "PIVOT 켜짐, BASE 꺼짐",
-            "자금이 낙폭 큰 반도체로 옮겨 갈 위험, 바구니 구성 재검토"
-          ],
-          "cite": [
-            4,
-            5
-          ]
-        },
-        {
-          "id": "EV5",
-          "cells": [
-            "2년물 4.95% 상회(5거래일) 또는 점도표 추가 상향",
-            "4.74",
-            "BASE 재확인, PIVOT 꺼짐",
-            "잠긴 계약·자기 현금 축 유지"
-          ],
-          "cite": [
-            4,
-            2
-          ]
-        },
-        {
-          "id": "EV6",
-          "cells": [
-            "PANW·FTNT 2월 실적에서 성장 동반 둔화",
-            "—",
-            "갈래 변화 없음",
-            "PQC 묶음을 하나의 위험으로 재평가(BCR2)"
-          ],
-          "cite": [
-            7,
-            11
-          ]
-        }
+        [
+          "EV1(가장 가까움)",
+          "HYG/IEF 0.80 하향 이탈(5거래일)",
+          "0.8298",
+          "STRESS 켜짐, BASE 꺼짐",
+          "바구니 전체 재검토(BCR1과 함께 확인)",
+          "[6]"
+        ],
+        [
+          "EV2",
+          "하이일드 가산금리 4.75% 상향 돌파(3거래일)",
+          "3.76%",
+          "STRESS 켜짐, BASE 꺼짐. SLOWDOWN은 켜져 있을 때만 내려와요",
+          "빚에 기대는 사슬 회피 전제 강화, 바구니 상대수익 동반 하락 위험",
+          "[5]"
+        ],
+        [
+          "EV3",
+          "신규 실업수당 청구 240K 초과(주간 발표 3회 연속) + 10년물 4.50% 하회(5거래일)",
+          "193K",
+          "SLOWDOWN 켜짐, BASE 꺼짐",
+          "ABNB 먼저 내림(BCR3)",
+          "[6]"
+        ],
+        [
+          "EV4",
+          "2년물 4.30% 하회 + 하이일드 가산금리 3.3% 하회(각 5거래일)",
+          "4.74%",
+          "PIVOT 켜짐, BASE 꺼짐",
+          "자금이 낙폭 큰 반도체로 옮겨 갈 위험, 바구니 구성 재검토",
+          "[4][5]"
+        ],
+        [
+          "EV5",
+          "2년물 4.95% 상회(5거래일) 또는 점도표 추가 상향",
+          "4.74%",
+          "BASE 재확인, PIVOT 꺼짐",
+          "잠긴 계약·자기 현금 축 유지",
+          "[2][4]"
+        ],
+        [
+          "EV6",
+          "PANW·FTNT 2월 실적에서 성장 동반 둔화",
+          "—",
+          "갈래 변화 없음",
+          "PQC 묶음을 하나의 위험으로 재평가(BCR2)",
+          "[7][11]"
+        ]
       ],
-      "chapter_id": "ch_calendar"
+      "row_cites": [
+        [
+          6
+        ],
+        [
+          5
+        ],
+        [
+          6
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          7,
+          11
+        ]
+      ],
+      "caption": "여섯 변수 가운데 지금 가장 가까운 건 HYG/IEF 0.80이에요. 금리와 고용 쪽 변수는 아직 문턱과 거리가 있어요.",
+      "chapter_id": "ch_calendar",
+      "row_facts": {
+        "0": "rel.HYG/IEF.close",
+        "1": "macro_regime_snapshot.items.hy_oas.value",
+        "2": "macro_regime_snapshot.items.us10y.pos_3m_pct",
+        "3": "macro_regime_snapshot.items.us02y.value",
+        "4": "macro_regime_snapshot.items.us02y.value",
+        "5": "fundamentals.PANW.fy_end_month"
+      }
     },
     {
       "type": "rule_line",
-      "kind": "activate",
       "playbook_id": "",
-      "ref_ids": [
+      "kind": "activate",
+      "text": "HYG/IEF가 0.80 아래에서 5거래일 연속 마감하면 신용 경색 갈래가 켜지고 기본 길은 내려와요. 이때 바구니 전체를 다시 봐요.",
+      "rule_ids": [
         "STRESS_T_A2",
         "BASE_K_A4",
         "EV1"
       ],
-      "text": "HYG/IEF가 0.80 아래에서 5거래일 연속 마감하면 신용 경색 갈래가 켜지고 기본 길은 내려와요. 이때 바구니 전체를 다시 봐요.",
       "cite": [
         6
       ],
@@ -6481,14 +6755,14 @@
     },
     {
       "type": "rule_line",
-      "kind": "activate",
       "playbook_id": "",
-      "ref_ids": [
+      "kind": "activate",
+      "text": "하이일드 가산금리가 4.75% 위에서 3거래일 연속 마감하면 신용 경색 갈래가 켜지고 기본 길은 내려와요. 둔화 갈래는 켜져 있을 때만 내려와요.",
+      "rule_ids": [
         "STRESS_T_A1",
         "BASE_K_A2",
         "EV2"
       ],
-      "text": "하이일드 가산금리가 4.75% 위에서 3거래일 연속 마감하면 신용 경색 갈래가 켜지고 기본 길과 둔화 갈래는 내려와요.",
       "cite": [
         5
       ],
@@ -6496,33 +6770,32 @@
     },
     {
       "type": "rule_line",
-      "kind": "activate",
       "playbook_id": "",
-      "ref_ids": [
+      "kind": "activate",
+      "text": "신규 실업수당 청구 240K 초과가 주간 발표 3회 연속 이어지고 10년물이 4.50% 아래에서 5거래일 연속 마감하면 둔화 갈래가 켜지고 기본 길은 내려와요. 이때 에어비앤비를 바구니에서 가장 먼저 내려요.",
+      "rule_ids": [
         "SLOW_T_A1",
         "SLOW_T_A2",
         "BASE_K_A3",
-        "EV3",
-        "BCR3"
+        "EV3"
       ],
-      "text": "신규 실업수당 청구 240K 초과가 주간 발표 3회 연속 이어지고 10년물이 4.50% 아래에서 5거래일 연속 마감하면 둔화 갈래가 켜지고 기본 길은 내려와요. 이때 에어비앤비를 바구니에서 가장 먼저 내려요.",
       "cite": [
-        6,
-        25
+        4,
+        6
       ],
       "chapter_id": "ch_calendar"
     },
     {
       "type": "rule_line",
-      "kind": "activate",
       "playbook_id": "",
-      "ref_ids": [
+      "kind": "activate",
+      "text": "2년물이 4.30% 아래, 하이일드 가산금리가 3.3% 아래에서 각각 5거래일 연속 마감하면 완화 전환 갈래가 켜지고 기본 길은 내려와요.",
+      "rule_ids": [
         "PIVOT_T_A1",
         "PIVOT_T_A2",
         "BASE_K_A1",
         "EV4"
       ],
-      "text": "2년물이 4.30% 아래, 하이일드 가산금리가 3.3% 아래에서 각각 5거래일 연속 마감하면 완화 전환 갈래가 켜지고 기본 길은 내려와요.",
       "cite": [
         4,
         5
@@ -6532,12 +6805,12 @@
     {
       "type": "paragraph",
       "chapter_id": "ch_calendar",
-      "text": "이 모든 조건의 만기는 3/31 하루로 같아요. 그날 네 갈래와 큰 예측 세 개가 한꺼번에 채점돼요. 그 전까지 우리가 할 일은 단순해요. 2월 실적에서는 계약과 현금이 숫자로 쌓이는지를 보고, 그 사이에는 매일 신용 체온계가 0.80에서 얼마나 떨어져 있는지를 봐요."
+      "text": "이 모든 조건의 만기는 3/31 하루로 같아요. 그날 네 갈래와 큰 예측 세 개가 한꺼번에 채점돼요. 그 전까지 지켜볼 것은 단순해요. 2월 실적에서는 계약과 현금이 숫자로 쌓이는지를 보고, 그 사이에는 매일 신용 체온계가 0.80에서 얼마나 떨어져 있는지를 봐요."
     },
     {
       "type": "paragraph",
       "chapter_id": "ch_calendar",
-      "text": "달력은 다음 분기 전망이 무엇부터 복기해야 하는지도 미리 정해 둬요. 2월 중순에 숫자가 우리 쪽으로 나오면 '잠긴 계약과 자기 현금' 이야기는 한 분기 더 이어져요. 반대로 나오면 그 실패가 다음 호 복기 장의 첫 줄이 돼요."
+      "text": "달력은 다음 분기 전망이 무엇부터 복기해야 하는지도 미리 정해 줘요. 2월 중순에 숫자가 우리 쪽으로 나오면 '잠긴 계약과 자기 현금' 이야기는 한 분기 더 이어져요. 반대로 나오면 그 실패가 다음 호 복기 장의 첫 줄이 돼요."
     }
   ],
   "visual_snapshot": {
@@ -26817,18 +27090,19 @@
     "macro_atlas": null
   },
   "usage_summary": {
-    "searches": 73,
-    "total_tokens": 5487789,
-    "cache_read": 741665,
+    "searches": 102,
+    "total_tokens": 6036445,
+    "cache_read": 792176,
     "by_model": {
-      "Opus": 5487789
+      "Opus": 6036445
     },
     "has_incomplete": true,
     "incomplete_stages": [
       "D1_missed8_research",
       "E1_ABNB_research",
-      "E1_AAPL_research"
+      "E1_AAPL_research",
+      "fix3_4q_guidance_search(fix3)"
     ],
-    "display_line": "이번 호를 쓰는 데 검색 73번 · 토큰 약 549만 (Opus 549만 / 캐시 읽기 74만 포함) · 일부 단계 기록 없음"
+    "display_line": "이번 호를 쓰는 데 검색 102번 · 토큰 약 604만 (Opus 604만 / 캐시 읽기 79만 포함) · 일부 단계 기록 없음"
   }
 }

@@ -2273,6 +2273,44 @@ def _v24_pack_dossier_structured(dossiers_by_tk: dict, tickers: list = None, max
     return "\n\n".join(parts)
 
 
+def _split_md_by_chapters(md_text: str) -> list:
+    """`<!-- chapter:id=..., ... -->` 주석 기준으로 마크다운을 [(ch_id, section_text)] 리스트로 분리해요."""
+    if not md_text or not md_text.strip():
+        return []
+    pat = re.compile(r"(?=<!--\s*chapter:id=([^\s,>]+))")
+    matches = list(pat.finditer(md_text))
+    if not matches:
+        return [("__all__", md_text)]
+    out = []
+    if matches[0].start() > 0 and md_text[:matches[0].start()].strip():
+        out.append(("__preamble__", md_text[:matches[0].start()].strip()))
+    for i, m in enumerate(matches):
+        ch_id = m.group(1).strip()
+        start = m.start()
+        end = matches[i + 1].start() if i + 1 < len(matches) else len(md_text)
+        out.append((ch_id, md_text[start:end].strip()))
+    return out
+
+
+def _splice_md_chapters(base_md: str, updated_sections: dict) -> str:
+    """기존 전체 마크다운(base_md)에서 updated_sections에 포함된 장만 교체하고 나머지 장은 바이트 그대로 유지해요."""
+    parts = _split_md_by_chapters(base_md)
+    if not parts:
+        return "\n\n".join(v.strip() for v in updated_sections.values() if v and v.strip())
+    seen = set()
+    out = []
+    for ch_id, body in parts:
+        if ch_id in updated_sections and updated_sections[ch_id].strip():
+            out.append(updated_sections[ch_id].strip())
+            seen.add(ch_id)
+        else:
+            out.append(body)
+    for ch_id, body in updated_sections.items():
+        if ch_id not in seen and body and body.strip():
+            out.append(body.strip())
+    return "\n\n".join(out) + "\n"
+
+
 def run_quarterly_v24_pipeline(
     quarter: str,
     timeout: int,
@@ -2287,6 +2325,8 @@ def run_quarterly_v24_pipeline(
     review_out_dir: str = None,
     fix_round: int = 0,
     revision: str = "v2-run3",
+    targeted_chapters: list = None,
+    full_f3: bool = False,
 ):
     """분기 전망 v2.4 전체 배선 오케스트레이터 (단계 A~I 중 D1~H 자동 연결 · 폴백 없음 · --resume 지원).
 
@@ -2314,7 +2354,7 @@ def run_quarterly_v24_pipeline(
     import quarterly_engine as qe
     import usage_tracker as ut
 
-    if int(fix_round or 0) > qa.MAX_G_PRIME_ROUNDS:
+    if int(fix_round or 0) > qa.MAX_G_PRIME_ROUNDS and not targeted_chapters:
         raise RuntimeError(
             f"G' 고침 횟수 상한({qa.MAX_G_PRIME_ROUNDS}회)을 초과했어요(요청: {fix_round}회) — "
             "더 돌리지 않고 남은 지적을 audit_open.md에 적어 검토 폴더로 내보내야 해요."
@@ -2631,7 +2671,20 @@ def run_quarterly_v24_pipeline(
         )
         f1_res = _run_json_step("F1", p_f1)
 
-    # F2: 산문 (Opus 저자들 분리 · 서로의 본문 차단)
+    # 3장 2: G' 고침 시 표적 장 자동 결정 (명시적 targeted_chapters 우선, 없으면 이전 G.json의 fix_chapters 사용)
+    prev_g = store.load_step("G") if store.has_step("G") else None
+    eff_target_chs = set(targeted_chapters or [])
+    if not eff_target_chs and fix_round >= 1 and isinstance(prev_g, dict) and prev_g.get("fix_chapters"):
+        eff_target_chs = {str(c).strip() for c in prev_g["fix_chapters"] if str(c).strip() and str(c).strip() != "header"}
+    need_full_f3 = bool(full_f3)
+    if not need_full_f3 and isinstance(prev_g, dict) and eff_target_chs:
+        # 감사 기준 1(장 사이 흐름)·4(전체 그림 구성) 지적이 있으면 전체 F3 통독
+        for iss in (prev_g.get("issues") or []):
+            if isinstance(iss, dict) and re.search(r"장\s*사이\s*흐름|전체\s*통독", str(iss.get("problem") or "")):
+                need_full_f3 = True
+                break
+
+    # F2: 산문 (Opus 저자들 분리 · 서로의 본문 차단 · 표적 고침 시 해당 장만 재실행)
     f2_parts = []
     if _want("F2") or any(s.startswith("F2_") for s in (steps_filter or [])):
         chapters = (f1_res or {}).get("chapters") or []
@@ -2647,12 +2700,14 @@ def run_quarterly_v24_pipeline(
         e3_for_f2 = _v24_pack_e3_structured(e3_res, include_citations=True)
         for ag in groups:
             step_id = f"F2_{ag}"
-            if not (_want("F2") or _want(step_id)):
-                md_p = os.path.join(store.base_dir, f"{step_id}.md")
+            my_chs = [c for c in chapters if str(c.get("author_group") or c.get("anchor") or c.get("id") or "main") == ag]
+            my_ch_ids = {str(c.get("id") or "") for c in my_chs}
+            md_p = os.path.join(store.base_dir, f"{step_id}.md")
+            is_targeted = (not eff_target_chs) or bool(my_ch_ids & eff_target_chs)
+            if (not (_want("F2") or _want(step_id))) or (eff_target_chs and (not is_targeted) and os.path.exists(md_p)):
                 if os.path.exists(md_p):
                     f2_parts.append(load_text(md_p))
                 continue
-            my_chs = [c for c in chapters if str(c.get("author_group") or c.get("anchor") or c.get("id") or "main") == ag]
             extra_ctx = []
             if "review" in ag or any(c.get("anchor") == "복기" for c in my_chs):
                 extra_ctx.append(f"=== [D1 복기 · 놓친 승자] ===\n{json.dumps(_v24_pack_d1_structured(d1_res, include_missed=True), ensure_ascii=False)}")
@@ -2706,53 +2761,135 @@ def run_quarterly_v24_pipeline(
     elif os.path.exists(os.path.join(store.base_dir, "F2_combined.md")):
         f2_combined = load_text(os.path.join(store.base_dir, "F2_combined.md"))
 
-    # F3: 편집장 (Opus 새 프로세스 · 전체 통독 · editor.md 로드 + Q19 기계 대조)
-    f3_md = load_text(os.path.join(store.base_dir, "F3.md")) if os.path.exists(os.path.join(store.base_dir, "F3.md")) else ""
+    # F3: 편집장 (Opus 새 프로세스 · 표적 고침 시 고친 장만 편집해 기존 F3.md에 병합 + Q19 기계 대조)
+    f3_path = os.path.join(store.base_dir, "F3.md")
+    f3_md = load_text(f3_path) if os.path.exists(f3_path) else ""
     if _want("F3"):
-        p_f3 = (
-            f"당신은 분기 전망 v2.4의 [F3 편집장(Opus)]입니다. 전체 산문을 통독해 흐름·연결·중복·용어만 다듬고, 5문장 넘는 긴 문단은 의미·숫자를 1개도 바꾸지 않고 3~4문장씩 두 문단으로 나누세요.\n"
-            f"중요: 도구(파일 읽기·검색·명령 실행 등)를 절대 호출하지 마세요. HTML 주석(`<!-- ... -->`)과 `[그림: ...]` 줄, 숫자 집합(연도·월 표기 예: `'2027년'`, `'2월'` 및 단위 포함!), 반론 핵심/출처, 정직한 단서 문단은 Q19가 자동 대조하므로 단 하나도 빼거나 바꾸지 말고(연결 문장을 고칠 때도 기존 `'2월'`·`'2027년'` 같은 숫자·월 토큰을 그대로 유지!) 다듬은 마크다운 전체만 출력하세요.\n\n"
-            f"=== [헌법] ===\n{constitution}\n\n=== [편집장 지침 (.agents/agents/editor.md)] ===\n{editor_rules}\n\n"
-            f"=== [집필 지침 · 분기 전망 v2.4 모드] ===\n{writer_q_rules}\n\n"
-            f"=== [F2 결합 산문] ===\n{f2_combined}\n"
-        )
-        f3_md = _run_md_step("F3", p_f3)
+        if eff_target_chs and (not need_full_f3) and f3_md.strip():
+            f2_sec_map = dict(_split_md_by_chapters(f2_combined))
+            target_blob = "\n\n".join(
+                f2_sec_map[cid] for cid, _ in _split_md_by_chapters(f2_combined)
+                if cid in eff_target_chs and cid in f2_sec_map
+            )
+            p_f3_t = (
+                f"당신은 분기 전망 v2.4의 [F3 표적 편집장(Opus)]입니다. 아래 고친 장({', '.join(sorted(eff_target_chs))})만 다듬으세요.\n"
+                f"중요: 도구 호출 금지. HTML 주석(`<!-- ... -->`)과 `[그림: ...]` 줄, 숫자 집합(연도·월 표기 예: `'2027년'`, `'2월'` 및 단위 포함!), 반론 핵심/출처, 정직한 단서 문단은 Q19가 자동 대조하므로 단 하나도 빼거나 바꾸지 말고 다듬은 해당 장들의 마크다운만 출력하세요.\n\n"
+                f"=== [헌법] ===\n{constitution}\n\n=== [편집장 지침 (.agents/agents/editor.md)] ===\n{editor_rules}\n\n"
+                f"=== [표적 수정 대상 장 산문] ===\n{target_blob}\n"
+            )
+            edited_sub = _run_md_step("F3_targeted", p_f3_t)
+            edited_map = dict(_split_md_by_chapters(edited_sub))
+            f3_md = _splice_md_chapters(f3_md, edited_map)
+            with open(f3_path, "w", encoding="utf-8") as f:
+                f.write(f3_md)
+        else:
+            p_f3 = (
+                f"당신은 분기 전망 v2.4의 [F3 편집장(Opus)]입니다. 전체 산문을 통독해 흐름·연결·중복·용어만 다듬고, 5문장 넘는 긴 문단은 의미·숫자를 1개도 바꾸지 않고 3~4문장씩 두 문단으로 나누세요.\n"
+                f"중요: 도구(파일 읽기·검색·명령 실행 등)를 절대 호출하지 마세요. HTML 주석(`<!-- ... -->`)과 `[그림: ...]` 줄, 숫자 집합(연도·월 표기 예: `'2027년'`, `'2월'` 및 단위 포함!), 반론 핵심/출처, 정직한 단서 문단은 Q19가 자동 대조하므로 단 하나도 빼거나 바꾸지 말고(연결 문장을 고칠 때도 기존 `'2월'`·`'2027년'` 같은 숫자·월 토큰을 그대로 유지!) 다듬은 마크다운 전체만 출력하세요.\n\n"
+                f"=== [헌법] ===\n{constitution}\n\n=== [편집장 지침 (.agents/agents/editor.md)] ===\n{editor_rules}\n\n"
+                f"=== [집필 지침 · 분기 전망 v2.4 모드] ===\n{writer_q_rules}\n\n"
+                f"=== [F2 결합 산문] ===\n{f2_combined}\n"
+            )
+            f3_md = _run_md_step("F3", p_f3)
         q19 = qa.check_f3_preservation(f2_combined, f3_md)
         store.save_step("Q19", q19)
         if not q19.get("passed"):
             raise RuntimeError(f"v2.4 F3 편집장 Q19 보존 검사 불합격: {q19.get('failures')}")
 
-    # F4: 그림 편집관 (Opus 새 프로세스 · figure_editor.md 로드 · 길이 자르기 0!)
+    # F4: 그림 편집관 (Opus 새 프로세스 · 표적 고침 시 해당 장만 갱신 + 19만 자 초과 시 장별 분할 · 3장 2·3)
+    F4_MAX_PROMPT_CHARS = 190000
     f4_res = store.load_step("F4") if store.has_step("F4") else None
     if _want("F4"):
         dis_tks_e3 = [str(t).upper() for t in ((e3_res or {}).get("dissection_targets") or []) if t]
         f4_ps_sub = {tk: ((ps_doc or {}).get("items") or {}).get(tk) for tk in dis_tks_e3 if ((ps_doc or {}).get("items") or {}).get(tk)}
         f4_wide_sub = {tk: _v24_select_keys(wide_by_tk_all.get(tk) or {}, ("ticker", "close", "ex_spy_3m", "ex_spy_1y", "ex_spy_2y", "vs_52w_high_pct", "reaction_verdict", "peer_group_label")) for tk in dis_tks_e3}
         f4_dossiers = _v24_pack_dossier_structured(dossiers_by_tk, tickers=dis_tks_e3, max_lines_per_doc=120)
-        p_f4 = (
-            f"당신은 분기 전망 v2.4의 [F4 그림 편집관(Opus)]입니다.\n"
-            f"중요: 도구(파일 읽기·검색·명령 실행 등)를 절대 호출하지 마세요. F3 산문의 모든 `[그림: ...]` 자리에 최적 부품과 입력 JSON을 매핑하고, 맞는 부품이 없으면 표로 대체하고 `figure_requests`에 남기세요.\n"
-            f"1턴 안에 설명 없이 오직 순수 JSON 객체({{\"figures\": [{{\"slot\": \"[그림: ...] 원문 그대로\", \"block\": {{...}}}}], \"figure_requests\": [...]}})만 출력하세요.\n"
-            f"필수 확인:\n"
-            f"- **도구 이름 전면 금지(I10):** `caption`·`note`·`title`·`fallback_note` 어느 칸에도 `'Python'`, `'파이썬'`, `'판정관'`, `'감사관'`, `'장부'`를 절대 쓰지 마세요! 내부 메타 키(`peer_reaction_source`, `trail_source` 등)도 넣지 마세요.\n"
-            f"- **전역 출처 정수 ID 필수(Q7·Q14):** `earnings_track.reports[].cite`와 `belief_vs_outcome.rows[].belief_cite`는 반드시 아래 `E3/D1 citations`의 **정수 번호 배열**(`[1]`, `[12]` 등)로 넣으세요!\n"
-            f"- **1Y·2Y·52주 고점 단일 출처(I3):** `horizon_chips`에는 반드시 아래 `[candidates_wide 공식 수치]`만 쓰세요.\n"
-            f"- 복기 장의 놓친 승자 표는 반드시 `type: \"missed_table\"` (rows 13개, D1 missed_winners 그대로 사용, 모든 행 cause·why_up·cite 채움)로 넣으세요(Q21).\n"
-            f"- `rel_bars`의 `window`는 반드시 `\"3m\"`만 쓰세요(Q8).\n"
-            f"- **공시 발췌 필수(Q10):** 각 해부 장({', '.join(dis_tks_e3)})마다 반드시 **`type: \"filing_excerpt\"` 블록을 1개 이상** 넣으세요(`data_table`로 대체 금지!) + 원리 그림 1 + `earnings_track`(reports 4분기 + peers 1~2곳). 유형과 무관한 `supply_map`/`cash_clock`은 넣지 마세요.\n"
-            f"- **종목 전용 `rule_line`:** 해부 장의 `rule_line`에는 그 종목의 실제 폐기선(종가 기준 지지선·50일선 등)을 `text`에 직접 적고 `playbook_id`는 비워 두세요(거시 갈래 `rule_line`은 깨지면 장에서만 `playbook_id` 지정).\n"
-            f"- 달력 장에는 아래 `E3.quarter_calendar`와 `E3.event_table` 원본 행을 빠짐없이 반영하세요(I9).\n"
-            f"- 깨지면 장에는 `rule_line` 블록(`playbook_id`, `kind`: `kill`|`activate`)을 포함하세요.\n\n"
-            f"=== [헌법] ===\n{constitution}\n\n=== [그림 편집관 지침 (.agents/agents/figure_editor.md)] ===\n{fig_editor_rules}\n\n"
-            f"=== [F3 최종 산문] ===\n{f3_md}\n\n"
-            f"=== [D1 복기 · 놓친 승자 13종 (전체 구조)] ===\n{json.dumps(_v24_pack_d1_structured(d1_res, include_missed=True), ensure_ascii=False)}\n\n"
-            f"=== [E3 확정 자료 (전체 구조 · quarter_calendar/event_table 포함)] ===\n{json.dumps(_v24_pack_e3_structured(e3_res, include_citations=True), ensure_ascii=False)}\n\n"
-            f"=== [candidates_wide 공식 수치 (단일 진실 원천)] ===\n{json.dumps(f4_wide_sub, ensure_ascii=False)}\n\n"
-            f"=== [해부 대상 10년 갈래 민감도] ===\n{json.dumps(f4_ps_sub, ensure_ascii=False)}\n\n"
-            f"=== [해부 대상 dossier ({', '.join(dis_tks_e3)})] ===\n{f4_dossiers}\n"
-            f"{('=== [감사/검사 수정 피드백] ===\n' + fix_feedback + '\n') if fix_feedback else ''}"
-        )
-        f4_res = _run_json_step("F4", p_f4)
+
+        def _build_f4_prompt(prose_chunk: str, include_d1: bool = True, chunk_tks: list = None) -> str:
+            tks_use = chunk_tks if chunk_tks is not None else dis_tks_e3
+            sub_doss = _v24_pack_dossier_structured(dossiers_by_tk, tickers=tks_use, max_lines_per_doc=120) if tks_use else ""
+            sub_wide = {tk: f4_wide_sub[tk] for tk in tks_use if tk in f4_wide_sub}
+            sub_ps = {tk: f4_ps_sub[tk] for tk in tks_use if tk in f4_ps_sub}
+            return (
+                f"당신은 분기 전망 v2.4의 [F4 그림 편집관(Opus)]입니다.\n"
+                f"중요: 도구(파일 읽기·검색·명령 실행 등)를 절대 호출하지 마세요. 아래 산문의 모든 `[그림: ...]` 자리에 최적 부품과 입력 JSON을 매핑하고, 맞는 부품이 없으면 표로 대체하고 `figure_requests`에 남기세요.\n"
+                f"1턴 안에 설명 없이 오직 순수 JSON 객체({{\"figures\": [{{\"slot\": \"[그림: ...] 원문 그대로\", \"block\": {{...}}}}], \"figure_requests\": [...]}})만 출력하세요.\n"
+                f"필수 확인:\n"
+                f"- **도구 이름 전면 금지(I10):** `caption`·`note`·`title`·`fallback_note` 어느 칸에도 `'Python'`, `'파이썬'`, `'판정관'`, `'감사관'`, `'장부'`를 절대 쓰지 마세요! 내부 메타 키(`peer_reaction_source`, `trail_source` 등)도 넣지 마세요.\n"
+                f"- **전역 출처 정수 ID 필수(Q7·Q14):** `earnings_track.reports[].cite`와 `belief_vs_outcome.rows[].belief_cite`는 반드시 아래 `E3/D1 citations`의 **정수 번호 배열**(`[1]`, `[12]` 등)로 넣으세요!\n"
+                f"- **1Y·2Y·52주 고점 단일 출처(I3):** `horizon_chips`에는 반드시 아래 `[candidates_wide 공식 수치]`만 쓰세요.\n"
+                f"- 복기 장의 놓친 승자 표는 반드시 `type: \"missed_table\"` (rows 13개, D1 missed_winners 그대로 사용, 모든 행 cause·why_up·cite 채움)로 넣으세요(Q21).\n"
+                f"- `rel_bars`의 `window`는 반드시 `\"3m\"`만 쓰세요(Q8).\n"
+                f"- **공시 발췌 필수(Q10):** 각 해부 장({', '.join(tks_use)})마다 반드시 **`type: \"filing_excerpt\"` 블록을 1개 이상** 넣으세요(`data_table`로 대체 금지!) + 원리 그림 1 + `earnings_track`(reports 4분기 + peers 1~2곳). 유형과 무관한 `supply_map`/`cash_clock`은 넣지 마세요.\n"
+                f"- **종목 전용 `rule_line`:** 해부 장의 `rule_line`에는 그 종목의 실제 폐기선(종가 기준 지지선·50일선 등)을 `text`에 직접 적고 `playbook_id`는 비워 두세요(거시 갈래 `rule_line`은 깨지면 장에서만 `playbook_id` 지정).\n"
+                f"- 달력 장에는 아래 `E3.quarter_calendar`와 `E3.event_table` 원본 행을 빠짐없이 반영하세요(I9).\n"
+                f"- 깨지면 장에는 `rule_line` 블록(`playbook_id`, `kind`: `kill`|`activate`)을 포함하세요.\n\n"
+                f"=== [헌법] ===\n{constitution}\n\n=== [그림 편집관 지침 (.agents/agents/figure_editor.md)] ===\n{fig_editor_rules}\n\n"
+                f"=== [대상 산문] ===\n{prose_chunk}\n\n"
+                + (f"=== [D1 복기 · 놓친 승자 13종 (전체 구조)] ===\n{json.dumps(_v24_pack_d1_structured(d1_res, include_missed=True), ensure_ascii=False)}\n\n" if include_d1 else "")
+                + f"=== [E3 확정 자료 (전체 구조 · quarter_calendar/event_table 포함)] ===\n{json.dumps(_v24_pack_e3_structured(e3_res, include_citations=True), ensure_ascii=False)}\n\n"
+                + (f"=== [candidates_wide 공식 수치 (단일 진실 원천)] ===\n{json.dumps(sub_wide, ensure_ascii=False)}\n\n" if sub_wide else "")
+                + (f"=== [해부 대상 10년 갈래 민감도] ===\n{json.dumps(sub_ps, ensure_ascii=False)}\n\n" if sub_ps else "")
+                + (f"=== [해부 대상 dossier ({', '.join(tks_use)})] ===\n{sub_doss}\n" if sub_doss else "")
+                + (f"=== [감사/검사 수정 피드백] ===\n{fix_feedback}\n" if fix_feedback else "")
+            )
+
+        if eff_target_chs and isinstance(f4_res, dict) and (f4_res.get("figures") or []):
+            # 표적 F4: 고친 장의 [그림: ...] 슬롯만 다시 생성하고 기존 F4.json과 병합
+            f3_secs = _split_md_by_chapters(f3_md)
+            target_md = "\n\n".join(body for cid, body in f3_secs if cid in eff_target_chs)
+            t_tks = [cid[len("ch_dissect_"):].upper() for cid in eff_target_chs if cid.startswith("ch_dissect_")]
+            p_f4_t = _build_f4_prompt(target_md, include_d1=("ch01_review" in eff_target_chs), chunk_tks=t_tks)
+            f4_patch = _run_json_step("F4_targeted", p_f4_t)
+            by_slot = {str(x.get("slot") or "").strip(): x for x in (f4_res.get("figures") or []) if isinstance(x, dict) and x.get("slot")}
+            for x in (f4_patch.get("figures") or []):
+                if isinstance(x, dict) and x.get("slot"):
+                    by_slot[str(x["slot"]).strip()] = x
+            # F3 최종 산문의 슬롯 순서대로 정렬 + 누락 방지
+            f3_slots = re.findall(r"\[그림:[^\]]+\]", f3_md)
+            merged_figs = []
+            used_slots = set()
+            for sl in f3_slots:
+                k_sl = sl.strip()
+                if k_sl in by_slot and k_sl not in used_slots:
+                    merged_figs.append(by_slot[k_sl])
+                    used_slots.add(k_sl)
+            for k_sl, v_fig in by_slot.items():
+                if k_sl not in used_slots:
+                    merged_figs.append(v_fig)
+            f4_res = {
+                "figures": merged_figs,
+                "figure_requests": list(f4_res.get("figure_requests") or []) + [
+                    fr for fr in (f4_patch.get("figure_requests") or [])
+                    if fr not in (f4_res.get("figure_requests") or [])
+                ],
+            }
+            store.save_step("F4", f4_res)
+        else:
+            p_f4 = _build_f4_prompt(f3_md, include_d1=True, chunk_tks=dis_tks_e3)
+            if len(p_f4) > F4_MAX_PROMPT_CHARS:
+                # 3장 3: F4 입력이 19만 자를 넘으면 장별 청크로 분할 실행 후 병합
+                f3_secs = _split_md_by_chapters(f3_md)
+                chunk_groups = [
+                    ("chunk1", [s for s in f3_secs if not s[0].startswith("ch_dissect_") and s[0] not in ("ch_break", "ch_rebut", "ch_calendar")]),
+                    ("chunk2", [s for s in f3_secs if s[0].startswith("ch_dissect_")]),
+                    ("chunk3", [s for s in f3_secs if s[0] in ("ch_break", "ch_rebut", "ch_calendar")]),
+                ]
+                all_figs, all_reqs = [], []
+                for cname, secs in chunk_groups:
+                    if not secs:
+                        continue
+                    c_md = "\n\n".join(b for _, b in secs)
+                    c_ids = {cid for cid, _ in secs}
+                    c_tks = [cid[len("ch_dissect_"):].upper() for cid in c_ids if cid.startswith("ch_dissect_")]
+                    cp = _build_f4_prompt(c_md, include_d1=("ch01_review" in c_ids), chunk_tks=c_tks)
+                    cres = _run_json_step(f"F4_{cname}", cp)
+                    all_figs.extend(cres.get("figures") or [])
+                    all_reqs.extend(cres.get("figure_requests") or [])
+                f4_res = {"figures": all_figs, "figure_requests": all_reqs}
+                store.save_step("F4", f4_res)
+            else:
+                f4_res = _run_json_step("F4", p_f4)
 
     # F5: 변환 (Python · quarterly_assemble + 전역 출처 매핑 + wide SSOT + visual_snapshot + check_quarterly Q1~Q22)
     assembled = load_json(output_path, None) if os.path.exists(output_path) else None
@@ -2849,8 +2986,10 @@ def run_quarterly_v24_pipeline(
             )
         except Exception as _e:
             print(f"  [경고] v2.4 visual_snapshot 빌드 생략: {_e}", flush=True)
-        # 2-1 F5 자동 정리 (premise_tags · fcf_def · 표 숫자 fact 경로 · 인용 문구/등급 · 확률 표 SSOT) → autofix_log.json
+        # 2-1 F5 자동 정리 (premise_tags · fcf_def · 표 숫자 fact 경로 · Q2 날짜 꼬리표 · 메타 · 인용 문구/등급 · 확률 표 SSOT) → autofix_log.json
         assembled, autofix_log_doc = qa.autofix_quarterly_report(assembled, q_facts=facts_doc)
+        if isinstance(usage_log, dict) and usage_log.get("summary"):
+            assembled["usage_summary"] = usage_log["summary"]
         save_json(os.path.join(store.base_dir, "autofix_log.json"), autofix_log_doc)
         save_json(output_path, assembled)
         fails_list, chk_meta = cq.run_quarterly_checks(
@@ -2861,6 +3000,7 @@ def run_quarterly_v24_pipeline(
             candidates_wide=wide_doc or None,
             f2_prose=f2_combined or None,
             f3_prose=f3_md or None,
+            d1_doc=d1_res or None,
             return_meta=True,
         )
         checks_doc = {
@@ -2941,6 +3081,8 @@ def main():
     parser.add_argument("--v23-pipeline", action="store_true", help="분기 전망 v2.3 8~9세션 분리 오케스트레이터 실행 (1b, 2a, 2b, 2c, 3a, 3b_<TICKER>, 3c, merge)")
     parser.add_argument("--v24-pipeline", action="store_true", help="분기 전망 v2.4 전체 배선 오케스트레이터 실행 (A, B, D1, D2, D3, E2, E3, F1, F2, F3, F4, F5, G, H · 폴백 없음)")
     parser.add_argument("--fix-round", type=int, default=0, help="G' 고침 회차 (최대 2회 상한)")
+    parser.add_argument("--targeted-chapters", type=str, default=None, help="표적 고침 대상 장 ID (쉼표 구분, 예: ch_dissect_PANW,ch_calendar)")
+    parser.add_argument("--full-f3", action="store_true", help="표적 고침에서도 F3 편집장을 전체 통독 모드로 실행")
     parser.add_argument("--state-root", type=str, default=None, help="v2.4 체크포인트 상태 폴더 루트")
     parser.add_argument("--review-out", type=str, default=None, help="H 검토 폴더 출력 경로")
     parser.add_argument("--revision", type=str, default="v2-run3", help="분기 보고서 revision 태그 (기본: v2-run3)")
@@ -2971,6 +3113,8 @@ def main():
                     review_out_dir=args.review_out,
                     fix_round=args.fix_round,
                     revision=args.revision,
+                    targeted_chapters=[s.strip() for s in args.targeted_chapters.split(",") if s.strip()] if args.targeted_chapters else None,
+                    full_f3=args.full_f3,
                 )
             elif args.v23_pipeline:
                 run_quarterly_v23_pipeline(

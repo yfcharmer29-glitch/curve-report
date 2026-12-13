@@ -392,6 +392,8 @@ def normalize_global_citations(
         if "vertexaisearch.cloud.google.com" in url:
             url = ""
         sig = f"{src.lower()[:32]}|{date}|{title.lower()[:32]}"
+        if src == "종가·상대수익 공식 집계" and raw_key:
+            sig = f"{sig}|id={raw_key}"
         if sig in sig_to_gid and (src or title):
             gid = sig_to_gid[sig]
         else:
@@ -605,6 +607,8 @@ def normalize_global_citations(
             out_ids.append(ticker_cites[hint_tk.upper()][0])
         return list(dict.fromkeys(out_ids))
 
+    ch01_already_norm = bool((doc.get("meta") or {}).get("_ch01_cites_normalized"))
+
     def _rewrite_tags_in_text(text: str, ch_id: str, is_review_ch: bool = False) -> str:
         if not isinstance(text, str) or "[" not in text:
             return text
@@ -615,6 +619,8 @@ def normalize_global_citations(
                 return f"[{lmap[tok]}]"
             if tok in d1_key_to_gid and (not tok.isdigit()):
                 return f"[{d1_key_to_gid[tok]}]"
+            if is_review_ch and (not ch01_already_norm) and tok.isdigit() and int(tok) in d1_num_to_gid:
+                return f"[{d1_num_to_gid[int(tok)]}]"
             if tok in key_to_gid:
                 return f"[{key_to_gid[tok]}]"
             return m.group(0)
@@ -646,15 +652,37 @@ def normalize_global_citations(
                     for rk in ("review", "lens", "quarter_view_note"):
                         if isinstance(r.get(rk), str):
                             r[rk] = _rewrite_tags_in_text(r[rk], cur_ch, is_review_ch=is_rev)
+        elif bt == "quarter_strip":
+            use_d1_qs = is_rev and (not ch01_already_norm)
+            if b.get("cite") is not None:
+                cids = _resolve_cite_ref(b.get("cite"), cur_ch, use_d1_map=use_d1_qs, preserve_empty=True)
+                if cids:
+                    b["cite"] = cids
+            for qit in (b.get("quarters") or []):
+                if not isinstance(qit, dict):
+                    continue
+                if qit.get("cite") is not None:
+                    cids = _resolve_cite_ref(qit.get("cite"), cur_ch, use_d1_map=use_d1_qs, preserve_empty=True)
+                    if cids:
+                        qit["cite"] = cids
+                for qk_txt in ("event", "note", "summary", "headline", "label"):
+                    if isinstance(qit.get(qk_txt), str) and "[" in qit[qk_txt]:
+                        qit[qk_txt] = _rewrite_tags_in_text(qit[qk_txt], cur_ch, is_review_ch=is_rev)
+                for m_it in (qit.get("metrics") or []):
+                    if isinstance(m_it, dict) and m_it.get("cite") is not None:
+                        cids = _resolve_cite_ref(m_it.get("cite"), cur_ch, use_d1_map=use_d1_qs, preserve_empty=True)
+                        if cids:
+                            m_it["cite"] = cids
         elif bt == "belief_vs_outcome":
+            use_d1_bvo = not ch01_already_norm
             for r in (b.get("rows") or []):
                 if isinstance(r, dict):
                     if r.get("belief_cite") is not None:
-                        cids = _resolve_cite_ref(r.get("belief_cite"), cur_ch, use_d1_map=True)
+                        cids = _resolve_cite_ref(r.get("belief_cite"), cur_ch, use_d1_map=use_d1_bvo)
                         if cids:
                             r["belief_cite"] = cids
                     if r.get("outcome_cite") is not None:
-                        ocids = _resolve_cite_ref(r.get("outcome_cite"), cur_ch, use_d1_map=True)
+                        ocids = _resolve_cite_ref(r.get("outcome_cite"), cur_ch, use_d1_map=use_d1_bvo)
                         if ocids:
                             r["outcome_cite"] = ocids
                     if r.get("q") and not r.get("outcome_fact") and not r.get("outcome_cite"):
@@ -678,26 +706,53 @@ def normalize_global_citations(
                             "MOD": ("MOD", "MODINE", "MODEXUS"),
                             "SMMT": ("SMMT", "SUMMIT"),
                             "RBLX": ("RBLX", "ROBLOX"),
+                            "S": ("SENTINELONE", "SENTINEL ONE"),
+                            "NTSK": ("NTSK", "NETSKOPE"),
+                            "INSM": ("INSM", "INSMED"),
+                            "CHTR": ("CHTR", "CHARTER"),
+                            "AXON": ("AXON",),
+                            "ANT": ("ANTHROPIC", "NASDAQ-100"),
+                            "META": ("META",),
+                            "SPCX": ("SPCX", "SPACEX", "SPACE EXPLORATION"),
                         }.get(row_tk, (row_tk,))
-                        return any(al in blob for al in aliases)
+                        return any(re.search(rf"(?<![A-Z0-9]){re.escape(al)}(?![A-Z0-9])", blob) for al in aliases)
                     if isinstance(raw_c, list) and len(raw_c) > 0:
                         already_matched = all(_cite_already_matches_row_tk(x) for x in raw_c if isinstance(x, int)) and any(isinstance(x, int) for x in raw_c)
-                        cids = _resolve_cite_ref(raw_c, cur_ch, use_d1_map=(not already_matched), preserve_empty=True)
+                        cids = _resolve_cite_ref(raw_c, cur_ch, use_d1_map=((not already_matched) and (not ch01_already_norm)), preserve_empty=True)
                         if cids:
                             r["cite"] = cids
                     elif isinstance(raw_c, (int, str)) and str(raw_c).strip():
                         already_matched = isinstance(raw_c, int) and _cite_already_matches_row_tk(raw_c)
-                        cids = _resolve_cite_ref(raw_c, cur_ch, use_d1_map=(not already_matched), preserve_empty=True)
+                        cids = _resolve_cite_ref(raw_c, cur_ch, use_d1_map=((not already_matched) and (not ch01_already_norm)), preserve_empty=True)
                         if cids:
                             r["cite"] = cids
+                    # segments[] (예: INSM 실적/인수 구간, MOD 분할/인수 구간) 내부 cite와 텍스트도 동일 대응표로 매핑
+                    for seg in (r.get("segments") or []):
+                        if not isinstance(seg, dict):
+                            continue
+                        for sk in ("segment", "cause", "why_up", "note"):
+                            if isinstance(seg.get(sk), str) and "[" in seg[sk]:
+                                seg[sk] = _rewrite_tags_in_text(seg[sk], cur_ch, is_review_ch=True)
+                        seg_c = seg.get("cite")
+                        if isinstance(seg_c, list) and len(seg_c) > 0:
+                            seg_matched = all(_cite_already_matches_row_tk(x) for x in seg_c if isinstance(x, int)) and any(isinstance(x, int) for x in seg_c)
+                            scids = _resolve_cite_ref(seg_c, cur_ch, use_d1_map=((not seg_matched) and (not ch01_already_norm)), preserve_empty=True)
+                            if scids:
+                                seg["cite"] = scids
+                        elif isinstance(seg_c, (int, str)) and str(seg_c).strip():
+                            seg_matched = isinstance(seg_c, int) and _cite_already_matches_row_tk(seg_c)
+                            scids = _resolve_cite_ref(seg_c, cur_ch, use_d1_map=((not seg_matched) and (not ch01_already_norm)), preserve_empty=True)
+                            if scids:
+                                seg["cite"] = scids
         elif bt == "filing_excerpt":
             if b.get("cite") is not None:
-                cids = _resolve_cite_ref(b.get("cite"), cur_ch, hint_tk=dtk, use_d1_map=is_rev)
+                cids = _resolve_cite_ref(b.get("cite"), cur_ch, hint_tk=dtk, use_d1_map=(is_rev and not ch01_already_norm))
                 if cids:
                     b["cite"] = cids
         elif bt == "data_table":
+            use_d1_dt = is_rev and (not ch01_already_norm)
             if b.get("cite") is not None:
-                cids = _resolve_cite_ref(b.get("cite"), cur_ch, hint_tk=dtk, use_d1_map=is_rev, preserve_empty=True)
+                cids = _resolve_cite_ref(b.get("cite"), cur_ch, hint_tk=dtk, use_d1_map=use_d1_dt, preserve_empty=True)
                 if cids:
                     b["cite"] = cids
             for row in (b.get("rows") or []):
@@ -705,6 +760,15 @@ def normalize_global_citations(
                     for ci, cell in enumerate(row):
                         if isinstance(cell, str) and "[" in cell:
                             row[ci] = _rewrite_tags_in_text(cell, cur_ch, is_review_ch=is_rev)
+                elif isinstance(row, dict):
+                    if row.get("cite") is not None:
+                        rcids = _resolve_cite_ref(row.get("cite"), cur_ch, hint_tk=dtk, use_d1_map=use_d1_dt, preserve_empty=True)
+                        if rcids:
+                            row["cite"] = rcids
+                    if isinstance(row.get("cells"), list):
+                        for ci, cell in enumerate(row["cells"]):
+                            if isinstance(cell, str) and "[" in cell:
+                                row["cells"][ci] = _rewrite_tags_in_text(cell, cur_ch, is_review_ch=is_rev)
 
     # 4) review_4q 최상위 메타 및 header / dissections / playbooks / big_predictions 내 문자열 인용 태그도 통일
     for top_k in ("header", "playbooks", "dissections", "big_predictions"):
@@ -739,6 +803,10 @@ def normalize_global_citations(
 
     doc["story_blocks"] = cleaned_blocks
     doc["citations"] = citations
+    if d1_num_to_gid:
+        meta_obj = doc.setdefault("meta", {})
+        meta_obj["_ch01_cites_normalized"] = True
+        meta_obj["_d1_cite_map"] = {str(k): v for k, v in sorted(d1_num_to_gid.items())}
     return doc
 
 
@@ -1319,6 +1387,12 @@ def autofix_quarterly_report(doc: dict, q_facts: dict = None) -> tuple:
                         "reason": f"threshold_gauge {sym} 비어 있는 current 값을 visual_snapshot({it['current']})으로 보충",
                     })
 
+    # 5) 2026-12-14 fix3 1장 1·3 & 3장 4: 하루 늦은 FRED/지표 날짜 꼬리표 자동 보강(Q2),
+    #    독립 해부 heading dissection_kind 동기화, rule_line ref_ids 보충
+    _autofix_q2_stale_date_tags(doc, q_facts=q_facts, entries=entries)
+    _autofix_heading_dissection_kind(doc, entries=entries)
+    _autofix_rule_line_ref_ids(doc, entries=entries)
+
     sanitize_citations_and_tiers(doc, entries=entries)
     sync_playbook_probabilities_ssot(doc, entries=entries)
 
@@ -1332,6 +1406,281 @@ def autofix_quarterly_report(doc: dict, q_facts: dict = None) -> tuple:
         "entries": entries,
     }
     return doc, autofix_log
+
+
+def _autofix_q2_stale_date_tags(doc: dict, q_facts: dict = None, entries: list = None):
+    """Q2 자동 꼬리표(1장 1 · 3장 4 기본 켜짐):
+    facts의 macro_regime_snapshot(또는 doc 스냅샷)에서 하루 늦게 들어오는 FRED/지표 값(as_of_date < equity_asof)이
+    본문/머리/플레이북/개요 문장에 날짜 꼬리표 없이 등장하면, facts의 실제 as_of_date에서만 가져온 '(MM/DD 기준)' 꼬리표를 붙여요."""
+    try:
+        import check_report as _cr
+    except Exception:
+        try:
+            from scripts import check_report as _cr
+        except Exception:
+            _cr = None
+
+    snap = doc.get("macro_regime_snapshot") or {}
+    f_snap = (q_facts or {}).get("macro_regime_snapshot") or {}
+    equity_asof = f_snap.get("equity_asof") or snap.get("equity_asof") or (q_facts or {}).get("market_date") or ""
+    src_items = f_snap.get("items") or snap.get("items") or []
+    if not src_items:
+        return
+
+    terms_p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "check_terms.json")
+    terms = {}
+    if os.path.exists(terms_p):
+        try:
+            terms = json.load(open(terms_p, "r", encoding="utf-8"))
+        except Exception:
+            terms = {}
+    words = terms.get("macro_item_words") or {
+        "hy_oas": ["하이일드", "HY OAS", "가산금리", "신용 스프레드", "BAMLH0A0HYM2"],
+        "icsa": ["실업수당", "신규 실업", "ICSA", "실업 청구"],
+        "us02y": ["2년물", "DGS2"],
+        "us10y": ["10년물", "DGS10"],
+        "us3m": ["3개월물", "DGS3MO"],
+        "fed_gap": ["fed_gap", "연준 경로 간극", "피벗 격차"],
+    }
+    stale_tags = terms.get("stale_tags") or ["전일", "전거래일", "기준", "확정치", "지연"]
+    sent_split = _cr.SENT_SPLIT if _cr else re.compile(r"(?<=[.!?。])\s+|\n+")
+
+    stale_specs = []
+    for it in src_items:
+        if not isinstance(it, dict) or it.get("value") is None:
+            continue
+        asof = str(it.get("as_of_date") or it.get("asof") or "").strip()
+        if not asof or len(asof) < 10:
+            continue
+        is_stale = bool(it.get("is_stale")) or (bool(equity_asof) and asof < equity_asof)
+        if not is_stale:
+            continue
+        iid = str(it.get("id") or "")
+        v = float(it["value"])
+        mm, dd = int(asof[5:7]), int(asof[8:10])
+        tag_str = f"({mm:02d}/{dd:02d} 기준)"
+        pats = []
+        if _cr:
+            pats.append(_cr.num_pattern(v, 2))
+            if iid == "hy_oas":
+                pats.append(re.compile(r"(?<![\d])" + str(int(round(v * 100))) + r"\s*bp"))
+            if iid == "icsa":
+                pats.append(_cr.num_pattern(v, 1))
+                pats.append(_cr.num_pattern(v, 0))
+        else:
+            pats.append(re.compile(rf"(?<![\d.]){re.escape(f'{v:.2f}')}(?![\d.])"))
+            if iid == "icsa":
+                pats.append(re.compile(rf"(?<![\d.]){int(round(v))}(?![\d.])"))
+        # 값 + 단위까지 매칭하는 치환 패턴(꼬리표를 숫자 바로 뒤에 자연스럽게 삽입)
+        if iid == "icsa":
+            rep_pat = re.compile(rf"((?<![\d.]){int(round(v))}(?:\.0+)?\s*[Kk만건명]?)")
+        elif iid == "hy_oas":
+            rep_pat = re.compile(rf"((?<![\d.]){re.escape(f'{v:.2f}')}\s*%?|(?<![\d]){int(round(v * 100))}\s*bp)")
+        else:
+            rep_pat = re.compile(rf"((?<![\d.]){re.escape(f'{v:.2f}')}\s*(?:%p|%|bp)?)")
+        stale_specs.append((iid, it.get("name") or iid, asof, f"{mm}/{dd}", f"{mm:02d}/{dd:02d}", tag_str, pats, rep_pat, words.get(iid) or []))
+
+    if not stale_specs:
+        return
+
+    def _patch_text(txt: str, field_path: str) -> str:
+        if not isinstance(txt, str) or not txt.strip():
+            return txt
+        parts = re.split(r"((?<=[.!?。])\s+|\n+)", txt)
+        changed_any = False
+        for pi in range(0, len(parts), 2):
+            s = parts[pi]
+            if not s or not s.strip():
+                continue
+            orig_s = s
+            for iid, nm, asof, md1, md2, tag_str, pats, rep_pat, kws in stale_specs:
+                if not any(p.search(s) for p in pats):
+                    continue
+                if kws and not any(w in s for w in kws):
+                    continue
+                tagged = any(t in s for t in stale_tags) or (asof in s) or (md1 in s) or (md2 in s)
+                if tagged:
+                    continue
+                m = rep_pat.search(s)
+                if m:
+                    s = s[:m.end()] + tag_str + s[m.end():]
+            if s != orig_s:
+                parts[pi] = s
+                changed_any = True
+                if entries is not None:
+                    entries.append({
+                        "category": "q2_stale_date_tag",
+                        "field": field_path,
+                        "before": orig_s[:140],
+                        "after": s[:160],
+                        "reason": "하루 늦은 FRED/지표 값에 facts as_of_date 기준 날짜 꼬리표 자동 부착(Q2)",
+                    })
+        return "".join(parts) if changed_any else txt
+
+    # Q2가 검사하는 주요 텍스트 경로 전체 순회
+    hdr = doc.get("header")
+    if isinstance(hdr, dict):
+        for k in ("headline", "summary", "probability_reason"):
+            if isinstance(hdr.get(k), str):
+                hdr[k] = _patch_text(hdr[k], f"header.{k}")
+        ap = hdr.get("active_premise")
+        if isinstance(ap, dict):
+            for k in ("thesis_summary", "headline", "text", "note"):
+                if isinstance(ap.get(k), str):
+                    ap[k] = _patch_text(ap[k], f"header.active_premise.{k}")
+        for mi, m in enumerate(hdr.get("macro_strip") or []):
+            if isinstance(m, dict) and isinstance(m.get("text"), str):
+                m["text"] = _patch_text(m["text"], f"header.macro_strip[{mi}].text")
+
+    for pi, pb in enumerate(doc.get("playbooks") or []):
+        if not isinstance(pb, dict):
+            continue
+        if isinstance(pb.get("one_liner"), str):
+            pb["one_liner"] = _patch_text(pb["one_liner"], f"playbooks[{pi}].one_liner")
+        mp = pb.get("macro_premise")
+        if isinstance(mp, dict) and isinstance(mp.get("text"), str):
+            mp["text"] = _patch_text(mp["text"], f"playbooks[{pi}].macro_premise.text")
+
+    outl = doc.get("outline")
+    if isinstance(outl, dict):
+        for ci, ch in enumerate(outl.get("chapters") or []):
+            if isinstance(ch, dict):
+                for k in ("claim", "summary", "title"):
+                    if isinstance(ch.get(k), str):
+                        ch[k] = _patch_text(ch[k], f"outline.chapters[{ci}].{k}")
+
+    for bi, b in enumerate(doc.get("story_blocks") or []):
+        if not isinstance(b, dict):
+            continue
+        for k in ("text", "caption", "note", "summary", "takeaway", "counter_evidence", "rebuttal", "break_trigger"):
+            if isinstance(b.get(k), str):
+                b[k] = _patch_text(b[k], f"story_blocks[{bi}].{k}")
+
+
+def _autofix_heading_dissection_kind(doc: dict, entries: list = None):
+    """독립 해부(independent_dissections / dissections[kind='independent']) 종목의 heading 블록에
+    dissection_kind='independent'를 일관되게 맞춰요(1장 3)."""
+    indep_tks = {
+        str(ind.get("ticker") or "").upper()
+        for ind in (doc.get("independent_dissections") or [])
+        if isinstance(ind, dict) and ind.get("ticker")
+    }
+    for d in (doc.get("dissections") or []):
+        if isinstance(d, dict) and str(d.get("kind") or "").lower() == "independent" and d.get("ticker"):
+            indep_tks.add(str(d["ticker"]).upper())
+    if not indep_tks:
+        return
+    for bi, b in enumerate(doc.get("story_blocks") or []):
+        if not isinstance(b, dict) or b.get("type") != "heading":
+            continue
+        htk = str(b.get("dissection_ticker") or b.get("ticker") or "").upper()
+        if not htk:
+            bid = str(b.get("id") or "")
+            if bid.startswith("ch_dissect_"):
+                htk = bid[len("ch_dissect_"):].upper()
+        if htk and htk in indep_tks and b.get("dissection_kind") != "independent":
+            old_v = b.get("dissection_kind")
+            b["dissection_kind"] = "independent"
+            if entries is not None:
+                entries.append({
+                    "category": "heading_dissection_kind",
+                    "field": f"story_blocks[{bi}].dissection_kind",
+                    "before": old_v,
+                    "after": "independent",
+                    "reason": f"독립 해부 종목 {htk} heading의 dissection_kind를 'independent'로 동기화",
+                })
+
+
+def _autofix_rule_line_ref_ids(doc: dict, entries: list = None):
+    """rule_line의 ref_ids가 본문이 나열한 같은 갈래·같은 섹션(kill/activate/milestone) 조건 ID를
+    모두 담도록 자동 보충해요(1장 3)."""
+    conds_by_prefix = {}
+    all_conds = []
+    for pb in (doc.get("playbooks") or []):
+        if not isinstance(pb, dict):
+            continue
+        pid = str(pb.get("id") or "").upper()
+        for sec_k, code in (("kill_switch", "K"), ("activation_trigger", "T"), ("milestones", "M")):
+            sec = pb.get(sec_k) or {}
+            if not isinstance(sec, dict):
+                continue
+            prefix = f"{pid}_{code}_"
+            for grp in ("price", "auto", "event"):
+                for c in (sec.get(grp) or []):
+                    if not isinstance(c, dict) or not c.get("id"):
+                        continue
+                    cid = str(c["id"])
+                    conds_by_prefix.setdefault(prefix, []).append((cid, grp, c))
+                    all_conds.append((cid, prefix, grp, c))
+
+    def _cond_mentioned(txt: str, grp: str, c: dict) -> bool:
+        if grp in ("price", "auto"):
+            lv = c.get("level")
+            tgt = str(c.get("target") or "").upper()
+            if lv is None:
+                return False
+            lv_f = float(lv)
+            lv_strs = {f"{lv_f:g}", f"{lv_f:.2f}", f"{lv_f:.1f}"}
+            if abs(lv_f - round(lv_f)) < 1e-6:
+                lv_strs.add(str(int(round(lv_f))))
+            if not any(ls in txt for ls in lv_strs):
+                return False
+            tgt_kws = {
+                "BAMLH0A0HYM2": ("하이일드", "HY", "가산금리"),
+                "HYG/IEF": ("HYG/IEF", "하이일드/국채", "체온계"),
+                "VIX": ("VIX", "변동성"),
+                "^VIX": ("VIX", "변동성"),
+                "DGS2": ("2년물", "US02Y", "DGS2"),
+                "US02Y": ("2년물", "US02Y", "DGS2"),
+                "DGS10": ("10년물", "US10Y", "DGS10"),
+                "US10Y": ("10년물", "US10Y", "DGS10"),
+                "ICSA": ("실업수당", "ICSA", "신규 실업"),
+                "UNRATE": ("실업률", "UNRATE"),
+                "SMH": ("SMH", "반도체"),
+            }.get(tgt, (tgt,))
+            return any(kw in txt for kw in tgt_kws)
+        else:
+            what = str(c.get("what") or "").strip()
+            if not what:
+                return False
+            tokens = [w for w in re.findall(r"[A-Z0-9가-힣]{2,}", what) if w not in ("발표", "확인", "연속", "이상", "이하", "기준")]
+            return sum(1 for w in tokens[:6] if w in txt) >= 2
+
+    for bi, b in enumerate(doc.get("story_blocks") or []):
+        if not isinstance(b, dict) or b.get("type") != "rule_line":
+            continue
+        txt = str(b.get("text") or "")
+        if not txt:
+            continue
+        raw_refs = b.get("ref_ids")
+        refs = list(raw_refs) if isinstance(raw_refs, list) else []
+        if not refs:
+            continue
+        # 이미 담긴 ref_ids의 prefix(예: BASE_K_) 계열 조건 중 본문에 나열된 것을 모두 추가
+        prefixes = set()
+        for r in refs:
+            m_p = re.match(r"^([A-Z]+_[KTM]_)", str(r))
+            if m_p:
+                prefixes.add(m_p.group(1))
+        if not prefixes:
+            continue
+        added = []
+        for pfx in sorted(prefixes):
+            for cid, grp, c in conds_by_prefix.get(pfx, []):
+                if cid not in refs and _cond_mentioned(txt, grp, c):
+                    refs.append(cid)
+                    added.append(cid)
+        if added:
+            old_refs = list(raw_refs)
+            b["ref_ids"] = refs
+            if entries is not None:
+                entries.append({
+                    "category": "rule_line_ref_ids",
+                    "field": f"story_blocks[{bi}].ref_ids",
+                    "before": old_refs,
+                    "after": refs,
+                    "reason": f"rule_line 본문이 나열한 조건 ID({', '.join(added)})를 ref_ids에 보충",
+                })
 
 
 def sync_candidates_wide_ssot(doc: dict, wide_doc: dict = None, ps_doc: dict = None) -> dict:
@@ -1377,7 +1726,11 @@ def sync_candidates_wide_ssot(doc: dict, wide_doc: dict = None, ps_doc: dict = N
         if not isinstance(b, dict):
             continue
         if b.get("type") == "heading":
-            htk = str(b.get("dissection_ticker") or "").upper()
+            htk = str(b.get("dissection_ticker") or b.get("ticker") or "").upper()
+            if not htk:
+                bid = str(b.get("id") or "")
+                if bid.startswith("ch_dissect_"):
+                    htk = bid[len("ch_dissect_"):].upper()
             if htk and htk in indep_tks:
                 b["dissection_kind"] = "independent"
             continue

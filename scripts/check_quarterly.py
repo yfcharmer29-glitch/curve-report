@@ -1181,6 +1181,248 @@ def check_q13(q_doc):
     return fails
 
 
+def _norm_cite_title(s: str) -> str:
+    return re.sub(r"\s+", " ", str(s or "")).strip().lower()
+
+
+def _detect_d1_cites_window(q_doc: dict, d1_doc: dict = None):
+    """D1 출처 목록과 최종 citations 내 매핑(d1_num -> gid, valid_d1_gids, gid -> d1_orig)을 구해요."""
+    cits = q_doc.get("citations") or []
+    cite_by_id = {c.get("id"): c for c in cits if isinstance(c, dict) and isinstance(c.get("id"), int)}
+    d1_num_to_gid = {}
+    gid_to_d1_orig = {}
+
+    if isinstance(d1_doc, dict) and (d1_doc.get("citations") or []):
+        d1_cits = [c for c in (d1_doc.get("citations") or []) if isinstance(c, dict)]
+        for idx, dc in enumerate(d1_cits, start=1):
+            dc_id = str(dc.get("id") or f"c{idx}").strip()
+            k_num = int(dc_id[1:]) if dc_id.lower().startswith("c") and dc_id[1:].isdigit() else idx
+            dt_s = str(dc.get("date") or "")[:10]
+            t_s = _norm_cite_title(dc.get("title") or dc.get("source") or "")
+            s_s = _norm_cite_title(dc.get("source") or "")
+            matched_gid = None
+            for cid, fc in cite_by_id.items():
+                f_dt = str(fc.get("date") or "")[:10]
+                f_t = _norm_cite_title(fc.get("title") or fc.get("source") or "")
+                f_s = _norm_cite_title(fc.get("source") or "")
+                if dt_s and f_dt == dt_s and ((t_s and (t_s[:28] in f_t or f_t[:28] in t_s)) or (s_s and s_s == f_s and t_s[:16] == f_t[:16])):
+                    matched_gid = cid
+                    break
+            if matched_gid is not None:
+                d1_num_to_gid[k_num] = matched_gid
+                gid_to_d1_orig[matched_gid] = dc
+    else:
+        meta_map = (q_doc.get("meta") or {}).get("_d1_cite_map")
+        if isinstance(meta_map, dict) and meta_map:
+            for k, v in meta_map.items():
+                if str(k).isdigit() and isinstance(v, int):
+                    d1_num_to_gid[int(k)] = v
+        else:
+            offset = None
+            for cid in sorted(cite_by_id.keys()):
+                fc = cite_by_id[cid]
+                blob = f"{fc.get('source', '')} {fc.get('title', '')}".lower()
+                if ("bank of america" in blob or "bofa" in blob) and str(fc.get("date") or "").startswith("2025-12"):
+                    offset = cid - 1
+                    break
+            if offset is not None and offset > 0:
+                for k in range(1, len(cits) - offset + 1):
+                    gid = k + offset
+                    if gid in cite_by_id:
+                        d1_num_to_gid[k] = gid
+    return cite_by_id, d1_num_to_gid, gid_to_d1_orig
+
+
+def check_q13b(q_doc, d1_doc=None):
+    """Q13b 복기 장 인용 번호 정합성(2026-12-14 fix3 1장 2):
+    복기 장(ch01_review)의 모든 인라인 각주와 블록 cite가 D1 대응표를 거친 최종 전역 번호인지,
+    그리고 가리키는 출처가 D1 원래 출처(및 놓친 승자 행 종목)와 일치하는지 검사해요."""
+    fails = []
+    blocks = q_doc.get("story_blocks") or []
+    cite_by_id, d1_num_to_gid, gid_to_d1_orig = _detect_d1_cites_window(q_doc, d1_doc=d1_doc)
+    if not cite_by_id or not d1_num_to_gid:
+        return fails
+
+    valid_d1_gids = set(d1_num_to_gid.values())
+    aux_ok_gids = set()
+    for cid, fc in cite_by_id.items():
+        blob = f"{fc.get('source', '')} {fc.get('title', '')}"
+        if any(w in blob for w in ("종가·상대수익 공식 집계", "불리한 패턴", "quarterly_facts")):
+            aux_ok_gids.add(cid)
+    d1_min_gid = min(valid_d1_gids)
+
+    TICKER_ALIASES = {
+        "PANW": ("PANW", "PALO ALTO"),
+        "FTNT": ("FTNT", "FORTINET"),
+        "MOD": ("MOD", "MODINE", "MODEXUS", "SAMSUNG"),
+        "SMMT": ("SMMT", "SUMMIT"),
+        "RBLX": ("RBLX", "ROBLOX"),
+        "S": ("SENTINELONE", "SENTINEL ONE"),
+        "NTSK": ("NTSK", "NETSKOPE"),
+        "INSM": ("INSM", "INSMED", "SANOFI"),
+        "CHTR": ("CHTR", "CHARTER"),
+        "AXON": ("AXON",),
+        "ANT": ("ANTHROPIC", "NASDAQ-100"),
+        "META": ("META",),
+        "SPCX": ("SPCX", "SPACEX", "SPACE EXPLORATION"),
+    }
+
+    def _cite_matches_tk(cid: int, tk: str) -> bool:
+        fc = cite_by_id.get(cid)
+        if not fc:
+            return False
+        blob = f"{fc.get('source', '')} {fc.get('title', '')}".upper()
+        aliases = TICKER_ALIASES.get(tk.upper(), (tk.upper(),))
+        return any(re.search(rf"(?<![A-Z0-9]){re.escape(al)}(?![A-Z0-9])", blob) for al in aliases)
+
+    def _check_inline_tags(text: str, field: str):
+        if not isinstance(text, str) or "[" not in text:
+            return
+        TICKER_KWS = (
+            ("INSM", ("인스메드", "INSM")),
+            ("MOD", ("모딘", "MOD")),
+            ("SMMT", ("써밋", "SMMT")),
+            ("RBLX", ("로블록스", "RBLX")),
+            ("S", ("센티넬원",)),
+            ("NTSK", ("넷스코프", "NTSK")),
+            ("CHTR", ("차터", "CHTR")),
+        )
+        for sent in check_report.SENT_SPLIT.split(text):
+            sent = sent.strip()
+            if not sent or "[" not in sent:
+                continue
+            sent_tks = [tk_k for tk_k, kws in TICKER_KWS if any(kw in sent for kw in kws)]
+            for m in re.finditer(r"\[(\d+)(?:\s*[–\-~]\s*(\d+))?\]", sent):
+                a = int(m.group(1))
+                b_end = int(m.group(2)) if m.group(2) else a
+                for cid in range(a, min(b_end, a + 10) + 1):
+                    if cid not in valid_d1_gids and cid not in aux_ok_gids:
+                        fc = cite_by_id.get(cid) or {}
+                        fails.append({
+                            "check": "Q13b",
+                            "field": field,
+                            "sentence": sent[:140],
+                            "reason": f"복기 장 인라인 각주 [{cid}]가 D1 최종 대응표 범위({d1_min_gid}~{max(valid_d1_gids)}) 밖의 출처('{fc.get('source', '?')}')를 가리켜요 — 앞 단계 로컬 번호가 그대로 남았어요",
+                        })
+                        continue
+                    if sent_tks and not any(_cite_matches_tk(cid, tk_k) for tk_k in sent_tks):
+                        fc = cite_by_id.get(cid) or {}
+                        fails.append({
+                            "check": "Q13b",
+                            "field": field,
+                            "sentence": sent[:140],
+                            "reason": f"복기 장 {'/'.join(sent_tks)} 문장의 각주 [{cid}]가 무관한 출처('{fc.get('source', '?')} / {str(fc.get('title', ''))[:40]}')를 가리켜요 — D1 오프셋 누락 의심",
+                        })
+
+    def _check_cite_list(raw_c, field: str, row_tk: str = None, context: str = ""):
+        cids = _cite_ids_list(raw_c)
+        for cid in cids:
+            fc = cite_by_id.get(cid)
+            if not fc:
+                fails.append({
+                    "check": "Q13b",
+                    "field": field,
+                    "sentence": context[:120],
+                    "reason": f"복기 장 블록 cite [{cid}]가 citations 목록에 없어요",
+                })
+                continue
+            if cid not in valid_d1_gids and cid not in aux_ok_gids:
+                fails.append({
+                    "check": "Q13b",
+                    "field": field,
+                    "sentence": context[:120],
+                    "reason": f"복기 장 블록 cite [{cid}]가 D1 최종 대응표 밖의 출처('{fc.get('source', '?')}')를 가리켜요",
+                })
+                continue
+            if cid in gid_to_d1_orig:
+                dc = gid_to_d1_orig[cid]
+                d_dt = str(dc.get("date") or "")[:10]
+                f_dt = str(fc.get("date") or "")[:10]
+                if d_dt and f_dt and d_dt != f_dt:
+                    fails.append({
+                        "check": "Q13b",
+                        "field": field,
+                        "sentence": context[:120],
+                        "reason": f"복기 장 cite [{cid}] 날짜({f_dt})가 D1 원래 출처 날짜({d_dt})와 달라요",
+                    })
+            if row_tk and not _cite_matches_tk(cid, row_tk):
+                fails.append({
+                    "check": "Q13b",
+                    "field": field,
+                    "sentence": context[:120],
+                    "reason": f"놓친 승자 {row_tk}의 cite [{cid}]가 무관한 출처('{fc.get('source', '?')} / {str(fc.get('title', ''))[:40]}')를 가리켜요",
+                })
+
+    in_review = False
+    for bi, b in enumerate(blocks):
+        if not isinstance(b, dict):
+            continue
+        bt = b.get("type")
+        if bt == "heading":
+            anc = str(b.get("anchor") or "")
+            bid = str(b.get("id") or "")
+            in_review = (anc == "복기") or ("review" in bid.lower())
+            continue
+        if not in_review:
+            continue
+
+        for k in ("text", "caption", "note", "summary", "takeaway"):
+            if isinstance(b.get(k), str):
+                _check_inline_tags(b[k], f"story_blocks[{bi}].{k}")
+
+        if bt == "quarter_strip":
+            if b.get("cite") is not None:
+                _check_cite_list(b.get("cite"), f"story_blocks[{bi}].cite", context="quarter_strip")
+            for qi, qit in enumerate(b.get("quarters") or []):
+                if not isinstance(qit, dict):
+                    continue
+                if qit.get("cite") is not None:
+                    _check_cite_list(qit.get("cite"), f"story_blocks[{bi}].quarters[{qi}].cite", context=str(qit.get("q") or ""))
+                for mi, m_it in enumerate(qit.get("metrics") or []):
+                    if isinstance(m_it, dict) and m_it.get("cite") is not None:
+                        _check_cite_list(m_it.get("cite"), f"story_blocks[{bi}].quarters[{qi}].metrics[{mi}].cite", context=str(m_it.get("label") or ""))
+        elif bt == "belief_vs_outcome":
+            for ri, r in enumerate(b.get("rows") or []):
+                if not isinstance(r, dict):
+                    continue
+                if r.get("belief_cite") is not None:
+                    _check_cite_list(r.get("belief_cite"), f"story_blocks[{bi}].rows[{ri}].belief_cite", context=str(r.get("q") or ""))
+                if r.get("outcome_cite") is not None:
+                    _check_cite_list(r.get("outcome_cite"), f"story_blocks[{bi}].rows[{ri}].outcome_cite", context=str(r.get("q") or ""))
+        elif bt == "data_table":
+            if b.get("cite") is not None:
+                _check_cite_list(b.get("cite"), f"story_blocks[{bi}].cite", context=str(b.get("caption") or "data_table"))
+            for ri, row in enumerate(b.get("rows") or []):
+                if isinstance(row, list):
+                    for ci, cell in enumerate(row):
+                        if isinstance(cell, str):
+                            _check_inline_tags(cell, f"story_blocks[{bi}].rows[{ri}][{ci}]")
+                elif isinstance(row, dict):
+                    if row.get("cite") is not None:
+                        _check_cite_list(row.get("cite"), f"story_blocks[{bi}].rows[{ri}].cite", context=str((row.get("cells") or [""])[0]))
+                    for ci, cell in enumerate(row.get("cells") or []):
+                        if isinstance(cell, str):
+                            _check_inline_tags(cell, f"story_blocks[{bi}].rows[{ri}].cells[{ci}]")
+        elif bt == "missed_table":
+            for ri, r in enumerate(b.get("rows") or []):
+                if not isinstance(r, dict):
+                    continue
+                rtk = str(r.get("ticker") or "").upper()
+                if isinstance(r.get("why_up"), str):
+                    _check_inline_tags(r["why_up"], f"story_blocks[{bi}].rows[{ri}].why_up")
+                if r.get("cite") is not None and r.get("cite") != "출처 미확보":
+                    _check_cite_list(r.get("cite"), f"story_blocks[{bi}].rows[{ri}].cite", row_tk=rtk, context=rtk)
+                for si, seg in enumerate(r.get("segments") or []):
+                    if not isinstance(seg, dict):
+                        continue
+                    for sk in ("segment", "cause", "why_up"):
+                        if isinstance(seg.get(sk), str):
+                            _check_inline_tags(seg[sk], f"story_blocks[{bi}].rows[{ri}].segments[{si}].{sk}")
+                    if seg.get("cite") is not None:
+                        _check_cite_list(seg.get("cite"), f"story_blocks[{bi}].rows[{ri}].segments[{si}].cite", row_tk=rtk, context=f"{rtk}:{seg.get('segment', '')}")
+    return fails
+
+
 def check_q14(q_doc, bars_map=None):
     """Q14 실적 복기: earnings_track 최근 4회, 숫자 cite, Python BMO/AMC 반응값 일치, 비교군 ≥ 1."""
     fails = []
@@ -2165,6 +2407,61 @@ def check_q23(q_doc, candidates_wide=None):
                         "sentence": claim[:140],
                         "reason": f"{tk}의 dated_event에 claim · 숫자 근거(numbers) · 출처(cite)가 모두 있어야 해요",
                     })
+                else:
+                    # 2026-12-14 fix3 3장 1: dated_event 강화 — 날짜만으로는 통과 불가,
+                    # 확인할 숫자 문턱이 지난 4분기 평소 가이던스 상회 폭(beat norm)을 넘어야 함(Q17과 동일 기준)
+                    p4q = ua.get("past_4q_vs_guide") if isinstance(ua.get("past_4q_vs_guide"), list) else (nums.get("past_4q_vs_guide") if isinstance(nums.get("past_4q_vs_guide"), list) else None)
+                    exceeds_flag = ua.get("exceeds_4q_beat_norm") if "exceeds_4q_beat_norm" in ua else nums.get("exceeds_4q_beat_norm")
+                    th_beat_pct = _to_float_opt(
+                        ua.get("threshold_vs_guide_pct") if ua.get("threshold_vs_guide_pct") is not None
+                        else (nums.get("threshold_vs_guide_pct") if nums.get("threshold_vs_guide_pct") is not None else nums.get("threshold_beat_pct"))
+                    )
+                    norm_beat_pct = _to_float_opt(
+                        ua.get("past_4q_norm_beat_pct") if ua.get("past_4q_norm_beat_pct") is not None
+                        else (nums.get("past_4q_norm_beat_pct") if nums.get("past_4q_norm_beat_pct") is not None else nums.get("norm_beat_pct"))
+                    )
+                    if norm_beat_pct is None and p4q:
+                        beats = []
+                        for qrow in p4q:
+                            if not isinstance(qrow, dict):
+                                continue
+                            g_nums = [float(x) for x in re.findall(r"\d+(?:\.\d+)?", str(qrow.get("guide") or "").replace(",", ""))]
+                            a_nums = [float(x) for x in re.findall(r"\d+(?:\.\d+)?", str(qrow.get("actual") or "").replace(",", ""))]
+                            if g_nums and a_nums:
+                                g_top = max(g_nums)
+                                act_v = a_nums[0]
+                                if g_top > 0:
+                                    beats.append((act_v - g_top) / g_top * 100.0)
+                        if beats:
+                            norm_beat_pct = max(beats)
+                    if th_beat_pct is None:
+                        g_top_v = _to_float_opt(ua.get("guide_top") if ua.get("guide_top") is not None else nums.get("guide_top"))
+                        th_v = _to_float_opt(ua.get("threshold") if ua.get("threshold") is not None else nums.get("threshold"))
+                        if g_top_v and th_v and g_top_v > 0:
+                            th_beat_pct = (th_v - g_top_v) / g_top_v * 100.0
+
+                    justif = str(ua.get("threshold_justification") or nums.get("threshold_justification") or "").strip()
+                    if exceeds_flag is False:
+                        afails.append({
+                            "check": "Q23",
+                            "field": f"dissections[{tk}].unreacted_angle.exceeds_4q_beat_norm",
+                            "sentence": claim[:140],
+                            "reason": f"{tk}의 dated_event 확인 문턱이 지난 4분기 평소 상회 폭(exceeds_4q_beat_norm=false)을 넘지 못해요",
+                        })
+                    elif th_beat_pct is not None and norm_beat_pct is not None and th_beat_pct <= norm_beat_pct:
+                        afails.append({
+                            "check": "Q23",
+                            "field": f"dissections[{tk}].unreacted_angle.threshold",
+                            "sentence": f"threshold_vs_guide={th_beat_pct:+.2f}% <= past_4q_norm={norm_beat_pct:+.2f}%",
+                            "reason": f"{tk}의 dated_event 문턱 상회 폭({th_beat_pct:+.2f}%)이 지난 4분기 평소 상회 폭({norm_beat_pct:+.2f}%) 이하예요 — 날짜만으로는 통과할 수 없어요",
+                        })
+                    elif (exceeds_flag is not True) and (not p4q or len(p4q) < 2) and (not justif):
+                        afails.append({
+                            "check": "Q23",
+                            "field": f"dissections[{tk}].unreacted_angle.past_4q_vs_guide",
+                            "sentence": claim[:140],
+                            "reason": f"{tk}의 dated_event에 지난 4분기 가이던스 대비 실적(past_4q_vs_guide)과 평소 상회 폭 초과 판정(exceeds_4q_beat_norm) 또는 문턱 선택 사유(threshold_justification)가 필요해요",
+                        })
 
             if not afails:
                 angle_pass = True
@@ -2293,7 +2590,7 @@ def audit_v24_precheck(q_doc, candidates_wide=None):
     return {"passed": len(rejects) == 0, "rejects": rejects}
 
 
-def run_quarterly_checks(q_doc, q_facts=None, terms=None, lines_path=LINES_PATH, lines_hash_before=None, bars_map=None, fred_map=None, strict_v23=False, return_meta=False, f2_prose=None, f3_prose=None, candidates_wide=None):
+def run_quarterly_checks(q_doc, q_facts=None, terms=None, lines_path=LINES_PATH, lines_hash_before=None, bars_map=None, fred_map=None, strict_v23=False, return_meta=False, f2_prose=None, f3_prose=None, candidates_wide=None, d1_doc=None):
     terms = terms or load_json(TERMS_PATH, {})
     expected_lines_sha = lines_hash_before or (q_facts or {}).get("lines_sha256_before")
     meta = q_doc.get("meta") or {}
@@ -2321,6 +2618,7 @@ def run_quarterly_checks(q_doc, q_facts=None, terms=None, lines_path=LINES_PATH,
 
     if is_v24:
         v23_fails.extend(check_q4_visible_tools(q_doc))
+        v23_fails.extend(check_q13b(q_doc, d1_doc=d1_doc))
         v23_fails.extend(check_q15(q_doc))
         v23_fails.extend(check_q16(q_doc))
         v23_fails.extend(check_q17(q_doc))

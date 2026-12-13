@@ -2,94 +2,102 @@
   "verdict": "REJECT",
   "issues": [
     {
+      "id": "G1",
       "severity": "block",
-      "criterion": "Python 하드 블록",
-      "chapter": "header·playbooks·ch_break·ch_calendar",
-      "field": "header.macro_strip[1]·[4], header.active_premise.thesis_summary, playbooks[0].macro_premise.text, outline.chapters[6].claim, story_blocks[163]·[217]·[218]",
-      "problem": "checks.json passed=false(Q2)예요. 하이일드 가산금리 3.76%는 12/10 기준 값이고 신규 실업수당 청구 193K는 12/05 기준 값이에요. 둘 다 하루 늦게 들어오는 FRED 값인데 날짜 꼬리표가 없어요.",
-      "fix": "해당 문장 모두에 '(12/10 기준)'·'(12/05 기준)' 꼬리표를 붙여요."
-    },
-    {
-      "severity": "block",
-      "criterion": "Python 하드 블록 · 헌법 제3조",
-      "chapter": "ch_dissect_FTNT, ch_dissect_AAPL",
-      "field": "story_blocks[71], story_blocks[132]",
-      "problem": "Q4 금지 표현이 나왔어요. FTNT 장에 '싸게 사 둔 재고', AAPL 장에 '비싸게 팔아서'가 있어요. 가격 평가 표현이라 사용자 12/2 원칙에 어긋나요.",
-      "fix": "'이전 원가로 확보한 재고', '높은 가격표로 팔아서'처럼 중립적인 사실 표현으로 바꿔요."
-    },
-    {
-      "severity": "block",
-      "criterion": "Python 하드 블록 · 감사 기준 11",
       "chapter": "ch_dissect_PANW",
-      "field": "dissections[PANW].unreacted_angle",
-      "problem": "Q23 실패예요. PANW는 베팅 대표 해부인데 반응 판정이 '이미 반영'이에요. 그런데 dated_event에 claim·numbers·cite 구조가 갖춰져 있지 않아요.",
-      "fix": "dated_event를 claim(주장 문장), numbers(가이던스 $21.5B~$21.6B와 확인 문턱 $21.7B), cite(p_panw_q1fy27) 구조로 다시 써요."
+      "criterion": "10 (확인·깨짐 조건 너무 쉬움)",
+      "location": "story_blocks rule_line(PANW kill, level 299.6) 및 직전 '[강한 의견 / 레드팀 경고]' 문단",
+      "problem": "PANW 강한 의견의 폐기선이 200일선 $299.60이에요. 종가 $439.82보다 약 32% 아래라서 감사 기준 10번이 예시로 든 '종가 대비 30% 아래 200일선 폐기선'에 그대로 해당해요. 분기 안에 사실상 닿기 어려운 너무 쉬운 반증 기준이에요.",
+      "fix": "분기 안에 실제로 시험될 수 있는 가격 폐기선으로 바꿔요. 예를 들면 장부가 계산한 50일선이나 12월 숨고르기 저점이에요. 사용자 선이 있으면 그 선을 먼저 써요. 2월 RPO 하단 $21.5B 미달 조건은 사건 기준으로 따로 유지해요."
     },
     {
+      "id": "G2",
       "severity": "block",
-      "criterion": "감사 기준 1·7 (앞뒤 정합 · 출처 일치)",
-      "chapter": "ch01_review",
-      "field": "story_blocks 복기 문단·quarter_strip.cite·data_table(same_vs_diff).cite·missed_table.segments.cite·missed_table S행 cite",
-      "problem": "복기 장의 각주 번호가 하단 출처 목록과 어긋나요. 예를 들면 다음과 같아요. 기관 2026 전망 [1][2][3]은 실제로는 FOMC 9월·12월과 CDS 출처를 가리켜요(옳은 번호는 27~29). 1분기 동결 [7]은 PANW 실적을, 휴전 [10]은 CISA를, 9월 인상 [14]는 FTNT 컨센서스를 가리켜요. INSM [27][28]은 BofA·BlackRock을, MOD [20][21][22]는 애플 자료를 가리켜요. 센티넬원 [30]은 BofA FMS를 가리키는데 옳은 번호는 56이에요. 앞 단계의 c 번호 체계가 그대로 남아 1차 출처를 검증할 수 없어요.",
-      "fix": "복기 장의 모든 인라인 각주와 블록 cite를 최종 citations id(33·34·36·40·42·43·44·45·46~63 등)로 다시 매핑해요."
+      "chapter": "ch_dissect_PANW",
+      "criterion": "7 (표와 글 일치) · 2 (정직한 단서 실질성)",
+      "location": "'잔고는 1년 전보다 빠르게 쌓이고…' 소제목 아래 '답은 그렇다예요… 잔고가 쌓이는 속도 자체가 빨라졌다는 뜻' 문단, earnings_track(PANW)",
+      "problem": "본문은 RPO 증가율이 +24%에서 +35%로 '빨라졌다'고 결론 내요. 하지만 같은 장의 earnings_track은 반대 방향을 보여 줘요. 첫째, RPO 증가율은 Q2 FY26 +23%에서 Q3 FY26 +36%로 인수가 들어온 분기에 뛰었어요. 그 뒤로는 +34%, +35%로 제자리예요. 둘째, RPO는 Q4 FY26 $21.2B에서 Q1 FY27 $21.0B로 직전 분기보다 줄었어요. 인수 효과($1.8B)는 '반대' 소제목에서만 짧게 다뤄요. 연속 감소는 본문 어디에서도 정면으로 다루지 않아 표와 글이 반대예요.",
+      "fix": "'증거' 소제목에서 가속분 대부분이 인수 편입 효과라는 점을 함께 밝혀요. Q4 FY26→Q1 FY27 RPO가 줄어든 이유(계절성·계약 만기 등, 1차 근거 필요)도 정면으로 쓰고, 그다음에 '그렇다'는 결론을 다시 세워요."
     },
     {
+      "id": "G3",
       "severity": "block",
-      "criterion": "감사 기준 10 (확인 조건 '너무 쉬움')",
-      "chapter": "ch_dissect_PANW·ch_calendar",
-      "field": "BASE_M_E1·filing_excerpt '우리 확인 문턱'",
-      "problem": "PANW 2월 RPO 확인 문턱 $21.7B는 회사 가이던스 상단 $21.6B보다 약 0.5%만 높아요. 지난 분기들에 평소 얼마나 넘었는지와 비교한 근거가 없어서, 분기 안에 사실상 넘기 쉬운 기준일 수 있어요.",
-      "fix": "지난 4분기 RPO 가이던스 대비 실적을 제시해요. 그 평소 상회 폭보다 높은 문턱으로 올리거나, 문턱의 근거를 밝혀요."
-    },
-    {
-      "severity": "block",
-      "criterion": "감사 기준 8 (큰 예측 대담성 근거)",
-      "chapter": "ch_calendar·header",
-      "field": "big_predictions[BP2].past_4q_vs_guide, exceeds_4q_beat_norm=null",
-      "problem": "FTNT 큰 예측은 '지난 4분기 가이던스 대비 실적'보다 대담한지 확인할 수 없어요. 가이던스 칸이 '분기 매출 가이던스 제시', '연간 가이던스 2연속 상향' 같은 문구로만 채워져 있어요. BP3에는 관련 없는 출처 p_ftnt_q3가 인용됐고, '연말 메모리 가격 안정 업계 자료'에는 출처가 없어요.",
-      "fix": "BP2의 분기별 가이던스 범위 숫자를 1차 출처로 채워 exceeds_4q_beat_norm을 판정해요. BP3의 cite는 고치고, 업계 자료에 출처를 붙이거나 근거에서 빼요."
-    },
-    {
-      "severity": "block",
-      "criterion": "감사 기준 1 (앞뒤 정합)",
-      "chapter": "ch_rebut",
-      "field": "outline.chapters[ch_rebut].claim 대 BCR1·rule_line",
-      "problem": "장 첫 주장은 '세 종목이 같은 주에 200일선 아래로 마감'을 아래로 틀리는 조건으로 써요. 그런데 BCR1과 본문 규칙선은 '둘 이상'이에요. 같은 깨짐 조건이 장 안에서 서로 달라요.",
-      "fix": "첫 주장도 '둘 이상'으로 통일해요."
-    },
-    {
-      "severity": "warn",
-      "criterion": "감사 기준 1 (표와 글 일치)",
       "chapter": "ch_dissect_AAPL",
-      "field": "AAPL heading story_block.dissection_kind",
-      "problem": "AAPL heading 블록의 dissection_kind가 'bet'이에요. dissections·one_liners·본문은 모두 독립 해부(independent)라고 써서 서로 맞지 않아요.",
-      "fix": "'independent'로 고쳐요."
+      "criterion": "7 (골라 쓴 숫자·표와 글 일치) · 8 (큰 예측 대담성 근거)",
+      "location": "'문제는 마진이에요' 문단(4분기 기저 46.9%를 '가이던스 상단 근처에서 멈춘 셈'), earnings_track caption, big_predictions.BP3.why_bold",
+      "problem": "본문과 캡션은 관세 환급을 빼면 매출총이익률이 '가이던스 상단 근처에서 멈췄다'고 해요. 지난 4분기 상단 대비 폭도 '+0.0%p~+0.3%p'라고 써요. 그런데 같은 표의 Q4 FY26 기저 46.9%는 가이던스 47.0%~48.0%의 하단에도 못 미쳐요(상단 대비 -1.1%p). 실제 범위는 -1.1%p~+0.3%p이고, 불리한 분기를 빼고 범위를 쓴 셈이에요. 이 왜곡이 BP3 46.5%의 '대담성' 논리에도 그대로 쓰였어요.",
+      "fix": "평소 상회 폭을 -1.1%p~+0.3%p로 바로잡아요. 직전 분기 기저 이익률이 가이던스 하단을 밑돈 사실을 BP3 근거 문단에서 정면으로 다루고, 그래도 46.5%를 거는 이유를 1차 근거로 다시 써요."
     },
     {
-      "severity": "warn",
-      "criterion": "감사 기준 1 (논리 정합)",
+      "id": "G4",
+      "severity": "block",
       "chapter": "ch_calendar",
-      "field": "EV2 행·rule_line(STRESS_T_A1)",
-      "problem": "SLOWDOWN 끄기 조건(SLOW_K_A1)은 SLOWDOWN이 켜진 뒤에만 작동하는 조건이에요(after_activation). 그런데 STANDBY 상태인 SLOWDOWN이 '꺼짐·내려와요'로 적혀 있어요.",
-      "fix": "'SLOWDOWN은 켜져 있을 때만 내려와요'처럼 조건을 정확히 적어요."
+      "criterion": "10 (문단 7~9문장 뭉침) · 7 (표와 글 일치)",
+      "location": "story_blocks[210](FTNT 2027 첫 가이던스 문단, 7문장), story_blocks[207](AAPL 문단, 6문장)",
+      "problem": "[210] 문단이 7문장으로 뭉쳐 있어 기준 10번의 즉시 반려 범위에 들어가요. [207] 문단은 G3와 같은 'AAPL 상단 대비 0.0%p~+0.3%p' 오류를 되풀이해요.",
+      "fix": "[210]은 주장(예측) → 근거(지난 4분기 가이던스 대비) → 불리한 사실(3분기 상단 미달)로 2~3문단으로 나눠요. [207]은 G3에 맞춰 범위를 고쳐요."
     },
     {
-      "severity": "warn",
-      "criterion": "제1조 문장 원칙",
-      "chapter": "ch_break·ch02_bet",
-      "field": "BASE kill rule_line 문장, considered_dropped CRWD 행",
-      "problem": "BASE 끄기 규칙 문장에 \"'FOMC가 …발표해요.'이 확인되면\"처럼 따옴표 안 문장을 그대로 끼운 비문이 있어요. ref_ids도 BASE_K_P1 하나뿐인데 본문은 조건 7개를 나열해요. CRWD 행에는 독자를 '사용자'라고 부른 표현이 있어요.",
-      "fix": "규칙 문장을 다듬고 ref_ids를 모든 조건에 맞게 채워요. CRWD 행은 '작업대의 $244.24 선 이탈'로 바꿔요."
+      "id": "G5",
+      "severity": "block",
+      "chapter": "ch_calendar",
+      "criterion": "8 (큰 예측 대담성) · 7",
+      "location": "big_predictions.BP2.exceeds_4q_beat_norm=true, ch_calendar [210] '시장 기대를 넘어서는 대담한 예측'",
+      "problem": "BP2 문턱 $9.20B는 컨센서스보다 +1.77% 높을 뿐이에요. 같은 회사의 지난 4분기 상단 대비 실적은 +5.09%, +6.11%까지 있었어요. 그런데도 exceeds_4q_beat_norm을 true로 표기했어요. 비교 기준(분기 실적 대 분기 가이던스 vs 연간 첫 가이던스 대 컨센서스)이 서로 달라 이 표기는 뒷받침되지 않아요. 직전 첫 가이던스 $7.6B 중간값에서 최종 $8.17B까지 오른 이력과 견주어도 대담성의 근거가 약해요.",
+      "fix": "같은 기준으로 비교해요. 예를 들어 2026년 첫 연간 가이던스 중간값이 당시 컨센서스보다 몇 % 높았거나 낮았는지를 1차 자료로 제시하고, 그 폭을 넘는 문턱인지 다시 계산(Python)해요. 넘지 못하면 문턱을 올리거나 exceeds 표기를 false로 고쳐 정직하게 밝혀요."
+    },
+    {
+      "id": "G6",
+      "severity": "major",
+      "chapter": "ch_break",
+      "criterion": "1 (앞뒤 정합)",
+      "location": "scenario_map transitions(BASE→SLOWDOWN, BASE→PIVOT) vs rule_line(SLOWDOWN activate, PIVOT activate) 및 ch_calendar EV3/EV4 rule_line",
+      "problem": "갈래 지도는 SLOWDOWN 전환에 '실업률 2회 연속' 사건 조건을 넣고, PIVOT 전환에 '연준의 추가 인상 가능성 삭제' 조건을 넣어요(playbook combine=all과 일치). 그런데 바로 아래 rule_line과 달력 장의 rule_line은 가격 조건 두 개만 적고 '모두 충족'이라고 해요. 같은 전환 규칙이 장마다 다르게 읽혀요. BASE kill rule_line은 '긴급 금리 인하를 상황이 공식 발표로 확인되면'처럼 문장이 깨져 있어요. 또 BASE_K_E2·E3 사건 조건도 빠져 있어요.",
+      "fix": "rule_line 문장을 playbook의 auto·event 조건 전체와 일치시켜요. BASE kill 문장은 문법을 바로잡고 사건 조건 E1~E3을 모두 담아요. '하이일드/국채 비율(HYG/IEF)가'도 '비율이'로 고쳐요."
+    },
+    {
+      "id": "G7",
+      "severity": "major",
+      "chapter": "ch_dissect_AAPL",
+      "criterion": "헌법 제8조 (숫자는 Python 계산값만) · 제4조 (2차 보도 [경보])",
+      "location": "price_position.sma200 '약 $308~$309', vs200_pct 9.6('근사값'), 50일선 '약 $345~$347', 폐기선 문단; '아이폰 18 Pro 초기 배송 대기시간…유통 점검' 문장",
+      "problem": "200일선·50일선·이격률이 범위형 근사값이라 AI가 추정한 숫자로 보여요. 폐기선도 이 근사값에 기대고 있어요. 유통 점검(배송 대기시간)은 출처 각주도 [경보] 표시도 없는 2차 정보예요.",
+      "fix": "장부(Python)가 계산한 200일선·50일선 단일 값으로 바꿔요. 계산값이 없으면 PANW처럼 '장부 계산값을 써요'로 두고 숫자를 지워요. 유통 점검 문장은 출처를 달고 [경보]를 붙이거나 삭제해요."
+    },
+    {
+      "id": "G8",
+      "severity": "minor",
+      "chapter": "ch01_review",
+      "criterion": "1 (앞뒤 정합)",
+      "location": "missed_table caption '놓친 13종 가운데'",
+      "problem": "13행 가운데 PANW·FTNT는 '잡았다'이고, AXON은 본문 스스로 '승자가 아니에요'라고 적은 분기 패자예요. '놓친 13종'이라는 캡션은 표 내용과 맞지 않아요.",
+      "fix": "캡션을 '상위 13종 가운데(잡은 2종·패자 1종 포함)'처럼 표 구성과 일치시켜요."
+    },
+    {
+      "id": "G9",
+      "severity": "minor",
+      "chapter": "ch02_bet",
+      "criterion": "10 (도구 이름 노출) · 헌법 제1조 5항",
+      "location": "header.bet_common_review BCR1 '가격 판정은 장부가 종가로 해요', citations[6] source 'visual_snapshot: …', ch02 data_table CRWD 행 '사용자 기준선 이탈'",
+      "problem": "화면에 보이는 칸에 내부 도구·코드 이름(장부, visual_snapshot)이 주어나 출처명으로 나와요. 독자를 '사용자'로 부르는 표현도 남아 있어요.",
+      "fix": "BCR1은 '종가 기준으로 판정해요'로 바꿔요. citations[6]은 'VIX·HYG/IEF·신규 실업수당 공식 집계(12/11)'로 바꿔요. CRWD 행은 '작업대의 $244.24 선 이탈'로 고쳐요."
+    },
+    {
+      "id": "G10",
+      "severity": "minor",
+      "chapter": "ch_dissect_PANW",
+      "criterion": "1 (장 제목·첫 주장 일치)",
+      "location": "outline.chapters[ch_dissect_PANW].claim 'BASE_M_E1 $21.7B 이상'",
+      "problem": "개요의 확인 문턱($21.7B)이 본문·playbook·달력의 $22.2B와 달라요.",
+      "fix": "개요 claim을 $22.2B로 맞추고, 화면 문장에서 내부 ID(BASE_M_E1)를 빼요."
     }
   ],
   "fix_chapters": [
-    "header",
-    "ch01_review",
     "ch_dissect_PANW",
-    "ch_dissect_FTNT",
     "ch_dissect_AAPL",
+    "ch_calendar",
     "ch_break",
-    "ch_rebut",
-    "ch_calendar"
+    "ch01_review",
+    "ch02_bet"
   ]
 }

@@ -1,0 +1,49 @@
+{
+  "generated_at": "2026-12-14T03:48:42",
+  "phase": "fix3_b_line_parallel",
+  "sessions": {
+    "F2_dissect_FTNT": {
+      "input_tokens": 2,
+      "output_tokens": 4304,
+      "cache_read_input_tokens": 649,
+      "cache_creation_input_tokens": 8064,
+      "duration_sec": 30.0
+    },
+    "F2_dissect_AAPL": {
+      "input_tokens": 2,
+      "output_tokens": 5307,
+      "cache_read_input_tokens": 649,
+      "cache_creation_input_tokens": 9668,
+      "duration_sec": 36.5
+    },
+    "F2_dissect_PANW": {
+      "input_tokens": 2,
+      "output_tokens": 5462,
+      "cache_read_input_tokens": 649,
+      "cache_creation_input_tokens": 9514,
+      "duration_sec": 39.4
+    },
+    "E3_meta_patch": {
+      "input_tokens": 2,
+      "output_tokens": 6432,
+      "cache_read_input_tokens": 649,
+      "cache_creation_input_tokens": 12408,
+      "duration_sec": 48.4
+    },
+    "F2_break_rebut": {
+      "input_tokens": 2,
+      "output_tokens": 7464,
+      "cache_read_input_tokens": 649,
+      "cache_creation_input_tokens": 10478,
+      "duration_sec": 50.6
+    },
+    "F2_calendar": {
+      "input_tokens": 2,
+      "output_tokens": 7198,
+      "cache_read_input_tokens": 649,
+      "cache_creation_input_tokens": 11035,
+      "duration_sec": 54.8
+    }
+  },
+  "errors": {}
+}

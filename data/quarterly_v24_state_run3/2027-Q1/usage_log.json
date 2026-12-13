@@ -1,7 +1,7 @@
 {
   "mode": "quarterly",
   "asof": "2026-12-11",
-  "updated_at": "2026-12-14T03:32:16",
+  "updated_at": "2026-12-14T04:01:36",
   "stages": [
     {
       "stage": "D2",
@@ -674,6 +674,146 @@
       "searches": 0,
       "recorded": true,
       "timestamp": "2026-12-14T03:32:16"
+    },
+    {
+      "stage": "fix3_F2_dissect_FTNT",
+      "model": "Opus",
+      "raw_model": "opus",
+      "fix_round": 3,
+      "sessions": 1,
+      "input": 2,
+      "output": 4304,
+      "cache_read": 649,
+      "cache_write": 8064,
+      "searches": 0,
+      "recorded": true,
+      "timestamp": "2026-12-14T04:01:36"
+    },
+    {
+      "stage": "fix3_F2_dissect_AAPL",
+      "model": "Opus",
+      "raw_model": "opus",
+      "fix_round": 3,
+      "sessions": 1,
+      "input": 2,
+      "output": 5307,
+      "cache_read": 649,
+      "cache_write": 9668,
+      "searches": 0,
+      "recorded": true,
+      "timestamp": "2026-12-14T04:01:36"
+    },
+    {
+      "stage": "fix3_F2_dissect_PANW",
+      "model": "Opus",
+      "raw_model": "opus",
+      "fix_round": 3,
+      "sessions": 1,
+      "input": 2,
+      "output": 5462,
+      "cache_read": 649,
+      "cache_write": 9514,
+      "searches": 0,
+      "recorded": true,
+      "timestamp": "2026-12-14T04:01:36"
+    },
+    {
+      "stage": "fix3_E3_meta_patch",
+      "model": "Opus",
+      "raw_model": "opus",
+      "fix_round": 3,
+      "sessions": 1,
+      "input": 2,
+      "output": 6432,
+      "cache_read": 649,
+      "cache_write": 12408,
+      "searches": 0,
+      "recorded": true,
+      "timestamp": "2026-12-14T04:01:36"
+    },
+    {
+      "stage": "fix3_F2_break_rebut",
+      "model": "Opus",
+      "raw_model": "opus",
+      "fix_round": 3,
+      "sessions": 1,
+      "input": 2,
+      "output": 7464,
+      "cache_read": 649,
+      "cache_write": 10478,
+      "searches": 0,
+      "recorded": true,
+      "timestamp": "2026-12-14T04:01:36"
+    },
+    {
+      "stage": "fix3_F2_calendar",
+      "model": "Opus",
+      "raw_model": "opus",
+      "fix_round": 3,
+      "sessions": 1,
+      "input": 2,
+      "output": 7198,
+      "cache_read": 649,
+      "cache_write": 11035,
+      "searches": 0,
+      "recorded": true,
+      "timestamp": "2026-12-14T04:01:36"
+    },
+    {
+      "stage": "fix3_4q_guidance_search",
+      "model": "Gemini",
+      "raw_model": "gemini",
+      "fix_round": 3,
+      "sessions": 1,
+      "input": 0,
+      "output": 0,
+      "cache_read": 0,
+      "cache_write": 0,
+      "searches": 29,
+      "recorded": false,
+      "timestamp": "2026-12-14T04:01:36"
+    },
+    {
+      "stage": "fix3_F3_targeted",
+      "model": "Opus",
+      "raw_model": "opus",
+      "fix_round": 3,
+      "sessions": 1,
+      "input": 2,
+      "output": 28703,
+      "cache_read": 15539,
+      "cache_write": 43875,
+      "searches": 0,
+      "recorded": true,
+      "timestamp": "2026-12-14T04:01:36"
+    },
+    {
+      "stage": "fix3_F4_targeted",
+      "model": "Opus",
+      "raw_model": "opus",
+      "fix_round": 3,
+      "sessions": 1,
+      "input": 2,
+      "output": 34641,
+      "cache_read": 15539,
+      "cache_write": 128016,
+      "searches": 0,
+      "recorded": true,
+      "timestamp": "2026-12-14T04:01:36"
+    },
+    {
+      "stage": "fix3_G",
+      "model": "Opus",
+      "raw_model": "opus",
+      "fix_round": 3,
+      "sessions": 1,
+      "input": 2,
+      "output": 12695,
+      "cache_read": 15539,
+      "cache_write": 152863,
+      "searches": 0,
+      "recorded": true,
+      "timestamp": "2026-12-14T04:01:36"
     }
   ],
   "fix_rounds": [
@@ -712,32 +852,45 @@
       "unrecorded_sessions": 0,
       "round": 2,
       "label": "고침 2회차(fix2)"
+    },
+    {
+      "sessions": 10,
+      "input": 18,
+      "output": 112206,
+      "cache_read": 50511,
+      "cache_write": 385921,
+      "total_tokens": 548656,
+      "searches": 29,
+      "unrecorded_sessions": 1,
+      "round": 3,
+      "label": "고침 3회차(fix3)"
     }
   ],
   "incomplete_stages": [
     "D1_missed8_research",
     "E1_ABNB_research",
-    "E1_AAPL_research"
+    "E1_AAPL_research",
+    "fix3_4q_guidance_search(fix3)"
   ],
   "totals": {
-    "sessions": 48,
-    "searches": 73,
-    "input": 90,
-    "output": 937478,
-    "cache_read": 741665,
-    "cache_write": 3808556,
-    "total_tokens": 5487789,
+    "sessions": 58,
+    "searches": 102,
+    "input": 108,
+    "output": 1049684,
+    "cache_read": 792176,
+    "cache_write": 4194477,
+    "total_tokens": 6036445,
     "by_model": {
       "Opus": {
-        "sessions": 45,
-        "input": 90,
-        "output": 937478,
-        "cache_read": 741665,
-        "cache_write": 3808556,
-        "total_tokens": 5487789
+        "sessions": 54,
+        "input": 108,
+        "output": 1049684,
+        "cache_read": 792176,
+        "cache_write": 4194477,
+        "total_tokens": 6036445
       },
       "Gemini": {
-        "sessions": 3,
+        "sessions": 4,
         "input": 0,
         "output": 0,
         "cache_read": 0,
@@ -748,18 +901,131 @@
     "has_incomplete": true
   },
   "summary": {
-    "searches": 73,
-    "total_tokens": 5487789,
-    "cache_read": 741665,
+    "searches": 102,
+    "total_tokens": 6036445,
+    "cache_read": 792176,
     "by_model": {
-      "Opus": 5487789
+      "Opus": 6036445
     },
     "has_incomplete": true,
     "incomplete_stages": [
       "D1_missed8_research",
       "E1_ABNB_research",
-      "E1_AAPL_research"
+      "E1_AAPL_research",
+      "fix3_4q_guidance_search(fix3)"
     ],
-    "display_line": "이번 호를 쓰는 데 검색 73번 · 토큰 약 549만 (Opus 549만 / 캐시 읽기 74만 포함) · 일부 단계 기록 없음"
+    "display_line": "이번 호를 쓰는 데 검색 102번 · 토큰 약 604만 (Opus 604만 / 캐시 읽기 79만 포함) · 일부 단계 기록 없음"
+  },
+  "fix3_targeted_summary": {
+    "description": "운행 3 표적 고침(fix3) 단독 사용량 (B줄 병렬 6세션 + 4Q 가이던스 검색 + F3_targeted + F4_targeted + G)",
+    "sessions": 10,
+    "searches": 29,
+    "input": 18,
+    "output": 112206,
+    "cache_read": 50511,
+    "cache_write": 385921,
+    "total_tokens": 548656,
+    "stages": [
+      {
+        "stage": "fix3_F2_dissect_FTNT",
+        "model": "Opus",
+        "input": 2,
+        "output": 4304,
+        "cache_read": 649,
+        "cache_write": 8064,
+        "total_tokens": 13019,
+        "searches": 0
+      },
+      {
+        "stage": "fix3_F2_dissect_AAPL",
+        "model": "Opus",
+        "input": 2,
+        "output": 5307,
+        "cache_read": 649,
+        "cache_write": 9668,
+        "total_tokens": 15626,
+        "searches": 0
+      },
+      {
+        "stage": "fix3_F2_dissect_PANW",
+        "model": "Opus",
+        "input": 2,
+        "output": 5462,
+        "cache_read": 649,
+        "cache_write": 9514,
+        "total_tokens": 15627,
+        "searches": 0
+      },
+      {
+        "stage": "fix3_E3_meta_patch",
+        "model": "Opus",
+        "input": 2,
+        "output": 6432,
+        "cache_read": 649,
+        "cache_write": 12408,
+        "total_tokens": 19491,
+        "searches": 0
+      },
+      {
+        "stage": "fix3_F2_break_rebut",
+        "model": "Opus",
+        "input": 2,
+        "output": 7464,
+        "cache_read": 649,
+        "cache_write": 10478,
+        "total_tokens": 18593,
+        "searches": 0
+      },
+      {
+        "stage": "fix3_F2_calendar",
+        "model": "Opus",
+        "input": 2,
+        "output": 7198,
+        "cache_read": 649,
+        "cache_write": 11035,
+        "total_tokens": 18884,
+        "searches": 0
+      },
+      {
+        "stage": "fix3_4q_guidance_search",
+        "model": "Gemini",
+        "input": 0,
+        "output": 0,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 0,
+        "searches": 29
+      },
+      {
+        "stage": "fix3_F3_targeted",
+        "model": "Opus",
+        "input": 2,
+        "output": 28703,
+        "cache_read": 15539,
+        "cache_write": 43875,
+        "total_tokens": 88119,
+        "searches": 0
+      },
+      {
+        "stage": "fix3_F4_targeted",
+        "model": "Opus",
+        "input": 2,
+        "output": 34641,
+        "cache_read": 15539,
+        "cache_write": 128016,
+        "total_tokens": 178198,
+        "searches": 0
+      },
+      {
+        "stage": "fix3_G",
+        "model": "Opus",
+        "input": 2,
+        "output": 12695,
+        "cache_read": 15539,
+        "cache_write": 152863,
+        "total_tokens": 181099,
+        "searches": 0
+      }
+    ]
   }
 }
