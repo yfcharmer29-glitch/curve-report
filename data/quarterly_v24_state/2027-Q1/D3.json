@@ -1,0 +1,43 @@
+{
+  "month_bound_errors": [],
+  "reachability": {
+    "passed": true,
+    "month_bound_hits": [],
+    "unreachable_playbooks": [],
+    "results": [
+      {
+        "playbook": "BASE",
+        "reachable": true,
+        "note": "현재 ACTIVE 출발 갈래"
+      },
+      {
+        "playbook": "PIVOT",
+        "reachable": true,
+        "sim_values": {
+          "SMH": 537.6,
+          "US02Y": 3.916
+        },
+        "sim_days": 10
+      },
+      {
+        "playbook": "SLOWDOWN",
+        "reachable": true,
+        "sim_values": {
+          "BAMLH0A0HYM2": 4.76,
+          "US02Y": 3.828
+        },
+        "sim_days": 10
+      },
+      {
+        "playbook": "STRESS",
+        "reachable": true,
+        "sim_values": {
+          "BAMLH0A0HYM2": 5.32,
+          "VIX": 33.6
+        },
+        "sim_days": 10
+      }
+    ]
+  },
+  "passed": true
+}

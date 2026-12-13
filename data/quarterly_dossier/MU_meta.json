@@ -1,0 +1,20 @@
+{
+  "ticker": "MU",
+  "log_path": "data/quarterly_search_logs/MU.json",
+  "required_type_slots": [
+    "bottleneck_supply_leadtime",
+    "locked_demand_prepayments",
+    "capex_vs_ocf_harvest"
+  ],
+  "slots": {
+    "earnings_4q": "ok",
+    "external_source": "ok",
+    "bear_report": "ok",
+    "news_90d": "ok",
+    "catalysts_3": "ok",
+    "peer_earnings": "ok",
+    "bottleneck_supply_leadtime": "ok",
+    "locked_demand_prepayments": "ok",
+    "capex_vs_ocf_harvest": "ok"
+  }
+}

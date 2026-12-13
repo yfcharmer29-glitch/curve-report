@@ -1,0 +1,36 @@
+{
+  "quarter": "2027-Q1",
+  "completed": {
+    "D1": "2026-12-13T20:35:24",
+    "D2": "2026-12-13T20:38:41",
+    "D3": "2026-12-13T20:38:41",
+    "E1_Q15": "2026-12-13T20:49:51",
+    "E2": "2026-12-13T20:51:20",
+    "E3": "2026-12-13T21:21:34",
+    "F1": "2026-12-13T20:55:40",
+    "Q19": "2026-12-13T21:29:03",
+    "F4": "2026-12-13T23:05:56",
+    "F5_checks": "2026-12-13T23:05:56",
+    "G": "2026-12-13T23:06:47"
+  },
+  "attempts": {
+    "D1": 1,
+    "D2": 1,
+    "E2": 1,
+    "E3": 2,
+    "F1": 1,
+    "F2_review": 1,
+    "F2_bet": 1,
+    "F2_dissect_PANW": 2,
+    "F2_dissect_FTNT": 2,
+    "F2_dissect_ROIV": 1,
+    "F2_break_rebut": 1,
+    "F2_calendar": 1,
+    "F3": 2,
+    "F4": 2,
+    "G": 2
+  },
+  "last_failed": null,
+  "last_error": "[v2.4-F4 (#2)] Opus 호출 실패 (rc=1, 1.9s): You've hit your 5-hour limit · resets 11pm (Asia/Seoul) · out of usage credits",
+  "failed_at": "2026-12-13T21:29:05"
+}

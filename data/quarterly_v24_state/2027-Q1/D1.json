@@ -1,0 +1,487 @@
+{
+  "review_4q": {
+    "quarters": [
+      {
+        "q": "2026-Q1",
+        "belief": "시장은 2026년을 '순탄한 금리 인하 + 기술주 전반 랠리'의 해로 봤어요. 대형 기관들은 미국 성장률이 컨센서스 상단까지 갈 거라고 봤어요. AI 설비투자 거품 걱정은 지나치다고 했고, 친기업 재정과 통화 완화가 랠리를 이끈다고 봤어요. S&P 500 연말 목표치 7,600과 연준의 비침체형 인하가 기본 경로였어요.",
+        "belief_cite": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "outcome": "SPY는 -4.63%로 밀렸어요. 기술 안에서는 반도체(SMH +6.46%)와 소프트웨어(IGV -24.26%)가 극단적으로 갈렸어요. 에너지(XLE)는 SPY보다 41.65%p 앞서 1위였고, 소재·유틸리티가 그 뒤를 이었어요. 금융(XLF)·경기소비재(XLY)·기술(XLK)은 꼴찌권이었어요.",
+        "why": "2월 말~3월 초 중동 충돌과 호르무즈 해협 봉쇄로 유가가 폭등했어요. 1월·3월 FOMC는 모두 동결해 시장이 기대한 연속 인하가 무너졌어요. 여기에 자율형 AI 에이전트가 좌석(Seat) 기반 SaaS(구독형 소프트웨어)를 잠식할 거라는 공포가 겹쳐 소프트웨어가 2008년 이후 최악의 분기를 보냈어요.",
+        "gap": "'인하 + 기술 전반 상승'을 믿었는데 실제로는 '동결 + 유가 충격'이었어요. 실물 자산과 하드웨어 병목만 시장을 이겼어요.",
+        "flow": "고밸류 소프트웨어·금융·경기소비재에서 에너지·소재·유틸리티·반도체 하드웨어로 돈이 옮겨 갔어요.",
+        "our_report": "이 분기에는 분기 리포트 기록이 없어요(운영 전).",
+        "implication": "금리 인하 가정이 깨지면 해자(진입 장벽)에 의문이 붙은 영역부터 곧바로 팔려요. 물리적 공급 제약이 있는 자산만 방어막 역할을 했어요."
+      },
+      {
+        "q": "2026-Q2",
+        "belief": "4월 초 펀드매니저들은 최근 10개월 중 가장 비관적인 포지션을 쌓았어요. 유가 100달러 돌파와 스태그플레이션(물가 상승 속 경기 정체)을 가장 큰 꼬리 위험(드물지만 큰 위험)으로 꼽고 현금을 늘렸어요.",
+        "belief_cite": [
+          "c4"
+        ],
+        "outcome": "SPY가 +14.83% 올랐고 반도체(SMH)는 +71.07%로 폭등했어요. 기술(XLK)이 SPY보다 28.53%p 앞섰고 중소형(IWM)도 시장을 이겼어요. 1분기 1위였던 에너지(XLE)는 SPY보다 28.13%p 뒤처져 꼴찌로 떨어졌어요.",
+        "why": "4월 8일 미국-이란 임시 휴전으로 유가가 하루 만에 급락했어요. 전쟁 프리미엄이 빠졌고, HBM(고대역폭 메모리) 공급 부족과 마이크론의 폭발적 실적으로 AI 랠리가 메모리·장비까지 번졌어요. 분기 이익 성장률도 초기 예상을 크게 넘었어요.",
+        "gap": "방어 쪽으로 극단적으로 쏠린 직후 촉매 하나가 풀렸어요. 그러자 1분기 패자였던 반도체·기술·중소형이 기록적으로 올랐어요.",
+        "flow": "에너지·유틸리티·현금에서 AI 메모리·반도체·대형 기술·중소형으로 돈이 완전히 역전됐어요.",
+        "our_report": "이 분기에는 분기 리포트 기록이 없어요(운영 전).",
+        "implication": "컨센서스가 한쪽 꼬리 위험에 몰려 방어를 과하게 쌓았을 때는, 위험이 하나 풀리는 순간 반대쪽 주도주가 터져요."
+      },
+      {
+        "q": "2026-Q3",
+        "belief": "시장은 '연내 금리 동결 + 탄탄한 이익 + 반도체·AI 인프라 주도'를 믿었어요. 분기 초 FactSet 집계로는 높은 두 자릿수 이익 성장이 이어질 거라는 기대가 컸어요. 같은 시기 펀드매니저 다수는 반도체 매수를 가장 쏠린 거래로 꼽았어요.",
+        "belief_cite": [
+          "c5"
+        ],
+        "outcome": "SPY는 +2.12%에 그쳤어요. 반도체(SMH)는 SPY보다 9.27%p, 중소형(IWM)은 9.63%p 뒤처졌어요. 소프트웨어(IGV)는 +17.53%로 반등했고, 에너지(XLE)가 다시 1위로 돌아왔어요. 10년물 금리는 4.83%에서 5.29%로 뛰었고 하이일드 가산금리도 0.47%p 넓어졌어요.",
+        "why": "9월 16일 FOMC가 3년 만에 처음으로 금리를 올렸어요. 10년물 금리가 5%를 넘었고, 7월 초 휴전에 금이 가면서 유가도 다시 올랐어요. 가장 쏠렸던 반도체와 변동금리 빚이 많은 중소형·유틸리티가 먼저 무너졌어요.",
+        "gap": "'동결'을 믿었는데 실제로는 '인상'이 나왔어요. 이익이 크게 늘었는데도 쏠린 자산과 조달 비용에 약한 영역이 시장에 졌어요.",
+        "flow": "쏠린 반도체와 금리에 민감한 중소형·유틸리티에서 에너지·소프트웨어 반등·헬스케어로 돈이 옮겨 갔어요.",
+        "our_report": "이 분기에는 분기 리포트 기록이 없어요(운영 전).",
+        "implication": "금리 인상이 다시 시작되고 장기금리가 5%를 넘으면, 이익 성장만으로는 쏠린 자산을 지키지 못해요."
+      },
+      {
+        "q": "2026-Q4",
+        "belief": "분기 초 시장은 '강한 기업 이익이 고금리를 계속 이긴다'고 봤어요. FactSet 집계로 4분기 이익 추정치가 오히려 상향되며 고성장이 이어질 거라고 기대했어요.",
+        "belief_cite": [
+          "c6"
+        ],
+        "outcome": "SPY는 -7.52%(12/11 기준), 반도체(SMH)는 -29.88%로 무너졌어요. 기술(XLK)은 SPY보다 12.75%p 뒤처졌고, 필수소비(XLP)·헬스케어(XLV)·리츠(XLRE)·동일가중(RSP)이 시장을 이겼어요. 10년물 금리는 내려왔지만 하이일드 가산금리는 0.64%p 넓어졌고(12/10 기준) 달러도 강해졌어요.",
+        "why": "12월 9일 FOMC가 올해 두 번째로 금리를 올렸고, 2027년 점도표(위원별 금리 전망)도 높여 잡았어요. 11월 16일 상무부가 AI 칩 원격 접속과 우회 수출을 막는 규칙을 냈고, 12월 11일에는 의회 국방수권법(NDAA)에 대중 수출 금지가 담겼어요. 코어위브·오라클 CDS(부도 위험 보험료)가 치솟는 등 AI 부채 사슬에도 금이 갔어요.",
+        "gap": "'이익이 금리를 이긴다'고 믿었는데 실제로는 금리 인상·수출 통제·신용 균열이 한꺼번에 왔어요. 장기금리가 내려도 신용 시장은 오히려 조였어요.",
+        "flow": "대형 반도체와 빚에 기대는 AI 인프라에서 필수소비·헬스케어·리츠·동일가중으로 돈이 옮겨 갔어요. 인수·임상·실적 상향·보안처럼 자기 재료가 있는 종목으로도 갔어요.",
+        "our_report": "12/02~12/11 채점이 끝난 주장 5건 중 4건이 맞았어요(표본 부족 · 참고용). SMH 아래 유지 두 건, PANW·ABNB 선 위 유지가 맞았어요. CRWD 50일선 위 유지는 12/10 종가 이탈로 철회했어요. PWR 약세 판단도 인허가 개혁법 통과와 200일선 회복으로 철회했어요.",
+        "implication": "장기금리가 내려와도 하이일드 가산금리가 넓어지고 달러가 뛰면 성장과 신용을 경계하라는 신호예요. 그런 장에서는 개별 재료가 있는 종목만 강한 초과 수익을 냈어요."
+      }
+    ],
+    "patterns": [
+      "금리 경로 컨센서스는 네 분기 내내 매파 쪽으로 틀렸어요. 1분기에는 인하 대신 동결, 3분기에는 동결 대신 인상, 4분기에는 이익 방어 대신 추가 인상과 점도표 상향이 나왔어요.",
+      "한쪽으로 쏠린 직후 리더십이 뒤집혔어요. 2분기 초 극단적 비관 뒤에 반도체가 폭등했고, 3분기 초 반도체 쏠림 뒤에는 반도체가 꺾였어요.",
+      "섹터 1위가 분기마다 바뀌었어요. 에너지는 1분기 1위, 2분기 꼴찌, 3분기 1위, 4분기 하위권이었어요. 반도체는 2분기 폭등 뒤 두 분기 연속 시장에 졌어요.",
+      "이익 성장은 매 분기 컸지만 주가 방향은 금리·지정학·신용이 정했어요. 이익 추정치만으로는 분기 방향을 맞히지 못했어요.",
+      "4분기에는 장기금리와 신용이 따로 움직였어요. 10년물은 내렸는데 하이일드 가산금리와 달러가 함께 올라, 금리 하락을 호재로 읽으면 안 되는 국면이었어요."
+    ],
+    "same_vs_diff": [
+      [
+        "연준 경로",
+        "3분기: 3년 만의 첫 인상, 시장은 동결을 믿었어요",
+        "4분기: 올해 두 번째 인상과 2027 점도표 상향, 긴축이 더 길어질 신호예요"
+      ],
+      [
+        "장기금리",
+        "3분기: 10년물이 4.83%에서 5.29%로 급등했어요",
+        "4분기: 10년물이 5.29%에서 4.88%로 내려왔어요. 다만 경기 걱정이 섞인 하락이에요"
+      ],
+      [
+        "신용",
+        "3분기: 하이일드 가산금리가 0.47%p 넓어졌어요",
+        "4분기: 0.64%p 더 넓어졌고(12/10 기준) AI 인프라 CDS도 치솟았어요"
+      ],
+      [
+        "달러",
+        "3분기: 거의 제자리였어요(+0.26)",
+        "4분기: 101.45에서 105.49로 강하게 올랐어요"
+      ],
+      [
+        "반도체",
+        "2분기 말: 가장 쏠린 거래였어요",
+        "4분기: -29.88%로 무너졌고 수출 통제라는 새 정책 역풍이 붙었어요"
+      ],
+      [
+        "주도 섹터",
+        "1분기: 에너지·소재·유틸리티(유가 충격 속 실물)",
+        "4분기: 필수소비·헬스케어·리츠(성장·신용 경계 속 방어)"
+      ]
+    ]
+  },
+  "adverse_patterns": [
+    "리더십이 분기마다 뒤집혔어요(1분기 승자 에너지가 2분기 꼴찌가 된 일, 2분기 승자 반도체가 3·4분기 연속 패배한 일). 그래서 4분기 승자인 방어주·동일가중에 거는 베팅은 다음 분기 반전 위험을 정면으로 안아요.",
+    "2분기 초처럼 비관이 극에 달한 직후 촉매 하나(휴전)가 풀리자 패자였던 반도체가 기록적으로 올랐어요. SMH가 -29.88%까지 빠진 지금 반도체 회피·약세 쪽 베팅은 정책 완화나 신용 안정 같은 촉매 하나에 크게 뒤집힐 수 있어요.",
+    "금리 경로 컨센서스는 네 분기 내내 매파 쪽으로 틀렸어요. 금리 인하나 완화를 전제로 한 베팅은 복기상 가장 자주 틀린 가정 위에 서 있어요."
+  ],
+  "missed_winners": [
+    {
+      "ticker": "MOD",
+      "industry": "Industrial Machinery",
+      "bucket": "top10",
+      "ex_spy_q": 58.2,
+      "classification": "후보에도 없었다",
+      "cause": "맞힐 수 없는 재료",
+      "why_up": "10월 사업 분할로 AI 데이터센터 냉각 중심 회사로 바뀌었고, 12월 8일 삼성전자가 전액 현금 인수 본계약을 발표하며 주가가 인수가 근처까지 올랐어요.",
+      "cite": [
+        "c20",
+        "c21",
+        "c22"
+      ],
+      "repeatable": false
+    },
+    {
+      "ticker": "NTSK",
+      "industry": "Packaged Software",
+      "bucket": "top10",
+      "ex_spy_q": 131.46,
+      "classification": "후보에도 없었다",
+      "cause": "입구 없음",
+      "why_up": "실적·가이던스가 기대를 넘었고 AI 에이전트 보안 수요가 부각됐어요. 주간 스캐너 16위로 15위 컷에 한 칸 차로 걸렸어요. 같은 보안 이야기를 이미 쫓고 있었는데도 입구가 좁아 못 들어왔어요. 날짜가 확인된 출처가 없어 인용은 비워 뒀어요.",
+      "cite": [],
+      "repeatable": true
+    },
+    {
+      "ticker": "INSM",
+      "industry": "Pharmaceuticals: Major",
+      "bucket": "top10",
+      "ex_spy_q": 40.21,
+      "classification": "후보에도 없었다",
+      "cause": "입구 없음",
+      "why_up": "신약 출시로 3분기 매출이 급증했고 이후 사노피 인수 소식이 나왔다고 해요. 다만 인수를 보도한 출처의 정확한 날짜를 확인하지 못해 '맞힐 수 없는 재료'로 분류하지 않았어요. 주간 스캐너 6위였는데도 데일리 피어 20종 고정에 막혔어요.",
+      "cite": [],
+      "repeatable": false
+    },
+    {
+      "ticker": "RBLX",
+      "industry": "Packaged Software",
+      "bucket": "top10",
+      "ex_spy_q": 65.32,
+      "classification": "후보에도 없었다",
+      "cause": "유형 없음",
+      "why_up": "2021년 이후 최고 리텐션(이용자 유지율)과 BofA의 두 단계 투자의견 상향이 나왔어요. AI 제작 도구 출시 기대까지 겹쳤어요. 소비자 플랫폼의 이용 지표 개선은 우리 바구니에 없는 유형이었어요.",
+      "cite": [
+        "c24"
+      ],
+      "repeatable": true
+    },
+    {
+      "ticker": "FTNT",
+      "industry": "Information Technology Services",
+      "bucket": "top10",
+      "ex_spy_q": 16.6,
+      "classification": "잡았다",
+      "cause": "",
+      "why_up": "3분기 호실적과 연간 가이던스 상향이 나왔어요. 여기에 포스트양자암호(양자컴퓨터에도 안전한 암호) 전환으로 방화벽 하드웨어 교체 수요가 생길 거라는 기대가 겹쳤어요. 데일리 피어·작업대 선·활성 시나리오·분기 바구니에 모두 들어 있었어요.",
+      "cite": [
+        "c25"
+      ],
+      "repeatable": true
+    },
+    {
+      "ticker": "SMMT",
+      "industry": "Biotechnology",
+      "bucket": "top10",
+      "ex_spy_q": 46.61,
+      "classification": "후보에도 없었다",
+      "cause": "맞힐 수 없는 재료",
+      "why_up": "11월 30일 폐암 3상 임상 HARMONi-3에서 1차 평가지표를 충족했다는 발표로 하루 만에 폭등했어요.",
+      "cite": [
+        "c23"
+      ],
+      "repeatable": false
+    },
+    {
+      "ticker": "CHTR",
+      "industry": "Cable/Satellite TV",
+      "bucket": "top10",
+      "ex_spy_q": 31.05,
+      "classification": "후보에도 없었다",
+      "cause": "유형 없음",
+      "why_up": "대규모 비용 절감과 설비투자가 정점을 지났다는 기대로 올랐다고 해요. '버는 증거' 점수가 낮아 컷에 걸렸고, 비용 절감·설비투자 정점 유형을 담을 칸이 없었어요. 1차 출처를 확보하지 못해 인용은 비워 뒀어요.",
+      "cite": [],
+      "repeatable": true
+    },
+    {
+      "ticker": "PANW",
+      "industry": "Packaged Software",
+      "bucket": "top10",
+      "ex_spy_q": 37.25,
+      "classification": "잡았다",
+      "cause": "",
+      "why_up": "실적·가이던스와 인수, 양자암호 전환 기대가 함께 작용했어요. 작업대 선·활성 시나리오·장부 롱 후보·분기 바구니에 들어 있었고, $390 위 유지 주장도 맞혔어요.",
+      "cite": [],
+      "repeatable": true
+    },
+    {
+      "ticker": "S",
+      "industry": "Packaged Software",
+      "bucket": "top10",
+      "ex_spy_q": 64.15,
+      "classification": "후보에도 없었다",
+      "cause": "입구 없음",
+      "why_up": "실적·ARR(연간 반복 매출) 개선과 목표가 상향이 나왔다고 해요. 우리가 쫓던 보안 이야기와 같은 종목인데 시총 600위 컷에 걸려 어떤 입구로도 들어오지 못했어요. 출처를 확보하지 못해 인용은 비워 뒀어요.",
+      "cite": [],
+      "repeatable": true
+    },
+    {
+      "ticker": "AXON",
+      "industry": "Aerospace & Defense",
+      "bucket": "top10",
+      "ex_spy_q": -10.67,
+      "classification": "후보에도 없었다",
+      "cause": "조사 부족",
+      "why_up": "3분기에 급락한 뒤 계약 지연에 대한 해명으로 한 달 새 반등했어요. 분기로 보면 여전히 시장에 진 종목이라 진짜 승자보다는 급락 후 되돌림이에요. 출처를 확보하지 못했어요.",
+      "cite": [],
+      "repeatable": false
+    },
+    {
+      "ticker": "ANT",
+      "industry": "Packaged Software",
+      "bucket": "top15_mcap",
+      "ex_spy_q": 16.4,
+      "classification": "후보였지만 뺐다",
+      "cause": "",
+      "why_up": "신규 상장 직후 수요가 몰렸어요. 작업대 선과 트랙 D로 보고 있었지만 실적 증거가 없어 온도계 역할로만 두고 베팅에서는 뺐어요. 30일 거래량 자료도 없었어요.",
+      "cite": [],
+      "repeatable": false
+    },
+    {
+      "ticker": "META",
+      "industry": "Internet Software/Services",
+      "bucket": "top15_mcap",
+      "ex_spy_q": 12.49,
+      "classification": "후보에도 없었다",
+      "cause": "입구 없음",
+      "why_up": "AI 광고 성과와 신작 흥행으로 시장을 이겼다고 해요. 버는 증거 점수는 만점이었지만 주간 순위 34위로 컷에 걸렸어요. 시총 상위 종목을 따로 지켜보는 입구도 없었어요. 출처를 확보하지 못해 인용은 비워 뒀어요.",
+      "cite": [],
+      "repeatable": true
+    },
+    {
+      "ticker": "SPCX",
+      "industry": "Specialty Telecommunications",
+      "bucket": "top15_mcap",
+      "ex_spy_q": 3.81,
+      "classification": "후보였지만 뺐다",
+      "cause": "",
+      "why_up": "6월 상장 뒤 흑자 전환과 합병 협상 종료 소식이 나왔다고 해요. 트랙 D 온도계로만 두었고, 200일선 자료가 없어 베팅 후보에서 빠졌어요. 초과 수익은 작은 편이에요.",
+      "cite": [],
+      "repeatable": false
+    }
+  ],
+  "missed_takeaway": "놓친 13종 중 진짜로 맞힐 수 없었던 건 인수(MOD)와 임상(SMMT) 정도예요. INSM도 인수 효과가 컸지만 출처 날짜를 확인하지 못해 입구 문제로 남겼어요. 가장 아픈 건 NTSK·S예요. 우리가 이미 보안 이야기를 쫓으며 PANW·FTNT를 잡았는데도, 같은 이야기의 중소형 종목은 순위 15위 컷과 시총 600위 컷 때문에 입구에서 잘렸어요. 이야기를 맞혀도 바구니가 좁으면 가장 크게 오른 종목을 놓친다는 뜻이에요. RBLX·CHTR처럼 이용 지표 개선이나 비용 절감·설비투자 정점 같은 유형은 담을 칸 자체가 없었어요. META처럼 실적 증거가 만점인 초대형주도 순위 컷 하나로 빠졌어요. 그래서 활성 시나리오와 같은 업종이면 순위·시총 컷을 넘어 넓게 받아들이는 입구, 시총 상위 종목을 따로 보는 칸, 그리고 '비용 절감·이용 지표' 유형 칩이 필요해요. 인수·임상처럼 한 번뿐인 재료는 성적에서 따로 떼어 봐야 방법을 잘못 고치지 않아요.",
+  "citations": [
+    {
+      "id": "c1",
+      "grade": "기관",
+      "tier": "Tier2",
+      "source": "Bank of America Global Research (PR Newswire)",
+      "title": "BofA Global Research Forecasts Stronger-than-Expected Economic Growth in 2026",
+      "date": "2025-12-02",
+      "url": "https://www.prnewswire.com/news-releases/bofa-global-research-forecasts-stronger-than-expected-economic-growth-in-2026-302630516.html"
+    },
+    {
+      "id": "c2",
+      "grade": "기관",
+      "tier": "Tier2",
+      "source": "BlackRock Investment Institute",
+      "title": "2026 Global Outlook: Pushing Limits",
+      "date": "2025-12-05",
+      "url": "https://www.scribd.com/document/1055888060/BLACKROCK-2026-Global-Outlook-Pushing-Limits-05Dec2025"
+    },
+    {
+      "id": "c3",
+      "grade": "기관",
+      "tier": "Tier2",
+      "source": "Goldman Sachs Research",
+      "title": "Markets Outlook 2026: Some Like It Hot",
+      "date": "2025-12-22",
+      "url": "https://www.goldmansachs.com/insights/goldman-sachs-research/markets-outlook-2026-some-like-it-hot"
+    },
+    {
+      "id": "c4",
+      "grade": "기관",
+      "tier": "Tier2",
+      "source": "Bank of America Global Fund Manager Survey (InvestingLive 보도)",
+      "title": "Investors surveyed in early April were most bearish in 10 months",
+      "date": "2026-04-14",
+      "url": "https://investinglive.com/news/investors-surveyed-in-early-april-were-most-bearish-in-10-months-bofa-20260414/"
+    },
+    {
+      "id": "c5",
+      "grade": "기관",
+      "tier": "Tier1",
+      "source": "FactSet",
+      "title": "Earnings Insight (2026-07-10)",
+      "date": "2026-07-10",
+      "url": "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_071026.pdf"
+    },
+    {
+      "id": "c6",
+      "grade": "기관",
+      "tier": "Tier1",
+      "source": "FactSet",
+      "title": "Earnings Insight (2026-10-16)",
+      "date": "2026-10-16",
+      "url": "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_101626.pdf"
+    },
+    {
+      "id": "c7",
+      "grade": "1차",
+      "tier": "Tier1",
+      "source": "Federal Reserve",
+      "title": "FOMC statement (January 2026)",
+      "date": "2026-01-28",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260128a.htm"
+    },
+    {
+      "id": "c8",
+      "grade": "언론",
+      "tier": "Tier2",
+      "source": "The Guardian",
+      "title": "Oil price surge after Iran-US-Israel strikes",
+      "date": "2026-03-01",
+      "url": "https://www.theguardian.com/business/2026/mar/01/oil-price-surge-iran-us-israel-strikes-markets"
+    },
+    {
+      "id": "c9",
+      "grade": "기관",
+      "tier": "Tier1",
+      "source": "FactSet",
+      "title": "Earnings Insight (2026-05-01)",
+      "date": "2026-05-01",
+      "url": "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_050126.pdf"
+    },
+    {
+      "id": "c10",
+      "grade": "언론",
+      "tier": "Tier2",
+      "source": "Morningstar",
+      "title": "Stock markets soar, oil prices tumble on US-Iran ceasefire",
+      "date": "2026-04-08",
+      "url": "https://global.morningstar.com/en-nd/markets/stock-markets-soar-oil-prices-tumble-us-iran-ceasefire"
+    },
+    {
+      "id": "c11",
+      "grade": "1차",
+      "tier": "Tier1",
+      "source": "Federal Reserve",
+      "title": "FOMC statement (June 2026)",
+      "date": "2026-06-17",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260617a.htm"
+    },
+    {
+      "id": "c12",
+      "grade": "기관",
+      "tier": "Tier1",
+      "source": "FactSet",
+      "title": "Earnings Insight (2026-08-07)",
+      "date": "2026-08-07",
+      "url": "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_080726.pdf"
+    },
+    {
+      "id": "c13",
+      "grade": "언론",
+      "tier": "Tier2",
+      "source": "S&P Global Commodity Insights",
+      "title": "Factbox: Oil futures pass $80 as US-Iran ceasefire appears to collapse",
+      "date": "2026-07-08",
+      "url": "https://www.spglobal.com/energy/en/news-research/latest-news/crude-oil/070826-factbox-oil-futures-pass-80b-as-us-iran-ceasefire-appears-to-collapse"
+    },
+    {
+      "id": "c14",
+      "grade": "1차",
+      "tier": "Tier1",
+      "source": "Federal Reserve",
+      "title": "FOMC statement (September 2026)",
+      "date": "2026-09-16",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260916a.htm"
+    },
+    {
+      "id": "c15",
+      "grade": "기관",
+      "tier": "Tier1",
+      "source": "FactSet",
+      "title": "Earnings Insight (2026-11-20)",
+      "date": "2026-11-20",
+      "url": "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_112026.pdf"
+    },
+    {
+      "id": "c16",
+      "grade": "기관",
+      "tier": "Tier2",
+      "source": "KPMG",
+      "title": "December 2026 FOMC meeting",
+      "date": "2026-12-09",
+      "url": "https://kpmg.com/us/en/articles/2026/december-2026-fomc-meeting.html"
+    },
+    {
+      "id": "c17",
+      "grade": "1차",
+      "tier": "Tier1",
+      "source": "U.S. Department of Commerce, BIS",
+      "title": "BIS issues rule addressing remote access to American super intelligence technology",
+      "date": "2026-11-16",
+      "url": "https://www.bis.gov/press-release/bis-issues-rule-addressing-remote-access-american-super-intelligence-technology"
+    },
+    {
+      "id": "c18",
+      "grade": "언론",
+      "tier": "Tier2",
+      "source": "AI Weekly",
+      "title": "CoreWeave five-year CDS blows out to 1,233bp as AI credit trade cracks",
+      "date": "2026-11-20",
+      "url": "https://aiweekly.co/alerts/coreweave-five-year-cds-blows-out-to-1233bp-as-ai-credit-trade-cracks-oracle"
+    },
+    {
+      "id": "c19",
+      "grade": "언론",
+      "tier": "Tier2",
+      "source": "Business Standard",
+      "title": "US lawmakers blast Nvidia despite fresh move to curb chip smuggling",
+      "date": "2026-12-11",
+      "url": "https://www.business-standard.com/world-news/us-lawmakers-blast-nvidia-despite-fresh-move-to-curb-chip-smuggling-126121101055_1.html"
+    },
+    {
+      "id": "c20",
+      "grade": "1차",
+      "tier": "Tier1",
+      "source": "Modine Investor Relations",
+      "title": "Modine Completes Spin-off and Combination of its Performance Technologies Business with Gentherm",
+      "date": "2026-10-01",
+      "url": "https://investors.modine.com/news/news-details/2026/Modine-Completes-Spin-off-and-Combination-of-its-Performance-Technologies-Business-with-Gentherm/default.aspx"
+    },
+    {
+      "id": "c21",
+      "grade": "1차",
+      "tier": "Tier1",
+      "source": "Modexus/Modine Investor Relations",
+      "title": "Modexus Solutions and Samsung Announce Definitive Agreement for Samsung to Acquire Modexus for $267.35 Per Share in Cash",
+      "date": "2026-12-08",
+      "url": "https://investors.modine.com/news/news-details/2026/Modexus-Solutions-and-Samsung-Announce-Definitive-Agreement-for-Samsung-to-Acquire-Modexus-for-267-35-Per-Share-in-Cash/default.aspx"
+    },
+    {
+      "id": "c22",
+      "grade": "언론",
+      "tier": "Tier2",
+      "source": "StockInvest",
+      "title": "Digest: Samsung-Modexus cooling acquisition",
+      "date": "2026-12-09",
+      "url": "https://stockinvest.us/digest/digest-samsung-modexus-cooling-acquisition-2026-12-09"
+    },
+    {
+      "id": "c23",
+      "grade": "언론",
+      "tier": "Tier2",
+      "source": "Motley Fool",
+      "title": "Stock Market Today, Nov. 30: Summit Therapeutics Just Delivered a Major Cancer Drug Breakthrough",
+      "date": "2026-11-30",
+      "url": "https://www.fool.com/coverage/stock-market-today/2026/11/30/stock-market-today-nov-30-summit-therapeutics-just-delivered-a-major-cancer-drug-breakthrough-is-the-stock-a-buy/"
+    },
+    {
+      "id": "c24",
+      "grade": "언론",
+      "tier": "Tier2",
+      "source": "Motley Fool",
+      "title": "Roblox Just Posted Its Best Retention Since 2021",
+      "date": "2026-12-11",
+      "url": "https://www.fool.com/investing/2026/12/11/roblox-just-posted-its-best-retention-since-2021-here-s-why-that-matters-for-2027/"
+    },
+    {
+      "id": "c25",
+      "grade": "언론",
+      "tier": "Tier2",
+      "source": "Trefis",
+      "title": "Could You Have Seen Fortinet Stock's Run Coming?",
+      "date": "2026-12-09",
+      "url": "https://www.trefis.com/stock/ftnt/articles/632444/could-you-have-seen-fortinet-stock-s-run-coming/2026-12-09"
+    }
+  ]
+}

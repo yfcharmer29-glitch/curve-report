@@ -1,0 +1,132 @@
+{
+  "research_meta": {
+    "dossiers": [
+      {
+        "ticker": "PANW",
+        "log_path": "data/quarterly_search_logs/PANW.json",
+        "required_type_slots": [
+          "segment_mix_trend",
+          "rpo_retention_yoy",
+          "concern_vs_evidence"
+        ],
+        "slots": {
+          "earnings_4q": "ok",
+          "external_source": "ok",
+          "bear_report": "ok",
+          "news_90d": "ok",
+          "catalysts_3": "ok",
+          "peer_earnings": "ok",
+          "segment_mix_trend": "ok",
+          "rpo_retention_yoy": "ok",
+          "concern_vs_evidence": "ok"
+        },
+        "logged_searches": 33,
+        "logged_unique_urls": 267
+      },
+      {
+        "ticker": "FTNT",
+        "log_path": "data/quarterly_search_logs/FTNT.json",
+        "required_type_slots": [
+          "product_refresh_cycle",
+          "segment_margin_unit_cost"
+        ],
+        "slots": {
+          "earnings_4q": "ok",
+          "external_source": "ok",
+          "bear_report": "ok",
+          "news_90d": "ok",
+          "catalysts_3": "ok",
+          "peer_earnings": "ok",
+          "product_refresh_cycle": "ok",
+          "segment_margin_unit_cost": "ok"
+        },
+        "logged_searches": 27,
+        "logged_unique_urls": 203
+      },
+      {
+        "ticker": "MU",
+        "log_path": "data/quarterly_search_logs/MU.json",
+        "required_type_slots": [
+          "bottleneck_supply_leadtime",
+          "locked_demand_prepayments",
+          "capex_vs_ocf_harvest"
+        ],
+        "slots": {
+          "earnings_4q": "ok",
+          "external_source": "ok",
+          "bear_report": "ok",
+          "news_90d": "ok",
+          "catalysts_3": "ok",
+          "peer_earnings": "ok",
+          "bottleneck_supply_leadtime": "ok",
+          "locked_demand_prepayments": "ok",
+          "capex_vs_ocf_harvest": "ok"
+        },
+        "logged_searches": 36,
+        "logged_unique_urls": 240
+      },
+      {
+        "ticker": "PWR",
+        "log_path": "data/quarterly_search_logs/PWR.json",
+        "required_type_slots": [
+          "bottleneck_labor_backlog",
+          "policy_bill_utility_share"
+        ],
+        "slots": {
+          "earnings_4q": "ok",
+          "external_source": "ok",
+          "bear_report": "ok",
+          "news_90d": "ok",
+          "catalysts_3": "ok",
+          "peer_earnings": "ok",
+          "bottleneck_labor_backlog": "ok",
+          "policy_bill_utility_share": "ok"
+        },
+        "logged_searches": 27,
+        "logged_unique_urls": 200
+      },
+      {
+        "ticker": "ROIV",
+        "log_path": "data/quarterly_search_logs/ROIV.json",
+        "required_type_slots": [
+          "launch_regulatory_timeline",
+          "net_cash_interest_nonmacro"
+        ],
+        "slots": {
+          "earnings_4q": "ok",
+          "external_source": "ok",
+          "bear_report": "ok",
+          "news_90d": "ok",
+          "catalysts_3": "ok",
+          "peer_earnings": "ok",
+          "launch_regulatory_timeline": "ok",
+          "net_cash_interest_nonmacro": "ok"
+        },
+        "logged_searches": 56,
+        "logged_unique_urls": 278
+      }
+    ],
+    "review_quarters": [
+      {
+        "quarter": "2026-Q1",
+        "logged_searches": 8,
+        "logged_unique_urls": 60
+      },
+      {
+        "quarter": "2026-Q2",
+        "logged_searches": 6,
+        "logged_unique_urls": 41
+      },
+      {
+        "quarter": "2026-Q3",
+        "logged_searches": 7,
+        "logged_unique_urls": 35
+      },
+      {
+        "quarter": "2026-Q4",
+        "logged_searches": 7,
+        "logged_unique_urls": 49
+      }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "ticker": "PWR",
+  "log_path": "data/quarterly_search_logs/PWR.json",
+  "required_type_slots": [
+    "bottleneck_labor_backlog",
+    "policy_bill_utility_share"
+  ],
+  "slots": {
+    "earnings_4q": "ok",
+    "external_source": "ok",
+    "bear_report": "ok",
+    "news_90d": "ok",
+    "catalysts_3": "ok",
+    "peer_earnings": "ok",
+    "bottleneck_labor_backlog": "ok",
+    "policy_bill_utility_share": "ok"
+  }
+}

@@ -1,0 +1,298 @@
+{
+  "structure_reason": "닻 순서대로 복기·베팅·해부·깨지면·반론·달력 8개 장으로 짰어요. '왜 지금'과 '시장 대 우리'는 베팅 장 하나로 합쳤어요. 해부는 베팅 2편(PANW·FTNT)과 독립 1편(ROIV)으로 나눠 저자를 따로 두었어요. 닮은 과거 국면은 복기 장의 '같은 점·다른 점' 표로 흡수해서 같은 근거를 두 번 설명하지 않게 했어요.",
+  "chapters": [
+    {
+      "id": "ch01_review",
+      "anchor": "복기",
+      "title": "지난 네 분기 동안 시장은 금리를 매번 너무 낮게 믿었고, 그 대가는 쏠린 자산이 치렀어요",
+      "claim": "올해 시장은 분기마다 금리가 내려올 거라고 믿었어요. 하지만 실제로는 동결, 인상, 추가 인상이 차례로 나왔어요. 이익이 커져도 주가 방향은 금리·지정학·신용이 정했어요. 그리고 우리가 보안 이야기를 맞히고도 가장 크게 오른 중소형 보안주를 놓친 건 바구니가 좁았기 때문이에요.",
+      "author_group": "review",
+      "dissection_ticker": null,
+      "sources": [
+        "D1.review_4q.quarters",
+        "D1.review_4q.patterns",
+        "D1.review_4q.same_vs_diff",
+        "D1.missed_winners",
+        "D1.missed_takeaway",
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9",
+        "c10",
+        "c20",
+        "c21",
+        "c22",
+        "c23",
+        "c24",
+        "c25"
+      ],
+      "figure_slots": [
+        {
+          "claim": "네 분기 내내 시장이 믿은 금리 경로와 실제 연준 결정이 같은 방향으로 어긋났어요",
+          "shape": "분기별 '믿음 vs 결과' 2열 표",
+          "data_key": "D1.review_4q.quarters[belief,outcome]"
+        },
+        {
+          "claim": "섹터 1위가 분기마다 뒤집혔어요. 에너지와 반도체가 번갈아 1위와 꼴찌를 오갔어요",
+          "shape": "분기별 SPY 대비 섹터 초과수익 막대",
+          "data_key": "D1.review_4q.quarters[outcome] · Python 섹터 분기 초과수익"
+        },
+        {
+          "claim": "3분기와 4분기는 장기금리 방향이 반대였는데, 신용은 두 분기 모두 조였어요",
+          "shape": "항목별 3분기 vs 4분기 비교표",
+          "data_key": "D1.review_4q.same_vs_diff"
+        },
+        {
+          "claim": "놓친 승자 대부분은 맞힐 수 없는 재료가 아니라 입구가 좁아서 놓쳤어요",
+          "shape": "놓친 승자 표(종목·분류·원인·반복 가능)",
+          "data_key": "D1.missed_winners"
+        }
+      ]
+    },
+    {
+      "id": "ch02_bet",
+      "anchor": "베팅",
+      "title": "이번 분기의 승자는 남의 돈이 아니라 고객의 돈으로 먼저 버는 기업이에요",
+      "claim": "시장은 금리가 내려오면 성장주와 반도체가 다시 오른다고 믿어요. 우리는 반대로 봐요. 금리는 높은 자리에 머물고 신용은 천천히 조여요. 이런 장에서는 구독료와 선수 청구로 돈을 먼저 받는 기업만 이익 증가가 주가로 이어져요.",
+      "author_group": "bet",
+      "dissection_ticker": null,
+      "sources": [
+        "E3.header",
+        "E3.playbooks[BASE].macro_premise",
+        "E3.playbooks[SLOWDOWN].macro_premise",
+        "E3.considered_dropped",
+        "E3.big_predictions[2]",
+        "D1.review_4q.patterns[0]",
+        "D1.review_4q.patterns[4]"
+      ],
+      "figure_slots": [
+        {
+          "claim": "10년물은 내려왔는데 빚 많은 회사의 돈값은 석 달 꼭대기까지 올라왔어요. 금리 하락을 호재로 읽으면 안 되는 장이에요",
+          "shape": "compare_chart US10Y vs 하이일드 가산금리",
+          "data_key": "US10Y · BAMLH0A0HYM2"
+        },
+        {
+          "claim": "2년물 금리는 석 달 범위의 위쪽에 머물러 있어요. 연준의 두 번째 인상 뒤에도 금리가 빠르게 내려온다는 근거는 아직 약해요",
+          "shape": "chart_single US02Y(작업대 선 겹침)",
+          "data_key": "US02Y"
+        },
+        {
+          "claim": "신용·달러·기대물가가 함께 이 장의 성격을 정해요",
+          "shape": "macro_strip",
+          "data_key": "hy_oas · dxy · be10y · icsa"
+        },
+        {
+          "claim": "설비투자를 빚과 현금흐름으로 메우는 초대형주는 이 축의 반대편에 있어요",
+          "shape": "data_table 검토 후 탈락 종목(상승 이유·약세 이유·탈락 이유)",
+          "data_key": "E3.considered_dropped"
+        }
+      ]
+    },
+    {
+      "id": "ch03_dissect_panw",
+      "anchor": "해부",
+      "title": "Palo Alto는 구독으로 먼저 받은 현금이 얇은 회계 이익을 덮고 있는 회사예요",
+      "claim": "Palo Alto의 회계상 영업이익은 얇아요. 하지만 고객이 먼저 낸 구독료가 현금으로 쌓이고, 이 현금이 인수로 생긴 희석을 메우고 있어요. 이번 분기 매출은 회사 가이던스 상단을 넘을 거라고 봐요.",
+      "author_group": "dissect_PANW",
+      "dissection_ticker": "PANW",
+      "sources": [
+        "E3.dissections[PANW]",
+        "E3.dissection_one_liners[PANW]",
+        "E3.big_predictions[1]",
+        "E3.event_table[PANW]",
+        "q1",
+        "data/quarterly_dossier/PANW.md",
+        "D1.missed_winners[PANW]"
+      ],
+      "figure_slots": [
+        {
+          "claim": "표준 FCF가 최근 4분기 중 가장 커졌어요. 구독으로 먼저 받은 돈이 현금으로 들어오고 있다는 뜻이에요",
+          "shape": "stock_metrics 분기별 매출·영업이익률·FCF",
+          "data_key": "PANW stock_metrics"
+        },
+        {
+          "claim": "회계 영업이익률과 조정 영업이익률의 간극이 이 회사의 핵심 질문이에요",
+          "shape": "GAAP vs Non-GAAP 영업이익률 2막대",
+          "data_key": "PANW dossier Q1 FY27 마진"
+        },
+        {
+          "claim": "1년 동안 지수를 크게 앞섰지만 Python 판정은 '이미 반영'이에요. 남은 몫은 숫자로만 증명돼요",
+          "shape": "chart_single PANW(200일선·52주 고점·작업대 선)",
+          "data_key": "PANW"
+        }
+      ]
+    },
+    {
+      "id": "ch04_dissect_ftnt",
+      "anchor": "해부",
+      "title": "Fortinet은 청구가 매출보다 앞서 달리는 동안 교체 수요의 공백을 대형 계약으로 메워요",
+      "claim": "Fortinet은 앞으로 매출이 될 청구액이 매출보다 빨리 늘어나고 있어요. 고객의 돈이 먼저 들어오는 구조예요. 소형 장비의 지원 종료 뒤에는 교체 수요가 빌 수 있어요. 우리는 그 빈자리를 대형 계약이 메워서 4분기 청구액이 가이던스 위쪽 절반에 들어온다고 봐요.",
+      "author_group": "dissect_FTNT",
+      "dissection_ticker": "FTNT",
+      "sources": [
+        "E3.dissections[FTNT]",
+        "E3.dissection_one_liners[FTNT]",
+        "E3.big_predictions[0]",
+        "E3.quarter_calendar[2026-12-29]",
+        "E3.event_table[FTNT]",
+        "c25",
+        "data/quarterly_dossier/FTNT.md",
+        "D1.missed_winners[FTNT]"
+      ],
+      "figure_slots": [
+        {
+          "claim": "청구액이 매출보다 빨리 늘어 이연매출이 계속 쌓이고 있어요",
+          "shape": "분기별 빌링스 vs 매출 선",
+          "data_key": "FTNT dossier 빌링스·매출·이연매출"
+        },
+        {
+          "claim": "우리 예측 범위는 회사 가이던스의 위쪽 절반에 걸쳐 있어요",
+          "shape": "가이던스 범위 vs 예측 범위 가로 막대",
+          "data_key": "E3.big_predictions[0]"
+        },
+        {
+          "claim": "신용이 나빠지는 갈래에서도 이 종목은 지는 쪽에 서지 않았어요",
+          "shape": "ratesens_table 갈래 민감도",
+          "data_key": "FTNT 10년 갈래 민감도"
+        },
+        {
+          "claim": "반응 판정은 아직 확인 중이에요. 52주 고점과 200일선 사이 어디에 있는지가 남은 몫을 말해요",
+          "shape": "chart_single FTNT(작업대 선 겹침)",
+          "data_key": "FTNT"
+        }
+      ]
+    },
+    {
+      "id": "ch05_dissect_roiv",
+      "anchor": "해부",
+      "title": "Roivant는 이번 분기 큰 그림과 따로, 신약 매출과 허가 일정이라는 자기 이유로 움직여요",
+      "claim": "Roivant의 이익을 움직이는 건 금리나 신용이 아니라 신약 매출과 허가 일정이에요. 빚 없이 순현금을 쥐고 있어서 신용이 조여도 자금줄이 막히지 않아요. 다만 본업은 아직 현금을 태우는 단계예요. 그래서 임상과 허가가 성공이냐 실패냐로 갈리는 위험이 커요.",
+      "author_group": "dissect_ROIV",
+      "dissection_ticker": "ROIV",
+      "sources": [
+        "E3.dissections[ROIV].path_independent_evidence",
+        "E3.independent_dissections[ROIV]",
+        "E3.dissection_one_liners[ROIV]",
+        "E3.quarter_calendar[ROIV]",
+        "q6",
+        "r11",
+        "data/quarterly_dossier/ROIV.md"
+      ],
+      "figure_slots": [
+        {
+          "claim": "매출은 제품 판매에서, 비용은 연구개발과 판관비에서 나와요. 이자비용이 이익을 좌우하는 구조가 아니에요",
+          "shape": "10-Q 손익 구성 막대(매출 vs 비용 항목)",
+          "data_key": "ROIV 10-Q 2026-11-09 손익"
+        },
+        {
+          "claim": "갈래 민감도는 모두 통계적으로 침묵해요. 독립을 증명하지는 못하고, 거부할 이유가 없다는 것만 말해요",
+          "shape": "ratesens_table 갈래 민감도(t값 함께)",
+          "data_key": "ROIV 10년 갈래 민감도"
+        },
+        {
+          "claim": "순현금에는 일회성 합의금이 섞여 있어요. 그래서 다음 분기 신약 매출이 이어지는지가 진짜 시험이에요",
+          "shape": "stock_metrics 현금·매출",
+          "data_key": "ROIV stock_metrics"
+        }
+      ]
+    },
+    {
+      "id": "ch06_break",
+      "anchor": "깨지면",
+      "title": "신용과 2년물이 정해 둔 선을 넘는 날, 이 그림은 다른 길로 갈아타요",
+      "claim": "이 베팅은 금리가 높게 머물고 신용이 천천히만 조인다는 전제 위에 서 있어요. 신용이 한꺼번에 터지거나 2년물이 빠르게 내려오면 전제가 무너져요. 그때 어느 길로 넘어가는지와 그 문턱까지 얼마나 남았는지를 미리 정해 둬요.",
+      "author_group": "break_rebut",
+      "dissection_ticker": null,
+      "sources": [
+        "E3.playbooks[BASE].kill_switch",
+        "E3.playbooks[BASE].milestones",
+        "E3.playbooks[PIVOT]",
+        "E3.playbooks[SLOWDOWN]",
+        "E3.playbooks[STRESS]",
+        "E3.event_table"
+      ],
+      "figure_slots": [
+        {
+          "claim": "네 갈래는 2년물과 신용이라는 두 축 위의 서로 다른 칸이에요",
+          "shape": "2축 시나리오 지도(2년물 × 하이일드 가산금리)",
+          "data_key": "E3.playbooks[*].activation_trigger · kill_switch"
+        },
+        {
+          "claim": "현재 값에서 각 킬·전환 문턱까지 남은 거리예요",
+          "shape": "문턱 거리 가로 막대",
+          "data_key": "Python 문턱 거리(US02Y·BAMLH0A0HYM2·VIX·SMH)"
+        },
+        {
+          "claim": "킬·전환 조건 문장",
+          "shape": "rule_line 블록",
+          "data_key": "E3.playbooks[*].kill_switch · activation_trigger"
+        }
+      ]
+    },
+    {
+      "id": "ch07_rebut",
+      "anchor": "반론",
+      "title": "우리 베팅이 틀린다면, 지난 분기 승자에 늦게 올라탄 탓이거나 같은 신용 사슬에 함께 묶인 탓이에요",
+      "claim": "가장 강한 반론은 두 가지예요. 첫째, 올해 리더십은 분기마다 뒤집혔어요. 1년 내내 지수를 크게 앞선 보안주가 다음 분기의 패자가 될 수 있어요. 둘째, 신용이 터지면 업종을 가리지 않고 많이 오른 종목부터 함께 팔려요. 두 반론에 숫자로 답하고, 답이 막히는 선을 미리 밝혀요.",
+      "author_group": "break_rebut",
+      "dissection_ticker": null,
+      "sources": [
+        "E3.header.redteam_absorbed",
+        "D1.adverse_patterns",
+        "D1.review_4q.patterns[1]",
+        "D1.review_4q.patterns[2]",
+        "E3.independent_dissections[ROIV].red_team_bear",
+        "E3.considered_dropped[MU]",
+        "E3.considered_dropped[PWR]",
+        "E3.event_table"
+      ],
+      "figure_slots": [
+        {
+          "claim": "1분기 승자가 2분기 꼴찌가 되고, 2분기 승자가 두 분기 연속 졌어요. 리더십 반전은 이 시장의 습관이에요",
+          "shape": "분기별 승자 순위 변화 표",
+          "data_key": "D1.review_4q.quarters[outcome] (복기 · 2026년 1~4분기)"
+        },
+        {
+          "claim": "신용이 넓어진 날 보안 두 종목이 지수보다 더 빠졌는지가 공통 신용 위험의 실제 크기예요",
+          "shape": "rel_bars {PANW, FTNT, ROIV, SPY}",
+          "data_key": "rel_bars 5d"
+        },
+        {
+          "claim": "반론별 강한 의견과 반박 실패 기준선",
+          "shape": "callout redteam(invalidation_rule 포함)",
+          "data_key": "E3.header.redteam_absorbed · E3.event_table"
+        }
+      ]
+    },
+    {
+      "id": "ch08_calendar",
+      "anchor": "달력",
+      "title": "이 분기의 답은 12월 마이크론 실적에서 시작해 3월 말 채점일에 나와요",
+      "claim": "이번 분기 판단은 날짜가 정해진 시험을 차례로 통과해야 해요. 12월에는 AI 설비투자 신용 사슬과 교체 수요의 첫 시험이 있어요. 2월에는 큰 예측 두 개가 실적으로 채점되고, 3월 말에는 분기 전체가 채점돼요.",
+      "author_group": "calendar",
+      "dissection_ticker": null,
+      "sources": [
+        "E3.quarter_calendar",
+        "E3.event_table",
+        "E3.big_predictions"
+      ],
+      "figure_slots": [
+        {
+          "claim": "날짜별로 무엇을 시험하는지 한눈에 보여 줘요",
+          "shape": "날짜·사건·종목·왜 중요한가·확실성 표",
+          "data_key": "E3.quarter_calendar"
+        },
+        {
+          "claim": "어떤 변수가 움직이면 어느 갈래와 어느 해부가 바뀌는지 보여 줘요",
+          "shape": "변수 대응표(사건·갈래 효과·해부 효과·판정 주체)",
+          "data_key": "E3.event_table"
+        }
+      ]
+    }
+  ]
+}

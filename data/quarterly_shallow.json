@@ -1,0 +1,408 @@
+{
+  "asof": "2026-12-11",
+  "mega_cap_top15_notes": [
+    {
+      "ticker": "AAPL",
+      "rank": 1,
+      "bull": "⑧ iPhone18 Pro(+17% YoY)·iPhone Duo 주기, CapEx 절제(OCF $28.1B·자사주 $24B).",
+      "bear": "③ 메모리 원가·공급 제약으로 Q1 FY27 GM 45~46%(전분기 47.9%) 축소.",
+      "facts": "Q4 FY26(11/2) 매출 $114.5B(+12%), EPS $2.10, 서비스 $31.57B(+10%); Q1 +7~10%.",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFzngDov-025MPg6II1tpCUOAKAK2b2acccnesSEgbvKSXsyiPSgdTn7R2gYT_oomlRA_AODU_VDS3yrJ5nTEgthkeZxura8pqrsZPi4l_fdOGahCYRzTK0uYkbl1aXIsNkyysbEzXlQJqYtQ=="
+      ]
+    },
+    {
+      "ticker": "MSFT",
+      "rank": 2,
+      "bull": "② Azure +48% 가속, Q2 +49~50%(CC) 가이던스(3자 DC 지연물량 순차 반영).",
+      "bear": "⑬ Q2 CapEx $50B 재돌파 예정으로 AI 투자 대비 현금흐름·감가상각 압박.",
+      "facts": "Q1 FY27(10/28) 매출 $92.28B(+19%), EPS $4.89, CapEx $45.2B; Q2 $96.0~97.1B.",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGDSzJ2SfdmbDMzyvm4Nz3ArZROI9Zzky8Pk5K735w1IWoFvHfAuZ-Wvbjc9P77k5iv7bcD5nK2GCr96PCfk5H6MKAv3x3obq6tkG9Y16elACeAKehAO2M3aA=="
+      ]
+    },
+    {
+      "ticker": "GOOGL",
+      "rank": 3,
+      "bull": "①② 클라우드 +103%($30.7B)·백로그 $560B+ 돌파, 자체 TPU 수요 확대.",
+      "bear": "④⑬ 반독점 소송 + 2026 CapEx $195~205B·2027 대폭 증액으로 EPS($2.12)·FCF 압박.",
+      "facts": "Q3 2026(10/28) 매출 $127.6B(+25%), Q3 CapEx $51.4B, FY26 CapEx $195~205B.",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFiQstndTmjaMhVlg7u0fN8eKA0cAfTB30RtsWAqzssQMPPLEM5O5ZE4dULolP2Le0SmIkIaYZuDIP7CyDcpghSwZZ6JVJeBUH5F-r_35Nxt-Lp0qNOUos1l2SMsvBAe4_Rq1MOHvBSKM8dWhrrCLQcqmxYCQHyJxfgi3Py66OHPZV4r9A="
+      ]
+    },
+    {
+      "ticker": "NVDA",
+      "rank": 4,
+      "bull": "⑧ Vera Rubin NVL72 역대 최속 램프, $150B 자사주 승인으로 공백 우려 해소.",
+      "bear": "④⑩ 중국 DC 매출 0 가정 수출통제 및 하이퍼스케일러 자체 칩 경쟁.",
+      "facts": "Q3 FY27(11/17) 매출 $115.8B(+103%), DC $107.6B, GM 74.9%; Q4 $130.0B(±3%).",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFA5m30Jq8ygIHRjWQ18Tj1tNPMs9WdGdQ-nE4Z3FYJz8e-5LaxwAL0u1ntUzGWngLZARzKK1WFH0R59TjHJLFASvq4eUYp1QkPKc9fdzqyeLU7tIRrj9OSr4OWykteIXKu3dFeQjzLNy_hsAgFNH6m0xU="
+      ]
+    },
+    {
+      "ticker": "AMZN",
+      "rank": 5,
+      "bull": "② AWS +39.3%($46B, 6분기 연속 가속), 2027~28년 40%+ 성장 전망.",
+      "bear": "⑬ 2026 CapEx $220B·2027 증액으로 TTM FCF -$42.4B 적자 심화.",
+      "facts": "Q3 2026(10/29) AWS 영업익 $17.8B; Q4 매출 $240~247B·영업익 $28.5~33.5B.",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFke_2eqyXnFMcBB_61uxciHMEe8qQB89gOXtwPHrIe4yeZHXctjBjoWsoxmo-vWfsSsmSOuwfb3OlBMEQ6o3Y6WQah-1iXMFSgpV2VQfdzRakt4I14f3JmfbKByumGvt2PrCZZU79DjzNSu4LXVmld_qis4I-IoFVa2wFVmI4vcM4hUm_OTHRrMUU="
+      ]
+    },
+    {
+      "ticker": "SPCX",
+      "rank": 6,
+      "bull": "① 2026년 6월 상장 후 발사·저궤도 통신 독점 지위.",
+      "bear": "⑫ path_sensitivity 표본 부족(4개월) 및 $1.97T 고밸류·발사체 CapEx.",
+      "facts": "2026-06-12 Nasdaq IPO($135, ~$75B 조달), 시총 ~$1.97T.",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFN8cS5TF3XGXhp7BXsV7iAlxHjqKn3DmamranC3cMn8yn_uYJoy5nF71Z10F2uRwHvd1d6Arz8mnZGUcTOKrhQ4Z334HMSTU_QTUnTKbjO3AQR1jyXI6hv-DYL"
+      ]
+    },
+    {
+      "ticker": "META",
+      "rank": 7,
+      "bull": "⑨ GEM AI 광고 전환율 상승(Q3 매출 +26% $64.6B), 2027 RL 적자 ~$15B 축소.",
+      "bear": "⑦ STRESS 거부(path_veto)·FCF 적자(-$2.12B): FY26 CapEx $135~145B·2027 미제시.",
+      "facts": "Q3 2026(10/21) CapEx $34.91B, Class C 무의결권 신주 체계, 2027 CapEx Q4 발표.",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHVT3CMXI_3R62SGprZG7SqfoYMe2_3Lfpuuewfx8JVOLT0cUQTam1x0QZhwfY0J5_3BD3XAXCov4JF4QUYUHFmtFodrHmTdb_EHU4vWogDpbhMl_ycTJgndyRiNV8y5BK3FYySMcZd98-IJYDqwB14vXja7OPfumyy85B0vqIuJxh5IjpojrVUzXE7rpGxng=="
+      ]
+    },
+    {
+      "ticker": "AVGO",
+      "rank": 8,
+      "bull": "①② AI 반도체 +245%($22.3B), FY27 AI 매출 전망 $125B 상향.",
+      "bear": "⑧ 커스텀 XPU 소수 하이퍼스케일러 집중 및 주가 선반영 부담.",
+      "facts": "Q4 FY26(12/9) 매출 $35.44B(+97%), EPS $3.91; Q1 ~$38.7B·AI $26.0B.",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHFc9-sWsmqhhjafKjfHeMJP8x1VqoD-8vi4faT_srS1kbsdYbz4e8qIX9wLmQfF4GplxDXB5IbqfzO98L37bx_HOi6QFYyyHtMValVcm4DeyvBcrBgTXTY3U2AbB6W3vYyChajYWyzJWwpYW4vtNpyAX_uC9faZwrUT6KADvQAZPWD6m-YQ6i-Q-xQjOA1RbnIP_y6nA=="
+      ]
+    },
+    {
+      "ticker": "ANT",
+      "rank": 9,
+      "bull": "② 2026년 11월 IPO($81.3B 조달)로 프런티어 AI 상업화 자본 확보.",
+      "bear": "⑫ 상장 1개월 미만 표본 부족(0개월) 및 추론·학습 컴퓨트 비용 급증.",
+      "facts": "2026-11-19 Nasdaq IPO($83), 시총 ~$1.5~1.6T.",
+      "urls": []
+    },
+    {
+      "ticker": "TSLA",
+      "rank": 10,
+      "bull": "⑧⑫ 현금 $45.45B·Cybercab/Optimus 투자 가속, Q3 인도량 48.6만대 컨센 상회.",
+      "bear": "③ 영업이익률 2.6%(전년 5.8%) 급감 및 FY26 CapEx ~$20B로 FCF $1.53B 위축.",
+      "facts": "Q3 2026(10/21) 매출 $28.05B(정체), adj EPS $0.48, Q3 CapEx $4.73B.",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEMOP024CJpgS2B_C8mXODfmYshhjbcP6WsRdBKVZg6Ec87c545QqfQQcbHREDBxe32YiS8ADOvR4MVyWFe7F57W2prwRT53QtuIEaJhZBoiVY4z7dO-s7wFO8F5nvB8PcgJJFPpvMP5RiceQ=="
+      ]
+    },
+    {
+      "ticker": "LLY",
+      "rank": 11,
+      "bull": "⑧② Mounjaro(+65%)·Zepbound(+49%), Elora-TZP Ph2 23.3% 감량·Medicare 확대.",
+      "bear": "④ 실현 순가격 -15% 하락(물량 +53% 상쇄) 및 IPR&D 비용 변동성.",
+      "facts": "Q3 2026(10/29) 매출 $24.4B(+39%), FY26 매출 $91~92B(연 3회 상향).",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE-ukOXYibjNk7MTC5ZZKg_88kjCEgkiWx3cd4WbPF1pcgCo8ZCtXvewwA-Zb76Ptw4tf5eFljtIIgvuSpO22HoT2TBJlArOknaqTdejQOVaFBQVeyeUMQSFgVEyKso"
+      ]
+    },
+    {
+      "ticker": "BRK.B",
+      "rank": 12,
+      "bull": "⑫⑥ $372.8B 현금·국채, Q3 자사주 $9.6B(9M $14.4B) 매입 가속.",
+      "bear": "⑦ BASE·PIVOT 열위(path_veto) 및 보험 언더라이팅 둔화(영업익 -5.8%).",
+      "facts": "Q3 2026(11/7) 매출 $105.6B(+11.2%), 영업이익 $12.71B.",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHH2jThnYy2kVqjKvUiCr2gdCsMM24YbRt-9caj0ryUI2Zrv8bmJa1NxqLpPeiQVmCv3HMdRGKgjMmqgCivY6tbpv3e9GOeMlu0_wjSwuU-9s7PfA8V9rpncVwgSmK64vGo6SSezYnBpkgocPqgxd0FAfNhUBqSRSo-YWZ2JGcYGiH5N0t_MaxY_l0YUflqsD6ZTRajeLFB4ZvYuHh5KdO9vnI43RQ1bUMwAg=="
+      ]
+    },
+    {
+      "ticker": "WMT",
+      "rank": 13,
+      "bull": "⑨ 미국 이커머스 +23%·광고 +37%·멤버십 +17%, 매출총이익률 +28bp.",
+      "bear": "⑦ PIVOT 거부(path_veto) 및 약가 상한제(-70bp) 영향.",
+      "facts": "Q3 FY27(11/19) 매출 $188.8B(+5.2%), FY27 adj EPS $2.84~$2.89 상향.",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEMYdI5Fpu9e5lK9RHasBYrEBMESGKqhueakSH50CwZc_CmbtG_a0q2oBFUPdGwQlzQLrMMhFdaEWr63ImSlF-foEpi8ByRmeN_Q-GI7oz1MsoWqS-zSCCE72NrbxjKD4kFQ3pFwNF6UhNXYfcAOMuBNi-NUWRiG5E6rRmxbkxlE1q3Z7HYMzcBH3zoiyWpLIqE4rp4ITibysQYNKW1"
+      ]
+    },
+    {
+      "ticker": "MU",
+      "rank": 14,
+      "bull": "①② CY27 HBM 매진·선수금 $18B($22B 계약), 고점 대비 -39.7% 되돌림.",
+      "bear": "⑬ FY27 CapEx 2배(중반 $40B+) 확대 및 메모리 피크아웃 우려.",
+      "facts": "FY26 매출 $54.2B; Q1 FY27(12/17 예정) ~$61.5B·GM ~86%·EPS ~$38.15.",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHZHkkWVpf0nJTfxeOCL3rcObUdm8V5AsfkGTvwePPg2IK_1zRHLS3VRQgW3xkp5yNl-ntCI7qMtlZ8JevaDOiz7aaYpEblmz5kdCCz2NcodlPUVu8kZTf00jqzmrA="
+      ]
+    },
+    {
+      "ticker": "JPM",
+      "rank": 15,
+      "bull": "⑫ ROTCE 20%·CET1 13.9%, 2027 ex-Markets NII ~$107B 전망.",
+      "bear": "⑦ SLOWDOWN 거부(path_veto), 충당금 $2.7B(카드 NCO 3.2%)·자사주 속도 조절.",
+      "facts": "Q3 2026 매출 $50.9B(+8%), NII $27.1B(+13%), EPS $5.57.",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGRg-5802-k1hrOuXw7c4hG_-Al_pCBUcXjZPYif_pQHyeUY8ITQswaGqMM0LHukzHTffQFv9z4rDRqXOOk7nfme83lvjeX-75JHusEW7AFL86eaEjvQuKAf2t0VXiKmZbCn50="
+      ]
+    }
+  ],
+  "wide_notes": [
+    {
+      "ticker": "GEV",
+      "group": "병목",
+      "type": "①②",
+      "facts": "12/3 콘퍼런스: 2027 백로그 >=$250B(Q3 $197B), 가스터빈 2032년까지 매진 추세, 계약 >=150GW(가격 +10~20%).",
+      "mech": "데이터센터·전력망 대형 가스터빈 병목 + 선수금 50%+ 선회수 구조.",
+      "risk": "단기 -42.7% 되돌림 및 2027 설비 증설·신용경색 표본 부족.",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEIXmquzamtmpkSvQBT3GTR0C4MLTuCSyv0qTPc4halYduqXpKlfyQVLzLotzJMI92LcYbV9KmaoHuiHskpd1OQnWpeHgfVj5De-UR5ubmt9HGF2zsEbVdbdf9uX0ueNYh_XI-lmLiR8JYUEAyKjAPrkgS5D8dYC25Pr61SmLscta9r0AuGyWZMIxnYqqGqmavWaA=="
+      ]
+    },
+    {
+      "ticker": "ETN",
+      "group": "병목",
+      "type": "①②",
+      "facts": "Q3 매출 $8.9B(+28%), adj EPS $3.68, 전기 백로그 >$20B(+46%), DC 매출 +65%·주문 >+100%, FY26 EPS $13.70~13.80 상향.",
+      "mech": "AI DC 배전·변압 병목으로 3연속 가이던스 상향.",
+      "risk": "TTM EPS YoY +0.07% 및 최근 -33% 약세 흐름.",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEhiZCUf8hw4vb1vlnkBukJaM9iOfk_qdaNZEOnSME-WD9weZrygFt_eb6QyFWBVRYJidzTowHRoH3nth-I1c8A2gl927A2YEraRyKGJaKfiEVmT16TyGSV6vkNM1WDKvklr2pqc7rMyQUuAuPzxjcFluQLnvYFh--lSjPGYserzUDkxNcAuzwUOZMVq8ZZiMyxc2XhcjmNB2md61nHmbaUUkGDG6vi1I6k6pl8x6mg1lkT"
+      ]
+    },
+    {
+      "ticker": "PWR",
+      "group": "병목",
+      "type": "①②",
+      "facts": "Q3 매출 $12.01B(+57%), adj EPS $6.06, 사상최대 백로그 $63.7B(QoQ +$10B), FY26 매출 $41.3~41.6B 상향.",
+      "mech": "전력망 연계·초대형 부하센터 EPC 시공 병목 선점.",
+      "risk": "인허가·착공 지연 시 분기 변동성 및 고객 CapEx 의존.",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF_hB8yH2Grln2vZuJmL0j034PBdKZzWmGNZkJqV8eVcfTpHAuFwg8HYT0DpqaBWRWUto3o8Y3nZVtGdSj218n_Gt-ePNbRW7oP8x2_lA4DTuI6t9xU28h60ZI4yiaQoO2TkCpSDDxwGS8VK_ARlvZGqYfA55f5hNg6_3uJklPmMJLeSL1EPosw4DGsR5qs9UeApOmg2K2Gnq9h8wmX5K7F4BTElBfKNrYubaCo6-CkCX1BRQ=="
+      ]
+    },
+    {
+      "ticker": "PANW",
+      "group": "보안",
+      "type": "⑨②",
+      "facts": "Q1 FY27: FY27 매출 $14.52~14.57B·EPS $4.26~4.30 상향, NGS ARR $8.13B(+60%, CyberArk·Chronosphere).",
+      "mech": "플랫폼 통합 및 연쇄 M&A(Applied Compute 등)로 AI 보안 락인.",
+      "risk": "M&A 통합·인프라 투자로 GAAP EPS -60.9% 및 +37%(3M) 선반영.",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE09UEOnXLqAXvQ8imhk5bZdhsUs2AiYe7d_xm_hW4nkQWvOy2Fif01B6i7QXSsn5Q9X971rvMugaGSkJh1-vtwWE_zxu6CSX-Z8ZCb1TySMUQvJqwSMaO2O5Gzkb_2z5MGrQqF0ae9kuu687-moXr9jtfvUYzOV9NJ8F2NIl4mQoiiB1F6OemvXZzeyQO7fDpjjH31rRs9kmfWAeLIqvwDa-iPJIMYusrSY5RQIrVAzTCOxMt7arT4zr6AtINF"
+      ]
+    },
+    {
+      "ticker": "CRWD",
+      "group": "보안",
+      "type": "②⑨",
+      "facts": "Q3 FY27 매출 $1.58B(+28%), ARR $6.26B, 순신규 ARR $419M(+58% 사상최대), Zscaler 인수 합의; Q4 $1.638~1.644B.",
+      "mech": "엔드포인트+Zscaler 네트워크 보안 결합으로 엔터프라이즈 지배력 확대.",
+      "risk": "Zscaler 대형 M&A 규제·통합 리스크 및 고밸류.",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEMhxrGU0SQqldeqMfXaKCNB69jGO_GY5E04ckDPmLPMBKZVT-a3N4I8sBWq3BMnFCrVXWtV89r3nnU1eSdI4YYuxA4bz6xuISs1yLCh1QtpIyHiQtwxZArqzIbZLY2HDSfEU3uzH4o2v7XSmbRAvJhxjzJEvd1Knwx4mfDM1A67hEK-6zpU-gaYmqiS_4JzLhH-n78Y3dM86l05FMwtx_s-uyZqmNsoBuaWm5n7IIm"
+      ]
+    },
+    {
+      "ticker": "FTNT",
+      "group": "보안",
+      "type": "⑧③",
+      "facts": "Q3 매출 $2.08B(+20%), 빌링스 $2.34B(+29%), op margin 38%, FY26 매출 $8.125~8.215B 상향.",
+      "mech": "FortiGate 교체·SASE 수요와 38% 고마진 레버리지.",
+      "risk": "방화벽 교체 주기 피크아웃 시 빌링스 둔화.",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE82Oaku_2A8xml3XHN0zvh1BEu1EEVtGbBVnQA0xEwBX8rX1MXsSVPUm9pnh1BnrCF9jovN9anrLj9zGW5d65GRgva2qxhsvXMjoxTJXkq-cd78QuhBIv5u6XYAayjSZdc20FuWidArYyXbP_Y2zrIMYy7aMRU3njNMLbdi_DJJtf3D1jYRh2cfnLB8IGh6a55m4id-vZwD_BerCIwaEfWOjLIwDOzpfQUxwKMFqXF42GZFw=="
+      ]
+    },
+    {
+      "ticker": "ZM",
+      "group": "순현금",
+      "type": "⑥⑫",
+      "facts": "Q3 FY27 매출 $1.29B(+4.9%), 엔터프라이즈 +8.6%(13Q 최속), 현금 $7.3B, FCF $558M, 첫 분기배당 $0.25+자사주 3.9M주.",
+      "mech": "순현금·FCF를 첫 배당+자사주 환원하며 엔터프라이즈 반등(미반영).",
+      "risk": "path_veto(음의 갈래) 및 전체 매출 5% 저성장 한계.",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGSLakWLd7sbk_7uhX8gEN5LwTOCaitkQbms_hDzyJCHLl3qeC4G8Lo98JFoTei3VongmBNophhkc4IPcYFFHqQGx51ByhNy0NyjogDviXtkErTrKPjd-UY5sJovxnQ"
+      ]
+    },
+    {
+      "ticker": "IBKR",
+      "group": "순현금",
+      "type": "⑫⑥",
+      "facts": "Q3 순매출 $1.874B, 세전마진 78%, 계좌 560만($964.7B), 연배당 +71%($0.60); 25bp 인하시 NII -$83M.",
+      "mech": "78% 마진·신용융자(+36%)가 금리인하 충격을 완충하며 배당 확대.",
+      "risk": "PIVOT(급격한 금리 인하) 시 이자수익 직접 감소.",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHSMvz8EuFPRyW7FfckIltiFwTyKKbmWZIwSpYsiR-3pB-niSFSKt5PCrg0OtpJvCiNaD9uZeKS2Mnybqj2nIDQiMl2Nh8divUVTzoZ453jE9-ssLYqAU90Nu2ygksJZchBIVH-5u1L"
+      ]
+    },
+    {
+      "ticker": "TTMI",
+      "group": "턴·인프라",
+      "type": "①⑨",
+      "facts": "Q3 매출 $1.20B(+60%), DC/네트워킹 41%, adj EPS $1.46; Q4 $1.42~1.44B·FY26 $4.47~4.49B 상향.",
+      "mech": "AI 서버·방산 고다층 PCB 병목 속 실적 급증에도 3M -44.5% 되돌림.",
+      "risk": "SLOWDOWN/STRESS 음수(path_veto) 및 CapEx 민감도.",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHMdDhmH71onNWHF2Fr7wPM9erchZG4pjA-epincr5K6nT5-ONn-SSYxLp2mfN4RGZooLeX1pjK6_g_miHoOLqaFROsYX9qtMym56D78TQr-jv9sEpf41XCD4qgatBrubdVxZTQ-gI1St-Lvpo-pMBtQAyb5GZyR6GFJai5Dirk1BV4pkykDlq0VtzZwi6nWdH6YMMg8oGRHBh4h4SfQn-NQjE-kOXAsN4Df9hr"
+      ]
+    },
+    {
+      "ticker": "STRL",
+      "group": "턴·인프라",
+      "type": "①②",
+      "facts": "Q3 매출 $1.56B(+127%), adj EPS $7.58(+118%), 백로그 $6.14B; FY26 매출 $4.63~4.73B·EPS $21.70~21.96 상향.",
+      "mech": "DC·반도체 캠퍼스 부지·전기(CEC) E-인프라 고마진 수주 폭증.",
+      "risk": "DC 착공 지연 시 높은 기저(+127%) 역성장 리스크.",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE8XATImuVhf7pm9MOBenZRYMployLKIMA4JQJDq8yVNJibt3JLfOGXDcpeHEsxGwGh7bx8RAAeJA-pVs4zbrO_3qvNL3wuZs5JMtfCZXlNEN4IsUSD1P3Va2-glpPWolWztsYEtC2bCqN94vQk7piJyQkfGPghcuLzF_oPX_MbVR8JJMMtRsWYijajKWoHCTNMIa7WkrCZ2o3TKcIjMagsk10="
+      ]
+    },
+    {
+      "ticker": "SNDK",
+      "group": "턴·인프라",
+      "type": "⑧①",
+      "facts": "Q1 FY27 매출 $11.03B(+378%), 11월 8:1 분할, Q2 $12.2~12.6B 가이던스(다년 가격하한 계약).",
+      "mech": "AI 기업용 SSD 슈퍼사이클·가격하한 계약에도 섹터 동반 되돌림.",
+      "risk": "2027년 후반 NAND 공급과잉·피크아웃 우려.",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF2KQeIfRh5gI79dVRKHUW4hQAhSXX-JCPmINc4SR-1rkizISkNnqTUB-Pj8qWtbyS0K-EUKqTtHwPrqWm7XVCyg3zXOBQugcZUQ_wHk5Q-k5CvlOpbLzUeVxBAcp5BymtBBG2LhGNrxcBtfosZQHbnTFxy4-Zw0mO8Gg2hXpNmG_1FqeeWkduOLx9Np-MP8OFD9L8U34IcdM41ow5Ll177Gl87Pl7RSEX5G0lFDfdMdxo="
+      ]
+    },
+    {
+      "ticker": "CRDO",
+      "group": "턴·인프라",
+      "type": "①⑧",
+      "facts": "Q2 FY27(12/1) 매출 $540.2M(+101.5%), EPS $1.36, xAI ~50%; Q3 $645~655M.",
+      "mech": "AI 클러스터 구리/AEC 고속 연결 폭증(Q3 +20% QoQ 가이던스).",
+      "risk": "단일 고객(xAI ~50%) 집중 및 광학 전환 마진 변동.",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFVzdwNxzDfzfDFJL3_67PETTuYwMGwrHK-4E4Z4BXOGm4cqJQKgYlGrh-crDv8e4CIdvYWz2hwC8ZyvgLnSedOyAtCOajrZ6GWJobTeFQjIEiWtsKDwvUS7oJCCDSZqeZiCRsTzvS0CI-QILBmQksJl8c6h8y0rVR1tTns6Asn1ibc2L483BdhTdV-zYwt9onnd06qvBQbSjqYBB_JuqjPhxoklnX7mfs="
+      ]
+    },
+    {
+      "ticker": "APD",
+      "group": "턴·인프라",
+      "type": "⑥⑤",
+      "facts": "Q4 FY26 매출 $3.56B(+12%), adj EPS $3.61(중국 석탄가스화 정리), FY27 adj EPS $14.15~14.50·CapEx $3.0~3.5B.",
+      "mech": "고위험 프로젝트 정리 및 CapEx 절제로 현금흐름 회복.",
+      "risk": "BASE/STRESS 음수(path_veto) 및 산업경기 민감.",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHPSgGWnYE7fCBgRuUub_hOYa9dofASyrfwAao5e3Gu9wPXpY11iCbxdbsMNKaF2AT-saDFdeYbF4hcw9Bm4U7dVdiCdpofsScwfl47z8sCIpD7yyv_DLA5y9JWri5mYMCyygN-g23O-Q20FVQVqf4qeX8XKCXiwq8raBn3lVKSlIz_si1NZzyoKMCgWeCHo3ON3VWl5iyKzigWBPPVJVFCATNH"
+      ]
+    },
+    {
+      "ticker": "PG",
+      "group": "턴·인프라",
+      "type": "③⑦",
+      "facts": "Q1 FY27 매출 $23.3B(오가닉 +4%), Core EPS $2.00, $2B 구조조정(매출 -30~50bp 역풍), 올인 매출 +2~4% 상향.",
+      "mech": "전지역 물량 회복 + $2B 생산성 구조조정으로 방어적 이익 방어.",
+      "risk": "원자재·운임 상승 및 path_veto(음의 갈래 존재).",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH5Q5xJyQ-_rNWZ6iGRLUVxNElDG9rBPTJXi6hxvgEQAYa-IkcdFG5O2ulsjYmTKehR9H4YBN6rDtghqvJQjDnmxeAV0Jcn4gsHLOjtYuJ-KAoGxeVhADS2Xydn0-parQ=="
+      ]
+    },
+    {
+      "ticker": "ABNB",
+      "group": "턴·인프라",
+      "type": "⑥⑧",
+      "facts": "Q3 매출 $4.9B(+19%), GBV $27.7B(+21%), adj EBITDA 52%, +$12B 자사주, 1H27 AI 여행에이전트 출시.",
+      "mech": "AI 지원비용 -17% 절감·52% 마진 기반 $12B 자사주 환원.",
+      "risk": "SLOWDOWN/STRESS 음수(path_veto) 및 지정학 여행 둔화.",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHq1dbFJ-bUcDcSPOkRngSjElvhyKzTEB7763lKZpNJIa60SknWOc3UMTxVtH_fzd0aYidMszu329Od0pmYLOByHBi9QE-RNdLy3KkEDSyxi7b1rzReAI408ywIG_E_wK8BoZhU3qIcH8XeWvaH0A=="
+      ]
+    },
+    {
+      "ticker": "UBER",
+      "group": "턴·인프라",
+      "type": "⑪⑨",
+      "facts": "Q3 예약 $59.8B(+20%), adj EBITDA $3.0B, EPS $0.88(+35%), end-26 무인차 ~700→2027 2,000+대; Q4 $63.25~65.25B.",
+      "mech": "자율주행 파트너십 상용 확대로 플랫폼 배제 우려 완화.",
+      "risk": "자율주행·AI 에이전트 직접 예약 중개 배제 논쟁으로 약세.",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFnA54uScbdlK2WQkY2aZdHNFt-QYcf_3o8dcmNgzRSP7VlZRc_bDJTixLHUe9rBsBaFDmr9epDRKsVaQrKJ2UGg4ZmXx6kpUu7nCQvmqgce_qUoek6hJdXy3TkIywQYw0g6Hm-YNnU1Qq-d-0wOENRp1xw7cDD1JCJqWG5VA7inquhctzbyLmdGB9EaV_U9T2O_dk1aMTKuLYD21OFDJvf1HiHOOe0AOZnF4dXHh7pRZz4RAScOcg="
+      ]
+    },
+    {
+      "ticker": "JXN",
+      "group": "턴·인프라",
+      "type": "⑥⑧",
+      "facts": "Q3 adj 영업EPS $7.55(전년 $6.16), 연금판매 사상최대 $6.5B(+22%), 11/3 +$1B 자사주, 1H27 AARP 연금 전국 출시.",
+      "mech": "자본창출($491M) 기반 대규모 자사주 + 1H27 AARP 채널 확장.",
+      "risk": "금리 급락·증시 변동 시 변액·RILA 헤지 손익 변동.",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHjDLllD6Dd-H_gX37RhszjvTuO0Kwh6zf064kh-RtYC1zvTyMPInWtn9bRaC3uhrCBbAQ3Ig171PS_VeTDRMCqOSBXzaCSVfpFm9tUwJHOTPAhJmII801DEdIK_I1MMpvzhOrCHFwUvjRfJJRILcRYgA=="
+      ]
+    },
+    {
+      "ticker": "ROIV",
+      "group": "턴·인프라",
+      "type": "⑧⑫",
+      "facts": "Q3 매출 $35.1M(LISRAYA $31M), 순현금 $4.2B(무차입), 12/9 인베스터데이, H1 27 NIU sNDA·IMVT-1402.",
+      "mech": "상업화 원년 + $4.2B 현금 기반 2027 다중 임상 촉매(비거시).",
+      "risk": "SG&A 확대로 순손실 $191.6M 및 임상 불확실성.",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHO9AyoiXZjLI1wrR3BvHoyliUAV4b4R6tcoQcByNBomkdVc_lvM6OgGp2iHcFt-3MWl_b0EN-Kp-yssM96nZnYt5G8C5nfaTUq46BYR3ptrndHeyKa0UfTbfk2bpj-TsFINN4qd14pt4UDNSXIV5crRaO0guJ2ecmGqmvHLtx0HQukbRHTLu8HCMiBjPv3vB-H0Pd8YTJkamgSLuY4OCNpCml-dn3emUki3GByOv0tRdzq2w=="
+      ]
+    },
+    {
+      "ticker": "LITE",
+      "group": "기타",
+      "type": "①⑨",
+      "facts": "Q1 FY27 매출 $1.26B(+136.5%), op margin 42.3%, CPO >$5B 수주, MRVL 합병 제안, Q2 $1.575~1.625B.",
+      "mech": "AI 광통신·CPO 폭증 + Marvell 합병 시너지.",
+      "risk": "합병 규제 리스크 및 급등락 변동성.",
+      "urls": []
+    },
+    {
+      "ticker": "KYMR",
+      "group": "기타",
+      "type": "⑧⑫",
+      "facts": "Q3 현금 $1.6B(2029 런웨이), KT-621 Ph2b 2026년말·KT-579 Ph1b 2027년초.",
+      "mech": "충분한 현금 기반 경구용 분해제 임상 촉매(비거시).",
+      "risk": "KT-621 Ph2b 데이터 이진 리스크.",
+      "urls": []
+    },
+    {
+      "ticker": "AUR",
+      "group": "기타",
+      "type": "⑤⑧",
+      "facts": "Q3 매출 $3M(+200%), 12월 주당 20트럭 생산, 2027년 2월말 200대 무인트럭·초 Volvo 상용화.",
+      "mech": "2027-Q1 200대 무인트럭 상용 배치 마일스톤.",
+      "risk": "path_veto(STRESS 음수) 및 초기 매출 대비 현금 소진.",
+      "urls": []
+    },
+    {
+      "ticker": "SSRM",
+      "group": "기타",
+      "type": "⑫⑤",
+      "facts": "Q3 103,585온스·매출 $448M, 현금 $1.6B(무차입), FY26 AISC 상단 +10% 상향.",
+      "mech": "무차입 $1.6B 현금 및 연간 생산량 유지.",
+      "risk": "AISC +10% 상승 압박 및 path_veto.",
+      "urls": []
+    },
+    {
+      "ticker": "JEF",
+      "group": "기타",
+      "type": "⑤⑥",
+      "facts": "Q3 순매출 $2.22B, 사상최대 IB $1.33B(+17%), EPS $1.08, ROTE 13.5%, SMBC 제휴.",
+      "mech": "스폰서 M&A·ECM 회복 수혜.",
+      "risk": "채권 트레이딩($176M) 부진 및 path_veto.",
+      "urls": []
+    },
+    {
+      "ticker": "XP",
+      "group": "기타",
+      "type": "⑥",
+      "facts": "wide 지표: 시총 $7.5B, EPS YoY +20.34%, 3M SPY대비 -18.59%, path_veto=true (Q3 실적 검색 미반환).",
+      "mech": "자사주·FCF 수익률 스크리닝 편입.",
+      "risk": "브라질 매크로·금리 민감도 및 path_veto.",
+      "urls": []
+    }
+  ],
+  "search_count": 30
+}

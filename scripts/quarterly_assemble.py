@@ -22,7 +22,7 @@ DEFAULT_REVIEW_BASE = r"C:\Users\user\OneDrive\Desktop\curve-report-review"
 # 숫자 추출 패턴 (%, %p, bp, 달러, 억, 조, 년/월/일, 소수 포함)
 NUM_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9_])[+\-−]?\d+(?:,\d{3})*(?:\.\d+)?(?:\s*(?:%p|%|bp|억\s*달러|조\s*달러|달러|배|주|개월|거래일|년|월|일|곳|사|종))?")
 CITE_NUM_RE = re.compile(r"\[(\d+)\]")
-FIGURE_SLOT_RE = re.compile(r"^\s*\[그림:\s*([^\]]+)\]\s*$")
+FIGURE_SLOT_RE = re.compile(r"^\s*\[그림:\s*(.+)\]\s*$")
 ANCHOR_ORDER = ("머리", "복기", "베팅", "해부", "깨지면", "반론", "달력")
 
 
@@ -122,10 +122,22 @@ def assemble_quarterly_report(
     base_meta: dict,
 ) -> dict:
     """F5 변환기: F1 개요 + F3 산문 + F4 그림 JSON → v2.4 `story_blocks` 포함 분기 JSON 완성."""
-    fig_map = {}
-    for slot in (figures_doc.get("slots") or []):
-        if isinstance(slot, dict) and slot.get("slot_id"):
-            fig_map[str(slot["slot_id"])] = slot
+    fig_by_exact = {}
+    fig_by_id = {}
+    raw_slots = list(figures_doc.get("slots") or []) + list(figures_doc.get("figures") or [])
+    for slot in raw_slots:
+        if not isinstance(slot, dict) or not isinstance(slot.get("block"), dict):
+            continue
+        if slot.get("slot_id"):
+            fig_by_id[str(slot["slot_id"]).strip()] = slot
+        if slot.get("slot"):
+            s_raw = str(slot["slot"]).strip()
+            fig_by_exact[s_raw] = slot
+            m_s = FIGURE_SLOT_RE.match(s_raw)
+            if m_s:
+                inner_s = m_s.group(1).strip()
+                fig_by_exact[inner_s] = slot
+                fig_by_id[inner_s.split("|")[0].split("·")[0].strip()] = slot
 
     chapters_meta = {c.get("id"): c for c in (outline_doc.get("chapters") or []) if isinstance(c, dict)}
     story_blocks = []
@@ -134,15 +146,20 @@ def assemble_quarterly_report(
     toc_items = []
     for ch in (outline_doc.get("chapters") or []):
         if isinstance(ch, dict) and ch.get("id"):
-            toc_items.append({"id": ch["id"], "label": ch.get("nav_label") or ch.get("anchor") or ch.get("title", "")[:12]})
+            lbl = ch.get("nav_label") or ch.get("anchor") or ch.get("title", "")[:12]
+            if ch.get("dissection_ticker"):
+                lbl = f"해부: {ch['dissection_ticker']}"
+            toc_items.append({"id": ch["id"], "label": lbl})
     if toc_items:
         story_blocks.append({"type": "toc", "items": toc_items})
 
-    # 산문을 장(`## [id] 제목`) 단위로 파싱
+    # 산문을 장 단위로 파싱
     cur_ch_id = None
     cur_dis_tk = None
     in_caveat = False
     cur_answers = None
+    pending_ch = None
+    next_is_claim = False
 
     for raw_line in (prose_md or "").splitlines():
         line = raw_line.strip()
@@ -156,20 +173,42 @@ def assemble_quarterly_report(
             continue
         if line.startswith("<!-- rebuttal:"):
             continue
+        if line == "<!-- claim -->":
+            next_is_claim = True
+            continue
+        if line == "<!-- rule_line -->":
+            continue
+        m_ch = re.match(r"^<!--\s*chapter:([^>]+?)\s*-->$", line)
+        if m_ch:
+            pending_ch = {}
+            for kv in m_ch.group(1).split(","):
+                if "=" in kv:
+                    k, v = kv.split("=", 1)
+                    pending_ch[k.strip()] = v.strip()
+            continue
         m_ans = re.match(r"^<!--\s*answers:\s*([^\-]+?)\s*-->$", line)
         if m_ans:
             cur_answers = [x.strip() for x in m_ans.group(1).split(",") if x.strip()]
             continue
+        if line.startswith("<!--") and line.endswith("-->"):
+            continue
 
-        # 장 제목 (`## {#id} 제목` 또는 `## 제목`)
+        # 장 제목 (`## {#id} 제목` 또는 `<!-- chapter:... -->` + `## 제목`)
         if line.startswith("## "):
             body = line[3:].strip()
             m_id = re.match(r"^\{#([a-zA-Z0-9_\-]+)\}\s*(.+)$", body)
             if m_id:
                 cur_ch_id, title = m_id.group(1), m_id.group(2).strip()
+            elif pending_ch and pending_ch.get("id"):
+                cur_ch_id, title = pending_ch["id"], body
             else:
                 cur_ch_id, title = f"ch_{len(story_blocks)}", body
-            cm = chapters_meta.get(cur_ch_id) or {}
+            cm = dict(chapters_meta.get(cur_ch_id) or {})
+            if pending_ch:
+                for k, v in pending_ch.items():
+                    if v:
+                        cm[k] = v
+                pending_ch = None
             blk = {
                 "type": "heading",
                 "id": cur_ch_id,
@@ -184,28 +223,40 @@ def assemble_quarterly_report(
                 blk["dissection_types"] = cm.get("dissection_types") or []
             story_blocks.append(blk)
             cur_answers = None
+            next_is_claim = False
             continue
 
         if line.startswith("### "):
             story_blocks.append({"type": "subheading", "chapter_id": cur_ch_id, "text": line[4:].strip()})
             continue
 
-        # 굵은 주장(`> claim: ...`)
-        if line.startswith("> claim:"):
-            blk = {"type": "claim", "chapter_id": cur_ch_id, "text": line[8:].strip()}
+        # 굵은 주장(`> claim: ...` 또는 `<!-- claim -->` 직후 줄)
+        if line.startswith("> claim:") or next_is_claim:
+            txt = line[8:].strip() if line.startswith("> claim:") else line
+            if txt.startswith("**") and txt.endswith("**") and len(txt) > 4:
+                txt = txt[2:-2].strip()
+            blk = {"type": "claim", "chapter_id": cur_ch_id, "text": txt}
             if cur_dis_tk:
                 blk["dissection_ticker"] = cur_dis_tk
             if cur_answers:
                 blk["answers"] = list(cur_answers)
             story_blocks.append(blk)
+            next_is_claim = False
             continue
 
-        # 그림 자리(`[그림: slot_id | ...]`)
+        # 그림 자리(`[그림: ...]`)
         m_fig = FIGURE_SLOT_RE.match(line)
         if m_fig:
             inner = m_fig.group(1).strip()
             slot_id = inner.split("|")[0].split("·")[0].strip()
-            slot = fig_map.get(slot_id)
+            slot = fig_by_exact.get(line) or fig_by_exact.get(inner) or fig_by_id.get(slot_id)
+            if slot is None:
+                # 앞 25자 부분 일치 폴백 (F3 편집 후 미세한 띄어쓰기 차이 보정)
+                norm_in = re.sub(r"\s+", "", inner)[:28]
+                for k_ex, v_ex in fig_by_exact.items():
+                    if norm_in and norm_in in re.sub(r"\s+", "", k_ex):
+                        slot = v_ex
+                        break
             if slot and isinstance(slot.get("block"), dict):
                 blk = dict(slot["block"])
                 blk.setdefault("chapter_id", cur_ch_id)

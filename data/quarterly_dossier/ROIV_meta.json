@@ -1,0 +1,18 @@
+{
+  "ticker": "ROIV",
+  "log_path": "data/quarterly_search_logs/ROIV.json",
+  "required_type_slots": [
+    "launch_regulatory_timeline",
+    "net_cash_interest_nonmacro"
+  ],
+  "slots": {
+    "earnings_4q": "ok",
+    "external_source": "ok",
+    "bear_report": "ok",
+    "news_90d": "ok",
+    "catalysts_3": "ok",
+    "peer_earnings": "ok",
+    "launch_regulatory_timeline": "ok",
+    "net_cash_interest_nonmacro": "ok"
+  }
+}

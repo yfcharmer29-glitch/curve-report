@@ -1,0 +1,47 @@
+{
+  "asof": "2026-12-11",
+  "proposals": [
+    {
+      "ticker": "BA",
+      "name": "The Boeing Company",
+      "type_hint": "⑤ 회복 · ⑪ 우려 해소",
+      "reason": "2026년 10월 737 MAX 10 FAA 형식증명 획득(수주잔고 1,550대+ 잠금 해제) 및 에버렛 4번째 737 라인 가동에 이어, CEO 켈리 오트버그가 737 MAX 월 47대 생산 안정화 시점을 2027년 초(2027-Q1)로 공식 제시(하반기 52대). 12월 상업용 항공기 부문 5% 인력 감축에도 737 증산 인력은 유지하며 2026 $2B→2027 $3B→2029 $10B FCF 회복 경로의 분수령.",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGUXnvJ9DB4giE5kyE9oW4vo3V_0hGGUBdcOp8FdnfbrySATEt56wPfsqdIzuZVqGdxTXVlXZ6KVA_RoVrgS_3vYWkHEjjlzU5y9bXJKA482RCQiJ4KF1AlbLeYhPVqsyM6HiJ6kg5P8jiutrXsd3QoXI5mustIh7MPnJpLurbcXqTsKAviUuQUbyZo_i15YORKwhUP4vVbB4NhTyrKONVIO1aJZTUDS3nMQnnN6Bk=",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHy3mlXv7akFyJ4MCn1G5xi5Erx9EBk1RnUFwl7u9vCurnuplXGMVXrmtp1Bwg57VbVAwT77iCcDkuEic41FMeoFzEOa2kvsibUQBu_HE1Qn6qSmXGx7EPo8iUUtDPD2bqviycHKrWeIDADRe1KMmTIMgr0L_BJnTa9em-Yoq9QBQ==",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH_XHV5rR6IwCtZFdLgOTNGog0tCZw7wfdwBbGMwucPJWwjYnTlhruKDmwcO4ubf9sd5PHIueQwctatC1qjXBOtaef68LH2vEtt_OVfNOWOProEAXqnkZfzNgun0OFLmss3d3t8urJU5C6BlvklkFNguFtY-VC5zextIhbLdAa826SN2OoS6Q5V7b_ltgiSyqghTSsoag=="
+      ]
+    },
+    {
+      "ticker": "ISRG",
+      "name": "Intuitive Surgical, Inc.",
+      "type_hint": "⑧ 제품·가격 주기 · ② 잠긴 수요",
+      "reason": "2026년 3분기 매출 $3.05B(+22% YoY), 시술 건수 +15%·dV5 누적 설치 2,000대 돌파(Q3 315대 배치). 2027년 상반기(2027-Q1 개시)부터 다빈치5 핵심 기구 다회사용(6회→15회) 확대 주기 및 중국 외 지역 기구 가격 인하(-3~5%/시술)가 본격 적용돼 병원 시스템 도입과 시술 가동률 가속이 기대되는 비거시 독립형 제품 주기 후보.",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHvbzFCmmF6q7ewQcsj7SiqHBevWqbyQtgl5nAD8D_3Hx3RkPapRrD7ueKOHFdw0d1mkduvEw16ye62GhOrVIpOGQfRz9pbOEB9f9INWatLNjkyyA-fdYwWyi_NdlXZZhOzpSy3U43FMn1eYsFgDIiLQ53gF2F9IBRm72P4aeUT-FGRM1A-13GjupVThfmDTXxp2gK0YeBz3rK-uX4_ZNA=",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFGY4Lmd3CL1xcUuvfmcsVCSFmzZgyRbQWXW5snkjYS8u9axGaT3fBfX57q-Pqnl-rZs8v-tlgaFLdQkJUNKckewBNQu97K7Z_Hod5qqaQJOyEPoxSTBGKFzs9Jxk7XA4hTny2x_7DIh8RVgpFB9juzbujp02pCzlSIeuE=",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG84yG0VcsrvqbrHmDU2qJQ32XRcsdb1b33htV-4jzJ5Dd8VlnF7GyYSviLczX25EKgjV9uT0xSVdbZrJ34Itdubs7JNpLmdF5vAaGif3ZFzkxRZu6KkqezT04Xr1GezqMWgeXgjDcYKy2jY_SFnewDJmPa9rmsab3dQ9Oe3kPhKzvhzNPYmf9gBddriSR1DWDIDB7gWzR0XXIK6tqNSD5irfRhSRfou1A="
+      ]
+    },
+    {
+      "ticker": "VRTX",
+      "name": "Vertex Pharmaceuticals Incorporated",
+      "type_hint": "⑧ 제품·가격 주기 · ⑨ 사업 구성 변화",
+      "reason": "Q3 2026 매출 $3.44B(+12% YoY) 및 FY26 매출 가이던스 상향($13.15~13.25B), 비마약성 진통제 JOURNAVX 75만+ 처방에 이어 2027-Q1 Inaxaplin 3상(AMPLITUDE, AMKD 신장질환 가속승인 경로) 중간분석 발표가 예정됨. povetacicept IgAN 우선심사·상반기 수제트리진 DPN 3상과 함께 낭포성섬유증(CF) 단일 의존 탈피의 핵심 분기.",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHv5uENVnZNs8Ex-zm53Rb3PbuwxeF6Uea3hOaeBlgo7stns5GnWMOrs8_uZNOr0q61kOiwj3K8JddoH5FVQqCttx9o2P3bbou_C6wk3g9K2ywMbFyF9Axhx7neQcWnuU2ZAyBAnba_dmtG3MRTedx63Dota1jLJn0NM3N8Y5IafHTF0ijaGgtgEGkiU5huN4GgIOXdcp8sW-ImbR5v4h1qVdI4xVZiNQ==",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG0OM-E6cTmNTIkHQNPNP5nIWq_McXSubHtkqzIqq22Vd4T8XNiwe1aJbAZj6JJp-eyaOsChpohPvP3g5aBIw5w4BvQHLhZO_WAM66SXS2NSvrAFkCqdaG8i0DpYCIvm1iqmijGRaXJyfuBzyk="
+      ]
+    },
+    {
+      "ticker": "NFLX",
+      "name": "Netflix, Inc.",
+      "type_hint": "⑬ 투자 회수 · ⑪ 우려 해소",
+      "reason": "Q3 2026 역대 최고 영업이익률 34.6%·FCF ~$2.9B에도 4분기 가이던스 소폭 하회 및 2026 광고매출 목표 하향($3.0B→$2.7B)으로 주가 조정을 겪음. 12월 25일 NFL 크리스마스 더블헤더 라이브 광고 검증과 2027년 1월 말 Q4 실적 및 공식 FY2027 가이던스 발표, 15개국 광고요금제 확장이 2027-Q1 우려 해소·투자 회수(하이퍼스케일러 AI CapEx 무풍지대) 촉매로 작용.",
+      "urls": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFKEpefCwsQhXiVVetYD3HkRGavMtiaWEa0qmWfKkmGDRZhxrZg5ctnjeZoXf5pkXSBoYmBTZF8crRmtSJHe3ACCB9vtSImSGBoMc-RFYhPkeUcOeX68P22uj2dqbZ_zajXR3Fja55vAYk7QqRT9bx6ZBGBglIGCJoGe2q5k7xtOC0Ad6WmkZBZ0B3kdkwb5foXFKZSDHDkFfeeaf_8MP9fPc0gZ_IKkF3hLFTzWAgolXkugQ==",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFwN0aPwYbplQvEORufLj-BAlVAkrQUV4Wl-pDsQq970cgxNYU5xQruyvXzfViMnTYSIidbBYR4caQDXIMRLZggzv-PQjo7PXx9C_wyL1JEr1eBEOwWkggJM7i8W4ZBTyyjDeDbJok_I1Pzvi961y09w5GiFa6VhpGuHjva76x020vihW9HkpY="
+      ]
+    }
+  ]
+}

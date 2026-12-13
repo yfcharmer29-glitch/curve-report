@@ -1,0 +1,18 @@
+{
+  "ticker": "FTNT",
+  "log_path": "data/quarterly_search_logs/FTNT.json",
+  "required_type_slots": [
+    "product_refresh_cycle",
+    "segment_margin_unit_cost"
+  ],
+  "slots": {
+    "earnings_4q": "ok",
+    "external_source": "ok",
+    "bear_report": "ok",
+    "news_90d": "ok",
+    "catalysts_3": "ok",
+    "peer_earnings": "ok",
+    "product_refresh_cycle": "ok",
+    "segment_margin_unit_cost": "ok"
+  }
+}

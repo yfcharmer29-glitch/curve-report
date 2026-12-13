@@ -1506,7 +1506,9 @@ def check_q16(q_doc):
             ev = d.get("path_independent_evidence") or {}
             sens = ev.get("regimes") or {}
             has_primary = bool(str(ev.get("non_macro_primary_cite") or "").strip())
-            neg_regs = [reg for reg in ("BASE", "PIVOT", "SLOWDOWN", "STRESS") if (sens.get(reg) or {}).get("sign") == "-"]
+            def _reg_sign(rv):
+                return rv.get("sign") if isinstance(rv, dict) else (str(rv).strip() if rv is not None else "")
+            neg_regs = [reg for reg in ("BASE", "PIVOT", "SLOWDOWN", "STRESS") if _reg_sign(sens.get(reg)) == "-"]
             if not has_primary:
                 fails.append({
                     "check": "Q16",

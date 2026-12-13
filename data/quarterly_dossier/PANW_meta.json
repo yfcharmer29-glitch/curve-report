@@ -1,0 +1,20 @@
+{
+  "ticker": "PANW",
+  "log_path": "data/quarterly_search_logs/PANW.json",
+  "required_type_slots": [
+    "segment_mix_trend",
+    "rpo_retention_yoy",
+    "concern_vs_evidence"
+  ],
+  "slots": {
+    "earnings_4q": "ok",
+    "external_source": "ok",
+    "bear_report": "ok",
+    "news_90d": "ok",
+    "catalysts_3": "ok",
+    "peer_earnings": "ok",
+    "segment_mix_trend": "ok",
+    "rpo_retention_yoy": "ok",
+    "concern_vs_evidence": "ok"
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "verdict": "REJECT",
+  "issues": [
+    {
+      "id": "I1",
+      "severity": "hard_block",
+      "chapter": "ch03_dissect_panw · ch04_dissect_ftnt · ch05_dissect_roiv",
+      "criterion": "Python 하드 블록(Q7·Q14)",
+      "detail": "checks.json의 passed가 false예요. story_blocks[73](PANW)·[120](FTNT)·[165](ROIV)의 earnings_track reports[0~3]에 유효한 cite 번호나 visual_snapshot fact 경로가 없어요. 12건 모두 citations 목록의 번호로 연결해야 해요. 감사관은 이 결과를 덮어쓸 수 없으니 audit.passed는 false예요."
+    },
+    {
+      "id": "I2",
+      "severity": "hard_block",
+      "chapter": "ch04_dissect_ftnt",
+      "criterion": "Python 하드 블록(Q12)",
+      "detail": "story_blocks[136] 문단에 조건 문턱 숫자(4.0)와 전환 표현이 함께 들어 있어요. 전환·종료 문장은 rule_line 블록으로 옮기고, 문단에는 해석만 남겨야 해요."
+    },
+    {
+      "id": "I3",
+      "severity": "reject",
+      "chapter": "ch03_dissect_panw · ch04_dissect_ftnt",
+      "criterion": "기준 1·7(앞뒤 수치 정합 · 표와 글 일치)",
+      "detail": "1년 SPY 대비 초과수익이 서로 달라요. PANW는 dissections.ex_spy_1y가 127.48인데 본문과 horizon_chips는 125.35%p예요. FTNT는 dissections가 109.8인데 본문은 109.56%p예요. PANW ex_spy_2y도 dissections에는 null인데 horizon_chips에는 94.49로 적혀 있어요. 하나의 Python 확정값으로 통일해야 해요."
+    },
+    {
+      "id": "I4",
+      "severity": "reject",
+      "chapter": "ch04_dissect_ftnt",
+      "criterion": "기준 1(장 구성·그림 주장 일치)",
+      "detail": "dissections의 FTNT reaction_verdict는 '되돌림'이에요. 그런데 outline의 그림 자리 주장은 '반응 판정은 아직 확인 중'이라고 적혀 있어요. 그림 캡션과 문장을 '되돌림' 판정에 맞춰 고쳐야 해요."
+    },
+    {
+      "id": "I5",
+      "severity": "reject",
+      "chapter": "ch02_bet (머리 big_predictions[2])",
+      "criterion": "기준 1·8(앞뒤 논리 정합 · 단정형 예측의 근거)",
+      "detail": "ch02와 considered_dropped는 MU를 '추세가 깨졌고 선수금 고객이 AI 설비투자 신용 사슬 안에 있어 온도계로만 본다'고 썼어요. 그런데 머리의 큰 예측 3번은 MU가 3/31 종가로 200일선 위에 있을 것이라는 상승 단정이에요. 근거 출처도 URL 없는 단일 증권사 의견(c52)과 확인 안 된 검색 요약(c42)뿐이에요. 두 가지 중 하나가 필요해요. 이 예측이 BASE 전제와 어떻게 함께 설 수 있는지 '그때와 다른 점' 수준의 근거를 대거나, 예측을 바꿔야 해요."
+    },
+    {
+      "id": "I6",
+      "severity": "reject",
+      "chapter": "ch03_dissect_panw · ch04_dissect_ftnt · 머리 big_predictions[0·1]",
+      "criterion": "헌법 제4조 1~2항(출처 2단계) · 기준 6",
+      "detail": "큰 예측 두 개의 기준 숫자를 검색 리다이렉트 출처(c40·c41, '1차 확인 필요', Tier2)에 기대고 있어요. 대상은 PANW Q2 가이던스 $3.53~3.55B·cRPO, FTNT Q4 빌링스 가이던스 $2.775~2.925B·이연매출 $7.9B예요. SEC 8-K·10-Q 원문 URL로 바꾸거나, 바꾸기 전까지 [경보]를 붙여야 해요. 해부 본문은 장 안에서 따로 쓰는 [1]~[7] 번호 체계를 쓰고 있어요. 그 출처 목록도 paragraph 블록으로 본문에 섞여 있어 전역 citations 번호와 연결되지 않아요. [q4]·[q8]·[q11] 같은 접두 번호도 citations 목록에 대응하는 항목이 없어요."
+    },
+    {
+      "id": "I7",
+      "severity": "reject",
+      "chapter": "ch05_dissect_roiv",
+      "criterion": "기준 9(독립 해부 1차 근거 필수)",
+      "detail": "독립 해부의 1차 근거 q6/c45의 URL이 문서 단위가 아니에요. EDGAR 검색 주소에 그쳤고, url_note도 '문서 번호 미확인, 바꿔 넣어야 함'이라고 스스로 밝혀요. 이익 변수가 금리·신용·고용이 아니라는 근거의 1차 출처를 실제 10-Q 원문(accession 포함)으로 확정하기 전에는 독립 해부 기준이 완성되지 않아요. 또 순현금 $4.2B에 섞인 Moderna 합의금 $950M을 본문 단서와 stock_metrics 그림에서 실제 숫자로 분리해 보여 주는지 다시 확인해야 해요."
+    },
+    {
+      "id": "I8",
+      "severity": "reject",
+      "chapter": "ch07_rebut",
+      "criterion": "기준 1·4(그림과 글 일치)",
+      "detail": "figure_requests에 따르면 rel_bars 기간을 5d에서 3m으로 바꿨어요. 그러면서 '본문 문장도 3개월 기준으로 맞춰야 해요'라는 미해결 메모가 남아 있어요. outline 주장은 '신용이 넓어진 날 더 빠졌는지'라는 하루 단위 주장이라, 3개월 막대 그림과 주장이 맞지 않아요. 주장을 3개월 기준으로 다시 쓰거나 그림을 빼야 해요."
+    },
+    {
+      "id": "I9",
+      "severity": "reject",
+      "chapter": "ch08_calendar",
+      "criterion": "기준 6(근거 창고 누락)",
+      "detail": "figure_requests에 'E3가 중간에 잘려 quarter_calendar·event_table 원본 행을 보지 못했다'는 기록이 있어요. 달력 장이 원본 행 없이 본문 날짜와 playbooks 조건만으로 채워졌어요. 원본 행으로 다시 써서 누락된 사건이 없는지 확인해야 해요. 대상 사건은 MU 12/17 실적, FTNT 60E EOS 12/29, ROIV 일정, FOMC 등이에요."
+    },
+    {
+      "id": "I10",
+      "severity": "reject",
+      "chapter": "ch06_break · ch03_dissect_panw · ch04_dissect_ftnt · ch05_dissect_roiv",
+      "criterion": "헌법 제1조 5항(도구를 주어·근거로 쓰지 않음)",
+      "detail": "글로 보이는 칸에 'Python'이 주어나 근거로 쓰였어요. story_blocks[261] 캡션 '그 판정은 Python이 해요'에는 장부 동사까지 있어요. peer_reaction_source·trail_source·distance_source·rank_source·values_source·peer_group·null_fill 칸과 outline 그림 주장 'Python 판정은 이미 반영이에요'도 같은 문제예요. 모두 시장 말로 바꿔야 해요."
+    },
+    {
+      "id": "I11",
+      "severity": "minor",
+      "chapter": "ch03_dissect_panw",
+      "criterion": "헌법 제2조 4항 · 기준 8(반증 기준의 실질)",
+      "detail": "[강한 의견] 폐기선은 200일선 $299.60인데, 종가 $439.82보다 30% 넘게 아래예요. 분기 안에 사실상 닿지 않는 '너무 쉬운' 폐기 조건이에요. 사용자 작업대 선이 있으면 그 선을, 없으면 50일선을 먼저 써서 실질적인 폐기 기준을 붙여야 해요. 조정 FCF 매출 대비 56.2%에는 출처 번호가 없어요. heading의 dissection_types도 빈 배열이라 유형 ⑨·②·⑪과 연결되지 않아요(FTNT도 같아요)."
+    },
+    {
+      "id": "I12",
+      "severity": "minor",
+      "chapter": "ch01_review · ch02_bet · ch03~ch05",
+      "criterion": "C4 경고(문단 길이·그림 공백)",
+      "detail": "6~9문장짜리 문단이 20곳 넘게 있고, 그림 없이 세 문단 이상 이어지는 구간도 여러 곳이에요. 예: story_blocks[38]은 9문장, [122]는 8문장이에요. 재집필할 때 주장 → 자료 → 그림이 보여 주는 것으로 쪼개야 해요."
+    }
+  ],
+  "fix_chapters": [
+    "ch02_bet",
+    "ch03_dissect_panw",
+    "ch04_dissect_ftnt",
+    "ch05_dissect_roiv",
+    "ch06_break",
+    "ch07_rebut",
+    "ch08_calendar"
+  ]
+}
