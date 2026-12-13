@@ -12,6 +12,7 @@
 import argparse
 import datetime as dt
 import json
+import math
 import os
 import statistics
 import sys
@@ -42,9 +43,9 @@ CANDIDATE_CONFIG = {
     "mega_peer_mcap_usd": 500_000_000_000,
     "mega_peer_min_industry_size": 5,
     "mega_peer_top_n": 10,
-    "path_sens_months": 36,
+    "path_sens_months": 120,
     "path_sens_min_sample": 6,
-    "path_sens_neutral_band_pp": 0.5,
+    "path_sens_se_mult": 1.0,
     "missed_loser_threshold_pp": -10.0,
 }
 
@@ -70,14 +71,16 @@ BOTTLENECK_MAP_TICKERS = [
 DUAL_CLASS_DROP = {"GOOG", "BRK.A", "NWSA", "FOX", "LBTYK", "DISCK"}
 
 PATH_REGIME_DEF = {
-    "window": "최근 36개 완성월 (FRED 월말 DGS2 · BAMLH0A0HYM2 변화 + PAYEMS·UNRATE 병기)",
+    "window": "최근 120개 완성월 (10년, FRED 월말 DGS2 · BAA10Y 변화 + PAYEMS·UNRATE 병기; FRED 공개 CSV에서 BAMLH0A0HYM2는 최근 3년으로 제한되어 10년 단일 기준으로 BAA10Y 사용)",
+    "credit_series": "BAA10Y",
+    "credit_series_note": "FRED 공개 CSV의 BAMLH0A0HYM2는 ICE 라이선스로 최근 3년만 제공돼 10년 갈래 민감도는 FRED 순수 신용 가산금리 BAA10Y(무디스 Baa − 10Y 국채)를 단일 기준으로 사용해요(실시간 킬·승격 조건은 계속 BAMLH0A0HYM2 유지).",
     "rules": {
-        "BASE": "월간 2년물 변화 >= 0bp AND 하이일드 가산금리 변화 <= +10bp (고금리 지속 · 신용 안정)",
-        "STRESS": "월간 2년물 변화 >= 0bp AND 하이일드 가산금리 변화 > +10bp (고금리 + 신용 확대)",
-        "PIVOT": "월간 2년물 변화 < 0bp AND 하이일드 가산금리 변화 <= 0bp (금리 하락 + 신용 안정)",
-        "SLOWDOWN": "월간 2년물 변화 < 0bp AND 하이일드 가산금리 변화 > 0bp (금리 하락 + 신용 확대 · 경기 둔화 우려)",
+        "BASE": "월간 2년물 변화 >= 0bp AND 신용 가산금리(BAA10Y) 변화 <= 0bp (금리 상승·유지 + 신용 안정)",
+        "STRESS": "월간 2년물 변화 >= 0bp AND 신용 가산금리(BAA10Y) 변화 > 0bp (금리 상승·유지 + 신용 확대)",
+        "PIVOT": "월간 2년물 변화 < 0bp AND 신용 가산금리(BAA10Y) 변화 <= 0bp (금리 하락 + 신용 안정)",
+        "SLOWDOWN": "월간 2년물 변화 < 0bp AND 신용 가산금리(BAA10Y) 변화 > 0bp (금리 하락 + 신용 확대)",
     },
-    "sign_rule": "월평균 SPY 대비 초과수익 >= +0.5%p → '+', <= -0.5%p → '-', 그 사이 → '0'. 표본 6달 미만 → '표본 부족'.",
+    "sign_rule": "월평균 SPY 대비 초과수익(mean)이 표준오차(SE = sd/√n)의 1배를 넘으면 '+'(mean > SE) 또는 '-'(mean < -SE), 그 이내(|mean| <= SE)면 '0'. 표본 6달 미만 → '표본 부족'.",
 }
 
 
@@ -97,8 +100,8 @@ def _save_json(path, obj):
         json.dump(obj, f, ensure_ascii=False, indent=2)
 
 
-def fetch_yahoo_monthly_closes(ticker: str, range_str: str = "4y") -> dict:
-    """Yahoo Finance 월봉 종가({ 'YYYY-MM': close })를 조회해요 (3년 갈래 민감도·2년 SPY 대비용)."""
+def fetch_yahoo_monthly_closes(ticker: str, range_str: str = "15y") -> dict:
+    """Yahoo Finance 월봉 종가({ 'YYYY-MM': close })를 조회해요 (10년 갈래 민감도·2년 SPY 대비용)."""
     yf_sym = ticker.replace(".", "-")
     url = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.request.quote(yf_sym)}?range={range_str}&interval=1mo&includeAdjustedClose=true"
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
@@ -134,14 +137,14 @@ def _fetch_fred_monthly_map(series_id: str) -> dict:
     return out
 
 
-def classify_monthly_regimes(asof: str = None, months: int = 36) -> dict:
-    """최근 36개 완성월을 네 갈래(BASE / PIVOT / SLOWDOWN / STRESS)로 분류해요."""
+def classify_monthly_regimes(asof: str = None, months: int = 120, credit_series: str = "BAA10Y") -> dict:
+    """최근 120개 완성월(10년)을 네 갈래(BASE / PIVOT / SLOWDOWN / STRESS)로 대칭 기준(0bp)으로 분류해요."""
     cutoff_ym = (asof or dt.date.today().isoformat())[:7]
     # 현재 진행 중인 달(cutoff_ym)은 완성월이 아니므로 직전 완성월까지 포함 (단 말일 28일 이후면 포함)
     include_cur = bool(asof and len(asof) >= 10 and int(asof[8:10]) >= 28)
 
     dgs2 = _fetch_fred_monthly_map("DGS2")
-    hy = _fetch_fred_monthly_map("BAMLH0A0HYM2")
+    hy = _fetch_fred_monthly_map(credit_series)
     payems = _fetch_fred_monthly_map("PAYEMS")
     unrate = _fetch_fred_monthly_map("UNRATE")
 
@@ -164,11 +167,11 @@ def classify_monthly_regimes(asof: str = None, months: int = 36) -> dict:
         un_keys = [k for k in sorted(unrate) if k <= ym]
         un_val = unrate[un_keys[-1]] if un_keys else None
 
-        if dd2 >= 0 and dhy <= 10.0:
+        if dd2 >= 0.0 and dhy <= 0.0:
             reg = "BASE"
-        elif dd2 >= 0 and dhy > 10.0:
+        elif dd2 >= 0.0 and dhy > 0.0:
             reg = "STRESS"
-        elif dd2 < 0 and dhy <= 0.0:
+        elif dd2 < 0.0 and dhy <= 0.0:
             reg = "PIVOT"
         else:
             reg = "SLOWDOWN"
@@ -193,13 +196,13 @@ def classify_monthly_regimes(asof: str = None, months: int = 36) -> dict:
 
 
 def compute_path_sensitivity(tickers: list, asof: str = None, regime_info: dict = None, spy_monthly: dict = None) -> dict:
-    """종목별 4갈래 민감도(월평균 SPY 대비 초과수익, −/0/+, 표본 달 수, 6달 미만 '표본 부족')를 계산해요."""
+    """종목별 10년 4갈래 민감도(월평균 SPY 대비 초과수익, 표준오차 1배 기준 −/0/+, 표본 달 수, 6달 미만 '표본 부족')를 계산해요."""
     reg_info = regime_info or classify_monthly_regimes(asof=asof, months=CANDIDATE_CONFIG["path_sens_months"])
     month_map = reg_info.get("months") or {}
     yms = sorted(month_map.keys())
 
     if spy_monthly is None:
-        spy_monthly = fetch_yahoo_monthly_closes("SPY", "4y")
+        spy_monthly = fetch_yahoo_monthly_closes("SPY", "15y")
     spy_rets = {}
     for i in range(1, len(yms)):
         ym, prev = yms[i], yms[i - 1]
@@ -221,7 +224,7 @@ def compute_path_sensitivity(tickers: list, asof: str = None, regime_info: dict 
     monthly_by_tk = {}
     uniq_tks = list(dict.fromkeys(str(t).upper() for t in tickers if t))
     with ThreadPoolExecutor(max_workers=8) as ex:
-        futs = {ex.submit(fetch_yahoo_monthly_closes, tk, "4y"): tk for tk in uniq_tks}
+        futs = {ex.submit(fetch_yahoo_monthly_closes, tk, "15y"): tk for tk in uniq_tks}
         for fut in as_completed(futs):
             tk = futs[fut]
             try:
@@ -229,7 +232,7 @@ def compute_path_sensitivity(tickers: list, asof: str = None, regime_info: dict 
             except Exception:
                 monthly_by_tk[tk] = {}
 
-    band = CANDIDATE_CONFIG["path_sens_neutral_band_pp"]
+    se_mult = CANDIDATE_CONFIG["path_sens_se_mult"]
     min_n = CANDIDATE_CONFIG["path_sens_min_sample"]
     items = {}
     for tk in uniq_tks:
@@ -251,24 +254,41 @@ def compute_path_sensitivity(tickers: list, asof: str = None, regime_info: dict 
 
         per_reg = {}
         non_neg_ok = 0
+        valid_regimes = 0
         for reg in ("BASE", "PIVOT", "SLOWDOWN", "STRESS"):
             vals = buckets.get(reg) or []
             n = len(vals)
-            avg = round(statistics.mean(vals), 2) if vals else None
+            avg_raw = statistics.mean(vals) if vals else None
+            sd_raw = statistics.stdev(vals) if n >= 2 else None
+            se_raw = (sd_raw / math.sqrt(n)) if (sd_raw is not None and n >= 2) else None
+            avg = round(avg_raw, 2) if avg_raw is not None else None
+            se = round(se_raw, 2) if se_raw is not None else None
+            t_stat = round(avg_raw / se_raw, 2) if (avg_raw is not None and se_raw and se_raw > 0) else None
             if n < min_n:
                 sign = "표본 부족"
                 status = "표본 부족"
             else:
+                valid_regimes += 1
                 status = "ok"
-                if avg >= band:
-                    sign = "+"
-                elif avg <= -band:
-                    sign = "-"
+                if se_raw is not None and se_raw > 0:
+                    if avg_raw > se_mult * se_raw:
+                        sign = "+"
+                    elif avg_raw < -se_mult * se_raw:
+                        sign = "-"
+                    else:
+                        sign = "0"
                 else:
                     sign = "0"
                 if sign in ("+", "0"):
                     non_neg_ok += 1
-            per_reg[reg] = {"avg_ex_spy_pp": avg, "sign": sign, "months": n, "status": status}
+            per_reg[reg] = {
+                "avg_ex_spy_pp": avg,
+                "se_pp": se,
+                "t_stat": t_stat,
+                "sign": sign,
+                "months": n,
+                "status": status,
+            }
 
         # 2Y ex-SPY 계산
         ex_spy_2y = None
@@ -279,11 +299,14 @@ def compute_path_sensitivity(tickers: list, asof: str = None, regime_info: dict 
         items[tk] = {
             "ticker": tk,
             "regimes": per_reg,
+            "valid_regimes": valid_regimes,
             "non_negative_count": non_neg_ok,
             "path_independent_ok": non_neg_ok >= 3,
             "ex_spy_2y": ex_spy_2y,
         }
 
+    pass_tks = [tk for tk, v in items.items() if v["path_independent_ok"]]
+    valid_tks = [tk for tk, v in items.items() if v["valid_regimes"] >= 3]
     return {
         "asof": asof,
         "definition": reg_info["definition"],
@@ -291,6 +314,12 @@ def compute_path_sensitivity(tickers: list, asof: str = None, regime_info: dict 
         "range": reg_info["range"],
         "regime_counts": reg_info["regime_counts"],
         "spy_2y_ret": spy_2y_ret,
+        "summary": {
+            "total_tickers": len(items),
+            "valid_sample_tickers": len(valid_tks),
+            "pass_3plus_count": len(pass_tks),
+            "pass_3plus_tickers": pass_tks,
+        },
         "items": items,
     }
 
@@ -640,10 +669,29 @@ def build_quarterly_missed_winners(asof: str, prev_quarter_doc: dict = None, bli
     }
 
 
+def merge_outside_proposals(wide_path: str, proposals_path: str, liq_rows: list = None, asof: str = None) -> dict:
+    """C 단계 Sonnet의 틀 밖 탐색 제안(최대 4개)을 유동성 확인 후 candidates_wide.json에 합쳐요."""
+    wide_doc = _load_json(wide_path, {}) or {}
+    props_raw = _load_json(proposals_path, []) or []
+    props = props_raw.get("proposals") if isinstance(props_raw, dict) else props_raw
+    if not isinstance(props, list) or not props:
+        return wide_doc
+    asof = asof or wide_doc.get("asof")
+    rebuilt = build_wide_candidates(
+        asof=asof,
+        liq_rows=liq_rows,
+        outside_proposals=props[: CANDIDATE_CONFIG["outside_frame_max"]],
+        allow_network=(liq_rows is None),
+    )
+    _save_json(wide_path, rebuilt)
+    return rebuilt
+
+
 def main():
-    ap = argparse.ArgumentParser(description="분기 전망 v2.4 넓은 후보(B) · 갈래 민감도 · 놓친 승자(missed.py) 계산기")
+    ap = argparse.ArgumentParser(description="분기 전망 v2.4 넓은 후보(B) · 10년 갈래 민감도 · 놓친 승자(missed.py) 계산기")
     ap.add_argument("--asof", type=str, default=None, help="기준일 YYYY-MM-DD")
-    ap.add_argument("--path-sens-top15", action="store_true", help="시총 상위 15 실제 3년 갈래 민감도 계산")
+    ap.add_argument("--path-sens-top15", action="store_true", help="시총 상위 15 실제 10년 갈래 민감도 계산")
+    ap.add_argument("--merge-outside", type=str, default=None, help="C 단계 틀 밖 제안 JSON 경로 (wide에 병합)")
     ap.add_argument("--out-dir", type=str, default=os.path.join(ROOT, "out", "quarterly_v24_stage1"))
     args = ap.parse_args()
 

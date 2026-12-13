@@ -149,13 +149,27 @@ def validate_report_json(obj: dict, mode: str):
 def strip_h2_section(text: str, heading_prefix: str) -> str:
     """마크다운에서 특정 '## <heading_prefix>'부터 다음 '## ' 제목 직전까지만 정확히 빼고 나머지는 보존해요."""
     pattern = re.compile(
-        r"(?:\n---\s*)?\n" + re.escape(heading_prefix) + r"[^\n]*[\s\S]*?(?=\n(?:---\s*\n)?## |\Z)"
+        r"(?:\r?\n---\s*)?\r?\n" + re.escape(heading_prefix) + r"[^\n]*[\s\S]*?(?=\r?\n(?:---\s*\r?\n)?## |\Z)"
     )
     return pattern.sub("", text).rstrip()
 
 
+WRITER_DAILY_ONLY_SECTIONS = (
+    "## 풀 컨텍스트 심층 집필 원칙",
+    "## 스트레스 테스트 · 박스 휩쏘",
+    "## 16대 매크로 아틀라스 인용 규칙",
+    "## 권장 탑다운 전개 리듬",
+    "## Python 자료 따르기",
+)
+
+
 def load_writer_rules_for_mode(mode: str, path: str = None) -> str:
-    """모드별(daily / weekly / quarterly)로 3_writer.md에서 자기 모드에 해당하는 ## 구간만 정확히 추출해요."""
+    """모드별(daily / weekly / quarterly)로 3_writer.md에서 자기 모드에 해당하는 ## 구간만 정확히 추출해요.
+    - daily: 기존 9개 구간 그대로 (## 주간 모드 · ## 분기 전망 제외)
+    - weekly: 기존 10개 구간 그대로 (## 분기 전망 제외)
+    - quarterly: 공통 4개(문체와 정보 밀도, 문장 원칙, 핵심 집필 방식, 금지) + 분기 전용 1개만 유지
+      (데일리·주간 전용 5개와 ## 주간 모드 제외)
+    """
     raw = load_text(path or os.path.join(ROOT, ".agents", "agents", "3_writer.md"))
     if mode == "daily":
         out = strip_h2_section(raw, "## 주간 모드")
@@ -164,7 +178,55 @@ def load_writer_rules_for_mode(mode: str, path: str = None) -> str:
     if mode == "weekly":
         return strip_h2_section(raw, "## 분기 전망")
     if mode == "quarterly":
-        return strip_h2_section(raw, "## 주간 모드")
+        out = strip_h2_section(raw, "## 주간 모드")
+        for prefix in WRITER_DAILY_ONLY_SECTIONS:
+            out = strip_h2_section(out, prefix)
+        return out
+    return raw
+
+
+def load_judge_rules_for_mode(mode: str, path: str = None) -> str:
+    """모드별(daily / weekly / quarterly)로 2_judge.md에서 해당 구간만 추출해요."""
+    raw = load_text(path or os.path.join(ROOT, ".agents", "agents", "2_judge.md"))
+    if mode == "daily":
+        out = strip_h2_section(raw, "## 주간 모드")
+        out = strip_h2_section(out, "## 분기 전망")
+        return out
+    if mode == "weekly":
+        return strip_h2_section(raw, "## 분기 전망")
+    if mode == "quarterly":
+        out = strip_h2_section(raw, "## 할 일")
+        out = strip_h2_section(out, "## 주간 모드")
+        return out
+    return raw
+
+
+def load_editor_rules(path: str = None) -> str:
+    """분기 전망 v2.4 F3 편집장 지시문(.agents/agents/editor.md)을 불러와요."""
+    return load_text(path or os.path.join(ROOT, ".agents", "agents", "editor.md"))
+
+
+def load_figure_editor_rules(path: str = None) -> str:
+    """분기 전망 v2.4 F4 그림 편집관 지시문(.agents/agents/figure_editor.md)을 불러와요."""
+    return load_text(path or os.path.join(ROOT, ".agents", "agents", "figure_editor.md"))
+
+
+def load_auditor_rules_for_mode(mode: str, path: str = None) -> str:
+    """모드별(daily / weekly / quarterly)로 4_auditor.md에서 해당 구간만 추출해요."""
+    raw = load_text(path or os.path.join(ROOT, ".agents", "agents", "4_auditor.md"))
+    if mode == "daily":
+        out = strip_h2_section(raw, "## 주간 모드")
+        out = strip_h2_section(out, "## 분기 전망 모드")
+        out = strip_h2_section(out, "## 분기 전망 v2.3")
+        return out
+    if mode == "weekly":
+        out = strip_h2_section(raw, "## 분기 전망 모드")
+        out = strip_h2_section(out, "## 분기 전망 v2.3")
+        return out
+    if mode == "quarterly":
+        out = strip_h2_section(raw, "## 검수 체크리스트")
+        out = strip_h2_section(out, "## 주간 모드")
+        return out
     return raw
 
 
@@ -2092,6 +2154,403 @@ def run_quarterly_v23_pipeline(
     return None
 
 
+def _invoke_opus_quarterly_text_step(step_label: str, prompt: str, timeout: int) -> str:
+    """F2 산문 · F3 편집장 등 마크다운 산문을 돌려받는 별도 OS 프로세스 Opus 호출(폴백 없음)."""
+    claude_bin = find_claude_cli()
+    if not claude_bin:
+        raise RuntimeError("Claude Code CLI(claude.cmd / claude)를 찾지 못했습니다. (분기 모드는 폴백 없음)")
+    env = build_clean_env()
+    print(f"  [분기 {step_label}] 별도 OS 프로세스 호출 (--model opus, prompt={len(prompt):,}자, timeout={timeout}s)...", flush=True)
+    rc, out, err, elapsed = invoke_claude_once(claude_bin, "opus", prompt, env, timeout)
+    if rc != 0:
+        msg = (err.strip() or out.strip() or f"exit={rc}")[:400]
+        raise RuntimeError(f"[{step_label}] Opus 호출 실패 (rc={rc}, {elapsed}s): {msg}")
+    text = out.strip()
+    if not text:
+        raise RuntimeError(f"[{step_label}] Opus 빈 응답")
+    print(f"  [분기 {step_label}] OK ({elapsed}s, {len(text):,}자)")
+    return text
+
+
+def run_quarterly_v24_pipeline(
+    quarter: str,
+    timeout: int,
+    output_path: str,
+    asof: str = None,
+    resume: bool = True,
+    steps_filter=None,
+    revise_base_path: str = None,
+    fix_feedback: str = None,
+    runner_override=None,
+    state_root: str = None,
+    review_out_dir: str = None,
+):
+    """분기 전망 v2.4 전체 배선 오케스트레이터 (단계 A~I 중 D1~H 자동 연결 · 폴백 없음 · --resume 지원).
+
+    실제로 불러오는 지시문 파일:
+      - D1 (Opus R 복기): docs/01_constitution.md + 3_writer.md (분기: 공통+분기 구간)
+      - D2 (Opus A 판정): docs/01_constitution.md + 2_judge.md (분기 구간)
+      - D3 (Python): quarterly_engine.detect_month_bound_conditions + test_path_reachability (Q18)
+      - E1 관문 (Python): check_quarterly.check_q15 (dossier 검색 20회·원문 10개 하한)
+      - E2 (Opus B 레드팀): docs/01_constitution.md + 2_judge.md (분기 구간, A 추론 차단)
+      - E3 (Opus A 확정): docs/01_constitution.md + 2_judge.md (분기 구간) + Q17/D3 검증
+      - F1 (Opus 주필 개요): docs/01_constitution.md + 3_writer.md (분기 구간)
+      - F2 (Opus 저자들 분리): docs/01_constitution.md + 3_writer.md (분기 구간)
+      - F3 (Opus 편집장 통독): docs/01_constitution.md + editor.md + 3_writer.md (분기 구간) + Q19 대조
+      - F4 (Opus 그림 편집관): docs/01_constitution.md + figure_editor.md
+      - F5 (Python 조립): quarterly_assemble.assemble_quarterly_report + check_quarterly.run_quarterly_checks (Q1~Q22)
+      - G  (독립 감사관): docs/01_constitution.md + 4_auditor.md (분기 구간) + check_quarterly.audit_v24_precheck
+      - H  (검토 내보내기): quarterly_assemble.export_review_bundle
+    """
+    sys_scripts = os.path.join(ROOT, "scripts")
+    if sys_scripts not in sys.path:
+        sys.path.insert(0, sys_scripts)
+    import check_quarterly as cq
+    import quarterly_assemble as qa
+    import quarterly_candidates as qc
+    import quarterly_engine as qe
+
+    store = V23CheckpointStore(quarter, state_root=state_root or os.path.join(DATA_DIR, "quarterly_v24_state"))
+    constitution = load_text(os.path.join(ROOT, "docs", "01_constitution.md"))
+    writer_q_rules = load_writer_rules_for_mode("quarterly")
+    judge_q_rules = load_judge_rules_for_mode("quarterly")
+    editor_rules = load_editor_rules()
+    fig_editor_rules = load_figure_editor_rules()
+    auditor_q_rules = load_auditor_rules_for_mode("quarterly")
+
+    facts_doc = load_json(os.path.join(DATA_DIR, "quarterly_facts.json"), {}) or {}
+    asof = asof or facts_doc.get("market_date") or dt.date.today().isoformat()
+    revise_base = load_json(revise_base_path, None) if (revise_base_path and os.path.exists(revise_base_path)) else None
+    wide_path = os.path.join(store.base_dir, "candidates_wide.json")
+    ps_path = os.path.join(store.base_dir, "path_sensitivity.json")
+    mw_path = os.path.join(store.base_dir, "missed_winners.json")
+    outside_path = os.path.join(store.base_dir, "outside_proposals.json")
+    review_md_path = os.path.join(DATA_DIR, "quarterly_review_4q.md")
+    shallow_path = os.path.join(DATA_DIR, "quarterly_shallow.json")
+    dossiers_dir = os.path.join(DATA_DIR, "quarterly_dossier")
+
+    def _want(step_id: str) -> bool:
+        return (not steps_filter) or (step_id in steps_filter)
+
+    def _run_json_step(step_id: str, prompt_text: str) -> dict:
+        if resume and store.has_step(step_id):
+            print(f"  [RESUME SKIP] {step_id}", flush=True)
+            return store.load_step(step_id)
+        attempt_no = store.bump_attempt(step_id, max_attempts=3)
+        try:
+            if runner_override:
+                res = runner_override(step_id, prompt_text)
+            else:
+                res = _invoke_opus_quarterly_step(f"v2.4-{step_id} (#{attempt_no})", prompt_text, timeout)
+            store.save_step(step_id, res)
+            return res
+        except Exception as e:
+            store.mark_failed(step_id, str(e))
+            raise RuntimeError(f"v2.4 단계 '{step_id}' 실패 (시도 {attempt_no}/3): {e}") from e
+
+    def _run_md_step(step_id: str, prompt_text: str) -> str:
+        md_path = os.path.join(store.base_dir, f"{step_id}.md")
+        if resume and os.path.exists(md_path):
+            print(f"  [RESUME SKIP] {step_id}", flush=True)
+            return load_text(md_path)
+        attempt_no = store.bump_attempt(step_id, max_attempts=3)
+        try:
+            if runner_override:
+                raw_res = runner_override(step_id, prompt_text)
+                res = raw_res if isinstance(raw_res, str) else json.dumps(raw_res, ensure_ascii=False)
+            else:
+                res = _invoke_opus_quarterly_text_step(f"v2.4-{step_id} (#{attempt_no})", prompt_text, timeout)
+            os.makedirs(os.path.dirname(md_path), exist_ok=True)
+            with open(md_path, "w", encoding="utf-8") as f:
+                f.write(res)
+            return res
+        except Exception as e:
+            store.mark_failed(step_id, str(e))
+            raise RuntimeError(f"v2.4 단계 '{step_id}' 실패 (시도 {attempt_no}/3): {e}") from e
+
+    # A · B: 자료·갈래 민감도·놓친 승자·넓은 후보 (요청 시 자동 실행)
+    if _want("A") or _want("B"):
+        import tv_scan
+        liq_rows, _ = tv_scan.scan_liquidity_rows(
+            min_mcap=qc.CANDIDATE_CONFIG["min_mcap_usd"],
+            min_val_traded=qc.CANDIDATE_CONFIG["min_val_traded_usd"],
+            extra_cols=qc.WIDE_EXTRA_COLS,
+        )
+        rows_clean = [r for r in liq_rows if r.get("name") and str(r["name"]).upper() not in qc.DUAL_CLASS_DROP]
+        top15_tks = [str(r["name"]).upper() for r in sorted(rows_clean, key=lambda x: x.get("market_cap_basic") or 0, reverse=True)[:15]]
+        ps_doc = qc.compute_path_sensitivity(top15_tks, asof=asof)
+        save_json(ps_path, ps_doc)
+        mw_doc = qc.build_quarterly_missed_winners(asof=asof, prev_quarter_doc=revise_base)
+        save_json(mw_path, mw_doc)
+        outside_props = load_json(outside_path, []) or []
+        wide_doc = qc.build_wide_candidates(asof=asof, liq_rows=liq_rows, path_sens=ps_doc, outside_proposals=outside_props)
+        save_json(wide_path, wide_doc)
+    else:
+        wide_doc = load_json(wide_path, {}) or {}
+        ps_doc = load_json(ps_path, {}) or {}
+        mw_doc = load_json(mw_path, {}) or {}
+
+    review_md = load_text(review_md_path) if os.path.exists(review_md_path) else ""
+    shallow_doc = load_json(shallow_path, {}) or {}
+
+    # D1: 복기 (Opus R · 새 프로세스)
+    d1_res = store.load_step("D1") if store.has_step("D1") else None
+    if _want("D1"):
+        p_d1 = (
+            f"당신은 분기 전망 v2.4의 [D1 복기 세션(Opus R)]입니다. 아직 판정과 베팅이 정해지지 않았습니다.\n"
+            f"순수 JSON 객체 하나만 출력하세요 (review_4q, adverse_patterns, missed_winners, story_blocks, citations).\n\n"
+            f"=== [헌법] ===\n{constitution}\n\n=== [집필 지침 · 분기 모드] ===\n{writer_q_rules}\n\n"
+            f"=== [4분기 스냅샷] ===\n{json.dumps(facts_doc.get('quarters') or [], ensure_ascii=False)}\n\n"
+            f"=== [놓친 승자 초안 (scripts/missed.py)] ===\n{json.dumps(mw_doc, ensure_ascii=False)[:14000]}\n\n"
+            f"=== [복기 조사 메모] ===\n{review_md[:18000]}\n"
+        )
+        d1_res = _run_json_step("D1", p_d1)
+
+    # D2: 판정 (Opus A · 새 프로세스 · 2_judge.md 분기 구간 로드)
+    d2_res = store.load_step("D2") if store.has_step("D2") else None
+    if _want("D2"):
+        p_d2 = (
+            f"당신은 분기 전망 v2.4의 [D2 판정 세션(Opus A)]입니다.\n"
+            f"순수 JSON 객체 하나만 출력하세요 (playbooks, active_premise, narrowed_candidates, considered_dropped, dissection_targets, dissection_one_liners, independent_dissections, citations).\n\n"
+            f"=== [헌법] ===\n{constitution}\n\n=== [판정관 지침 · 분기 전망 v2.4 모드] ===\n{judge_q_rules}\n\n"
+            f"=== [넓은 후보 (B)] ===\n{json.dumps(wide_doc, ensure_ascii=False)[:22000]}\n\n"
+            f"=== [얕은 조사 메모 (C)] ===\n{json.dumps(shallow_doc, ensure_ascii=False)[:18000]}\n\n"
+            f"=== [D1 복기 요약] ===\n{json.dumps(d1_res or {}, ensure_ascii=False)[:10000]}\n\n"
+            f"=== [거시·상대수익 사실] ===\n{json.dumps({k: facts_doc.get(k) for k in ('market_date','macro_regime_snapshot','top_layer_etf_rel')}, ensure_ascii=False)[:10000]}\n"
+        )
+        d2_res = _run_json_step("D2", p_d2)
+
+    # D3: 도달 가능성 시험 (Python · Q18)
+    d3_res = store.load_step("D3") if store.has_step("D3") else None
+    if _want("D3"):
+        d2_qdoc = {"playbooks": (d2_res or {}).get("playbooks") or []}
+        month_errs = qe.detect_month_bound_conditions(d2_qdoc)
+        reach = qe.test_path_reachability(d2_qdoc)
+        d3_res = {"month_bound_errors": month_errs, "reachability": reach, "passed": (not month_errs and bool(reach.get("passed")))}
+        store.save_step("D3", d3_res)
+        if not d3_res["passed"]:
+            raise RuntimeError(f"v2.4 D3 도달 가능성(Q18) 불합격: month_errs={len(month_errs)}, unreachable={reach.get('unreachable')}")
+
+    # E1 관문: dossier 조사 하한 검사 (Q15) — dossier_meta 존재 시 자동 검증
+    dossiers_blob = ""
+    if os.path.isdir(dossiers_dir):
+        parts = []
+        for fn in sorted(os.listdir(dossiers_dir)):
+            if fn.endswith(".md"):
+                parts.append(f"### {fn}\n" + load_text(os.path.join(dossiers_dir, fn))[:6000])
+        dossiers_blob = "\n\n".join(parts)
+    research_meta_path = os.path.join(store.base_dir, "research_meta.json")
+    research_meta = load_json(research_meta_path, None)
+    if _want("E1_gate") or (_want("E2") and isinstance(research_meta, dict)):
+        q15_fails = cq.check_q15(research_meta or {})
+        store.save_step("E1_Q15", {"passed": len(q15_fails) == 0, "failures": q15_fails})
+        if q15_fails:
+            raise RuntimeError(f"v2.4 E1 조사 하한(Q15) 불합격: {q15_fails[:3]}")
+
+    # E2: 레드팀 (Opus B · 새 프로세스 · A 추론 비공개)
+    e2_res = store.load_step("E2") if store.has_step("E2") else None
+    if _want("E2"):
+        active_brief = {
+            "active_premise": (d2_res or {}).get("active_premise"),
+            "dissection_one_liners": (d2_res or {}).get("dissection_one_liners"),
+            "dissection_targets": (d2_res or {}).get("dissection_targets"),
+            "adverse_patterns_from_d1": (d1_res or {}).get("adverse_patterns"),
+        }
+        p_e2 = (
+            f"당신은 분기 전망 v2.4의 [E2 독립 레드팀(Opus B)]입니다. A의 추론과 확률은 비공개입니다.\n"
+            f"순수 JSON 객체 하나만 출력하세요 (counter_arguments, bear_cases, premortem_downside, premortem_upside, redteam_estimate, alt_playbook_notes, citations).\n\n"
+            f"=== [헌법] ===\n{constitution}\n\n=== [판정관 지침 · 분기 전망 v2.4 모드] ===\n{judge_q_rules}\n\n"
+            f"=== [ACTIVE 전제 · 해부 주장 · D1 불리한 패턴] ===\n{json.dumps(active_brief, ensure_ascii=False)}\n\n"
+            f"=== [깊은 조사 dossier] ===\n{dossiers_blob[:24000]}\n"
+        )
+        e2_res = _run_json_step("E2", p_e2)
+
+    # E3: 확정 (Opus A · 새 프로세스 · 2_judge.md 분기 구간 로드)
+    e3_res = store.load_step("E3") if store.has_step("E3") else None
+    if _want("E3"):
+        p_e3 = (
+            f"당신은 분기 전망 v2.4의 [E3 확정 판정관(Opus A)]입니다.\n"
+            f"순수 JSON 객체 하나만 출력하세요 (meta, playbooks, dissection_targets, dissection_one_liners, independent_dissections, considered_dropped, big_predictions, quarter_calendar, event_table, citations).\n\n"
+            f"=== [헌법] ===\n{constitution}\n\n=== [판정관 지침 · 분기 전망 v2.4 모드] ===\n{judge_q_rules}\n\n"
+            f"=== [D2 판정 초안] ===\n{json.dumps(d2_res or {}, ensure_ascii=False)[:18000]}\n\n"
+            f"=== [E2 레드팀] ===\n{json.dumps(e2_res or {}, ensure_ascii=False)[:18000]}\n\n"
+            f"{('=== [수정 피드백] ===\n' + fix_feedback + '\n') if fix_feedback else ''}"
+        )
+        e3_res = _run_json_step("E3", p_e3)
+
+    # F1: 개요 (Opus 주필 · 새 프로세스)
+    f1_res = store.load_step("F1") if store.has_step("F1") else None
+    if _want("F1"):
+        p_f1 = (
+            f"당신은 분기 전망 v2.4의 [F1 개요 주필(Opus)]입니다.\n"
+            f"순수 JSON 객체 하나만 출력하세요 (structure_reason, chapters: [{{id, anchor, title, claim, author_group, sources, figure_slots}}]).\n\n"
+            f"=== [헌법] ===\n{constitution}\n\n=== [집필 지침 · 분기 전망 v2.4 모드] ===\n{writer_q_rules}\n\n"
+            f"=== [E3 확정안] ===\n{json.dumps(e3_res or {}, ensure_ascii=False)[:20000]}\n\n"
+            f"=== [D1 복기] ===\n{json.dumps(d1_res or {}, ensure_ascii=False)[:8000]}\n"
+        )
+        f1_res = _run_json_step("F1", p_f1)
+
+    # F2: 산문 (Opus 저자들 분리 · 서로의 본문 차단)
+    f2_parts = []
+    if _want("F2") or any(s.startswith("F2_") for s in (steps_filter or [])):
+        chapters = (f1_res or {}).get("chapters") or []
+        groups = []
+        seen_g = set()
+        for ch in chapters:
+            ag = str(ch.get("author_group") or ch.get("anchor") or ch.get("id") or "main")
+            if ag not in seen_g:
+                seen_g.add(ag)
+                groups.append(ag)
+        if not groups:
+            groups = ["bet", "break_rebut", "calendar"]
+        for ag in groups:
+            step_id = f"F2_{ag}"
+            if not (_want("F2") or _want(step_id)):
+                md_p = os.path.join(store.base_dir, f"{step_id}.md")
+                if os.path.exists(md_p):
+                    f2_parts.append(load_text(md_p))
+                continue
+            my_chs = [c for c in chapters if str(c.get("author_group") or c.get("anchor") or c.get("id") or "main") == ag]
+            p_f2 = (
+                f"당신은 분기 전망 v2.4의 [F2 저자 세션: {ag}]입니다. 다른 저자의 본문은 차단됩니다.\n"
+                f"JSON이 아닌 마크다운 산문으로 작성하고, 그림 자리는 `[그림: 보여 줄 주장 · 원하는 모양 · 자료 키]`로 남기세요.\n\n"
+                f"=== [헌법] ===\n{constitution}\n\n=== [집필 지침 · 분기 전망 v2.4 모드] ===\n{writer_q_rules}\n\n"
+                f"=== [담당 개요(F1)] ===\n{json.dumps(my_chs, ensure_ascii=False)}\n\n"
+                f"=== [E3 확정 자료] ===\n{json.dumps(e3_res or {}, ensure_ascii=False)[:18000]}\n"
+                f"{('=== [E2 레드팀 자료] ===\n' + json.dumps(e2_res or {}, ensure_ascii=False)[:12000] + '\n') if ('rebut' in ag or 'break' in ag or 'dissect' in ag) else ''}"
+                f"{('=== [감사/수정 피드백] ===\n' + fix_feedback + '\n') if fix_feedback else ''}"
+            )
+            f2_parts.append(_run_md_step(step_id, p_f2))
+    f2_combined = "\n\n".join(p.strip() for p in f2_parts if p and p.strip())
+    if f2_combined:
+        with open(os.path.join(store.base_dir, "F2_combined.md"), "w", encoding="utf-8") as f:
+            f.write(f2_combined)
+    elif os.path.exists(os.path.join(store.base_dir, "F2_combined.md")):
+        f2_combined = load_text(os.path.join(store.base_dir, "F2_combined.md"))
+
+    # F3: 편집장 (Opus 새 프로세스 · 전체 통독 · editor.md 로드 + Q19 기계 대조)
+    f3_md = load_text(os.path.join(store.base_dir, "F3.md")) if os.path.exists(os.path.join(store.base_dir, "F3.md")) else ""
+    if _want("F3"):
+        p_f3 = (
+            f"당신은 분기 전망 v2.4의 [F3 편집장(Opus)]입니다. 전체 산문을 통독해 흐름·연결·중복·용어만 다듬으세요.\n"
+            f"숫자 집합·반론 핵심/출처·정직한 단서 문단은 Q19가 자동 대조하므로 단 하나도 바꾸거나 지우지 마세요.\n\n"
+            f"=== [헌법] ===\n{constitution}\n\n=== [편집장 지침 (.agents/agents/editor.md)] ===\n{editor_rules}\n\n"
+            f"=== [집필 지침 · 분기 전망 v2.4 모드] ===\n{writer_q_rules}\n\n"
+            f"=== [F2 결합 산문] ===\n{f2_combined}\n"
+        )
+        f3_md = _run_md_step("F3", p_f3)
+        q19 = qa.check_f3_preservation(f2_combined, f3_md)
+        store.save_step("Q19", q19)
+        if not q19.get("passed"):
+            raise RuntimeError(f"v2.4 F3 편집장 Q19 보존 검사 불합격: {q19.get('failures')}")
+
+    # F4: 그림 편집관 (Opus 새 프로세스 · figure_editor.md 로드)
+    f4_res = store.load_step("F4") if store.has_step("F4") else None
+    if _want("F4"):
+        p_f4 = (
+            f"당신은 분기 전망 v2.4의 [F4 그림 편집관(Opus)]입니다.\n"
+            f"F3 산문의 모든 `[그림: ...]` 자리에 최적 부품과 입력 JSON을 매핑하고, 맞는 부품이 없으면 표로 대체하고 `figure_requests`에 남기세요.\n"
+            f"순수 JSON 객체({{\"figures\": [...], \"figure_requests\": [...]}})만 출력하세요.\n\n"
+            f"=== [헌법] ===\n{constitution}\n\n=== [그림 편집관 지침 (.agents/agents/figure_editor.md)] ===\n{fig_editor_rules}\n\n"
+            f"=== [F3 최종 산문] ===\n{f3_md}\n\n"
+            f"=== [E3 확정 자료 & 거시 사실] ===\n{json.dumps(e3_res or {}, ensure_ascii=False)[:16000]}\n"
+        )
+        f4_res = _run_json_step("F4", p_f4)
+
+    # F5: 변환 (Python · quarterly_assemble + check_quarterly Q1~Q22)
+    assembled = load_json(output_path, None) if os.path.exists(output_path) else None
+    checks_doc = None
+    if _want("F5"):
+        base_meta = dict((e3_res or {}).get("meta") or {})
+        base_meta.update({
+            "quarter": quarter,
+            "format": "v2.4",
+            "status": "draft",
+            "published_at": None,
+            "lock_sha256": None,
+            "draft_asof": asof,
+            "playbooks": (e3_res or {}).get("playbooks") or [],
+            "big_predictions": (e3_res or {}).get("big_predictions") or [],
+            "dissection_targets": (e3_res or {}).get("dissection_targets") or [],
+            "dissection_one_liners": (e3_res or {}).get("dissection_one_liners") or [],
+            "independent_dissections": (e3_res or {}).get("independent_dissections") or [],
+            "considered_dropped": (e3_res or {}).get("considered_dropped") or [],
+            "citations": (e3_res or {}).get("citations") or [],
+            "figure_requests": (f4_res or {}).get("figure_requests") or [],
+        })
+        assembled = qa.assemble_quarterly_report(
+            outline_doc=f1_res or {},
+            prose_md=f3_md,
+            figures_doc=f4_res or {},
+            base_meta=base_meta,
+        )
+        save_json(output_path, assembled)
+        fails_list, chk_meta = cq.run_quarterly_checks(
+            assembled,
+            q_facts=facts_doc,
+            candidates_wide=wide_doc or None,
+            f2_prose=f2_combined or None,
+            f3_prose=f3_md or None,
+            return_meta=True,
+        )
+        checks_doc = {
+            "passed": len(fails_list) == 0,
+            "fails": fails_list,
+            "warns": (chk_meta or {}).get("style_warnings") or [],
+            "meta": chk_meta,
+        }
+        store.save_step("F5_checks", checks_doc)
+
+    # G: 독립 감사관 (새 독립 세션 · 4_auditor.md 분기 구간 로드)
+    g_res = store.load_step("G") if store.has_step("G") else None
+    if _want("G"):
+        pre_audit = cq.audit_v24_precheck(assembled or {})
+        p_g = (
+            f"당신은 분기 전망 v2.4의 [G 독립 감사관]입니다. 앞 세션의 대화는 비공개입니다.\n"
+            f"순수 JSON 객체({{\"verdict\": \"PASS\"|\"REJECT\", \"issues\": [...], \"fix_chapters\": [...]}})만 출력하세요.\n\n"
+            f"=== [헌법] ===\n{constitution}\n\n=== [감사관 지침 · 분기 전망 모드 (.agents/agents/4_auditor.md)] ===\n{auditor_q_rules}\n\n"
+            f"=== [Python 사전 검사(Q1~Q22 + precheck)] ===\n{json.dumps({'checks': checks_doc, 'pre_audit': pre_audit}, ensure_ascii=False)[:12000]}\n\n"
+            f"=== [조립된 분기 보고서 JSON] ===\n{json.dumps(assembled or {}, ensure_ascii=False)[:28000]}\n"
+        )
+        g_res = _run_json_step("G", p_g)
+
+    # H: 검토용 내보내기 (Python · repo 밖 curve-report-review/<YYYYMMDD_HHMM>/)
+    exported_dir = None
+    if _want("H"):
+        outline_md = json.dumps(f1_res or {}, ensure_ascii=False, indent=2)
+        cd_rows = (e3_res or {}).get("considered_dropped") or []
+        cd_md = "\n".join(
+            f"- {r.get('ticker', r)}: {r.get('reason', '')}" if isinstance(r, dict) else f"- {r}"
+            for r in cd_rows
+        )
+        rev_base = os.path.dirname(review_out_dir) if review_out_dir else qa.DEFAULT_REVIEW_BASE
+        rev_stamp = os.path.basename(review_out_dir) if review_out_dir else None
+        exported_dir = qa.export_review_bundle(
+            quarter_doc=assembled or {},
+            outline_md=outline_md,
+            prose_md=f3_md,
+            checks_doc=checks_doc or store.load_step("F5_checks") or {},
+            audit_doc=g_res or {},
+            research_counts=research_meta or {},
+            candidates_wide=wide_doc or {},
+            figure_requests=(f4_res or {}).get("figure_requests") or [],
+            missed_winners=mw_doc or {},
+            path_sensitivity=ps_doc or {},
+            considered_dropped_md=cd_md,
+            review_base=rev_base,
+            stamp=rev_stamp,
+        )
+        store.save_step("H_export", {"review_dir": exported_dir})
+
+    return {
+        "quarter": quarter,
+        "output_path": output_path,
+        "review_dir": exported_dir,
+        "checks_passed": bool((checks_doc or {}).get("passed")) if isinstance(checks_doc, dict) else None,
+        "audit_verdict": (g_res or {}).get("verdict") if isinstance(g_res, dict) else None,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description="Curve Report v2.3 내 클로드 Pro Opus 원샷 집필기")
     parser.add_argument("--mode", choices=["daily", "weekly", "quarterly"], default="daily", help="집필 모드 (daily, weekly 또는 quarterly)")
@@ -2103,7 +2562,8 @@ def main():
     parser.add_argument("--allowed-changes", type=str, default=None, help="분기 개정 모드: 허용 변경 키 목록 JSON 경로 (요청 외 변경 시 병합 중단)")
     parser.add_argument("--journal-3split", action="store_true", help="저널 에디션 3세션 분리 집필 (3a: 01+03막 · 3b: 02막 기업 해부 · 3c: 04+05막 독립 · playbooks[] 보존)")
     parser.add_argument("--v23-pipeline", action="store_true", help="분기 전망 v2.3 8~9세션 분리 오케스트레이터 실행 (1b, 2a, 2b, 2c, 3a, 3b_<TICKER>, 3c, merge)")
-    parser.add_argument("--resume", action="store_true", help="v2.3 파이프라인 재개: 이미 저장된 단계 체크포인트는 건너뛰고 실패/미완료 단계부터 이어서 실행")
+    parser.add_argument("--v24-pipeline", action="store_true", help="분기 전망 v2.4 전체 배선 오케스트레이터 실행 (A, B, D1, D2, D3, E2, E3, F1, F2, F3, F4, F5, G, H · 폴백 없음)")
+    parser.add_argument("--resume", action="store_true", help="v2.3/v2.4 파이프라인 재개: 이미 저장된 단계 체크포인트는 건너뛰고 실패/미완료 단계부터 이어서 실행")
     parser.add_argument("--context", type=str, default=None, help="입력 writer_context JSON 경로 직접 지정")
     parser.add_argument("--output", type=str, default=None, help="출력 JSON 경로 직접 지정 (기본: data/narr.json 또는 data/weekly/<asof>.json)")
     parser.add_argument("--timeout", type=int, default=TIMEOUT_SEC, help="실행 타임아웃(초), 기본 600")
@@ -2116,7 +2576,18 @@ def main():
         steps_filter = [s.strip() for s in args.steps.split(",") if s.strip()] if args.steps else None
         fb_text = load_text(args.feedback_file) if (args.feedback_file and os.path.exists(args.feedback_file)) else None
         try:
-            if args.v23_pipeline:
+            if args.v24_pipeline:
+                run_quarterly_v24_pipeline(
+                    quarter,
+                    args.timeout,
+                    output_path,
+                    asof=args.asof,
+                    resume=args.resume,
+                    steps_filter=steps_filter,
+                    revise_base_path=args.revise_base,
+                    fix_feedback=fb_text,
+                )
+            elif args.v23_pipeline:
                 run_quarterly_v23_pipeline(
                     quarter,
                     args.timeout,
