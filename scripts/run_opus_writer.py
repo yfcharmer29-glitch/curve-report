@@ -2505,29 +2505,77 @@ def run_quarterly_v24_pipeline(
         )
         e2_res = _run_json_step("E2", p_e2)
 
-    # E3: 확정 (Opus A · 새 프로세스 · 2_judge.md 분기 구간 로드)
+    # E3: 확정 (Opus A · 새 프로세스 · 2_judge.md 분기 구간 로드) + 직후 조건 관문(Q24·Q25, 실패 시 최대 2회 E3 재호출)
     wide_by_tk_all = {str(c.get("ticker") or "").upper(): c for c in ((wide_doc or {}).get("candidates") or []) if isinstance(c, dict)}
     e3_res = store.load_step("E3") if store.has_step("E3") else None
-    if _want("E3"):
+    gate_e3_path = os.path.join(store.base_dir, "gate_e3.json")
+    gate_e3_doc = load_json(gate_e3_path, None) if os.path.exists(gate_e3_path) else None
+    if _want("E3") or _want("E3_gate"):
+        bundle_p_e3 = os.path.join(ROOT, "app", "data", "sample_bundle.js")
+        bars_e3, fred_e3 = {}, {}
+        try:
+            if os.path.exists(bundle_p_e3):
+                mb_e3 = re.search(r"window\.CR_SAMPLE\s*=\s*(\{.*\})\s*;?\s*$", open(bundle_p_e3, "r", encoding="utf-8").read(), re.S)
+                if mb_e3:
+                    bars_e3 = json.loads(mb_e3.group(1)).get("BARS") or {}
+            facts_daily_e3 = load_json(os.path.join(DATA_DIR, "facts.json"), {}) or {}
+            fred_e3 = qe.load_fred_map(facts_daily_e3, bundle_p_e3)
+        except Exception:
+            pass
+
         d2_struct = _v24_select_keys(d2_res or {}, ("playbooks", "active_premise", "narrowed_candidates", "considered_dropped", "dissection_targets", "dissection_one_liners"))
         wide_ssot_narrowed = {tk: _v24_select_keys(wide_by_tk_all.get(tk) or {}, ("ticker", "close", "ex_spy_3m", "ex_spy_1y", "ex_spy_2y", "vs_52w_high_pct", "reaction_verdict", "path_sensitivity")) for tk in narrowed_tks}
-        p_e3 = (
-            f"당신은 분기 전망 v2.4의 [E3 확정 판정관(Opus A)]입니다.\n"
-            f"중요: 도구(파일 읽기·검색·명령 실행 등)를 절대 호출하지 마세요. 1턴 안에 설명 없이 오직 순수 JSON 객체 하나만 출력하세요 (meta, header, playbooks, dissection_targets, dissections, dissection_one_liners, independent_dissections, independent_none_reason, considered_dropped, big_predictions, quarter_calendar, event_table, citations).\n"
-            f"- `header.headline`과 `meta.title`에 동일한 베팅 제목 1문장을 넣으세요.\n"
-            f"- **독립 해부 강화 규칙 (Q16):** ① 영업현금흐름(OCF)이 플러스(`ocf_positive: true`, `ocf_ttm > 0`)인 회사만 가능, ② 임상·허가(FDA/NDA/PDUFA)·소송 같은 맞힐 수 없는 재료가 주된 이유면 불가, ③ 이익 변수가 금리·신용·고용이 아니라는 1차 자료(`non_macro_primary_cite`) 필수, ④ 10년 갈래 민감도에 '-' 0개. 맞는 후보가 없으면 억지로 넣지 말고 `independent_dissections: []`, `independent_none_reason: \"이번 호 독립 해부 없음 — ...\"`으로 정직하게 밝히고 탈락 사유를 `considered_dropped`에 적으세요!\n"
-            f"- **큰 예측 강화 규칙 (Q17 · 정확히 3개):** ① 해부·베팅에서 뺀 종목(`considered_dropped`에만 있는 종목, 예: MU)으로 큰 예측을 만들지 마세요! ② '회사 가이던스 상단 도달·위쪽 절반'처럼 평소 넘기는 기준은 대담한 예측으로 인정하지 않아요 — 반드시 `past_4q_vs_guide`(지난 4분기 가이던스 대비 실적)를 적고, 그 평소 상회 폭을 넘는 수치(`exceeds_4q_beat_norm: true`)이거나 시장 컨센서스와 다른 숫자(`consensus_value` + `consensus_source`)여야 해요. ③ 킬·승격 부정형 0개.\n"
-            f"- **1Y·2Y SPY 대비 및 52주 고점 숫자(I3):** 반드시 아래 `[candidates_wide 공식 수치]`를 그대로 쓰세요.\n"
-            f"- `playbooks` 4개는 D3 도달 가능성(Q18)과 고정 열거값(Q5)을 반드시 유지하세요.\n"
-            f"- `considered_dropped`: 시총 상위 5(AAPL, MSFT, GOOGL, NVDA, AMZN) + E1에서 탈락시킨 후보 모두 포함.\n\n"
-            f"=== [헌법] ===\n{constitution}\n\n=== [판정관 지침 · 분기 전망 v2.4 모드] ===\n{judge_q_rules}\n\n"
-            f"=== [candidates_wide 공식 수치 (단일 진실 원천)] ===\n{json.dumps(wide_ssot_narrowed, ensure_ascii=False)}\n\n"
-            f"=== [D2 판정 초안] ===\n{json.dumps(d2_struct, ensure_ascii=False)}\n\n"
-            f"=== [E2 레드팀] ===\n{json.dumps(_v24_pack_e2_structured(e2_res), ensure_ascii=False)}\n\n"
-            f"=== [깊은 조사 dossier ({', '.join(dossiers_by_tk.keys())})] ===\n{dossiers_blob}\n\n"
-            f"{('=== [수정 피드백] ===\n' + fix_feedback + '\n') if fix_feedback else ''}"
-        )
-        e3_res = _run_json_step("E3", p_e3)
+
+        def _build_e3_prompt(extra_gate_fb: str = "") -> str:
+            fb_parts = [x for x in (fix_feedback, extra_gate_fb) if x]
+            fb_block = ("=== [수정 피드백] ===\n" + "\n\n".join(fb_parts) + "\n") if fb_parts else ""
+            return (
+                f"당신은 분기 전망 v2.4의 [E3 확정 판정관(Opus A)]입니다.\n"
+                f"중요: 도구(파일 읽기·검색·명령 실행 등)를 절대 호출하지 마세요. 1턴 안에 설명 없이 오직 순수 JSON 객체 하나만 출력하세요 (meta, header, playbooks, dissection_targets, dissections, dissection_one_liners, independent_dissections, independent_none_reason, considered_dropped, big_predictions, quarter_calendar, event_table, citations).\n"
+                f"- `header.headline`과 `meta.title`에 동일한 베팅 제목 1문장을 넣으세요.\n"
+                f"- **독립 해부 강화 규칙 (Q16):** ① 영업현금흐름(OCF)이 플러스(`ocf_positive: true`, `ocf_ttm > 0`)인 회사만 가능, ② 임상·허가(FDA/NDA/PDUFA)·소송 같은 맞힐 수 없는 재료가 주된 이유면 불가, ③ 이익 변수가 금리·신용·고용이 아니라는 1차 자료(`non_macro_primary_cite`) 필수, ④ 10년 갈래 민감도에 '-' 0개. 맞는 후보가 없으면 억지로 넣지 말고 `independent_dissections: []`, `independent_none_reason: \"이번 호 독립 해부 없음 — ...\"`으로 정직하게 밝히고 탈락 사유를 `considered_dropped`에 적으세요!\n"
+                f"- **큰 예측 강화 규칙 (Q17 · 정확히 3개):** ① 해부·베팅에서 뺀 종목(`considered_dropped`에만 있는 종목, 예: MU)으로 큰 예측을 만들지 마세요! ② '회사 가이던스 상단 도달·위쪽 절반'처럼 평소 넘기는 기준은 대담한 예측으로 인정하지 않아요 — 반드시 `past_4q_vs_guide`(지난 4분기 가이던스 대비 실적)를 적고, 그 평소 상회 폭을 넘는 수치(`exceeds_4q_beat_norm: true`)이거나 시장 컨센서스와 다른 숫자(`consensus_value` + `consensus_source`)여야 해요. ③ 킬·승격 부정형 0개. ④ 모든 큰 예측에 `statement`(또는 `title`) 문장이 반드시 있어야 해요(빈 카드 금지).\n"
+                f"- **조건 관문 (Q24·Q25):** 기준일({asof})에 이미 충족된 조건(비-ACTIVE 킬의 '켜진 뒤 해제'는 `after_activation: true` 명시) 및 20거래일 변동폭 0.5σ 미만 문턱을 금지해요. 문턱을 바꿀 때는 `level_reason` 한 줄 이유를 꼭 적으세요. 금리 방향 전제가 반대인 두 갈래(예: BASE vs PIVOT)가 한 상태에서 동시에 ACTIVE가 되는 겹침 구간도 금지해요.\n"
+                f"- **1Y·2Y SPY 대비 및 52주 고점 숫자(I3):** 반드시 아래 `[candidates_wide 공식 수치]`를 그대로 쓰세요.\n"
+                f"- `playbooks` 4개는 D3 도달 가능성(Q18)과 고정 열거값(Q5)을 반드시 유지하세요.\n"
+                f"- `considered_dropped`: 시총 상위 5(AAPL, MSFT, GOOGL, NVDA, AMZN) + E1에서 탈락시킨 후보 모두 포함.\n\n"
+                f"=== [헌법] ===\n{constitution}\n\n=== [판정관 지침 · 분기 전망 v2.4 모드] ===\n{judge_q_rules}\n\n"
+                f"=== [candidates_wide 공식 수치 (단일 진실 원천)] ===\n{json.dumps(wide_ssot_narrowed, ensure_ascii=False)}\n\n"
+                f"=== [D2 판정 초안] ===\n{json.dumps(d2_struct, ensure_ascii=False)}\n\n"
+                f"=== [E2 레드팀] ===\n{json.dumps(_v24_pack_e2_structured(e2_res), ensure_ascii=False)}\n\n"
+                f"=== [깊은 조사 dossier ({', '.join(dossiers_by_tk.keys())})] ===\n{dossiers_blob}\n\n"
+                f"{fb_block}"
+            )
+
+        if _want("E3"):
+            e3_res = _run_json_step("E3", _build_e3_prompt())
+
+        # E3 직후 Python 조건 관문(Q24·Q25): 실패하면 E3로 최대 2회 되돌림, 결과는 gate_e3.json 저장
+        max_e3_retries = 2
+        for gate_round in range(max_e3_retries + 1):
+            e3_probe = {
+                "meta": {"draft_asof": asof},
+                "macro_regime_snapshot": facts_doc.get("macro_regime_snapshot") or {},
+                "playbooks": (e3_res or {}).get("playbooks") or [],
+            }
+            gate_e3_doc = qe.run_e3_condition_gate(
+                e3_probe, price_map=bars_e3, fred_map=fred_e3, q_facts=facts_doc, market_date=asof,
+            )
+            gate_e3_doc["retry_round"] = gate_round
+            save_json(gate_e3_path, gate_e3_doc)
+            if gate_e3_doc.get("passed") or not _want("E3") or gate_round >= max_e3_retries:
+                break
+            gate_fb = (
+                f"[E3 조건 관문(Q24·Q25) 불합격 — 재시도 {gate_round + 1}/{max_e3_retries}]\n"
+                + "\n".join(f"- [{f['check']}] {f['field']}: {f['reason']}" for f in (gate_e3_doc.get("failures") or []))
+            )
+            # 재시도 시 기존 E3 체크포인트를 덮어쓰고 새 세션으로 재확정
+            e3_ckpt = os.path.join(store.base_dir, "E3.json")
+            if os.path.exists(e3_ckpt):
+                os.remove(e3_ckpt)
+            e3_res = _run_json_step("E3", _build_e3_prompt(gate_fb))
+        if gate_e3_doc and not gate_e3_doc.get("passed") and _want("E3"):
+            print(f"  [경고] E3 조건 관문(Q24·Q25) {max_e3_retries}회 재시도 후 미해결 {len(gate_e3_doc.get('failures') or [])}건 → gate_e3.json 기록", flush=True)
 
     # F1: 개요 (Opus 주필 · 새 프로세스)
     f1_res = store.load_step("F1") if store.has_step("F1") else None
@@ -2732,11 +2780,13 @@ def run_quarterly_v24_pipeline(
             assembled,
             extra_cite_docs=[d1_res, e2_res, e3_res],
             search_logs_dir=os.path.join(DATA_DIR, "quarterly_search_logs"),
+            d1_doc=d1_res,
         )
         # visual_snapshot 자동 첨부
+        bars_map = {}
+        fred_map = {}
         try:
             bundle_p = os.path.join(ROOT, "app", "data", "sample_bundle.js")
-            bars_map = {}
             bundle_obj = {}
             if os.path.exists(bundle_p):
                 mb = re.search(r"window\.CR_SAMPLE\s*=\s*(\{.*\})\s*;?\s*$", open(bundle_p, "r", encoding="utf-8").read(), re.S)
@@ -2759,10 +2809,15 @@ def run_quarterly_v24_pipeline(
             )
         except Exception as _e:
             print(f"  [경고] v2.4 visual_snapshot 빌드 생략: {_e}", flush=True)
+        # 2-1 F5 자동 정리 (premise_tags · fcf_def · 표 숫자 fact 경로 · 인용 문구/등급 · 확률 표 SSOT) → autofix_log.json
+        assembled, autofix_log_doc = qa.autofix_quarterly_report(assembled, q_facts=facts_doc)
+        save_json(os.path.join(store.base_dir, "autofix_log.json"), autofix_log_doc)
         save_json(output_path, assembled)
         fails_list, chk_meta = cq.run_quarterly_checks(
             assembled,
             q_facts=facts_doc,
+            bars_map=bars_map or None,
+            fred_map=fred_map or None,
             candidates_wide=wide_doc or None,
             f2_prose=f2_combined or None,
             f3_prose=f3_md or None,
@@ -2780,14 +2835,14 @@ def run_quarterly_v24_pipeline(
     g_res = store.load_step("G") if store.has_step("G") else None
     if _want("G"):
         eff_checks = checks_doc if isinstance(checks_doc, dict) else (store.load_step("F5_checks") or {})
-        pre_audit = cq.audit_v24_precheck(assembled or {})
+        pre_audit = cq.audit_v24_precheck(assembled or {}, candidates_wide=wide_doc or None)
         audit_view = {k: v for k, v in (assembled or {}).items() if k != "visual_snapshot"}
         p_g = (
             f"당신은 분기 전망 v2.4의 [G 독립 감사관]입니다. 앞 세션의 대화는 비공개입니다.\n"
             f"참고: 분기 전망 v2.4는 사용자 승인에 따라 4갈래(BASE·PIVOT·SLOWDOWN·STRESS)로 운영합니다(지시서 10장). 4갈래 자체를 헌법 위반으로 삼지 말고 각 갈래의 논리·조건·본문을 검수하세요.\n"
             f"중요: 도구(파일 읽기·검색·명령 실행 등)를 절대 호출하지 마세요. 1턴 안에 설명 없이 오직 순수 JSON 객체({{\"verdict\": \"PASS\"|\"REJECT\", \"issues\": [...], \"fix_chapters\": [...]}})만 출력하세요.\n\n"
             f"=== [헌법] ===\n{constitution}\n\n=== [감사관 지침 · 분기 전망 v2.4 감사 기준 (.agents/agents/4_auditor.md)] ===\n{auditor_q_rules}\n\n"
-            f"=== [Python 검사 결과 (Q1~Q22 + precheck)] ===\n{json.dumps({'checks': eff_checks, 'pre_audit': pre_audit}, ensure_ascii=False)}\n\n"
+            f"=== [Python 검사 결과 (Q1~Q25 + precheck)] ===\n{json.dumps({'checks': eff_checks, 'pre_audit': pre_audit}, ensure_ascii=False)}\n\n"
             f"=== [조립된 분기 보고서 JSON (본문 전체)] ===\n{json.dumps(audit_view, ensure_ascii=False)}\n"
         )
         g_res = _run_json_step("G", p_g)
@@ -2803,6 +2858,7 @@ def run_quarterly_v24_pipeline(
         )
         rev_base = os.path.dirname(review_out_dir) if review_out_dir else qa.DEFAULT_REVIEW_BASE
         rev_stamp = os.path.basename(review_out_dir) if review_out_dir else None
+        autofix_path = os.path.join(store.base_dir, "autofix_log.json")
         exported_dir = qa.export_review_bundle(
             quarter_doc=assembled or {},
             outline_md=outline_md,
@@ -2815,6 +2871,9 @@ def run_quarterly_v24_pipeline(
             missed_winners=mw_doc or {},
             path_sensitivity=ps_doc or {},
             considered_dropped_md=cd_md,
+            usage_log=usage_log,
+            autofix_log=load_json(autofix_path, None) if os.path.exists(autofix_path) else None,
+            gate_e3=gate_e3_doc,
             review_base=rev_base,
             stamp=rev_stamp,
         )

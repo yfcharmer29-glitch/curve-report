@@ -698,10 +698,23 @@ def check_q7(q_doc):
                         _check_cite_or_fact(f"story_blocks[{i}].tiers[{ti}].nodes[{ni}]", n.get("cite"), n.get("fact"), True)
         elif bt == "filing_excerpt":
             blk_cite = b.get("cite")
+            cols = b.get("columns") or []
+            row_facts = b.get("row_facts") if isinstance(b.get("row_facts"), dict) else {}
+            # 3열 고정 포맷(rows[i] = [항목, 수치1, 수치2, cite])에서만 4번째 원소를 행 cite로 인정;
+            # 4열 이상(columns >= 4)이거나 4번째 원소가 실수(float)/None이면 블록 cite 또는 row_facts를 사용
             for ri, row in enumerate(b.get("rows") or []):
-                rc = row[3] if isinstance(row, list) and len(row) > 3 else blk_cite
-                if isinstance(row, list) and (_has_number(row[1] if len(row) > 1 else "") or _has_number(row[2] if len(row) > 2 else "")):
-                    _check_cite_or_fact(f"story_blocks[{i}].rows[{ri}]", rc, None, True)
+                if not isinstance(row, list):
+                    continue
+                row_has_num = any(_has_number(c) for c in row[1:])
+                if not row_has_num:
+                    continue
+                rc = blk_cite
+                if len(row) > 3 and (not cols or len(cols) <= 3):
+                    cand = row[3]
+                    if isinstance(cand, list) or isinstance(cand, int) or (isinstance(cand, str) and cand.strip().isdigit()):
+                        rc = cand
+                rf = row_facts.get(str(ri)) or b.get("fact")
+                _check_cite_or_fact(f"story_blocks[{i}].rows[{ri}]", rc, rf, True)
     return fails
 
 
@@ -1485,10 +1498,14 @@ def check_q15(q_doc, search_logs_dir: str = None, require_logs: bool = False):
 
 
 VISIBLE_TOOL_RE = re.compile(r"(?<![A-Za-z])Python(?![A-Za-z])|파이썬|판정관|감사관|장부\s*동사|기계\s*판정", re.I)
+INTERNAL_FILENAME_RE = re.compile(
+    r"(?:quarterly_facts|candidates_wide|path_sensitivity|missed_winners|facts|ledger|active_playbook)\.json",
+    re.I,
+)
 
 
 def check_q4_visible_tools(q_doc):
-    """I10: 화면에 보이는 캡션·문단·주장·그림 메모에 'Python' 같은 도구 이름이 나오지 않게 하드 차단해요."""
+    """I10 + 1장 5번: 화면에 보이는 캡션·문단·주장·그림 메모·인용 제목에 'Python'이나 내부 JSON 파일명이 나오지 않게 하드 차단해요."""
     fails = []
     if not ((q_doc.get("schema_version") == "v2.4") or ((q_doc.get("meta") or {}).get("format") == "v2.4")):
         return fails
@@ -1499,14 +1516,30 @@ def check_q4_visible_tools(q_doc):
         for k in VISIBLE_KEYS:
             v = b.get(k)
             if isinstance(v, str) and v.strip():
-                m = VISIBLE_TOOL_RE.search(v)
+                m = VISIBLE_TOOL_RE.search(v) or INTERNAL_FILENAME_RE.search(v)
                 if m:
                     fails.append({
                         "check": "Q4",
                         "field": f"story_blocks[{idx}].{k}",
                         "sentence": v[:160],
-                        "reason": f"화면에 보이는 칸에 내부 도구 이름('{m.group(0)}')이 들어 있어요 — 시장 말로 바꿔야 해요(I10)",
+                        "reason": f"화면에 보이는 칸에 내부 도구 이름/파일명('{m.group(0)}')이 들어 있어요 — 시장 말로 바꿔야 해요(I10)",
                     })
+    for idx, c in enumerate(q_doc.get("citations") or []):
+        if not isinstance(c, dict):
+            continue
+        cid = c.get("id", idx + 1)
+        for k in ("source", "title"):
+            v = c.get(k)
+            if isinstance(v, str) and v.strip():
+                m = VISIBLE_TOOL_RE.search(v) or INTERNAL_FILENAME_RE.search(v)
+                if m:
+                    fails.append({
+                        "check": "Q4",
+                        "field": f"citations[{cid}].{k}",
+                        "sentence": v[:160],
+                        "reason": f"인용 [{cid}]에 내부 도구 이름/파일명('{m.group(0)}')이 노출돼 있어요 — '종가·상대수익 공식 집계' 같은 중립 표현으로 바꿔야 해요",
+                    })
+                    break
     return fails
 
 
@@ -1657,8 +1690,22 @@ def check_q17(q_doc):
 
     for idx, bp in enumerate(bps):
         if not isinstance(bp, dict):
+            fails.append({
+                "check": "Q17",
+                "field": f"big_predictions[{idx}]",
+                "sentence": "",
+                "reason": f"큰 예측 {idx + 1}번 카드가 비어 있거나 객체가 아니에요",
+            })
             continue
-        txt = " ".join(str(bp.get(k) or "") for k in ("title", "claim", "detail", "metric"))
+        card_head = str(bp.get("title") or bp.get("claim") or bp.get("statement") or "").strip()
+        if len(card_head) < 6:
+            fails.append({
+                "check": "Q17",
+                "field": f"big_predictions[{idx}].statement",
+                "sentence": card_head,
+                "reason": f"머리 큰 예측 {idx + 1}번 카드 문장(title/claim/statement)이 비어 있어요 — 빈 카드는 허용되지 않아요",
+            })
+        txt = " ".join(str(bp.get(k) or "") for k in ("title", "claim", "statement", "detail", "why_bold", "metric"))
         if NEG_KILL_RE.search(txt) or bp.get("is_negated_kill"):
             fails.append({
                 "check": "Q17",
@@ -1675,18 +1722,18 @@ def check_q17(q_doc):
                 "reason": f"해부·베팅에서 뺀 종목({tk})으로는 큰 예측을 만들 수 없어요(I5)",
             })
         has_cons = (bp.get("consensus_value") is not None and str(bp.get("consensus_source") or "").strip())
-        if SOFT_GUIDE_RE.search(str(bp.get("title") or "") + " " + str(bp.get("claim") or "")):
+        if SOFT_GUIDE_RE.search(card_head):
             has_4q = bool(str(bp.get("past_4q_vs_guide") or "").strip())
             exceeds = bool(bp.get("exceeds_4q_beat_norm"))
             if not (has_4q and (exceeds or has_cons)):
                 fails.append({
                     "check": "Q17",
                     "field": f"big_predictions[{idx}]",
-                    "sentence": str(bp.get("title") or bp.get("claim") or "")[:140],
+                    "sentence": card_head[:140],
                     "reason": "회사가 평소 넘기는 '가이던스 상단 도달·위쪽 절반' 수준은 대담한 예측이 아니에요 — 지난 4분기 가이던스 대비 실적(past_4q_vs_guide)을 적고 그 평소 폭보다 높거나 컨센서스와 다른 숫자여야 해요",
                 })
         if bp.get("from_dissection") or (tk and tk in dis_tks):
-            if _has_number(bp.get("expected_range") or bp.get("title") or bp.get("claim")):
+            if _has_number(bp.get("expected_range") or card_head):
                 from_dis += 1
         if has_cons:
             vs_cons += 1
@@ -1953,11 +2000,28 @@ def check_q23(q_doc, candidates_wide=None):
     return fails
 
 
-def audit_v24_precheck(q_doc):
-    """6-2 감사관(4_auditor.md)용 사전 검수 도우미 — 8장 감사관 반려 시나리오 2종 포함:
+def check_q24(q_doc, q_facts=None, bars_map=None, fred_map=None, sigma_min=0.5):
+    """Q24 이미 충족 · 너무 가까움 (2026-12-14 2-2):
+    기준일에 이미 충족된 조건(단 '켜진 뒤 해제' 표시 예외) 또는 20거래일 변동폭(σ20) 기준 0.5σ 미만 거리 차단."""
+    res = quarterly_engine.evaluate_q24_condition_distances(
+        q_doc, price_map=bars_map, fred_map=fred_map, q_facts=q_facts, sigma_min=sigma_min,
+    )
+    return list(res.get("fails") or [])
+
+
+def check_q25(q_doc):
+    """Q25 동시 켜짐 (2026-12-14 2-2):
+    금리 방향 전제가 반대인 두 갈래가 한 상태에서 동시에 ACTIVE가 될 수 있는 겹침 구간 차단."""
+    res = quarterly_engine.evaluate_q25_simultaneous_activation(q_doc)
+    return list(res.get("fails") or [])
+
+
+def audit_v24_precheck(q_doc, candidates_wide=None):
+    """6-2 감사관(4_auditor.md)용 사전 검수 도우미 — 8장 감사관 반려 시나리오 + 2-3 시장 믿음 진단 정합성 포함:
     1) 유형과 무관한 그림(예: 회복형 ⑤ 해부에 공급망 위치도 supply_map)
     2) '맞힐 수 없는 재료'로 분류했는데 인용 출처/요약이 실적·가이던스 등 다른 이유를 보도함
     3) 독립 해부 검토 누락('베팅과 맞지 않아서' 하나뿐인데 3-10 갈래 무관 조건 통과)
+    4) 시장 믿음 진단('시장은 ○○를 차갑게/외면/의심한다')이 반응 판정('이미 반영') 또는 1Y SPY 대비 상위 10%와 충돌
     """
     rejects = []
     blocks = q_doc.get("story_blocks") or []
@@ -2006,10 +2070,54 @@ def audit_v24_precheck(q_doc):
                 "field": f"considered_dropped[{item.get('ticker')}]",
                 "reason": f"{item.get('ticker')}: 뺀 이유가 '베팅 불일치' 하나뿐인데 갈래 무관 조건을 통과해요 — 독립 해부 검토 누락으로 감사관 반려 대상이에요.",
             })
+
+    # 2-3: 시장 믿음 진단과 반응 판정·상대수익 충돌 검사 (block)
+    cw = candidates_wide if isinstance(candidates_wide, dict) else (q_doc.get("candidates_wide") or {})
+    wide_cands = [c for c in (cw.get("candidates") or []) if isinstance(c, dict) and c.get("ticker")]
+    ex1y_all = sorted([float(c["ex_spy_1y"]) for c in wide_cands if isinstance(c.get("ex_spy_1y"), (int, float))])
+    top10_cut = ex1y_all[max(0, int(len(ex1y_all) * 0.9) - 1)] if len(ex1y_all) >= 5 else 50.0
+    hot_tickers = {}
+    for c in wide_cands:
+        tku = str(c["ticker"]).upper()
+        v = str(c.get("reaction_verdict") or "").strip()
+        ex1 = c.get("ex_spy_1y")
+        if v == "이미 반영" or (isinstance(ex1, (int, float)) and ex1 >= top10_cut):
+            hot_tickers[tku] = {"verdict": v, "ex_spy_1y": ex1}
+    for d in (q_doc.get("dissections") or []):
+        if isinstance(d, dict) and d.get("ticker"):
+            tku = str(d["ticker"]).upper()
+            v = str(d.get("reaction_verdict") or "").strip()
+            ex1 = d.get("ex_spy_1y")
+            if v == "이미 반영" or (isinstance(ex1, (int, float)) and ex1 >= top10_cut):
+                hot_tickers.setdefault(tku, {"verdict": v, "ex_spy_1y": ex1})
+
+    COLD_MARKET_RE = re.compile(r"시장은[^.。!?]{0,40}(?:차갑게|외면|의심|무시|비관|냉담|기피)")
+    ALIAS_BY_TK = {"PANW": ("PANW", "팔로알토", "보안주"), "FTNT": ("FTNT", "포티넷", "보안주")}
+    if hot_tickers:
+        for bi, b in enumerate(blocks):
+            if not isinstance(b, dict) or b.get("type") not in ("paragraph", "claim"):
+                continue
+            txt = str(b.get("text") or "")
+            for s in check_report.SENT_SPLIT.split(txt):
+                s = s.strip()
+                if not s or not COLD_MARKET_RE.search(s):
+                    continue
+                for tku, info in hot_tickers.items():
+                    kws = ALIAS_BY_TK.get(tku, (tku,))
+                    if any(kw in s for kw in kws):
+                        rejects.append({
+                            "rule": "AUDITOR_MARKET_BELIEF_CONTRADICTION",
+                            "field": f"story_blocks[{bi}].text",
+                            "reason": (
+                                f"{tku}(반응 판정={info.get('verdict') or '-'}, 1Y SPY 대비={info.get('ex_spy_1y')}%p)에 대해 "
+                                f"'시장이 차갑게/외면/의심한다'고 진단해 가격·반응 자료와 충돌해요(2-3 block) — \"{s[:100]}\""
+                            ),
+                        })
+                        break
     return {"passed": len(rejects) == 0, "rejects": rejects}
 
 
-def run_quarterly_checks(q_doc, q_facts=None, terms=None, lines_path=LINES_PATH, lines_hash_before=None, bars_map=None, strict_v23=False, return_meta=False, f2_prose=None, f3_prose=None, candidates_wide=None):
+def run_quarterly_checks(q_doc, q_facts=None, terms=None, lines_path=LINES_PATH, lines_hash_before=None, bars_map=None, fred_map=None, strict_v23=False, return_meta=False, f2_prose=None, f3_prose=None, candidates_wide=None):
     terms = terms or load_json(TERMS_PATH, {})
     expected_lines_sha = lines_hash_before or (q_facts or {}).get("lines_sha256_before")
     meta = q_doc.get("meta") or {}
@@ -2048,6 +2156,9 @@ def run_quarterly_checks(q_doc, q_facts=None, terms=None, lines_path=LINES_PATH,
         # Q23: 운행 3부터 본 적용 (run2 revision에서는 경고/시험용, 그 외 v2.4 본 보고서 및 심은 오류 시험에서 하드 적용)
         if str((q_doc.get("meta") or {}).get("revision") or "") != "v2-run2":
             v23_fails.extend(check_q23(q_doc, candidates_wide=candidates_wide))
+        # Q24 · Q25 (2026-12-14 2-2): E3 조건 관문 (이미 충족/0.5σ 미만 · 반대 금리 갈래 동시 켜짐)
+        v23_fails.extend(check_q24(q_doc, q_facts=q_facts, bars_map=bars_map, fred_map=fred_map))
+        v23_fails.extend(check_q25(q_doc))
 
     if not is_legacy_v1:
         fails.extend(v23_fails)

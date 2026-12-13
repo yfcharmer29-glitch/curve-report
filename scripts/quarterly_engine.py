@@ -1388,3 +1388,547 @@ def test_path_reachability(q_doc: dict, sim_days: int = 10) -> dict:
         "unreachable_playbooks": unreachable,
         "results": results,
     }
+
+
+# ==================== 2026-12-14 2-2: E3 직후 조건 관문 (Q24 · Q25 → gate_e3.json) ====================
+Q24_MIN_SIGMA_DEFAULT = 0.5  # 임시값: 기준일 값과 문턱의 거리가 0.5σ 미만이면 실패
+TARGET_ALIASES_Q24 = {
+    "US02Y": ("US02Y", "DGS2", "us02y"),
+    "DGS2": ("DGS2", "US02Y", "us02y"),
+    "US10Y": ("US10Y", "DGS10", "us10y"),
+    "DGS10": ("DGS10", "US10Y", "us10y"),
+    "BAMLH0A0HYM2": ("BAMLH0A0HYM2", "HY_OAS", "hy_oas"),
+    "HY_OAS": ("HY_OAS", "BAMLH0A0HYM2", "hy_oas"),
+    "VIX": ("VIX", "vix"),
+    "ICSA": ("ICSA", "icsa"),
+    "UNRATE": ("UNRATE", "unrate"),
+}
+
+
+def _extract_series_and_snapshot_for_q24(q_doc: dict, price_map: dict = None, fred_map: dict = None, q_facts: dict = None):
+    """Q24용 통합 price_map · fred_map · snapshot 단일값 사전 구축 (visual_snapshot 및 q_facts 폴백 지원)."""
+    pm = {k: list(v) for k, v in (price_map or {}).items() if isinstance(v, list) and v}
+    fm = {k: list(v) for k, v in (fred_map or {}).items() if isinstance(v, list) and v}
+    single_vals = {}
+
+    snap = (q_doc or {}).get("visual_snapshot") or {}
+    for sym, rows in (snap.get("series") or {}).items():
+        if not isinstance(rows, list) or not rows:
+            continue
+        if sym in FRED_DATE_TARGETS:
+            if sym not in fm:
+                fm[sym] = [{"t": str(r[0])[:10], "v": float(r[4] if len(r) >= 5 else r[1])} for r in rows if isinstance(r, list) and len(r) >= 2]
+        elif sym not in pm:
+            pm[sym] = [{"time": str(r[0])[:10], "close": float(r[4] if len(r) >= 5 else r[1])} for r in rows if isinstance(r, list) and len(r) >= 2]
+    for sym, rec in (snap.get("rel") or {}).items():
+        if isinstance(rec, dict) and rec.get("close") is not None:
+            single_vals.setdefault(str(sym).upper(), float(rec["close"]))
+
+    for src in (snap.get("macro_atlas"), (q_facts or {}).get("macro_atlas")):
+        for it in ((src or {}).get("items") or []):
+            if not isinstance(it, dict):
+                continue
+            iid = str(it.get("id") or "")
+            if it.get("value") is not None:
+                single_vals.setdefault(iid.lower(), float(it["value"]))
+                single_vals.setdefault(iid.upper(), float(it["value"]))
+                for fk in ATLAS_TO_FRED.get(iid, ()):
+                    single_vals.setdefault(fk, float(it["value"]))
+            hist = it.get("history") or []
+            if hist:
+                pts = [{"t": str(p["t"])[:10], "v": float(p["v"])} for p in hist if isinstance(p, dict) and p.get("t") and p.get("v") is not None]
+                pts.sort(key=lambda x: x["t"])
+                for fk in ATLAS_TO_FRED.get(iid, ()):
+                    if len(pts) > len(fm.get(fk) or []):
+                        fm[fk] = pts
+
+    for src_mrs in ((q_doc or {}).get("macro_regime_snapshot"), (q_facts or {}).get("macro_regime_snapshot")):
+        for it in ((src_mrs or {}).get("items") or []):
+            if not isinstance(it, dict) or it.get("value") is None:
+                continue
+            iid = str(it.get("id") or "")
+            v = float(it["value"])
+            single_vals.setdefault(iid.lower(), v)
+            single_vals.setdefault(iid.upper(), v)
+            for fk in ATLAS_TO_FRED.get(iid, ()):
+                single_vals.setdefault(fk, v)
+
+    for sym, rec in ((q_facts or {}).get("ticker_rel_perf") or {}).items():
+        if isinstance(rec, dict) and rec.get("close") is not None:
+            single_vals.setdefault(str(sym).upper(), float(rec["close"]))
+    return pm, fm, single_vals
+
+
+def _is_post_activation_deactivation(cond: dict, pb_state: str, cond_kind: str) -> bool:
+    """'켜진 뒤 해제' 조건으로 명시 표시된 비-ACTIVE 갈래의 킬 조건인지 확인해요."""
+    if cond_kind != "kill_switch" or str(pb_state or "").upper() == "ACTIVE":
+        return False
+    if cond.get("after_activation") is True or cond.get("post_activation") is True:
+        return True
+    if str(cond.get("scope") or cond.get("mode") or "").lower() in ("post_activation", "after_activation", "deactivation_after_activation"):
+        return True
+    blob = " ".join(str(cond.get(k) or "") for k in ("note", "label", "description", "rule", "level_reason", "rationale"))
+    return bool(re.search(r"켜진\s*뒤\s*해제|활성화\s*후\s*해제|발동\s*후\s*해제", blob))
+
+
+def evaluate_q24_condition_distances(
+    q_doc: dict,
+    price_map: dict = None,
+    fred_map: dict = None,
+    q_facts: dict = None,
+    market_date: str = None,
+    sigma_min: float = Q24_MIN_SIGMA_DEFAULT,
+) -> dict:
+    """Q24 이미 충족 · 너무 가까움 검사:
+    - 켜기(activation_trigger.auto)·킬(kill_switch.price/auto)·이정표(milestones.auto) 조건마다
+      기준일 값과 문턱의 거리를 해당 지표의 20거래일 변동폭(표준편차 σ20)으로 측정.
+    - 기준일에 이미 충족 → 실패 (단, 비-ACTIVE 갈래의 킬 조건에 '켜진 뒤 해제' 표시가 있으면 통과).
+    - 거리 < sigma_min (기본 0.5σ) → 실패.
+    - 바꾼 선(adjusted=True 또는 previous_level 존재)에 그 수준을 고른 이유 한 줄(level_reason/rationale/reason)이 없으면 실패.
+    """
+    meta = (q_doc or {}).get("meta") or {}
+    snap = (q_doc or {}).get("visual_snapshot") or {}
+    asof = str(
+        market_date
+        or snap.get("asof")
+        or meta.get("draft_asof")
+        or meta.get("published_at")
+        or (q_facts or {}).get("market_date")
+        or dt.date.today().isoformat()
+    )[:10]
+
+    pm, fm, single_vals = _extract_series_and_snapshot_for_q24(q_doc, price_map=price_map, fred_map=fred_map, q_facts=q_facts)
+    axis_baskets = _build_axis_baskets(q_doc or {})
+    fails = []
+    rows = []
+
+    for pb in ((q_doc or {}).get("playbooks") or []):
+        if not isinstance(pb, dict):
+            continue
+        pid = str(pb.get("id") or "?")
+        pstate = str(pb.get("state") or "STANDBY").upper()
+        ks = pb.get("kill_switch") or {}
+        at = pb.get("activation_trigger") or {}
+        ms = pb.get("milestones") or {}
+        cond_items = (
+            [("kill_switch", "kill_switch.price", c) for c in (ks.get("price") or [])]
+            + [("kill_switch", "kill_switch.auto", c) for c in (ks.get("auto") or [])]
+            + [("activation_trigger", "activation_trigger.auto", c) for c in (at.get("auto") or [])]
+            + [("milestone", "milestones.auto", c) for c in (ms.get("auto") or [])]
+        )
+        for ckind, cpath, c in cond_items:
+            if not isinstance(c, dict) or not c.get("target") or c.get("level") is None:
+                continue
+            cid = str(c.get("id") or c.get("target"))
+            tgt = str(c["target"])
+            level = float(c["level"])
+            direction = str(c.get("direction") or "below").lower()
+            field_path = f"playbooks[{pid}].{cpath}[{cid}]"
+
+            # 시계열 및 기준일 값 조회 (별칭 포함)
+            series = []
+            resolved_tgt = tgt
+            for cand_t in TARGET_ALIASES_Q24.get(tgt, (tgt,)):
+                s_try = _resolve_series(cand_t, pm, fm, axis_baskets, asof, published_at=None)
+                if len(s_try) > len(series):
+                    series = s_try
+                    resolved_tgt = cand_t
+            cur_val = series[-1][1] if series else None
+            cur_date = series[-1][0] if series else asof
+            if cur_val is None:
+                for cand_t in TARGET_ALIASES_Q24.get(tgt, (tgt, tgt.upper(), tgt.lower())):
+                    if cand_t in single_vals:
+                        cur_val = single_vals[cand_t]
+                        break
+
+            # 바꾼 선의 근거 한 줄 필수 검사
+            if c.get("adjusted") or c.get("previous_level") is not None:
+                reason_txt = str(c.get("level_reason") or c.get("rationale") or c.get("reason") or "").strip()
+                if not reason_txt:
+                    fails.append({
+                        "check": "Q24",
+                        "field": field_path,
+                        "sentence": "",
+                        "kind": "missing_level_reason",
+                        "reason": f"{pid} {cid}({tgt} {level})는 문턱을 바꾼 선인데 그 수준을 고른 이유 한 줄(level_reason)이 없어요",
+                    })
+
+            if cur_val is None:
+                rows.append({
+                    "playbook": pid, "kind": ckind, "id": cid, "target": tgt,
+                    "direction": direction, "level": level, "current_value": None,
+                    "sigma20": None, "distance_sigma": None, "already_met": False,
+                    "post_activation_exempt": False, "status": "no_data",
+                })
+                continue
+
+            already_met = _cond_hit(cur_val, level, direction)
+            post_act_ok = _is_post_activation_deactivation(c, pstate, ckind)
+
+            # 20거래일 변동폭(σ20) 기준 거리 계산
+            vol_info = compute_volatility_threshold(resolved_tgt, 1, series, pm, axis_baskets, asof)
+            sigma20 = vol_info.get("sigma20")
+            dist_sigma = None
+            if vol_info["kind"] == "rate_bp" and sigma20 and sigma20 > 0:
+                dist_bp = abs(cur_val - level) * 100.0
+                dist_sigma = round(dist_bp / sigma20, 3)
+            elif vol_info["kind"] == "basket" and sigma20 and sigma20 > 0:
+                dist_sigma = round(abs(cur_val - level) / sigma20, 3)
+            elif vol_info["kind"] == "price_log" and vol_info.get("threshold") and vol_info["threshold"] > 0 and cur_val > 0 and level > 0:
+                dist_log = abs(math.log(cur_val / level))
+                dist_sigma = round(dist_log / vol_info["threshold"], 3)
+
+            status = "pass"
+            if already_met:
+                if post_act_ok:
+                    status = "exempt_post_activation"
+                else:
+                    status = "fail_already_met"
+                    dir_kr = "이상" if direction == "above" else "이하"
+                    fails.append({
+                        "check": "Q24",
+                        "field": field_path,
+                        "sentence": "",
+                        "kind": "already_met",
+                        "playbook": pid,
+                        "cond_id": cid,
+                        "target": tgt,
+                        "current_value": cur_val,
+                        "level": level,
+                        "distance_sigma": dist_sigma,
+                        "reason": (
+                            f"{pid} {cid}({tgt} {level} {dir_kr})가 기준일({cur_date}) 현재값 {cur_val}로 이미 충족돼 있어요"
+                            + (" — '켜진 뒤 해제' 조건이면 after_activation 표시를 달거나 문턱을 다시 잡아야 해요" if ckind == "kill_switch" and pstate != "ACTIVE" else "")
+                        ),
+                    })
+            elif dist_sigma is not None and dist_sigma < float(sigma_min):
+                status = "fail_too_close"
+                fails.append({
+                    "check": "Q24",
+                    "field": field_path,
+                    "sentence": "",
+                    "kind": "too_close",
+                    "playbook": pid,
+                    "cond_id": cid,
+                    "target": tgt,
+                    "current_value": cur_val,
+                    "level": level,
+                    "sigma20": sigma20,
+                    "distance_sigma": dist_sigma,
+                    "reason": f"{pid} {cid}({tgt} {level})가 기준일 값({cur_val})에서 {dist_sigma:.2f}σ 거리로 너무 가까워요(하한 {sigma_min}σ, σ20={sigma20}{vol_info.get('unit') or ''}) — 문턱을 옮기고 이유 한 줄(level_reason)을 적으세요",
+                })
+
+            rows.append({
+                "playbook": pid, "state": pstate, "kind": ckind, "id": cid, "target": tgt,
+                "direction": direction, "level": level, "current_value": round(cur_val, 4),
+                "asof": cur_date, "sigma20": sigma20, "unit": vol_info.get("unit"),
+                "distance_sigma": dist_sigma, "already_met": already_met,
+                "post_activation_exempt": post_act_ok, "status": status,
+            })
+
+    return {"passed": len(fails) == 0, "asof": asof, "sigma_min": sigma_min, "conditions": rows, "fails": fails}
+
+
+def _canonical_target(tgt: str) -> str:
+    t = str(tgt or "").strip().upper()
+    if t in ("DGS2", "US02Y"):
+        return "US02Y"
+    if t in ("DGS10", "US10Y"):
+        return "US10Y"
+    if t in ("HY_OAS", "BAMLH0A0HYM2"):
+        return "BAMLH0A0HYM2"
+    return t
+
+
+def _intersect_interval(iv1, iv2):
+    """두 구간 (lo, lo_inc, hi, hi_inc)의 교집합을 구해요. 공집합이면 None."""
+    lo1, l1i, hi1, h1i = iv1
+    lo2, l2i, hi2, h2i = iv2
+    if lo1 > lo2:
+        lo, li = lo1, l1i
+    elif lo2 > lo1:
+        lo, li = lo2, l2i
+    else:
+        lo, li = lo1, (l1i and l2i)
+    if hi1 < hi2:
+        hi, hi_i = hi1, h1i
+    elif hi2 < hi1:
+        hi, hi_i = hi2, h2i
+    else:
+        hi, hi_i = hi1, (h1i and h2i)
+    if lo > hi:
+        return None
+    if lo == hi and not (li and hi_i):
+        return None
+    return (lo, li, hi, hi_i)
+
+
+def _cond_interval(level: float, direction: str, want_hit: bool):
+    """조건 hit / not-hit를 만족하는 구간 (lo, lo_inc, hi, hi_inc)."""
+    d = str(direction or "below").lower()
+    lv = float(level)
+    if d == "above":
+        # hit: v >= lv, not hit: v < lv
+        return (lv, True, float("inf"), False) if want_hit else (float("-inf"), False, lv, False)
+    # below: hit: v <= lv, not hit: v > lv
+    return (float("-inf"), False, lv, True) if want_hit else (lv, False, float("inf"), False)
+
+
+def _pick_witness_in_interval(iv, default_val: float = None) -> float:
+    lo, li, hi, hi_i = iv
+    if math.isfinite(lo) and math.isfinite(hi):
+        return round((lo + hi) / 2.0, 4)
+    if default_val is not None:
+        in_lo = (default_val >= lo) if li else (default_val > lo)
+        in_hi = (default_val <= hi) if hi_i else (default_val < hi)
+        if in_lo and in_hi:
+            return round(default_val, 4)
+    if math.isfinite(lo):
+        step = max(abs(lo) * 0.05, 0.25)
+        return round(lo + step, 4)
+    if math.isfinite(hi):
+        step = max(abs(hi) * 0.05, 0.25)
+        return round(hi - step, 4)
+    return round(default_val if default_val is not None else 100.0, 4)
+
+
+def _fmt_interval(iv) -> str:
+    lo, li, hi, hi_i = iv
+    l_br = "[" if li else "("
+    r_br = "]" if hi_i else ")"
+    l_s = "-∞" if not math.isfinite(lo) else f"{lo:g}"
+    r_s = "+∞" if not math.isfinite(hi) else f"{hi:g}"
+    return f"{l_br}{l_s}, {r_s}{r_br}"
+
+
+def _pb_requires_suspended(pb: dict, other_id: str) -> bool:
+    at = (pb or {}).get("activation_trigger") or {}
+    req_s = at.get("requires_suspended") or []
+    if isinstance(req_s, str):
+        req_s = [req_s]
+    if str(other_id).upper() in {str(x).upper() for x in req_s}:
+        return True
+    for ev in (at.get("event") or []):
+        blob = json.dumps(ev, ensure_ascii=False)
+        if f"{other_id} SUSPENDED" in blob.upper() or f"{other_id} 종료" in blob:
+            return True
+    return False
+
+
+def _solve_joint_constraints(cond_specs: list):
+    """[(canon_target, level, direction, want_hit), ...]의 공통 허용 구간 dict 반환. 불능이면 None."""
+    ivs = {}
+    for tgt, lv, d, want_hit in cond_specs:
+        iv = _cond_interval(lv, d, want_hit)
+        if tgt not in ivs:
+            ivs[tgt] = iv
+        else:
+            merged = _intersect_interval(ivs[tgt], iv)
+            if merged is None:
+                return None
+            ivs[tgt] = merged
+    return ivs
+
+
+def _activation_branches(pb: dict) -> list:
+    """activation_trigger.auto를 combine(all|any)에 따라 분기 목록으로 전개해요."""
+    at = (pb or {}).get("activation_trigger") or {}
+    autos = [c for c in (at.get("auto") or []) if isinstance(c, dict) and c.get("target") and c.get("level") is not None]
+    if not autos:
+        return []
+    comb = str(at.get("combine") or "all").lower()
+    if comb == "any":
+        return [[(_canonical_target(c["target"]), float(c["level"]), c.get("direction", "below"), True)] for c in autos]
+    return [[(_canonical_target(c["target"]), float(c["level"]), c.get("direction", "below"), True) for c in autos]]
+
+
+def _not_killed_specs(pb: dict) -> list:
+    ks = (pb or {}).get("kill_switch") or {}
+    conds = [c for c in list(ks.get("price") or []) + list(ks.get("auto") or []) if isinstance(c, dict) and c.get("target") and c.get("level") is not None]
+    return [(_canonical_target(c["target"]), float(c["level"]), c.get("direction", "below"), False) for c in conds]
+
+
+def _verify_witness_via_d3(pb1: dict, pb2: dict, witness_vals: dict, pb1_is_active: bool) -> bool:
+    """D3 도달 가능성 경로(evaluate_condition)로 증인 상태에서 두 갈래가 동시에 켜질 수 있는지 교차 검증해요."""
+    sim_dates = []
+    cur = dt.date(2027, 1, 4)
+    while len(sim_dates) < 10:
+        if cur.weekday() < 5:
+            sim_dates.append(cur.isoformat())
+        cur += dt.timedelta(days=1)
+
+    all_t = set(witness_vals.keys())
+    for pb in (pb1, pb2):
+        for grp in ((pb.get("kill_switch") or {}).get("price") or [], (pb.get("kill_switch") or {}).get("auto") or [], (pb.get("activation_trigger") or {}).get("auto") or []):
+            for c in grp:
+                if isinstance(c, dict) and c.get("target"):
+                    all_t.add(_canonical_target(c["target"]))
+
+    price_map, fred_map = {}, {}
+    for ct in all_t:
+        v = float(witness_vals.get(ct, 100.0))
+        bars = [{"time": d, "open": v, "high": v, "low": v, "close": v, "volume": 1000000} for d in sim_dates]
+        fpts = [{"t": d, "v": v} for d in sim_dates]
+        for alias in TARGET_ALIASES_Q24.get(ct, (ct,)):
+            price_map[alias] = bars
+            fred_map[alias] = fpts
+
+    def _is_killed(pb):
+        ks = pb.get("kill_switch") or {}
+        for c in list(ks.get("price") or []) + list(ks.get("auto") or []):
+            if isinstance(c, dict) and c.get("target") and c.get("level") is not None:
+                res = evaluate_condition(c, price_map, fred_map, {}, sim_dates[-1], published_at=sim_dates[0])
+                if res.get("triggered"):
+                    return True
+        return False
+
+    def _is_activated(pb):
+        at = pb.get("activation_trigger") or {}
+        autos = [c for c in (at.get("auto") or []) if isinstance(c, dict) and c.get("target") and c.get("level") is not None]
+        if not autos:
+            return False
+        comb = str(at.get("combine") or "all").lower()
+        hits = [bool(evaluate_condition(c, price_map, fred_map, {}, sim_dates[-1], published_at=sim_dates[0]).get("triggered")) for c in autos]
+        return all(hits) if comb == "all" else any(hits)
+
+    if pb1_is_active:
+        return (not _is_killed(pb1)) and _is_activated(pb2) and (not _is_killed(pb2))
+    return _is_activated(pb1) and (not _is_killed(pb1)) and _is_activated(pb2) and (not _is_killed(pb2))
+
+
+def evaluate_q25_simultaneous_activation(q_doc: dict) -> dict:
+    """Q25 동시 켜짐 검사:
+    금리 방향 전제(HAWKISH_RATES vs DOVISH_RATES)가 반대인 두 갈래가
+    한 시장 상태에서 함께 ACTIVE(또는 ACTIVE 유지 + 반대 갈래 동시 점화)될 수 있는 겹침 구간이 있으면 실패."""
+    playbooks = [p for p in ((q_doc or {}).get("playbooks") or []) if isinstance(p, dict) and p.get("id")]
+    active_pb = next((p for p in playbooks if str(p.get("state") or "").upper() == "ACTIVE"), None)
+    active_id = active_pb.get("id") if active_pb else None
+
+    def _rate_side(pb):
+        r = str(((pb.get("macro_premise") or {}).get("premise_tags") or {}).get("rates") or "").upper()
+        if r in HAWKISH_RATES:
+            return "HAWKISH"
+        if r in DOVISH_RATES:
+            return "DOVISH"
+        return "NEUTRAL"
+
+    defaults = {"US02Y": 4.60, "US10Y": 4.70, "BAMLH0A0HYM2": 3.76, "VIX": 22.0, "SMH": 430.0, "SPY": 700.0}
+    fails = []
+    overlaps = []
+
+    for i in range(len(playbooks)):
+        for j in range(i + 1, len(playbooks)):
+            p1, p2 = playbooks[i], playbooks[j]
+            s1, s2 = _rate_side(p1), _rate_side(p2)
+            if not ((s1 == "HAWKISH" and s2 == "DOVISH") or (s1 == "DOVISH" and s2 == "HAWKISH")):
+                continue
+            id1, id2 = p1["id"], p2["id"]
+            p1_act = (id1 == active_id)
+            p2_act = (id2 == active_id)
+
+            # ACTIVE가 있으면 (active_pb, other_pb) 순으로 정렬
+            if p2_act and not p1_act:
+                p1, p2 = p2, p1
+                id1, id2 = id2, id1
+                s1, s2 = s2, s1
+                p1_act = True
+
+            if p1_act:
+                if _pb_requires_suspended(p2, id1):
+                    continue
+                nk1 = _not_killed_specs(p1)
+                nk2 = _not_killed_specs(p2)
+                for b2 in _activation_branches(p2):
+                    ivs = _solve_joint_constraints(nk1 + b2 + nk2)
+                    if ivs is None:
+                        continue
+                    witness = {k: _pick_witness_in_interval(v, defaults.get(k)) for k, v in ivs.items()}
+                    if _verify_witness_via_d3(p1, p2, witness, pb1_is_active=True):
+                        zone_str = ", ".join(f"{k}∈{_fmt_interval(v)}" for k, v in sorted(ivs.items()))
+                        overlaps.append({
+                            "pair": [id1, id2],
+                            "kind": "active_plus_opposite_trigger",
+                            "rates_sides": {id1: s1, id2: s2},
+                            "intervals": {k: _fmt_interval(v) for k, v in sorted(ivs.items())},
+                            "witness": witness,
+                        })
+                        fails.append({
+                            "check": "Q25",
+                            "field": f"playbooks[{id1},{id2}].overlap",
+                            "sentence": zone_str,
+                            "pair": [id1, id2],
+                            "witness": witness,
+                            "reason": (
+                                f"금리 방향 전제가 반대인 {id1}({s1} · ACTIVE)과 {id2}({s2})가 동시 ACTIVE 구간({zone_str}; 예: {witness})에서 함께 켜질 수 있어요 "
+                                f"— {id2} 켜기 선을 {id1} 킬 선 밖으로 분리하거나 {id1} SUSPENDED 조건을 넣으세요"
+                            ),
+                        })
+                        break
+            else:
+                if _pb_requires_suspended(p1, id2) or _pb_requires_suspended(p2, id1):
+                    continue
+                nk1 = _not_killed_specs(p1)
+                nk2 = _not_killed_specs(p2)
+                found_pair = False
+                for b1 in _activation_branches(p1):
+                    if found_pair:
+                        break
+                    for b2 in _activation_branches(p2):
+                        ivs = _solve_joint_constraints(b1 + nk1 + b2 + nk2)
+                        if ivs is None:
+                            continue
+                        witness = {k: _pick_witness_in_interval(v, defaults.get(k)) for k, v in ivs.items()}
+                        if _verify_witness_via_d3(p1, p2, witness, pb1_is_active=False):
+                            zone_str = ", ".join(f"{k}∈{_fmt_interval(v)}" for k, v in sorted(ivs.items()))
+                            overlaps.append({
+                                "pair": [id1, id2],
+                                "kind": "two_opposite_triggers_overlap",
+                                "rates_sides": {id1: s1, id2: s2},
+                                "intervals": {k: _fmt_interval(v) for k, v in sorted(ivs.items())},
+                                "witness": witness,
+                            })
+                            fails.append({
+                                "check": "Q25",
+                                "field": f"playbooks[{id1},{id2}].overlap",
+                                "sentence": zone_str,
+                                "pair": [id1, id2],
+                                "witness": witness,
+                                "reason": (
+                                    f"금리 방향 전제가 반대인 {id1}({s1})과 {id2}({s2})가 한 상태({zone_str}; 예: {witness})에서 동시에 켜질 수 있어요 "
+                                    "— 두 갈래의 켜기/킬 문턱을 비중복으로 분리하세요"
+                                ),
+                            })
+                            found_pair = True
+                            break
+
+    return {"passed": len(fails) == 0, "overlaps": overlaps, "fails": fails}
+
+
+def run_e3_condition_gate(
+    q_doc: dict,
+    price_map: dict = None,
+    fred_map: dict = None,
+    q_facts: dict = None,
+    market_date: str = None,
+    sigma_min: float = Q24_MIN_SIGMA_DEFAULT,
+) -> dict:
+    """2026-12-14 2-2: E3 직후 조건 관문 (Q24 이미 충족/너무 가까움 + Q25 동시 켜짐) 종합 결과 → gate_e3.json."""
+    q24 = evaluate_q24_condition_distances(
+        q_doc, price_map=price_map, fred_map=fred_map, q_facts=q_facts,
+        market_date=market_date, sigma_min=sigma_min,
+    )
+    q25 = evaluate_q25_simultaneous_activation(q_doc)
+    all_fails = list(q24.get("fails") or []) + list(q25.get("fails") or [])
+    return {
+        "generated_at": dt.datetime.now().isoformat(timespec="seconds"),
+        "asof": q24.get("asof"),
+        "sigma_min": sigma_min,
+        "passed": (len(all_fails) == 0),
+        "q24_passed": bool(q24.get("passed")),
+        "q25_passed": bool(q25.get("passed")),
+        "q24_fail_count": len(q24.get("fails") or []),
+        "q25_fail_count": len(q25.get("fails") or []),
+        "condition_distances": q24.get("conditions") or [],
+        "overlap_zones": q25.get("overlaps") or [],
+        "failures": all_fails,
+    }

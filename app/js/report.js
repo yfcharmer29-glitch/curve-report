@@ -138,7 +138,7 @@
 
   // ---------- story_blocks 렌더러 (기존 11종 + v2.3 분기 저널 부품 15종) ----------
   function renderBlock(blk, ctx) {
-    const { lines, funnel, atlas, mode = 'daily', fnPrefix = 'fn-', vdata = null, asof = null, snap = null, qDoc = null, ap = null, axisByTicker = null } = ctx;
+    const { lines, funnel, atlas, mode = 'daily', fnPrefix = 'fn-', vdata = null, asof = null, snap = null, qDoc = null, ap = null, axisByTicker = null, pbProbMap = null, pbStateMap = null } = ctx;
     const isQ = mode === 'quarterly';
     const rt = (t) => richText(t, lines, fnPrefix);
     switch (blk.type) {
@@ -584,7 +584,10 @@
           const cls = String(r.classification || '후보에도 없었다');
           const cause = String(r.cause || '');
           const why = String(r.why_up || '');
-          const cite = String(r.cite || r.source || '');
+          const citeRaw = r.cite ?? r.source ?? '';
+          const citeHtml = Array.isArray(citeRaw)
+            ? (citeRaw.length ? `<div class="ms-cite">출처: ${rt(citeRaw.map(c => `[${c}]`).join(''))}</div>` : '')
+            : (String(citeRaw).trim() ? `<div class="ms-cite">출처: ${rt(String(citeRaw).trim())}</div>` : '');
           const rep = r.repeatable === true;
           const bucketTag = r.bucket === 'top15_mcap' ? '<span class="ms-chip ms-mcap">시총15</span>' : (r.bucket === 'both' ? '<span class="ms-chip ms-mcap">상위10·시총15</span>' : '');
           const repTag = rep ? '<span class="ms-chip ms-rep">되풀이</span>' : '';
@@ -603,7 +606,7 @@
               <td class="ms-col-cause">${esc(cause)}${r.blocked_by && r.blocked_by.length ? `<div class="ms-sub">${esc(Array.isArray(r.blocked_by) ? r.blocked_by.join(' · ') : r.blocked_by)}</div>` : ''}</td>
               <td class="ms-col-why">
                 <div>${rt(why)} ${repTag}</div>
-                ${cite ? `<div class="ms-cite">출처: ${esc(cite)}</div>` : ''}
+                ${citeHtml}
                 ${metaLine}
               </td>
             </tr>`;
@@ -647,18 +650,32 @@
               ${blk.caption ? `<figcaption>${rt(blk.caption)}</figcaption>` : ''}
             </figure>`;
         }
+        const cols = blk.columns || [];
+        const pbColIdx = isQ ? cols.findIndex(c => /갈래|플레이북|시나리오/.test(String(c || ''))) : -1;
+        const probColIdx = isQ ? cols.findIndex(c => /확률/.test(String(c || ''))) : -1;
+        const stateColIdx = isQ ? cols.findIndex(c => /상태/.test(String(c || ''))) : -1;
         return `
           <figure class="fig sb-table-fig">
             ${blk.title ? `<div class="sb-fig-title">${esc(blk.title)}</div>` : ''}
             <div class="table-scroll">
               <table class="simple">
-                <thead><tr>${(blk.columns || []).map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>
-                <tbody>${(blk.rows || []).map(r => `<tr>${r.map((cell, i) => {
-                  const raw = String(cell ?? '').trim();
-                  const mSym = (!isQ && i === 0) ? raw.match(/^([A-Z][A-Z0-9=/-]{0,7})(?:\b|\s|$)/) : null;
-                  const badge = mSym ? roleBadgeHtml(mSym[1]) : '';
-                  return `<td${i === 0 ? ' class="tnum"' : ''}>${rt(cell)}${badge ? ' ' + badge : ''}</td>`;
-                }).join('')}</tr>`).join('')}</tbody>
+                <thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>
+                <tbody>${(blk.rows || []).map(r => {
+                  const rowPbId = (pbColIdx >= 0 && Array.isArray(r)) ? String(r[pbColIdx] ?? '').trim().toUpperCase() : '';
+                  const matchedPb = rowPbId && pbProbMap && Object.prototype.hasOwnProperty.call(pbProbMap, rowPbId) ? rowPbId : '';
+                  return `<tr>${(Array.isArray(r) ? r : []).map((cell, i) => {
+                    let displayCell = cell;
+                    if (matchedPb && i === probColIdx && pbProbMap[matchedPb] !== undefined) {
+                      displayCell = typeof cell === 'string' && cell.includes('%') ? `${pbProbMap[matchedPb]}%` : pbProbMap[matchedPb];
+                    } else if (matchedPb && i === stateColIdx && pbStateMap && pbStateMap[matchedPb]) {
+                      displayCell = pbStateMap[matchedPb];
+                    }
+                    const raw = String(displayCell ?? '').trim();
+                    const mSym = (!isQ && i === 0) ? raw.match(/^([A-Z][A-Z0-9=/-]{0,7})(?:\b|\s|$)/) : null;
+                    const badge = mSym ? roleBadgeHtml(mSym[1]) : '';
+                    return `<td${i === 0 ? ' class="tnum"' : ''}>${rt(displayCell)}${badge ? ' ' + badge : ''}</td>`;
+                  }).join('')}</tr>`;
+                }).join('')}</tbody>
               </table>
             </div>
             ${blk.caption ? `<figcaption>${rt(blk.caption)}</figcaption>` : ''}
@@ -2369,7 +2386,7 @@
         <div class="weekly-bar-left">
           <span class="ch-kicker" style="margin:0">QUARTERLY OUTLOOK</span>
           <span class="muted small">분기 전망 (${qDates.length}건)</span>
-          ${isDraft ? '<span class="chip q-draft-chip">초안 · 연동 꺼짐</span>' : '<span class="chip">데일리·주간 연동 중</span>'}
+          ${isDraft ? '<span class="chip q-draft-chip">잠금 전 초안</span>' : '<span class="chip">데일리·주간 연동 중</span>'}
           ${meta.lock_sha256 ? `<span class="chip tnum" title="기준선 잠금 해시: ${esc(meta.lock_sha256)}">기준선 잠김</span>` : ''}
         </div>
         <label class="weekly-pick-wrap">
@@ -2377,7 +2394,7 @@
           <select id="quarterlyPicker" class="weekly-select">
             ${qDates.map(d => {
               const qk = d.quarter || d;
-              const lbl = `${fmtQuarterKr(qk)} (${d.revision || 'v1'}${d.status === 'draft' ? ' · 초안' : ''})`;
+              const lbl = d.status === 'draft' ? `${fmtQuarterKr(qk)} (잠금 전 초안)` : `${fmtQuarterKr(qk)} (${d.revision || 'v1'})`;
               return `<option value="${esc(qk)}" ${qk === state.selectedQuarter ? 'selected' : ''}>${esc(lbl)}</option>`;
             }).join('')}
           </select>
@@ -2386,10 +2403,11 @@
 
     const pbs = Q.playbooks || [];
     const hasSlowdown = pbs.some(p => p.id === 'SLOWDOWN');
-    const pbStateMap = (isCurrentQ && ap.playbooks_state) ? ap.playbooks_state : Object.fromEntries(pbs.map(p => [p.id, p.state]));
-    const pbProbMap = (isCurrentQ && ap.current_probabilities) ? ap.current_probabilities : Object.fromEntries(pbs.map(p => [p.id, p.probability]));
-    const noActive = isCurrentQ && ap.active_id === null;
-    const condSnaps = (isCurrentQ && ap.condition_snapshots) ? ap.condition_snapshots : {};
+    // 단일 출처(SSOT): 연동이 켜진 현재 분기만 active_playbook을 읽고, 잠금 전 초안·과거 분기는 항상 Q.playbooks[].probability 최종값을 사용
+    const pbStateMap = (linkEnabled && ap.playbooks_state) ? ap.playbooks_state : Object.fromEntries(pbs.map(p => [p.id, p.state]));
+    const pbProbMap = (linkEnabled && ap.current_probabilities) ? ap.current_probabilities : Object.fromEntries(pbs.map(p => [p.id, p.probability]));
+    const noActive = linkEnabled && ap.active_id === null;
+    const condSnaps = (linkEnabled && ap.condition_snapshots) ? ap.condition_snapshots : {};
 
     const axisByTicker = {};
     pbs.forEach(pb => {
@@ -2468,7 +2486,7 @@
     const vdata = { rel_perf: null, ratesens: snap?.ratesens || null };
     const storyHtml = (Q.story_blocks || []).map(b => renderBlock(b, {
       lines: [], funnel: null, atlas: snap?.macro_atlas || null,
-      mode: 'quarterly', fnPrefix: 'qfn-', vdata, asof: qAsof, snap, qDoc: Q, ap, axisByTicker,
+      mode: 'quarterly', fnPrefix: 'qfn-', vdata, asof: qAsof, snap, qDoc: Q, ap, axisByTicker, pbProbMap, pbStateMap,
     })).join('');
 
     // 하단 접힘 서랍: 숫자로 정해 둔 기준선과 채점표 (2-6 라벨 통일)
@@ -2598,20 +2616,35 @@
 
     const headerBetCardsHtml = Array.isArray(Q.big_predictions) && Q.big_predictions.length ? `
       <div class="qv-bet-cards" style="margin-top:16px">
-        ${Q.big_predictions.map((it, idx) => `
+        ${Q.big_predictions.map((it, idx) => {
+          const whenTxt = it.when || it.scoring?.event_window || it.scoring?.expiry || '';
+          const metaParts = [it.kicker || `큰 예측 ${idx + 1}`];
+          if (!it.kicker && it.ticker) metaParts.push(it.ticker);
+          if (!it.kicker && whenTxt) metaParts.push(whenTxt);
+          const titleTxt = it.title || it.claim || it.statement || '';
+          const subTxt = it.detail || it.consensus_note || it.why_bold || (it.expected_range ? `기대 범위 ${it.expected_range}` : '');
+          return `
           <div class="qv-bet-card">
-            <div class="qv-bc-meta tnum">${esc(it.kicker || `큰 예측 ${idx + 1}${it.when ? ' · ' + it.when : ''}`)}</div>
-            <div class="qv-bc-title">${esc(it.title || it.claim || '')}</div>
-            ${(it.detail || it.consensus_note) ? `<div class="qv-bc-sub">${esc(it.detail || it.consensus_note)}</div>` : ''}
-          </div>`).join('')}
+            <div class="qv-bc-meta tnum">${esc(metaParts.join(' · '))}</div>
+            <div class="qv-bc-title">${esc(titleTxt)}</div>
+            ${subTxt ? `<div class="qv-bc-sub">${esc(subTxt)}</div>` : ''}
+          </div>`;
+        }).join('')}
       </div>` : '';
+
+    const headKickerParts = ['QUARTERLY OUTLOOK', fmtQuarterKr(meta.quarter || '')];
+    if (isDraft) {
+      headKickerParts.push(meta.draft_asof ? `잠금 전 초안 · ${meta.draft_asof} 자료` : '잠금 전 초안');
+    } else if (meta.published_at) {
+      headKickerParts.push(`확정일 ${meta.published_at}`);
+    }
 
     root.innerHTML = `
       <div class="report-shell">
         ${pickerHtml}
         <article class="paper">
           <header class="paper-head">
-            <div class="paper-kicker tnum">QUARTERLY OUTLOOK · ${esc(fmtQuarterKr(meta.quarter || ''))} · ${esc(meta.revision || 'v1')} · ${meta.published_at ? `확정일 ${esc(meta.published_at)}` : `잠금 전 초안${meta.draft_asof ? ` (자료 ${esc(meta.draft_asof)})` : ''}`}${isDraft ? ' · 초안 · 연동 꺼짐' : ''}</div>
+            <div class="paper-kicker tnum">${esc(headKickerParts.join(' · '))}</div>
             <h1 class="paper-title q-paper-title">${esc((Q.header && Q.header.headline) || meta.title || `${fmtQuarterKr(meta.quarter)} 분기 전망`)}</h1>
             ${meta.subtitle ? `<p class="paper-lead">${esc(meta.subtitle)}</p>` : ''}
             ${holdBannerHtml}
