@@ -29,6 +29,58 @@ SCORE_COLS = (
     "earnings_per_share_forecast_next_fq",
     "earnings_release_next_date",
 )  # 유니버스 전 종목 점수 칸(ev·eps_accel·e0·e1·er_date) 매일 동일 경로 계산용
+BLINDSPOT_COLS = (
+    "Value.Traded",
+    "change",
+    "capital_expenditures_ttm",
+    "total_revenue_ttm",
+)  # 사각지대 장부(scripts/missed.py) 전용 선택 칸 — 기본 scan_rows 호출은 그대로 둠
+
+
+def scan_liquidity_rows(min_mcap=5_000_000_000, min_val_traded=50_000_000, extra_cols=(), limit=2000, urlopen=None, timeout=20):
+    """사각지대 장부용 유동성 통과 미국 보통주 전체(기본 시총 50억$ 이상 · 거래대금 5천만$ 이상)를 조회해요.
+    기존 데일리·주간 scan_rows()의 기본 호출과 출력은 건드리지 않아요."""
+    cols = list(BASE_COLS) + [c for c in (list(BLINDSPOT_COLS) + list(extra_cols)) if c not in BASE_COLS]
+    payload = {
+        "filter": [
+            {"left": "type", "operation": "in_range", "right": ["stock"]},
+            {"left": "subtype", "operation": "in_range", "right": ["common"]},
+            {"left": "exchange", "operation": "in_range", "right": ["NYSE", "NASDAQ"]},
+            {"left": "market_cap_basic", "operation": "egreater", "right": int(min_mcap)},
+            {"left": "Value.Traded", "operation": "egreater", "right": int(min_val_traded)},
+        ],
+        "options": {"lang": "en"},
+        "symbols": {"query": {"types": []}, "tickers": []},
+        "columns": cols,
+        "sort": {"sortBy": "market_cap_basic", "sortOrder": "desc"},
+        "range": [0, int(limit)],
+    }
+    req = urllib.request.Request(
+        TV_SCAN_URL,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+            "Origin": "https://www.tradingview.com",
+            "Referer": "https://www.tradingview.com/",
+        },
+        method="POST",
+    )
+    opener = urlopen or urllib.request.urlopen
+    fetched_at = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    with opener(req, timeout=timeout) as resp:
+        raw = json.loads(resp.read().decode("utf-8"))
+
+    rows = []
+    for item in raw.get("data", []):
+        d = item.get("d") or []
+        if len(d) < len(cols):
+            continue
+        r = dict(zip(cols, d))
+        if not r.get("name") or r.get("close") is None:
+            continue
+        rows.append(r)
+    return rows, fetched_at
 
 
 def scan_rows(extra_cols=(), urlopen=None, timeout=20):
