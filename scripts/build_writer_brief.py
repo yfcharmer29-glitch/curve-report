@@ -484,6 +484,12 @@ def build_context(mode: str, asof: str = None):
         "user_portfolio_context": pf_clean,
         "previous_report_full": prev_report,
     }
+    # 5단계(사용자 '점수 교체 진행' 승인 후 1회성): pending_data_fix_note.json이 있을 때만 판정관·집필가 입력에 전달
+    fix_note_path = os.path.join(DATA_DIR, "pending_data_fix_note.json")
+    if mode == "daily" and os.path.exists(fix_note_path):
+        fn_doc = load_json(fix_note_path, None)
+        if isinstance(fn_doc, dict) and fn_doc.get("note") and not fn_doc.get("consumed"):
+            ctx["data_fix_note"] = fn_doc["note"]
 
     save_compact_json(out_path, context)
     size_kb = os.path.getsize(out_path) / 1024.0

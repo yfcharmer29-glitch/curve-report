@@ -935,7 +935,7 @@ def sync_bundle_ledger(bundle_path: str, ledger_doc: dict, archive_doc: dict, ne
     facts_doc = load_json(FACTS_PATH, None)
     if facts_doc and isinstance(bundle.get("FACTS_STATIC"), dict):
         for k in ("date", "market_date", "signals", "signal_stage", "macro", "futures_regime", "macro_atlas", "line_hits", "futures_line_hits",
-                  "rel_perf", "ratesens"):
+                  "rel_perf", "ratesens", "fundamentals"):
             if facts_doc.get(k) is not None:
                 bundle["FACTS_STATIC"][k] = facts_doc[k]
         # 옛 예측 장부는 facts에서 빠졌으면 화면 묶음에서도 빼요 (화면은 LEDGER.claims·scorecard만 읽음)
@@ -1215,7 +1215,9 @@ def sync_bundle_weekly(bundle_path: str, weekly_dir: str, asof: str = None, fact
             continue
         is_eq = (sym not in cw.NON_EQUITY_SYMBOLS) and (not sym.startswith("^")) and ("=" not in sym) and ("/" not in sym)
         need_bar = not bars_dict.get(sym) or len(bars_dict.get(sym, [])) < 30
-        need_fd = is_eq and (sym in story_metrics or sym in scanner_map) and (not fds_dict.get(sym))
+        need_fd = is_eq and (sym in story_metrics or sym in scanner_map) and (
+            not fds_dict.get(sym) or (fds_dict[sym].get("asof") or "") < (target_asof or "")
+        )
         if need_bar or need_fd:
             missing_tks.append(sym)
 

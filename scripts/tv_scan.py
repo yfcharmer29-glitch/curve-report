@@ -22,6 +22,13 @@ BASE_COLS = [
 ]
 DAILY_COLS = ("change", "Value.Traded")  # 데일리용으로만 더 받는 칸 (1일 등락률 %, 거래대금 $)
 QUARTERLY_COLS = ("Perf.6M", "Perf.Y")    # 분기 전망용으로만 더 받는 칸 (6개월·1년 등락률 %)
+SCORE_COLS = (
+    "total_revenue_yoy_growth_fq",
+    "earnings_per_share_diluted_ttm",
+    "earnings_per_share_diluted_yoy_growth_fq",
+    "earnings_per_share_forecast_next_fq",
+    "earnings_release_next_date",
+)  # 유니버스 전 종목 점수 칸(ev·eps_accel·e0·e1·er_date) 매일 동일 경로 계산용
 
 
 def scan_rows(extra_cols=(), urlopen=None, timeout=20):
@@ -314,4 +321,119 @@ def aggregate_quarterly(rows, spy_rets=None, min_count=3):
         "industries": industries,
         "industries_top_3m": industries[:10],
         "industries_bottom_3m": list(reversed(industries[-10:])) if len(industries) >= 10 else list(reversed(industries)),
+    }
+
+
+def scan_tickers(tickers, urlopen=None, timeout=20):
+    """유니버스 종목 전체(상위 600 밖 종목 포함)의 최신 실적·추정치 칸을 1회 요청으로 조회해요.
+    돌려주는 값: ({ticker: row_dict}, fetched_at_utc)."""
+    tks = sorted({str(t).strip().upper() for t in (tickers or []) if t and "=" not in str(t) and "/" not in str(t) and not str(t).startswith("^")})
+    fetched_at = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    if not tks:
+        return {}, fetched_at
+    cols = list(BASE_COLS) + [c for c in SCORE_COLS if c not in BASE_COLS]
+    payload = {
+        "filter": [
+            {"left": "name", "operation": "in_range", "right": tks},
+            {"left": "type", "operation": "in_range", "right": ["stock", "dr"]},
+            {"left": "exchange", "operation": "in_range", "right": ["NYSE", "NASDAQ", "AMEX"]},
+        ],
+        "options": {"lang": "en"},
+        "symbols": {"query": {"types": []}, "tickers": []},
+        "columns": cols,
+        "range": [0, max(200, len(tks) * 2)],
+    }
+    req = urllib.request.Request(
+        TV_SCAN_URL,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+            "Origin": "https://www.tradingview.com",
+            "Referer": "https://www.tradingview.com/",
+        },
+        method="POST",
+    )
+    opener = urlopen or urllib.request.urlopen
+    with opener(req, timeout=timeout) as resp:
+        raw = json.loads(resp.read().decode("utf-8"))
+    by_sym = {}
+    for item in raw.get("data", []):
+        d = item.get("d") or []
+        if len(d) < len(cols):
+            continue
+        r = dict(zip(cols, d))
+        sym = str(r.get("name") or "").upper()
+        if not sym:
+            continue
+        # 동명 중복(DR 등) 시 시총이 큰 본주 우선
+        prev = by_sym.get(sym)
+        if prev is None or (r.get("market_cap_basic") or 0) > (prev.get("market_cap_basic") or 0):
+            by_sym[sym] = r
+    return by_sym, fetched_at
+
+
+def compute_score_fields_from_tv(row):
+    """TradingView 스캐너 행(scan_rows 또는 scan_tickers)에서 데일리 점수 칸(ev·eps_accel·e0·e1·er_date)을
+    단일 공식으로 계산해요. aggregate_weekly()의 ev_score(5요소) 기준과 100% 일치해요.
+    실적 자료가 전혀 없으면 None을 돌려줘요."""
+    if not isinstance(row, dict):
+        return None
+    rev_g = row.get("total_revenue_yoy_growth_ttm")
+    if rev_g is None:
+        rev_g = row.get("rev_yoy")
+    if rev_g is None:
+        rev_g = row.get("total_revenue_yoy_growth_fq")
+    opm = row.get("operating_margin")
+    if opm is None:
+        opm = row.get("op_margin")
+    fcf = row.get("free_cash_flow_ttm")
+    eps_g = row.get("earnings_per_share_diluted_yoy_growth_ttm")
+    if eps_g is None:
+        eps_g = row.get("eps_yoy")
+    if eps_g is None:
+        eps_g = row.get("earnings_per_share_diluted_yoy_growth_fq")
+
+    eps_ttm = row.get("earnings_per_share_diluted_ttm")
+    next_fq = row.get("earnings_per_share_forecast_next_fq")
+    er_ts = row.get("earnings_release_next_date")
+
+    # 실적 핵심 지표가 전부 비어 있으면 자료 미수신으로 판정 (기존 값 유지 · asof 미갱신 대상)
+    if all(v is None for v in (rev_g, opm, fcf, eps_g)):
+        return None
+
+    e0 = round(float(eps_ttm), 2) if eps_ttm is not None else None
+    e1 = round(float(next_fq) * 4.0, 2) if next_fq is not None else None
+
+    # GAAP 희석 EPS 전년비 성장률(TTM → FQ 폴백)만 사용 — GAAP e0와 Non-GAAP 추정치 e1을 섞어 나누는 왜곡 방지
+    if eps_g is not None:
+        eps_accel = round(float(eps_g) / 100.0, 2)
+    else:
+        eps_accel = 0.0
+
+    ev = [
+        1 if (rev_g is not None and float(rev_g) > 5.0) else 0,
+        1 if (opm is not None and float(opm) > 10.0) else 0,
+        1 if (fcf is not None and float(fcf) > 0.0) else 0,
+        1 if ((eps_g is not None and float(eps_g) > 10.0) or (eps_g is None and eps_accel > 0.10)) else 0,
+        1 if (rev_g is not None and float(rev_g) > 15.0) else 0,
+    ]
+
+    er_date = None
+    if er_ts is not None:
+        try:
+            er_date = dt.datetime.fromtimestamp(float(er_ts), tz=dt.timezone.utc).strftime("%Y-%m-%d")
+        except Exception:
+            er_date = None
+
+    return {
+        "ev": ev,
+        "eps_accel": eps_accel,
+        "e0": e0,
+        "e1": e1,
+        "er_date": er_date,
+        "rev_yoy_ttm": round(float(rev_g), 2) if rev_g is not None else None,
+        "op_margin_ttm": round(float(opm), 2) if opm is not None else None,
+        "fcf_ttm_b": round(float(fcf) / 1e9, 2) if fcf is not None else None,
+        "eps_yoy_ttm": round(float(eps_g), 2) if eps_g is not None else None,
     }

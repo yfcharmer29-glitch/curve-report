@@ -328,18 +328,28 @@ def fetch_ticker_fundamentals(ticker: str, bars: list = None, scanner_row: dict 
         fd["ma200"] = round(ma200, 2)
 
     if scanner_row:
-        eps_yoy = scanner_row.get("eps_yoy")
-        rev_yoy = scanner_row.get("rev_yoy")
-        opm_ttm = scanner_row.get("op_margin")
-        if eps_yoy is not None:
-            fd["eps_accel"] = round(float(eps_yoy) / 100.0, 2)
-        fd["ev"] = [
-            1 if (rev_yoy is not None and rev_yoy > 5) else 0,
-            1 if (opm_ttm is not None and opm_ttm > 10) else 0,
-            1,
-            1 if (eps_yoy is not None and eps_yoy > 10) else 0,
-            1 if (rev_yoy is not None and rev_yoy > 15) else 0,
-        ]
+        calc_tv = tv_scan.compute_score_fields_from_tv(scanner_row)
+        if calc_tv is not None:
+            fd["eps_accel"] = calc_tv["eps_accel"]
+            fd["ev"] = calc_tv["ev"]
+            if calc_tv["e0"] is not None:
+                fd["e0"] = calc_tv["e0"]
+            if calc_tv["e1"] is not None:
+                fd["e1"] = calc_tv["e1"]
+            if calc_tv["er_date"] is not None:
+                fd["er_date"] = calc_tv["er_date"]
+            fd["rev_yoy_ttm"] = calc_tv["rev_yoy_ttm"]
+            fd["op_margin_ttm"] = calc_tv["op_margin_ttm"]
+            fd["fcf_ttm_b"] = calc_tv["fcf_ttm_b"]
+            fd["eps_yoy_ttm"] = calc_tv["eps_yoy_ttm"]
+            fd["score_source"] = "weekly_tv_scan"
+            bar_d = (bars[-1]["time"][:10] if bars and bars[-1].get("time") else dt.date.today().isoformat())
+            fd["asof"] = bar_d
+            fd["field_asof"] = {
+                "ev": bar_d, "eps_accel": bar_d,
+                "e0": bar_d, "e1": bar_d,
+                "rs1m": bar_d, "trend": bar_d,
+            }
 
     # 1) yfinance 우선 시도 (설치된 환경)
     got_quarterly = False
@@ -425,23 +435,32 @@ def fetch_ticker_fundamentals(ticker: str, bars: list = None, scanner_row: dict 
                     fd["revenue"] = revs
                     fd["op_margin"] = opms
                     fd["fcf"] = fcfs
-                    if eps_vals:
-                        fd["e0"] = round(sum(eps_vals[-4:]), 2)
-                        fd["e1"] = round(eps_vals[-1] * 4, 2)
-                    # 버는 증거 5요소 자동 보강 (매출가속, 마진확대, FCF+, 이익가속, 성장성)
-                    rev_up = len(revs) >= 2 and revs[-1] > revs[0]
-                    mar_up = len(opms) >= 2 and opms[-1] >= opms[0]
-                    fcf_pos = len(fcfs) >= 1 and fcfs[-1] > 0
-                    eps_up = len(eps_vals) >= 2 and eps_vals[-1] > eps_vals[0]
-                    fd["ev"] = [
-                        1 if rev_up else 0,
-                        1 if mar_up else 0,
-                        1 if fcf_pos else 0,
-                        1 if (eps_up or fd["eps_accel"] > 0.1) else 0,
-                        1 if (revs[-1] > revs[-2] if len(revs) >= 2 else False) else 0,
-                    ]
-                    if fd["eps_accel"] == 0.0 and len(eps_vals) >= 2 and abs(eps_vals[0]) > 1e-6:
-                        fd["eps_accel"] = round((eps_vals[-1] - eps_vals[0]) / abs(eps_vals[0]), 2)
+                    # 이미 통일된 스캐너 점수(weekly_tv_scan)가 계산됐다면 덮어쓰지 않고, 없을 때만 Yahoo 4분기 폴백 계산
+                    if fd.get("score_source") != "weekly_tv_scan":
+                        if eps_vals:
+                            fd["e0"] = round(sum(eps_vals[-4:]), 2)
+                            fd["e1"] = round(eps_vals[-1] * 4, 2)
+                        rev_up = len(revs) >= 2 and revs[-1] > revs[0]
+                        mar_up = len(opms) >= 2 and opms[-1] >= opms[0]
+                        fcf_pos = len(fcfs) >= 1 and fcfs[-1] > 0
+                        eps_up = len(eps_vals) >= 2 and eps_vals[-1] > eps_vals[0]
+                        fd["ev"] = [
+                            1 if rev_up else 0,
+                            1 if mar_up else 0,
+                            1 if fcf_pos else 0,
+                            1 if (eps_up or fd["eps_accel"] > 0.1) else 0,
+                            1 if (revs[-1] > revs[-2] if len(revs) >= 2 else False) else 0,
+                        ]
+                        if fd["eps_accel"] == 0.0 and len(eps_vals) >= 2 and abs(eps_vals[0]) > 1e-6:
+                            fd["eps_accel"] = round((eps_vals[-1] - eps_vals[0]) / abs(eps_vals[0]), 2)
+                        fd["score_source"] = "weekly_yahoo_fallback"
+                        bar_d = (bars[-1]["time"][:10] if bars and bars[-1].get("time") else dt.date.today().isoformat())
+                        fd["asof"] = bar_d
+                        fd["field_asof"] = {
+                            "ev": bar_d, "eps_accel": bar_d,
+                            "e0": bar_d, "e1": bar_d,
+                            "rs1m": bar_d, "trend": bar_d,
+                        }
                     got_quarterly = True
         except Exception:
             pass
@@ -498,9 +517,10 @@ def collect_supplemental_market_data(
         cur_b = existing_bars.get(t) or []
         if force_refresh or len(cur_b) < 200:
             bar_targets.append(t)
-        is_eq = (t not in NON_EQUITY_SYMBOLS) and (t not in need_bars_only) and (not t.startswith("^")) and ("=" not in t) and ("/" not in t)
+        is_eq = (t not in NON_EQUITY_SYMBOLS) and (t not in need_bars_only) and (not t.startswith("^")) and ("=" not in t) and ("/" not in t) and (t not in daily_collect.ETF_FUND_SYMBOLS)
         cur_fd = existing_fds.get(t)
-        if is_eq and (force_refresh or not cur_fd or (cur_fd.get("quarterly_missing") and not cur_fd.get("revenue"))):
+        # 기존 이사/12-04 고정 값을 건너뛰던 조건 제거: 모든 주식 대상은 매 주간 수집에서 최신 실적·점수로 갱신해요.
+        if is_eq:
             fd_targets.append(t)
 
     bars_out = {}
@@ -521,9 +541,17 @@ def collect_supplemental_market_data(
 
     fds_out = {}
     if fd_targets:
+        tv_lookup = dict(scanner_map)
+        try:
+            tv_extra, _ = tv_scan.scan_tickers(fd_targets)
+            for k_tv, v_tv in tv_extra.items():
+                tv_lookup[k_tv] = v_tv
+        except Exception as e:
+            print(f"[경고] 주간 유니버스 실적 스캔 실패: {e}", file=sys.stderr)
+
         def _fetch_f(sym):
             b = bars_out.get(sym) or existing_bars.get(sym)
-            return sym, fetch_ticker_fundamentals(sym, bars=b, scanner_row=scanner_map.get(sym))
+            return sym, fetch_ticker_fundamentals(sym, bars=b, scanner_row=tv_lookup.get(sym))
 
         with ThreadPoolExecutor(max_workers=6) as ex:
             futs = [ex.submit(_fetch_f, sym) for sym in fd_targets]
@@ -531,7 +559,22 @@ def collect_supplemental_market_data(
                 try:
                     sym, fd = fut.result()
                     if fd:
-                        fds_out[sym] = fd
+                        cur_prev = existing_fds.get(sym) or {}
+                        # 기존 4분기 차트 배열이 있는데 이번에 못 받았으면 차트 배열 보존
+                        if fd.get("quarterly_missing") and cur_prev.get("revenue"):
+                            for ck in ("periods", "revenue", "op_margin", "fcf"):
+                                if cur_prev.get(ck):
+                                    fd[ck] = cur_prev[ck]
+                            fd.pop("quarterly_missing", None)
+                        # 실적·추정치를 전혀 못 받아 기본값만 남았다면 직전 값 유지 + asof 미갱신
+                        if not fd.get("score_source") and cur_prev:
+                            keep = dict(cur_prev)
+                            keep.setdefault("asof", daily_collect.LEGACY_DEFAULT_ASOF)
+                            keep["fundamentals_stale"] = True
+                            keep["score_source"] = "prev_fallback"
+                            fds_out[sym] = keep
+                        else:
+                            fds_out[sym] = fd
                 except Exception as e:
                     print(f"[경고] 주간 펀더멘털 수집 실패: {e}", file=sys.stderr)
 

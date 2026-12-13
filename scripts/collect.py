@@ -1579,8 +1579,114 @@ def sync_workbench_bars_4y(universe_map, fred_map=None, fallback_bars=None, only
     }
 
 
-def sync_bundle_facts(macro_atlas, line_hits=None, futures_hits=None, market_date=None, report_date=None, futures_regime=None, yf_bars=None, replace_syms=None, track_d=None, ipo_metrics=None, chart_line_signals=None):
-    """app/data/sample_bundle.js의 FACTS_STATIC(날짜·macro_atlas·line_hits)와 최신 시세(BARS)를 동기화해요."""
+ETF_FUND_SYMBOLS = {
+    "IGV", "SMH", "SPY", "QQQ", "IWM", "RSP", "HYG", "IEF",
+    "XLK", "XLF", "XLV", "XLE", "XLI", "XLU", "XLP", "XLY", "XLB", "XLRE", "XLC",
+}
+LEGACY_DEFAULT_ASOF = "2026-12-04"  # 12/4 이관·초기 수집 이후 갱신 기록이 없던 구버전 칸의 보수적 기준일
+
+
+def refresh_daily_fundamentals(existing_fds, bars_map, market_date, tv_by_sym=None, force_outage_tickers=None):
+    """유니버스 전 종목의 데일리 점수 칸(ev·eps_accel·e0·e1·er_date)을 매일 동일 출처(tv_scan)로
+    다시 계산하고 칸별 asof(field_asof)를 기록해요.
+    - 실적 자료를 못 받은 종목은 직전 계산값을 유지하되 asof / field_asof를 갱신하지 않아요.
+    - 기존 4분기 실적 배열(periods·revenue·op_margin·fcf)과 liquidity_ok는 보존해요.
+    반환: (updated_fds, summary_dict)."""
+    existing_fds = existing_fds or {}
+    bars_map = bars_map or {}
+    tv_by_sym = tv_by_sym or {}
+    outage_set = {str(x).strip().upper() for x in (force_outage_tickers or []) if str(x).strip()}
+
+    updated = {}
+    refreshed_tks = []
+    fallback_tks = []
+    etf_tks = []
+
+    for sym in sorted(existing_fds.keys()):
+        prev = dict(existing_fds.get(sym) or {})
+        prev_fa = dict(prev.get("field_asof") or {})
+        prev_asof = prev.get("asof") or LEGACY_DEFAULT_ASOF
+
+        bs = [b for b in (bars_map.get(sym) or []) if (b.get("time") or "")[:10] <= market_date and b.get("close") is not None]
+        bar_asof = (bs[-1]["time"][:10] if bs else prev_fa.get("rs1m") or prev_asof)
+
+        if sym in ETF_FUND_SYMBOLS:
+            prev["is_etf"] = True
+            prev["field_asof"] = {
+                "rs1m": bar_asof,
+                "trend": bar_asof,
+            }
+            prev["asof"] = bar_asof
+            prev["score_source"] = "etf_price_only"
+            prev["fundamentals_stale"] = False
+            updated[sym] = prev
+            etf_tks.append(sym)
+            continue
+
+        tv_row = None if (sym.upper() in outage_set) else tv_by_sym.get(sym.upper())
+        calc = tv_scan.compute_score_fields_from_tv(tv_row) if tv_row is not None else None
+
+        if calc is not None:
+            prev["ev"] = calc["ev"]
+            prev["eps_accel"] = calc["eps_accel"]
+            if calc["e0"] is not None:
+                prev["e0"] = calc["e0"]
+            if calc["e1"] is not None:
+                prev["e1"] = calc["e1"]
+            if calc["er_date"] is not None:
+                prev["er_date"] = calc["er_date"]
+            prev["rev_yoy_ttm"] = calc["rev_yoy_ttm"]
+            prev["op_margin_ttm"] = calc["op_margin_ttm"]
+            prev["fcf_ttm_b"] = calc["fcf_ttm_b"]
+            prev["eps_yoy_ttm"] = calc["eps_yoy_ttm"]
+            if bs:
+                closes = [float(b["close"]) for b in bs]
+                prev["close"] = round(closes[-1], 2)
+                prev["high52"] = round(max(float(b.get("high") or b["close"]) for b in bs[-252:]), 2)
+                prev["low52"] = round(min(float(b.get("low") or b["close"]) for b in bs[-252:]), 2)
+                prev["ma200"] = round(sum(closes[-200:]) / min(200, len(closes)), 2)
+            prev["asof"] = market_date
+            prev["field_asof"] = {
+                "ev": market_date,
+                "eps_accel": market_date,
+                "e0": market_date if calc["e0"] is not None else prev_fa.get("e0", prev_asof),
+                "e1": market_date if calc["e1"] is not None else prev_fa.get("e1", prev_asof),
+                "rs1m": bar_asof,
+                "trend": bar_asof,
+            }
+            prev["score_source"] = "daily_tv_scan"
+            prev["fundamentals_stale"] = False
+            updated[sym] = prev
+            refreshed_tks.append(sym)
+        else:
+            # 실적 자료 미수신: 직전 계산값을 유지하되 asof / field_asof(실적 칸)는 절대 바꾸지 않아요.
+            prev["asof"] = prev_asof
+            prev["field_asof"] = {
+                "ev": prev_fa.get("ev") or prev_asof,
+                "eps_accel": prev_fa.get("eps_accel") or prev_asof,
+                "e0": prev_fa.get("e0") or prev_asof,
+                "e1": prev_fa.get("e1") or prev_asof,
+                "rs1m": bar_asof,
+                "trend": bar_asof,
+            }
+            prev["score_source"] = "prev_fallback"
+            prev["fundamentals_stale"] = True
+            updated[sym] = prev
+            fallback_tks.append(sym)
+
+    summary = {
+        "market_date": market_date,
+        "total": len(updated),
+        "refreshed": len(refreshed_tks),
+        "fallback": len(fallback_tks),
+        "etf": len(etf_tks),
+        "fallback_tickers": fallback_tks,
+    }
+    return updated, summary
+
+
+def sync_bundle_facts(macro_atlas, line_hits=None, futures_hits=None, market_date=None, report_date=None, futures_regime=None, yf_bars=None, replace_syms=None, track_d=None, ipo_metrics=None, chart_line_signals=None, fundamentals=None):
+    """app/data/sample_bundle.js의 FACTS_STATIC(날짜·macro_atlas·line_hits·fundamentals)와 최신 시세(BARS)를 동기화해요."""
     if not os.path.exists(BUNDLE_PATH):
         return
     raw = open(BUNDLE_PATH, "r", encoding="utf-8").read()
@@ -1588,6 +1694,8 @@ def sync_bundle_facts(macro_atlas, line_hits=None, futures_hits=None, market_dat
     bundle = json.loads(body.rstrip().rstrip(";"))
     if macro_atlas:
         bundle["FACTS_STATIC"]["macro_atlas"] = macro_atlas
+    if fundamentals:
+        bundle["FACTS_STATIC"]["fundamentals"] = fundamentals
     if line_hits is not None:
         bundle["FACTS_STATIC"]["line_hits"] = line_hits
     if futures_hits is not None:
@@ -1656,6 +1764,8 @@ def main():
     parser.add_argument("--workbench-4y-only", action="store_true", help="차트 작업대 4년치 일봉(workbench_bars_4y.json)만 갱신")
     parser.add_argument("--asof", default=None, help="재현 모드: 이 날짜(YYYY-MM-DD) 미국장 마감 기준으로 다시 계산해 out/replay_<날짜>/에만 저장 (data/·app/은 건드리지 않음)")
     parser.add_argument("--allow-same-date", action="store_true", help="새 미국장 마감이 없어도(휴장 등) 같은 기준일로 다시 계산 — 사용자가 직접 지시할 때만")
+    parser.add_argument("--replay-scorefix", action="store_true", help="데일리 점수 칸 재계산 미리보기 전용: data/·app/은 건드리지 않고 out/replay_scorefix/에만 저장")
+    parser.add_argument("--simulate-fund-outage", default="", help="시험용: 실적 자료 미수신을 흉내 낼 종목 목록(쉼표 구분, 예: PANW,APP 또는 ALL)")
     args = parser.parse_args()
     if args.asof:
         try:
@@ -1675,12 +1785,16 @@ def main():
 
     bundle_bars = {}
     bundle_uni = {}
+    bundle_fds = {}
+    bundle_sectors = []
     bundle_atlas = None
     if os.path.exists(BUNDLE_PATH):
         raw = open(BUNDLE_PATH, "r", encoding="utf-8").read()
         bundle = json.loads(raw.split("window.CR_SAMPLE = ", 1)[1].rstrip().rstrip(";"))
         bundle_bars = bundle.get("BARS", {})
         bundle_uni = bundle.get("UNIVERSE", {})
+        bundle_fds = (bundle.get("FACTS_STATIC") or {}).get("fundamentals") or {}
+        bundle_sectors = (bundle.get("FACTS_STATIC") or {}).get("sectors") or []
         bundle_atlas = bundle.get("FACTS_STATIC", {}).get("macro_atlas")
 
     if args.workbench_4y_only:
@@ -1693,11 +1807,12 @@ def main():
 
     replace_syms = set()
     track_d_candidates = []
-    if args.offline:
-        # 오프라인은 새 시세가 없으니 기준일을 옮기지 않고, 그 뒤 봉만 잘라 내요.
+    if args.offline or args.replay_scorefix:
+        # 오프라인·미리보기 모드는 새 시세를 받지 않고 현재 기준일의 일봉을 그대로 쓰되,
+        # --replay-scorefix는 실시간 스캐너로 전 종목 점수 칸만 새로 계산해 out/replay_scorefix/에만 저장해요.
         market_date = prev_market_date
         if not market_date:
-            sys.exit("[중단] 오프라인인데 data/facts.json에 market_date가 없어요.")
+            sys.exit("[중단] data/facts.json에 market_date가 없어요.")
         bars_map = {sym: cut_bars(bs, market_date)[0] for sym, bs in bundle_bars.items()}
         macro_atlas = facts.get("macro_atlas") or bundle_atlas
         yf_map = {}
@@ -1878,8 +1993,9 @@ def main():
     ledger_now = load_json(os.path.join(DATA_DIR, "ledger.json"), {})
     signals, signal_stage, inflection = compute_signals(macro_atlas, bars_map, market_date, ledger_now, prev_signals=facts.get("signals"))
 
-    # 3-2 업종 스캔(거래대금 가중 1일 등락률) — 실시간 스냅샷이라 재현·오프라인에선 건너뜀
+    # 3-2 업종 스캔(거래대금 가중 1일 등락률) + 전 종목 점수 칸(ev·eps_accel·e0·e1·er_date) 매일 동일 경로 재계산
     ticker_sectors = dict(facts.get("ticker_sectors") or {})
+    tv_score_map = {}
     if args.offline or args.asof:
         industry_flow = {"asof": market_date, "skipped": "재현·오프라인 실행이라 실시간 스캐너를 쓰지 않았어요"}
     else:
@@ -1889,13 +2005,40 @@ def main():
             industry_flow = {"asof": market_date, "fetched_at_utc": scan_at, **tv_scan.aggregate_daily(scan_rows), "freshness": fresh,
                              "stale": fresh["stale"], "note": "stale이면 그날 사건의 근거로 쓰지 않아요"}
             for r in scan_rows:
+                sym_n = str(r.get("name") or "").upper()
+                if sym_n:
+                    tv_score_map[sym_n] = r
                 if r.get("name") in bars_map:
                     ticker_sectors[r["name"]] = {"sector": r.get("sector"), "industry": r.get("industry")}
         except Exception as e:
             print(f"[경고] 업종 스캔 실패: {e}", file=sys.stderr)
             industry_flow = {"asof": market_date, "skipped": f"스캐너 조회 실패: {e}"}
+        # 유니버스 전 종목(상위 600 밖 종목 포함)의 점수 칸을 1회 요청으로 보강 조회
+        try:
+            eq_targets = [s for s in bundle_fds.keys() if s not in ETF_FUND_SYMBOLS]
+            tv_uni_map, _ = tv_scan.scan_tickers(eq_targets)
+            tv_score_map.update(tv_uni_map)
+        except Exception as e:
+            print(f"[경고] 유니버스 실적 스캔 실패 (직전 값 유지 · asof 미갱신): {e}", file=sys.stderr)
+
+    # 전 종목 점수 칸 재계산 (오프라인·실패 종목은 직전 값 유지 + asof 미갱신)
+    outage_arg = (args.simulate_fund_outage or "").strip()
+    if outage_arg.upper() == "ALL":
+        outage_tks = list(bundle_fds.keys())
+    else:
+        outage_tks = [x.strip().upper() for x in outage_arg.split(",") if x.strip()]
+    prev_fds_base = facts.get("fundamentals") or bundle_fds
+    updated_fds, fds_summary = refresh_daily_fundamentals(
+        prev_fds_base,
+        bars_map,
+        market_date,
+        tv_by_sym=None if (args.offline or args.asof) else tv_score_map,
+        force_outage_tickers=outage_tks,
+    )
     # 3-1 상대수익 · 3-3 경기 둔화 · 3-4 금리 고점 갈래
     rel_perf = compute_rel_perf(bars_map, market_date, facts.get("sectors") or [], ticker_sectors)
+    if args.replay_scorefix and (not rel_perf.get("ok")) and (facts.get("rel_perf") or {}).get("ok"):
+        rel_perf = facts["rel_perf"]
     slowdown = compute_slowdown(macro_atlas)
     ratepeak = compute_ratepeak(macro_atlas, next((x["state"] for x in signals if x["key"] == "rate"), None))
     ratesens = compute_ratesens(bars_map, market_date)
@@ -1950,6 +2093,20 @@ def main():
     facts["futures_line_hits"] = futures_hits
     facts["track_d_candidates"] = track_d_candidates
     facts["ipo_metrics"] = ipo_metrics
+    facts["fundamentals"] = updated_fds
+    facts["fundamentals_summary"] = fds_summary
+
+    if args.replay_scorefix:
+        out_dir = os.path.join(ROOT, "out", "replay_scorefix")
+        save_json(os.path.join(out_dir, "facts.json"), facts)
+        save_json(os.path.join(out_dir, "fundamentals.json"), updated_fds)
+        print(
+            f"REPLAY SCOREFIX OK: market_date={latest_market_date}, "
+            f"refreshed={fds_summary['refreshed']}/{fds_summary['total']} "
+            f"(fallback={fds_summary['fallback']}, etf={fds_summary['etf']}) "
+            f"→ out/replay_scorefix/"
+        )
+        return
 
     if args.asof:
         # 재현 모드: 보관본·화면 묶음·작업대는 건드리지 않고 결과만 따로 저장
@@ -1976,6 +2133,7 @@ def main():
         track_d=track_d_candidates,
         ipo_metrics=ipo_metrics,
         chart_line_signals=chart_line_signals,
+        fundamentals=updated_fds if not args.offline else None,
     )
 
     wb_info = None
