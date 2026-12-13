@@ -674,25 +674,60 @@ def format_rule_line(q_doc: dict, playbook_id: str, kind: str = "kill") -> str:
             return f"{tgt}가 {lv_txt} {dir_txt}에서 주간 발표 {days}회 연속 기록"
         if raw_t == "UNRATE":
             return f"{tgt}가 {lv_txt} {dir_txt}에서 월간 발표 {days}회 연속 기록"
-        return f"{tgt}가 {lv_txt} {dir_txt}에서 {days}거래일 연속 마감"
+        # 받침 유무에 따른 주격 조사(이/가) 보정 (예: 비율(HYG/IEF)이, 금리가)
+        base_lbl = re.sub(r"\([^)]*\)$", "", tgt).strip()
+        last_ch = base_lbl[-1] if base_lbl else ""
+        has_jong = ("가" <= last_ch <= "힣") and (((ord(last_ch) - 0xAC00) % 28) != 0)
+        subj = "이" if has_jong else "가"
+        return f"{tgt}{subj} {lv_txt} {dir_txt}에서 {days}거래일 연속 마감"
+
+    def _fmt_ev_clause(raw_what: str) -> str:
+        s = str(raw_what or "").strip().strip("'\"“”").rstrip(".")
+        if not s:
+            return ""
+        # 구어체 종결어미를 명사·조건절로 자연스럽게 변환
+        repls = (
+            (r"발표해요$", "발표함"),
+            (r"확인돼요$", "확인됨"),
+            (r"나와요$", "나옴"),
+            (r"전환해요$", "전환함"),
+            (r"삭제해요$", "삭제함"),
+            (r"나타나요$", "나타남"),
+            (r"발생해요$", "발생함"),
+            (r"기록해요$", "기록함"),
+            (r"상회해요$", "상회함"),
+            (r"하회해요$", "하회함"),
+            (r"높여요$", "높임"),
+            (r"낮춰요$", "낮춤"),
+            (r"줄어요$", "줄어듦"),
+            (r"늘어요$", "늘어남"),
+            (r"보여요$", "보임"),
+            (r"해요$", "함"),
+            (r"돼요$", "됨"),
+            (r"예요$", "임"),
+            (r"이에요$", "임"),
+        )
+        for pat, rep in repls:
+            if re.search(pat, s):
+                s = re.sub(pat, rep, s)
+                break
+        return s
 
     if kind in ("kill", "switch"):
         ks = pb.get("kill_switch") or {}
         parts = [_fmt_c(c) for c in list(ks.get("price") or []) + list(ks.get("auto") or [])]
         ev_parts = [
-            (e.get("what") if isinstance(e, dict) else str(e).strip())
+            _fmt_ev_clause(e.get("what") if isinstance(e, dict) else str(e))
             for e in (ks.get("event") or [])
             if (e.get("what") if isinstance(e, dict) else str(e).strip())
         ]
+        ev_parts = [x for x in ev_parts if x]
         if not parts and not ev_parts:
             return f"{pname}의 종료 기준이 아직 등록되지 않았어요."
-        cond_txt = "하거나, ".join(parts) + ("하면" if parts else "")
+        cond_txt = ("하거나, ".join(parts) + "하면") if parts else ""
         if ev_parts:
-            ev_clean = ev_parts[0].strip().strip("'\"“”")
-            ev_clean = re.sub(r"(?:발표해요|확인돼요|나와요|전환해요|해요|예요|이에요|합니다|입니다|된다|한다)\s*\.?$", "", ev_clean).strip().rstrip(".")
-            if not ev_clean:
-                ev_clean = ev_parts[0].strip().strip("'\"“”").rstrip(".")
-            ev_txt = f" 또는 {ev_clean} 상황이 공식 발표로 확인되면"
+            ev_join = " · ".join(ev_parts)
+            ev_txt = f"{' 또는 ' if cond_txt else ''}공시·발표 조건({ev_join})이 확인되면"
         else:
             ev_txt = ""
         return f"{cond_txt}{ev_txt} {pname}은 미련 없이 접고 다음 길로 넘어가요."
@@ -701,11 +736,27 @@ def format_rule_line(q_doc: dict, playbook_id: str, kind: str = "kill") -> str:
         at = pb.get("activation_trigger") or {}
         comb = str(at.get("combine") or "all").lower()
         parts = [_fmt_c(c) for c in (at.get("auto") or [])]
-        if not parts:
+        ev_parts = [
+            _fmt_ev_clause(e.get("what") if isinstance(e, dict) else str(e))
+            for e in (at.get("event") or [])
+            if (e.get("what") if isinstance(e, dict) else str(e).strip())
+        ]
+        ev_parts = [x for x in ev_parts if x]
+        if not parts and not ev_parts:
             return f"{pname}으로 넘어가는 시장 조건이 없어요."
         joiner = "하고 동시에 " if comb == "all" else "하거나, "
         tail = "하면(모두 충족)" if comb == "all" else "하면(하나 이상 충족)"
-        return f"{joiner.join(parts)}{tail} {pname}의 문이 열려요."
+        auto_txt = (joiner.join(parts) + tail) if parts else ""
+        if ev_parts:
+            ev_join = " · ".join(ev_parts)
+            if auto_txt:
+                ev_link = " 여기에 " if comb == "all" else " 또는 "
+                ev_txt = f"{ev_link}공시·발표 조건({ev_join})이 함께 확인되면" if comb == "all" else f"{ev_link}공시·발표 조건({ev_join})이 확인되면"
+            else:
+                ev_txt = f"공시·발표 조건({ev_join})이 확인되면"
+        else:
+            ev_txt = ""
+        return f"{auto_txt}{ev_txt} {pname}의 문이 열려요."
 
     return ""
 

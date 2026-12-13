@@ -1057,7 +1057,24 @@ def sanitize_citations_and_tiers(doc: dict, entries: list = None) -> dict:
         title = str(c.get("title") or "")
         blob = f"{src} {title}"
 
-        # 1) 내부 파일명 / Python 도구명 치환
+        # 1) 내부 파일명 / Python 도구명 / visual_snapshot 치환
+        if re.search(r"visual_snapshot\s*:", blob, re.I):
+            cleaned_src = re.sub(r"visual_snapshot\s*:\s*", "", src, flags=re.I).strip()
+            cleaned_title = re.sub(r"visual_snapshot\s*:\s*", "", title, flags=re.I).strip()
+            new_src = f"{cleaned_src} 공식 집계" if cleaned_src else "거시·신용 지표 공식 집계"
+            new_title = f"{cleaned_title} 공식 집계" if cleaned_title else new_src
+            if entries is not None:
+                entries.append({
+                    "category": "citation_wording",
+                    "field": f"citations[{cid}]",
+                    "before": {"source": src, "title": title},
+                    "after": {"source": new_src, "title": new_title},
+                    "reason": "화면 인용에서 내부 코드명('visual_snapshot:') 제거",
+                })
+            c["source"] = new_src
+            c["title"] = new_title
+            src, title = new_src, new_title
+            blob = f"{src} {title}"
         if INTERNAL_FILE_RE.search(blob) or re.search(r"\(?Python\s*확정\)?|내부\s*확정\s*수치\s*묶음", blob, re.I):
             new_label = "종가·상대수익 공식 집계"
             if src != new_label or title != new_label:

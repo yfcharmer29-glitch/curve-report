@@ -1,147 +1,48 @@
 {
-  "generated_at": "2026-12-14T03:58:59",
-  "applied_count": 39,
+  "generated_at": "2026-12-14T04:19:41",
+  "applied_count": 28,
   "by_category": {
-    "fcf_def": 13,
-    "table_row_fact": 6,
-    "q2_stale_date_tag": 9,
+    "fcf_def": 5,
+    "q2_stale_date_tag": 11,
     "heading_dissection_kind": 1,
     "citation_tier": 7,
-    "citation_wording": 3
+    "citation_wording": 4
   },
   "entries": [
     {
       "category": "fcf_def",
-      "field": "story_blocks[58].reports[0].fcf_def",
+      "field": "story_blocks[81].reports[0].fcf_def",
       "before": "영업현금흐름 − 설비투자",
       "after": "ocf_minus_capex",
       "reason": "fcf_def 허용 열거값으로 정규화 (영업현금흐름 − 설비투자 → ocf_minus_capex)"
     },
     {
       "category": "fcf_def",
-      "field": "story_blocks[58].reports[1].fcf_def",
+      "field": "story_blocks[81].reports[1].fcf_def",
       "before": "영업현금흐름 − 설비투자",
       "after": "ocf_minus_capex",
       "reason": "fcf_def 허용 열거값으로 정규화 (영업현금흐름 − 설비투자 → ocf_minus_capex)"
     },
     {
       "category": "fcf_def",
-      "field": "story_blocks[58].reports[2].fcf_def",
+      "field": "story_blocks[81].reports[2].fcf_def",
       "before": "영업현금흐름 − 설비투자",
       "after": "ocf_minus_capex",
       "reason": "fcf_def 허용 열거값으로 정규화 (영업현금흐름 − 설비투자 → ocf_minus_capex)"
     },
     {
       "category": "fcf_def",
-      "field": "story_blocks[58].reports[3].fcf_def",
+      "field": "story_blocks[81].reports[3].fcf_def",
       "before": "영업현금흐름 − 설비투자",
       "after": "ocf_minus_capex",
       "reason": "fcf_def 허용 열거값으로 정규화 (영업현금흐름 − 설비투자 → ocf_minus_capex)"
     },
     {
       "category": "fcf_def",
-      "field": "story_blocks[79].reports[0].fcf_def",
+      "field": "story_blocks[108].fcf_def",
       "before": "영업현금흐름 − 설비투자",
       "after": "ocf_minus_capex",
       "reason": "fcf_def 허용 열거값으로 정규화 (영업현금흐름 − 설비투자 → ocf_minus_capex)"
-    },
-    {
-      "category": "fcf_def",
-      "field": "story_blocks[79].reports[1].fcf_def",
-      "before": "영업현금흐름 − 설비투자",
-      "after": "ocf_minus_capex",
-      "reason": "fcf_def 허용 열거값으로 정규화 (영업현금흐름 − 설비투자 → ocf_minus_capex)"
-    },
-    {
-      "category": "fcf_def",
-      "field": "story_blocks[79].reports[2].fcf_def",
-      "before": "영업현금흐름 − 설비투자",
-      "after": "ocf_minus_capex",
-      "reason": "fcf_def 허용 열거값으로 정규화 (영업현금흐름 − 설비투자 → ocf_minus_capex)"
-    },
-    {
-      "category": "fcf_def",
-      "field": "story_blocks[79].reports[3].fcf_def",
-      "before": "영업현금흐름 − 설비투자",
-      "after": "ocf_minus_capex",
-      "reason": "fcf_def 허용 열거값으로 정규화 (영업현금흐름 − 설비투자 → ocf_minus_capex)"
-    },
-    {
-      "category": "fcf_def",
-      "field": "story_blocks[106].fcf_def",
-      "before": "영업현금흐름 − 설비투자",
-      "after": "ocf_minus_capex",
-      "reason": "fcf_def 허용 열거값으로 정규화 (영업현금흐름 − 설비투자 → ocf_minus_capex)"
-    },
-    {
-      "category": "fcf_def",
-      "field": "story_blocks[140].reports[0].fcf_def",
-      "before": "영업현금흐름 − 설비투자",
-      "after": "ocf_minus_capex",
-      "reason": "fcf_def 허용 열거값으로 정규화 (영업현금흐름 − 설비투자 → ocf_minus_capex)"
-    },
-    {
-      "category": "fcf_def",
-      "field": "story_blocks[140].reports[1].fcf_def",
-      "before": "영업현금흐름 − 설비투자",
-      "after": "ocf_minus_capex",
-      "reason": "fcf_def 허용 열거값으로 정규화 (영업현금흐름 − 설비투자 → ocf_minus_capex)"
-    },
-    {
-      "category": "fcf_def",
-      "field": "story_blocks[140].reports[2].fcf_def",
-      "before": "영업현금흐름 − 설비투자",
-      "after": "ocf_minus_capex",
-      "reason": "fcf_def 허용 열거값으로 정규화 (영업현금흐름 − 설비투자 → ocf_minus_capex)"
-    },
-    {
-      "category": "fcf_def",
-      "field": "story_blocks[140].reports[3].fcf_def",
-      "before": "영업현금흐름 − 설비투자",
-      "after": "ocf_minus_capex",
-      "reason": "fcf_def 허용 열거값으로 정규화 (영업현금흐름 − 설비투자 → ocf_minus_capex)"
-    },
-    {
-      "category": "table_row_fact",
-      "field": "story_blocks[221].rows[0]",
-      "before": null,
-      "after": "rel.HYG/IEF.close",
-      "reason": "visual_snapshot/facts 일치 숫자 경로 자동 연결 (rel.HYG/IEF.close)"
-    },
-    {
-      "category": "table_row_fact",
-      "field": "story_blocks[221].rows[1]",
-      "before": null,
-      "after": "macro_regime_snapshot.items.hy_oas.value",
-      "reason": "visual_snapshot/facts 일치 숫자 경로 자동 연결 (macro_regime_snapshot.items.hy_oas.value)"
-    },
-    {
-      "category": "table_row_fact",
-      "field": "story_blocks[221].rows[2]",
-      "before": null,
-      "after": "macro_regime_snapshot.items.us10y.pos_3m_pct",
-      "reason": "visual_snapshot/facts 일치 숫자 경로 자동 연결 (macro_regime_snapshot.items.us10y.pos_3m_pct)"
-    },
-    {
-      "category": "table_row_fact",
-      "field": "story_blocks[221].rows[3]",
-      "before": null,
-      "after": "macro_regime_snapshot.items.us02y.value",
-      "reason": "visual_snapshot/facts 일치 숫자 경로 자동 연결 (macro_regime_snapshot.items.us02y.value)"
-    },
-    {
-      "category": "table_row_fact",
-      "field": "story_blocks[221].rows[4]",
-      "before": null,
-      "after": "macro_regime_snapshot.items.us02y.value",
-      "reason": "visual_snapshot/facts 일치 숫자 경로 자동 연결 (macro_regime_snapshot.items.us02y.value)"
-    },
-    {
-      "category": "table_row_fact",
-      "field": "story_blocks[221].rows[5]",
-      "before": null,
-      "after": "fundamentals.PANW.fy_end_month",
-      "reason": "visual_snapshot/facts 일치 숫자 경로 자동 연결 (fundamentals.PANW.fy_end_month)"
     },
     {
       "category": "q2_stale_date_tag",
@@ -187,28 +88,42 @@
     },
     {
       "category": "q2_stale_date_tag",
-      "field": "story_blocks[163].text",
+      "field": "story_blocks[166].text",
       "before": "신규 실업수당 청구 193K도 240K를 주간 발표 3회 연속 넘어야 하는 경계선과는 멀어요[6].",
       "after": "신규 실업수당 청구 193K(12/05 기준)도 240K를 주간 발표 3회 연속 넘어야 하는 경계선과는 멀어요[6].",
       "reason": "하루 늦은 FRED/지표 값에 facts as_of_date 기준 날짜 꼬리표 자동 부착(Q2)"
     },
     {
       "category": "q2_stale_date_tag",
-      "field": "story_blocks[218].text",
+      "field": "story_blocks[223].text",
       "before": "신규 실업수당 청구는 193K로 아직 단단해요[6].",
       "after": "신규 실업수당 청구는 193K(12/05 기준)로 아직 단단해요[6].",
       "reason": "하루 늦은 FRED/지표 값에 facts as_of_date 기준 날짜 꼬리표 자동 부착(Q2)"
     },
     {
       "category": "q2_stale_date_tag",
-      "field": "story_blocks[219].text",
+      "field": "story_blocks[224].text",
       "before": "하이일드 가산금리는 3.76%로 한 달 새 46bp 넓어졌지만[5], 경계선까지 남은 거리로 보면 체온계 비율이 먼저 울릴 가능성이 커요.",
       "after": "하이일드 가산금리는 3.76%(12/10 기준)로 한 달 새 46bp 넓어졌지만[5], 경계선까지 남은 거리로 보면 체온계 비율이 먼저 울릴 가능성이 커요.",
       "reason": "하루 늦은 FRED/지표 값에 facts as_of_date 기준 날짜 꼬리표 자동 부착(Q2)"
     },
     {
+      "category": "q2_stale_date_tag",
+      "field": "story_blocks[228].caption",
+      "before": "하이일드 가산금리 3.76%는 한 달 새 46bp 넓어졌지만 4.75%까지는 아직 거리가 있어요.",
+      "after": "하이일드 가산금리 3.76%(12/10 기준)는 한 달 새 46bp 넓어졌지만 4.75%까지는 아직 거리가 있어요.",
+      "reason": "하루 늦은 FRED/지표 값에 facts as_of_date 기준 날짜 꼬리표 자동 부착(Q2)"
+    },
+    {
+      "category": "q2_stale_date_tag",
+      "field": "story_blocks[229].caption",
+      "before": "신규 실업수당 청구 193K는 240K 문턱보다 한참 아래라 고용은 아직 단단해요.",
+      "after": "신규 실업수당 청구 193K(12/05 기준)는 240K 문턱보다 한참 아래라 고용은 아직 단단해요.",
+      "reason": "하루 늦은 FRED/지표 값에 facts as_of_date 기준 날짜 꼬리표 자동 부착(Q2)"
+    },
+    {
       "category": "heading_dissection_kind",
-      "field": "story_blocks[126].dissection_kind",
+      "field": "story_blocks[128].dissection_kind",
       "before": "bet",
       "after": "independent",
       "reason": "독립 해부 종목 AAPL heading의 dissection_kind를 'independent'로 동기화"
@@ -225,6 +140,19 @@
         "tier": 2
       },
       "reason": "컨센서스·증권사 투자의견 출처 등급을 '2차·기관'(tier 2)으로 교정"
+    },
+    {
+      "category": "citation_wording",
+      "field": "citations[6]",
+      "before": {
+        "source": "visual_snapshot: VIX 23.25, HYG/IEF 0.8298, ICSA 193K",
+        "title": "visual_snapshot: VIX 23.25, HYG/IEF 0.8298, ICSA 193K"
+      },
+      "after": {
+        "source": "VIX 23.25, HYG/IEF 0.8298, ICSA 193K 공식 집계",
+        "title": "VIX 23.25, HYG/IEF 0.8298, ICSA 193K 공식 집계"
+      },
+      "reason": "화면 인용에서 내부 코드명('visual_snapshot:') 제거"
     },
     {
       "category": "citation_tier",
@@ -332,7 +260,7 @@
     },
     {
       "category": "citation_tier",
-      "field": "citations[71]",
+      "field": "citations[73]",
       "before": {
         "source": "D1 복기 불리한 패턴 3건 (리더십 반전, 비관 극단 후 반전, 금리 경로 완화 편향)",
         "title": "D1 복기 불리한 패턴 3건 (리더십 반전, 비관 극단 후 반전, 금리 경로 완화 편향)",
