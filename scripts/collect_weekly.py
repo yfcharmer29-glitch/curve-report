@@ -902,6 +902,17 @@ def main():
         if td["ticker"] in weekly_ipo_metrics:
             td["ipo_metrics"] = weekly_ipo_metrics[td["ticker"]]
 
+    # 2-2 사각지대 장부(missed.py) 4주 초안 + 시총 상위 15의 4주 표 생성 (실패해도 주간 수집을 막지 않음)
+    blindspot_weekly = None
+    try:
+        import missed as blindspot_mod
+        blindspot_weekly = blindspot_mod.build_weekly_missed_draft(
+            market_asof=market_asof,
+            allow_network=(not args.offline),
+        )
+    except Exception as e:
+        print(f"[경고] 사각지대 주간 초안 생성 실패(주간 수집 계속): {e}", file=sys.stderr)
+
     weekly_facts = {
         "asof": asof,
         "market_asof": market_asof,
@@ -917,6 +928,7 @@ def main():
         "track_d_candidates": scanner_data.get("track_d_candidates") or [],
         "ipo_metrics": weekly_ipo_metrics,
         "money_flow_scanner": scanner_data,
+        "blindspot_weekly": blindspot_weekly,
         "bars": supp_bars,
         "fundamentals": supp_fds,
         "universe_meta": supp_uni,

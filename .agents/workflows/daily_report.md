@@ -33,4 +33,5 @@ description: Curve Report 데일리 리포트를 네온(수집·검색·판정·
 7. **장부 갱신 · 날짜별 보관 · 웹 빌드 · 무인 배포 (Python + Git):**
    - `update_ledger.py`는 맨 앞에서 `data/checks.json`(통과 · 기준일 일치 · narr 해시 일치)을 확인한다. 하드 블록이 켜져 있으면 불합격일 때 종료 코드 2로 아무것도 쓰지 않고 끝나며, 이때는 **배포(git push)도 하지 않는다.** `--override-checks "사유"`는 사용자가 대화에서 직접 지시할 때만 쓴다(에이전트 스스로 사용 금지).
    - 감사 통과 직후 `python scripts/update_ledger.py --mode daily`를 실행해 `data/ledger.json`, `data/ledger_archive.json`, 날짜별 데일리 보관함(`data/daily/<기준일>.json`, `data/daily/dates.json`), `app/data/sample_bundle.js`를 자동 동기화한다.
+   - `update_ledger.py` 맨 끝에서 `scripts/missed.py`가 **사각지대 장부(`data/blindspot.json`)**를 코드로만(토큰 0) 기록한다. 실패해도 발행을 절대 막지 않고 직전 장부를 유지한 채 `last_error`만 남기고 배포를 계속한다. (관찰 기간 동안 데일리 본문·판정관·`sample_bundle.js`에는 넘기지 않는다.)
    - `git status`로 개인정보(`data/portfolio.json`, `data/writer_context.json` 등) 미포함을 확인한 뒤 무인 `git add -A && git commit && git push origin main`으로 GitHub Pages에 자동 배포한다.

@@ -524,11 +524,28 @@ def check_score_freshness(facts, bundle=None, market_date=None, max_trading_days
 
 
 def main():
-    ap = argparse.ArgumentParser(description="리포트 Python 검사 3종 (C1 신호판 당일성 · C2 숫자 날짜 · C3 상대수익) + C4 문체 경고 + 점수 신선도 경고")
+    ap = argparse.ArgumentParser(description="리포트 Python 검사 3종 (C1 신호판 당일성 · C2 숫자 날짜 · C3 상대수익) + C4 문체 경고 + 점수 신선도 경고 + 주간 사각지대 경고")
     ap.add_argument("--archive-dry-run", action="store_true", help="보관된 데일리 리포트 전부를 검사해 표로만 보여 줌 (파일 변경 없음)")
     ap.add_argument("--facts", default=None, help="검사할 facts.json 경로 직접 지정 (기본: data/facts.json)")
     ap.add_argument("--dry-run", action="store_true", help="data/checks.json을 쓰지 않고 검사 결과만 출력")
+    ap.add_argument("--weekly", default=None, help="주간 리포트 JSON 경로 — 사각지대 표(missed_table) 완성도를 경고 전용으로 검사해요")
+    ap.add_argument("--weekly-facts", default=None, help="주간 facts_<asof>.json 경로 (장부 초안 행 수 대조용)")
     args = ap.parse_args()
+    if args.weekly:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import missed as blindspot_mod
+        w_doc = load_json(args.weekly, {})
+        wf_doc = load_json(args.weekly_facts, {}) if args.weekly_facts else {}
+        draft = wf_doc.get("blindspot_weekly") if isinstance(wf_doc, dict) else None
+        res = blindspot_mod.check_weekly_missed(w_doc, draft_doc=draft)
+        warns = res.get("warnings") or []
+        if warns:
+            print(f"WEEKLY BLINDSPOT WARNING ({len(warns)}건 · 관찰 기간 경고 전용 · 발행 차단 안 함):")
+            for w in warns:
+                print(f"  [{w['code']}] {w['message']}")
+        else:
+            print(f"WEEKLY BLINDSPOT PASS (checked_rows={res.get('checked_rows', 0)} · 경고 0건)")
+        return
     terms = load_json(TERMS_PATH, {})
     if args.archive_dry_run:
         archive_dry_run(terms)

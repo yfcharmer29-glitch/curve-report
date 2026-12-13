@@ -484,6 +484,10 @@ def build_context(mode: str, asof: str = None):
         "user_portfolio_context": pf_clean,
         "previous_report_full": prev_report,
     }
+    # 주간 모드에서만 사각지대 장부 4주 초안을 전달 (관찰 기간 동안 데일리에는 절대 넘기지 않음)
+    if mode == "weekly" and facts_raw.get("blindspot_weekly"):
+        context["blindspot_weekly"] = facts_raw.get("blindspot_weekly")
+
     # 5단계(사용자 '점수 교체 진행' 승인 후 1회성): facts.data_fix_note 또는 미소비 pending_data_fix_note.json이 있을 때만 1회 전달
     fix_note_path = os.path.join(DATA_DIR, "pending_data_fix_note.json")
     if mode == "daily":

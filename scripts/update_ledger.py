@@ -1169,6 +1169,13 @@ def sync_bundle_weekly(bundle_path: str, weekly_dir: str, asof: str = None, fact
     }
     latest_asof = entries[0]["asof"] if isinstance(entries[0], dict) else str(entries[0])
     target_asof = asof if (asof and asof in reports) else latest_asof
+    if facts_doc is None and target_asof:
+        facts_doc = load_json(os.path.join(weekly_dir, f"facts_{target_asof}.json"), {})
+    # 2-2 접힌 자료 칸 '시총 상위 15의 4주' 표는 코드(facts.blindspot_weekly)에서 자동 부착해요
+    if target_asof and target_asof in reports and isinstance(facts_doc, dict):
+        bw = facts_doc.get("blindspot_weekly") or {}
+        if bw.get("top15_4w") and not reports[target_asof].get("top15_4w"):
+            reports[target_asof]["top15_4w"] = bw["top15_4w"]
     if latest_asof in reports:
         bundle["WEEKLY"] = reports[latest_asof]
 
@@ -1577,6 +1584,7 @@ def main():
     parser.add_argument("--offline", action="store_true", help="누락 티커 네트워크 보충 수집 생략")
     parser.add_argument("--claims-dry-run", action="store_true", help="핵심 주장 기계 채점·쉬운 주장(z) 표만 출력 (파일은 하나도 안 바꿈)")
     parser.add_argument("--override-checks", type=str, default=None, help="검사 불합격이어도 발행 — 사용자가 대화에서 직접 지시할 때만. 사유를 적어요 (에이전트 스스로 사용 금지)")
+    parser.add_argument("--skip-missed", action="store_true", help="사각지대 장부(missed.py) 기록 생략 (안전·바이트 동일성 시험용)")
     args = parser.parse_args()
 
     if args.simulate:
@@ -1783,6 +1791,31 @@ def main():
     )
     for w in stats["warnings"]:
         print(f"  [경고] {w}")
+
+    # 2-1 사각지대 장부 기록 (코드 전용 · 토큰 0 · update_ledger 성공 뒤, git 배포 전)
+    # 실패해도 발행을 절대 막지 않으며, 데일리 보관본·장부·sample_bundle.js에는 일절 영향을 주지 않아요.
+    if not args.skip_missed:
+        try:
+            sys.path.insert(0, os.path.join(ROOT, "scripts"))
+            import missed as blindspot_mod
+            bs_path = os.environ.get("CR_BLINDSPOT_PATH") or blindspot_mod.BLINDSPOT_PATH
+            force_err = os.environ.get("CR_MISSED_FAIL_TEST") == "1"
+            bs_res = blindspot_mod.safe_record_daily(
+                market_date=archived_asof or facts_doc.get("market_date"),
+                blindspot_path=bs_path,
+                facts_doc=facts_doc,
+                ledger_doc=ledger_doc,
+                allow_network=(not args.offline),
+                force_error=force_err,
+            )
+            if bs_res.get("ok"):
+                rec = bs_res.get("record") or {}
+                print(
+                    f"  [사각지대 장부] {rec.get('market_date')} 기록 완료 "
+                    f"(선정 {len(rec.get('top_winners') or [])}종 · stale={rec.get('scanner_stale')})"
+                )
+        except Exception as e:
+            print(f"  [경고 · 사각지대 장부 호출 예외 무시 — 발행 계속] {e}", file=sys.stderr)
 
 
 if __name__ == "__main__":

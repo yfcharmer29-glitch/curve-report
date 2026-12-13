@@ -2010,6 +2010,13 @@ def main():
                     tv_score_map[sym_n] = r
                 if r.get("name") in bars_map:
                     ticker_sectors[r["name"]] = {"sector": r.get("sector"), "industry": r.get("industry")}
+            # 사각지대 장부(scripts/missed.py)가 같은 날 스캐너 원자료를 재사용할 수 있게 out/(gitignore)에 캐시해요.
+            try:
+                _cache_p = os.path.join(ROOT, "out", "tv_scan_daily_cache.json")
+                os.makedirs(os.path.dirname(_cache_p), exist_ok=True)
+                save_json(_cache_p, {"market_date": market_date, "fetched_at_utc": scan_at, "freshness": fresh, "rows": scan_rows})
+            except Exception:
+                pass
         except Exception as e:
             print(f"[경고] 업종 스캔 실패: {e}", file=sys.stderr)
             industry_flow = {"asof": market_date, "skipped": f"스캐너 조회 실패: {e}"}

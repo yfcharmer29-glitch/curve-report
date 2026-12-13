@@ -43,6 +43,7 @@ model: Gemini 4 Neon
 - 03장에서 스캐너로 발굴한 주목 종목마다 **`[차트 작업대]` 작도 기준선(지지·방어 박스 / 돌파 확인선 / 논리 철회선)**이 구체적 숫자와 함께 제시되었는가.
 - 주간 실행 중 `data/portfolio.json`, `data/lines.json`, 헌법·코드가 임의로 수정되지 않았는가 (수정 시 REJECT).
 - 다음 주 채점용 주간 예측(`weekly_predictions`, 2~3개)에 구조화 필드(`target_symbol`, `check`, `deadline`, `prob` 50~95%)가 빠짐없이 들어 있고 동일 종목·동일 만기 중복이 없는가.
+- **사각지대 표(`missed_table`) 핑계 남용 감사:** `check_report.py --weekly` 경고 내역을 확인하고, 원인 분류가 핑계가 아닌지 검수한다. 특히 **'맞힐 수 없는 재료'**(해당 재료를 오른 이유로 보도한 출처 없는 경우 즉시 반려)와 **'조사 부족'**을 남용해 입구 없음·필터 차단·논리 공백을 덮지 않았는지 반드시 확인한다.
 
 ## 분기 전망 모드 추가 검수 기준 (v2.2)
 - **독립 새 세션:** 판정(`2a`/`2c`)·레드팀(`2b`)·집필(`3a`/`3b`)과 완전히 다른 새 세션에서 감사한다. 읽는 것은 분기 JSON(`data/quarterly/<YYYY-Qn>.json`), `data/quarterly_facts.json`, `data/quarterly_news.md`, `data/checks_quarterly.json`뿐이다.
