@@ -3262,6 +3262,10 @@ def main():
             # 집필 모델 메타데이터 및 사용량(3장) 기록
             parsed["writer_model"] = model
             parsed["writer_generated_at"] = dt.datetime.now().isoformat(timespec="seconds")
+            # 실행자 표기 (claude-week · 2026-12-14): CURVE_RUN_BY가 있을 때만 남겨요. 없으면 예전과 똑같아요.
+            run_by = (os.environ.get("CURVE_RUN_BY") or "").strip()
+            if run_by:
+                parsed["run_by"] = run_by
             sys_scripts = os.path.join(ROOT, "scripts")
             if sys_scripts not in sys.path:
                 sys.path.insert(0, sys_scripts)

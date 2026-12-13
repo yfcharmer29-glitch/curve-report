@@ -107,4 +107,12 @@ xs = [100 * math.exp(0.01 * math.sin(i)) for i in range(80)]
 bm = {"IND": mk(xs), "SAME": mk([2 * c for c in xs]), "OPP": mk([20000 / c for c in xs])}
 cm = co_move("IND", bm)
 assert cm["together"][0]["ticker"] == "SAME" and cm["opposite"][0]["ticker"] == "OPP", cm; print("ok co_move")
+# --- 옛 장부용 상태: 가설을 접는 건 철회선뿐 ---
+from line_judge import legacy_box_state as LB
+assert LB({"state": "confirmed", "meaning": "end"}) == "INVALIDATED"
+assert LB({"state": "confirmed", "meaning": "warn"}) == "BREACH_DAY1"
+assert LB({"state": "breach", "meaning": "end"}) == "BREACH_DAY1"
+assert LB({"state": "confirmed", "meaning": "confirm"}) == "BREAKOUT_UP"
+assert LB({"state": "fakeout", "meaning": "shakeout"}) == "WHIPSAW_RECOVERED"
+print("ok legacy_box_state")
 print("ALL PASSED")

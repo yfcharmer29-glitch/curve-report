@@ -1,5 +1,5 @@
 """
-차트 작업대 선 판정기 (기준 구현 v2 · 2026-12-14 · Claude)
+차트 작업대 선 판정기 (기준 구현 v2.1 · 2026-12-14 · Claude · v2.1: 가설 자동 철회는 철회선만)
 
 이 파일 하나가 선 판정의 유일한 기준이다. 화면(engine.js)은 판정하지 않고 이 결과를 읽기만 한다.
 화면은 선을 그리는 중에 '지금 가격이 선 위/아래, 거리'만 실시간으로 보여 준다(판정 이름은 쓰지 않음).
@@ -545,14 +545,18 @@ def today_groups(verdicts, limit=5):
 
 
 def legacy_box_state(v):
-    """옛 장부 코드(update_ledger의 box_history·box_events)용. 글·화면에는 쓰지 않는다."""
+    """옛 장부 코드(update_ledger의 가설 상태·box_history, 주간 box_events)용. 글·화면에는 쓰지 않는다.
+    2026-12-14 고침: 가설을 통째로 접는 INVALIDATED는 사용자가 '철회선'으로 정한 선(meaning=end)에서만 나온다.
+    그 밖에 관점 반대쪽으로 넘어간 선은 '약화'(BREACH_DAY1)까지만 — 가격선 하나로 가설을 죽이지 않는다."""
     st, m = v.get("state"), v.get("meaning")
-    bad = ("warn", "end", "expand_down", "held_against")
+    weak = ("warn", "expand_down", "held_against", "fail")
     goodm = ("confirm", "recover", "target_hit", "expand_up", "held")
-    if st == "breach":
-        return "BREACH_DAY1" if m in bad else ("BREAKOUT_UP" if m in goodm else "IN_BOX")
-    if st in ("confirmed", "old", "retest_held"):
-        return "INVALIDATED" if m in bad else ("BREAKOUT_UP" if m in goodm else "IN_BOX")
+    if st in ("breach", "confirmed", "old", "retest_held"):
+        if m == "end":
+            return "INVALIDATED" if st != "breach" else "BREACH_DAY1"
+        if m in weak:
+            return "BREACH_DAY1"
+        return "BREAKOUT_UP" if m in goodm else "IN_BOX"
     if st == "fakeout":
         return "WHIPSAW_RECOVERED"
     if st == "target_hit":

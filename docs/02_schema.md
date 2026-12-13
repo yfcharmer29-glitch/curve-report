@@ -611,6 +611,12 @@
 }
 ```
 
+### 6-B. 실행자 표기 칸 (선택 · claude-week 2026-12-14)
+- 모든 칸은 **있을 때만** 쓰고, 없으면 예전과 똑같이 동작해요.
+- `run_by`: 누가 이 판을 돌렸는지(예: `"claude-code"`). `narr.json`·`data/weekly/<asof>.json`(집필 스크립트가 환경변수 `CURVE_RUN_BY`로 남김), `neon_judge.json`·`judge_<asof>.json`·`audit.json`(`scripts/stamp_run_by.py`로 남김).
+- `judge_model`·`news_model`: 판정 파일에, `auditor_model`: 감사 파일에 붙여요.
+- 화면: 본문(`narr`·주간 json)에 `run_by: "claude-code"`가 있으면 맨 아래에 "이번 판은 Claude Code가 검색·판정·감사를 맡았어요." 한 줄이 보여요.
+
 ---
 
 ## 8. 분기 전망 (`data/quarterly/`) — Quarterly Outlook v2.2

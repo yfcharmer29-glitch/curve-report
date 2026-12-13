@@ -1989,6 +1989,12 @@
     return `<p class="usage-footer tnum">${esc(line)}</p>`;
   }
 
+  // 실행자 표기 줄 (claude-week · 2026-12-14): run_by가 있는 판에만 보여요. 없으면 아무것도 안 나와요.
+  function renderRunByFooter(doc) {
+    if (!doc || doc.run_by !== 'claude-code') return '';
+    return `<p class="usage-footer run-by-footer">이번 판은 Claude Code가 검색·판정·감사를 맡았어요.</p>`;
+  }
+
   function renderDaily(root, state) {
     const F = S.FACTS_STATIC, NE = S.NEON, lines = state.lines;
     const dArchive = S.DAILY_ARCHIVE || { dates: [], reports: {} };
@@ -2246,6 +2252,7 @@
           ${qDailyLineHtml}
           ${appendixHtml}
           ${renderUsageFooter(N)}
+          ${renderRunByFooter(N)}
         </article>
         <p class="disclaimer">이 리포트는 매매 권유가 아니에요. 모든 판단과 책임은 본인에게 있어요.</p>
       </div>`;
@@ -2599,6 +2606,7 @@
           ${weeklyQuarterlyHtml}
           ${weeklyAppendixHtml}
           ${renderUsageFooter(W)}
+          ${renderRunByFooter(W)}
         </article>
         <p class="disclaimer">이 리포트는 매매 권유가 아니에요. 매매·손절선·차트 박스 결정과 책임은 본인에게 있어요.</p>
       </div>`;
