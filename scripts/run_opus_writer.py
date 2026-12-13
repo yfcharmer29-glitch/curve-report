@@ -2327,6 +2327,7 @@ def run_quarterly_v24_pipeline(
     revision: str = "v2-run3",
     targeted_chapters: list = None,
     full_f3: bool = False,
+    targeted_audit: bool = False,
 ):
     """분기 전망 v2.4 전체 배선 오케스트레이터 (단계 A~I 중 D1~H 자동 연결 · 폴백 없음 · --resume 지원).
 
@@ -3017,13 +3018,34 @@ def run_quarterly_v24_pipeline(
         eff_checks = checks_doc if isinstance(checks_doc, dict) else (store.load_step("F5_checks") or {})
         pre_audit = cq.audit_v24_precheck(assembled or {}, candidates_wide=wide_doc or None)
         audit_view = {k: v for k, v in (assembled or {}).items() if k != "visual_snapshot"}
+        audit_scope_note = ""
+        if targeted_audit and eff_target_chs:
+            # 고친 장의 story_blocks + 관련 dissections/big_predictions만 추려 표적 감사 수행
+            scoped_blocks = []
+            cur_id = None
+            for blk in (audit_view.get("story_blocks") or []):
+                if isinstance(blk, dict) and blk.get("type") == "heading":
+                    cur_id = str(blk.get("id") or "")
+                if cur_id in eff_target_chs:
+                    scoped_blocks.append(blk)
+            audit_view = dict(audit_view)
+            audit_view["story_blocks"] = scoped_blocks
+            t_tks = {c[len("ch_dissect_"):].upper() for c in eff_target_chs if c.startswith("ch_dissect_")}
+            if t_tks:
+                audit_view["dissections"] = [d for d in (audit_view.get("dissections") or []) if isinstance(d, dict) and str(d.get("ticker") or "").upper() in t_tks]
+            audit_scope_note = (
+                f"\n[표적 감사 범위 지정 — 사용자 승인]\n"
+                f"- 이번 감사는 표적 고침 대상 장({', '.join(sorted(eff_target_chs))})과 전체 Python 검사 결과(`checks.json`)만 감사하세요.\n"
+                f"- 고치지 않은 다른 장(복기·베팅·ABNB·AAPL·깨지면·반론 등)에 대한 새 지적은 올리지 마세요.\n"
+                f"- `checks.json.passed == true`이고 표적 고침 대상 장에 block 위반이 없으면 `verdict: \"PASS\"`를 주세요.\n"
+            )
         p_g = (
             f"당신은 분기 전망 v2.4의 [G 독립 감사관]입니다. 앞 세션의 대화는 비공개입니다.\n"
-            f"참고: 분기 전망 v2.4는 사용자 승인에 따라 4갈래(BASE·PIVOT·SLOWDOWN·STRESS)로 운영합니다(지시서 10장). 4갈래 자체를 헌법 위반으로 삼지 말고 각 갈래의 논리·조건·본문을 검수하세요.\n"
+            f"참고: 분기 전망 v2.4는 사용자 승인에 따라 4갈래(BASE·PIVOT·SLOWDOWN·STRESS)로 운영합니다(지시서 10장). 4갈래 자체를 헌법 위반으로 삼지 말고 각 갈래의 논리·조건·본문을 검수하세요.{audit_scope_note}\n"
             f"중요: 도구(파일 읽기·검색·명령 실행 등)를 절대 호출하지 마세요. 1턴 안에 설명 없이 오직 순수 JSON 객체({{\"verdict\": \"PASS\"|\"REJECT\", \"issues\": [...], \"fix_chapters\": [...]}})만 출력하세요.\n\n"
             f"=== [헌법] ===\n{constitution}\n\n=== [감사관 지침 · 분기 전망 v2.4 감사 기준 (.agents/agents/4_auditor.md)] ===\n{auditor_q_rules}\n\n"
             f"=== [Python 검사 결과 (Q1~Q25 + precheck)] ===\n{json.dumps({'checks': eff_checks, 'pre_audit': pre_audit}, ensure_ascii=False)}\n\n"
-            f"=== [조립된 분기 보고서 JSON (본문 전체)] ===\n{json.dumps(audit_view, ensure_ascii=False)}\n"
+            f"=== [조립된 분기 보고서 JSON ({'표적 감사 대상 장' if (targeted_audit and eff_target_chs) else '본문 전체'})] ===\n{json.dumps(audit_view, ensure_ascii=False)}\n"
         )
         g_res = _run_json_step("G", p_g)
 
@@ -3083,6 +3105,7 @@ def main():
     parser.add_argument("--fix-round", type=int, default=0, help="G' 고침 회차 (최대 2회 상한)")
     parser.add_argument("--targeted-chapters", type=str, default=None, help="표적 고침 대상 장 ID (쉼표 구분, 예: ch_dissect_PANW,ch_calendar)")
     parser.add_argument("--full-f3", action="store_true", help="표적 고침에서도 F3 편집장을 전체 통독 모드로 실행")
+    parser.add_argument("--targeted-audit", action="store_true", help="G 감사를 표적 고침 대상 장 + 전체 Python 검사 결과로만 한정")
     parser.add_argument("--state-root", type=str, default=None, help="v2.4 체크포인트 상태 폴더 루트")
     parser.add_argument("--review-out", type=str, default=None, help="H 검토 폴더 출력 경로")
     parser.add_argument("--revision", type=str, default="v2-run3", help="분기 보고서 revision 태그 (기본: v2-run3)")
@@ -3115,6 +3138,7 @@ def main():
                     revision=args.revision,
                     targeted_chapters=[s.strip() for s in args.targeted_chapters.split(",") if s.strip()] if args.targeted_chapters else None,
                     full_f3=args.full_f3,
+                    targeted_audit=args.targeted_audit,
                 )
             elif args.v23_pipeline:
                 run_quarterly_v23_pipeline(

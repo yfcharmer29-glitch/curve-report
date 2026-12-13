@@ -1,7 +1,7 @@
 {
   "mode": "quarterly",
   "asof": "2026-12-11",
-  "updated_at": "2026-12-14T04:21:16",
+  "updated_at": "2026-12-14T04:32:59",
   "stages": [
     {
       "stage": "D2",
@@ -926,6 +926,104 @@
       "searches": 0,
       "recorded": true,
       "timestamp": "2026-12-14T04:21:16"
+    },
+    {
+      "stage": "fix5_E3_fix5_patch",
+      "model": "Opus",
+      "raw_model": "opus",
+      "fix_round": 5,
+      "sessions": 1,
+      "input": 2,
+      "output": 2999,
+      "cache_read": 2516,
+      "cache_write": 5278,
+      "searches": 0,
+      "recorded": true,
+      "timestamp": "2026-12-14T04:27:15"
+    },
+    {
+      "stage": "fix5_F2_dissect_FTNT",
+      "model": "Opus",
+      "raw_model": "opus",
+      "fix_round": 5,
+      "sessions": 1,
+      "input": 2,
+      "output": 6411,
+      "cache_read": 2516,
+      "cache_write": 7417,
+      "searches": 0,
+      "recorded": true,
+      "timestamp": "2026-12-14T04:27:15"
+    },
+    {
+      "stage": "fix5_F2_dissect_PANW",
+      "model": "Opus",
+      "raw_model": "opus",
+      "fix_round": 5,
+      "sessions": 1,
+      "input": 2,
+      "output": 6866,
+      "cache_read": 2516,
+      "cache_write": 7603,
+      "searches": 0,
+      "recorded": true,
+      "timestamp": "2026-12-14T04:27:15"
+    },
+    {
+      "stage": "fix5_F2_calendar",
+      "model": "Opus",
+      "raw_model": "opus",
+      "fix_round": 5,
+      "sessions": 1,
+      "input": 2,
+      "output": 8409,
+      "cache_read": 2516,
+      "cache_write": 8481,
+      "searches": 0,
+      "recorded": true,
+      "timestamp": "2026-12-14T04:27:15"
+    },
+    {
+      "stage": "F3_targeted",
+      "model": "Opus",
+      "raw_model": "opus",
+      "fix_round": 5,
+      "sessions": 1,
+      "input": 2,
+      "output": 19574,
+      "cache_read": 15539,
+      "cache_write": 33415,
+      "searches": 0,
+      "recorded": true,
+      "timestamp": "2026-12-14T04:29:50"
+    },
+    {
+      "stage": "F4_targeted",
+      "model": "Opus",
+      "raw_model": "opus",
+      "fix_round": 5,
+      "sessions": 1,
+      "input": 2,
+      "output": 19797,
+      "cache_read": 15539,
+      "cache_write": 106812,
+      "searches": 0,
+      "recorded": true,
+      "timestamp": "2026-12-14T04:32:24"
+    },
+    {
+      "stage": "G",
+      "model": "Opus",
+      "raw_model": "opus",
+      "fix_round": 5,
+      "sessions": 1,
+      "input": 2,
+      "output": 3851,
+      "cache_read": 15539,
+      "cache_write": 112506,
+      "searches": 0,
+      "recorded": true,
+      "timestamp": "2026-12-14T04:32:59"
     }
   ],
   "fix_rounds": [
@@ -988,6 +1086,18 @@
       "unrecorded_sessions": 1,
       "round": 4,
       "label": "고침 4회차(fix4)"
+    },
+    {
+      "sessions": 7,
+      "input": 14,
+      "output": 67907,
+      "cache_read": 56681,
+      "cache_write": 281512,
+      "total_tokens": 406114,
+      "searches": 0,
+      "unrecorded_sessions": 0,
+      "round": 5,
+      "label": "고침 5회차(fix5)"
     }
   ],
   "incomplete_stages": [
@@ -998,21 +1108,21 @@
     "fix4_g2_g5_search(fix4)"
   ],
   "totals": {
-    "sessions": 66,
+    "sessions": 73,
     "searches": 113,
-    "input": 122,
-    "output": 1138187,
-    "cache_read": 848857,
-    "cache_write": 4544540,
-    "total_tokens": 6531706,
+    "input": 136,
+    "output": 1206094,
+    "cache_read": 905538,
+    "cache_write": 4826052,
+    "total_tokens": 6937820,
     "by_model": {
       "Opus": {
-        "sessions": 61,
-        "input": 122,
-        "output": 1138187,
-        "cache_read": 848857,
-        "cache_write": 4544540,
-        "total_tokens": 6531706
+        "sessions": 68,
+        "input": 136,
+        "output": 1206094,
+        "cache_read": 905538,
+        "cache_write": 4826052,
+        "total_tokens": 6937820
       },
       "Gemini": {
         "sessions": 5,
@@ -1027,10 +1137,10 @@
   },
   "summary": {
     "searches": 113,
-    "total_tokens": 6531706,
-    "cache_read": 848857,
+    "total_tokens": 6937820,
+    "cache_read": 905538,
     "by_model": {
-      "Opus": 6531706
+      "Opus": 6937820
     },
     "has_incomplete": true,
     "incomplete_stages": [
@@ -1040,7 +1150,7 @@
       "fix3_4q_guidance_search(fix3)",
       "fix4_g2_g5_search(fix4)"
     ],
-    "display_line": "이번 호를 쓰는 데 검색 113번 · 토큰 약 653만 (Opus 653만 / 캐시 읽기 85만 포함) · 일부 단계 기록 없음"
+    "display_line": "이번 호를 쓰는 데 검색 113번 · 토큰 약 694만 (Opus 694만 / 캐시 읽기 91만 포함) · 일부 단계 기록 없음"
   },
   "fix3_targeted_summary": {
     "description": "운행 3 표적 고침(fix3) 단독 사용량 (B줄 병렬 6세션 + 4Q 가이던스 검색 + F3_targeted + F4_targeted + G)",
@@ -1243,6 +1353,81 @@
         "cache_write": 162073,
         "total_tokens": 188265,
         "searches": 0
+      }
+    ]
+  },
+  "fix5_targeted_summary": {
+    "description": "운행 3 마지막 표적 고침(fix5, A1~A5 + 손쉬운 warn/note) 단독 사용량 (병렬 4세션 + F3_targeted + F4_targeted + 표적 G)",
+    "sessions": 7,
+    "searches": 0,
+    "input": 14,
+    "output": 67907,
+    "cache_read": 56681,
+    "cache_write": 281512,
+    "total_tokens": 406114,
+    "stages": [
+      {
+        "stage": "fix5_E3_fix5_patch",
+        "model": "Opus",
+        "input": 2,
+        "output": 2999,
+        "cache_read": 2516,
+        "cache_write": 5278,
+        "total_tokens": 10795
+      },
+      {
+        "stage": "fix5_F2_dissect_FTNT",
+        "model": "Opus",
+        "input": 2,
+        "output": 6411,
+        "cache_read": 2516,
+        "cache_write": 7417,
+        "total_tokens": 16346
+      },
+      {
+        "stage": "fix5_F2_dissect_PANW",
+        "model": "Opus",
+        "input": 2,
+        "output": 6866,
+        "cache_read": 2516,
+        "cache_write": 7603,
+        "total_tokens": 16987
+      },
+      {
+        "stage": "fix5_F2_calendar",
+        "model": "Opus",
+        "input": 2,
+        "output": 8409,
+        "cache_read": 2516,
+        "cache_write": 8481,
+        "total_tokens": 19408
+      },
+      {
+        "stage": "F3_targeted",
+        "model": "Opus",
+        "input": 2,
+        "output": 19574,
+        "cache_read": 15539,
+        "cache_write": 33415,
+        "total_tokens": 68530
+      },
+      {
+        "stage": "F4_targeted",
+        "model": "Opus",
+        "input": 2,
+        "output": 19797,
+        "cache_read": 15539,
+        "cache_write": 106812,
+        "total_tokens": 142150
+      },
+      {
+        "stage": "G",
+        "model": "Opus",
+        "input": 2,
+        "output": 3851,
+        "cache_read": 15539,
+        "cache_write": 112506,
+        "total_tokens": 131898
       }
     ]
   }

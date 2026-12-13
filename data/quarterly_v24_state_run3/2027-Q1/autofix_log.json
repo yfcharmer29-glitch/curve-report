@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-14T04:19:41",
-  "applied_count": 28,
+  "generated_at": "2026-12-14T04:32:25",
+  "applied_count": 25,
   "by_category": {
-    "fcf_def": 5,
-    "q2_stale_date_tag": 11,
+    "fcf_def": 4,
+    "q2_stale_date_tag": 9,
     "heading_dissection_kind": 1,
     "citation_tier": 7,
     "citation_wording": 4
@@ -11,38 +11,31 @@
   "entries": [
     {
       "category": "fcf_def",
-      "field": "story_blocks[81].reports[0].fcf_def",
+      "field": "story_blocks[60].fcf_def",
+      "before": "영업현금흐름 - 설비투자",
+      "after": "ocf_minus_capex",
+      "reason": "fcf_def 허용 열거값으로 정규화 (영업현금흐름 - 설비투자 → ocf_minus_capex)"
+    },
+    {
+      "category": "fcf_def",
+      "field": "story_blocks[82].fcf_def",
+      "before": "영업현금흐름 - 설비투자",
+      "after": "ocf_minus_capex",
+      "reason": "fcf_def 허용 열거값으로 정규화 (영업현금흐름 - 설비투자 → ocf_minus_capex)"
+    },
+    {
+      "category": "fcf_def",
+      "field": "story_blocks[109].fcf_def",
       "before": "영업현금흐름 − 설비투자",
       "after": "ocf_minus_capex",
       "reason": "fcf_def 허용 열거값으로 정규화 (영업현금흐름 − 설비투자 → ocf_minus_capex)"
     },
     {
       "category": "fcf_def",
-      "field": "story_blocks[81].reports[1].fcf_def",
-      "before": "영업현금흐름 − 설비투자",
+      "field": "story_blocks[143].fcf_def",
+      "before": "영업현금흐름에서 설비투자를 뺀 표준 FCF",
       "after": "ocf_minus_capex",
-      "reason": "fcf_def 허용 열거값으로 정규화 (영업현금흐름 − 설비투자 → ocf_minus_capex)"
-    },
-    {
-      "category": "fcf_def",
-      "field": "story_blocks[81].reports[2].fcf_def",
-      "before": "영업현금흐름 − 설비투자",
-      "after": "ocf_minus_capex",
-      "reason": "fcf_def 허용 열거값으로 정규화 (영업현금흐름 − 설비투자 → ocf_minus_capex)"
-    },
-    {
-      "category": "fcf_def",
-      "field": "story_blocks[81].reports[3].fcf_def",
-      "before": "영업현금흐름 − 설비투자",
-      "after": "ocf_minus_capex",
-      "reason": "fcf_def 허용 열거값으로 정규화 (영업현금흐름 − 설비투자 → ocf_minus_capex)"
-    },
-    {
-      "category": "fcf_def",
-      "field": "story_blocks[108].fcf_def",
-      "before": "영업현금흐름 − 설비투자",
-      "after": "ocf_minus_capex",
-      "reason": "fcf_def 허용 열거값으로 정규화 (영업현금흐름 − 설비투자 → ocf_minus_capex)"
+      "reason": "fcf_def 허용 열거값으로 정규화 (영업현금흐름에서 설비투자를 뺀 표준 FCF → ocf_minus_capex)"
     },
     {
       "category": "q2_stale_date_tag",
@@ -88,42 +81,28 @@
     },
     {
       "category": "q2_stale_date_tag",
-      "field": "story_blocks[166].text",
+      "field": "story_blocks[167].text",
       "before": "신규 실업수당 청구 193K도 240K를 주간 발표 3회 연속 넘어야 하는 경계선과는 멀어요[6].",
       "after": "신규 실업수당 청구 193K(12/05 기준)도 240K를 주간 발표 3회 연속 넘어야 하는 경계선과는 멀어요[6].",
       "reason": "하루 늦은 FRED/지표 값에 facts as_of_date 기준 날짜 꼬리표 자동 부착(Q2)"
     },
     {
       "category": "q2_stale_date_tag",
-      "field": "story_blocks[223].text",
+      "field": "story_blocks[229].text",
       "before": "신규 실업수당 청구는 193K로 아직 단단해요[6].",
       "after": "신규 실업수당 청구는 193K(12/05 기준)로 아직 단단해요[6].",
       "reason": "하루 늦은 FRED/지표 값에 facts as_of_date 기준 날짜 꼬리표 자동 부착(Q2)"
     },
     {
       "category": "q2_stale_date_tag",
-      "field": "story_blocks[224].text",
+      "field": "story_blocks[230].text",
       "before": "하이일드 가산금리는 3.76%로 한 달 새 46bp 넓어졌지만[5], 경계선까지 남은 거리로 보면 체온계 비율이 먼저 울릴 가능성이 커요.",
       "after": "하이일드 가산금리는 3.76%(12/10 기준)로 한 달 새 46bp 넓어졌지만[5], 경계선까지 남은 거리로 보면 체온계 비율이 먼저 울릴 가능성이 커요.",
       "reason": "하루 늦은 FRED/지표 값에 facts as_of_date 기준 날짜 꼬리표 자동 부착(Q2)"
     },
     {
-      "category": "q2_stale_date_tag",
-      "field": "story_blocks[228].caption",
-      "before": "하이일드 가산금리 3.76%는 한 달 새 46bp 넓어졌지만 4.75%까지는 아직 거리가 있어요.",
-      "after": "하이일드 가산금리 3.76%(12/10 기준)는 한 달 새 46bp 넓어졌지만 4.75%까지는 아직 거리가 있어요.",
-      "reason": "하루 늦은 FRED/지표 값에 facts as_of_date 기준 날짜 꼬리표 자동 부착(Q2)"
-    },
-    {
-      "category": "q2_stale_date_tag",
-      "field": "story_blocks[229].caption",
-      "before": "신규 실업수당 청구 193K는 240K 문턱보다 한참 아래라 고용은 아직 단단해요.",
-      "after": "신규 실업수당 청구 193K(12/05 기준)는 240K 문턱보다 한참 아래라 고용은 아직 단단해요.",
-      "reason": "하루 늦은 FRED/지표 값에 facts as_of_date 기준 날짜 꼬리표 자동 부착(Q2)"
-    },
-    {
       "category": "heading_dissection_kind",
-      "field": "story_blocks[128].dissection_kind",
+      "field": "story_blocks[129].dissection_kind",
       "before": "bet",
       "after": "independent",
       "reason": "독립 해부 종목 AAPL heading의 dissection_kind를 'independent'로 동기화"

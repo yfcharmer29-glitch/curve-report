@@ -1248,39 +1248,51 @@ def autofix_quarterly_report(doc: dict, q_facts: dict = None) -> tuple:
                     new_evs.append(ev)
             sec["event"] = new_evs
 
-    # 2) fcf_def 정규화
+    # 2) fcf_def 정규화 (A1·A2: '영업현금흐름에서 설비투자를 뺀 표준 FCF' 류 자유 서술 포함)
+    def _norm_fcf_def(raw_val: str):
+        if not isinstance(raw_val, str) or not raw_val.strip():
+            return None
+        s = raw_val.strip()
+        if s in ("ocf_minus_capex", "company_adjusted"):
+            return s
+        mapped = FCF_DEF_SYNONYMS.get(s) or FCF_DEF_SYNONYMS.get(s.lower())
+        if mapped:
+            return mapped
+        sl = s.lower()
+        if ("영업현금흐름" in s and ("설비투자" in s or "capex" in sl)) or ("ocf" in sl and "capex" in sl) or ("표준 fcf" in sl and "조정" not in s and "adjusted" not in sl):
+            return "ocf_minus_capex"
+        if "회사 조정" in s or "회사조정" in s or "company_adjusted" in sl or "adjusted fcf" in sl or "조정 fcf" in sl:
+            return "company_adjusted"
+        return None
+
     for bi, b in enumerate(doc.get("story_blocks") or []):
         if not isinstance(b, dict) or b.get("type") != "earnings_track":
             continue
         raw_top = b.get("fcf_def")
-        if isinstance(raw_top, str) and raw_top.strip():
-            key_top = raw_top.strip()
-            mapped_top = FCF_DEF_SYNONYMS.get(key_top) or FCF_DEF_SYNONYMS.get(key_top.lower())
-            if mapped_top and mapped_top != raw_top:
-                b["fcf_def"] = mapped_top
-                entries.append({
-                    "category": "fcf_def",
-                    "field": f"story_blocks[{bi}].fcf_def",
-                    "before": raw_top,
-                    "after": mapped_top,
-                    "reason": f"fcf_def 허용 열거값으로 정규화 ({raw_top} → {mapped_top})",
-                })
+        mapped_top = _norm_fcf_def(raw_top)
+        if mapped_top and mapped_top != raw_top:
+            b["fcf_def"] = mapped_top
+            entries.append({
+                "category": "fcf_def",
+                "field": f"story_blocks[{bi}].fcf_def",
+                "before": raw_top,
+                "after": mapped_top,
+                "reason": f"fcf_def 허용 열거값으로 정규화 ({raw_top} → {mapped_top})",
+            })
         for ri, r in enumerate(b.get("reports") or []):
             if not isinstance(r, dict):
                 continue
             raw_r = r.get("fcf_def")
-            if isinstance(raw_r, str) and raw_r.strip():
-                key_r = raw_r.strip()
-                mapped_r = FCF_DEF_SYNONYMS.get(key_r) or FCF_DEF_SYNONYMS.get(key_r.lower())
-                if mapped_r and mapped_r != raw_r:
-                    r["fcf_def"] = mapped_r
-                    entries.append({
-                        "category": "fcf_def",
-                        "field": f"story_blocks[{bi}].reports[{ri}].fcf_def",
-                        "before": raw_r,
-                        "after": mapped_r,
-                        "reason": f"fcf_def 허용 열거값으로 정규화 ({raw_r} → {mapped_r})",
-                    })
+            mapped_r = _norm_fcf_def(raw_r)
+            if mapped_r and mapped_r != raw_r:
+                r["fcf_def"] = mapped_r
+                entries.append({
+                    "category": "fcf_def",
+                    "field": f"story_blocks[{bi}].reports[{ri}].fcf_def",
+                    "before": raw_r,
+                    "after": mapped_r,
+                    "reason": f"fcf_def 허용 열거값으로 정규화 ({raw_r} → {mapped_r})",
+                })
 
     # 3) 표 숫자 행: cite/fact가 비어 있으면 visual_snapshot / q_facts에서 같은 숫자 경로 매칭
     snap = doc.get("visual_snapshot") or {}
@@ -1725,6 +1737,19 @@ def sync_candidates_wide_ssot(doc: dict, wide_doc: dict = None, ps_doc: dict = N
             d["ex_spy_2y"] = ps_items[tk]["ex_spy_2y"]
         if wc.get("ex_spy_3m") is not None:
             d["ex_spy_3m"] = wc["ex_spy_3m"]
+        # A8: price_position의 sma50/sma200/vs200_pct를 candidates_wide 계산값으로 채우고 도구 문구 제거
+        pp = d.get("price_position")
+        if isinstance(pp, dict) and wc:
+            if pp.get("vs200_pct") is None and wc.get("vs200_pct") is not None:
+                pp["vs200_pct"] = wc["vs200_pct"]
+            if pp.get("sma200") is None and wc.get("ma200") is not None:
+                pp["sma200"] = wc["ma200"]
+            if pp.get("sma50") is None and wc.get("ma50") is not None:
+                pp["sma50"] = wc["ma50"]
+            if pp.get("vs50_pct") is None and wc.get("vs50_pct") is not None:
+                pp["vs50_pct"] = wc["vs50_pct"]
+            if isinstance(pp.get("vs200_note"), str) and any(w in pp["vs200_note"] for w in ("장부", "파이썬", "Python")):
+                pp.pop("vs200_note", None)
         if d.get("kind") == "independent":
             ev = d.setdefault("path_independent_evidence", {})
             if tk in ps_items:
