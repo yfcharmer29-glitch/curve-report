@@ -277,26 +277,44 @@ def build_prompt(mode: str, context_path: str) -> str:
 """
 
 
-def invoke_claude_once(claude_bin: str, model: str, prompt: str, env: dict, timeout: int):
+def invoke_claude_once(claude_bin: str, model: str, prompt: str, env: dict, timeout: int, isolated_no_tools: bool = False):
     # 필수 인자: --bare 절대 금지! 2026-12-14: --output-format json으로 usage(input/output/cache_read/cache_write) 추출
+    # isolated_no_tools=True(E2 레드팀 등): --tools "" + 빈 임시 cwd로 저장소 파일 접근 원천 차단
+    import tempfile
     sys_scripts = os.path.join(ROOT, "scripts")
     if sys_scripts not in sys.path:
         sys.path.insert(0, sys_scripts)
     import usage_tracker as ut
 
     cmd = [claude_bin, "-p", "--model", model, "--max-turns", "1", "--output-format", "json"]
+    if isolated_no_tools:
+        cmd.extend(["--tools", ""])
     t0 = time.time()
-    proc = subprocess.run(
-        cmd,
-        input=prompt,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        env=env,
-        timeout=timeout,
-        cwd=ROOT,
-    )
+    if isolated_no_tools:
+        with tempfile.TemporaryDirectory(prefix="cr_isolated_") as tmp_cwd:
+            proc = subprocess.run(
+                cmd,
+                input=prompt,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                env=env,
+                timeout=timeout,
+                cwd=tmp_cwd,
+            )
+    else:
+        proc = subprocess.run(
+            cmd,
+            input=prompt,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            env=env,
+            timeout=timeout,
+            cwd=ROOT,
+        )
     elapsed = round(time.time() - t0, 1)
     body, usage = ut.extract_claude_json_envelope(proc.stdout or "")
     return proc.returncode, body, proc.stderr or "", elapsed, usage
@@ -305,13 +323,14 @@ def invoke_claude_once(claude_bin: str, model: str, prompt: str, env: dict, time
 # ================= 분기 전망(--mode quarterly): 5회 완전 분리 Opus 세션 + Python 병합 =================
 # 앞 세션의 글·추론을 뒤 세션에 넘기지 않으며, Opus 실패 시 폴백(Sonnet/Neon) 없이 즉시 중단한다.
 
-def _invoke_opus_quarterly_step(step_label: str, prompt: str, timeout: int, return_usage: bool = False):
+def _invoke_opus_quarterly_step(step_label: str, prompt: str, timeout: int, return_usage: bool = False, isolated_no_tools: bool = False):
     claude_bin = find_claude_cli()
     if not claude_bin:
         raise RuntimeError("Claude Code CLI(claude.cmd / claude)를 찾지 못했습니다. (분기 모드는 폴백 없음)")
     env = build_clean_env()
-    print(f"  [분기 {step_label}] 별도 OS 프로세스 호출 (--model opus, prompt={len(prompt):,}자, timeout={timeout}s)...", flush=True)
-    rc, out, err, elapsed, usage = invoke_claude_once(claude_bin, "opus", prompt, env, timeout)
+    iso_tag = ", isolated=--tools ''" if isolated_no_tools else ""
+    print(f"  [분기 {step_label}] 별도 OS 프로세스 호출 (--model opus, prompt={len(prompt):,}자, timeout={timeout}s{iso_tag})...", flush=True)
+    rc, out, err, elapsed, usage = invoke_claude_once(claude_bin, "opus", prompt, env, timeout, isolated_no_tools=isolated_no_tools)
     if rc != 0:
         msg = (err.strip() or out.strip() or f"exit={rc}")[:400]
         raise RuntimeError(f"[{step_label}] Opus 호출 실패 (rc={rc}, {elapsed}s): {msg}")
@@ -2267,6 +2286,7 @@ def run_quarterly_v24_pipeline(
     state_root: str = None,
     review_out_dir: str = None,
     fix_round: int = 0,
+    revision: str = "v2-run3",
 ):
     """분기 전망 v2.4 전체 배선 오케스트레이터 (단계 A~I 중 D1~H 자동 연결 · 폴백 없음 · --resume 지원).
 
@@ -2324,7 +2344,7 @@ def run_quarterly_v24_pipeline(
     def _want(step_id: str) -> bool:
         return (not steps_filter) or (step_id in steps_filter)
 
-    def _run_json_step(step_id: str, prompt_text: str) -> dict:
+    def _run_json_step(step_id: str, prompt_text: str, isolated_no_tools: bool = False) -> dict:
         if resume and store.has_step(step_id):
             print(f"  [RESUME SKIP] {step_id}", flush=True)
             return store.load_step(step_id)
@@ -2334,7 +2354,10 @@ def run_quarterly_v24_pipeline(
             if runner_override:
                 res = runner_override(step_id, prompt_text)
             else:
-                res, u_meta = _invoke_opus_quarterly_step(f"v2.4-{step_id} (#{attempt_no})", prompt_text, timeout, return_usage=True)
+                res, u_meta = _invoke_opus_quarterly_step(
+                    f"v2.4-{step_id} (#{attempt_no})", prompt_text, timeout,
+                    return_usage=True, isolated_no_tools=isolated_no_tools,
+                )
             ut.record_stage_usage(
                 usage_log,
                 stage=step_id,
@@ -2426,30 +2449,39 @@ def run_quarterly_v24_pipeline(
         )
         d1_res = _run_json_step("D1", p_d1)
 
-    # D2: 판정 (Opus A · 새 프로세스 · 2_judge.md 분기 구간 로드)
+    # D2: 판정 (Opus A · 새 프로세스 · 2_judge.md 분기 구간 로드 · 옛 확률/레드팀 숫자 전달 전면 금지!)
+    d2_ran_fresh = False
     d2_res = store.load_step("D2") if store.has_step("D2") else None
     if _want("D2"):
-        v1_pbs_hint = json.dumps((revise_base or {}).get("playbooks") or [], ensure_ascii=False) if revise_base else "[]"
+        d2_existed = resume and store.has_step("D2")
         p_d2 = (
             f"당신은 분기 전망 v2.4의 [D2 판정 세션(Opus A)]입니다.\n"
             f"중요: 도구(파일 읽기·검색·명령 실행 등)를 절대 호출하지 마세요. 필요한 모든 자료가 아래에 포함돼 있습니다. 1턴 안에 설명 없이 오직 순수 JSON 객체 하나만 출력하세요.\n"
             f"필수 키:\n"
-            f"- playbooks: 4개 [BASE(ACTIVE), PIVOT(STANDBY), SLOWDOWN(STANDBY), STRESS(ALERT)], 확률 합 100. 각 갈래에 kill_switch.price/auto, activation_trigger(combine:'all'|'any', auto:[...]), milestones.auto(1~2개) 포함.\n"
-            f"  (Q18 필수: '1월 고용' 등 특정 달 지표 금지 → '최근 3개월 평균 고용'·'실업률' 등 사용. 모든 갈래가 서로 다른 가격/지표 경로에서 먼저 ACTIVE가 될 수 있게 조건 설계!)\n"
+            f"- playbooks: 4개 [BASE(ACTIVE), PIVOT(STANDBY), SLOWDOWN(STANDBY), STRESS(ALERT)], 확률 합 100. 각 갈래에 macro_premise(text, premise_tags 5종 고정 열거값, BASE는 core_tags 1~2개), kill_switch(price/auto), activation_trigger(combine:'all'|'any', auto:[...]), milestones.auto(1~2개) 포함.\n"
+            f"  - Q18 필수: '1월 고용' 등 특정 달 지표 금지 → '최근 3개월 평균 고용'·'실업률' 등 사용. 모든 갈래가 서로 다른 가격/지표 경로에서 먼저 ACTIVE가 될 수 있게 조건 설계!\n"
+            f"  - Q24·Q25 필수: 기준일({asof})에 이미 충족된 조건(비-ACTIVE 킬의 '켜진 뒤 해제'는 `after_activation: true` 명시) 및 20일 변동폭 0.5σ 미만 문턱 금지! 금리 방향 전제가 반대인 두 갈래(예: BASE vs PIVOT, SLOWDOWN vs STRESS)가 한 상태에서 동시에 켜지지 않게 문턱을 비중복으로 분리하세요!\n"
+            f"  - 주의: 옛 호 확률이나 이전 판정 확률은 제공하지 않습니다. 아래 거시·복기·후보 자료만 보고 4갈래 확률을 독립적으로 산정하세요.\n"
             f"- active_premise: {{headline, core_tags, bet_axis_keyword, thesis_summary}}\n"
-            f"- narrowed_candidates: 4~6개 [{{ticker, name, kind('bet'|'independent'), types(['① 병목', ...]), bet_link(bet일 때 ACTIVE와 연결 1줄), path_independent_evidence(independent일 때: ocf_positive=true, 임상·허가·소송 배제, non_macro_primary_cite 필수, 10년 갈래 민감도 '-' 0개!), why_picked, required_type_slots([...])}}]\n"
+            f"- narrowed_candidates: 4~6개 [{{ticker, name, kind('bet'|'independent'), types(['① 병목', ...]), bet_link(bet일 때 ACTIVE와 연결 1줄), unreacted_angle(bet이 '이미 반영'일 때: estimate_outrun | duration | next_link | dated_event 중 하나와 숫자·출처), path_independent_evidence(independent일 때: ocf_positive=true, 임상·허가·소송 배제, non_macro_primary_cite 필수, 10년 갈래 민감도 '-' 0개!), why_picked, required_type_slots([...])}}]\n"
+            f"  - Q23 개정: 베팅 대표는 반드시 **종가 > 200일선**이어야 합니다(200일선 아래 종목은 온도계로만). 이미 많이 오른 종목도 `estimate_outrun`(추정치 상향 ≥ 주가 상승) · `duration`(1차 지속 증거 + 시장 기대 숫자) · `next_link`(미반영 다음 고리) · `dated_event` 중 하나를 숫자로 보이면 대표 후보가 될 수 있습니다.\n"
             f"- considered_dropped: 시총 상위 5(AAPL, MSFT, GOOGL, NVDA, AMZN) 중 narrowed_candidates에 없는 종목은 모두 빠짐없이 포함 + 기타 탈락 주요 후보 [{{ticker, mcap_bn, bull_reason, bear_reason, drop_reason}}]\n"
             f"- dissection_targets: E1 깊은 조사 후 최종 2~3개 선정 예정인 4~6개 티커 목록\n"
             f"- dissection_one_liners: [{{ticker, kind, one_liner}}]\n"
             f"- citations: [{{id, grade, tier, source, title, date, url}}]\n\n"
             f"=== [헌법] ===\n{constitution}\n\n=== [판정관 지침 · 분기 전망 v2.4 모드] ===\n{judge_q_rules}\n\n"
-            f"=== [v1 참고 플레이북 구조] ===\n{v1_pbs_hint}\n\n"
             f"=== [넓은 후보 (B · 30종 · 10년 갈래 민감도 포함)] ===\n{json.dumps(_v24_pack_wide_for_prompt(wide_doc), ensure_ascii=False)}\n\n"
             f"=== [얕은 조사 메모 (C)] ===\n{json.dumps(shallow_doc, ensure_ascii=False)}\n\n"
             f"=== [D1 복기 요약] ===\n{json.dumps(_v24_pack_d1_structured(d1_res, include_missed=False), ensure_ascii=False)}\n\n"
             f"=== [거시·상대수익 사실] ===\n{json.dumps(_v24_select_keys(facts_doc, ('market_date','macro_regime_snapshot','top_layer_etf_rel')), ensure_ascii=False)}\n"
         )
         d2_res = _run_json_step("D2", p_d2)
+        if not d2_existed:
+            d2_ran_fresh = True
+            # 3장 제안 3: D2가 새로 실행됐으면 기존 E2 캐시를 폐기해 반드시 새 E2를 실행
+            e2_ckpt = os.path.join(store.base_dir, "E2.json")
+            if os.path.exists(e2_ckpt):
+                os.remove(e2_ckpt)
 
     # D3: 도달 가능성 시험 (Python · Q18)
     d3_res = store.load_step("D3") if store.has_step("D3") else None
@@ -2484,7 +2516,7 @@ def run_quarterly_v24_pipeline(
         if q15_fails:
             raise RuntimeError(f"v2.4 E1 조사 하한(Q15 · 검색 기록 집계) 불합격: {q15_fails[:3]}")
 
-    # E2: 레드팀 (Opus B · 새 프로세스 · A 추론·확률 완전 차단!)
+    # E2: 레드팀 (Opus B · 새 프로세스 · A 추론·확률 완전 차단 + CLI --tools "" + 빈 임시 cwd 격리!)
     e2_res = store.load_step("E2") if store.has_step("E2") else None
     if _want("E2"):
         active_brief = {
@@ -2497,13 +2529,13 @@ def run_quarterly_v24_pipeline(
             f"당신은 분기 전망 v2.4의 [E2 독립 레드팀(Opus B)]입니다. A의 추론과 확률은 비공개입니다.\n"
             f"중요: 도구(파일 읽기·검색·명령 실행 등)를 절대 호출하지 마세요. 1턴 안에 설명 없이 오직 순수 JSON 객체 하나만 출력하세요 (counter_arguments, bear_cases, premortem_downside, premortem_upside, redteam_estimate, alt_playbook_notes, citations).\n"
             f"- counter_arguments: 3개 이상 (반드시 1개는 D1 불리한 패턴 유래, 1개는 해부 후보 전체를 동시에 흔드는 공통 위험 포함, 각각 1차 출처·날짜 필수)\n"
-            f"- bear_cases: 후보 5종({', '.join(narrowed_tks)}) 각각 1차 공시 기반 약세 논리\n"
-            f"- redteam_estimate: {{BASE, PIVOT, SLOWDOWN, STRESS}} (합 100)\n\n"
+            f"- bear_cases: 후보({', '.join(narrowed_tks)}) 각각 1차 공시 기반 약세 논리\n"
+            f"- redteam_estimate: {{BASE, PIVOT, SLOWDOWN, STRESS}} (합 100 · 오직 아래 거시·복기·dossier 근거만으로 독립 추정)\n\n"
             f"=== [헌법] ===\n{constitution}\n\n=== [판정관 지침 · 분기 전망 v2.4 모드] ===\n{judge_q_rules}\n\n"
             f"=== [ACTIVE 전제 · 해부 주장 · D1 불리한 패턴] ===\n{json.dumps(active_brief, ensure_ascii=False)}\n\n"
             f"=== [깊은 조사 dossier ({', '.join(dossiers_by_tk.keys())})] ===\n{dossiers_blob}\n"
         )
-        e2_res = _run_json_step("E2", p_e2)
+        e2_res = _run_json_step("E2", p_e2, isolated_no_tools=True)
 
     # E3: 확정 (Opus A · 새 프로세스 · 2_judge.md 분기 구간 로드) + 직후 조건 관문(Q24·Q25, 실패 시 최대 2회 E3 재호출)
     wide_by_tk_all = {str(c.get("ticker") or "").upper(): c for c in ((wide_doc or {}).get("candidates") or []) if isinstance(c, dict)}
@@ -2534,7 +2566,9 @@ def run_quarterly_v24_pipeline(
                 f"중요: 도구(파일 읽기·검색·명령 실행 등)를 절대 호출하지 마세요. 1턴 안에 설명 없이 오직 순수 JSON 객체 하나만 출력하세요 (meta, header, playbooks, dissection_targets, dissections, dissection_one_liners, independent_dissections, independent_none_reason, considered_dropped, big_predictions, quarter_calendar, event_table, citations).\n"
                 f"- `header.headline`과 `meta.title`에 동일한 베팅 제목 1문장을 넣으세요.\n"
                 f"- **독립 해부 강화 규칙 (Q16):** ① 영업현금흐름(OCF)이 플러스(`ocf_positive: true`, `ocf_ttm > 0`)인 회사만 가능, ② 임상·허가(FDA/NDA/PDUFA)·소송 같은 맞힐 수 없는 재료가 주된 이유면 불가, ③ 이익 변수가 금리·신용·고용이 아니라는 1차 자료(`non_macro_primary_cite`) 필수, ④ 10년 갈래 민감도에 '-' 0개. 맞는 후보가 없으면 억지로 넣지 말고 `independent_dissections: []`, `independent_none_reason: \"이번 호 독립 해부 없음 — ...\"`으로 정직하게 밝히고 탈락 사유를 `considered_dropped`에 적으세요!\n"
-                f"- **큰 예측 강화 규칙 (Q17 · 정확히 3개):** ① 해부·베팅에서 뺀 종목(`considered_dropped`에만 있는 종목, 예: MU)으로 큰 예측을 만들지 마세요! ② '회사 가이던스 상단 도달·위쪽 절반'처럼 평소 넘기는 기준은 대담한 예측으로 인정하지 않아요 — 반드시 `past_4q_vs_guide`(지난 4분기 가이던스 대비 실적)를 적고, 그 평소 상회 폭을 넘는 수치(`exceeds_4q_beat_norm: true`)이거나 시장 컨센서스와 다른 숫자(`consensus_value` + `consensus_source`)여야 해요. ③ 킬·승격 부정형 0개. ④ 모든 큰 예측에 `statement`(또는 `title`) 문장이 반드시 있어야 해요(빈 카드 금지).\n"
+                f"- **큰 예측 강화 규칙 (Q17 · 정확히 3개):** ① 해부·베팅에서 뺀 종목(`considered_dropped`에만 있는 종목)으로 큰 예측을 만들지 마세요! ② **셋 중 둘 이상**은 '지금 상태가 이어진다'가 아니라 **컨센서스나 시장 가격과 다른 방향·크기**여야 해요(컨센서스 값은 1차 집계 인용, 비교 표본이 적으면 본문에 명시). ③ '회사 가이던스 상단 도달' 수준 금지 — `past_4q_vs_guide`를 적고 평소 상회 폭 초과(`exceeds_4q_beat_norm: true`) 또는 컨센서스 대비 숫자(`consensus_value` + `consensus_source`)여야 해요. ④ 킬·승격 부정형 0개. ⑤ 모든 큰 예측 `statement`·`why_bold`에 문장이 채워져 있어야 하며 `D2`·`D3`·`Python` 등 내부 단계/도구 이름을 절대 쓰지 마세요(Q4).\n"
+                f"- **Q23 오른 종목 '계속 오를 이유' (개정 · 2026-12-14):** 베팅 대표 해부 대상은 반드시 **종가 > 200일선**(`vs200_pct > 0`). 반응 판정이 `'이미 반영'`이면 `unreacted_angle`에 `estimate_outrun`(`estimate_chg_pct >= price_chg_pct`, `period`, `cite`), `duration`(1차 출처 `cite` ≥ 1, `duration_horizon`, `market_expectation` 숫자), `next_link`(`next_link_verdict: '미반영'`), `dated_event` 중 하나 이상을 숫자와 출처로 반드시 채우세요!\n"
+                f"- **시장 믿음 진단 정합(감사 기준 14번):** `'이미 반영'`이거나 1Y SPY 대비 상위 10%인 종목을 '시장이 차갑게 본다·외면한다'고 진단하지 마세요. 시장 믿음 진단은 날짜 찍힌 기관 의견·추정치·포지션 자료로만 세우세요.\n"
                 f"- **조건 관문 (Q24·Q25):** 기준일({asof})에 이미 충족된 조건(비-ACTIVE 킬의 '켜진 뒤 해제'는 `after_activation: true` 명시) 및 20거래일 변동폭 0.5σ 미만 문턱을 금지해요. 문턱을 바꿀 때는 `level_reason` 한 줄 이유를 꼭 적으세요. 금리 방향 전제가 반대인 두 갈래(예: BASE vs PIVOT)가 한 상태에서 동시에 ACTIVE가 되는 겹침 구간도 금지해요.\n"
                 f"- **1Y·2Y SPY 대비 및 52주 고점 숫자(I3):** 반드시 아래 `[candidates_wide 공식 수치]`를 그대로 쓰세요.\n"
                 f"- `playbooks` 4개는 D3 도달 가능성(Q18)과 고정 열거값(Q5)을 반드시 유지하세요.\n"
@@ -2728,7 +2762,7 @@ def run_quarterly_v24_pipeline(
         meta_obj.update({
             "quarter": quarter,
             "format": "v2.4",
-            "revision": "v2-run2",
+            "revision": revision,
             "status": "draft",
             "published_at": None,
             "lock_sha256": None,
@@ -2901,6 +2935,9 @@ def main():
     parser.add_argument("--v23-pipeline", action="store_true", help="분기 전망 v2.3 8~9세션 분리 오케스트레이터 실행 (1b, 2a, 2b, 2c, 3a, 3b_<TICKER>, 3c, merge)")
     parser.add_argument("--v24-pipeline", action="store_true", help="분기 전망 v2.4 전체 배선 오케스트레이터 실행 (A, B, D1, D2, D3, E2, E3, F1, F2, F3, F4, F5, G, H · 폴백 없음)")
     parser.add_argument("--fix-round", type=int, default=0, help="G' 고침 회차 (최대 2회 상한)")
+    parser.add_argument("--state-root", type=str, default=None, help="v2.4 체크포인트 상태 폴더 루트")
+    parser.add_argument("--review-out", type=str, default=None, help="H 검토 폴더 출력 경로")
+    parser.add_argument("--revision", type=str, default="v2-run3", help="분기 보고서 revision 태그 (기본: v2-run3)")
     parser.add_argument("--resume", action="store_true", help="v2.3/v2.4 파이프라인 재개: 이미 저장된 단계 체크포인트는 건너뛰고 실패/미완료 단계부터 이어서 실행")
     parser.add_argument("--context", type=str, default=None, help="입력 writer_context JSON 경로 직접 지정")
     parser.add_argument("--output", type=str, default=None, help="출력 JSON 경로 직접 지정 (기본: data/narr.json 또는 data/weekly/<asof>.json)")
@@ -2924,7 +2961,10 @@ def main():
                     steps_filter=steps_filter,
                     revise_base_path=args.revise_base,
                     fix_feedback=fb_text,
+                    state_root=args.state_root,
+                    review_out_dir=args.review_out,
                     fix_round=args.fix_round,
+                    revision=args.revision,
                 )
             elif args.v23_pipeline:
                 run_quarterly_v23_pipeline(
