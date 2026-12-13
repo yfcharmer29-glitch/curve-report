@@ -26,8 +26,11 @@
    - 판마다 `narr.json`·`neon_judge.json`·감사 결과에 `run_by: "claude-code"`를 넣는다. 판정·감사·뉴스에는 각각 `judge_model`·`auditor_model`·`news_model`도 넣는다. 파일 이름(`neon_judge.json` 등)은 바꾸지 않는다(다음 주 안티그래비티가 그대로 읽는다).
    - 데일리·주간 화면 맨 아래 작은 글씨 한 줄: "이번 판은 Claude Code가 검색·판정·감사를 맡았어요." `run_by`가 있을 때만 보인다.
    - 커밋: `claude-week: 실행자 표기 줄`. 예약 시각 앞뒤 1시간을 피한다.
-5. **실행 방식**: 이번 주는 **사용자가 아침에 Claude Code를 열고 "데일리 실행"이라고 치는 방식**을 기본으로 한다. 자동 예약(Windows 작업 스케줄러 + `claude -p`)은 권한 확인 없이 명령을 돌리는 설정이 필요하다. 사용자가 원한다고 분명히 말할 때만 만든다.
-6. **권한**: 이 폴더 안의 `python scripts/*.py`, `git`(add·commit·push·status·log·diff), 웹 검색·가져오기만 쓴다. `git push --force`, 폴더 밖 파일 삭제, `rm -rf`는 쓰지 않는다.
+5. **예약 실행(사용자 결정 12/14 08:11)**: 작업 스케줄러 `Curve 데일리 (Claude 주)`(화~토 08:20, 12/19까지)·`Curve 주간 (Claude 주)`(일 09:40, 12/20까지)가 `scripts/claude_week_scheduled.ps1`로 `claude -p --model opus --permission-mode dontAsk`를 부른다. 권한은 `.claude/settings.local.json` 허용 목록만(사용자가 직접 만듦). 로그는 `logs/`.
+   - 허용 목록은 단독 명령만 맞는다. 명령은 하나씩 실행하고 앞뒤에 다른 명령을 붙이지 않는다.
+   - 판정·감사·분기 재채점 세션: `python scripts/claude_week_session.py session <daily_judge|daily_audit|weekly_judge|weekly_audit|weekly_qreview> <기준일> <출력 파일>`. 감사 불합격 되돌리기: `python scripts/claude_week_session.py revise <daily|weekly> <기준일> <회차>` → 안내대로 `run_opus_writer.py --context ...`.
+6. **실행 방식**: 이번 주는 **사용자가 아침에 Claude Code를 열고 "데일리 실행"이라고 치는 방식**을 기본으로 한다. 자동 예약(Windows 작업 스케줄러 + `claude -p`)은 권한 확인 없이 명령을 돌리는 설정이 필요하다. 사용자가 원한다고 분명히 말할 때만 만든다.
+7. **권한**: 이 폴더 안의 `python scripts/*.py`, `git`(add·commit·push·status·log·diff), 웹 검색·가져오기만 쓴다. `git push --force`, 폴더 밖 파일 삭제, `rm -rf`는 쓰지 않는다.
 
 ---
 
