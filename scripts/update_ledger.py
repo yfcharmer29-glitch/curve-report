@@ -1866,6 +1866,20 @@ def main():
     save_json(LEDGER_PATH, ledger_doc)
     save_json(ARCHIVE_PATH, archive_doc)
 
+    # 데일리 closing.prediction_note는 글쓴이가 쓰지 않고 Python 성적표 한 줄로 채워요 (2026-12-14)
+    if isinstance(narr_doc, dict):
+        sc_now = ledger_doc.get("scorecard") or {}
+        tot_c = int(sc_now.get("total") or 0)
+        grd_c = int(sc_now.get("graded") or 0)
+        if tot_c == 0:
+            py_pnote = "12/15부터 새로 세요 · 낸 예측 0건 · 첫 채점은 만기 뒤"
+        elif grd_c == 0:
+            py_pnote = f"12/15부터 낸 예측 {tot_c}건 · 첫 채점은 만기 뒤"
+        else:
+            py_pnote = sc_now.get("label") or f"채점 완료 {grd_c}건"
+        narr_doc.setdefault("closing", {})["prediction_note"] = py_pnote
+        save_json(os.path.join(DATA_DIR, "narr.json"), narr_doc)
+
     archived_asof, daily_entries = save_daily_archive(
         DAILY_DIR, facts_doc, narr_doc, audit_doc, neon_doc=neon_doc, quarterly_daily_line=quarterly_daily_line
     )

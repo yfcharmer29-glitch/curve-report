@@ -39,6 +39,7 @@ model: Gemini 4 Neon
 - **판정관(Neon)은 선을 다시 판정하지 않고, 선별 해설(`line_feedback`)이나 `chart_causal_verdict`를 새로 만들지 않는다.**
 - 다만 `lines_today[]`에 `meaning == "end"`(관점 끝 · 철회선 확정 이탈)가 찍힌 활성 시나리오 종목이 있으면, 2번 `thesis_updates`의 스트레스 테스트에서 사실 근거로만 참조해 시나리오 철회·아카이브 여부를 결정한다.
 - 지표 선(`view == "neutral"`)에는 좋다/나쁘다를 고정하지 않고, `facts.indicator_links`와 그날 거시 판단을 함께 참고한다.
+- **지운 시스템 선(`facts.retired_levels`) 사용 금지:** `facts.retired_levels`(SMH `$480`, ES=F `7450`, PWR `$641.08`, PANW `$398.72`/`$421.22` 등)는 근거 없이 만들어진 시스템 기준선이라 삭제했다. `stock_role_judgments`(`role_reason`·`downgrade_trigger`·`upgrade_trigger`), `thesis_updates`, `daily_claim_grading` 어디에서도 이 숫자를 '그어 둔 선'·'지지 박스'·'저항선'이라고 부르거나 새 기준선으로 쓰지 않는다. (예전 PANW 역할 설명에 남아 있던 '지지 박스 하단 $398.72' 같은 문구는 실제 작업대 선이나 50일선/200일선 등 유효한 기준으로 갱신한다.)
 
 ### 4. 매일 주장 채점(`daily_claim_grading`) & 3단계 스트레스 테스트(`ledger_stress_test`)
 - **채점은 판정관이 하지 않는다 (2026-12-12부터).** `scripts/claims_grader.py`가 종가로만 채점한다. 판정관이 적은 `grade`는 숫자로 못 재는 옛 주장(`grade_rule: "manual"`)에만 쓰이고, 나머지는 `evidence`가 `judge_note` 메모로만 남는다.
@@ -51,6 +52,7 @@ model: Gemini 4 Neon
     "claim": "12/18 종가까지 PANW는 사용자 박스 상단($412.00) 위를 지킨다",
     "ticker": "PANW",
     "level": 412.0,
+    "level_source": "ln_mx90x1j6n6r (또는 '2026-12-03 전고점' · '50일선')",
     "direction": "above",
     "grade_rule": "hold_until_expiry",
     "expires": "2026-12-18",
@@ -61,6 +63,7 @@ model: Gemini 4 Neon
   ```
   - `made_at` = 오늘 `facts.market_date`(주장의 기준 종가 날짜). `id`는 `CL_<market_date 숫자>_<번호>`.
   - `ticker`: `facts`·번들 시세가 있는 종목만. `level`: 숫자 하나(달러). 이동평균을 기준으로 쓰면 **오늘 값으로 고정한 숫자**를 적는다(예: 50일선 $58.17 → 58.17).
+  - `level_source`(권장 필수): 기준선이 어디서 왔는지 출처를 적는다 — 작업대 선 아이디 / 날짜가 붙은 전고점·전저점·갭·매물대 / 이동평균 이름. 근거 없는 둥근 숫자(예: 지운 SMH $480)를 막기 위함이며 누락 시 C4 경고(`level_no_source`)가 남는다.
   - `direction`: `above`(위) / `below`(아래).
   - `grade_rule`: `hold_until_expiry`(만기까지 지킨다·머문다 — 만기 종가에서만 적중, 그 전에 반대쪽 종가가 나오면 틀림) / `touch_by_expiry`(만기 전에 닿는다·밀린다 — 종가가 닿는 날 적중) / `close_at_expiry`(만기 종가 하나로 판정).
   - `prob`: 50~95 정수. 실제로 맞을 확률을 정직하게 적는다(Brier 점수로 확률의 정직성도 채점된다).
@@ -99,7 +102,7 @@ model: Gemini 4 Neon
 - `data/weekly/facts_<asof>.json`, `data/weekly/news_<asof>.md`(무료 기관 주간 리포트 원문 + 의도적 반론 사냥), `data/ledger.json`을 읽는다.
 - **주간 최종 스트레스 테스트:** 지난 5거래일 채점·16대 매크로 1주 변화·사용자 차트 박스 주간 이벤트(`whipsaw_defended`/`breakout_up`/`invalidated`)·지난주 자동 채점된 주간 예측 결과를 종합해 활성 시나리오마다 반박 또는 즉시 철회(아카이브 이관)를 결정한다.
 - **신규 SUB 후보 검토:** TradingView 스캐너의 1주/1개월 자금 유입 상위 업종·후보 종목 중 논리가 맞는 흐름을 `SUB` 시나리오 후보로 검토하되 **방향 배타 금지(동일 축 롱/숏 충돌 및 매크로 전제 충돌 절대 차단)**를 엄수한다.
-- **주간 핵심 예측 2~3개(`weekly_predictions`):** Python이 자동 채점할 수 있도록 아래 구조화 필드를 반드시 포함한다:
+- **주간 핵심 예측 2~3개(`weekly_predictions`):** **주간 예측은 만기일 종가 한 번으로 판정할 수 있게 쓴다. '2거래일 연속' 같은 조건은 쓰지 않는다.** Python이 자동 채점할 수 있도록 아래 구조화 필드를 반드시 포함한다:
   - `id`, `claim`(예측 문장), `target_symbol`(티커 또는 16대 매크로 ID), `check`: `{ "type": "price" | "macro", "op": ">=" | "<=" | ">ma200" | "<ma200", "target": 숫자 }`, `deadline`(마감일, 보통 다음 주 금요일, 만기 7~45일), `prob`(50~95), `status`: `"진행 중"`, `actual_value`: `null`, `graded_at`: `null` (하위 호환용 `ticker`, `expires`, `result`, `basis` 병기).
   - **중복 금지 & 조기 오답:** 동일 `target_symbol`·동일 `deadline` 중복 예측은 금지한다. 기존 미만기 예측과 정반대 방향으로 입장을 뒤집으면 기존 예측을 `조기 오답` 처리하도록 명시한다.
 - 규칙·코드·`portfolio.json`·`lines.json` 직접 수정 금지. 개선 아이디어는 `proposals[]`에만 남긴다.

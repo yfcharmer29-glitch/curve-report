@@ -178,18 +178,62 @@ def summarize_weekly_ledger_and_boxes(lines_doc: dict, bars_map: dict) -> dict:
             "invalidation_rule": th.get("invalidation_rule"),
         })
 
-    # 사용자 차트 선·박스·수렴의 이번 주(최근 5거래일) 이벤트 집계 + 전체 chart_line_signals 생성 (line_judge 단일 기준)
+    # 사용자 차트 선·박스·수렴의 이번 주(최근 5거래일) 이벤트 집계 + 전체 chart_line_signals + lines_week (line_judge 단일 기준)
     import line_judge as _lj
     box_events = []
+    lines_week = []
     eval_res = daily_collect.evaluate_lines_with_judge(lines_doc, bars_map)
     chart_line_signals = eval_res["chart_line_signals"]
+    indicator_links = dict(eval_res["indicator_links"] or {})
     sig_by_id = {s.get("line_id"): s for s in chart_line_signals if s.get("line_id")}
+    _GOOD_MEANINGS = {"confirm", "recover", "expand_up", "target_hit", "held"}
+    _BAD_MEANINGS = {"warn", "end", "expand_down", "held_against"}
+
     for ln in lines_doc.get("lines", []):
         tk = ln.get("ticker")
         bars = bars_map.get(tk)
         if not bars or len(bars) < 6:
             continue
         latest_v = sig_by_id.get(ln.get("id")) or _lj.judge(ln, bars)
+        day_states = []
+        raw_week = []
+        for offset in range(4, -1, -1):
+            sub_bars = bars[: len(bars) - offset]
+            if len(sub_bars) < 3:
+                continue
+            j = _lj.judge(ln, sub_bars)
+            raw_week.append((sub_bars[-1]["time"], j))
+            bs = _lj.legacy_box_state(j)
+            if bs:
+                day_states.append({"date": sub_bars[-1]["time"], "state": bs, "status": j.get("state_ko")})
+
+        # 이번 주 상태 변화·역할 전환 선 수집 (lines_week)
+        week_state_seq = [j.get("state") for _, j in raw_week]
+        state_changed = len(set(week_state_seq)) > 1 or any(j.get("event_today") for _, j in raw_week)
+        has_flip = bool(latest_v.get("flip"))
+        if (state_changed or has_flip) and latest_v.get("state") not in ("far", "old", "nodata", "ended"):
+            entry = {
+                "line_id": ln.get("id"),
+                "ticker": tk,
+                "shape": latest_v.get("shape"),
+                "shape_ko": latest_v.get("shape_ko"),
+                "view": latest_v.get("view"),
+                "exit": bool(latest_v.get("exit")),
+                "memo": latest_v.get("memo") or "",
+                "state": latest_v.get("state"),
+                "state_ko": latest_v.get("state_ko"),
+                "since": latest_v.get("since"),
+                "meaning": latest_v.get("meaning"),
+                "meaning_ko": latest_v.get("meaning_ko"),
+                "acting_as": latest_v.get("acting_as"),
+                "flip": latest_v.get("flip"),
+                "volume": latest_v.get("volume"),
+                "week_states": [{"date": d, "state": j.get("state"), "state_ko": j.get("state_ko")} for d, j in raw_week],
+            }
+            lines_week.append(entry)
+            if latest_v.get("view") == "neutral" and tk not in indicator_links:
+                indicator_links[tk] = _lj.co_move(tk, bars_map)
+
         is_key = (
             ln.get("type") in ("zone", "triangle")
             or bool(ln.get("exit"))
@@ -198,18 +242,9 @@ def summarize_weekly_ledger_and_boxes(lines_doc: dict, bars_map: dict) -> dict:
         )
         if not is_key:
             continue
-        day_states = []
-        for offset in range(4, -1, -1):
-            sub_bars = bars[: len(bars) - offset]
-            if len(sub_bars) < 3:
-                continue
-            j = _lj.judge(ln, sub_bars)
-            bs = _lj.legacy_box_state(j)
-            if bs:
-                day_states.append({"date": sub_bars[-1]["time"], "state": bs, "status": j.get("state_ko")})
-        had_whipsaw = any(d["state"] == "WHIPSAW_RECOVERED" for d in day_states)
-        had_breakout = any(d["state"] == "BREAKOUT_UP" for d in day_states)
-        had_inval = any(d["state"] in ("INVALIDATED", "BREAKDOWN") for d in day_states)
+        had_whipsaw = any(j.get("state") == "fakeout" for _, j in raw_week)
+        had_breakout = any(j.get("meaning") in _GOOD_MEANINGS for _, j in raw_week)
+        had_inval = any(j.get("meaning") in _BAD_MEANINGS for _, j in raw_week)
         box_events.append({
             "line_id": ln.get("id"),
             "ticker": tk,
@@ -241,7 +276,8 @@ def summarize_weekly_ledger_and_boxes(lines_doc: dict, bars_map: dict) -> dict:
         "chart_line_signals": chart_line_signals,
         "line_group_problems": eval_res["line_group_problems"],
         "lines_today": eval_res["lines_today"],
-        "indicator_links": eval_res["indicator_links"],
+        "lines_week": lines_week,
+        "indicator_links": indicator_links,
     }
 
 
@@ -1053,6 +1089,10 @@ def main():
         "indices": indices_weekly,
         "ledger_review": ledger_weekly,
         "chart_line_signals": ledger_weekly.get("chart_line_signals", []),
+        "lines_today": ledger_weekly.get("lines_today", []),
+        "lines_week": ledger_weekly.get("lines_week", []),
+        "indicator_links": ledger_weekly.get("indicator_links", {}),
+        "retired_levels": daily_collect.RETIRED_LEVELS,
         "track_d_candidates": scanner_data.get("track_d_candidates") or [],
         "ipo_metrics": weekly_ipo_metrics,
         "money_flow_scanner": scanner_data,

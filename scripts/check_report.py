@@ -218,6 +218,7 @@ RETIRED_LINE_WORDS = ("확인선", "관문", "박스", "선")
 DISTANCE_RECITAL_RE = re.compile(r"(?:추세선|저항선|지지선|철회선|넥라인|상단선|하단선|라인|선)[^.!?。\n]{0,24}[+-]\s?\d+(?:\.\d+)?%")
 NUM_TOKEN_RE = re.compile(r"(?<!\[)\b\d+(?:,\d{3})*(?:\.\d+)?%?(?!\])")
 INDICATOR_TICKERS_C4 = {"US02Y", "US10Y", "US30Y", "US03MY", "WTICOUSD", "BCOUSD", "XAUUSD", "XCUUSD", "HYG/IEF", "HYG", "IEF", "DXY", "VIX", "BTCUSDT"}
+GRADE_RECITAL_RE = re.compile(r"맞았어요|적중했어요|틀렸어요|오답이에요|고쳤어요|바로잡아요|정정해요|\d+\s*건\s*중\s*\d+\s*건|적중률")
 
 
 def _word_re(w):
@@ -279,6 +280,11 @@ def check_c4(narr, terms, facts=None):
         if dm:
             warns.append({"check": "C4", "kind": "distance_recital", "field": field, "sentence": s,
                           "reason": f"선 거리 낭독('{dm.group(0)}') → 거리%는 칩에 맡기고 시장 뜻만 써요"})
+        if field != "closing.prediction_note":
+            gm = GRADE_RECITAL_RE.search(s)
+            if gm:
+                warns.append({"check": "C4", "kind": "grade_recital", "field": field, "sentence": s,
+                              "reason": f"채점 낭독('{gm.group(0)}') → 결과는 표·칩에 맡기고, 판단이 바뀔 때만 '왜'로 해석해요"})
     # ⑥ 주장 사슬 모양 (주장 한두 문장 → 자료 → 그림이 보여 주는 것)
     blocks = narr.get("story_blocks") or []
     sent_n = lambda t: len([x for x in SENT_SPLIT.split(str(t or "")) if x.strip()])
@@ -328,7 +334,7 @@ def check_c4(narr, terms, facts=None):
         pre = next((p for p in terms.get("style_delta_prefixes") or [] if head.startswith(p)), None)
         if pre:
             warns.append({"check": "C4", "kind": "delta", "field": f"thesis.changed_from_yesterday.items[{i}]", "sentence": str(it),
-                          "reason": f"머리말 '{pre}' → '어제 ~라고 봤어요. 오늘 ~. 그래서 ~.'로 (틀린 것만 '틀렸어요.'로 시작)"})
+                          "reason": f"머리말 '{pre}' → 무엇을 예상했는지·시장이 어떻게 갔는지·왜·지금 판단 순의 해석으로 써요"})
     # ⑦ 그어 둔 선이 오늘 말한 것 (lines_today) — C4 line_numbers / fixed_valence + C5 구조 경고
     n_lt = narr.get("lines_today")
     f_lt = (facts or {}).get("lines_today")
@@ -369,6 +375,14 @@ def check_c4(narr, terms, facts=None):
             if n_sig != f_sig:
                 warns.append({"check": "C5", "kind": "lines_today_mismatch", "field": "lines_today", "sentence": "",
                               "reason": f"narr.lines_today({n_sig})가 facts.lines_today({f_sig})와 종목·아이디 순서가 달라요"})
+    # ⑧ 새 주장의 기준선 출처(level_source) 누락 경고 (발행 차단 안 함)
+    neon_path = os.path.join(DATA_DIR, "neon_judge.json")
+    neon_doc = load_json(neon_path, {}) if facts is not None else {}
+    for c in (neon_doc.get("daily_claim_grading") or []):
+        if isinstance(c, dict) and c.get("level") is not None and not (c.get("level_source") or c.get("line_id")):
+            warns.append({"check": "C4", "kind": "level_no_source", "field": f"daily_claim_grading[{c.get('id') or ''}]",
+                          "sentence": str(c.get("claim") or "")[:140],
+                          "reason": f"{c.get('ticker')} 기준선({c.get('level')})의 출처(level_source)가 없어요 → 작업대 선 ID · 날짜 붙은 전고점/전저점/매물대 · 이동평균 이름을 적어요"})
     return warns
 
 
@@ -389,7 +403,7 @@ def style_summary(warns):
     names = {"machine": "도구 이름", "reader": "'사용자' 호칭", "ledger_verb": "장부 동사", "status_quote": "상태 이름 인용", "yardstick": "잣대 없는 금액", "delta": "어제 칸",
              "long_para": "긴 문단", "caption": "설명 캡션", "visual_gap": "자료 없는 문단 줄", "claim": "주장 블록 없음", "quarterly_line": "분기 끝 채점 줄",
              "retired_level": "지운 시스템 선", "line_numbers": "선 숫자 과다", "distance_recital": "거리 낭독", "fixed_valence": "지표 호재/악재 고정",
-             "lines_today_mismatch": "C5 lines_today 불일치"}
+             "lines_today_mismatch": "C5 lines_today 불일치", "grade_recital": "채점 낭독", "level_no_source": "기준선 출처 없음"}
     parts = []
     for k, v in by.items():
         if k == "distance_recital" and v <= 3:

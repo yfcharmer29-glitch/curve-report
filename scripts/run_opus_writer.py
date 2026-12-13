@@ -141,9 +141,16 @@ def validate_report_json(obj: dict, mode: str):
         preds = obj.get("weekly_predictions")
         if not isinstance(preds, list) or len(preds) < 1:
             raise ValueError("주간 리포트에 weekly_predictions가 누락되었습니다.")
-        for p in preds:
+        for idx, p in enumerate(preds):
             if not isinstance(p, dict) or not (p.get("target_symbol") or p.get("ticker")) or not p.get("claim"):
                 raise ValueError("weekly_predictions 항목에 target_symbol(또는 ticker)과 claim이 필요합니다.")
+            chk = p.get("check")
+            if not isinstance(chk, dict) or not chk.get("type") or not chk.get("op") or "target" not in chk:
+                raise ValueError(f"weekly_predictions[{idx}]에 자동 채점 칸 check(type·op·target)가 필요합니다.")
+            if chk.get("op") in (">=", "<=") and chk.get("target") is None:
+                raise ValueError(f"weekly_predictions[{idx}].check.target 숫자가 비어 있습니다.")
+            if not p.get("deadline"):
+                raise ValueError(f"weekly_predictions[{idx}]에 마감일(deadline)이 필요합니다.")
 
 
 def strip_h2_section(text: str, heading_prefix: str) -> str:
@@ -244,10 +251,10 @@ def build_prompt(mode: str, context_path: str) -> str:
         "이번 주 주간 Curve Report 본문(`data/weekly/<asof>.json` 스키마)을 1턴에 완성하세요. "
         "반드시 `asof`, `week_label`, `thesis`(`headline` [40자 이내 1문장, 대시—·숫자 나열 금지], `headline_bullets` [정확히 3개, 각 45자 이내 주간 핵심 수치 불릿], `summary`, `score_summary`, `narrative_pivot`), "
         "`story_blocks`(**`chart_grid` 절대 금지, 모든 차트는 전체 폭 `chart_single` 단독 순차 소환**: "
-        "01장 한 주 결산·지난주 주간 예측 자동 채점(`graded_weekly_predictions`) 및 논리 채점 → "
+        "01장 한 주 결산(채점 표는 Python이 만들고 글은 '이번 주 시장이 우리 판단에 던진 질문' 1~2개를 해석으로 작성) → "
         "02장 초반 `NQ=F`·`ES=F` 각각 전체 폭 `chart_single` + 월~금 5거래일 휩쏘에서 금요일 종가로 귀결된 주간 국면 서술·자금 이동 지도·기관 리포트 원문·의도적 반론 사냥 및 반박 → "
         "03장 다음 주 전략 지도·일정표·스캐너 주목 종목별 전체 폭 `chart_single` + `stock_metrics` + `[차트 작업대]` 작도 기준선(지지·방어 박스 / 돌파 확인선 / 논리 철회선) 구체적 숫자 필수 제시), "
-        "`weekly_predictions`(2~3개, 구조화 필드 `id`/`claim`/`target_symbol`/`ticker`/`check:{type,op,target}`/`deadline`/`expires`/`prob`/`status`/`result`/`actual_value`/`graded_at`/`basis` 포함, 동일 종목·만기 중복 금지), `proposals`, `citations` 키를 정확히 갖추세요."
+        "`weekly_predictions`(2~3개, 만기일 종가 한 번으로 판정할 수 있게 작성·'2거래일 연속' 금지, 구조화 필드 `id`/`claim`/`target_symbol`/`ticker`/`check:{type,op,target}`/`deadline`/`expires`/`prob`/`status`/`result`/`actual_value`/`graded_at`/`basis` 필수, 동일 종목·만기 중복 금지), `proposals`, `citations` 키를 정확히 갖추세요."
     )
 
     return f"""당신은 Curve Report의 단독 수석 집필가(Opus)입니다.
@@ -262,8 +269,8 @@ def build_prompt(mode: str, context_path: str) -> str:
 - 쉬운 한국어 `"~요"`체, 한 문장에 숫자 최대 2개, 매수/매도 지시 금지, PER 평가 금지, 레드팀 경고에는 반드시 `invalidation_rule` 포함, 채점 20건 미만 `(표본 부족 · 참고용)` 병기, 이모지 금지.
 - 문장 원칙(집필 지침 '문장 원칙'): 주어는 시장·돈·종목이에요. Python·판정관·장부·신호판·판독기·영문 상태 코드·내부 키(MAIN/SUB 등)를 주어나 근거로 쓰지 말고, "~로 둬요/적어요/판정됐어요" 같은 장부 동사 대신 판단으로 끝내세요. 숫자는 잣대(평소 대비 `vt_x30`·비중 `vt_share_pct`·기간 위치·SPY 대비)와 함께 쓰세요. 상태 이름(유지·강화·국면 배지)은 칩이 보여 주니 글은 이야기를 쓰세요. 독자를 '사용자'라고 부르지 마세요.
 - 주장 사슬(집필 지침 '주장 사슬'): 장 첫머리는 `claim` 1~2문장, 주장마다 그 자리에서 증거 자료 하나, 자료 `caption`은 '그림이 보여 주는 주장' 1~2문장(선 목록·'Figure' 설명 금지), 문단은 4문장 안팎, 숫자가 많으면 문단 대신 자료로.
-- `changed_from_yesterday`: `label`은 "어제 한 말, 오늘 시장의 답", `items` 최대 3개(틀린 것은 맨 위 "틀렸어요."로 시작, 맞힌 주장 나열·머리말 금지), 자료 정정은 `housekeeping` 배열로.
-- `lines_today` (그어 둔 선을 쓰는 법): 독자는 가격과 거리를 칩과 차트로 이미 봅니다. 항목당 2~3문장, 숫자는 잣대와 함께 1개까지(선 가격·거리% 금지), 상태 이름·영문 코드·'기계 판정'·'사용자' 금지. 역할 전환·수렴→발산·거래량 주의는 사람 말 이야기로 쓰고, 지표 선은 `indicator_links`와 거시 판단을 함께 써서 호재/악재를 고정하지 마세요. `retired_levels`에 적힌 지운 시스템 기준선을 '그어 둔 선'처럼 쓰지 마세요.
+- `changed_from_yesterday`: `label`은 "어제 한 말, 오늘 시장의 답", `items` 최대 3개(판단이 바뀌었거나 굳어진 것만 해석 모양으로 쓰고, 해당 항목이 없으면 빈 배열 `[]`). "맞았어요·적중했어요·틀렸어요·오답이에요·고쳤어요·바로잡아요·정정해요" 및 "N건 중 M건·적중률" 낭독 금지. 자료 정정은 `housekeeping` 배열로만, `closing.prediction_note`는 Python이 자동 채우므로 글쓴이가 적지 마세요.
+- `lines_today` (그어 둔 선을 쓰는 법): 독자는 가격과 거리를 칩과 차트로 이미 봅니다. 항목당 2~3문장, 숫자는 잣대와 함께 1개까지(선 가격·거리% 금지), 상태 이름·영문 코드·'기계 판정'·'사용자' 금지. 선 이름은 칩에 적힌 모양 그대로 쓰세요(매물대를 추세선이라 부르지 마세요). 역할 전환·수렴→발산·거래량 주의는 사람 말 이야기로 쓰고, 지표 선은 `indicator_links`와 거시 판단을 함께 써서 호재/악재를 고정하지 마세요. `retired_levels`에 적힌 지운 시스템 기준선을 '그어 둔 선'처럼 쓰지 마세요.
 
 ================ [01. 헌법 (docs/01_constitution.md)] ================
 {constitution}

@@ -77,6 +77,15 @@ UNIVERSE_YF_MAP = {
 }
 SKIP_DIRECT_YF = {"HYG/IEF", "US02Y"}
 MAX_LINE_ONLY_TICKERS = 30
+RETIRED_LEVELS = {
+    "levels": [
+        {"ticker": "SMH", "level": 480},
+        {"ticker": "ES=F", "level": 7450},
+        {"ticker": "PWR", "level": 641.08},
+        {"ticker": "PANW", "level": [398.72, 421.22]},
+    ],
+    "note": "근거 없이 만들어진 시스템 기준선이라 지웠어요. 이 숫자를 '그어 둔 선'이라고 부르지 말고, 종목 역할 설명(downgrade_trigger·role_reason)·시나리오·새 주장에 쓰지 않아요. 이미 낸 주장은 만기까지 채점만 해요.",
+}
 SECTOR_REFERENCE_ETFS = {
     "XLE": "에너지 ETF (XLE)",
     "XLF": "금융 ETF (XLF)",
@@ -2027,6 +2036,7 @@ def main():
     facts["line_group_problems"] = line_group_problems
     facts["lines_today"] = lines_today
     facts["indicator_links"] = indicator_links
+    facts["retired_levels"] = RETIRED_LEVELS
     facts["futures_line_hits"] = futures_hits
     facts["track_d_candidates"] = track_d_candidates
     facts["ipo_metrics"] = ipo_metrics

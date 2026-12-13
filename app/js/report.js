@@ -1766,7 +1766,11 @@
           <div class="tb-badges">
             ${U.toneChip(exChk.passed ? '방향 배타 통과' : '방향 충돌 감지', exChk.passed ? 'up' : 'down')}
             ${U.toneChip(scChk.passed ? '업종 일치 통과' : '억지 라벨링 경고', scChk.passed ? 'up' : 'down')}
-            <span class="chip tnum">채점 ${sc.graded}건 · 방어포함 적중률 ${sc.hit_rate_pct === null ? '-' : sc.hit_rate_pct + '%'}${sc.small_sample ? ' (표본 부족 · 참고용)' : ''}</span>
+            <span class="chip tnum">${(sc.total || 0) === 0 && (sc.graded || 0) === 0
+              ? '12/15부터 새로 세요'
+              : (sc.graded === 0
+                ? `12/15부터 낸 예측 ${sc.total || 0}건 · 첫 채점은 만기 뒤`
+                : `채점 ${sc.graded}건 · 방어포함 적중률 ${sc.hit_rate_pct === null ? '-' : sc.hit_rate_pct + '%'}${sc.small_sample ? ' (표본 부족 · 참고용)' : ''}`)}</span>
           </div>
         </div>
         <div class="tb-list">
@@ -2164,7 +2168,16 @@
           </div>
           <div class="closing-item">
             <div class="closing-label">예측 및 채점 현황</div>
-            <p class="muted">${richText(CL.prediction_note || '', lines)}</p>
+            <p class="muted">${(() => {
+              const scNow = ledgerData?.scorecard || {};
+              if (!isLegacyArchive && (scNow.total || 0) === 0 && (scNow.graded || 0) === 0) {
+                return '12/15부터 새로 세요 · 낸 예측 0건 · 첫 채점은 만기 뒤';
+              }
+              if (!isLegacyArchive && (scNow.graded || 0) === 0 && (scNow.total || 0) > 0) {
+                return `12/15부터 낸 예측 ${scNow.total}건 · 첫 채점은 만기 뒤`;
+              }
+              return richText(CL.prediction_note || scNow.label || '12/15부터 새로 세요', lines);
+            })()}</p>
           </div>
         </div>
       </section>`;
@@ -2193,11 +2206,13 @@
         <details class="fold"><summary>닮은 과거 국면 (20거래일 이상 기준)</summary>
           ${NE.similar_regimes.map(r => `<div class="face"><b>${esc(r.period)}</b> <span class="chip tnum">${r.days}거래일</span><p>${esc(r.text)}</p></div>`).join('')}
         </details>
-        <details class="fold"><summary>예측 채점표 — 적중률 ${rateText} ${pr.smallSample ? '(표본 부족 · 참고용)' : ''}</summary>
-          <p class="muted small">채점 완료 ${pr.graded}건 중 ${pr.hit}건 적중이에요${pr.whipsaw ? `(휩쏘 방어 ${pr.whipsaw}건 포함)` : ''}.${pr.brier != null ? ` Brier ${pr.brier.toFixed(2)}(0에 가까울수록 확률이 정직해요).` : ''} 채점은 종가로만 기계가 해요.${pr.smallSample ? ' 20건이 쌓이기 전까지는 참고용으로만 봐요.' : ''}</p>
+        <details class="fold"><summary>예측 채점표 — ${pr.list.length === 0 ? '12/15부터 새로 세요' : `적중률 ${rateText} ${pr.smallSample ? '(표본 부족 · 참고용)' : ''}`}</summary>
+          ${pr.list.length === 0
+            ? '<p class="muted small">12/15부터 새로 세요.</p>'
+            : `<p class="muted small">채점 완료 ${pr.graded}건 중 ${pr.hit}건 적중이에요${pr.whipsaw ? `(휩쏘 방어 ${pr.whipsaw}건 포함)` : ''}.${pr.brier != null ? ` Brier ${pr.brier.toFixed(2)}(0에 가까울수록 확률이 정직해요).` : ''} 채점은 종가로만 기계가 해요.${pr.smallSample ? ' 20건이 쌓이기 전까지는 참고용으로만 봐요.' : ''}</p>
           <div class="table-scroll"><table class="simple"><thead><tr><th>종목</th><th>예측</th><th>확률</th><th>만기</th><th>결과</th></tr></thead><tbody>
           ${pr.list.map(p => `<tr${p.scored ? '' : ' class="muted"'}><td><b>${esc(p.ticker)}</b></td><td>${esc(p.claim)}${p.ruleText ? ` <small class="muted">(${esc(p.ruleText)})</small>` : ''}${p.memo ? `<br><small class="muted">${esc(p.memo)}</small>` : ''}</td><td class="tnum">${p.prob != null ? p.prob + '%' : '-'}</td><td class="tnum">${p.expires}</td><td><span class="res ${/적중|휩쏘/.test(p.result) ? 'up' : /오답|틀림/.test(p.result) ? 'down' : ''}">${p.result}</span>${p.live ? `<br><small class="muted">${p.live}</small>` : ''}</td></tr>`).join('')}
-          </tbody></table></div>
+          </tbody></table></div>`}
         </details>
         ${buildAuditAccordionHtml(A)}
       </section>`;
@@ -2405,11 +2420,14 @@
     const wPreds = W.weekly_predictions || [];
     const wpRateTxt = wpSc.hit_rate_pct === null || wpSc.hit_rate_pct === undefined ? '-' : `${wpSc.hit_rate_pct}%`;
 
+    const isEmptyWeeklyLedger = allLedgerWpreds.length === 0 && gradedWpreds.length === 0;
     const gradedPredHtml = `
       <div class="wpred-block">
         <div class="wpred-subhd">
           <span>지난주 예측 채점 결과</span>
-          <span class="chip tnum">누적 적중률 ${wpRateTxt} (${wpSc.hit || 0}/${wpSc.graded || 0}건${wpSc.early_miss ? ` · 조기오답 ${wpSc.early_miss}` : ''})${wpSc.small_sample !== false ? ' · 표본 부족(참고용)' : ''}</span>
+          <span class="chip tnum">${isEmptyWeeklyLedger
+            ? '12/15부터 새로 세요'
+            : `누적 적중률 ${wpRateTxt} (${wpSc.hit || 0}/${wpSc.graded || 0}건${wpSc.early_miss ? ` · 조기오답 ${wpSc.early_miss}` : ''})${wpSc.small_sample !== false ? ' · 표본 부족(참고용)' : ''}`}</span>
         </div>
         ${gradedWpreds.length ? `
           <div class="table-scroll">
@@ -2433,7 +2451,7 @@
                 }).join('')}
               </tbody>
             </table>
-          </div>` : `<p class="muted small" style="margin:6px 0 0">아직 마감일이 지난 자동 채점 완료 주간 예측이 없어요. 다음 주 금요일 종가 기준으로 자동 채점돼 여기 누적돼요.</p>`}
+          </div>` : `<p class="muted small" style="margin:6px 0 0">${isEmptyWeeklyLedger ? '12/15부터 새로 세요.' : '아직 마감일이 지난 자동 채점 완료 주간 예측이 없어요. 다음 주 금요일 종가 기준으로 자동 채점돼 여기 누적돼요.'}</p>`}
       </div>`;
 
     const nextPredHtml = wPreds.length ? `
@@ -2464,13 +2482,13 @@
         </div>
       </div>` : '';
 
-    const predHtml = (gradedWpreds.length || wPreds.length) ? `
+    const predHtml = `
       <section class="chapter">
         <div class="ch-kicker">WEEKLY PREDICTIONS &amp; SCORECARD</div>
         <h2>주간 예측 채점 및 다음 주 핵심 예측</h2>
         ${gradedPredHtml}
         ${nextPredHtml}
-      </section>` : '';
+      </section>`;
 
     const watchHtml = `
       <section class="chapter">

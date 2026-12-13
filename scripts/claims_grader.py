@@ -279,7 +279,7 @@ def ingest_and_grade(claims, incoming, price_map, market_date, lines_doc, made_d
                     if raw.get(k) is not None:
                         cur[k] = raw[k]
             continue
-        c = {k: raw.get(k) for k in ("id", "thesis_id", "made_at", "claim", "ticker", "level", "direction", "expires", "prob", "grade_rule", "line_id")}
+        c = {k: raw.get(k) for k in ("id", "thesis_id", "made_at", "claim", "ticker", "level", "level_source", "direction", "expires", "prob", "grade_rule", "line_id")}
         c["made_at"] = c.get("made_at") or made_default or market_date
         why = validate_new(c, price_map, market_date, set(by_id))
         z = easy_z(c, price_map) if why is None else None
@@ -345,11 +345,17 @@ def compute_scorecard(claims):
     with_p = [c for c in graded if isinstance(c.get("prob"), (int, float))]
     brier = round(sum((c["prob"] / 100.0 - (1.0 if c["grade"] in (HIT, WHIP) else 0.0)) ** 2 for c in with_p) / len(with_p), 3) if with_p else None
     small = n < 20
-    label = (f"적중률 {rate:.0f}% ({n}건 중 {hit + whip}건" + (f" · 휩쏘 포함 {whip}건" if whip else "") + ")" if n else "채점 완료 0건")
-    if brier is not None:
-        label += f" · Brier {brier:.2f}(확률 있는 {len(with_p)}건)"
-    if small:
-        label += " · 표본 부족 · 참고용"
+    total_cnt = len(claims or [])
+    if total_cnt == 0:
+        label = "12/15부터 새로 세요"
+    elif n == 0:
+        label = f"12/15부터 낸 예측 {total_cnt}건 · 첫 채점은 만기 뒤"
+    else:
+        label = f"적중률 {rate:.0f}% ({n}건 중 {hit + whip}건" + (f" · 휩쏘 포함 {whip}건" if whip else "") + ")"
+        if brier is not None:
+            label += f" · Brier {brier:.2f}(확률 있는 {len(with_p)}건)"
+        if small:
+            label += " · 표본 부족 · 참고용"
     return {
         "total": len(claims or []),
         "graded": n,
