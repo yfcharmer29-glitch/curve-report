@@ -1,7 +1,7 @@
 {
   "mode": "quarterly",
   "asof": "2026-12-11",
-  "updated_at": "2026-12-14T04:32:59",
+  "updated_at": "2026-12-14T04:42:16",
   "stages": [
     {
       "stage": "D2",
@@ -1024,6 +1024,76 @@
       "searches": 0,
       "recorded": true,
       "timestamp": "2026-12-14T04:32:59"
+    },
+    {
+      "stage": "fix6_E3_F4_fix6_patch",
+      "model": "Opus",
+      "raw_model": "opus",
+      "fix_round": 6,
+      "sessions": 1,
+      "input": 2,
+      "output": 451,
+      "cache_read": 2516,
+      "cache_write": 2110,
+      "searches": 0,
+      "recorded": true,
+      "timestamp": "2026-12-14T04:40:12"
+    },
+    {
+      "stage": "fix6_F2_dissect_FTNT",
+      "model": "Opus",
+      "raw_model": "opus",
+      "fix_round": 6,
+      "sessions": 1,
+      "input": 2,
+      "output": 4742,
+      "cache_read": 2516,
+      "cache_write": 6661,
+      "searches": 0,
+      "recorded": true,
+      "timestamp": "2026-12-14T04:40:12"
+    },
+    {
+      "stage": "fix6_F2_calendar",
+      "model": "Opus",
+      "raw_model": "opus",
+      "fix_round": 6,
+      "sessions": 1,
+      "input": 2,
+      "output": 5067,
+      "cache_read": 2516,
+      "cache_write": 7186,
+      "searches": 0,
+      "recorded": true,
+      "timestamp": "2026-12-14T04:40:12"
+    },
+    {
+      "stage": "fix6_F2_dissect_PANW",
+      "model": "Opus",
+      "raw_model": "opus",
+      "fix_round": 6,
+      "sessions": 1,
+      "input": 2,
+      "output": 5597,
+      "cache_read": 2516,
+      "cache_write": 7706,
+      "searches": 0,
+      "recorded": true,
+      "timestamp": "2026-12-14T04:40:12"
+    },
+    {
+      "stage": "F3_targeted",
+      "model": "Opus",
+      "raw_model": "opus",
+      "fix_round": 6,
+      "sessions": 1,
+      "input": 2,
+      "output": 17082,
+      "cache_read": 15539,
+      "cache_write": 33351,
+      "searches": 0,
+      "recorded": true,
+      "timestamp": "2026-12-14T04:42:16"
     }
   ],
   "fix_rounds": [
@@ -1098,6 +1168,18 @@
       "unrecorded_sessions": 0,
       "round": 5,
       "label": "고침 5회차(fix5)"
+    },
+    {
+      "sessions": 5,
+      "input": 10,
+      "output": 32939,
+      "cache_read": 25603,
+      "cache_write": 57014,
+      "total_tokens": 115566,
+      "searches": 0,
+      "unrecorded_sessions": 0,
+      "round": 6,
+      "label": "고침 6회차(fix6)"
     }
   ],
   "incomplete_stages": [
@@ -1108,21 +1190,21 @@
     "fix4_g2_g5_search(fix4)"
   ],
   "totals": {
-    "sessions": 73,
+    "sessions": 78,
     "searches": 113,
-    "input": 136,
-    "output": 1206094,
-    "cache_read": 905538,
-    "cache_write": 4826052,
-    "total_tokens": 6937820,
+    "input": 146,
+    "output": 1239033,
+    "cache_read": 931141,
+    "cache_write": 4883066,
+    "total_tokens": 7053386,
     "by_model": {
       "Opus": {
-        "sessions": 68,
-        "input": 136,
-        "output": 1206094,
-        "cache_read": 905538,
-        "cache_write": 4826052,
-        "total_tokens": 6937820
+        "sessions": 73,
+        "input": 146,
+        "output": 1239033,
+        "cache_read": 931141,
+        "cache_write": 4883066,
+        "total_tokens": 7053386
       },
       "Gemini": {
         "sessions": 5,
@@ -1137,10 +1219,10 @@
   },
   "summary": {
     "searches": 113,
-    "total_tokens": 6937820,
-    "cache_read": 905538,
+    "total_tokens": 7053386,
+    "cache_read": 931141,
     "by_model": {
-      "Opus": 6937820
+      "Opus": 7053386
     },
     "has_incomplete": true,
     "incomplete_stages": [
@@ -1150,7 +1232,7 @@
       "fix3_4q_guidance_search(fix3)",
       "fix4_g2_g5_search(fix4)"
     ],
-    "display_line": "이번 호를 쓰는 데 검색 113번 · 토큰 약 694만 (Opus 694만 / 캐시 읽기 91만 포함) · 일부 단계 기록 없음"
+    "display_line": "이번 호를 쓰는 데 검색 113번 · 토큰 약 705만 (Opus 705만 / 캐시 읽기 93만 포함) · 일부 단계 기록 없음"
   },
   "fix3_targeted_summary": {
     "description": "운행 3 표적 고침(fix3) 단독 사용량 (B줄 병렬 6세션 + 4Q 가이던스 검색 + F3_targeted + F4_targeted + G)",
@@ -1428,6 +1510,63 @@
         "cache_read": 15539,
         "cache_write": 112506,
         "total_tokens": 131898
+      }
+    ]
+  },
+  "fix6_targeted_summary": {
+    "description": "운행 3 최종 문장 정리(fix6, G1~G5 · 감사 미실행) 단독 사용량 (병렬 4저자 세션 + F3_targeted + F5)",
+    "sessions": 5,
+    "searches": 0,
+    "input": 10,
+    "output": 32939,
+    "cache_read": 25603,
+    "cache_write": 57014,
+    "total_tokens": 115566,
+    "stages": [
+      {
+        "stage": "fix6_E3_F4_fix6_patch",
+        "model": "Opus",
+        "input": 2,
+        "output": 451,
+        "cache_read": 2516,
+        "cache_write": 2110,
+        "total_tokens": 5079
+      },
+      {
+        "stage": "fix6_F2_dissect_FTNT",
+        "model": "Opus",
+        "input": 2,
+        "output": 4742,
+        "cache_read": 2516,
+        "cache_write": 6661,
+        "total_tokens": 13921
+      },
+      {
+        "stage": "fix6_F2_calendar",
+        "model": "Opus",
+        "input": 2,
+        "output": 5067,
+        "cache_read": 2516,
+        "cache_write": 7186,
+        "total_tokens": 14771
+      },
+      {
+        "stage": "fix6_F2_dissect_PANW",
+        "model": "Opus",
+        "input": 2,
+        "output": 5597,
+        "cache_read": 2516,
+        "cache_write": 7706,
+        "total_tokens": 15821
+      },
+      {
+        "stage": "F3_targeted",
+        "model": "Opus",
+        "input": 2,
+        "output": 17082,
+        "cache_read": 15539,
+        "cache_write": 33351,
+        "total_tokens": 65974
       }
     ]
   }

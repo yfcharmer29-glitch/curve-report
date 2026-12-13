@@ -1,0 +1,35 @@
+{
+  "generated_at": "2026-12-14T04:39:52",
+  "phase": "fix6_parallel_authors",
+  "sessions": {
+    "E3_F4_fix6_patch": {
+      "input": 2,
+      "output": 451,
+      "cache_read": 2516,
+      "cache_write": 2110,
+      "duration_sec": 5.6
+    },
+    "F2_dissect_FTNT": {
+      "input": 2,
+      "output": 4742,
+      "cache_read": 2516,
+      "cache_write": 6661,
+      "duration_sec": 32.1
+    },
+    "F2_calendar": {
+      "input": 2,
+      "output": 5067,
+      "cache_read": 2516,
+      "cache_write": 7186,
+      "duration_sec": 34.4
+    },
+    "F2_dissect_PANW": {
+      "input": 2,
+      "output": 5597,
+      "cache_read": 2516,
+      "cache_write": 7706,
+      "duration_sec": 37.4
+    }
+  },
+  "errors": {}
+}
