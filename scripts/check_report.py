@@ -388,12 +388,79 @@ def check_c4(narr, terms, facts=None):
 
 def run_style(narr, terms, facts=None):
     seen, uniq = set(), []
-    for x in check_c4(narr, terms, facts=facts):
+    for x in check_c4(narr, terms, facts=facts) + check_drivers(narr, facts):
         k = (x["kind"], x["field"], x["sentence"])
         if k not in seen:
             seen.add(k)
             uniq.append(x)
     return uniq
+
+
+DRIVER_MARKS = ("●", "◐", "○", "①", "②", "③", "④", "⑤")
+DRIVER_STATUS_WORDS = ("버팀", "흔들림", "꺾임")
+DRIVER_DATE_RE = re.compile(r"\d{1,2}/\d{1,2}")
+DRIVER_NUM_RE = re.compile(r"\d[\d,]*(?:\.\d+)?")
+
+
+def check_drivers(narr, facts):
+    """동인 지도 검사(2026-12-14 · 경고만 · 발행 차단 안 함)
+    driver_noise: 후보가 없는 날 동인 문단 / driver_listing: 다리 이름·기호로 시작하거나 숫자 4개 초과
+    pullback_no_falsifier: '눌림' 판독에 틀렸다고 볼 조건 없음 / driver_place: 01장 밖에 놓임"""
+    warns = []
+    dtd = (facts or {}).get("drivers_today")
+    if not isinstance(dtd, dict) or dtd.get("error"):
+        return warns
+    cand_ids = {c.get("id") for c in dtd.get("candidates") or []}
+    legs = dtd.get("status") or {}
+    leg_names = [v.get("name") for v in legs.values() if v.get("name")] + [f"{v.get('short')} 다리" for v in legs.values() if v.get("short")]
+    blocks = narr.get("story_blocks") or []
+    ch2 = next((i for i, b in enumerate(blocks) if b.get("type") == "heading" and str(b.get("kicker") or "").strip() in ("02", "2")), None)
+    for i, b in enumerate(blocks):
+        if b.get("type") != "paragraph":
+            continue
+        ref = b.get("driver_ref")
+        text = str(b.get("text") or "")
+        field = f"story_blocks[{i}]"
+        if not ref:
+            if "근거가 살아 있는 눌림" in text and not str(b.get("falsifier") or "").strip():
+                warns.append({"check": "C4", "kind": "pullback_no_falsifier", "field": field, "sentence": text[:160],
+                              "reason": "'근거가 살아 있는 눌림' 판독에 틀렸다고 볼 조건(falsifier: 가격 자리 + 다음 다리 확인일)이 없어요"})
+            continue
+        if not cand_ids:
+            warns.append({"check": "C4", "kind": "driver_noise", "field": field, "sentence": text[:160],
+                          "reason": "오늘은 동인 이야기 후보가 없는데 동인 문단이 있어요 → 바뀔 때만 써요(변화 없음 문장도 금지)"})
+        elif ref not in cand_ids:
+            warns.append({"check": "C4", "kind": "driver_noise", "field": field, "sentence": text[:160],
+                          "reason": f"driver_ref '{ref}'가 오늘 후보({', '.join(sorted(x for x in cand_ids if x))})에 없어요"})
+        head = text.lstrip(" \"'“‘[(")
+        starts_bad = head.startswith(DRIVER_MARKS) or any(head.startswith(w) for w in DRIVER_STATUS_WORDS) or any(n and head.startswith(n) for n in leg_names) or "다리" in head[:6]
+        nums = DRIVER_NUM_RE.findall(DRIVER_DATE_RE.sub(" ", text))
+        if starts_bad or len(nums) > 4:
+            why = []
+            if starts_bad:
+                why.append("다리 이름·상태·기호로 시작해요 → 무슨 일이 있었는지로 시작해요")
+            if len(nums) > 4:
+                why.append(f"숫자가 {len(nums)}개예요(4개 이하)")
+            warns.append({"check": "C4", "kind": "driver_listing", "field": field, "sentence": text[:160], "reason": " · ".join(why)})
+        if (str(ref).startswith("PULLBACK_") or "눌림" in text) and not str(b.get("falsifier") or "").strip():
+            warns.append({"check": "C4", "kind": "pullback_no_falsifier", "field": field, "sentence": text[:160],
+                          "reason": "하락 판독 문단에 틀렸다고 볼 조건(falsifier: 근거 있는 가격 자리 + 다음 다리 확인일)이 없어요"})
+        if ch2 is not None and i > ch2:
+            warns.append({"check": "C4", "kind": "driver_place", "field": field, "sentence": text[:160],
+                          "reason": "동인 이야기는 01장 안(02장 제목 앞)에 둬요"})
+    return warns
+
+
+def check_weekly_moved_by_leg(ap_live: dict, w_rev: dict):
+    """moved_by_leg_missing: 주간 분기 재채점에서 확률을 옮겼는데 어느 다리 때문인지 없으면 경고(발행 차단 안 함)."""
+    old = (ap_live or {}).get("current_probabilities") or {}
+    new = (w_rev or {}).get("probabilities") or {}
+    moved = [k for k, v in new.items() if k in old and int(v) != int(old[k])]
+    mbl = (w_rev or {}).get("moved_by_leg") or {}
+    if moved and not (isinstance(mbl, dict) and str(mbl.get("leg") or "").strip()):
+        return {"check": "C4", "kind": "moved_by_leg_missing", "field": "quarterly_review.moved_by_leg", "sentence": "",
+                "reason": f"분기 확률을 옮겼는데({', '.join(moved)}) 어느 다리 때문인지(moved_by_leg)가 없어요"}
+    return None
 
 
 def style_summary(warns):
@@ -403,7 +470,9 @@ def style_summary(warns):
     names = {"machine": "도구 이름", "reader": "'사용자' 호칭", "ledger_verb": "장부 동사", "status_quote": "상태 이름 인용", "yardstick": "잣대 없는 금액", "delta": "어제 칸",
              "long_para": "긴 문단", "caption": "설명 캡션", "visual_gap": "자료 없는 문단 줄", "claim": "주장 블록 없음", "quarterly_line": "분기 끝 채점 줄",
              "retired_level": "지운 시스템 선", "line_numbers": "선 숫자 과다", "distance_recital": "거리 낭독", "fixed_valence": "지표 호재/악재 고정",
-             "lines_today_mismatch": "C5 lines_today 불일치", "grade_recital": "채점 낭독", "level_no_source": "기준선 출처 없음"}
+             "lines_today_mismatch": "C5 lines_today 불일치", "grade_recital": "채점 낭독", "level_no_source": "기준선 출처 없음",
+             "driver_noise": "동인 군말", "driver_listing": "동인 나열", "pullback_no_falsifier": "눌림 반증 없음", "driver_place": "동인 자리",
+             "moved_by_leg_missing": "확률 이동 다리 없음"}
     parts = []
     for k, v in by.items():
         if k == "distance_recital" and v <= 3:
@@ -652,6 +721,9 @@ def main():
                 import quarterly_engine as qe
                 q_doc = load_json(os.path.join(DATA_DIR, "quarterly", f"{ap_live['quarter']}.json"), None)
                 w_rev = load_json(w_rev_path, {})
+                mbl_warn = check_weekly_moved_by_leg(ap_live, w_rev)
+                if mbl_warn:
+                    print(f"WEEKLY DRIVERS WARNING (경고 전용 · 발행 차단 안 함): [{mbl_warn['kind']}] {mbl_warn['reason']}")
                 ledger_doc = load_json(os.path.join(DATA_DIR, "ledger.json"), {})
                 ok_w, errs_w, _ = qe.apply_weekly_quarterly_update(
                     q_doc, ap_live, w_rev, w_asof, ledger_claims=ledger_doc.get("claims"), dry_run=True

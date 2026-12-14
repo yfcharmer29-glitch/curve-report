@@ -1,0 +1,107 @@
+{
+  "quarter": "2027-Q1",
+  "version": "v1",
+  "source": "2027-Q1.json(v2.1) header·playbooks·bet_common_review에서 추림 · Claude 12/14 · 동인 지도 지시서 dongin_map_v1_20261214.md · 신용·돈값 문턱은 분기 개정 2차 결정 A·B 값",
+  "bet": {
+    "basket": ["PANW", "FTNT", "ABNB"],
+    "one_liner": "돈값이 오래 비싼 분기, 서명된 계약과 스스로 번 현금으로 이익을 올리는 소수가 이긴다"
+  },
+  "legs": [
+    {
+      "id": "CREDIT", "name": "신용은 아직 버틴다", "short": "신용", "tier": "core",
+      "why_bottleneck": "깨지면 바구니와 시장 전체가 같이 팔리고, 깨지기까지 남은 거리가 가장 짧다",
+      "measures": [{"target": "HYG/IEF"}, {"target": "BAMLH0A0HYM2"}, {"target": "VIX"}],
+      "news_topics": ["AI 인프라 신용등급", "데이터센터 리스 채무", "GPU 클라우드 부도"],
+      "sensitive": ["CRWV", "ORCL", "SMH"]
+    },
+    {
+      "id": "CONTRACTS", "name": "서명된 계약이 매출로 바뀐다", "short": "계약", "tier": "core",
+      "why_bottleneck": "바구니 2/3의 존재 이유이고, PANW·FTNT가 같은 이야기에 묶여 함께 꺾인다",
+      "measures": [],
+      "events": [
+        {"what": "FTNT 4분기 실적·2027 가이던스", "date": null, "window": ["2027-02-04", "2027-02-10"], "note": "회사가 날짜를 확정하면 date 칸을 채운다(분기 달력 출처 [11][14])"},
+        {"what": "PANW 회계 2분기 실적", "date": null, "window": ["2027-02-16", "2027-02-24"], "note": "회사가 날짜를 확정하면 date 칸을 채운다(분기 달력 출처 [7])"}
+      ],
+      "news_topics": ["보안 지출 둔화", "청구액·RPO", "PANW 인수 희석", "양자내성암호 수요"],
+      "members": ["PANW", "FTNT"], "peers": ["CRWD", "OKTA", "IGV"]
+    },
+    {
+      "id": "RATES", "name": "돈값은 오래 비싸다", "short": "돈값", "tier": "background",
+      "measures": [{"target": "US02Y"}, {"target": "fed_gap"}],
+      "events": [
+        {"what": "1월 FOMC 결정", "date": "2027-01-27", "source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm (2027 회의 1/26-27 · 12/09/2026 갱신 · 12/14 확인)"},
+        {"what": "3월 FOMC 결정·점도표", "date": "2027-03-17", "source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm (2027 회의 3/16-17* 경제전망 · 12/14 확인)"}
+      ],
+      "sensitive": ["SMH"]
+    },
+    {
+      "id": "ABNB", "name": "ABNB: 스스로 번 현금과 소비", "short": "ABNB", "tier": "support",
+      "measures": [{"target": "ICSA"}],
+      "events": [
+        {"what": "ABNB 4분기 실적", "date": "2027-02-17", "source": "분기 전망 달력(2027-Q1.json story_blocks 217 · 출처 [15])"},
+        {"what": "12월 고용보고서", "date": "2027-01-08", "source": "https://www.bls.gov/schedule/news_release/empsit.htm (12/14 확인)"},
+        {"what": "1월 고용보고서", "date": "2027-02-05", "source": "https://www.bls.gov/schedule/news_release/empsit.htm (12/14 확인)"},
+        {"what": "2월 고용보고서", "date": "2027-03-05", "source": "https://www.bls.gov/schedule/news_release/empsit.htm (12/14 확인)"}
+      ],
+      "news_topics": ["여행 예약 둔화", "자사주 집행"],
+      "members": ["ABNB"]
+    }
+  ],
+  "status_rules": {
+    "note": "지시서 2장 표(임시값). 숫자 칸은 Python(scripts/drivers.py)이 판정하고, 소식 칸은 판정관 leg_news_flags가 이틀 연속이거나 주간 확인일 때만 반영한다. 꺾임 숫자는 분기 파일의 켜기 조건을 그대로 읽는다(값을 여기 복사하지 않음).",
+    "CREDIT": {
+      "break": {"playbook": "STRESS", "part": "activation_trigger", "label": "신용 꺾임 조건"},
+      "break_news": ["AI 인프라 회사의 하이일드 강등(1차 출처)"],
+      "wobble": [
+        {"id": "CR_W1", "kind": "level", "measure": "HYG/IEF", "op": "le", "value_from": {"cond": "STRESS_T_A2", "band_pct": 2.5},
+         "label": "HYG/IEF가 꺾임 문턱 위 2.5% 이내", "third_of": "STRESS_T_A2", "reason": "2차 결정 A: 흔들림 구간 = 새 꺾임 값 위 2.5% 이내"},
+        {"id": "CR_W2", "kind": "level", "measure": "BAMLH0A0HYM2", "op": "ge", "value": 4.25,
+         "label": "하이일드 가산금리 4.25% 이상", "third_of": "STRESS_T_A1", "reason": "지시서 2장 표(임시값): 흔들림 4.25~4.75%"},
+        {"id": "CR_W3", "kind": "change_pct", "measure": "HYG/IEF", "lookback": 20, "op": "le", "value": -2.0,
+         "label": "HYG/IEF 20거래일 -2% 이상 하락", "reason": "지시서 2장 표(임시값)·2차 결정 A(그대로)"},
+        {"id": "CR_W4", "kind": "change_abs", "measure": "BAMLH0A0HYM2", "lookback": 21, "op": "ge", "value": 0.40, "unit": "bp",
+         "label": "하이일드 가산금리 한 달(21관측) +40bp 이상", "reason": "지시서 2장 표(임시값)"}
+      ],
+      "wobble_news": ["AI 인프라 신용 소식(등급 전망 하향 등, 1차 출처)"]
+    },
+    "CONTRACTS": {
+      "break": null,
+      "break_news": ["PANW·FTNT 둘 다 실적에서 제품 매출 또는 차세대 보안 매출 증가율이 직전 분기보다 느려짐(1차 출처)"],
+      "wobble": [],
+      "wobble_news": ["PANW·FTNT 중 한 곳이 가이던스를 낮춤·청구액 둔화(1차 출처)", "같은 업종 회사들이 보안 지출 둔화를 말함(1차 출처)", "큰 인수로 희석(1차 출처)"]
+    },
+    "RATES": {
+      "break": {"playbook": "PIVOT", "part": "activation_trigger", "label": "돈값 꺾임 조건"},
+      "break_news": [],
+      "hold_band": {"measure": "US02Y", "lo": 4.45, "hi": 4.92, "note": "2차 결정 B: 버팀 구간 위쪽 4.95 → 4.92. 4.92 위는 돈값이 더 비싸지는 쪽이라 버팀으로 본다(지시서 표에 칸 없음 · 해석)"},
+      "wobble": [
+        {"id": "RT_W1", "kind": "level", "measure": "US02Y", "op": "lt", "value": 4.45,
+         "label": "2년물 4.45% 아래", "third_of": "PIVOT_T_A1", "reason": "지시서 2장 표(임시값): 흔들림 4.3~4.45%. 4.3 아래지만 꺾임 조건 전이면 흔들림으로 본다"}
+      ],
+      "wobble_news": ["연준 발언에서 인상 가능성이 약해짐(1차 출처)"]
+    },
+    "ABNB": {
+      "break": {"playbook": "SLOWDOWN", "part": "activation_trigger", "label": "소비 꺾임 조건"},
+      "break_news": ["ABNB 가이던스가 4분기 실적보다 낮음(1차 출처)"],
+      "wobble": [
+        {"id": "AB_W1", "kind": "streak", "measure": "ICSA", "op": "gt", "value": 220, "count": 2,
+         "label": "실업수당 22만 건 위 2주 연속", "third_of": "SLOW_T_A1", "reason": "지시서 2장 표(임시값)"}
+      ],
+      "wobble_news": ["경쟁사의 예약 둔화 소식(1차 출처)", "ABNB 자사주 집행 중단 소식(1차 출처)"]
+    }
+  },
+  "pullback_rules": {
+    "note": "지시서 3장(임시값). 숫자 조건만 Python이 잰다. 다리·소식 조건(1·2·4·5)은 판정관이 1차 출처로 판단한다.",
+    "trigger": {"r5_le": -5.0, "ex_spy_5d_le": -2.0, "label": "5거래일 -5% 이상 하락이고 지수보다 2%p 이상 더 빠짐"},
+    "sector_ratio_max": 2.0,
+    "run_up_r20_ge": 20.0,
+    "volume_mult_ge": 2.0,
+    "recovery_pct_ge": 50.0,
+    "sector_etf_fallback": {"PANW": "IGV", "FTNT": "IGV", "CRWD": "IGV", "OKTA": "IGV", "ABNB": "XLY"}
+  },
+  "show_rules": {
+    "note": "지시서 4장. 아래 일이 있는 날만 데일리에 동인 이야기를 쓴다. 하루 최대 2개.",
+    "max_stories": 2,
+    "near_break_fraction": 0.3333333333333333
+  }
+}

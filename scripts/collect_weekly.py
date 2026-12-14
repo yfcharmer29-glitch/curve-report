@@ -1077,9 +1077,27 @@ def main():
     except Exception as e:
         print(f"[경고] 사각지대 주간 초안 생성 실패(주간 수집 계속): {e}", file=sys.stderr)
 
+    # 동인 지도(2026-12-14): 한 주 다리 상태 변화 · 가장 약한 다리 (데일리 collect가 쌓은 data/drivers_state.json에서)
+    drivers_week = None
+    try:
+        import drivers as drv_mod
+        _dmap, _ = drv_mod.load_active_drivers()
+        if _dmap:
+            _daily_facts = load_json(os.path.join(ROOT, "data", "facts.json"), {}) or {}
+            _dtd = _daily_facts.get("drivers_today") if (_daily_facts.get("market_date") == market_asof) else None
+            _now = (_dtd or {}).get("status") if isinstance(_dtd, dict) else None
+            drivers_week = drv_mod.weekly_summary(drv_mod.load_state(), market_asof, leg_res_now=_now)
+            if _now:
+                drivers_week["status_now"] = {k: {kk: v.get(kk) for kk in ("name", "status_kr", "reasons", "distance_to_break")} for k, v in _now.items()}
+            drivers_week["legs"] = [{k: l.get(k) for k in ("id", "name", "short", "tier", "why_bottleneck")} for l in _dmap.get("legs") or []]
+    except Exception as e:
+        drivers_week = {"error": f"동인 주간 요약 실패: {e}"}
+        print(f"[경고] 동인 주간 요약 실패(주간 수집 계속): {e}", file=sys.stderr)
+
     weekly_facts = {
         "asof": asof,
         "market_asof": market_asof,
+        "drivers_week": drivers_week,
         "generated_at": dt.datetime.now().isoformat(timespec="seconds"),
         "already_published": already,
         "macro_atlas": macro_weekly,

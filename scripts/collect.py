@@ -1978,6 +1978,36 @@ def main():
     ratepeak = compute_ratepeak(macro_atlas, next((x["state"] for x in signals if x["key"] == "rate"), None))
     ratesens = compute_ratesens(bars_map, market_date)
 
+    # 동인 지도(2026-12-14 · scripts/drivers.py): 분기 베팅의 다리 상태 · 하락의 성격 판독 · 오늘 보일 이야기 후보.
+    # 분기 갈래 이름·확률은 넣지 않아요(독립 판단). 실패해도 발행을 막지 않아요.
+    drivers_today = None
+    try:
+        import drivers as _drv
+        import quarterly_engine as _qe_drv
+        _drv_map, _drv_q = _drv.load_active_drivers()
+        if _drv_map:
+            _drv_fred = _qe_drv.load_fred_map({"macro_atlas": macro_atlas})
+            if not _drv_fred.get("BAMLH0A0HYM2"):
+                _drv_fred = _qe_drv.load_fred_map({"macro_atlas": macro_atlas}, BUNDLE_PATH)
+            _drv_state = _drv.load_state()
+            _drv_live = not (args.asof or args.offline or args.replay_scorefix)
+            if _drv_live:
+                _drv.ingest_judge_flags(_drv_state, load_json(os.path.join(DATA_DIR, "neon_judge.json"), {}), source="daily")
+                _wk_dir = os.path.join(DATA_DIR, "weekly")
+                _wk_j = sorted(f for f in (os.listdir(_wk_dir) if os.path.isdir(_wk_dir) else []) if f.startswith("judge_") and f.endswith(".json"))
+                if _wk_j:
+                    _drv.ingest_judge_flags(_drv_state, load_json(os.path.join(_wk_dir, _wk_j[-1]), {}), source="weekly")
+            _drv_sector = {k: v.get("sector_etf") for k, v in ((rel_perf or {}).get("items") or {}).items() if v.get("sector_etf")}
+            drivers_today = _drv.compute_drivers_today(_drv_map, _drv_q, bars_map, _drv_fred, market_date,
+                                                       spy_r5=(rel_perf or {}).get("spy_r5"), sector_map=_drv_sector, state=_drv_state)
+            if _drv_live:
+                _drv.record_state(_drv_state, _drv_map.get("quarter"), market_date, drivers_today["status"])
+                save_json(_drv.STATE_PATH, _drv_state)
+            print(f"[동인] {drivers_today['status_line']} · 판독 {len(drivers_today['pullbacks'])}건 · 오늘 이야기 후보 {len(drivers_today['candidates'])}개")
+    except Exception as e:
+        drivers_today = {"error": f"동인 계산 실패: {e}", "candidates": []}
+        print(f"[경고] 동인 계산 실패(발행은 계속): {e}", file=sys.stderr)
+
     eval_res = evaluate_lines_with_judge(lines_doc, bars_map, market_date=market_date)
     chart_line_signals = eval_res["chart_line_signals"]
     line_group_problems = eval_res["line_group_problems"]
@@ -2042,6 +2072,10 @@ def main():
     facts["ipo_metrics"] = ipo_metrics
     facts["fundamentals"] = updated_fds
     facts["fundamentals_summary"] = fds_summary
+    if drivers_today is not None:
+        facts["drivers_today"] = drivers_today
+    else:
+        facts.pop("drivers_today", None)
     if extra_uni_meta:
         um = dict(facts.get("universe_meta") or {})
         um.update(extra_uni_meta)
