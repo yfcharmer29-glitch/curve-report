@@ -1,0 +1,2 @@
+# 분기 발행 시점 lines.json 사본: 기록된 해시(check_quarterly Q6)와 바이트가 같아야 해서 줄바꿈 변환을 하지 않는다(2026-12-14)
+data/quarterly/*_lines_at_publish.json -text
