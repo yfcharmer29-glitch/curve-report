@@ -109,6 +109,20 @@ mq["playbooks"][1]["milestones"]["auto"] = [dict(sc, horizon="3M")]
 mq["playbooks"][1]["kill_switch"]["auto"] = [cond("P_K_A1"), dict(sc, id="X_SEMI", days=3)]
 ok("+16.7%p" in qe.format_rule_line(mq, "PIVOT", "kill"), "규칙 줄은 '+16.7%p'로 읽음")
 
+print("[Q6] 발행 시점 lines.json 사본 (2026-12-14 dongin_decisions3 0장)")
+import tempfile  # noqa: E402
+_snap = cq.lines_snapshot_path("2027-Q1")
+_exp = cq.file_sha256(_snap)
+_tmp = tempfile.NamedTemporaryFile("wb", suffix=".json", delete=False)
+_tmp.write(b'{"lines": []}'); _tmp.close()
+ok(cq.check_q6(_tmp.name, _exp, quarter="2027-Q1") == [], "지금 lines.json이 달라도(사용자가 선을 지움) 사본이 맞으면 통과")
+ok(cq.check_q6(_tmp.name, "0" * 64, quarter="2027-Q1") != [], "사본 해시가 기록과 다르면 불합격")
+ok(cq.check_q6(_tmp.name, _exp, quarter="2099-Q1") != [], "사본이 없으면 불합격")
+ok(cq.check_q6(_tmp.name, None, quarter="2027-Q1") == [], "기록된 해시가 없으면 검사 안 함(예전과 같음)")
+ok(cq.check_q6(_tmp.name, _exp, quarter="2027-Q1", in_run_hash=cq.file_sha256(_tmp.name)) == [], "이번 실행 전후 해시를 직접 줬고 그대로면 통과")
+ok(cq.check_q6(_tmp.name, _exp, quarter="2027-Q1", in_run_hash="1" * 64) != [], "이번 실행 중 바뀌면 불합격")
+os.unlink(_tmp.name)
+
 print()
 if FAILS:
     print(f"TEST_QUARTERLY_V21 FAILED: {len(FAILS)}건")

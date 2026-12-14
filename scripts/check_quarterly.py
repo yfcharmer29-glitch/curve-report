@@ -591,19 +591,34 @@ def check_q5(q_doc):
     return fails
 
 
-def check_q6(lines_path, expected_sha):
-    """Q6 작업대 보호: 실행 전후 data/lines.json SHA-256 해시 완전 일치."""
+def lines_snapshot_path(quarter: str) -> str:
+    """분기 발행 시점 lines.json 사본(사용자 선은 사용자 것 · 분기가 지금 파일을 잠그지 않는다 · 2026-12-14 dongin_decisions3 0장)."""
+    return os.path.join(QUARTERLY_DIR, f"{quarter}_lines_at_publish.json")
+
+
+def check_q6(lines_path, expected_sha, quarter=None, in_run_hash=None):
+    """Q6 작업대 보호(2026-12-14 개정):
+    - 기본: 분기 사실 파일의 lines_sha256_before와 '발행 시점 사본'(data/quarterly/<분기>_lines_at_publish.json) 해시가 같은지 본다.
+      지금의 data/lines.json은 확인하지 않는다(사용자가 선을 지우거나 고쳐도 분기 검사는 실패하지 않음).
+    - in_run_hash(--lines-hash-before를 직접 준 실행만): 그 실행 하나의 전후로 data/lines.json이 바뀌지 않았는지 본다(파이프라인이 사용자 선을 쓰지 않았는지)."""
     fails = []
+    if in_run_hash:
+        cur_sha = file_sha256(lines_path)
+        if cur_sha != in_run_hash:
+            fails.append({"check": "Q6", "field": "data/lines.json", "sentence": "",
+                          "reason": f"이번 실행 중 data/lines.json이 수정됐어요(전 {in_run_hash[:12]} ≠ 후 {str(cur_sha)[:12]}). 감시선은 제안 목록에만 적어야 해요"})
+        return fails
     if not expected_sha:
         return fails
-    cur_sha = file_sha256(lines_path)
-    if cur_sha != expected_sha:
-        fails.append({
-            "check": "Q6",
-            "field": "data/lines.json",
-            "sentence": "",
-            "reason": f"실행 중 data/lines.json이 수정됐어요(전 {expected_sha[:12]} ≠ 후 {str(cur_sha)[:12]}). 감시선은 제안 목록에만 적어야 해요",
-        })
+    snap = lines_snapshot_path(quarter) if quarter else None
+    if not snap or not os.path.exists(snap):
+        fails.append({"check": "Q6", "field": "data/quarterly/<분기>_lines_at_publish.json", "sentence": "",
+                      "reason": f"분기 발행 시점 lines.json 사본이 없어요({snap}). collect_quarterly가 만들거나, 기록된 해시({expected_sha[:12]})가 맞는 커밋에서 꺼내 두세요"})
+        return fails
+    snap_sha = file_sha256(snap)
+    if snap_sha != expected_sha:
+        fails.append({"check": "Q6", "field": os.path.relpath(snap, ROOT).replace("\\", "/"), "sentence": "",
+                      "reason": f"발행 시점 lines.json 사본 해시가 기록과 달라요(기록 {expected_sha[:12]} ≠ 사본 {str(snap_sha)[:12]})"})
     return fails
 
 
@@ -2870,7 +2885,7 @@ def audit_v24_precheck(q_doc, candidates_wide=None):
 
 def run_quarterly_checks(q_doc, q_facts=None, terms=None, lines_path=LINES_PATH, lines_hash_before=None, bars_map=None, fred_map=None, strict_v23=False, return_meta=False, f2_prose=None, f3_prose=None, candidates_wide=None, d1_doc=None):
     terms = terms or load_json(TERMS_PATH, {})
-    expected_lines_sha = lines_hash_before or (q_facts or {}).get("lines_sha256_before")
+    expected_lines_sha = (q_facts or {}).get("lines_sha256_before")
     meta = q_doc.get("meta") or {}
     is_v24 = (q_doc.get("schema_version") == "v2.4") or (meta.get("format") == "v2.4")
     is_legacy_v1 = (not strict_v23) and (not is_v24) and (meta.get("revision") == "v1") and bool(meta.get("lock_sha256")) and (meta.get("format") != "v2.3")
@@ -2881,7 +2896,7 @@ def run_quarterly_checks(q_doc, q_facts=None, terms=None, lines_path=LINES_PATH,
     fails.extend(check_q3(q_doc, q_facts, terms))
     fails.extend(check_q4(q_doc, terms))
     fails.extend(check_q5(q_doc))
-    fails.extend(check_q6(lines_path, expected_lines_sha))
+    fails.extend(check_q6(lines_path, expected_lines_sha, quarter=meta.get("quarter"), in_run_hash=lines_hash_before))
 
     v23_fails = []
     v23_fails.extend(check_q7(q_doc))

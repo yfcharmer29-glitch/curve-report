@@ -322,6 +322,12 @@ def update_est_hist(scanner_rows: list, asof: str):
 
 def collect_quarterly(quarter: str, offline: bool = False, out_path: str = OUT_PATH, sync_bundle_fund: bool = False):
     lines_sha_before = file_sha256(LINES_PATH)
+    # 분기 발행 시점 lines.json 사본(읽기만 · 사용자 파일은 쓰지 않음): check_quarterly Q6은 이 사본을 확인한다(2026-12-14)
+    try:
+        import shutil
+        shutil.copyfile(LINES_PATH, os.path.join(DATA_DIR, "quarterly", f"{quarter}_lines_at_publish.json"))
+    except Exception as e:
+        print(f"[경고] 발행 시점 lines.json 사본 저장 실패: {e}", file=sys.stderr)
     facts_daily = load_json(FACTS_PATH, {})
     equity_asof = facts_daily.get("market_date") or dt.date.today().isoformat()
 
