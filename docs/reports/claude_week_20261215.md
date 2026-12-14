@@ -395,3 +395,12 @@
 - **시험(브랜치·main 둘 다):** `test_decompose` 32/32 · `test_handoff` 52/52 · `test_flow_log` 36/36 + `--identity` 40/40 · `test_drivers` · `test_line_judge` · `test_quarterly_v21` · `update_ledger --simulate` · `check_quarterly` Q1~Q27 · `node --check`. collect 12/11 재현: main 대비 `split_today` 추가와 `drivers_today` 눌림 기준만 다름(선물 실시간 종가는 실행 시각 차이).
 - **화면:** 390px 작업대 목록 높이 0 고침(목록 400px · 종목 설명은 목록 아래로 이어짐 · PC 배치 그대로). 전후 스크린샷 `docs/reports/peers_20261214/workbench_390_before.jpg`·`_after.jpg`.
 - **남은 것:** 12/11 하루에 지도 26종 중 14종이 '갈라짐'으로 잡혔어요(층마다 상위 20%라 잦음) → 1월 검토 5장에서 문턱을 다시 봐요. 꼬리표 ai 축은 거의 모두 'AI를 판다'라 비교가 잘 안 돼요 → 다음 분기 축 다시 정하기.
+
+## 12/14 저녁 — 계층 반영 v2.1 (peer_basket_20261214 5장)
+- 커밋: `df61ad0` → main 합침 `0f19649`(월 17:28 · 화~토 07:20~09:20 밖).
+- **갈라짐 문턱:** 종목마다 '가장 큰 층 몫(절댓값)'의 3년 분포 상위 20% 경계로 바꿈(층마다 따로 걸면 약 59%). 12/11: 14/26종 → 8/26종(지시서 기대 3~8종 안). 꼬리표도 '가장 큰 그룹 차이' 분포로.
+- **더 긴 기간 측정:** 지난 500거래일(10일마다) 30.3% · 지난 60거래일 38.4% — 최근 종목 간 차이가 3년 평균보다 커서(예: NOW 가장 큰 층 몫 중앙값 1.03→2.32) 20%보다 자주 넘음. 3년 창은 지시서대로 두고, 창 길이는 1월 검토 5장 질문으로 적음.
+- **L1 값:** 업계 중앙값들의 중앙값(둘뿐이면 평균 · `l1_method`). 12/11 L1 −0.65% → −0.49%. SNOW 업계→없음 · PLTR 회사→업계 · NOW 회사(그대로) · IBM 없음(그대로).
+- **꼬리표:** ai 축 끔(`tag_axes_off`) · inferred 꼬리표가 걸린 갈림은 `body_usable: false`(본문 문장 없음 · 계산·기록만).
+- **판독:** 12/11 PANW live_pullback · CRWD·OKTA suspect_stock 그대로(배수 0.91·2.23·2.39).
+- **시험(브랜치·main):** `test_decompose` 38/38 · `test_handoff` 52 · `test_flow_log` 36 + `--identity` 40 · `test_drivers` · `test_line_judge` · `test_quarterly_v21` · `update_ledger --simulate` · `check_quarterly` · `node --check` 모두 통과.
