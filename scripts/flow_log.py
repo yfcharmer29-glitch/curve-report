@@ -366,6 +366,16 @@ def record_daily(market_date=None, flowlog_path=FLOWLOG_PATH, facts_doc=None, li
             except Exception:
                 cache[p["ticker"]] = []
         day["picks"] = [build_pick_row(p, md, cache.get(p["ticker"]), spy_bars, rank, len(pop), credit) for p in picks]
+        # 업종 계층 지도(peer_basket v2 3장): 지도 안 종목이면 그날 갈라진 층·꼬리표를 남긴다(1월 검토: 혼자 vs 무리로 움직인 종목)
+        _st = facts.get("split_today") or {}
+        for row in day["picks"]:
+            sr = (_st.get("targets") or {}).get(row["ticker"])
+            if sr and not sr.get("error"):
+                l1 = (sr.get("path") or {}).get("L1", {}).get("id")
+                row["split"] = {"layer": sr.get("split_layer"), "path": {k: v.get("id") for k, v in (sr.get("path") or {}).items()},
+                                "tag_flags": [x["axis"] for x in (_st.get("tag_splits") or {}).get(l1, []) if x.get("flagged")]}
+            else:
+                row["split"] = None  # 계층 지도 밖
     if True:  # 지난 기록 뒤따라 채우기는 오늘 고를 원자료가 없거나 묵어도 해요(일봉은 같은 자료원)
         # 지난 기록 뒤따라 채우기(오늘 원자료 → 없으면 같은 자료원 일봉 · 하루 최대 follow_fetch_cap개)
         by_t = {str(r.get("name") or "").upper(): r for r in liq_rows}

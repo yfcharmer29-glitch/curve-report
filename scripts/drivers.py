@@ -303,7 +303,7 @@ def _ret(bars, n):
 
 
 def pullback_reading(drivers: dict, price_map: dict, market_date: str, spy_r5=None, sector_map: dict = None,
-                     leg_res: dict = None) -> list:
+                     leg_res: dict = None, peer_ref: dict = None) -> list:
     """지시서 3장 숫자 조건: 바구니·같은 다리 종목 중 '판독이 필요한 하락'만 골라 숫자를 잰다.
     결과 classification: live_pullback(숫자 조건 충족 · 소식·다리 조건은 판정관) / suspect_stock(업종의 2배 넘게 빠짐) / none."""
     raw = drivers.get("pullback_rules") or {}
@@ -333,8 +333,15 @@ def pullback_reading(drivers: dict, price_map: dict, market_date: str, spy_r5=No
                 continue
             etf = (sector_map or {}).get(sym) or fb.get(sym)
             eb = _closes(price_map, etf, market_date) if etf else []
-            s5 = _ret(eb, lb5) if eb else None
+            etf_s5 = _ret(eb, lb5) if eb else None
+            # 업종 계층 지도(2026-12-14 · peer_basket v2 3장): '업종 대비 몇 배'를 ETF 대신 L3(모자라면 L2) 동종 중앙값으로 잰다.
+            pref = (peer_ref or {}).get(sym)
+            if pref and pref.get("r") is not None:
+                s5, sector_label = round(pref["r"], 2), pref.get("label")
+            else:
+                s5, sector_label = etf_s5, etf
             ratio = round(r5 / s5, 2) if (s5 is not None and s5 < 0) else None
+            split5 = (pref or {}).get("split_layer")
             vols = [b.get("volume") or 0 for b in bars]
             fp = None
             for i in range(len(bars) - lb5, len(bars)):
@@ -349,14 +356,18 @@ def pullback_reading(drivers: dict, price_map: dict, market_date: str, spy_r5=No
             vm_last = round(vols[-1] / (sum(prior_last) / len(prior_last)), 2) if prior_last and sum(prior_last) else None
             explains = []
             if s5 is not None and s5 < 0 and ratio is not None and ratio <= pr.get("sector_ratio_max", 2.0):
-                explains.append(f"업종({etf})도 5거래일 {s5:+.2f}% 빠졌고, 종목 하락폭은 업종의 {ratio}배")
+                explains.append(f"업종({sector_label})도 5거래일 {s5:+.2f}% 빠졌고, 종목 하락폭은 업종의 {ratio}배")
+            if split5 in ("L1", "L2"):
+                explains.append(pref.get("split_text"))
             if r20 is not None and r20 >= pr.get("run_up_r20_ge", 20.0):
                 explains.append(f"직전 {lb20}거래일 {r20:+.2f}% 오른 뒤(과열이 식음)")
             if fp:
                 explains.append(f"{fp['date']} 거래량 평소의 {fp['volume_mult']}배·장중 저점에서 {fp['recovery_pct']}% 회복")
             leg_st = ((leg_res or {}).get(leg["id"]) or {}).get("status")
             if ratio is not None and ratio > pr.get("sector_ratio_max", 2.0):
-                cls, why = "suspect_stock", f"업종({etf})의 {ratio}배 넘게 빠져 종목 쪽 이유를 찾을 하락"
+                cls, why = "suspect_stock", f"업종({sector_label})의 {ratio}배 넘게 빠져 종목 쪽 이유를 찾을 하락"
+            elif split5 == "company" and s5 is not None and s5 >= 0:
+                cls, why = "suspect_stock", f"동종({sector_label})은 빠지지 않았는데 혼자 빠져 종목 쪽 이유를 찾을 하락"
             elif credit_broken:
                 cls, why = "none", "신용 다리가 꺾인 날이라 종목 문제가 아니라 시장 문제로 봐요"
             elif leg_st and leg_st != "hold":
@@ -367,7 +378,10 @@ def pullback_reading(drivers: dict, price_map: dict, market_date: str, spy_r5=No
                 cls, why = "none", "숫자로는 다리 밖의 힘이 보이지 않아요(판정관이 소식으로 확인)"
             out.append({
                 "ticker": sym, "leg": leg["id"], "role": "member" if sym in (leg.get("members") or []) else "peer",
-                "asof": market_date, "r5": r5, "r20": r20, "ex_spy_5d": ex5, "sector_etf": etf, "sector_r5": s5,
+                "asof": market_date, "r5": r5, "r20": r20, "ex_spy_5d": ex5, "sector_etf": sector_label, "sector_r5": s5,
+                "etf_ref": {"etf": etf, "r5": etf_s5} if pref else None,
+                "split": ({"layer": split5, "text": pref.get("split_text"), "fine_level": pref.get("fine_level"),
+                           "fine_peers": pref.get("fine_peers")} if pref else None),
                 "sector_ratio": ratio, "volume_mult_today": vm_last, "panic_fingerprint": fp,
                 "explained_by": explains, "classification": cls, "why": why,
                 "needs_judge": ["회사 쪽 다리를 건드리는 소식이 없는지(가이던스 하향·계약 취소·경영진 이탈)",
@@ -476,7 +490,7 @@ def record_state(state: dict, quarter: str, market_date: str, leg_res: dict):
 
 # ---------------------------------------------------------------- 한 번에
 def compute_drivers_today(drivers: dict, q_doc: dict, price_map: dict, fred_map: dict, market_date: str,
-                          spy_r5=None, sector_map: dict = None, state: dict = None) -> dict:
+                          spy_r5=None, sector_map: dict = None, state: dict = None, peer_ref: dict = None) -> dict:
     prev = prev_status_from(state, market_date)
     prev_src = "이력" if prev else None
     missing = [l["id"] for l in drivers.get("legs") or [] if l["id"] not in prev]
@@ -493,7 +507,7 @@ def compute_drivers_today(drivers: dict, q_doc: dict, price_map: dict, fred_map:
     lr = leg_status(drivers, q_doc, price_map, fred_map, market_date, prev_status=prev, state=state)
     for v in lr.values():
         v["prev_source"] = prev_src
-    pbs = pullback_reading(drivers, price_map, market_date, spy_r5=spy_r5, sector_map=sector_map, leg_res=lr)
+    pbs = pullback_reading(drivers, price_map, market_date, spy_r5=spy_r5, sector_map=sector_map, leg_res=lr, peer_ref=peer_ref)
     evs = events_today(drivers, market_date)
     cands = show_today(drivers, lr, pbs, evs)
     weakest = sorted(lr.items(), key=lambda kv: weakest_key(kv[1]))[0][0] if lr else None

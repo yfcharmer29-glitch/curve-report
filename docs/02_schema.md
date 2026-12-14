@@ -773,3 +773,32 @@
 - `follow`: `ex_spy{1,5,10,20}`, `next_day{open_ret, close_ret, win, win_amt}`, `low_break_date`(소멸 ③), `vt_fade_date`(소멸 ② · 2일 연속), `first_pullback{depth_pct, days, vt_mult, ended}`, `blindspot_first_seen`, `flow_first` · `done`(20거래일 뒤 마감)
 - `material`: 주간 판정관 `flow_material[]`({id 또는 ticker+market_date, material, persistence, burden, source_url, note})을 update_ledger 주간이 붙임.
 - 1월 검토 표: `python scripts/flow_log.py --review`.
+
+## 10. 업종 계층 지도 · 등락 분해 (2026-12-14 · 지시서 peer_basket_20261214 v2)
+
+### 10-1. `data/taxonomy.json` (분기마다 판정관이 다시 정함 · 분기 사이에는 인수·상장 폐지 때만 기록과 함께 바꿈)
+- 맨 위: `{version, quarter, updated, decided_by, rules, tag_axes[≤4], nodes[], tickers{}, excluded{}, change_log[]}`
+- `nodes[]`: `{id, name, parent, level(1~3), source}` — L0은 SPY(마디 없음). 구성 종목 `members`는 `tickers.<T>.node`에서 Python이 계산해요(두 곳에 적지 않음).
+- `tickers.<T>`: `{node, revenue_share{name, share_pct, fiscal_year}, mixed, tags{pricing, customer, ai}, peers_fine[], excluded[], source{form, fiscal_year_end, url}, updated}`
+  - `node`: 종목 하나에 경로 하나. 10-K 매출 구성에서 50% 이상인 제품군의 마디. 50% 넘는 제품군이 없으면 `mixed: true` + 가장 큰 쪽.
+  - `peers_fine`: 같은 제품군이고 10-K에서 서로를 경쟁사로 적은 종목만(사람이 확인한 기록 · 계산은 `node`로 함).
+  - `excluded_reason`(있으면 비교 대상에서 뺌): 인수 진행 중 · 거래 정지 등. 상장 폐지는 `excluded{}`로 옮김.
+- `tag_axes`: 분기마다 최대 4개로 고정(지금 `pricing` 과금 방식 · `customer` 주 고객 · `ai` AI와의 관계). 값은 10-K 문구에서 판정관이 정하고 출처를 남김.
+
+### 10-2. `facts.split_today` (collect.py · 매일 · `scripts/decompose.py`)
+- `{asof, window(1), quarter, targets{}, tag_splits{}, basket, source, rule}` · 실패하면 `{error}`만(발행 계속).
+- `targets.<T>`: `path{L1,L2,L3}`, `mixed`, `market_pct`, `stock_pct`, `node_values_pct{L0,L1,L2,L3,stock}`, `layers[]`({layer: L1|L2|L3|company, share_pct, typical_pct, exceeded, obs}), `split_layer`(없으면 null), `split_kr`, `split_text`, `l3_fallback`, `fine_level`, `fine_peers`, `fine_median_pct`
+  - 층별 몫: 시장(SPY) · L1−시장 · L2−L1 · L3−L2 · 종목−L3. 묶음 값 = 비교 대상 수익률의 중앙값.
+  - 비교 대상: 자기 자신 · `excluded_reason` 종목 · 상장 폐지 종목을 뺌. 분기 동인 지도 다리의 `members`(베팅 바구니)끼리는 서로 뺌.
+  - L3 비교 대상이 3종 미만이면 L2와 비교(`l3_fallback: true` · L3 몫 없음 · 글에서 "업계와 비교했어요"라고 밝힘).
+  - `typical_pct`(보통 하루 차이): 지난 3년(756거래일) 그 층 |몫|의 상위 20% 경계(structure+consistency · 동인 지도와 같은 창). 가장 큰 |몫|이 이 값을 넘을 때만 `split_layer`. 아니면 "특별히 갈라진 곳은 없어요".
+  - 성질: L1 값은 구성 종목 전체의 중앙값이라, 한 업계가 L1 종목의 절반 가까이면 그 업계의 움직임이 L1로 읽힐 수 있어요(시험에 기록).
+- `tag_splits.<L1>[]`: `{axis, groups{값: {median_pct, members}}, skipped_small_groups, diff_pct, typical_pct, flagged, top, bottom}` — 3종 이상 그룹만. 최대 차이가 그 축의 보통 하루 차이를 넘으면 `flagged`(후보일 뿐 · 이유는 판정관).
+- `basket`: `{tickers, company_share_pct, joint_drop, text}` — 바구니 종목이 같은 날 모두 회사 몫이 음수이고 보통 하루 차이를 넘으면 "바구니 동반 하락" → 판정관이 계약 다리를 점검.
+- 지도 종목 시세는 전용 사본(`_tx_bars` · 5년)에만 넣어요. 관심종목·점수·화면 묶음 시세는 바뀌지 않아요. 판정관 자료(facts_slim)에는 들어가요(어디서 갈라졌는지·바구니 동반 하락 확인용). 본문 글쓴이 자료에는 `drivers_today.pullbacks[].split`으로만 가요(`split_today` 자체는 안 감).
+
+### 10-3. 쓰는 곳
+- 동인 눌림 판독(`drivers_today.pullbacks[]`): '업종 대비 몇 배'를 L3(모자라면 L2) 동종 중앙값 5거래일로 잼 → `sector_etf`에 "○○ 동종 중앙값(N종)", `sector_r5`. 옛 ETF 값은 `etf_ref{etf, r5}`로 나란히. `split{layer, text, fine_level, fine_peers}`(5거래일 분해). L1·L2에서 갈렸으면 바깥 힘(눌림 후보 쪽)이라는 한 문장을 `explains`에 붙이고, 동종은 안 빠졌는데 회사 몫으로 빠졌으면 `suspect_stock`(종목 쪽 이유 찾기).
+- 주간 넘김 `check.series`: 지도 마디 id도 받음(예: `L3_SEC_NETWORK/SPY 20일` = 마디 중앙값 20일 수익률 − SPY).
+- 단기 수급 기록 `picks[].split`: `{layer, path, tag_flags}` · 지도 밖이면 null.
+- 매일 업종 흐름 표(600종 · TradingView 산업 분류)는 관찰 기간 동안 그대로 둬요.
