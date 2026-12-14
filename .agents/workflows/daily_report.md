@@ -11,11 +11,13 @@ description: Curve Report 데일리 리포트를 네온(수집·검색·판정·
    - `python scripts/collect.py`를 실행해 16대 매크로 아틀라스·선물(`NQ=F`, `ES=F`)·사용자 차트 선 5상태 박스/휩쏘 판정을 계산해 `data/facts.json`을 확정한다. 실패 시 즉시 중단·보고한다.
    - 기준일(`market_date`)은 미국 주식 ETF(SPY 우선)의 마지막 완성 일봉 날짜이고, 모든 시리즈는 그날에서 잘린다. 기준일 뒤 선물 새벽 봉은 `facts.futures_snapshot`에만 있으며 글·판정·차트 주석에 쓰지 않는다.
    - **종료 코드 3 = 직전 실행 뒤 새 미국장 마감이 없음(휴장 등).** 이번 회차는 발행하지 않고 끝내며, 사용자에게 "새 마감이 없어 건너뛰었어요"라고 알린다. `--allow-same-date`는 사용자가 대화에서 직접 지시할 때만 쓴다.
+   - 같은 실행에서 `scripts/drivers.py`가 **동인 지도**(분기 베팅의 다리 상태·바구니 하락 판독·오늘 이야기 후보 최대 2개)를 `facts.drivers_today`로 계산하고, 상태 이력을 `data/drivers_state.json`에 쌓는다(전날 판정관 `leg_news_flags`도 이때 기록). 실패해도 발행을 막지 않는다.
    - 지난 날짜를 다시 계산해 볼 때는 `python scripts/collect.py --asof YYYY-MM-DD`(결과는 `out/replay_<날짜>/facts.json`, 보관본은 안 건드림).
 2. **뉴스 · 반론 검색 (네온 · `Gemini 4 Neon`):**
    - 당일 미국장 핵심 뉴스, 정치/정책 이해관계, 활성 시나리오에 반하는 반대 증거를 1차 출처(Tier 1) 중심으로 조사해 `data/news.md`에 원문 정리한다.
 3. **팩트·판정 (`2_judge.md` · 네온 · `Gemini 4 Neon`):**
    - `data/facts.json`, `data/news.md`, `data/ledger.json`을 읽고 16대 매크로 교차 추론 + 방향 배타 자체 검수 + 사용자 박스 휩쏘 판독 + 3단계 스트레스 테스트(`Tier A/B/C`)를 수행해 `data/neon_judge.json`을 저장한다.
+   - 동인 지도(`2_judge.md` 7번): `facts.drivers_today.pullbacks[]` 종목마다 1차 출처로 `pullback_verdicts[]`(틀렸다고 볼 조건 필수)를, 다리 소식이 있으면 `leg_news_flags[]`를 낸다. 판정관 입력에 분기 확률·갈래는 넣지 않는다(동인 지도는 '무엇을 볼지'라서 넣는다).
 4. **풀 컨텍스트 패키지 생성 (Python):**
    - `python scripts/build_writer_brief.py --mode daily`를 실행해 장기 차트 좌표만 제외한 모든 재료(16대 매크로·10일 OHLCV 캔들·뉴스 원문·판정·장부·사용자 선·직전 리포트)를 `data/writer_context.json`에 묶는다. (**독립 판단 원칙:** 분기 JSON·갈래·확률은 절대 넣지 않는다.)
 5. **최종 칼럼 원샷 집필 (`3_writer.md` · 내 클로드 Pro Opus):**
