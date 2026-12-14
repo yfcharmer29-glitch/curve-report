@@ -783,18 +783,24 @@
   - `node`: 종목 하나에 경로 하나. 10-K 매출 구성에서 50% 이상인 제품군의 마디. 50% 넘는 제품군이 없으면 `mixed: true` + 가장 큰 쪽.
   - `peers_fine`: 같은 제품군이고 10-K에서 서로를 경쟁사로 적은 종목만(사람이 확인한 기록 · 계산은 `node`로 함).
   - `excluded_reason`(있으면 비교 대상에서 뺌): 인수 진행 중 · 거래 정지 등. 상장 폐지는 `excluded{}`로 옮김.
-- `tag_axes`: 분기마다 최대 4개로 고정(지금 `pricing` 과금 방식 · `customer` 주 고객 · `ai` AI와의 관계). 값은 10-K 문구에서 판정관이 정하고 출처를 남김.
+- `tag_axes`: 분기마다 최대 4개로 고정(`pricing` 과금 방식 · `customer` 주 고객 · `ai` AI와의 관계). 값은 10-K 문구에서 판정관이 정하고 출처를 남김.
+  - `tag_axes_off`: 이번 분기에 끈 축과 이유(2027-Q1: `ai` — 거의 모두 'AI를 판다'라 무리를 가르지 못함 · 다음 분기 판정관이 다시 정의). 값은 기록으로 남고 계산에서만 빠짐.
+  - `tags.inferred[]`: 공시에 직접 없는 추정 꼬리표 축. 계산·기록에는 쓰지만 '꼬리표로 갈렸다'는 본문 문장에는 쓰지 않음(판정관이 출처로 확정하면 여기서 뺌).
 
 ### 10-2. `facts.split_today` (collect.py · 매일 · `scripts/decompose.py`)
 - `{asof, window(1), quarter, targets{}, tag_splits{}, basket, source, rule}` · 실패하면 `{error}`만(발행 계속).
-- `targets.<T>`: `path{L1,L2,L3}`, `mixed`, `market_pct`, `stock_pct`, `node_values_pct{L0,L1,L2,L3,stock}`, `layers[]`({layer: L1|L2|L3|company, share_pct, typical_pct, exceeded, obs}), `split_layer`(없으면 null), `split_kr`, `split_text`, `l3_fallback`, `fine_level`, `fine_peers`, `fine_median_pct`
+- `targets.<T>`: `path{L1,L2,L3}`, `mixed`, `market_pct`, `stock_pct`, `node_values_pct{L0,L1,L2,L3,stock}`, `layers[]`({layer: L1|L2|L3|company, share_pct, own_typical_pct, own_exceeded, obs}), `max_share_pct`, `max_share_typical_pct`, `max_share_obs`, `l1_method`, `split_layer`(없으면 null), `split_kr`, `split_text`, `l3_fallback`, `l2_fallback`, `fine_level`, `fine_peers`, `fine_median_pct`
   - 층별 몫: 시장(SPY) · L1−시장 · L2−L1 · L3−L2 · 종목−L3. 묶음 값 = 비교 대상 수익률의 중앙값.
   - 비교 대상: 자기 자신 · `excluded_reason` 종목 · 상장 폐지 종목을 뺌. 분기 동인 지도 다리의 `members`(베팅 바구니)끼리는 서로 뺌.
   - L3 비교 대상이 3종 미만이면 L2와 비교(`l3_fallback: true` · L3 몫 없음 · 글에서 "업계와 비교했어요"라고 밝힘).
-  - `typical_pct`(보통 하루 차이): 지난 3년(756거래일) 그 층 |몫|의 상위 20% 경계(structure+consistency · 동인 지도와 같은 창). 가장 큰 |몫|이 이 값을 넘을 때만 `split_layer`. 아니면 "특별히 갈라진 곳은 없어요".
-  - 성질: L1 값은 구성 종목 전체의 중앙값이라, 한 업계가 L1 종목의 절반 가까이면 그 업계의 움직임이 L1로 읽힐 수 있어요(시험에 기록).
-- `tag_splits.<L1>[]`: `{axis, groups{값: {median_pct, members}}, skipped_small_groups, diff_pct, typical_pct, flagged, top, bottom}` — 3종 이상 그룹만. 최대 차이가 그 축의 보통 하루 차이를 넘으면 `flagged`(후보일 뿐 · 이유는 판정관).
-- `basket`: `{tickers, company_share_pct, joint_drop, text}` — 바구니 종목이 같은 날 모두 회사 몫이 음수이고 보통 하루 차이를 넘으면 "바구니 동반 하락" → 판정관이 계약 다리를 점검.
+  - L1 값(v2.1): L2 업계 중앙값들의 중앙값(업계마다 한 표 · 종목 수가 많은 업계가 끌고 가지 않게). 업계가 둘뿐이면 둘의 평균(`l1_method`에 기록).
+  - 갈라짐 문턱(v2.1 · consistency): `max_share_typical_pct` = 그 종목 '가장 큰 층 몫(절댓값)'의 지난 3년(756거래일) 분포 상위 20% 경계. 오늘 가장 큰 |몫|이 이 값을 넘을 때만 `split_layer`. 아니면 "특별히 갈라진 곳은 없어요". (층마다 따로 문턱을 걸던 v2는 하루에 한 층이라도 우연히 넘을 확률이 약 59%였음.)
+  - `own_typical_pct`·`own_exceeded`: 그 층만의 3년 상위 20% 경계(참고 · 바구니 동반 하락 판정에만 씀).
+- `tag_splits.<L1>`: `{axes[], axes_off, top_axis, max_diff_pct, typical_pct, obs, flagged, body_usable, text, body_note}`
+  - `axes[]`: `{axis, groups{값: {median_pct, members}}, skipped_small_groups, diff_pct, top, bottom, inferred_members}` — 3종 이상 그룹만.
+  - 켜진 축 중 '가장 큰 그룹 차이'가 그 값의 3년 분포 상위 20% 경계(`typical_pct`)를 넘으면 `flagged`(후보일 뿐 · 이유는 판정관).
+  - `body_usable`: 걸린 두 그룹에 `inferred` 꼬리표 종목이 없을 때만 true → `text`(본문용 한 문장). 아니면 `text` null + `body_note`(계산·기록만).
+- `basket`: `{tickers, company_share_pct, joint_drop, text}` — 바구니 종목이 같은 날 모두 회사 몫이 음수이고 회사 몫이 그 층만의 보통 하루 차이(`own_typical_pct`)를 넘으면 "바구니 동반 하락" → 판정관이 계약 다리를 점검.
 - 지도 종목 시세는 전용 사본(`_tx_bars` · 5년)에만 넣어요. 관심종목·점수·화면 묶음 시세는 바뀌지 않아요. 판정관 자료(facts_slim)에는 들어가요(어디서 갈라졌는지·바구니 동반 하락 확인용). 본문 글쓴이 자료에는 `drivers_today.pullbacks[].split`으로만 가요(`split_today` 자체는 안 감).
 
 ### 10-3. 쓰는 곳

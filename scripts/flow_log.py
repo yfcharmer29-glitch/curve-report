@@ -373,7 +373,8 @@ def record_daily(market_date=None, flowlog_path=FLOWLOG_PATH, facts_doc=None, li
             if sr and not sr.get("error"):
                 l1 = (sr.get("path") or {}).get("L1", {}).get("id")
                 row["split"] = {"layer": sr.get("split_layer"), "path": {k: v.get("id") for k, v in (sr.get("path") or {}).items()},
-                                "tag_flags": [x["axis"] for x in (_st.get("tag_splits") or {}).get(l1, []) if x.get("flagged")]}
+                                "tag_flags": ([((_st.get("tag_splits") or {}).get(l1) or {}).get("top_axis")]
+                                              if ((_st.get("tag_splits") or {}).get(l1) or {}).get("flagged") else [])}
             else:
                 row["split"] = None  # 계층 지도 밖
     if True:  # 지난 기록 뒤따라 채우기는 오늘 고를 원자료가 없거나 묵어도 해요(일봉은 같은 자료원)

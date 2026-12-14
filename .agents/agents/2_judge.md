@@ -112,7 +112,8 @@ model: Gemini 4 Neon
     - `layer`가 `company`면 회사 쪽 이유를 1차 출처로 찾는다(위 네 갈래 순서). 찾지 못하면 `not_found` + "어디서 갈라졌는지는 보이지만 이유는 찾지 못했어요".
     - `layer`가 `L1`·`L2`면 바깥 힘(큰 묶음·업계 전체) 쪽이다 → 회사 소식이 없으면 눌림 후보 쪽으로 읽는다. 그래도 다리 소식은 확인한다.
     - **바구니 동반 하락**: `facts_slim.split_today.basket.joint_drop`이 true면 PANW·FTNT가 같은 날 동종보다 함께 더 빠진 것 → 업종 하락이 아니라 계약 다리 신호일 수 있으니 계약 다리 소식을 먼저 점검한다.
-    - 분기 작성 때 `taxonomy.json`의 경로·꼬리표(과금 방식·주 고객·AI와의 관계 · 최대 4축)를 10-K로 다시 정하고 출처를 남긴다. 분기 사이에는 인수·상장 폐지 때만 `change_log`에 적고 바꾼다.
+    - **꼬리표 갈림**(`facts_slim.split_today.tag_splits.<L1>`): `flagged`여도 이유는 1차 출처로 확인한다. `body_usable: false`(공시에 직접 없는 `inferred` 꼬리표가 걸림)면 '꼬리표로 갈렸다'를 판독 이유·본문용 문장에 쓰지 않는다. 출처로 확인하면 `taxonomy.json`에서 그 종목의 `inferred`를 빼고 출처를 적는다.
+    - 분기 작성 때 `taxonomy.json`의 경로·꼬리표(과금 방식·주 고객·AI와의 관계 · 최대 4축 · `tag_axes_off`로 끈 축은 다시 정의)를 10-K로 다시 정하고 출처를 남긴다. 분기 사이에는 인수·상장 폐지 때만 `change_log`에 적고 바꾼다.
 - **주간 넘김 후보 판독(2026-12-14):** `facts.handoff_pullback_candidates[]`(주간 후보가 깨짐선 아래로 처음 종가를 낸 날만 · 종목 이름과 Python 숫자만 옴)도 같은 네 갈래 순서로 `pullback_verdicts[]`에 하나씩 넣고 `"source": "handoff"`를 단다(`python_classification`은 null). 주간이 왜 이 종목을 골랐는지는 받지 않으니, 이유는 1차 출처로 직접 찾는다. falsifier 필수.
 - **`leg_news_flags[]`** — 다리의 소식 칸(`drivers_map.json`의 `status_rules.<다리>.wobble_news`·`break_news`)에 해당하는 1차 출처 소식이 오늘 있을 때만 쓴다. 없으면 빈 배열.
   - 필드: `leg`(CREDIT·CONTRACTS·RATES·ABNB), `kind`(`wobble` | `break`), `topic`(한 줄), `source_url`(1차 출처), `source_tier`. 주간 판정에서 확인한 소식이면 `weekly_confirmed: true`.

@@ -34,7 +34,8 @@ DAYS = bdays("2023-09-01", 820)
 LAST = DAYS[-1]
 
 TAX = {
-    "quarter": "TEST", "tag_axes": ["pricing", "customer"],
+    "quarter": "TEST", "tag_axes": ["pricing", "customer", "ai"], "tag_axes_off": {"ai": "시험: 끔"},
+    "tag_values": {"pricing": {"seat": "좌석 과금", "usage": "사용량 과금"}},
     "nodes": [
         {"id": "L1_SW", "name": "소프트웨어", "parent": None, "level": 1},
         {"id": "L2_SEC", "name": "보안", "parent": "L1_SW", "level": 2},
@@ -163,10 +164,11 @@ def test_layers():
     R = dc.Returns(make_bars(lambda t, ix: -5.0 if ix.path[t].get("L2") == "L2_DATA" else 0.0), 1)
     r = dc.decompose_ticker(idx, R, "SNOW", LAST, BASKETS)
     check("업계에서 갈림: 데이터·AI 전체 −5%", r["split_layer"] == "L2" and "데이터·AI만 따로 빠졌어요" in r["split_text"], f"{r['split_layer']} {r['split_text']}")
-    # 큰 업계가 L1 중앙값을 끌고 가는 경우(묶음 값 = 구성 종목 중앙값의 성질): 보안 전체 −5%는 L1로 읽힘을 기록해 둔다
-    R = dc.Returns(make_bars(lambda t, ix: -5.0 if ix.path[t].get("L2") == "L2_SEC" else 0.0), 1)
+    # v2.1: L1 = 업계 중앙값들의 중앙값 → 종목 수가 많은 업계(보안 8종)가 빠져도 L1로 끌려가지 않고 '업계'로 읽힘
+    R = dc.Returns(make_bars(lambda t, ix: -5.0 if ix.path[t].get("L2") == "L2_SEC" else 0.0, quiet_last=True), 1)
     r = dc.decompose_ticker(idx, R, "OKTA", LAST, BASKETS)
-    check("큰 업계(L1 구성의 절반 이상)가 빠지면 L1이 같이 끌려 L1·L2 중 하나로 읽힘", r["split_layer"] in ("L1", "L2"), f"{r['split_layer']}")
+    check("큰 업계(보안)가 빠져도 L1에 안 끌림 → 업계에서 갈림", r["split_layer"] == "L2" and "보안만 따로 빠졌어요" in r["split_text"]
+          and abs(next(x for x in r["layers"] if x["layer"] == "L1")["share_pct"]) < 0.5, f"{r['split_layer']} {r['layers']}")
     # 큰 묶음: 소프트웨어 전체 −6%, SPY 그대로
     R = dc.Returns(make_bars(lambda t, ix: -6.0 if t != "SPY" else 0.0), 1)
     r = dc.decompose_ticker(idx, R, "SNOW", LAST, BASKETS)
@@ -174,18 +176,64 @@ def test_layers():
 
 
 def test_tags():
+    import copy
     idx = dc.Index(TAX)
-    # 우연한 작은 차이: 충격 없는 날은 걸리지 않음
-    R = dc.Returns(make_bars(seed=11), 1)
+    # 우연한 작은 차이: 조용한 날은 걸리지 않음
+    R = dc.Returns(make_bars(seed=11, quiet_last=True), 1)
     ts = dc.tag_split(idx, R, "L1_SW", LAST)
-    check("꼬리표: 충격 없는 날은 갈림으로 안 걸림", not any(x["flagged"] for x in ts), json.dumps([(x["axis"], x["diff_pct"], x["typical_pct"]) for x in ts]))
-    check("꼬리표: 3종 미만 그룹(appliance 2종)은 비교에서 뺌", "appliance" in (next(x for x in ts if x["axis"] == "pricing")["skipped_small_groups"]),
-          str(next(x for x in ts if x["axis"] == "pricing")))
+    check("꼬리표: 우연한 작은 차이는 갈림으로 안 걸림", not ts["flagged"], json.dumps({k: ts[k] for k in ("top_axis", "max_diff_pct", "typical_pct")}))
+    pr = next(x for x in ts["axes"] if x["axis"] == "pricing")
+    check("꼬리표: 3종 미만 그룹(appliance 2종)은 비교에서 뺌", "appliance" in pr["skipped_small_groups"], str(pr))
+    check("꼬리표: ai 축은 꺼져서 계산에 안 들어감(v2.1)", [x["axis"] for x in ts["axes"]] == ["pricing", "customer"] and ts["axes_off"] == ["ai"], str([x["axis"] for x in ts["axes"]]))
     # 좌석 과금만 −4%
-    R = dc.Returns(make_bars(lambda t, ix: -4.0 if (TAX["tickers"][t]["tags"]["pricing"] == "seat") else 0.0, seed=11), 1)
+    shock = lambda t, ix: -4.0 if (TAX["tickers"][t]["tags"]["pricing"] == "seat") else 0.0
+    R = dc.Returns(make_bars(shock, seed=11), 1)
     ts = dc.tag_split(idx, R, "L1_SW", LAST)
-    pr = next(x for x in ts if x["axis"] == "pricing")
-    check("꼬리표: 좌석 과금만 −4%면 과금 방식 축이 걸림(바닥 = seat)", pr["flagged"] and pr["bottom"] == "seat", json.dumps({k: pr.get(k) for k in ("diff_pct", "typical_pct", "top", "bottom")}))
+    pr = next(x for x in ts["axes"] if x["axis"] == "pricing")
+    check("꼬리표: 좌석 과금만 −4%면 과금 방식 축이 걸림(바닥 = seat) · 본문 문장", ts["flagged"] and ts["top_axis"] == "pricing" and pr["bottom"] == "seat"
+          and ts["body_usable"] and "좌석 과금 쪽" in (ts["text"] or ""), json.dumps({k: ts[k] for k in ("top_axis", "max_diff_pct", "typical_pct", "text")}, ensure_ascii=False))
+    # inferred 꼬리표가 걸리면 본문에는 안 씀(계산·기록만)
+    tax = copy.deepcopy(TAX)
+    tax["tickers"]["CRWD"]["tags"]["inferred"] = ["pricing"]
+    ts2 = dc.tag_split(dc.Index(tax), R, "L1_SW", LAST)
+    check("꼬리표: inferred 꼬리표가 걸린 갈림은 본문 문장 없음(기록은 남김)", ts2["flagged"] and not ts2["body_usable"] and ts2["text"] is None
+          and "CRWD" in next(x for x in ts2["axes"] if x["axis"] == "pricing")["inferred_members"] and ts2["body_note"], json.dumps({k: ts2[k] for k in ("flagged", "body_usable", "body_note")}, ensure_ascii=False))
+
+
+def test_v21_l1_and_threshold():
+    import copy
+    idx = dc.Index(TAX)
+    R = dc.Returns(make_bars(), 1)
+    r = dc.decompose_ticker(idx, R, "CHKP", LAST, BASKETS)
+    g = idx.l1_groups("CHKP", "L1_SW", BASKETS)
+    want = dc.median([R.med(v, LAST) for v in g.values()])
+    check("L1 값 = 업계 중앙값들의 중앙값(업계마다 한 표)", abs(r["node_values_pct"]["L1"] - round(want, 2)) < 0.011 and sorted(g) == ["L2_ADS", "L2_DATA", "L2_SEC"]
+          and "중앙값" in r["l1_method"], f"{r['node_values_pct']['L1']} vs {want} · {r['l1_method']}")
+    tax2 = copy.deepcopy(TAX)
+    tax2["nodes"] = [n for n in tax2["nodes"] if n["id"] not in ("L2_ADS", "L3_AD")]
+    for t in ("AD1", "AD2"):
+        tax2["tickers"].pop(t)
+    idx2 = dc.Index(tax2)
+    r2 = dc.decompose_ticker(idx2, R, "CHKP", LAST, BASKETS)
+    g2 = idx2.l1_groups("CHKP", "L1_SW", BASKETS)
+    avg = sum(R.med(v, LAST) for v in g2.values()) / 2
+    check("업계가 둘뿐이면 L1 = 두 업계 중앙값의 평균(기록)", abs(r2["node_values_pct"]["L1"] - round(avg, 2)) < 0.011 and "평균(둘뿐)" in r2["l1_method"], r2["l1_method"])
+    nr = dc.node_return(TAX, "L1_SW", make_bars(), 1, LAST)
+    check("마디 수익률: L1 마디도 업계 중앙값들의 중앙값", nr is not None)
+    # 갈라짐 빈도: 충격 없는 보통 날들에서 대략 다섯 날에 하루(가장 큰 층 몫 분포의 상위 20%)
+    bm = make_bars(seed=5)
+    R = dc.Returns(bm, 1)
+    days = DAYS[-90:]
+    hits = n = 0
+    for t in ("CHKP", "SNOW", "OKTA", "N4"):
+        for d in days:
+            x = dc.decompose_ticker(idx, R, t, d, BASKETS)
+            if x.get("error"):
+                continue
+            n += 1
+            hits += 1 if x["split_layer"] else 0
+    rate = hits / n if n else None
+    check("갈라짐 빈도가 20% 안팎(층마다 따로 걸던 v2는 약 59%)", rate is not None and 0.10 <= rate <= 0.32, f"{hits}/{n} = {rate}")
 
 
 def test_basket_and_day():
@@ -237,7 +285,7 @@ def test_handoff_series():
 
 
 def main():
-    for fn in (test_sets, test_peers_fine, test_fallback_and_mixed, test_layers, test_tags, test_basket_and_day, test_pullback_ref, test_review, test_handoff_series):
+    for fn in (test_sets, test_peers_fine, test_fallback_and_mixed, test_layers, test_tags, test_v21_l1_and_threshold, test_basket_and_day, test_pullback_ref, test_review, test_handoff_series):
         try:
             fn()
         except Exception as e:
