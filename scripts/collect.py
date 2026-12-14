@@ -1998,7 +1998,7 @@ def main():
             _tx_peer_ref = _dc.peer_ref_for_pullbacks(_tx_doc, _tx_bars, market_date, list((_tx_doc.get("tickers") or {}).keys()), baskets=_tx_baskets, n=5)
             _sp = [f"{t} {r.get('split_kr')}" for t, r in split_today["targets"].items() if r.get("split_layer")]
             print(f"[계층] 지도 {len(split_today['targets'])}종 · 갈라진 종목 {len(_sp)}" + (f" ({', '.join(_sp[:6])})" if _sp else "")
-                  + f" · 꼬리표 갈림 {sum(1 for v in split_today['tag_splits'].values() for x in v if x.get('flagged'))}")
+                  + f" · 꼬리표 갈림 {sum(1 for v in split_today['tag_splits'].values() if v.get('flagged'))}")
     except Exception as e:
         split_today = {"error": f"계층 분해 실패: {e}"}
         print(f"[경고] 계층 분해 실패(발행은 계속 · 동인 판독은 ETF 비교): {e}", file=sys.stderr)

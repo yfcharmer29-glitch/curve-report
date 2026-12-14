@@ -9,8 +9,11 @@ Python은 '어디서 갈라졌는지'만 가리킨다. '왜 갈라졌는지'는 
   - 층별 몫: 시장(L0) · L1−L0 · L2−L1 · L3−L2 · 종목−L3. 묶음 값은 비교 대상 수익률의 중앙값.
   - 비교 대상: 자기 자신 · 인수 진행 · 상장 폐지 종목을 뺀다. 베팅 바구니 종목끼리는 서로 뺀다.
   - L3 세부 동종이 3종 미만이면 L2와 비교하고 그 사실을 표시한다(l3_fallback).
-  - 갈라진 층 = |몫|이 가장 큰 층. 단, 그 층의 '보통 하루 차이'(지난 3년 |몫|의 상위 20% 경계)를 넘을 때만.
-  - 꼬리표 갈림: 같은 L1 안 꼬리표 그룹(3종 이상)별 중앙값의 최대 차이가 그 축의 '보통 하루 차이'를 넘을 때만.
+  - L1 값 = L2 업계 중앙값들의 중앙값(업계마다 한 표 · v2.1). 업계가 둘뿐이면 둘의 평균(중앙값과 같음 · 기록).
+  - 갈라진 층 = |몫|이 가장 큰 층. 단, 그 종목의 '가장 큰 층 몫(절댓값)'의 지난 3년 분포 상위 20% 경계를 넘을 때만(v2.1 ·
+    층마다 따로 문턱을 걸면 하루에 한 층이라도 우연히 넘을 확률이 1−0.8⁴≈59%라서, 판정에 쓰는 값과 같은 통계로 '보통'을 정함).
+  - 꼬리표 갈림: 같은 L1 안 꼬리표 그룹(3종 이상)별 중앙값 차이 중 '가장 큰 차이'(모든 켜진 축 중)의 3년 분포 상위 20% 경계를 넘을 때만.
+    공시에 직접 없는(inferred) 꼬리표가 걸린 갈림은 본문 문장에 쓰지 않음(계산·기록만).
   - 바구니 동반 하락: 베팅 바구니 종목이 같은 날 모두 동종보다 '보통 하루 차이'를 넘게 더 빠짐 → 판정관이 계약 다리 점검.
 결과: facts.split_today (n=1) · drivers 눌림 판독용 5거래일 분해(peer_ref).
 """
@@ -95,7 +98,16 @@ class Index:
         return [t for t in self.members(node_id) if t not in drop]
 
     def tag_axes(self):
-        return list(self.tax.get("tag_axes") or [])[:MAX_TAG_AXES]
+        off = set((self.tax.get("tag_axes_off") or {}).keys())
+        return [a for a in (self.tax.get("tag_axes") or []) if a not in off][:MAX_TAG_AXES]
+
+    def l2_children(self, l1_id):
+        return sorted(n["id"] for n in self.nodes.values() if n.get("parent") == l1_id and n.get("level") == 2)
+
+    def l1_groups(self, target, l1_id, baskets=()):
+        """L1 값용: 그 아래 업계마다 비교 대상(자기·제외·바구니 뺌). 비교 대상이 없는 업계는 뺌."""
+        g = {l2: self.comparison(target, l2, baskets) for l2 in self.l2_children(l1_id)}
+        return {k: v for k, v in g.items() if v}
 
 
 # ---------------------------------------------------------------- 수익률 표
@@ -127,6 +139,10 @@ class Returns:
     def count(self, tickers, d):
         return sum(1 for t in tickers if self.of(t).get(d) is not None)
 
+    def l1_value(self, groups: dict, d):
+        """L2 업계 중앙값들의 중앙값(업계마다 한 표). 둘이면 평균과 같음."""
+        return median([self.med(ts, d) for ts in groups.values()])
+
 
 def node_return(tax: dict, node_id: str, bars_map: dict, n: int, market_date: str, baskets=()):
     """주간 넘김 check.series용: 지도 마디의 n거래일 중앙값 수익률(인수 진행·상장 폐지 제외)."""
@@ -138,7 +154,11 @@ def node_return(tax: dict, node_id: str, bars_map: dict, n: int, market_date: st
     dates = [d for d in R.of("SPY") if d <= market_date] or sorted({d for t in mem for d in R.of(t) if d <= market_date})
     if not dates:
         return None
-    v = R.med(mem, max(dates))
+    if idx.nodes[node_id].get("level") == 1:
+        groups = {l2: [t for t in idx.members(l2) if t not in idx.excluded] for l2 in idx.l2_children(node_id)}
+        v = R.l1_value({k: g for k, g in groups.items() if g}, max(dates))
+    else:
+        v = R.med(mem, max(dates))
     return None if v is None else round(v, 2)
 
 
@@ -148,8 +168,8 @@ def _shares(idx, R, target, d, sets):
     s = R.of(target).get(d)
     if spy is None or s is None:
         return None
-    l1 = R.med(sets["L1"], d)
-    l2 = R.med(sets["L2"], d)
+    l1 = R.l1_value(sets["L1g"], d)
+    l2 = l1 if sets.get("l2_fallback") else R.med(sets["L2"], d)
     l3 = R.med(sets["L3"], d) if sets.get("L3") else l2
     if None in (l1, l2, l3):
         return None
@@ -174,7 +194,8 @@ def decompose_ticker(idx: Index, R: Returns, target: str, market_date: str, bask
     path = idx.path.get(target) or {}
     if not path.get("L1") or not path.get("L2"):
         return {"ticker": target, "error": "계층 지도에 위치가 없어요"}
-    sets = {"L1": idx.comparison(target, path["L1"], baskets), "L2": idx.comparison(target, path["L2"], baskets)}
+    sets = {"L1": idx.comparison(target, path["L1"], baskets), "L2": idx.comparison(target, path["L2"], baskets),
+            "L1g": idx.l1_groups(target, path["L1"], baskets)}
     fine = idx.comparison(target, path["L3"], baskets) if path.get("L3") else []
     pf = (idx.tickers.get(target) or {}).get("peers_fine")
     if pf is not None:  # 세부 동종 = 같은 제품군 + 10-K에서 서로를 경쟁사로 적은 종목만(지시서 1장)
@@ -182,34 +203,38 @@ def decompose_ticker(idx: Index, R: Returns, target: str, market_date: str, bask
     fallback = len(fine) < MIN_FINE
     sets["L3"] = [] if fallback else fine
     l2_fallback = len(sets["L2"]) < MIN_FINE  # 업계 비교 대상도 3종 미만이면 큰 묶음과 비교(L2 몫 없음)
-    if l2_fallback:
-        sets["L2"] = sets["L1"]
+    sets["l2_fallback"] = l2_fallback
     today = _shares(idx, R, target, market_date, sets)
     if today is None:
         return {"ticker": target, "asof": market_date, "error": "그날 시세가 모자라요", "fine_peers": sets["L3"] or sets["L2"]}
     dates = sorted(d for d in R.of(target) if d < market_date)[-TYPICAL_OBS:]
+    active = [k for k in LAYERS if not ((k == "L3" and fallback) or (k == "L2" and l2_fallback))]
     hist = {k: [] for k in LAYERS}
+    hist_max = []
     for d in dates:
         sh = _shares(idx, R, target, d, sets)
         if sh:
             for k in LAYERS:
                 hist[k].append(sh[k])
+            hist_max.append(max(abs(sh[k]) for k in active))
     layers = []
-    for k in LAYERS:
-        if (k == "L3" and fallback) or (k == "L2" and l2_fallback):
-            continue
+    for k in active:
         tp = typical(hist[k])
-        layers.append({"layer": k, "layer_kr": LAYER_KR[k], "share_pct": round(today[k], 2), "typical_pct": tp,
-                       "exceeded": bool(tp is not None and abs(today[k]) > tp), "obs": len(hist[k])})
+        layers.append({"layer": k, "layer_kr": LAYER_KR[k], "share_pct": round(today[k], 2),
+                       "own_typical_pct": tp, "own_exceeded": bool(tp is not None and abs(today[k]) > tp), "obs": len(hist[k])})
     top = max(layers, key=lambda x: abs(x["share_pct"])) if layers else None
-    split = top["layer"] if (top and top["exceeded"]) else None
+    max_tp = typical(hist_max)
+    split = top["layer"] if (top and max_tp is not None and abs(top["share_pct"]) > max_tp) else None
     return {
         "ticker": target, "asof": market_date, "window": R.n,
         "path": {k: {"id": v, "name": idx.name(v)} for k, v in path.items()},
         "mixed": bool((idx.tickers.get(target) or {}).get("mixed")),
         "market_pct": round(today["L0"], 2), "stock_pct": round(today["_v"]["stock"], 2),
         "node_values_pct": {k: round(v, 2) for k, v in today["_v"].items()},
-        "layers": layers, "split_layer": split, "split_kr": LAYER_KR.get(split) if split else "없음",
+        "layers": layers, "max_share_pct": round(abs(top["share_pct"]), 2) if top else None,
+        "max_share_typical_pct": max_tp, "max_share_obs": len(hist_max),
+        "l1_method": ("업계 중앙값 " + str(len(sets["L1g"])) + "개의 " + ("평균(둘뿐)" if len(sets["L1g"]) == 2 else "중앙값")),
+        "split_layer": split, "split_kr": LAYER_KR.get(split) if split else "없음",
         "split_text": split_text(split, (top or {}).get("share_pct") or 0, idx, path, target,
                                  ("큰 묶음" if l2_fallback else "업계") if fallback else None),
         "l3_fallback": fallback, "l2_fallback": l2_fallback,
@@ -221,36 +246,61 @@ def decompose_ticker(idx: Index, R: Returns, target: str, market_date: str, bask
 
 
 # ---------------------------------------------------------------- 꼬리표 갈림
+def _tag_groups(idx, mem, axis):
+    groups = {}
+    for t in mem:
+        v = ((idx.tickers.get(t) or {}).get("tags") or {}).get(axis)
+        if v:
+            groups.setdefault(v, []).append(t)
+    return groups
+
+
+def _tag_diff(R, groups, d):
+    meds = {g: R.med(ts, d) for g, ts in groups.items() if R.count(ts, d) >= MIN_TAG_GROUP}
+    meds = {g: v for g, v in meds.items() if v is not None}
+    if len(meds) < 2:
+        return None, meds
+    return max(meds.values()) - min(meds.values()), meds
+
+
 def tag_split(idx: Index, R: Returns, l1_id: str, market_date: str):
+    """켜진 꼬리표 축마다 그룹 중앙값 차이를 재고, '가장 큰 차이'(모든 축 중)의 3년 분포 상위 20% 경계를 넘을 때만 갈림 후보."""
     mem = [t for t in idx.members(l1_id) if t not in idx.excluded]
-    out = []
-    for axis in idx.tag_axes():
-        groups = {}
-        for t in mem:
-            v = ((idx.tickers.get(t) or {}).get("tags") or {}).get(axis)
-            if v:
-                groups.setdefault(v, []).append(t)
-
-        def diff_on(d):
-            meds = {g: R.med(ts, d) for g, ts in groups.items() if R.count(ts, d) >= MIN_TAG_GROUP}
-            meds = {g: v for g, v in meds.items() if v is not None}
-            if len(meds) < 2:
-                return None, meds
-            hi, lo = max(meds, key=meds.get), min(meds, key=meds.get)
-            return meds[hi] - meds[lo], meds
-
-        dtoday, meds = diff_on(market_date)
-        dates = sorted({d for t in mem for d in R.of(t) if d < market_date})[-TYPICAL_OBS:]
-        hist = [diff_on(d)[0] for d in dates]
-        tp = typical(hist)
-        row = {"axis": axis, "groups": {g: {"median_pct": round(v, 2), "members": sorted(groups[g])} for g, v in meds.items()},
-               "skipped_small_groups": sorted(g for g in groups if g not in meds),
-               "diff_pct": None if dtoday is None else round(dtoday, 2), "typical_pct": tp, "obs": len([h for h in hist if h is not None])}
-        row["flagged"] = bool(dtoday is not None and tp is not None and dtoday > tp)
+    axes = idx.tag_axes()
+    groups = {a: _tag_groups(idx, mem, a) for a in axes}
+    rows = []
+    for a in axes:
+        dtoday, meds = _tag_diff(R, groups[a], market_date)
+        row = {"axis": a, "groups": {g: {"median_pct": round(v, 2), "members": sorted(groups[a][g])} for g, v in meds.items()},
+               "skipped_small_groups": sorted(g for g in groups[a] if g not in meds),
+               "diff_pct": None if dtoday is None else round(dtoday, 2)}
         if meds:
             row["top"], row["bottom"] = max(meds, key=meds.get), min(meds, key=meds.get)
-        out.append(row)
-    return out
+            row["inferred_members"] = sorted(t for g in (row["top"], row["bottom"]) for t in groups[a][g]
+                                             if a in (((idx.tickers.get(t) or {}).get("tags") or {}).get("inferred") or []))
+        rows.append(row)
+    dates = sorted({d for t in mem for d in R.of(t) if d < market_date})[-TYPICAL_OBS:]
+    hist = []
+    for d in dates:
+        ds = [x for x in (_tag_diff(R, groups[a], d)[0] for a in axes) if x is not None]
+        if ds:
+            hist.append(max(ds))
+    tp = typical(hist)
+    live = [r for r in rows if r["diff_pct"] is not None]
+    top = max(live, key=lambda r: r["diff_pct"]) if live else None
+    flagged = bool(top and tp is not None and top["diff_pct"] > tp)
+    body_ok = bool(flagged and not top.get("inferred_members"))
+    names = (idx.tax.get("tag_values") or {}).get(top["axis"], {}) if top else {}
+    text = None
+    if body_ok:
+        hi, lo = top["groups"][top["top"]]["median_pct"], top["groups"][top["bottom"]]["median_pct"]
+        text = (f"같은 {idx.name(l1_id)} 안에서 {names.get(top['top'], top['top'])} 쪽({hi:+.2f}%)과 "
+                f"{names.get(top['bottom'], top['bottom'])} 쪽({lo:+.2f}%)이 갈렸어요. 이유는 판정관이 1차 출처로 확인해요.")
+    return {"axes": rows, "axes_off": sorted((idx.tax.get("tag_axes_off") or {}).keys()),
+            "top_axis": top["axis"] if top else None, "max_diff_pct": top["diff_pct"] if top else None,
+            "typical_pct": tp, "obs": len(hist), "flagged": flagged, "body_usable": body_ok, "text": text,
+            "body_note": (None if (body_ok or not flagged) else
+                          "공시에 직접 없는(inferred) 꼬리표가 걸린 갈림이라 본문에는 쓰지 않아요(계산·기록만 · 판정관이 출처로 확정하면 씀).")}
 
 
 # ---------------------------------------------------------------- 하루 묶음
@@ -265,7 +315,7 @@ def split_today(tax: dict, bars_map: dict, market_date: str, targets=None, baske
     joint = None
     if len(bk) >= 2:
         cos = {t: next((x for x in rows[t]["layers"] if x["layer"] == "company"), {}) for t in bk}
-        drop = all((c.get("share_pct") or 0) < 0 and c.get("exceeded") for c in cos.values())
+        drop = all((c.get("share_pct") or 0) < 0 and c.get("own_exceeded") for c in cos.values())
         joint = {"tickers": bk, "company_share_pct": {t: c.get("share_pct") for t, c in cos.items()},
                  "joint_drop": drop,
                  "text": ("베팅 바구니 종목이 같은 날 모두 동종보다 더 빠졌어요(바구니 동반 하락). 업종 하락이 아니라 계약 다리 신호일 수 있어 판정관이 계약 다리를 점검해요."
