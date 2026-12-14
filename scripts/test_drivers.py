@@ -1,6 +1,6 @@
-"""drivers.py 단위 시험 (동인 지도 v1 · 지시서 5-5)
-- 2장 경계값마다 하나 · 3장 세 판독마다 하나 · 4장 보이기 조건 네 가지와 '아무 일 없는 날'
-- 문턱은 실제 분기 파일(data/quarterly/2027-Q1.json v2.1)에서 읽는다: 신용 꺾임 0.795(2차 결정 A) · 돈값 버팀 위쪽 4.92(2차 결정 B)
+"""drivers.py 단위 시험 (동인 지도 v1.1 · 지시서 5-5 + 보완 dongin_map_v1_addendum_20261214.md 2장)
+- 꺾임(분기 켜기 조건)·흔들림('보통 한 달 움직임' 거리·변화) 경계값 · 3장 세 판독 · 4장 보이기 조건 1·3·4와 '아무 일 없는 날'
+- 꺾임 문턱은 실제 분기 파일(2027-Q1.json v2.1), 보통 한 달 움직임은 2027-Q1_drivers.json(typical_month.json 계산값)에서 읽는다
   python scripts/test_drivers.py
 """
 import copy
@@ -76,37 +76,75 @@ def status(pm, fm, prev=None, state=None):
     return dv.leg_status(D, Q, pm, fm, MD, prev_status=prev, state=state)
 
 
-# ------------------------------------------------------------------ 0) 분기 파일 값과 연결
-print("[0] 문턱이 분기 파일 v2.1 값과 연결됨")
-w1 = D["status_rules"]["CREDIT"]["wobble"][0]
-ok(abs(dv.rule_value(w1, Q) - 0.795 * 1.025) < 1e-9, f"신용 흔들림 경계 = 0.795 × 1.025 = {dv.rule_value(w1, Q)}")
-ok(D["status_rules"]["RATES"]["hold_band"]["hi"] == 4.92, "돈값 버팀 위쪽 4.92(2차 결정 B)")
+# ------------------------------------------------------------------ 0) 분기 파일 값과 연결 · 숫자마다 근거
+print("[0] 꺾임은 분기 파일 v2.1 켜기 조건 · 흔들림은 '보통 한 달 움직임' · 숫자마다 reason_kind")
 ok(dv._find_cond(Q, "STRESS_T_A2")["level"] == 0.795, "신용 꺾임 = STRESS_T_A2 0.795(분기 파일)")
+ok("hold_band" not in json.dumps(D["status_rules"]["RATES"]), "돈값 다리 위쪽 경계 없음(보완 2장)")
+ok(not any(r.get("wobble") for r in D["status_rules"].values() if isinstance(r, dict)), "다리별 흔들림 숫자(0.82·4.25%·+40bp·4.3~4.45%·22만 건) 없음")
+ok("near_break_fraction" not in D["show_rules"], "1/3 거리 없음")
+TMJ = json.load(open(os.path.join(ROOT, "docs", "reports", "dongin_20261214", "typical_month.json"), encoding="utf-8"))["typical_month"]
+TM = D["wobble_rule"]["typical_month"]
+ok(all(TM[k]["value"] == TMJ[k]["value"] and TM[k]["reason_kind"] == "history" for k in TMJ) and len(TM) == len(TMJ),
+   "보통 한 달 움직임 값 = qa_typical_month.py 계산값 그대로(history)")
 
-# ------------------------------------------------------------------ 1) 2장 경계값
-print("[1] 2장 경계값 · 신용")
+
+def bare_numbers(node, path=""):
+    """reason_kind 없이 놓인 숫자 찾기(날짜·관측 수 n·step_obs·value_bp 같은 설명 칸은 근거 있는 칸 안에 있으면 통과)."""
+    bad = []
+    if isinstance(node, dict):
+        if "reason_kind" in node:
+            return bad
+        for k, v in node.items():
+            bad += bare_numbers(v, f"{path}.{k}")
+    elif isinstance(node, list):
+        for i, v in enumerate(node):
+            bad += bare_numbers(v, f"{path}[{i}]")
+    elif isinstance(node, (int, float)) and not isinstance(node, bool):
+        bad.append(path)
+    return bad
+
+
+bn = bare_numbers({k: D[k] for k in ("wobble_rule", "pullback_rules", "show_rules", "status_rules")})
+ok(not bn, f"동인 지도 숫자마다 reason_kind와 근거 {bn[:5]}")
+ok(all(ev.get("reason_kind") and (ev.get("source") or ev.get("note")) for l in D["legs"] for ev in l.get("events") or []), "일정 날짜마다 근거(출처)")
+
+
+def tmv(key):
+    return TM[key]["value"]
+
+
+# ------------------------------------------------------------------ 1) 경계값 (보통 한 달 움직임 = typical_month.json)
+print(f"[1] 경계값 · 신용 (HYG/IEF {tmv('HYG/IEF|below')}% · 가산금리 {tmv('BAMLH0A0HYM2|above')}%p · VIX {tmv('VIX|above')}%)")
 pm, fm = base_env()
-ok(status(pm, fm)["CREDIT"]["status"] == "hold", "평온(0.84 · 3.60% · 변화 없음) → 버팀")
-pm2 = copy.deepcopy(pm); pm2["HYG/IEF"] = bars([0.84] * 70 + [0.814875])
+ok(status(pm, fm)["CREDIT"]["status"] == "hold", "평온(0.84 · 3.60% · VIX 18 · 변화 없음) → 버팀")
+th = 0.795 / (1 - tmv("HYG/IEF|below") / 100.0)
+pm2 = copy.deepcopy(pm); pm2["HYG/IEF"] = bars([round(th - 0.0003, 4)])
 r = status(pm2, fm)["CREDIT"]
-ok(r["status"] == "wobble" and "CR_W1" in r["measures"] and r["measures"]["CR_W1"]["in_zone"], "HYG/IEF 0.814875(경계 그대로) → 흔들림")
-pm2["HYG/IEF"] = bars([0.82] * 70 + [0.8150])
-ok(status(pm2, fm)["CREDIT"]["status"] == "hold", "HYG/IEF 0.8150(경계 바로 위, 20일 변화 작음) → 버팀")
-fm2 = copy.deepcopy(fm); fm2["BAMLH0A0HYM2"] = fred([4.0] * 60 + [4.25])
-ok(status(pm, fm2)["CREDIT"]["status"] == "wobble", "가산금리 4.25% → 흔들림")
-fm2["BAMLH0A0HYM2"] = fred([4.0] * 60 + [4.24])
-ok(status(pm, fm2)["CREDIT"]["status"] == "hold", "가산금리 4.24%(한 달 +24bp) → 버팀")
-pm3 = copy.deepcopy(pm); pm3["HYG/IEF"] = bars([0.85] * 59 + [0.85 * 0.98])
-ok(status(pm3, fm)["CREDIT"]["status"] == "wobble", "HYG/IEF 20거래일 -2.00% → 흔들림")
-pm3["HYG/IEF"] = bars([0.85] * 59 + [0.85 * 0.9801])
-ok(status(pm3, fm)["CREDIT"]["status"] == "hold", "HYG/IEF 20거래일 -1.99% → 버팀")
-fm3 = copy.deepcopy(fm); fm3["BAMLH0A0HYM2"] = fred([3.40] * 50 + [3.80])
-ok(status(pm, fm3)["CREDIT"]["status"] == "wobble", "가산금리 21관측 +40bp → 흔들림")
-fm3["BAMLH0A0HYM2"] = fred([3.40] * 50 + [3.79])
-ok(status(pm, fm3)["CREDIT"]["status"] == "hold", "가산금리 21관측 +39bp → 버팀")
+ok(r["status"] == "wobble" and any(x.get("near") for x in r["distance_to_break"]), f"HYG/IEF {round(th - 0.0003, 4)}: 꺾임 0.795까지 한 달 움직임 안 → 흔들림")
+pm2["HYG/IEF"] = bars([round(th + 0.0003, 4)])
+ok(status(pm2, fm)["CREDIT"]["status"] == "hold", f"HYG/IEF {round(th + 0.0003, 4)}: 한 달 움직임 밖 → 버팀")
+m = tmv("HYG/IEF|below") / 100.0
+pm3 = copy.deepcopy(pm); pm3["HYG/IEF"] = bars([0.85] * 59 + [0.85 * (1 - m - 0.0001)])
+r = status(pm3, fm)["CREDIT"]
+ok(r["status"] == "wobble" and any(x.get("moved") for x in r["distance_to_break"]), "HYG/IEF 20거래일 하락이 한 달 움직임보다 큼 → 흔들림")
+pm3["HYG/IEF"] = bars([0.85] * 59 + [0.85 * (1 - m + 0.0001)])
+ok(status(pm3, fm)["CREDIT"]["status"] == "hold", "HYG/IEF 20거래일 하락이 한 달 움직임보다 작음 → 버팀")
+mo = tmv("BAMLH0A0HYM2|above")
+fm3 = copy.deepcopy(fm); fm3["BAMLH0A0HYM2"] = fred([3.40] * 50 + [round(3.40 + mo + 0.01, 2)])
+ok(status(pm, fm3)["CREDIT"]["status"] == "wobble", f"가산금리 20관측 +{round((mo + 0.01) * 100)}bp → 흔들림")
+fm3["BAMLH0A0HYM2"] = fred([3.40] * 50 + [round(3.40 + mo - 0.01, 2)])
+ok(status(pm, fm3)["CREDIT"]["status"] == "hold", f"가산금리 20관측 +{round((mo - 0.01) * 100)}bp → 버팀")
+fm3["BAMLH0A0HYM2"] = fred([round(4.75 - mo + 0.01, 2)])
+ok(status(pm, fm3)["CREDIT"]["status"] == "wobble", f"가산금리 {round(4.75 - mo + 0.01, 2)}%: 꺾임 4.75%까지 한 달 움직임 안 → 흔들림")
+fm3["BAMLH0A0HYM2"] = fred([round(4.75 - mo - 0.01, 2)])
+ok(status(pm, fm3)["CREDIT"]["status"] == "hold", f"가산금리 {round(4.75 - mo - 0.01, 2)}% → 버팀")
+mv = tmv("VIX|above") / 100.0
+pm5 = copy.deepcopy(pm); pm5["VIX"] = bars([18.0] * 59 + [18.0 * (1 + mv + 0.002)])
+ok(status(pm5, fm)["CREDIT"]["status"] == "wobble", "VIX 20거래일 상승이 한 달 움직임보다 큼 → 흔들림")
+pm5["VIX"] = bars([18.0] * 59 + [18.0 * (1 + mv - 0.002)])
+ok(status(pm5, fm)["CREDIT"]["status"] == "hold", "VIX 20거래일 상승이 한 달 움직임보다 작음 → 버팀")
 pm4 = copy.deepcopy(pm); pm4["HYG/IEF"] = bars([0.80] * 70 + [0.79] * 5)
-r = status(pm4, fm)["CREDIT"]
-ok(r["status"] == "break", "HYG/IEF 0.795 아래 5거래일 → 꺾임")
+ok(status(pm4, fm)["CREDIT"]["status"] == "break", "HYG/IEF 0.795 아래 5거래일 → 꺾임")
 pm4["HYG/IEF"] = bars([0.80] * 70 + [0.79] * 4)
 ok(status(pm4, fm)["CREDIT"]["status"] == "wobble", "HYG/IEF 0.795 아래 4거래일 → 흔들림(아직 꺾임 아님)")
 fm4 = copy.deepcopy(fm); fm4["BAMLH0A0HYM2"] = fred([4.6] * 60 + [4.76] * 3)
@@ -114,24 +152,41 @@ ok(status(pm, fm4)["CREDIT"]["status"] == "break", "가산금리 4.75% 위 3관�
 pm5 = copy.deepcopy(pm); pm5["VIX"] = bars([20.0] * 70 + [36.0] * 2)
 ok(status(pm5, fm)["CREDIT"]["status"] == "break", "VIX 35 위 2거래일 → 꺾임")
 
-print("[1] 2장 경계값 · 돈값")
-pm6 = copy.deepcopy(pm); pm6["US02Y"] = bars([4.6] * 70 + [4.45])
-ok(status(pm6, fm)["RATES"]["status"] == "hold", "2년물 4.45% → 버팀")
-pm6["US02Y"] = bars([4.6] * 70 + [4.44])
-ok(status(pm6, fm)["RATES"]["status"] == "wobble", "2년물 4.44% → 흔들림")
-pm6["US02Y"] = bars([4.6] * 70 + [4.95])
+print(f"[1] 경계값 · 돈값 (2년물 {tmv('US02Y|below')}%p · 가산금리 {tmv('BAMLH0A0HYM2|below')}%p · 위쪽 경계 없음)")
+m2 = tmv("US02Y|below")
+pm6 = copy.deepcopy(pm); pm6["US02Y"] = bars([round(4.30 + m2 - 0.01, 2)])
+ok(status(pm6, fm)["RATES"]["status"] == "wobble", f"2년물 {round(4.30 + m2 - 0.01, 2)}%: 꺾임 4.3%까지 한 달 움직임 안 → 흔들림")
+pm6["US02Y"] = bars([round(4.30 + m2 + 0.01, 2)])
+ok(status(pm6, fm)["RATES"]["status"] == "hold", f"2년물 {round(4.30 + m2 + 0.01, 2)}% → 버팀")
+pm6["US02Y"] = bars([4.70] * 59 + [round(4.70 - m2 - 0.01, 2)])
+ok(status(pm6, fm)["RATES"]["status"] == "wobble", f"2년물 20거래일 -{round((m2 + 0.01) * 100)}bp → 흔들림")
+pm6["US02Y"] = bars([4.70] * 59 + [round(4.70 - m2 + 0.01, 2)])
+ok(status(pm6, fm)["RATES"]["status"] == "hold", f"2년물 20거래일 -{round((m2 - 0.01) * 100)}bp → 버팀")
+pm6["US02Y"] = bars([4.6] * 70 + [4.95] * 10)
 r = status(pm6, fm)["RATES"]
-ok(r["status"] == "hold" and any("4.92" in x for x in r["reasons"]), "2년물 4.95%(버팀 위쪽 4.92 위) → 버팀 + 이유 한 줄")
+ok(r["status"] == "hold" and not r["reasons"] and r["condition_events"] and r["condition_events"][0]["level"] == 4.92,
+   "2년물 4.95%(올해 최고 자리 4.92 위) → 버팀 유지 · 사건으로만 기록")
 pm7 = copy.deepcopy(pm); pm7["US02Y"] = bars([4.6] * 70 + [4.29] * 5)
 ok(status(pm7, fm)["RATES"]["status"] == "wobble", "2년물 4.30 아래 5거래일이지만 가산금리 3.3 위 → 흔들림(꺾임은 둘 다)")
 fm7 = copy.deepcopy(fm); fm7["BAMLH0A0HYM2"] = fred([3.5] * 60 + [3.29] * 5)
 ok(status(pm7, fm7)["RATES"]["status"] == "break", "2년물 4.30 아래 + 가산금리 3.3 아래(각 5) → 꺾임")
 
-print("[1] 2장 경계값 · ABNB")
-fm8 = copy.deepcopy(fm); fm8["ICSA"] = fred([200.0] * 24 + [221.0, 221.0], weekly_days(26))
-ok(status(pm, fm8)["ABNB"]["status"] == "wobble", "실업수당 22.1만 2주 연속 → 흔들림")
-fm8["ICSA"] = fred([200.0] * 24 + [221.0, 219.0], weekly_days(26))
-ok(status(pm, fm8)["ABNB"]["status"] == "hold", "실업수당 22.1만 → 21.9만(연속 끊김) → 버팀")
+print(f"[1] 경계값 · ABNB (실업수당 4주 {tmv('ICSA|above')}% · 10년물 {tmv('US10Y|below')}%p)")
+mi = tmv("ICSA|above") / 100.0
+fm8 = copy.deepcopy(fm); fm8["ICSA"] = fred([200.0] * 25 + [round(200 * (1 + mi) + 0.5, 1)], weekly_days(26))
+ok(status(pm, fm8)["ABNB"]["status"] == "wobble", f"실업수당 4주 {round(200 * (1 + mi) + 0.5, 1)}(200에서) → 흔들림")
+fm8["ICSA"] = fred([200.0] * 25 + [round(200 * (1 + mi) - 0.5, 1)], weekly_days(26))
+ok(status(pm, fm8)["ABNB"]["status"] == "hold", f"실업수당 4주 {round(200 * (1 + mi) - 0.5, 1)} → 버팀")
+thi = 240 / (1 + mi)
+fm8["ICSA"] = fred([round(thi + 0.5, 1)], weekly_days(26))
+ok(status(pm, fm8)["ABNB"]["status"] == "wobble", f"실업수당 {round(thi + 0.5, 1)}: 꺾임 24만까지 한 달 움직임 안 → 흔들림")
+fm8["ICSA"] = fred([round(thi - 0.5, 1)], weekly_days(26))
+ok(status(pm, fm8)["ABNB"]["status"] == "hold", f"실업수당 {round(thi - 0.5, 1)} → 버팀")
+m10 = tmv("US10Y|below")
+pm9 = copy.deepcopy(pm); pm9["US10Y"] = bars([4.85] * 59 + [round(4.85 - m10 - 0.01, 2)])
+ok(status(pm9, fm)["ABNB"]["status"] == "wobble", "10년물 20거래일 하락이 한 달 움직임보다 큼 → 흔들림(꺾임 조건 지표 하나 · 해석)")
+pm9["US10Y"] = bars([4.85] * 59 + [round(4.85 - m10 + 0.01, 2)])
+ok(status(pm9, fm)["ABNB"]["status"] == "hold", "10년물 20거래일 하락이 한 달 움직임보다 작음 → 버팀")
 fm8["ICSA"] = fred([200.0] * 23 + [241.0, 241.0, 241.0], weekly_days(26))
 pm8 = copy.deepcopy(pm); pm8["US10Y"] = bars([4.6] * 70 + [4.49] * 5)
 ok(status(pm8, fm8)["ABNB"]["status"] == "break", "실업수당 24만 위 3주 + 10년물 4.5 아래 5 → 꺾임")
@@ -145,6 +200,9 @@ st2 = {"entries": [{"market_date": "2026-12-09", "news_flags": [flag]}, {"market
 ok(status(pm, fm, state=st2)["CONTRACTS"]["status"] == "wobble", "소식 이틀 연속 → 흔들림")
 st3 = {"entries": [{"market_date": "2026-12-10", "news_flags": [dict(flag, weekly_confirmed=True)]}]}
 ok(status(pm, fm, state=st3)["CONTRACTS"]["status"] == "wobble", "주간 확인 소식 → 흔들림")
+bflag = {"leg": "CREDIT", "kind": "break", "topic": "AI 인프라 회사 하이일드 강등", "source_url": "https://example.com/rating"}
+st4 = {"entries": [{"market_date": "2026-12-09", "news_flags": [bflag]}, {"market_date": "2026-12-10", "news_flags": [bflag]}]}
+ok(status(pm, fm, state=st4)["CREDIT"]["status"] == "break", "신용 꺾임 소식(하이일드 강등) 이틀 연속 → 꺾임")
 
 # ------------------------------------------------------------------ 2) 3장 판독
 print("[2] 3장 판독")
@@ -171,20 +229,25 @@ pm4["PANW"][-1].update({"low": 90.0, "high": 95.0, "close": 94.0})
 pb4 = {p["ticker"]: p for p in dv.pullback_reading(D, pm4, MD, leg_res=lr)}
 ok(pb4["PANW"]["classification"] == "live_pullback" and pb4["PANW"]["panic_fingerprint"], "거래량 3배·장중 저점에서 80% 회복 → live_pullback(공포 매도 지문)")
 
-# ------------------------------------------------------------------ 3) 4장 보이기
-print("[3] 4장 보이기 조건")
+# ------------------------------------------------------------------ 3) 4장 보이기 (보완 2장: 조건 2는 조건 1에 흡수)
+print("[3] 4장 보이기 조건(1·3·4)")
 pm, fm = base_env()
 lr = status(pm, fm)
 ok(dv.show_today(D, lr, [], []) == [], "아무 일 없는 날 → 후보 0개(칸 자체가 없음)")
 lr1 = status(pm, fm, prev={"CREDIT": "wobble", "CONTRACTS": "hold", "RATES": "hold", "ABNB": "hold"})
 c1 = dv.show_today(D, lr1, [], [])
 ok(len(c1) == 1 and c1[0]["leg"] == "CREDIT" and 1 in c1[0]["conds"], "조건 1: 신용 흔들림 → 버팀으로 바뀐 날")
-fm2 = copy.deepcopy(fm); fm2["BAMLH0A0HYM2"] = fred([3.40] * 50 + [3.75, 3.80])
-c2 = dv.show_today(D, status(pm, fm2), [], [])
-ok(len(c2) == 1 and c2[0]["conds"] == [2], "조건 2: 가산금리 한 달 +40bp 구간에 처음 들어온 날")
-pm2 = copy.deepcopy(pm); pm2["HYG/IEF"] = bars([0.81] * 78 + [0.803, 0.801])
-c2b = dv.show_today(D, status(pm2, fm), [], [])
-ok(c2b and any(t.get("type") == "near_break" for t in c2b[0]["triggers"]), "조건 2: HYG/IEF가 꺾임 문턱까지 남은 길의 1/3 안(0.8016 아래)으로 처음 들어온 날")
+m = TM["HYG/IEF|below"]["value"] / 100.0
+pm2 = copy.deepcopy(pm); pm2["HYG/IEF"] = bars([0.85] * 79 + [0.85 * (1 - m - 0.001)])
+out2 = dv.compute_drivers_today(D, Q, pm2, fm, MD, spy_r5=0.0, state={"entries": []})
+c2 = out2["candidates"]
+ok(len(c2) == 1 and c2[0]["leg"] == "CREDIT" and c2[0]["conds"] == [1] and out2["status"]["CREDIT"]["prev_status"] == "hold"
+   and "계산" in (out2["status"]["CREDIT"]["prev_source"] or ""),
+   "흔들림에 처음 들어온 날 = 조건 1(이력 없으면 직전 거래일을 같은 규칙으로 계산)")
+st_prev = {"entries": [{"market_date": "2026-12-10", "status": {"CREDIT": "wobble", "CONTRACTS": "hold", "RATES": "hold", "ABNB": "hold"}}]}
+out2b = dv.compute_drivers_today(D, Q, pm2, fm, MD, spy_r5=0.0, state=st_prev)
+ok(out2b["candidates"] == [] and out2b["status"]["CREDIT"]["prev_source"] == "이력", "이력에 전날 흔들림이 있으면 그대로 → 후보 없음")
+ok(all(c.get("conds") != [2] for c in c1 + c2), "조건 2(흔들림 첫 진입·1/3 거리) 없음")
 pm3 = copy.deepcopy(pm); pm3["SPY"] = bars([600.0] * 75 + [594.0] * 5); pm3["IGV"] = bars([100.0] * 75 + [96.0] * 5)
 pm3["PANW"] = bars([70.0] * 60 + [100.0] * 15 + [94.0] * 5)
 lr3 = status(pm3, fm)

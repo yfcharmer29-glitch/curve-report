@@ -526,7 +526,7 @@ def build_context(mode: str, asof: str = None):
                 "asof": dtd.get("asof"),
                 "candidates": dtd.get("candidates") or [],
                 "status_line": dtd.get("status_line"),
-                "status": {k: {kk: v.get(kk) for kk in ("name", "status_kr", "reasons", "distance_to_break", "zone_entries")}
+                "status": {k: {kk: v.get(kk) for kk in ("name", "status_kr", "prev_status", "changed", "reasons", "distance_to_break", "condition_events")}
                            for k, v in (dtd.get("status") or {}).items()},
                 "pullbacks": dtd.get("pullbacks") or [],
                 "events_today": dtd.get("events_today") or [],

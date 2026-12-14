@@ -1,0 +1,125 @@
+{
+ "asof": "2026-12-11",
+ "definition": "지난 3년(변화 끝 날짜 2023-12-11~2026-12-11) 20거래일 변화 중 나쁜 방향 상위 20% 경계 · 정렬 index int(0.8×(n−1))",
+ "typical_month": {
+  "HYG/IEF|below": {
+   "target": "HYG/IEF",
+   "direction": "below",
+   "unit": "%",
+   "value": 0.9412,
+   "value_bp": null,
+   "n": 754,
+   "step_obs": 20,
+   "window_end_from": "2023-12-11",
+   "window_end_to": "2026-12-11",
+   "median_adverse": -0.2185,
+   "source": "Yahoo HYG÷IEF 종가",
+   "last": {
+    "date": "2026-12-11",
+    "value": 0.8298
+   }
+  },
+  "BAMLH0A0HYM2|above": {
+   "target": "BAMLH0A0HYM2",
+   "direction": "above",
+   "unit": "%p",
+   "value": 0.19,
+   "value_bp": 19,
+   "n": 766,
+   "step_obs": 20,
+   "window_end_from": "2023-12-11",
+   "window_end_to": "2026-12-10",
+   "median_adverse": -0.03,
+   "source": "FRED BAMLH0A0HYM2",
+   "last": {
+    "date": "2026-12-10",
+    "value": 3.76
+   }
+  },
+  "VIX|above": {
+   "target": "VIX",
+   "direction": "above",
+   "unit": "%",
+   "value": 19.0871,
+   "value_bp": null,
+   "n": 757,
+   "step_obs": 20,
+   "window_end_from": "2023-12-11",
+   "window_end_to": "2026-12-11",
+   "median_adverse": 0.5604,
+   "source": "Yahoo ^VIX 종가",
+   "last": {
+    "date": "2026-12-11",
+    "value": 23.25
+   }
+  },
+  "US02Y|below": {
+   "target": "US02Y",
+   "direction": "below",
+   "unit": "%p",
+   "value": 0.18,
+   "value_bp": 18,
+   "n": 749,
+   "step_obs": 20,
+   "window_end_from": "2023-12-11",
+   "window_end_to": "2026-12-10",
+   "median_adverse": 0.01,
+   "source": "FRED DGS2",
+   "last": {
+    "date": "2026-12-10",
+    "value": 4.78
+   }
+  },
+  "BAMLH0A0HYM2|below": {
+   "target": "BAMLH0A0HYM2",
+   "direction": "below",
+   "unit": "%p",
+   "value": 0.19,
+   "value_bp": 19,
+   "n": 766,
+   "step_obs": 20,
+   "window_end_from": "2023-12-11",
+   "window_end_to": "2026-12-10",
+   "median_adverse": 0.03,
+   "source": "FRED BAMLH0A0HYM2",
+   "last": {
+    "date": "2026-12-10",
+    "value": 3.76
+   }
+  },
+  "ICSA|above": {
+   "target": "ICSA",
+   "direction": "above",
+   "unit": "%",
+   "value": 4.717,
+   "value_bp": null,
+   "n": 156,
+   "step_obs": 4,
+   "window_end_from": "2023-12-11",
+   "window_end_to": "2026-12-05",
+   "median_adverse": 0.0,
+   "source": "FRED ICSA(주간, 천 건)",
+   "last": {
+    "date": "2026-12-05",
+    "value": 193.0
+   }
+  },
+  "US10Y|below": {
+   "target": "US10Y",
+   "direction": "below",
+   "unit": "%p",
+   "value": 0.16,
+   "value_bp": 16,
+   "n": 749,
+   "step_obs": 20,
+   "window_end_from": "2023-12-11",
+   "window_end_to": "2026-12-10",
+   "median_adverse": -0.01,
+   "source": "FRED DGS10",
+   "last": {
+    "date": "2026-12-10",
+    "value": 4.93
+   }
+  }
+ }
+}

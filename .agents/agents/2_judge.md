@@ -120,7 +120,7 @@ model: Gemini 4 Neon
   - `id`, `claim`(예측 문장), `target_symbol`(티커 또는 16대 매크로 ID), `check`: `{ "type": "price" | "macro", "op": ">=" | "<=" | ">ma200" | "<ma200", "target": 숫자 }`, `deadline`(마감일, 보통 다음 주 금요일, 만기 7~45일), `prob`(50~95), `status`: `"진행 중"`, `actual_value`: `null`, `graded_at`: `null` (하위 호환용 `ticker`, `expires`, `result`, `basis` 병기).
   - **중복 금지 & 조기 오답:** 동일 `target_symbol`·동일 `deadline` 중복 예측은 금지한다. 기존 미만기 예측과 정반대 방향으로 입장을 뒤집으면 기존 예측을 `조기 오답` 처리하도록 명시한다.
 - 규칙·코드·`portfolio.json`·`lines.json` 직접 수정 금지. 개선 아이디어는 `proposals[]`에만 남긴다.
-- **동인 지도 (주간 · 2026-12-14):** `facts_<asof>.json`의 `drivers_week`(한 주 다리 상태 변화·가장 약한 다리)를 읽고, 이번 주 데일리 판정관이 올린 다리 소식 중 1차 출처로 다시 확인된 것만 `leg_news_flags[]`에 `weekly_confirmed: true`로 올린다. 주간 예측 2~3개 중 하나 이상은 **다리에서 낸다**(예: "HYG/IEF가 12/18 종가에 0.82 위에 있다"). 가격선 예측은 다리와 연결될 때만 낸다.
+- **동인 지도 (주간 · 2026-12-14):** `facts_<asof>.json`의 `drivers_week`(한 주 다리 상태 변화·가장 약한 다리)를 읽고, 이번 주 데일리 판정관이 올린 다리 소식 중 1차 출처로 다시 확인된 것만 `leg_news_flags[]`에 `weekly_confirmed: true`로 올린다. 주간 예측 2~3개 중 하나 이상은 **다리에서 낸다**(예: "12/18 종가에 HYG/IEF가 꺾임 문턱까지 보통 한 달 움직임 2개보다 멀리 있다" · 숫자는 `drivers_week`·`facts` 값만). 가격선 예측은 다리와 연결될 때만 낸다.
 
 ### 사각지대 장부 — 놓친 승자 분류 (주간 전용 · 데일리 미적용)
 - `facts_<asof>.json`의 `blindspot_weekly.rows`(지난 4주 상승 상위 10 + 시총 상위 15 중 3, 중복 제거)와 `news_<asof>.md`의 조사 결과를 대조해 종목마다 아래를 빠짐없이 판정한다:

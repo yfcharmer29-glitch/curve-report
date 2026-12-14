@@ -1,4 +1,4 @@
-"""동인 지도 v1 (2026-12-14 · 지시서 dongin_map_v1_20261214.md 5-2장)
+"""동인 지도 v1.1 (2026-12-14 · 지시서 dongin_map_v1_20261214.md 5-2장 + 보완 dongin_map_v1_addendum_20261214.md 2장 우선)
 
 분기 베팅이 서 있는 '다리'(신용·계약·돈값·ABNB)의 상태를 매일 숫자로 판정하고,
 바구니·같은 다리 종목의 하락을 '근거가 살아 있는 눌림' / '종목 쪽 이유를 찾을 하락'으로 나누고,
@@ -63,13 +63,20 @@ def judge_view(drivers: dict) -> dict:
         if not isinstance(r, dict):
             continue
         sr[leg_id] = {
-            "wobble_numeric": [w.get("label") for w in r.get("wobble") or []],
+            "wobble_numeric": "꺾임 문턱까지 남은 거리가 그 지표의 '보통 한 달 움직임' 안이거나, 최근 20거래일 변화가 그만큼 나빠짐(Python이 잼)" if r.get("break") else None,
             "wobble_news": r.get("wobble_news") or [],
             "break_news": r.get("break_news") or [],
             "break_numeric": (r.get("break") or {}).get("label"),
         }
     out["status_rules"] = sr
     return out
+
+
+def _n(v, default=None):
+    """숫자 칸: {"value", "reason_kind", "reason"} 또는 맨 숫자."""
+    if isinstance(v, dict):
+        v = v.get("value")
+    return default if v is None else v
 
 
 # ---------------------------------------------------------------- 시계열 도구
@@ -94,45 +101,32 @@ def _find_cond(q_doc: dict, cond_id: str):
     return None
 
 
-def rule_value(rule: dict, q_doc: dict):
-    if rule.get("value") is not None:
-        return float(rule["value"])
-    vf = rule.get("value_from") or {}
-    c = _find_cond(q_doc, vf.get("cond"))
-    if not c:
+def typical_for(drivers: dict, target: str, direction: str):
+    """'보통 한 달 움직임'(보완 2장): 지난 3년 20거래일 변화 중 나쁜 방향 상위 20% 경계."""
+    return ((drivers.get("wobble_rule") or {}).get("typical_month") or {}).get(f"{target}|{direction}")
+
+
+def adverse_distance(cur, level, direction, kind):
+    """꺾임 문턱까지 나쁜 방향으로 남은 거리. pct=지금 값 대비 %, abs=%p. 0 이하면 이미 넘어섬."""
+    if cur is None:
         return None
-    lv = float(c["level"])
-    band = float(vf.get("band_pct") or 0.0)
-    return round(lv * (1 + band / 100.0), 6) if c.get("direction", "below") == "below" else round(lv * (1 - band / 100.0), 6)
+    if kind == "pct":
+        return required_move_pct(cur, level, direction)
+    return round((cur - level) if direction == "below" else (level - cur), 4)
 
 
-def measure_at(rule: dict, ser: list, upto: int):
-    """rule을 ser[:upto]의 마지막 관측으로 잰 값(정의 안 되면 None)."""
-    s = ser[:upto]
-    if not s:
+def adverse_change(ser: list, direction: str, kind: str, step: int):
+    """최근 step관측 변화를 나쁜 방향(+)으로. pct=%, abs=%p."""
+    if not ser or len(ser) <= step:
         return None
-    k = rule["kind"]
-    if k in ("level", "streak"):
-        return s[-1][1]
-    lb = int(rule.get("lookback") or 0)
-    if len(s) <= lb:
-        return None
-    a, b = s[-1 - lb][1], s[-1][1]
-    if k == "change_pct":
-        return round((b / a - 1) * 100.0, 4) if a else None
-    if k == "change_abs":
-        return round(b - a, 6)
-    return None
-
-
-def rule_hit(rule: dict, ser: list, upto: int, value: float) -> bool:
-    if rule["kind"] == "streak":
-        n = int(rule.get("count") or 1)
-        s = ser[:upto]
-        if len(s) < n:
-            return False
-        return all(_op(v, rule["op"], value) for _, v in s[-n:])
-    return _op(measure_at(rule, ser, upto), rule["op"], value)
+    a, b = ser[-1 - step][1], ser[-1][1]
+    if kind == "pct":
+        if not a:
+            return None
+        c = (b / a - 1) * 100.0
+    else:
+        c = b - a
+    return round(c if direction == "above" else -c, 4)
 
 
 def required_move_pct(cur: float, level: float, direction: str):
@@ -145,7 +139,35 @@ def required_move_pct(cur: float, level: float, direction: str):
 
 
 # ---------------------------------------------------------------- 1) 다리 상태
-def _break_eval(rule: dict, q_doc: dict, price_map, fred_map, market_date):
+def cond_row(c: dict, drivers: dict, price_map, fred_map, market_date):
+    """분기 조건 1건을 엔진으로 재고, 문턱까지 남은 거리·최근 20거래일 변화를 '보통 한 달 움직임' 단위로 잰다."""
+    direction = c.get("direction", "below")
+    r = qe.evaluate_condition(c, price_map, fred_map, {}, market_date, published_at=None)
+    cur = r.get("current_value")
+    row = {
+        "label": f"{MEASURE_KR.get(c['target'], c['target'])} {c['level']} {'아래' if direction == 'below' else '위'} {c.get('days', 1)}{'주' if c['target'] == 'ICSA' else '거래일'} 연속",
+        "target": c["target"], "level": float(c["level"]), "direction": direction,
+        "days_required": int(c.get("days", 1)), "consec_days": r.get("consec_days"),
+        "current": cur, "asof": r.get("asof"), "triggered": bool(r.get("triggered")),
+        "required_move_pct": required_move_pct(cur, float(c["level"]), direction),
+        "_cid": c.get("id"),
+    }
+    tm = typical_for(drivers, c["target"], direction)
+    if tm and tm.get("value"):
+        ser = series(c["target"], price_map, fred_map, market_date)
+        dist = adverse_distance(cur, float(c["level"]), direction, tm["kind"])
+        chg = adverse_change(ser, direction, tm["kind"], int(tm.get("step_obs") or 20))
+        tv = float(tm["value"])
+        row.update({
+            "typical_month": tv, "typical_unit": tm["unit"], "typical_step_obs": int(tm.get("step_obs") or 20),
+            "distance": dist, "distance_months": None if dist is None else round(dist / tv, 2),
+            "change_20d_adverse": chg, "change_months": None if chg is None else round(chg / tv, 2),
+            "change_from": ser[-1 - int(tm.get("step_obs") or 20)][0] if ser and len(ser) > int(tm.get("step_obs") or 20) else None,
+        })
+    return row
+
+
+def _break_eval(rule: dict, q_doc: dict, price_map, fred_map, market_date, drivers: dict = None):
     """분기 켜기 조건(combine any/all)을 엔진으로 잰다."""
     if not rule:
         return False, []
@@ -153,21 +175,16 @@ def _break_eval(rule: dict, q_doc: dict, price_map, fred_map, market_date):
     at = (pb or {}).get(rule.get("part") or "activation_trigger") or {}
     conds = [c for c in (at.get("auto") or []) if isinstance(c, dict) and c.get("target") and c.get("level") is not None]
     comb = str(at.get("combine") or "all").lower()
-    rows, hits = [], []
-    for c in conds:
-        r = qe.evaluate_condition(c, price_map, fred_map, {}, market_date, published_at=None)
-        cur = r.get("current_value")
-        rows.append({
-            "label": f"{MEASURE_KR.get(c['target'], c['target'])} {c['level']} {'아래' if c.get('direction', 'below') == 'below' else '위'} {c.get('days', 1)}{'주' if c['target'] == 'ICSA' else '거래일'} 연속",
-            "target": c["target"], "level": float(c["level"]), "direction": c.get("direction", "below"),
-            "days_required": int(c.get("days", 1)), "consec_days": r.get("consec_days"),
-            "current": cur, "asof": r.get("asof"), "triggered": bool(r.get("triggered")),
-            "required_move_pct": required_move_pct(cur, float(c["level"]), c.get("direction", "below")),
-            "_cid": c.get("id"),
-        })
-        hits.append(bool(r.get("triggered")))
+    rows = [cond_row(c, drivers or {}, price_map, fred_map, market_date) for c in conds]
+    hits = [r["triggered"] for r in rows]
     broken = (any(hits) if comb == "any" else (all(hits) and bool(hits)))
     return broken, rows
+
+
+def _fmt(v, unit):
+    if v is None:
+        return "-"
+    return f"{round(v * 100)}bp" if unit == "%p" else f"{v:.2f}%"
 
 
 def news_flags_confirmed(state: dict, market_date: str, leg_id: str):
@@ -190,72 +207,58 @@ def news_flags_confirmed(state: dict, market_date: str, leg_id: str):
 
 def leg_status(drivers: dict, q_doc: dict, price_map: dict, fred_map: dict, market_date: str,
                prev_status: dict = None, state: dict = None) -> dict:
-    """지시서 2장 표의 숫자 칸을 판정한다 → {leg_id: {status, prev_status, changed, reasons[], distance_to_break[], zone_entries[], measures{}}}"""
+    """보완 2장 규칙으로 다리 상태를 판정한다 → {leg_id: {status, prev_status, changed, reasons[], distance_to_break[], condition_events[]}}
+    꺾임 = 분기 갈래 켜기 조건 또는 확인된 꺾임 소식.
+    흔들림 = 꺾임 조건의 지표 하나라도 (1) 문턱까지 남은 거리 ≤ 보통 한 달 움직임 × near_months
+             또는 (2) 최근 20거래일 나쁜 방향 변화 ≥ 보통 한 달 움직임 × move_months, 또는 확인된 흔들림 소식."""
     rules_all = drivers.get("status_rules") or {}
-    frac = float((drivers.get("show_rules") or {}).get("near_break_fraction") or (1 / 3))
+    wr = drivers.get("wobble_rule") or {}
+    near_m = float(_n(wr.get("near_months"), 1.0))
+    move_m = float(_n(wr.get("move_months"), 1.0))
     out = {}
     for leg in drivers.get("legs") or []:
         lid = leg["id"]
         rules = rules_all.get(lid) or {}
-        status, reasons, entries, measures = "hold", [], [], {}
-        broken, brk_rows = _break_eval(rules.get("break"), q_doc, price_map, fred_map, market_date)
+        status, reasons = "hold", []
+        broken, brk_rows = _break_eval(rules.get("break"), q_doc, price_map, fred_map, market_date, drivers)
         if broken:
             status = "break"
             reasons.append(f"{(rules.get('break') or {}).get('label', '꺾임 조건')}을 넘었어요: " +
                            " · ".join(r["label"] for r in brk_rows if r["triggered"]))
-        brk_by_id = {r["_cid"]: r for r in brk_rows}
-        for w in rules.get("wobble") or []:
-            ser = series(w["measure"], price_map, fred_map, market_date)
-            val = rule_value(w, q_doc)
-            if not ser or val is None:
-                measures[w["id"]] = {"label": w.get("label"), "value": None, "note": "자료 없음"}
+        for r in brk_rows:
+            if r.get("distance_months") is None and r.get("change_months") is None:
                 continue
-            cur_m = measure_at(w, ser, len(ser))
-            prev_m = measure_at(w, ser, len(ser) - 1)
-            hit_now = rule_hit(w, ser, len(ser), val)
-            hit_prev = rule_hit(w, ser, len(ser) - 1, val)
-            m = {"label": w.get("label"), "measure": w["measure"], "kind": w["kind"], "threshold": val, "op": w["op"],
-                 "value": None if cur_m is None else round(cur_m, 4), "prev_value": None if prev_m is None else round(prev_m, 4),
-                 "asof": ser[-1][0], "prev_asof": ser[-2][0] if len(ser) >= 2 else None, "in_zone": hit_now}
-            if w["kind"] == "change_abs" and w.get("unit") == "bp":
-                m["value_bp"] = None if cur_m is None else round(cur_m * 100)
-            measures[w["id"]] = m
-            if hit_now:
+            nm = MEASURE_KR.get(r["target"], r["target"])
+            r["near"] = r.get("distance_months") is not None and r["distance_months"] <= near_m
+            r["moved"] = r.get("change_months") is not None and r["change_months"] >= move_m
+            if r["near"] or r["moved"]:
                 if STATUS_RANK[status] < STATUS_RANK["wobble"]:
                     status = "wobble"
-                reasons.append(w.get("label"))
-                if not hit_prev:
-                    entries.append({"type": "wobble_zone", "rule": w["id"], "label": w.get("label"),
-                                    "measure": w["measure"], "value": m["value"], "value_bp": m.get("value_bp"),
-                                    "prev_value": m["prev_value"], "asof": m["asof"], "prev_asof": m["prev_asof"]})
-            # 꺾임 문턱의 1/3 거리 안: 흔들림 경계와 꺾임 문턱 사이의 꺾임 쪽 1/3 구간에 처음 들어온 날
-            bc = brk_by_id.get(w.get("third_of")) if w.get("third_of") else None
-            if bc and w["kind"] in ("level", "streak"):
-                third = round(bc["level"] + (val - bc["level"]) * frac, 6)
-                op3 = "le" if bc["direction"] == "below" else "ge"
-                cur_v, prev_v = ser[-1][1], (ser[-2][1] if len(ser) >= 2 else None)
-                in3, in3_prev = _op(cur_v, op3, third), _op(prev_v, op3, third)
-                m["near_break_line"] = third
-                if in3 and not in3_prev and not bc["triggered"]:
-                    entries.append({"type": "near_break", "rule": w["id"], "label": f"{MEASURE_KR.get(w['measure'], w['measure'])}가 꺾임 문턱까지 남은 길의 1/3 안으로 들어옴",
-                                    "measure": w["measure"], "value": cur_v, "line": third, "break_level": bc["level"], "asof": ser[-1][0]})
+                if r["near"]:
+                    reasons.append(f"{nm}: 꺾임 문턱 {r['level']}까지 {_fmt(r['distance'], r['typical_unit'])} 남음 — 보통 한 달 움직임({_fmt(r['typical_month'], r['typical_unit'])}) 안")
+                if r["moved"]:
+                    reasons.append(f"{nm}: 최근 {r['typical_step_obs']}{'주' if r['target'] == 'ICSA' else '거래일'} {_fmt(r['change_20d_adverse'], r['typical_unit'])} 나빠짐 — 보통 한 달 움직임({_fmt(r['typical_month'], r['typical_unit'])})의 {r['change_months']}배")
         news = news_flags_confirmed(state, market_date, lid)
         for kind in ("wobble", "break"):
             if kind in news and STATUS_RANK[status] < STATUS_RANK[kind]:
                 status = kind
                 reasons.append(f"소식({news[kind]['how']}): {news[kind]['topic']}")
-        hb = rules.get("hold_band")
-        if hb and status == "hold":
-            ser = series(hb["measure"], price_map, fred_map, market_date)
-            if ser and ser[-1][1] > float(hb["hi"]):
-                reasons.append(f"{MEASURE_KR.get(hb['measure'], hb['measure'])} {ser[-1][1]}가 버팀 구간 위쪽 {hb['hi']} 위(돈값이 더 비싸지는 쪽)")
+        cevs = []
+        for ce in rules.get("condition_events") or []:
+            c = _find_cond(q_doc, ce.get("cond"))
+            if not c:
+                continue
+            rr = qe.evaluate_condition(c, price_map, fred_map, {}, market_date, published_at=None)
+            if rr.get("current_value") is not None and _op(rr["current_value"], "ge" if c.get("direction") == "above" else "le", float(c["level"])):
+                cevs.append({"label": ce.get("label"), "target": c["target"], "level": float(c["level"]),
+                             "current": rr["current_value"], "consec_days": rr.get("consec_days"), "asof": rr.get("asof")})
         ps = (prev_status or {}).get(lid)
         dist = [{k: v for k, v in r.items() if k != "_cid"} for r in brk_rows]
         out[lid] = {
             "name": leg.get("name"), "short": leg.get("short"), "tier": leg.get("tier"),
             "status": status, "status_kr": STATUS_KR[status], "mark": STATUS_MARK[status],
             "prev_status": ps, "changed": bool(ps) and ps != status,
-            "reasons": reasons, "distance_to_break": dist, "zone_entries": entries, "measures": measures,
+            "reasons": reasons, "distance_to_break": dist, "condition_events": cevs,
             "news_applied": news,
         }
     return out
@@ -277,12 +280,16 @@ def pullback_reading(drivers: dict, price_map: dict, market_date: str, spy_r5=No
                      leg_res: dict = None) -> list:
     """지시서 3장 숫자 조건: 바구니·같은 다리 종목 중 '판독이 필요한 하락'만 골라 숫자를 잰다.
     결과 classification: live_pullback(숫자 조건 충족 · 소식·다리 조건은 판정관) / suspect_stock(업종의 2배 넘게 빠짐) / none."""
-    pr = drivers.get("pullback_rules") or {}
-    trg = pr.get("trigger") or {}
-    fb = pr.get("sector_etf_fallback") or {}
+    raw = drivers.get("pullback_rules") or {}
+    fb = raw.get("sector_etf_fallback") or {}
+    trg = {k: _n(v) for k, v in (raw.get("trigger") or {}).items() if k != "label"}
+    pr = {k: _n(v) for k, v in raw.items() if k not in ("trigger", "sector_etf_fallback", "note")}
+    lb5 = int(trg.get("lookback_obs") or 5)
+    lb20 = int(pr.get("run_up_lookback_obs") or 20)
+    vavg = int(pr.get("volume_avg_obs") or 20)
     spy = _closes(price_map, "SPY", market_date)
     if spy_r5 is None:
-        spy_r5 = _ret(spy, 5)
+        spy_r5 = _ret(spy, lb5)
     credit_broken = ((leg_res or {}).get("CREDIT") or {}).get("status") == "break"
     out, seen = [], set()
     for leg in drivers.get("legs") or []:
@@ -292,33 +299,33 @@ def pullback_reading(drivers: dict, price_map: dict, market_date: str, spy_r5=No
                 continue
             seen.add(sym)
             bars = _closes(price_map, sym, market_date)
-            if len(bars) < 22 or bars[-1]["time"][:10] != market_date:
+            if len(bars) < max(lb20, vavg) + 2 or bars[-1]["time"][:10] != market_date:
                 continue
-            r5, r20 = _ret(bars, 5), _ret(bars, 20)
+            r5, r20 = _ret(bars, lb5), _ret(bars, lb20)
             ex5 = None if (r5 is None or spy_r5 is None) else round(r5 - spy_r5, 2)
             if r5 is None or ex5 is None or not (r5 <= trg.get("r5_le", -5.0) and ex5 <= trg.get("ex_spy_5d_le", -2.0)):
                 continue
             etf = (sector_map or {}).get(sym) or fb.get(sym)
             eb = _closes(price_map, etf, market_date) if etf else []
-            s5 = _ret(eb, 5) if eb else None
+            s5 = _ret(eb, lb5) if eb else None
             ratio = round(r5 / s5, 2) if (s5 is not None and s5 < 0) else None
             vols = [b.get("volume") or 0 for b in bars]
             fp = None
-            for i in range(len(bars) - 5, len(bars)):
-                prior = vols[max(0, i - 20):i]
+            for i in range(len(bars) - lb5, len(bars)):
+                prior = vols[max(0, i - vavg):i]
                 avg = (sum(prior) / len(prior)) if prior else 0
                 hi, lo, c = bars[i]["high"], bars[i]["low"], bars[i]["close"]
                 vm = round(vols[i] / avg, 2) if avg else None
                 rec = round((c - lo) / (hi - lo) * 100.0, 1) if hi > lo else None
                 if vm is not None and rec is not None and vm >= pr.get("volume_mult_ge", 2.0) and rec >= pr.get("recovery_pct_ge", 50.0):
                     fp = {"date": bars[i]["time"][:10], "volume_mult": vm, "recovery_pct": rec}
-            prior_last = vols[-21:-1]
+            prior_last = vols[-(vavg + 1):-1]
             vm_last = round(vols[-1] / (sum(prior_last) / len(prior_last)), 2) if prior_last and sum(prior_last) else None
             explains = []
             if s5 is not None and s5 < 0 and ratio is not None and ratio <= pr.get("sector_ratio_max", 2.0):
                 explains.append(f"업종({etf})도 5거래일 {s5:+.2f}% 빠졌고, 종목 하락폭은 업종의 {ratio}배")
             if r20 is not None and r20 >= pr.get("run_up_r20_ge", 20.0):
-                explains.append(f"직전 20거래일 {r20:+.2f}% 오른 뒤(과열이 식음)")
+                explains.append(f"직전 {lb20}거래일 {r20:+.2f}% 오른 뒤(과열이 식음)")
             if fp:
                 explains.append(f"{fp['date']} 거래량 평소의 {fp['volume_mult']}배·장중 저점에서 {fp['recovery_pct']}% 회복")
             leg_st = ((leg_res or {}).get(leg["id"]) or {}).get("status")
@@ -356,7 +363,8 @@ def events_today(drivers: dict, market_date: str) -> list:
 
 
 def show_today(drivers: dict, leg_res: dict, pullbacks: list, evs: list) -> list:
-    """지시서 4장 조건 1~4로 데일리 동인 이야기 후보를 최대 2개 고른다. 없으면 []."""
+    """지시서 4장·보완 2장: 조건 1(다리 상태가 바뀐 날)·3(하락 판독)·4(다리 일정)로 데일리 동인 이야기 후보를 최대 2개 고른다. 없으면 [].
+    (조건 2 '흔들림 첫 진입·1/3 거리'는 조건 1에 흡수되어 지움)"""
     legs = {l["id"]: l for l in drivers.get("legs") or []}
     stories = {}
 
@@ -372,8 +380,6 @@ def show_today(drivers: dict, leg_res: dict, pullbacks: list, evs: list) -> list
         if lr.get("changed"):
             story(f"LEG_{lid}", lid, "leg")["triggers"].append(
                 {"cond": 1, "what": f"다리 상태가 바뀜: {STATUS_KR.get(lr['prev_status'], lr['prev_status'])} → {lr['status_kr']}", "reasons": lr.get("reasons")})
-        for e in lr.get("zone_entries") or []:
-            story(f"LEG_{lid}", lid, "leg")["triggers"].append({"cond": 2, **e})
     for p in pullbacks or []:
         s = story(f"PULLBACK_{p['leg']}", p["leg"], "pullback")
         s["readings"].append(p)
@@ -386,7 +392,7 @@ def show_today(drivers: dict, leg_res: dict, pullbacks: list, evs: list) -> list
     ranked = sorted(stories.values(), key=lambda s: (min(t["cond"] for t in s["triggers"]),
                                                       -STATUS_RANK.get(s.get("status") or "hold", 0), s["_tier"]))
     out = []
-    for s in ranked[: int((drivers.get("show_rules") or {}).get("max_stories") or 2)]:
+    for s in ranked[: int(_n((drivers.get("show_rules") or {}).get("max_stories"), 2))]:
         s = dict(s)
         s.pop("_tier", None)
         s["conds"] = sorted({t["cond"] for t in s["triggers"]})
@@ -445,7 +451,21 @@ def record_state(state: dict, quarter: str, market_date: str, leg_res: dict):
 def compute_drivers_today(drivers: dict, q_doc: dict, price_map: dict, fred_map: dict, market_date: str,
                           spy_r5=None, sector_map: dict = None, state: dict = None) -> dict:
     prev = prev_status_from(state, market_date)
+    prev_src = "이력" if prev else None
+    missing = [l["id"] for l in drivers.get("legs") or [] if l["id"] not in prev]
+    if missing:
+        # 상태 이력이 없는 다리(첫 실행·지난 날짜 재현): 직전 거래일 자료로 같은 규칙을 다시 재서 '전날 상태'로 쓴다.
+        spy_dates = [b["time"][:10] for b in (price_map.get("SPY") or []) if (b.get("time") or "")[:10] < market_date]
+        if spy_dates:
+            pd_ = max(spy_dates)
+            calc = leg_status(drivers, q_doc, price_map, fred_map, pd_, prev_status=None, state=state)
+            for k in missing:
+                if k in calc:
+                    prev[k] = calc[k]["status"]
+            prev_src = (prev_src + "+" if prev_src else "") + f"계산({pd_})"
     lr = leg_status(drivers, q_doc, price_map, fred_map, market_date, prev_status=prev, state=state)
+    for v in lr.values():
+        v["prev_source"] = prev_src
     pbs = pullback_reading(drivers, price_map, market_date, spy_r5=spy_r5, sector_map=sector_map, leg_res=lr)
     evs = events_today(drivers, market_date)
     cands = show_today(drivers, lr, pbs, evs)
