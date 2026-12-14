@@ -225,8 +225,12 @@ def check_q1(q_doc):
 
         ks = p.get("kill_switch") or {}
         ks_price = ks.get("price") or []
-        if not isinstance(ks_price, list) or len(ks_price) < 1:
-            fails.append({"check": "Q1", "field": f"playbooks[{pid}].kill_switch.price", "sentence": "", "reason": f"{pid}에 가격 킬 조건(kill_switch.price)이 최소 1개 필요해요"})
+        # 결정 1(2026-12-14 분기 개정 v2.1): '가격 킬' = 시장이 매일 매기는 값(주가·ETF·금리·가산금리·VIX·비율 시계열)으로 판정되는 킬.
+        # kill_switch.price와 kill_switch.auto의 시장 시계열 조건을 함께 세고, 사건(EVENT) 킬만 있는 갈래는 불합격.
+        ks_market = [c for c in (list(ks_price) if isinstance(ks_price, list) else []) + list(ks.get("auto") or [])
+                     if isinstance(c, dict) and str(c.get("target") or "").strip() and c.get("level") is not None]
+        if len(ks_market) < 1:
+            fails.append({"check": "Q1", "field": f"playbooks[{pid}].kill_switch.price", "sentence": "", "reason": f"{pid}에 시장 가격으로 판정되는 킬 조건(kill_switch.price 또는 kill_switch.auto의 시장 시계열)이 최소 1개 필요해요"})
         for j, c in enumerate(ks_price):
             _validate_machine_cond(c, f"playbooks[{pid}].kill_switch.price[{j}]", fails)
         for j, c in enumerate(ks.get("auto") or []):
@@ -2502,6 +2506,42 @@ def _q26_series_aliases(key: str) -> list:
     return [str(key or "").strip(), ku]
 
 
+Q27_REASON_KINDS = ("event", "history", "structure", "consistency")
+
+
+def check_q27(q_doc):
+    """Q27 문턱 근거 (2026-12-14 분기 개정 v2.1 · 결정 3):
+    모든 시장 시계열 조건(kill_switch.price/auto, activation_trigger.auto, milestones.auto)에
+    level_reason(왜 이 숫자인가 한 줄)과 reason_kind(event|history|structure|consistency)가 있어야 해요."""
+    fails = []
+    for pb in (q_doc.get("playbooks") or []):
+        if not isinstance(pb, dict):
+            continue
+        pid = str(pb.get("id") or "?")
+        ks = pb.get("kill_switch") or {}
+        at = pb.get("activation_trigger") or {}
+        ms = pb.get("milestones") or {}
+        items = (
+            [("kill_switch.price", c) for c in (ks.get("price") or [])]
+            + [("kill_switch.auto", c) for c in (ks.get("auto") or [])]
+            + [("activation_trigger.auto", c) for c in (at.get("auto") or [])]
+            + [("milestones.auto", c) for c in (ms.get("auto") or [])]
+        )
+        for path, c in items:
+            if not isinstance(c, dict):
+                continue
+            cid = str(c.get("id") or c.get("target") or "?")
+            field = f"playbooks[{pid}].{path}[{cid}]"
+            if not str(c.get("level_reason") or "").strip():
+                fails.append({"check": "Q27", "field": field, "sentence": "",
+                              "reason": f"{pid} {cid}({c.get('target')} {c.get('level')})에 '왜 이 숫자인가' 한 줄(level_reason)이 없어요"})
+            kind = str(c.get("reason_kind") or "").strip()
+            if kind not in Q27_REASON_KINDS:
+                fails.append({"check": "Q27", "field": field, "sentence": "",
+                              "reason": f"{pid} {cid}의 근거 종류(reason_kind)가 event·history·structure·consistency 중 하나가 아니에요(현재 '{kind}')"})
+    return fails
+
+
 def check_q26(q_doc):
     """Q26 빈 그림 (2026-12-14 화면 수정):
     숫자 칸이 비었거나, 표 행 0개, 시세 0개, 막대·게이지 값 null, '없어요'·'[object Object]' 대체 문구가
@@ -2873,6 +2913,8 @@ def run_quarterly_checks(q_doc, q_facts=None, terms=None, lines_path=LINES_PATH,
         v23_fails.extend(check_q25(q_doc))
         # Q26 (2026-12-14 화면 수정): 빈 그림 차단 (숫자 비움·표 행 0·시세 0·게이지 null·대체 문구)
         v23_fails.extend(check_q26(q_doc))
+        # Q27 (2026-12-14 분기 개정 v2.1 결정 3): 시장 시계열 조건마다 level_reason + reason_kind 필수
+        v23_fails.extend(check_q27(q_doc))
 
     if not is_legacy_v1:
         fails.extend(v23_fails)
@@ -2957,7 +2999,7 @@ def main():
         for x in fails:
             print(f"  [{x['check']}] {x['field']}: {x['reason']}" + (f" — \"{x['sentence'][:140]}\"" if x["sentence"] else ""))
         sys.exit(1)
-    scope_lbl = "Q1~Q6 통과 (v1 아카이브)" if extra["is_legacy_v1"] else ("Q1~Q26 모두 통과" if extra.get("is_v24") else "Q1~Q14 모두 통과")
+    scope_lbl = "Q1~Q6 통과 (v1 아카이브)" if extra["is_legacy_v1"] else ("Q1~Q27 모두 통과" if extra.get("is_v24") else "Q1~Q14 모두 통과")
     print(f"QUARTERLY CHECKS PASS ({quarter}): {scope_lbl} | 문체 경고 {len(extra['style_warnings'])}건")
 
 

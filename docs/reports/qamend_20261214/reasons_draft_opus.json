@@ -1,0 +1,335 @@
+{
+ "reasons": [
+  {
+   "id": "BASE_K_A1",
+   "resolved": true,
+   "reason_kind": "consistency",
+   "level_reason": "PIVOT 켜기 문턱과 같게 맞춰 BASE와 PIVOT이 동시에 켜지는 구간을 없애요.",
+   "consistency_with": [
+    "PIVOT_T_A1"
+   ],
+   "why_unresolved": "",
+   "suggested_level": null,
+   "suggested_reason": ""
+  },
+  {
+   "id": "BASE_K_A2",
+   "resolved": true,
+   "reason_kind": "consistency",
+   "level_reason": "신용 경색 시나리오가 켜지는 문턱과 같게 맞춰, 신용이 무너지는 날 기본 시나리오가 함께 꺼지게 했어요. 4.75%는 3년 자료 최고였던 2025-04-07의 4.61%보다 위예요.",
+   "consistency_with": [
+    "STRESS_T_A1",
+    "SLOW_K_A1"
+   ],
+   "why_unresolved": "",
+   "suggested_level": null,
+   "suggested_reason": ""
+  },
+  {
+   "id": "BASE_K_A3",
+   "resolved": true,
+   "reason_kind": "consistency",
+   "level_reason": "주간 발표 3회 연속 240K 초과로 SLOWDOWN 켜기 조건과 맞물려요.",
+   "consistency_with": [
+    "SLOW_T_A1"
+   ],
+   "why_unresolved": "",
+   "suggested_level": null,
+   "suggested_reason": ""
+  },
+  {
+   "id": "BASE_K_A4",
+   "resolved": true,
+   "reason_kind": "consistency",
+   "level_reason": "STRESS 켜기 문턱과 같게 맞춰 금리 전제가 반대인 BASE와 STRESS가 동시에 켜지지 않게 해요.",
+   "consistency_with": [
+    "STRESS_T_A2"
+   ],
+   "why_unresolved": "",
+   "suggested_level": null,
+   "suggested_reason": ""
+  },
+  {
+   "id": "BASE_K_A5",
+   "resolved": true,
+   "reason_kind": "consistency",
+   "level_reason": "STRESS 켜기 문턱과 같게 맞춰 겹침 구간을 없애요.",
+   "consistency_with": [
+    "STRESS_T_A3"
+   ],
+   "why_unresolved": "",
+   "suggested_level": null,
+   "suggested_reason": ""
+  },
+  {
+   "id": "BASE_T_A1",
+   "resolved": false,
+   "reason_kind": "history",
+   "level_reason": "기준일 4.74%보다 21bp 위로, 추가 인상 가격 반영을 확인하는 선이에요.",
+   "consistency_with": [
+    "PIVOT_K_A1"
+   ],
+   "why_unresolved": "기존 문장은 기준일과의 거리(21bp)만 말해서 네 가지 근거 중 어디에도 맞지 않아요. 또 재료에 있는 기준일 값은 4.78%(2026-12-10)라 문장 속 4.74%와 달라요. 숫자 4.95 자체는 올해 최고점 위라는 과거 기록(history)으로 설명할 수 있어요.",
+   "suggested_level": null,
+   "suggested_reason": "2년물이 올해 최고였던 4.92%(2026-09-28)보다 위에서 5일 머무는 자리예요. 시장이 9월 고점보다 더 높은 금리를 받아들였다는 뜻이라, 고금리가 오래간다는 게 확인돼요."
+  },
+  {
+   "id": "BASE_T_A2",
+   "resolved": true,
+   "reason_kind": "history",
+   "level_reason": "10년물이 5.15%를 넘은 날은 10년 중 0.6%뿐이고, 모두 2026년에 나왔어요(올해 최고 2026-10-05, 5.31%). 여기서 5일 머물면 올가을의 높은 금리가 잠깐이 아니었다는 확인이에요.",
+   "consistency_with": [
+    "SLOW_K_A2"
+   ],
+   "why_unresolved": "",
+   "suggested_level": null,
+   "suggested_reason": ""
+  },
+  {
+   "id": "BASE_M1",
+   "resolved": false,
+   "reason_kind": "structure",
+   "level_reason": "52주 고점 $481.24 재돌파로, 12월 차익실현을 소화하고 추세가 이어지는지 확인해요.",
+   "consistency_with": [],
+   "why_unresolved": "문장 속 52주 고점 $481.24가 재료에 없어요. 재료(종가 기준)의 1년 최고는 2026-12-08의 $471.11이에요. $481.24는 장중 고점일 수도 있지만 재료로는 확인할 수 없고, 판정은 종가로 해요.",
+   "suggested_level": 471.11,
+   "suggested_reason": "종가 기준 52주 최고였던 2026-12-08의 $471.11을 다시 넘는지 보는 자리예요. 12월에 밀린 부분을 소화하고 추세가 이어지는지 확인해요."
+  },
+  {
+   "id": "BASE_M2",
+   "resolved": false,
+   "reason_kind": "structure",
+   "level_reason": "52주 고점 $197.13 재돌파로, 10월 급락 이전 고점을 넘어서는지 확인해요.",
+   "consistency_with": [],
+   "why_unresolved": "문장 속 52주 고점 $197.13이 재료에 없어요. 재료(종가 기준)의 1년 최고는 2026-10-09의 $194.75예요. 날짜는 '10월 급락 이전 고점'이라는 설명과 맞지만, 가격은 재료로 확인할 수 없어요.",
+   "suggested_level": 194.75,
+   "suggested_reason": "10월 급락 전, 종가 기준 52주 최고였던 2026-10-09의 $194.75를 다시 넘는지 보는 자리예요. 급락 전 고점을 되찾으면 추세가 다시 이어진다고 봐요."
+  },
+  {
+   "id": "BASE_M3",
+   "resolved": true,
+   "reason_kind": "history",
+   "level_reason": "10년물이 5.1%를 넘은 날은 10년 중 0.9%뿐이고, 모두 2026년에 나왔어요. 5일 문턱(5.15%)에 닿기 전에 올해 고점 부근으로 다시 다가가는지 먼저 보는 중간 점검이에요.",
+   "consistency_with": [
+    "BASE_T_A2"
+   ],
+   "why_unresolved": "",
+   "suggested_level": null,
+   "suggested_reason": ""
+  },
+  {
+   "id": "PIVOT_K_A1",
+   "resolved": true,
+   "reason_kind": "history",
+   "level_reason": "2년물이 올해 최고 4.92%(2026-09-28)보다 위에서 5일 머물면, 인하로 돌아선다는 전제와 반대로 금리가 더 오른다는 뜻이에요. 기본 시나리오가 켜지는 문턱과 같게 맞췄어요.",
+   "consistency_with": [
+    "BASE_T_A1"
+   ],
+   "why_unresolved": "",
+   "suggested_level": null,
+   "suggested_reason": ""
+  },
+  {
+   "id": "PIVOT_K_A2",
+   "resolved": true,
+   "reason_kind": "history",
+   "level_reason": "3년 자료에서 4.4%를 넘은 날은 0.5%뿐이고, 그런 해는 2025년(2025-04-07 고점 4.61%) 하나뿐이었어요. 신용이 아문다는 전제는 경색 문턱 4.75%에 닿기 전에 여기서 먼저 접어요.",
+   "consistency_with": [
+    "STRESS_T_A1"
+   ],
+   "why_unresolved": "",
+   "suggested_level": null,
+   "suggested_reason": ""
+  },
+  {
+   "id": "PIVOT_T_A1",
+   "resolved": true,
+   "reason_kind": "history",
+   "level_reason": "2년물이 2025년 최고였던 4.40%(2025-01-10)보다 아래에서 5일 머무는 자리예요. 작년 범위 안으로 돌아오면 시장이 인상 기조의 끝을 받아들인 것이고, 둔화 쪽 중간 점검(4.4%)보다 한 칸 깊어요.",
+   "consistency_with": [
+    "BASE_K_A1",
+    "SLOW_M2"
+   ],
+   "why_unresolved": "",
+   "suggested_level": null,
+   "suggested_reason": ""
+  },
+  {
+   "id": "PIVOT_T_A2",
+   "resolved": true,
+   "reason_kind": "history",
+   "level_reason": "3년 자료에서 81.4%의 날이 3.3% 아래였던 평소 수준이에요. 여기까지 좁혀져 5일 머물면 신용이 아물었다고 보고, 경색 시나리오를 끄는 문턱(3.4%)보다 아래라 둘이 함께 켜지지 않아요.",
+   "consistency_with": [
+    "STRESS_K_A1"
+   ],
+   "why_unresolved": "",
+   "suggested_level": null,
+   "suggested_reason": ""
+  },
+  {
+   "id": "PIVOT_M2",
+   "resolved": true,
+   "reason_kind": "history",
+   "level_reason": "10년 중 6.4%의 날만 넘었던 높은 자리이고, 2024~2026년에는 해마다 고점이 이 위에서 나왔어요(올해 2026-09-24, 0.8684). 회사채가 국채보다 강했던 시절로 돌아오는지 보는 점검이에요.",
+   "consistency_with": [],
+   "why_unresolved": "",
+   "suggested_level": null,
+   "suggested_reason": ""
+  },
+  {
+   "id": "SLOW_K_A1",
+   "resolved": true,
+   "reason_kind": "consistency",
+   "level_reason": "둔화 시나리오는 신용 가산금리가 4.75% 아래에서 멈춘다고 전제해요. 경색 시나리오가 켜지는 자리와 같게 맞춰, 둔화와 경색이 함께 켜지지 않게 했어요.",
+   "consistency_with": [
+    "STRESS_T_A1",
+    "BASE_K_A2"
+   ],
+   "why_unresolved": "",
+   "suggested_level": null,
+   "suggested_reason": ""
+  },
+  {
+   "id": "SLOW_K_A2",
+   "resolved": true,
+   "reason_kind": "consistency",
+   "level_reason": "10년물이 내려간다는 둔화 전제와 반대로, 2026년에만 나왔던 5.15% 위 금리에서 5일 머물면 이 시나리오를 접어요. 기본 시나리오가 켜지는 문턱과 같게 맞췄어요.",
+   "consistency_with": [
+    "BASE_T_A2"
+   ],
+   "why_unresolved": "",
+   "suggested_level": null,
+   "suggested_reason": ""
+  },
+  {
+   "id": "SLOW_T_A1",
+   "resolved": true,
+   "reason_kind": "history",
+   "level_reason": "240K는 올해 최고였던 230K(2026-01-31)보다 위예요. 2023~2025년 해마다 고점이 258~259K였던 만큼, 올해 범위를 벗어나는 첫 단계로 보고 3주 연속을 요구해요.",
+   "consistency_with": [
+    "BASE_K_A3",
+    "SLOW_M1"
+   ],
+   "why_unresolved": "",
+   "suggested_level": null,
+   "suggested_reason": ""
+  },
+  {
+   "id": "SLOW_T_A2",
+   "resolved": true,
+   "reason_kind": "history",
+   "level_reason": "4.5%는 2024년 최고 4.70%와 2025년 최고 4.79%보다 낮은 자리예요. 10년물이 여기 아래에서 5일 머물면 올해 오른 금리가 지난 두 해 범위 안으로 돌아온 것이라, 물가 둔화 쪽 신호로 봐요.",
+   "consistency_with": [],
+   "why_unresolved": "",
+   "suggested_level": null,
+   "suggested_reason": ""
+  },
+  {
+   "id": "SLOW_M1",
+   "resolved": true,
+   "reason_kind": "history",
+   "level_reason": "2023~2025년에는 해마다 청구 고점이 258~259K에서 멈췄어요. 260K를 넘으면 2022년 이후 어느 해에도 없던 해고 수준이라, 둔화가 깊어진다는 확인이에요.",
+   "consistency_with": [
+    "SLOW_T_A1"
+   ],
+   "why_unresolved": "",
+   "suggested_level": null,
+   "suggested_reason": ""
+  },
+  {
+   "id": "SLOW_M2",
+   "resolved": true,
+   "reason_kind": "history",
+   "level_reason": "2년물이 2025년 최고였던 4.40%(2025-01-10) 아래로 내려오는 첫날을 봐요. 인하 기대가 작년 범위까지 돌아왔는지 확인하는 중간 점검이에요.",
+   "consistency_with": [
+    "PIVOT_T_A1"
+   ],
+   "why_unresolved": "",
+   "suggested_level": null,
+   "suggested_reason": ""
+  },
+  {
+   "id": "STRESS_K_A1",
+   "resolved": true,
+   "reason_kind": "history",
+   "level_reason": "3년 자료에서 87.3%의 날이 3.4% 아래였고, 위쪽 10% 경계(3.47%)보다도 낮아요. 여기서 5일 머물면 신용이 평소 범위로 돌아온 것이라 경색 전제를 접어요.",
+   "consistency_with": [
+    "PIVOT_T_A2"
+   ],
+   "why_unresolved": "",
+   "suggested_level": null,
+   "suggested_reason": ""
+  },
+  {
+   "id": "STRESS_K_A2",
+   "resolved": true,
+   "reason_kind": "history",
+   "level_reason": "VIX(공포 지수) 18은 10년 중앙값 17.09 바로 위이고, 10년 중 56.7%의 날이 이보다 낮았어요. 여기서 5일 머물면 공포가 평소 수준으로 식은 것이라 경색 전제를 접어요.",
+   "consistency_with": [],
+   "why_unresolved": "",
+   "suggested_level": null,
+   "suggested_reason": ""
+  },
+  {
+   "id": "STRESS_T_A1",
+   "resolved": true,
+   "reason_kind": "history",
+   "level_reason": "3년 자료 최고였던 4.61%(2025-04-07)보다 위인 자리예요. 3일 이어지면 최근 3년 중 가장 큰 충격보다 신용 가산금리가 더 벌어진 것이라, 경색이 시작됐다고 봐요.",
+   "consistency_with": [
+    "BASE_K_A2",
+    "SLOW_K_A1"
+   ],
+   "why_unresolved": "",
+   "suggested_level": null,
+   "suggested_reason": ""
+  },
+  {
+   "id": "STRESS_T_A2",
+   "resolved": false,
+   "reason_kind": "history",
+   "level_reason": "기준일 0.8298보다 약 3.6% 아래로, 모든 문턱 중 가장 가깝지만 이미 충족된 조건은 아니에요.",
+   "consistency_with": [
+    "BASE_K_A4"
+   ],
+   "why_unresolved": "기존 문장은 기준일과의 거리만 말해서 네 가지 근거 중 어디에도 맞지 않고, 3.6%도 재료에 없는 계산값이에요. 10년 중 44.0%의 날이 0.80 아래였으니 드문 자리라고 하기도 어려워요(배당을 빼지 않은 비율이라 오래된 해와 비교가 흐려요). 0.80을 그대로 둔다면 올해 최저 0.8238(2026-02-27) 아래라는 근거는 댈 수 있어요. 기본 시나리오 끄기 조건(BASE_K_A4)도 같이 움직여야 해요.",
+   "suggested_level": 0.795,
+   "suggested_reason": "2025-04-04의 저점 0.795보다 아래에서 5일 머무는 자리예요. 하이일드 켜기 문턱처럼, 최근 충격 때보다 회사채가 국채 대비 더 약해졌는지를 직접 재요."
+  },
+  {
+   "id": "STRESS_T_A3",
+   "resolved": true,
+   "reason_kind": "history",
+   "level_reason": "VIX가 35를 넘은 날은 10년 중 2.4%뿐이에요. 올해도 2026-11-20에 35.89까지 올랐던 자리라, 이틀 이어지면 하루짜리가 아니라 계속되는 공포로 봐요.",
+   "consistency_with": [
+    "BASE_K_A5"
+   ],
+   "why_unresolved": "",
+   "suggested_level": null,
+   "suggested_reason": ""
+  },
+  {
+   "id": "STRESS_M1",
+   "resolved": true,
+   "reason_kind": "history",
+   "level_reason": "5.25%는 3년 자료 어디에도 없던 수준이에요(최고 4.61%, 2025-04-07). 켜기 문턱 4.75%를 지나 경색이 더 깊어졌는지 보는 점검이에요.",
+   "consistency_with": [
+    "STRESS_T_A1"
+   ],
+   "why_unresolved": "",
+   "suggested_level": null,
+   "suggested_reason": ""
+  },
+  {
+   "id": "STRESS_M2",
+   "resolved": true,
+   "reason_kind": "history",
+   "level_reason": "VIX가 30을 넘은 날은 10년 중 6.1%뿐이에요. 켜기 문턱 35에 닿기 전에, 공포가 평소 범위를 벗어나는 첫날을 먼저 확인해요.",
+   "consistency_with": [
+    "STRESS_T_A3"
+   ],
+   "why_unresolved": "",
+   "suggested_level": null,
+   "suggested_reason": ""
+  }
+ ]
+}

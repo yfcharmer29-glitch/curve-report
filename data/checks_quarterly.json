@@ -1,17 +1,66 @@
 {
   "quarter": "2027-Q1",
   "quarterly_path": "data\\quarterly\\2027-Q1.json",
-  "quarterly_sha256": "cfa3db922efc9fcd214792c8f872aa9aa6c95a4ffb8390341e7188746744af74",
-  "checked_at": "2026-12-14T06:20:47",
+  "quarterly_sha256": "7825ef955832ce998d89ff66196d041cd2123f481203979cbdf1f22dc08e66d6",
+  "checked_at": "2026-12-14T14:42:38",
   "passed": true,
   "failures": [],
   "style_warnings": [
+    {
+      "check": "C4",
+      "kind": "grade_recital",
+      "field": "story_blocks[2].text",
+      "sentence": "지난 네 분기 동안 시장은 세 번이나 금리 경로를 실제보다 완화 쪽으로 기대했다가 틀렸어요.",
+      "reason": "채점 낭독('틀렸어요') → 결과는 표·칩에 맡기고, 판단이 바뀔 때만 '왜'로 해석해요"
+    },
     {
       "check": "C4",
       "kind": "reader",
       "field": "story_blocks[6].text",
       "sentence": "AI 에이전트가 좌석(사용자 수) 기반 구독 소프트웨어를 잠식할 거라는 공포가 겹쳤기 때문이에요.",
       "reason": "독자를 '사용자'라고 불렀어요 → '작업대의 ○○선', '그어 둔 박스'처럼 선 이름으로"
+    },
+    {
+      "check": "C4",
+      "kind": "grade_recital",
+      "field": "story_blocks[11].text",
+      "sentence": "같은 기간 우리가 종가로 채점을 마친 주장은 5건 중 4건이 맞았어요(표본 부족 · 참고용).",
+      "reason": "채점 낭독('5건 중 4건') → 결과는 표·칩에 맡기고, 판단이 바뀔 때만 '왜'로 해석해요"
+    },
+    {
+      "check": "C4",
+      "kind": "grade_recital",
+      "field": "story_blocks[24].text",
+      "sentence": "시장은 금리 경로를 실제보다 완화 쪽으로 기대했다가 네 분기 중 세 분기나 틀렸어요(복기 · 2026년 4분기).",
+      "reason": "채점 낭독('틀렸어요') → 결과는 표·칩에 맡기고, 판단이 바뀔 때만 '왜'로 해석해요"
+    },
+    {
+      "check": "C4",
+      "kind": "distance_recital",
+      "field": "story_blocks[34].text",
+      "sentence": "그런데 12/11 종가는 다시 그 선 아래 -7.0%까지 내려왔어요[24].",
+      "reason": "선 거리 낭독('선 아래 -7.0%') → 거리%는 칩에 맡기고 시장 뜻만 써요"
+    },
+    {
+      "check": "C4",
+      "kind": "distance_recital",
+      "field": "story_blocks[60].reports[1].lens",
+      "sentence": "헤드라인 NGS ARR +60% 중 인수를 뺀 성장은 +28%라, 유기 성장 둔화를 의심했어요.",
+      "reason": "선 거리 낭독('라인 NGS ARR +60%') → 거리%는 칩에 맡기고 시장 뜻만 써요"
+    },
+    {
+      "check": "C4",
+      "kind": "distance_recital",
+      "field": "story_blocks[178].text",
+      "sentence": "PANW·FTNT·ABNB는 모두 200일선 위에 있고, SPY가 3개월 -7.31% 빠지는 동안 지수보다 크게 앞서 왔어요[24][26].",
+      "reason": "선 거리 낭독('선 위에 있고, SPY가 3개월 -7.31%') → 거리%는 칩에 맡기고 시장 뜻만 써요"
+    },
+    {
+      "check": "C4",
+      "kind": "grade_recital",
+      "field": "story_blocks[195].text",
+      "sentence": "지금 반도체를 누르는 건 연준이 9월과 12월에 연달아 올린 돈값이고, 복기에서도 시장은 네 분기 중 세 분기나 금리를 실제보다 완화 쪽으로 기대했다가 틀렸어요[1][2].",
+      "reason": "채점 낭독('틀렸어요') → 결과는 표·칩에 맡기고, 판단이 바뀔 때만 '왜'로 해석해요"
     },
     {
       "check": "C4",
@@ -136,7 +185,7 @@
       "check": "C4",
       "kind": "visual_gap",
       "field": "story_blocks[210]",
-      "sentence": "이 길의 가장 이른 경고는 하이일드 가산금리가 경계선에 닿기 전에 나와요. PANW·FTNT가 200일선 쪽으로 함께 밀리는 장면이 첫 신호예요. 신용 쪽에서는 HYG/IEF가 0.80 쪽으로 다가가는 속도가 같은 ",
+      "sentence": "이 길의 가장 이른 경고는 하이일드 가산금리가 경계선에 닿기 전에 나와요. PANW·FTNT가 200일선 쪽으로 함께 밀리는 장면이 첫 신호예요. 신용 쪽에서는 HYG/IEF가 0.795 쪽으로 다가가는 속도가 같은",
       "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
     },
     {
@@ -157,7 +206,7 @@
       "check": "C4",
       "kind": "visual_gap",
       "field": "story_blocks[237]",
-      "sentence": "매일 봐야 할 선은 따로 있어요. 하이일드 채권과 중기 국채의 가격 비율(HYG/IEF, 신용 시장 체온계)이 0.8298로, 0.80까지 약 3.6%만 남았어요[6]. 모든 경계선 가운데 지금 가장 가까운 선이에요",
+      "sentence": "매일 봐야 할 선은 따로 있어요. 하이일드 채권과 중기 국채의 가격 비율(HYG/IEF, 신용 시장 체온계)이 0.8298로, 0.795까지 약 4.2%만 남았어요[6]. 베팅을 깨는 쪽 경계선 가운데 지금 가장 가",
       "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
     },
     {
