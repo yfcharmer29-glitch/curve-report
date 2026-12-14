@@ -160,6 +160,10 @@ def load_list_context(data_dir=DATA_DIR, bundle_path=BUNDLE_PATH, facts_doc=None
         if sym:
             role_map[sym] = j.get("role_verdict") or "WATCH_ONLY"
 
+    # 주간 → 데일리 넘김 후보(2026-12-14 · 가-4): 관찰 목록·점수·funnel에는 넣지 않고 in_lists에 별도 이름으로만 남겨요
+    ho_doc = _load_json(os.path.join(data_dir, "weekly_handoff.json"), {}) or {}
+    handoff_set = {str(t).upper() for t, tr in (ho_doc.get("tracks") or {}).items() if (tr or {}).get("group") != "closed"}
+
     thesis_tickers = set()
     for th in (ledger.get("theses") or []):
         for st in (th.get("target_stocks") or []):
@@ -179,6 +183,7 @@ def load_list_context(data_dir=DATA_DIR, bundle_path=BUNDLE_PATH, facts_doc=None
         "thesis_tickers": thesis_tickers,
         "q_baskets": q_baskets,
         "q_thermos": q_thermos,
+        "handoff_set": handoff_set,
     }
 
 
@@ -250,6 +255,8 @@ def evaluate_ticker_coverage(row, spy_1m_pct, spy_3m_pct, lists_ctx, in_scan600,
         in_lists.append("분기바구니")
     elif t in q_thermos:
         in_lists.append("분기온도계")
+    if t in (lists_ctx.get("handoff_set") or ()):
+        in_lists.append("weekly_handoff")
 
     # 입구 지도 기준 들어올 수 있었던 길
     entrances = []
@@ -633,10 +640,12 @@ def record_daily(
         out_md = os.path.join(target_dir, f"dryrun_summary_{md}.md")
         with open(out_md, "w", encoding="utf-8") as f:
             f.write(_format_dryrun_markdown(day_record))
-        return {"ok": True, "dry_run": True, "out_json": out_json, "out_md": out_md, "record": day_record, "doc": doc}
+        return {"ok": True, "dry_run": True, "out_json": out_json, "out_md": out_md, "record": day_record, "doc": doc,
+                "liq_rows": liq_rows, "spy_bars": spy_bars}
 
     _save_json_atomic(blindspot_path, doc)
-    return {"ok": True, "dry_run": False, "path": blindspot_path, "record": day_record, "doc": doc}
+    return {"ok": True, "dry_run": False, "path": blindspot_path, "record": day_record, "doc": doc,
+            "liq_rows": liq_rows, "spy_bars": spy_bars}  # 단기 수급 기록(flow_log.py)이 같은 원자료를 다시 받지 않게 메모리로만 넘김
 
 
 def safe_record_daily(blindspot_path=BLINDSPOT_PATH, **kwargs):
@@ -993,7 +1002,8 @@ def summarize_quarterly_blindspot(blindspot_doc, weeks=13):
             tk = it.get("ticker")
             if not tk:
                 continue
-            in_lists = it.get("in_lists") or []
+            # weekly_handoff는 별도 이름으로만 셈(가-4): '우리 목록에 있었다' 집계에는 넣지 않아요
+            in_lists = [x for x in (it.get("in_lists") or []) if x != "weekly_handoff"]
             if not in_lists:
                 industry_items[it.get("industry") or "Unknown"].add(tk)
             for blk in (it.get("blocked_by") or []):

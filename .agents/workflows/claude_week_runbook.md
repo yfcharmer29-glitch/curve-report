@@ -47,6 +47,7 @@
 | 4 집필 자료 묶기 | Python | 그대로 (`build_writer_brief.py --mode daily`). 분기 자료는 들어가지 않는다 |
 | 5 집필 | 내 Claude Pro Opus | 그대로 (`run_opus_writer.py --mode daily`, opus → sonnet 자동 재시도). **둘 다 실패하면 네온 대신 쓰지 않는다.** 발행하지 않고 사용자에게 알린다 |
 | 5-B Python 검사 | Python | 그대로 (`check_report.py`). C1~C3 불합격은 글쓴이에게 되돌려 최대 2회 |
+| 5-C 넘김 문단 | Python + 별도 글쓴이 | 본문 확정 뒤 `handoff_writer.py`(사건 없으면 토큰 0) → `check_report.py` 다시. 넘김 문단 때문에 C1~C3 불합격이면 `handoff_writer.py --remove` 뒤 다시 검사 |
 | 6 독립 감사 | 네온 | **새 세션**: `claude -p --model opus`. `.agents/agents/4_auditor.md`를 지침으로 쓴다. 판정 세션과 다른 세션이어야 한다. 출력 파일은 워크플로·지침이 정한 이름 그대로. 불합격이면 글쓴이에게 되돌려 최대 2회 |
 | 7 장부·보관·배포 | Python + git | 그대로 (`update_ledger.py --mode daily` → 개인정보 확인 → push) |
 

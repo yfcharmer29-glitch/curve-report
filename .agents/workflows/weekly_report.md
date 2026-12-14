@@ -45,7 +45,8 @@ description: Curve Report v2.2 주간 리포트를 5단계(중복방지·수집 
    - 반박 가능한 반대 자료는 구체적 수치·1차 출처로 논리적 반박(`rebuttal` + `break_trigger`).
    - 반박 불가능한 **'내러티브 훼손'** 또는 사용자 박스 `INVALIDATED` 확정 시 변명 없이 즉시 철회(아카이브 이동) 및 다음 주 새 시나리오 교체.
 2. TradingView 스캐너에서 포착된 강한 자금 흐름이 있으면 `SUB` 시나리오 후보로 검토하되, **방향 배타 금지(동일 축 롱/숏 충돌 및 매크로 전제 충돌 절대 차단)** 엄수.
-3. 다음 주 채점할 **주간 핵심 예측 2~3개**(구조화 `check` 필드 + 명확한 `target_symbol`·가격/지표 기준선·`deadline` 7~45일·확률 50~95%) 확정. 동일 종목·동일 만기 중복 금지, 방향을 뒤집으면 기존 예측 `조기 오답` 처리.
+3. **단기 수급 재료 분류(2026-12-14 · 관찰 기간 기록용 · 본문 밖):** `facts_<asof>.json`의 `flow_log_week`(그 주 단기 수급 상승·하락 상위) 행마다 1차 출처로 재료 있음/없음 · 지속형/일시적 · 오래 남는 짐을 나눠 `flow_material[]`에 넣는다(검색 10~20번 추가). `update_ledger --mode weekly`가 `data/flow_log.json` 그 행에 붙인다.
+4. 다음 주 채점할 **주간 핵심 예측 2~3개**(구조화 `check` 필드 + 명확한 `target_symbol`·가격/지표 기준선·`deadline` 7~45일·확률 50~95%) 확정. 동일 종목·동일 만기 중복 금지, 방향을 뒤집으면 기존 예측 `조기 오답` 처리.
 
 ## 4단계. 풀 컨텍스트 패키징 & 내 클로드 Pro Opus 원샷 집필 (`3_writer.md` 주간 모드)
 1. 풀 컨텍스트 패키지 생성:
@@ -62,9 +63,10 @@ description: Curve Report v2.2 주간 리포트를 5단계(중복방지·수집 
    - 데일리와 동일한 `story_blocks` 인라인 소환 엔진으로 **단일 흐름의 3막 주간 리포트** 작성 (모든 차트는 전체 폭 `chart_single` 단독 사용, `chart_grid` 전면 금지):
      - **도입 (`thesis`):** 이번 주 판의 결론 1문장(40자 이내) + 3줄 핵심 불릿 + 주간 핵심 채점 요약 (철회 시 `narrative_pivot` 배너 포함)
      - **상단 고정:** 16대 매크로 아틀라스 (주간 변동 TOP 3 요약 스트립 + 1주 변화 강조 모드) + 진행 중인 시나리오 카드판
+     - **01장 첫머리 · 지난 넘김 자기 채점(2026-12-14):** `writer_context.handoff_review`(Python 표)를 나열하지 않고 틀린 이유의 해석으로 시작한다. 결정 대기 종목은 다시 올리거나 `dropped`에 이유를 적는다. 깨짐선을 낮춘 다시 올림은 따로 센다.
      - **01장 · 한 주 결산과 논리 채점:** `MAIN`/`SUB` 시나리오 성적표, 지난주 주간 예측 자동 채점 성적표(`graded_weekly_predictions`) 및 매일 주장 채점 결과, 내 차트 박스(`lines.json`)의 휩쏘 방어·돌파·훼손 복기.
      - **02장 · 한 주간 자금 이동과 반론 검증:** 초반에 `NQ=F`·`ES=F`를 각각 전체 폭 `chart_single`(사용자 `lines.json` 자동 오버레이)로 순차 배치하고, 단순 일일 등락이 아니라 **월~금 5거래일 동안의 흔들림(휩쏘)과 금요일 종가 기준 주간 국면 귀결**을 명확히 서술 + 1주/1개월 업종 자금 지도 표(`data_table`) + 무료 기관 리포트 인용(`news_quote`) + 우리 논리에 반하는 반대 자료와 논리적 반박(`callout: rebuttal`) 또는 내러티브 훼손 전환 선언.
-     - **03장 · 다음 주 전략 지도 (어디를 볼까):** 다음 주 유지·신설 `MAIN`/`SUB` 시나리오, 다음 주 핵심 경제지표·실적 일정표(`data_table`), 스캐너 2단 깔때기+뉴스+시각자료로 검증한 다음 주 주목 업종·종목(각 종목별 전체 폭 `chart_single` + `stock_metrics` + **다음 주 `[차트 작업대]`에 미리 그려둘 핵심 가격 구간: 지지·방어 박스 / 돌파 확인선 / 논리 철회선을 구체적 숫자와 함께 표 또는 요약 줄로 필수 제시**), 다음 주 자동 채점용 구조화 주간 예측(`weekly_predictions`), 말미 운영 개선 아이디어(`proposals[]`).
+     - **03장 · 다음 주 전략 지도 (어디를 볼까):** 다음 주 유지·신설 `MAIN`/`SUB` 시나리오, 다음 주 핵심 경제지표·실적 일정표(`data_table`), 스캐너 2단 깔때기+뉴스+시각자료로 검증한 다음 주 주목 업종·종목(각 종목별 전체 폭 `chart_single` + `stock_metrics` + **다음 주 `[차트 작업대]`에 미리 그려둘 핵심 가격 구간: 지지·방어 박스 / 돌파 확인선 / 논리 철회선을 구체적 숫자와 함께 표 또는 요약 줄로 필수 제시**), 다음 주 자동 채점용 구조화 주간 예측(`weekly_predictions`), **주간 → 데일리 넘김(`weekly_handoff` 고정 형식 · 3_writer.md · `docs/02_schema.md` 9-1)**, 말미 운영 개선 아이디어(`proposals[]`).
 
 ## 5단계. 독립 감사(`4_auditor.md`) · 주간 분기 재채점 · 주간 장부 갱신 · 자동 배포
 1. 감사관이 수치 충돌·금지어(매수/매도 지시)·PER 평가·`chart_grid` 금지·억지 반박(확증 편향)·방향 배타 위반·차트 박스 휩쏘 정합성·신규 종목 작도 기준선 제시 여부·**사각지대 표(`missed_table`) 핑계 남용 여부**를 교차 검수한다. (집필 직후 `python scripts/check_report.py --weekly data/weekly/<asof>.json --weekly-facts data/weekly/facts_<asof>.json`으로 사각지대 표 경고 및 독립 판단·분기 연동 검사를 먼저 돌린다. 불합격 시 최대 2회 수정)
@@ -74,6 +76,8 @@ description: Curve Report v2.2 주간 리포트를 5단계(중복방지·수집 
    python scripts/update_ledger.py --mode weekly --asof <asof>
    ```
    - `ledger.json` 미채점 `weekly_predictions` 자동 채점 및 누적 적중률 갱신.
+   - `weekly_handoff`를 검사기 규칙대로 정리(근거 없는 항목·온도계·지표·5개 넘는 후보 처리)해 `data/weekly_handoff.json`에 적용한다(새 판이 지금 후보를 통째로 교체 · 블록이 없으면 예측만 있는 넘김 자동). `check_report.py --weekly`의 WEEKLY HANDOFF 경고를 먼저 본다.
+   - 판정관 `flow_material`을 `data/flow_log.json` 행에 붙인다(본문 밖).
    - `data/weekly/<asof>.json`의 `story_blocks`에서 소환된 모든 종목 + 스캐너 통과 후보의 `BARS`·`fundamentals`를 `app/data/sample_bundle.js`에 자동 병합(누락 티커 발견 시 저장 직전 자동 1회 보충 수집 → 빈 차트·빈 체력 바 0건 보장).
    - `data/weekly/<asof>.json`, `data/weekly/dates.json`, `data/ledger.json`, `data/ledger_archive.json`, `app/data/sample_bundle.js`만 갱신 확인 (`data/portfolio.json`, `data/lines.json` 미변경 검증).
 3. 모바일(390px)·PC 화면 넘침 및 JS 오류·빈 차트 0건 확인 후 GitHub Pages에 `git push`로 배포한다.

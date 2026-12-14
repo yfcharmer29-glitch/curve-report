@@ -30,10 +30,15 @@ description: Curve Report 데일리 리포트를 네온(수집·검색·판정·
    - **하드 블록이 꺼져 있는 동안**(사용자 승인 전, 기본값)은 2회 뒤에도 불합격이면 그대로 발행하되, 걸린 문장과 이유를 사용자에게 반드시 보고한다.
    - `data/checks.json`은 손으로 고치거나 다시 만들지 않는다. 단어 목록은 `data/check_terms.json`(사용자 승인 뒤에만 수정).
    - **C4 문체 경고(`style_warnings`)는 발행을 막지 않는다.** C1~C3 때문에 글쓴이에게 되돌릴 때만 C4 경고 문장도 함께 넘겨 고치게 하고, C4만 있으면 다시 쓰지 않는다. 발행 보고에 `style_summary` 한 줄(예: "도구 이름 3 · 장부 동사 1")을 붙인다.
+5-C. **주간 넘김 문단 (별도 단계 · 2026-12-14 · `python scripts/handoff_writer.py`):**
+   - 본문이 C1~C3를 통과해 확정된 뒤에만 돌린다. `facts.handoff_today.has_event`가 false면 아무것도 쓰지 않고(토큰 0) 끝난다.
+   - 사건이 있으면 별도 글쓴이(opus → sonnet)가 `narr.handoff_story` 하나(2~4문장 + falsifier)를 붙인다. 본문 `story_blocks`는 건드리지 않는다. 글쓴이 실패는 넘김 문단 없이 계속한다.
+   - 이어서 `python scripts/check_report.py`를 **다시** 돌려 `checks.json`의 narr 해시를 새로 맞춘다. 넘김 문단 때문에 C1~C3가 불합격이면 `python scripts/handoff_writer.py --remove` 뒤 다시 검사한다(본문은 고치지 않음).
 6. **독립 감사 (`4_auditor.md` · 네온 · `Gemini 4 Neon`):**
    - 수치 충돌·숫자 나열·금지어·반증 기준·매크로 정합·확증 편향 차단·방향 배타 금지·박스 휩쏘 정합성을 검수한다. (불합격 시 최대 2회 수정)
 7. **장부 갱신 · 날짜별 보관 · 웹 빌드 · 무인 배포 (Python + Git):**
    - `update_ledger.py`는 맨 앞에서 `data/checks.json`(통과 · 기준일 일치 · narr 해시 일치)을 확인한다. 하드 블록이 켜져 있으면 불합격일 때 종료 코드 2로 아무것도 쓰지 않고 끝나며, 이때는 **배포(git push)도 하지 않는다.** `--override-checks "사유"`는 사용자가 대화에서 직접 지시할 때만 쓴다(에이전트 스스로 사용 금지).
    - 감사 통과 직후 `python scripts/update_ledger.py --mode daily`를 실행해 `data/ledger.json`, `data/ledger_archive.json`, 날짜별 데일리 보관함(`data/daily/<기준일>.json`, `data/daily/dates.json`), `app/data/sample_bundle.js`를 자동 동기화한다.
    - `update_ledger.py` 맨 끝에서 `scripts/missed.py`가 **사각지대 장부(`data/blindspot.json`)**를 코드로만(토큰 0) 기록한다. 실패해도 발행을 절대 막지 않고 직전 장부를 유지한 채 `last_error`만 남기고 배포를 계속한다. (관찰 기간 동안 데일리 본문·판정관·`sample_bundle.js`에는 넘기지 않는다.)
+   - 바로 뒤에서 `scripts/flow_log.py`가 **단기 수급 기록(`data/flow_log.json`)**을 같은 방식(코드 전용 · 토큰 0 · 실패해도 `last_error`만)으로 쓴다. 데일리 본문·판정관·화면 묶음에는 넘기지 않는다.
    - `git status`로 개인정보(`data/portfolio.json`, `data/writer_context.json` 등) 미포함을 확인한 뒤 무인 `git add -A && git commit && git push origin main`으로 GitHub Pages에 자동 배포한다.

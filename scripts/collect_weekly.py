@@ -1094,10 +1094,26 @@ def main():
         drivers_week = {"error": f"동인 주간 요약 실패: {e}"}
         print(f"[경고] 동인 주간 요약 실패(주간 수집 계속): {e}", file=sys.stderr)
 
+    # 주간 → 데일리 넘김 자기 채점 표(가-3-1 5번) · 단기 수급 기록 그 주 상위(나-5 재료 분류 대상 · 판정관만, 본문 밖)
+    handoff_review, flow_log_week = None, []
+    try:
+        import handoff as ho_mod
+        handoff_review = ho_mod.weekly_review(load_json(ho_mod.HANDOFF_PATH, {}) or {}, load_json(ho_mod.TRACK_PATH, {}) or {}, market_asof)
+    except Exception as e:
+        handoff_review = {"error": f"넘김 자기 채점 표 실패: {e}"}
+        print(f"[경고] 넘김 자기 채점 표 실패(주간 수집 계속): {e}", file=sys.stderr)
+    try:
+        import flow_log as fl_mod
+        flow_log_week = fl_mod.weekly_top(load_json(fl_mod.FLOWLOG_PATH, {}) or {}, market_asof)
+    except Exception as e:
+        print(f"[경고] 수급 기록 주간 상위 생략(주간 수집 계속): {e}", file=sys.stderr)
+
     weekly_facts = {
         "asof": asof,
         "market_asof": market_asof,
         "drivers_week": drivers_week,
+        "handoff_review": handoff_review,
+        "flow_log_week": flow_log_week,
         "generated_at": dt.datetime.now().isoformat(timespec="seconds"),
         "already_published": already,
         "macro_atlas": macro_weekly,

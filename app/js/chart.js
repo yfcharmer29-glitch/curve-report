@@ -2196,6 +2196,31 @@
       sections.push({ id: 'sec_portfolio', title: '보유 포트폴리오', items: pfTks });
     }
 
+    // 1-B) 주간 후보 (2026-12-14 · 주간 → 데일리 넘김): 작업대에서는 아무것도 빼지 않고 상태별로 모아요.
+    //      다른 묶음에서 빼지 않아요(placedInPrimary에 넣지 않음). 상태는 Python이 정한 값 그대로. 닫힌 종목은 '지난 후보'로만.
+    const HO = S.HANDOFF || null;
+    if (HO && HO.rows) {
+      const noteOf = t => {
+        const r = HO.rows[t] || {};
+        return [r.label, ...(r.notes || [])].filter(Boolean).join(' · ');
+      };
+      const mk = (id, title, arr) => {
+        const items = [...new Set((arr || []).map(t => E.resolveSymbol(t) || t))];
+        if (items.length) sections.push({ id, title, items, allowNoData: true, notes: Object.fromEntries(items.map(t => [t, noteOf(t)])) });
+      };
+      const preds = (HO.predictions || []).filter(p => p && p.ticker);
+      if (preds.length) {
+        const items = [...new Set(preds.map(p => E.resolveSymbol(p.ticker) || p.ticker))];
+        const notes = {};
+        preds.forEach(p => { const t = E.resolveSymbol(p.ticker) || p.ticker; notes[t] = [notes[t], `예측 ${p.op || ''} ${p.target ?? ''} · 만기 ${String(p.deadline || '').slice(5).replace('-', '/')}`].filter(Boolean).join(' · '); });
+        sections.push({ id: 'sec_handoff_pred', title: '주간 예측', items, allowNoData: true, notes });
+      }
+      mk('sec_handoff_alive', '주간 후보 · 살아 있음', HO.alive);
+      mk('sec_handoff_observing', '주간 후보 · 깨짐 관찰', HO.observing);
+      mk('sec_handoff_returned', '주간 후보 · 복귀', HO.returned);
+      mk('sec_handoff_past', '지난 후보', HO.past);
+    }
+
     // 2) 활성 방향성 시나리오별 관찰 후보 (ledger.json theses 기반 동적 생성 — 하드코딩 없음)
     const dirLabel = { LONG: '롱', SHORT: '숏', NEUTRAL: '관망' };
     for (const th of theses) {
@@ -2300,6 +2325,7 @@
               <div class="tv-wleft">
                 <div class="tv-wtk"><b>${esc(t)}</b>${cnt0 ? `<i class="tv-blue-dot" title="내 작도 ${cnt0}개"></i>` : ''}</div>
                 <div class="tv-wname">${esc((u && u.name) || '')}</div>
+                ${sec.notes && sec.notes[t] ? `<div class="tv-wnote" title="${esc(sec.notes[t])}">${esc(sec.notes[t])}</div>` : ''}
               </div>
               <div class="tv-wcell tv-wp muted">시세 없음</div>
               <div class="tv-wcell tv-wchg"></div>
@@ -2323,6 +2349,7 @@
                   ${cnt ? `<i class="tv-blue-dot" title="내 작도 ${cnt}개"></i>` : ''}
                 </div>
                 <div class="tv-wname">${esc(u.name)}</div>
+                ${sec.notes && sec.notes[t] ? `<div class="tv-wnote" title="${esc(sec.notes[t])}">${esc(sec.notes[t])}</div>` : ''}
               </div>
               <div class="tv-wcell tv-wp">${pxStr}</div>
               <div class="tv-wcell tv-wchg ${tone}">${diffStr}</div>

@@ -2111,7 +2111,21 @@
     // 주장 사슬 자료(상대 성과·금리 민감도)는 그날 보관본 값을 먼저, 없으면 오늘 자료(같은 날일 때만)
     const vdata = (archivedRec && archivedRec.visual_data) ? archivedRec.visual_data
       : (marketDate === F.market_date ? { rel_perf: F.rel_perf, ratesens: F.ratesens } : null);
-    const storyHtml = (N.story_blocks || []).map(b => renderBlock(b, { lines, funnel, vdata, asof: marketDate })).join('');
+    // 주간 → 데일리 넘김 문단(2026-12-14): 본문 확정 뒤 별도 단계에서 쓴 칸(handoff_story). 같은 종목 동인 이야기가 있으면 그 뒤에 이어 붙여요.
+    const HS = (N.handoff_story && String(N.handoff_story.text || '').trim()) ? N.handoff_story : null;
+    const handoffHtml = HS ? `
+      <aside class="handoff-story">
+        <div class="handoff-kicker">${esc(HS.title || '주간이 넘긴 것')}</div>
+        <p>${richText(HS.text, lines)}</p>
+        ${HS.falsifier ? `<p class="handoff-fals"><b>틀렸다고 볼 조건</b> ${richText(HS.falsifier, lines)}</p>` : ''}
+        ${(HS.notes || []).length ? `<ul class="handoff-notes">${HS.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
+      </aside>` : '';
+    let handoffPlaced = false;
+    const storyHtml = (N.story_blocks || []).map(b => {
+      const h = renderBlock(b, { lines, funnel, vdata, asof: marketDate });
+      if (HS && !handoffPlaced && HS.merge_into && b.driver_ref === HS.merge_into) { handoffPlaced = true; return h + handoffHtml; }
+      return h;
+    }).join('') + (HS && !handoffPlaced ? handoffHtml : '');
 
     // 04. 시장의 답장 (내 차트 선 + 내 포트폴리오)
     const sigById = Object.fromEntries(activeChartSignals.map(s => [s.line_id || s.id, s]).filter(([k]) => k));

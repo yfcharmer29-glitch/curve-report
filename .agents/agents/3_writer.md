@@ -205,6 +205,10 @@ model: Claude Opus 5.5
   - 예(12/11): "보안주가 이번 주 크게 빠진 건 결이 달라요. 월요일에 보안주가 한꺼번에 밀렸고, 화요일에는 유명 공매도 투자자가 PANW와 CRWD를 공매도했다고 밝혔어요. 둘 다 '값이 너무 올랐다'는 이야기였지, 계약이 줄었다는 숫자는 하나도 없었어요."
 - 판독은 판단과 근거, 틀렸다고 볼 조건까지만 낸다. 사고파는 말은 쓰지 않는다.
 
+## 주간이 넘긴 것 — 본문에서는 쓰지 않는다 (2026-12-14 · 넘김 지시서 가-3-1)
+- 데일리 본문 글쓴이는 주간 넘김(`weekly_handoff`)을 보지 않고, 넘김 문단도 쓰지 않는다. 넘김 문단은 본문이 확정된 뒤 `scripts/handoff_writer.py`가 **별도 단계**에서 넘김 사건이 있는 날에만 `narr.handoff_story`로 붙인다.
+- 별도 단계 글쓴이 규칙: 이야기 1개 2~4문장(무슨 일 → 왜 → 주간 그림에 무슨 뜻 · 틀렸다고 볼 조건은 `falsifier`). '왜'는 판정관 `pullback_verdicts`와 Python 숫자로만. 판독이 '일시적'(transient)이 아니면 '기회'로 읽지 않고 "주간이 본 그림이 약해졌어요". 깨짐 관찰 중에는 "깨진 뒤 지켜보는 중"(유효 금지). 상태(깨짐·복귀)는 Python 값 그대로. 데일리 판단이 주간과 반대면 숨기지 않는다. "맞았어요/틀렸어요"로 끝내지 않는다.
+
 ## Python 자료 따르기 (글이 끝나면 `scripts/check_report.py`가 검사)
 - **채점·성적:** 결과와 숫자는 `ledger_bounded.claims_recent_20d[].grade·evidence`와 `scorecard.label` 값만 쓴다. 다만 맞힌 주장 목록을 글로 옮겨 적지 않는다(채점판 칩이 보여 줌). `claims_rejected_today`의 주장은 오늘의 주장으로 쓰지 않는다.
 - **`rel_perf`:** '버텼다·선방·방어·폭락장에도'는 SPY 대비 초과수익(`ex_spy_1d`, 바구니는 `ex_spy_1d_med`)이 0보다 클 때만 쓴다. 지수보다 더 빠진 종목은 "지수보다 더 빠졌지만 ○○ 위에 남았어요"처럼 쓰고, **차트 제목에서도 '○○선 위 방어' 대신 '○○선 위 유지'·'안착'**으로 쓴다.
@@ -229,6 +233,14 @@ model: Claude Opus 5.5
   - **02장 · 한 주간 자금 이동과 반론 검증:** 초반에 `NQ=F`와 `ES=F`를 각각 전체 폭 `chart_single`(사용자 `lines.json` 자동 오버레이)로 순차 배치하고, 단순 일일 등락 요약이 아니라 **월~금 5거래일 동안의 흔들림(휩쏘)과 금요일 종가 기준 주간 국면 귀결**을 명확히 서술한다. 이어서 1주/1개월 업종 자금 지도 표(`data_table`) + 비교 ETF(`SMH`, `IGV` 등, 반드시 각각 `chart_single`) + 무료 기관 리포트 원문 인용(`news_quote`) + 우리 논리에 반하는 반대 자료와 논리적 반박(`callout: rebuttal`) + 시장 반론(`callout: counterview`).
   - **03장 · 다음 주 전략 지도 (어디를 볼까):** 다음 주 유지·신설 `MAIN`/`SUB` 시나리오, 다음 주 핵심 경제지표·실적 일정표(`data_table`), 스캐너 2단 깔때기+뉴스+시각자료로 검증한 주목 업종·종목(각 종목별 전체 폭 `chart_single` + `stock_metrics`). **신규 발굴 종목마다 다음 주 사용자가 `[차트 작업대]`에 미리 그려둘 핵심 가격 구간(지지·방어 박스 / 돌파 확인선 / 논리 철회선)을 구체적 숫자와 함께 표 또는 요약 줄로 반드시 제시한다.**
   - **다음 주 자동 채점용 주간 예측(`weekly_predictions`, 2~3개):** **주간 예측은 만기일 종가 한 번으로 판정할 수 있게 쓴다. '2거래일 연속' 같은 조건은 쓰지 않는다.** 구조화 필드(`id`, `claim`, `target_symbol`, `check: {type, op, target}`, `deadline`, `prob`, `status: "진행 중"`, 기존 호환용 `ticker`/`expires`/`result` 병기)를 반드시 채운다(`check`·`deadline` 누락 시 오류). 동일 종목·동일 만기 중복 금지.
+  - **주간 → 데일리 넘김(`weekly_handoff` · 2026-12-14):** 매주 아래 고정 형식 블록 하나를 낸다(형식 예는 `writer_context.weekly_handoff_format`). 데일리는 이것을 Python으로만 매일 잰다.
+    - `sectors` 최대 3: `check.series`는 Python이 매일 잴 수 있는 'A/B N일' 또는 'A N일'만(예: "IGV/SPY 20일"), `op`·`value`·`reason_kind`·`reason` 필수. 못 재면 검사기가 뺀다.
+    - `candidates` 최대 5: **새 판이 지금 후보를 통째로 교체**한다(더하기가 아님). 각 `ref`(기준선)·`break`(깨짐선)에 `price`와 `level_source`(사용자 선 id 또는 `{kind: event|history|structure|consistency, text}`) 필수. 근거 없는 항목은 검사기가 그 항목만 뺀다.
+    - 온도계 종목·지표(금리·VIX·HYG/IEF 등)는 `candidates`가 아니라 `context`(최대 3, 이유 한 문장)에 넣는다. 깨짐 규칙을 쓰지 않는다.
+    - 지난 후보를 이번 판에서 빼면 `dropped: [{ticker, reason}]`에 뺀 이유를 한 줄 적는다. `handoff_review.await_decision`(복귀 · 결정 대기) 종목은 다시 올리거나 빼고 이유를 꼭 적는다.
+    - 깨진 종목을 **깨짐선을 낮춰** 다시 올리려면 옛 선과 다른 새 근거(`level_source`)가 있어야 한다. 같은 근거면 검사기가 빼고, 통과해도 데일리·작업대에 "깨짐선을 낮춰 다시 올렸어요"로 표시된다.
+    - `predictions`: 이번 판 `weekly_predictions`의 id.
+  - **넘김 자기 채점(01장 첫머리):** `writer_context.handoff_review`(Python 표: 깨짐·쪽 바뀜·만기 쪽·깨짐선 낮춤)를 **나열하지 않고 틀린 이유의 해석으로 시작**한다. 표는 Python 값 그대로 쓴다.
   - **말미 개선 제안(`proposals[]`):** 운영·관찰 아이디어가 있을 때만 기록(없으면 빈 배열 `[]`).
 - 매매 지시 금지. 박스·손절선 결정은 사용자 몫이며 리포트에서는 관찰 가격 구간만 차분히 제안한다.
 

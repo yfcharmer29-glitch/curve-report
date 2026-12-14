@@ -388,7 +388,7 @@ def check_c4(narr, terms, facts=None):
 
 def run_style(narr, terms, facts=None):
     seen, uniq = set(), []
-    for x in check_c4(narr, terms, facts=facts) + check_drivers(narr, facts):
+    for x in check_c4(narr, terms, facts=facts) + check_drivers(narr, facts) + check_handoff(narr, facts):
         k = (x["kind"], x["field"], x["sentence"])
         if k not in seen:
             seen.add(k)
@@ -448,6 +448,48 @@ def check_drivers(narr, facts):
         if ch2 is not None and i > ch2:
             warns.append({"check": "C4", "kind": "driver_place", "field": field, "sentence": text[:160],
                           "reason": "동인 이야기는 01장 안(02장 제목 앞)에 둬요"})
+    return warns
+
+
+def check_handoff(narr, facts):
+    """주간 → 데일리 넘김 문단 검사(2026-12-14 · 지시서 가-5·3-1 · 경고만 · 발행 차단 안 함)
+    handoff_noise: 넘김 사건이 없는 날 넘김 문단 / handoff_recital: 채점 결과로 끝나는 문장 / handoff_no_falsifier: 틀렸다고 볼 조건 없음
+    handoff_rationalize: 판정관 '일시적' 판독 없이 일시적·기회·개미털기 / handoff_still_valid: 깨짐 관찰 중인데 '유효'
+    handoff_story_count: 동인 이야기와 합쳐 하루 3개 넘음"""
+    hs = (narr or {}).get("handoff_story")
+    if not isinstance(hs, dict) or not str(hs.get("text") or "").strip():
+        return []
+    try:
+        import handoff_writer as hw
+    except Exception:
+        return []
+    warns = []
+    text = str(hs.get("text") or "")
+    today = (facts or {}).get("handoff_today") or {}
+    field = "handoff_story"
+    if not today.get("has_event"):
+        warns.append({"check": "C4", "kind": "handoff_noise", "field": field, "sentence": text[:160],
+                      "reason": "오늘은 넘김 사건이 없는데 넘김 문단이 있어요 → 바뀔 때만 써요"})
+    sents = [s for s in re.split(r"(?<=[.!?요])\s+", text) if s.strip()]
+    for s in sents:
+        if hw.RECITAL_RE.search(s):
+            warns.append({"check": "C4", "kind": "handoff_recital", "field": field, "sentence": s[:160],
+                          "reason": "'맞았어요/틀렸어요/적중/빗나감'으로 끝나요 → 왜 그랬는지와 주간 그림에 주는 뜻으로 써요"})
+    if not str(hs.get("falsifier") or "").strip():
+        warns.append({"check": "C4", "kind": "handoff_no_falsifier", "field": field, "sentence": text[:160],
+                      "reason": "틀렸다고 볼 조건(falsifier)이 없어요"})
+    kinds = [v.get("reason_kind") for v in hs.get("verdicts_used") or []]
+    if hw.RATIONALIZE_RE.search(text) and not any(k in hw.ho.OPPORTUNITY_KINDS for k in kinds):
+        warns.append({"check": "C4", "kind": "handoff_rationalize", "field": field, "sentence": text[:160],
+                      "reason": "판정관의 1차 출처 '일시적' 판독 없이 일시적·기회·개미털기 같은 말을 썼어요 → '주간이 본 그림이 약해졌어요'"})
+    obs = [c.get("ticker") for c in today.get("candidates") or [] if c.get("state") == "observing"]
+    if obs and hw.STILL_VALID_RE.search(text):
+        warns.append({"check": "C4", "kind": "handoff_still_valid", "field": field, "sentence": text[:160],
+                      "reason": f"깨짐 관찰 중({', '.join(obs)})인데 '유효'라고 썼어요 → '깨진 뒤 지켜보는 중'"})
+    n_drv = sum(1 for b in (narr.get("story_blocks") or []) if b.get("type") == "paragraph" and b.get("driver_ref"))
+    if n_drv + (0 if hs.get("merge_into") else 1) > 3:
+        warns.append({"check": "C4", "kind": "handoff_story_count", "field": field, "sentence": text[:120],
+                      "reason": f"동인 이야기 {n_drv}개와 합쳐 하루 3개를 넘어요"})
     return warns
 
 
@@ -701,6 +743,32 @@ def main():
                 print(f"  [{w['code']}] {w['message']}")
         else:
             print(f"WEEKLY BLINDSPOT PASS (checked_rows={res.get('checked_rows', 0)} · 경고 0건)")
+
+        # 주간 → 데일리 넘김 형식 검사(경고 전용 · 2026-12-14 지시서 가-1·3-2·3-3·3-4)
+        try:
+            import handoff as ho_mod
+            led_h = load_json(os.path.join(DATA_DIR, "ledger.json"), {})
+            lines_h = load_json(os.path.join(DATA_DIR, "lines.json"), {}) or {}
+            bnd_h = _bundle() if os.path.exists(BUNDLE_PATH) else {}
+            wh = (w_doc or {}).get("weekly_handoff")
+            if not isinstance(wh, dict):
+                print("WEEKLY HANDOFF WARNING (경고 전용): weekly_handoff 블록이 없어요 → 장부의 진행 중 주간 예측으로 '예측만 있는 넘김'을 자동으로 만들어요")
+            else:
+                _, h_warns = ho_mod.normalize_handoff(wh, ledger=led_h, line_ids={l.get("id") for l in lines_h.get("lines") or []},
+                                                      universe=bnd_h.get("UNIVERSE") or {}, bars_map=bnd_h.get("BARS") or None)
+                prev_h = load_json(ho_mod.HANDOFF_PATH, {}) or {}
+                for t, tr in (prev_h.get("tracks") or {}).items():
+                    if tr.get("group") == "await_decision" and t not in {str(c.get("ticker") or "").upper() for c in wh.get("candidates") or []} \
+                            and t not in {str(d.get("ticker") or "").upper() for d in wh.get("dropped") or []}:
+                        h_warns.append(f"복귀 대기 {t}: 다시 올리거나 빼고 이유(dropped)를 적어야 해요")
+                if h_warns:
+                    print(f"WEEKLY HANDOFF WARNING ({len(h_warns)}건 · 그 항목만 빼고 진행 · 발행 차단 안 함):")
+                    for w in h_warns:
+                        print(f"  [HANDOFF] {w}")
+                else:
+                    print("WEEKLY HANDOFF PASS (형식·근거·중복·상한 경고 0건)")
+        except Exception as e:
+            print(f"WEEKLY HANDOFF CHECK SKIPPED: {e}")
 
         # 주간 독립 판단 입력 검사 (writer_context_<asof>.json 존재 시)
         w_asof = str((w_doc or {}).get("asof") or "")[:10]

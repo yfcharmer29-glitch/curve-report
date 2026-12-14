@@ -495,7 +495,7 @@ def build_context(mode: str, asof: str = None):
             "markdown": news_md,
             "judge_news_fallback": judge_raw.get("news", []) if not news_md else [],
         },
-        "neon_judge_full": judge_raw,
+        "neon_judge_full": strip_handoff_and_flow(judge_raw),
         "ledger_bounded": bounded_ledger,
         "graded_weekly_predictions": {
             "scorecard": bounded_ledger.get("weekly_prediction_scorecard", {}),
@@ -536,6 +536,20 @@ def build_context(mode: str, asof: str = None):
         dwk = facts_raw.get("drivers_week")
         if isinstance(dwk, dict) and not dwk.get("error"):
             context["drivers_week"] = dwk
+        # 주간 → 데일리 넘김(2026-12-14): 지난 넘김 자기 채점 표(Python) + 이번 판이 낼 weekly_handoff 형식.
+        # 단기 수급 기록(flow_log_week)과 재료 분류(flow_material)는 관찰 기간이라 넣지 않는다.
+        hrv = facts_raw.get("handoff_review")
+        if isinstance(hrv, dict) and not hrv.get("error"):
+            context["handoff_review"] = hrv
+        context["weekly_handoff_format"] = {
+            "rule": "3_writer.md 주간 모드 '주간 → 데일리 넘김' 그대로. 후보 최대 5(새 판이 통째로 교체) · 업종 최대 3(Python이 매일 잴 수 있는 series만) · 온도계·지표는 context(최대 3) · 가격마다 level_source(사용자 선 id 또는 {kind: event|history|structure|consistency, text}) · 지난 후보를 빼면 dropped에 이유 한 줄.",
+            "example": {"asof": "YYYY-MM-DD", "valid_until": "YYYY-MM-DD",
+                        "sectors": [{"name": "보안 소프트웨어", "why": "한 문장", "check": {"series": "IGV/SPY 20일", "op": ">=", "value": 0.0, "reason_kind": "structure", "reason": "업종이 시장을 앞서는지 여부"}}],
+                        "candidates": [{"ticker": "PANW", "why": "한 문장", "ref": {"price": 432.33, "level_source": "ln_xxx"},
+                                        "break": {"price": 405.10, "level_source": {"kind": "event", "text": "12/8 공매도 발표일 저가"}}}],
+                        "context": [{"ticker": "TXN", "why": "한 문장"}],
+                        "predictions": ["wp_YYYYMMDD_01"], "dropped": [{"ticker": "OLD", "reason": "한 줄"}]},
+        }
     # 주간 모드에서만 사각지대 장부 4주 초안과 주간 선 변화(lines_week)를 전달 (관찰 기간 동안 데일리에는 절대 넘기지 않음)
     if mode == "weekly":
         if facts_raw.get("blindspot_weekly"):
@@ -566,6 +580,19 @@ def build_context(mode: str, asof: str = None):
     )
     print(f"[독립 판단 확인] ({mode}) 분기 JSON·갈래·확률 0건 (입력 분리 통과)")
     return out_path
+
+
+def strip_handoff_and_flow(judge_doc):
+    """본문 글쓴이 입력에서 빼는 것(2026-12-14 넘김·수급 기록 지시서):
+    - 주간 넘김 후보에 대한 판정관 판독(source='handoff') — 넘김 문단은 본문이 확정된 뒤 별도 단계에서만 쓴다(가-3-1)
+    - 단기 수급 재료 분류(flow_material) — 관찰 기간이라 본문에 넣지 않는다(나-5)
+    넘김·수급 기록이 있어도 없어도 본문 집필 자료가 같게 하려는 것."""
+    if not isinstance(judge_doc, dict):
+        return judge_doc
+    out = {k: v for k, v in judge_doc.items() if k != "flow_material"}
+    if isinstance(out.get("pullback_verdicts"), list):
+        out["pullback_verdicts"] = [v for v in out["pullback_verdicts"] if not (isinstance(v, dict) and v.get("source") == "handoff")]
+    return out
 
 
 FORBIDDEN_QUARTERLY_KEYS = {

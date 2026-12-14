@@ -924,6 +924,14 @@ def sync_bundle_ledger(bundle_path: str, ledger_doc: dict, archive_doc: dict, ne
         "stock_role_judgments": ledger_doc.get("stock_role_judgments", []),
         "role_changes": ledger_doc.get("role_changes", []),
     }
+    # 작업대 '주간 후보' 묶음(2026-12-14 · 넘김 가-3-1·3-3): 살아 있음 / 깨짐 관찰 / 복귀 / 지난 후보
+    try:
+        import handoff as ho_mod
+        ho_doc = load_json(ho_mod.HANDOFF_PATH, None)
+        if isinstance(ho_doc, dict):
+            bundle["HANDOFF"] = ho_mod.bundle_view(ho_doc, ledger_doc)
+    except Exception as e:
+        print(f"  [경고] 주간 후보 묶음 동기화 건너뜀: {e}", file=sys.stderr)
     if neon_doc:
         bundle["NEON"] = neon_doc
     ap_live = load_json(ACTIVE_PLAYBOOK_PATH, None)
@@ -1669,6 +1677,7 @@ def main():
     parser.add_argument("--override-checks", type=str, default=None, help="검사 불합격이어도 발행 — 사용자가 대화에서 직접 지시할 때만. 사유를 적어요 (에이전트 스스로 사용 금지)")
     parser.add_argument("--weekly-quarterly-review", type=str, default=None, help="주간 분기 재채점 JSON 경로 (미지정 시 data/weekly/quarterly_review_<asof>.json 탐색)")
     parser.add_argument("--skip-missed", action="store_true", help="사각지대 장부(missed.py) 기록 생략 (안전·바이트 동일성 시험용)")
+    parser.add_argument("--skip-flowlog", action="store_true", help="단기 수급 기록(flow_log.py) 생략 (안전·바이트 동일성 시험용)")
     args = parser.parse_args()
 
     if args.simulate:
@@ -1762,6 +1771,43 @@ def main():
         ledger_doc["weekly_prediction_scorecard"] = wp_sc
 
         ledger_doc["last_weekly_asof"] = asof
+
+        # 주간 → 데일리 넘김 저장(2026-12-14 · 가-1·3-3·3-4): 새 판이 '지금 후보'를 통째로 교체. 블록이 없으면 예측만 있는 넘김.
+        # 같은 종목은 기록 하나를 이어 쓰고, 깨짐선을 낮춰 다시 올리면 새 근거가 있어야 해요. 실패해도 주간 발행은 계속.
+        try:
+            import handoff as ho_mod
+            ho_doc = load_json(ho_mod.HANDOFF_PATH, None)
+            raw_h = report_doc.get("weekly_handoff")
+            if isinstance(raw_h, dict):
+                raw_h = dict(raw_h)
+                raw_h.setdefault("asof", asof)
+                raw_h.setdefault("valid_until", (dt.date.fromisoformat(asof) + dt.timedelta(days=7)).isoformat())
+                lines_h = load_json(os.path.join(DATA_DIR, "lines.json"), {}) or {}
+                b_uni = {}
+                if os.path.exists(BUNDLE_PATH):
+                    bm_h = re.search(r"window\.CR_SAMPLE\s*=\s*(\{.*\})\s*;?\s*$", open(BUNDLE_PATH, "r", encoding="utf-8").read(), re.S)
+                    b_uni = (json.loads(bm_h.group(1)).get("UNIVERSE") or {}) if bm_h else {}
+                norm_h, h_warns = ho_mod.normalize_handoff(raw_h, ledger=ledger_doc, line_ids={l.get("id") for l in lines_h.get("lines") or []},
+                                                           universe=b_uni, bars_map=grade_bars or None)
+            else:
+                norm_h, h_warns = ho_mod.auto_predictions_only(ledger_doc, asof), []
+            if norm_h:
+                ho_doc, h_warns = ho_mod.apply_handoff(ho_doc, norm_h, h_warns)
+                save_json(ho_mod.HANDOFF_PATH, ho_doc)
+                print(f"  [넘김] {norm_h.get('kind')}({asof}) 저장 · 예측 {len(norm_h.get('predictions') or [])} · 후보 {len(norm_h.get('candidates') or [])} · 업종 {len(norm_h.get('sectors') or [])} · 경고 {len(h_warns)}건")
+                for w in h_warns:
+                    print(f"    [넘김 경고] {w}")
+        except Exception as e:
+            print(f"  [경고 · 넘김 저장 건너뜀 — 주간 발행 계속] {e}", file=sys.stderr)
+
+        # 단기 수급 기록 재료 분류(나-5): 주간 판정관 flow_material을 flow_log.json 그 행에 붙인다(본문 밖 · 실패해도 계속)
+        try:
+            import flow_log as fl_mod
+            n_fm = fl_mod.attach_material(neon_doc.get("flow_material") or [], path=os.environ.get("CR_FLOWLOG_PATH") or fl_mod.FLOWLOG_PATH)
+            if n_fm:
+                print(f"  [수급 기록] 재료 분류 {n_fm}건을 붙였어요")
+        except Exception as e:
+            print(f"  [경고 · 수급 기록 재료 분류 붙이기 건너뜀] {e}", file=sys.stderr)
 
         # 7-2 주간 분기 연동 (enabled=True이고 quarterly_review가 있을 때 확률 재채점·EVENT 채점·합리화 경보 검증)
         ap_w = load_json(ACTIVE_PLAYBOOK_PATH, None)
@@ -1918,6 +1964,7 @@ def main():
 
     # 2-1 사각지대 장부 기록 (코드 전용 · 토큰 0 · update_ledger 성공 뒤, git 배포 전)
     # 실패해도 발행을 절대 막지 않으며, 데일리 보관본·장부·sample_bundle.js에는 일절 영향을 주지 않아요.
+    bs_res = None
     if not args.skip_missed:
         try:
             sys.path.insert(0, os.path.join(ROOT, "scripts"))
@@ -1940,6 +1987,27 @@ def main():
                 )
         except Exception as e:
             print(f"  [경고 · 사각지대 장부 호출 예외 무시 — 발행 계속] {e}", file=sys.stderr)
+
+    # 단기 수급 기록(2026-12-14 · 나-2 · 코드 전용 · 토큰 0 · missed.py와 같은 자리): 실패해도 발행을 절대 막지 않아요.
+    # data/flow_log.json 하나만 써요(데일리 본문·판정관 자료·화면 묶음에는 넘기지 않음).
+    if not args.skip_flowlog:
+        try:
+            sys.path.insert(0, os.path.join(ROOT, "scripts"))
+            import flow_log as fl_mod
+            fl_res = fl_mod.safe_record_daily(
+                market_date=archived_asof or facts_doc.get("market_date"),
+                flowlog_path=os.environ.get("CR_FLOWLOG_PATH") or fl_mod.FLOWLOG_PATH,
+                facts_doc=facts_doc,
+                liq_rows=(bs_res or {}).get("liq_rows"),
+                spy_bars=(bs_res or {}).get("spy_bars"),
+                allow_network=(not args.offline),
+                force_error=os.environ.get("CR_FLOWLOG_FAIL_TEST") == "1",
+            )
+            if fl_res.get("ok"):
+                rec = fl_res.get("record") or {}
+                print(f"  [수급 기록] {rec.get('market_date')} 기록 완료 (고른 종목 {len(rec.get('picks') or [])} · 뒤따라 채운 기록 {fl_res.get('updated_rows', 0)} · stale={rec.get('scanner_stale')})")
+        except Exception as e:
+            print(f"  [경고 · 수급 기록 호출 예외 무시 — 발행 계속] {e}", file=sys.stderr)
 
 
 if __name__ == "__main__":
