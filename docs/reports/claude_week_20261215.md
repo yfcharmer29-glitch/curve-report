@@ -376,3 +376,12 @@
 - 화요일 08:20 데일리부터 collect가 `data/drivers_state.json`(상태 이력)을 처음 만들어요. 첫날은 이력이 없어서 '전날 상태'를 직전 거래일 계산으로 써요.
 - 눌림 거름망 숫자는 임시값이에요. 1월 말 사각지대 점검 때 다시 봐요. FTNT·PANW 실적 날짜는 확정 전까지 `date: null`이에요.
 - `data/usage_log.json`(추적 안 하는 파일)이 dongin 워크트리에 남아 있어요.
+
+## 12/14 저녁 — 넘김 반영 · 수급 기록 반영 (handoff_flowlog_20261214 · 가-3-4 포함 최종판)
+- 커밋: `da666d0` 넘김 반영 · `b157c19` 수급 기록 반영 → main 합침 `37f5e16`(월 16:55 · 화~토 07:20~09:20 밖).
+- **가 넘김:** `scripts/handoff.py`(정리·교체·5단계 상태·측정) · collect가 `facts.handoff_today`(판정관 사본·본문 글쓴이 자료에서 뺌) · 별도 단계 `scripts/handoff_writer.py`(사건 있는 날만 `narr.handoff_story`) · 검사 경고 6종 · 작업대 '주간 예측 / 주간 후보 · 살아 있음·깨짐 관찰·복귀 / 지난 후보'(다른 묶음에서 빼지 않음) · 주간 자기 채점 표(`handoff_review`).
+- **이번 주(12/15~12/19) 넘김:** 주간판에 블록이 없어 예측만 있는 넘김을 자동으로 만들었어요(`data/weekly_handoff.json` · PANW ≥432.33 · APP ≥439.37 · SMH ≤452.18 · 만기 12/18). 후보·업종은 12/20 주간판부터.
+- **나 수급 기록:** `scripts/flow_log.py` → `data/flow_log.json`(update_ledger 뒤 · 실패해도 `last_error`만 · 본문·판정관·화면 밖). 12/11 미리 돌리기는 `out/flow_log_dryrun/`에만(모집단 1089종 · 19종).
+- **시험(브랜치·main 둘 다):** `test_handoff` 52/52 · `test_flow_log` 36/36 + `--identity`(update_ledger 데일리 모듈 있음/없음/강제 예외 → flow_log.json 말고 data·app 바이트 같음) · `test_drivers` · `test_line_judge` · `test_quarterly_v21` · `update_ledger --simulate` · `check_quarterly` Q1~Q27 · `node --check`. collect 12/11 재현: 새 collect와 main collect의 facts가 `handoff_today`·`handoff_pullback_candidates` 말고 같음(선물 실시간 종가만 실행 시각 차이).
+- **화면:** PC·390px 확인(예시 자료로 잠깐 띄우고 되돌림). 390px에서 목록 아래 종목 설명 칸이 목록 높이를 0으로 누르는 건 main에도 있는 기존 배치예요(이번에 안 바꿈).
+- **남은 것:** 화요일 데일리부터 collect가 넘김을 재고 update_ledger가 묶음에 `HANDOFF`를 실어요. 12/15 `handoff_today` 미리보기는 12/14 장 마감 자료가 들어온 뒤(화 06시쯤)에 볼 수 있어요. 데일리 순서에 5-C(넘김 문단 → 검사 다시)가 들어갔어요.
