@@ -1,5 +1,5 @@
 """drivers.py 단위 시험 (동인 지도 v1.1 · 지시서 5-5 + 보완 dongin_map_v1_addendum_20261214.md 2장)
-- 꺾임(분기 켜기 조건)·흔들림('보통 한 달 움직임' 거리·변화) 경계값 · 3장 세 판독 · 4장 보이기 조건 1·3·4와 '아무 일 없는 날'
+- 꺾임(분기 켜기 조건)·흔들림('보통 한 달 움직임' 거리·변화 · '모두' 조건은 모든 지표가 같이 · 3차 결정 2장) 경계값 · 3장 세 판독 · 4장 보이기 조건 1·3·4와 '아무 일 없는 날'
 - 꺾임 문턱은 실제 분기 파일(2027-Q1.json v2.1), 보통 한 달 움직임은 2027-Q1_drivers.json(typical_month.json 계산값)에서 읽는다
   python scripts/test_drivers.py
 """
@@ -152,45 +152,65 @@ ok(status(pm, fm4)["CREDIT"]["status"] == "break", "가산금리 4.75% 위 3관�
 pm5 = copy.deepcopy(pm); pm5["VIX"] = bars([20.0] * 70 + [36.0] * 2)
 ok(status(pm5, fm)["CREDIT"]["status"] == "break", "VIX 35 위 2거래일 → 꺾임")
 
-print(f"[1] 경계값 · 돈값 (2년물 {tmv('US02Y|below')}%p · 가산금리 {tmv('BAMLH0A0HYM2|below')}%p · 위쪽 경계 없음)")
+print(f"[1] 경계값 · 돈값 (꺾임 '모두' · 2년물 {tmv('US02Y|below')}%p · 가산금리 {tmv('BAMLH0A0HYM2|below')}%p · 위쪽 경계 없음)")
 m2 = tmv("US02Y|below")
+mob = tmv("BAMLH0A0HYM2|below")
 pm6 = copy.deepcopy(pm); pm6["US02Y"] = bars([round(4.30 + m2 - 0.01, 2)])
-ok(status(pm6, fm)["RATES"]["status"] == "wobble", f"2년물 {round(4.30 + m2 - 0.01, 2)}%: 꺾임 4.3%까지 한 달 움직임 안 → 흔들림")
+ok(status(pm6, fm)["RATES"]["status"] == "hold", f"2년물 {round(4.30 + m2 - 0.01, 2)}%만 한 달 움직임 안(가산금리는 멀리) → 버팀(모두 조건)")
+fm6 = copy.deepcopy(fm); fm6["BAMLH0A0HYM2"] = fred([round(3.30 + mob - 0.01, 2)])
+r = status(pm6, fm6)["RATES"]
+ok(r["status"] == "wobble" and any("모두" in x for x in r["reasons"]), f"2년물·가산금리 둘 다 한 달 움직임 안 → 흔들림")
 pm6["US02Y"] = bars([round(4.30 + m2 + 0.01, 2)])
-ok(status(pm6, fm)["RATES"]["status"] == "hold", f"2년물 {round(4.30 + m2 + 0.01, 2)}% → 버팀")
+ok(status(pm6, fm6)["RATES"]["status"] == "hold", f"2년물 {round(4.30 + m2 + 0.01, 2)}%(밖) · 가산금리 안 → 버팀")
 pm6["US02Y"] = bars([4.70] * 59 + [round(4.70 - m2 - 0.01, 2)])
-ok(status(pm6, fm)["RATES"]["status"] == "wobble", f"2년물 20거래일 -{round((m2 + 0.01) * 100)}bp → 흔들림")
+ok(status(pm6, fm)["RATES"]["status"] == "hold", f"2년물만 20거래일 -{round((m2 + 0.01) * 100)}bp → 버팀(모두 조건)")
+fm6b = copy.deepcopy(fm); fm6b["BAMLH0A0HYM2"] = fred([3.60] * 50 + [round(3.60 - mob - 0.01, 2)])
+ok(status(pm6, fm6b)["RATES"]["status"] == "wobble", "2년물·가산금리 둘 다 20거래일 동안 한 달 움직임보다 많이 내림 → 흔들림")
 pm6["US02Y"] = bars([4.70] * 59 + [round(4.70 - m2 + 0.01, 2)])
-ok(status(pm6, fm)["RATES"]["status"] == "hold", f"2년물 20거래일 -{round((m2 - 0.01) * 100)}bp → 버팀")
+ok(status(pm6, fm6b)["RATES"]["status"] == "hold", "가산금리만 많이 내림 → 버팀")
 pm6["US02Y"] = bars([4.6] * 70 + [4.95] * 10)
 r = status(pm6, fm)["RATES"]
 ok(r["status"] == "hold" and not r["reasons"] and r["condition_events"] and r["condition_events"][0]["level"] == 4.92,
    "2년물 4.95%(올해 최고 자리 4.92 위) → 버팀 유지 · 사건으로만 기록")
 pm7 = copy.deepcopy(pm); pm7["US02Y"] = bars([4.6] * 70 + [4.29] * 5)
-ok(status(pm7, fm)["RATES"]["status"] == "wobble", "2년물 4.30 아래 5거래일이지만 가산금리 3.3 위 → 흔들림(꺾임은 둘 다)")
+ok(status(pm7, fm)["RATES"]["status"] == "hold", "2년물 4.30 아래 5거래일이지만 가산금리 3.3에서 멀리 → 버팀(꺾임·흔들림 모두 둘 다)")
 fm7 = copy.deepcopy(fm); fm7["BAMLH0A0HYM2"] = fred([3.5] * 60 + [3.29] * 5)
 ok(status(pm7, fm7)["RATES"]["status"] == "break", "2년물 4.30 아래 + 가산금리 3.3 아래(각 5) → 꺾임")
+r = status(pm7, fm)["RATES"]
+ok(r["break_combine"] == "모두" and r["break_distance_months"] == max(x["distance_months"] for x in r["distance_to_break"]),
+   f"'모두' 다리의 꺾임까지 거리 = 가장 먼 지표({r['break_distance_months']})")
+rc = status(pm, fm)["CREDIT"]
+ok(rc["break_combine"] == "하나라도" and rc["break_distance_months"] == min(x["distance_months"] for x in rc["distance_to_break"]),
+   f"'하나라도' 다리의 꺾임까지 거리 = 가장 가까운 지표({rc['break_distance_months']})")
 
-print(f"[1] 경계값 · ABNB (실업수당 4주 {tmv('ICSA|above')}% · 10년물 {tmv('US10Y|below')}%p)")
+print(f"[1] 경계값 · ABNB (꺾임 '모두' · 실업수당 4주 {tmv('ICSA|above')}% · 10년물 {tmv('US10Y|below')}%p)")
 mi = tmv("ICSA|above") / 100.0
+m10 = tmv("US10Y|below")
 fm8 = copy.deepcopy(fm); fm8["ICSA"] = fred([200.0] * 25 + [round(200 * (1 + mi) + 0.5, 1)], weekly_days(26))
-ok(status(pm, fm8)["ABNB"]["status"] == "wobble", f"실업수당 4주 {round(200 * (1 + mi) + 0.5, 1)}(200에서) → 흔들림")
+ok(status(pm, fm8)["ABNB"]["status"] == "hold", "실업수당만 4주 한 달 움직임보다 많이 오름 → 버팀(모두 조건)")
+pm9 = copy.deepcopy(pm); pm9["US10Y"] = bars([4.85] * 59 + [round(4.85 - m10 - 0.01, 2)])
+ok(status(pm9, fm)["ABNB"]["status"] == "hold", "10년물만 20거래일 하락이 한 달 움직임보다 큼 → 버팀(12/11 모양)")
+r = status(pm9, fm8)["ABNB"]
+ok(r["status"] == "wobble", "실업수당 4주 상승 + 10년물 20거래일 하락 둘 다 한 달 움직임 넘음 → 흔들림")
 fm8["ICSA"] = fred([200.0] * 25 + [round(200 * (1 + mi) - 0.5, 1)], weekly_days(26))
-ok(status(pm, fm8)["ABNB"]["status"] == "hold", f"실업수당 4주 {round(200 * (1 + mi) - 0.5, 1)} → 버팀")
+ok(status(pm9, fm8)["ABNB"]["status"] == "hold", "실업수당 상승이 한 달 움직임에 못 미침 → 버팀")
 thi = 240 / (1 + mi)
 fm8["ICSA"] = fred([round(thi + 0.5, 1)], weekly_days(26))
-ok(status(pm, fm8)["ABNB"]["status"] == "wobble", f"실업수당 {round(thi + 0.5, 1)}: 꺾임 24만까지 한 달 움직임 안 → 흔들림")
-fm8["ICSA"] = fred([round(thi - 0.5, 1)], weekly_days(26))
-ok(status(pm, fm8)["ABNB"]["status"] == "hold", f"실업수당 {round(thi - 0.5, 1)} → 버팀")
-m10 = tmv("US10Y|below")
-pm9 = copy.deepcopy(pm); pm9["US10Y"] = bars([4.85] * 59 + [round(4.85 - m10 - 0.01, 2)])
-ok(status(pm9, fm)["ABNB"]["status"] == "wobble", "10년물 20거래일 하락이 한 달 움직임보다 큼 → 흔들림(꺾임 조건 지표 하나 · 해석)")
-pm9["US10Y"] = bars([4.85] * 59 + [round(4.85 - m10 + 0.01, 2)])
-ok(status(pm9, fm)["ABNB"]["status"] == "hold", "10년물 20거래일 하락이 한 달 움직임보다 작음 → 버팀")
+pm10 = copy.deepcopy(pm); pm10["US10Y"] = bars([round(4.5 + m10 - 0.01, 2)])
+ok(status(pm10, fm8)["ABNB"]["status"] == "wobble", "실업수당·10년물 둘 다 꺾임 문턱까지 한 달 움직임 안 → 흔들림")
+ok(status(pm, fm8)["ABNB"]["status"] == "hold", "실업수당만 문턱 가까이 → 버팀")
 fm8["ICSA"] = fred([200.0] * 23 + [241.0, 241.0, 241.0], weekly_days(26))
 pm8 = copy.deepcopy(pm); pm8["US10Y"] = bars([4.6] * 70 + [4.49] * 5)
 ok(status(pm8, fm8)["ABNB"]["status"] == "break", "실업수당 24만 위 3주 + 10년물 4.5 아래 5 → 꺾임")
-ok(status(pm, fm8)["ABNB"]["status"] == "wobble", "실업수당 24만 위 3주만(10년물 그대로) → 흔들림")
+ok(status(pm, fm8)["ABNB"]["status"] == "hold", "실업수당 24만 위 3주만(10년물 멀리) → 버팀(모두 조건)")
+
+print("[1] 가장 약한 다리 (상태 → 꺾임까지 거리)")
+ok(dv.weakest_key({"status": "wobble", "break_distance_months": 4.0}) < dv.weakest_key({"status": "hold", "break_distance_months": 1.0}), "흔들림이 버팀보다 약함")
+ok(dv.weakest_key({"status": "hold", "break_distance_months": 2.4}) < dv.weakest_key({"status": "hold", "break_distance_months": 2.6}), "같은 상태면 거리가 짧은 쪽")
+ok(dv.weakest_key({"status": "hold", "break_distance_months": 9.0}) < dv.weakest_key({"status": "hold", "break_distance_months": None}), "거리 없는 다리(소식만)는 뒤")
+ws2 = dv.weekly_summary({"entries": [{"market_date": "2026-12-10", "status": {"CREDIT": "hold", "RATES": "hold"},
+                                       "break_distance_months": {"CREDIT": 2.6, "RATES": 2.4}}]}, MD)
+ok(ws2["weakest_leg"] == "RATES", "주간 요약도 같은 순서(같은 버팀이면 거리 2.4 < 2.6)")
 
 print("[1] 소식 칸(이틀 연속·주간 확인)")
 flag = {"leg": "CONTRACTS", "kind": "wobble", "topic": "FTNT 가이던스 하향", "source_url": "https://example.com/ir"}

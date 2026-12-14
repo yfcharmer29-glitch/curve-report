@@ -97,11 +97,17 @@ model: Gemini 4 Neon
 - **`pullback_verdicts[]`** — `drivers_today.pullbacks[]` 한 종목마다 하나. 숫자 조건은 Python이 이미 쟀으니, 판정관은 **소식 조건**만 1차 출처(회사 발표·공시·실적 자료)로 판단한다. 2차 기사의 해석이 1차 자료와 다르면 1차 자료를 따른다.
   - 필드: `ticker`, `python_classification`(Python 값 그대로), `verdict`(`live_pullback` | `suspect_stock` | `none`), `reason_kind`, `reason`(1~2문장), `source_url`(1차 출처), `falsifier`(**필수** · 이 판독이 틀렸다고 볼 조건: 근거 있는 가격 자리 하나(작업대 선 또는 날짜·사건이 붙은 자리) + 다음 다리 확인일), `burden_ends`(짐이 풀리는 날 · 해당 시).
   - `verdict = live_pullback`은 모두 맞을 때만: 그 종목의 다리가 버팀 · 신용 다리가 꺾임이 아님 · 하락이 다리 밖의 힘으로 설명됨(Python 숫자 또는 그날 나쁜 소식이 다리와 무관) · 회사 쪽 다리를 건드리는 소식 없음(가이던스 하향·계약 취소·경영진 이탈 등).
-  - Python이 `suspect_stock`(업종의 2배 넘게 빠짐)이면 **그 자리에서 이유를 찾는다**("찾아봐야 해요"로 끝내지 않는다). 찾은 이유를 넷 중 하나로 `reason_kind`에 적는다:
+  - **판독 전에 장부(`data/ledger.json`)에 적힌 그 종목의 기존 사유를 같이 본다**(시나리오·`stock_role_judgments`의 `role_reason`·반박 칸 · 예: CRWD의 Zscaler 지분 맞교환 인수). 이미 적힌 지속형 짐을 빼고 판독하지 않는다.
+  - Python이 `suspect_stock`(업종의 2배 넘게 빠짐)이면 **그 자리에서 이유를 찾는다**("찾아봐야 해요"로 끝내지 않는다). 모든 종목의 이유를 **아래 순서(위가 먼저)**로 넷 중 하나로 `reason_kind`에 적는다(3차 결정 2026-12-14):
     1) `leg_hit`(다리를 건드림 · 예: 보안 지출 둔화·계약 취소) → `verdict: none` + 같은 다리의 `leg_news_flags`(wobble) 하나
-    2) `burden`(회사 고유 + 지속형 짐 · 예: 지분 맞교환 인수 희석·차익거래 매도·소송·규제 심사) → `verdict: suspect_stock` "짐 진 종목", `burden_ends`에 짐이 풀리는 날(인수 종료·판결 등)
+    2) `burden`(지속형 짐 · 진행 중인 인수·합병의 희석, 차익거래 매도, 소송, 규제 심사 등) → `verdict: suspect_stock` "짐 진 종목", `burden_ends`에 짐이 풀리는 날(인수 종료·판결 등 · 모르면 "인수 종료 때까지"처럼 사건으로)
+       - **지속형 짐이 하나라도 있으면 일시적 재료가 같이 있어도 `burden`이다**(일시적 재료는 `reason`에 덧붙여 적는다).
     3) `transient`(회사 고유 + 일시적 · 예: 유명 투자자의 공매도 발표·단발 투자의견 변경·내부자 정기 매도) → 다른 조건도 맞으면 `live_pullback`, 아니면 `none`
     4) `not_found` → `reason`에 "이유를 찾지 못했어요"라고 쓴다. 시장 전체 탓으로 넘기지 않는다.
+  - **숫자로 하는 말은 Python 사실과 맞아야 한다.** `drivers_today.pullbacks[]`의 그 종목 값만 근거로 쓴다.
+    - "급등 뒤 차익 실현·과열이 식음"은 `r20`이 `drivers_map.json`의 `pullback_rules.run_up_r20_ge`(임시값 +20%) 이상일 때만 쓴다. 아니면 쓰지 않는다.
+    - "거래량이 크게 늘었다·공포 매도"는 `volume_mult_today`·`panic_fingerprint`가 `volume_mult_ge` 이상일 때만, "업종과 같이 빠졌다"는 `sector_ratio`가 `sector_ratio_max` 이하일 때만 쓴다.
+    - 2차 보도(1차 출처로 확인 못 한 공매도 공개 등)는 `reason`에 "[경보]"를 붙인다.
 - **`leg_news_flags[]`** — 다리의 소식 칸(`drivers_map.json`의 `status_rules.<다리>.wobble_news`·`break_news`)에 해당하는 1차 출처 소식이 오늘 있을 때만 쓴다. 없으면 빈 배열.
   - 필드: `leg`(CREDIT·CONTRACTS·RATES·ABNB), `kind`(`wobble` | `break`), `topic`(한 줄), `source_url`(1차 출처), `source_tier`. 주간 판정에서 확인한 소식이면 `weekly_confirmed: true`.
   - 소식 하나로 다리 상태가 바로 바뀌지 않는다. Python이 **이틀 연속**이거나 **주간 확인**일 때만 반영한다(하루 소식에 상태가 흔들리지 않게).

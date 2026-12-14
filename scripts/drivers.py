@@ -170,7 +170,7 @@ def cond_row(c: dict, drivers: dict, price_map, fred_map, market_date):
 def _break_eval(rule: dict, q_doc: dict, price_map, fred_map, market_date, drivers: dict = None):
     """분기 켜기 조건(combine any/all)을 엔진으로 잰다."""
     if not rule:
-        return False, []
+        return False, [], None
     pb = next((p for p in q_doc.get("playbooks") or [] if p.get("id") == rule.get("playbook")), None)
     at = (pb or {}).get(rule.get("part") or "activation_trigger") or {}
     conds = [c for c in (at.get("auto") or []) if isinstance(c, dict) and c.get("target") and c.get("level") is not None]
@@ -178,7 +178,15 @@ def _break_eval(rule: dict, q_doc: dict, price_map, fred_map, market_date, drive
     rows = [cond_row(c, drivers or {}, price_map, fred_map, market_date) for c in conds]
     hits = [r["triggered"] for r in rows]
     broken = (any(hits) if comb == "any" else (all(hits) and bool(hits)))
-    return broken, rows
+    return broken, rows, comb
+
+
+def combined_distance(rows: list, comb: str):
+    """꺾임까지의 거리(보통 한 달 움직임 단위 · decisions3 2장): '하나라도'(any)면 가장 가까운 지표, '모두'(all)면 가장 먼 지표."""
+    ds = [max(0.0, r["distance_months"]) for r in rows if r.get("distance_months") is not None]
+    if not ds:
+        return None
+    return round(min(ds) if comb == "any" else max(ds), 2)
 
 
 def _fmt(v, unit):
@@ -209,8 +217,9 @@ def leg_status(drivers: dict, q_doc: dict, price_map: dict, fred_map: dict, mark
                prev_status: dict = None, state: dict = None) -> dict:
     """보완 2장 규칙으로 다리 상태를 판정한다 → {leg_id: {status, prev_status, changed, reasons[], distance_to_break[], condition_events[]}}
     꺾임 = 분기 갈래 켜기 조건 또는 확인된 꺾임 소식.
-    흔들림 = 꺾임 조건의 지표 하나라도 (1) 문턱까지 남은 거리 ≤ 보통 한 달 움직임 × near_months
-             또는 (2) 최근 20거래일 나쁜 방향 변화 ≥ 보통 한 달 움직임 × move_months, 또는 확인된 흔들림 소식."""
+    흔들림 = (1) 문턱까지 남은 거리 ≤ 보통 한 달 움직임 × near_months 또는 (2) 최근 20거래일 나쁜 방향 변화 ≥ 보통 한 달 움직임 × move_months.
+             꺾임 조건이 '하나라도'(any)면 지표 하나만 그래도, '모두'(all)면 모든 지표가 (1)이거나 모든 지표가 (2)일 때(decisions3 2장).
+             또는 확인된 흔들림 소식."""
     rules_all = drivers.get("status_rules") or {}
     wr = drivers.get("wobble_rule") or {}
     near_m = float(_n(wr.get("near_months"), 1.0))
@@ -220,24 +229,33 @@ def leg_status(drivers: dict, q_doc: dict, price_map: dict, fred_map: dict, mark
         lid = leg["id"]
         rules = rules_all.get(lid) or {}
         status, reasons = "hold", []
-        broken, brk_rows = _break_eval(rules.get("break"), q_doc, price_map, fred_map, market_date, drivers)
+        broken, brk_rows, comb = _break_eval(rules.get("break"), q_doc, price_map, fred_map, market_date, drivers)
         if broken:
             status = "break"
             reasons.append(f"{(rules.get('break') or {}).get('label', '꺾임 조건')}을 넘었어요: " +
                            " · ".join(r["label"] for r in brk_rows if r["triggered"]))
-        for r in brk_rows:
-            if r.get("distance_months") is None and r.get("change_months") is None:
-                continue
-            nm = MEASURE_KR.get(r["target"], r["target"])
+        meas = [r for r in brk_rows if not (r.get("distance_months") is None and r.get("change_months") is None)]
+        for r in meas:
             r["near"] = r.get("distance_months") is not None and r["distance_months"] <= near_m
             r["moved"] = r.get("change_months") is not None and r["change_months"] >= move_m
-            if r["near"] or r["moved"]:
+        if meas:
+            if comb == "any":
+                near_rows = [r for r in meas if r["near"]]
+                moved_rows = [r for r in meas if r["moved"]]
+            else:  # '모두': 모든 지표가 같이 다가와야 흔들림
+                near_rows = meas if all(r["near"] for r in meas) else []
+                moved_rows = meas if all(r["moved"] for r in meas) else []
+            if near_rows or moved_rows:
                 if STATUS_RANK[status] < STATUS_RANK["wobble"]:
                     status = "wobble"
-                if r["near"]:
+                for r in near_rows:
+                    nm = MEASURE_KR.get(r["target"], r["target"])
                     reasons.append(f"{nm}: 꺾임 문턱 {r['level']}까지 {_fmt(r['distance'], r['typical_unit'])} 남음 — 보통 한 달 움직임({_fmt(r['typical_month'], r['typical_unit'])}) 안")
-                if r["moved"]:
+                for r in moved_rows:
+                    nm = MEASURE_KR.get(r["target"], r["target"])
                     reasons.append(f"{nm}: 최근 {r['typical_step_obs']}{'주' if r['target'] == 'ICSA' else '거래일'} {_fmt(r['change_20d_adverse'], r['typical_unit'])} 나빠짐 — 보통 한 달 움직임({_fmt(r['typical_month'], r['typical_unit'])})의 {r['change_months']}배")
+                if comb != "any":
+                    reasons.append("꺾임 조건이 '모두'라 모든 지표가 같이 다가왔어요")
         news = news_flags_confirmed(state, market_date, lid)
         for kind in ("wobble", "break"):
             if kind in news and STATUS_RANK[status] < STATUS_RANK[kind]:
@@ -259,9 +277,17 @@ def leg_status(drivers: dict, q_doc: dict, price_map: dict, fred_map: dict, mark
             "status": status, "status_kr": STATUS_KR[status], "mark": STATUS_MARK[status],
             "prev_status": ps, "changed": bool(ps) and ps != status,
             "reasons": reasons, "distance_to_break": dist, "condition_events": cevs,
+            "break_combine": ("하나라도" if comb == "any" else "모두") if comb else None,
+            "break_distance_months": combined_distance(brk_rows, comb) if comb else None,
             "news_applied": news,
         }
     return out
+
+
+def weakest_key(lr_item):
+    """가장 약한 다리(decisions3 2장): 상태(꺾임>흔들림>버팀) → 같으면 꺾임까지 거리(보통 한 달 움직임 단위)가 짧은 쪽 → 거리 없는 다리(소식만)는 뒤."""
+    st, d = lr_item.get("status"), lr_item.get("break_distance_months")
+    return (-STATUS_RANK.get(st, 0), d if d is not None else 9e9)
 
 
 # ---------------------------------------------------------------- 2) 하락의 성격 판독
@@ -442,6 +468,7 @@ def record_state(state: dict, quarter: str, market_date: str, leg_res: dict):
         ent = {"market_date": market_date}
         state["entries"].append(ent)
     ent["status"] = {k: v["status"] for k, v in leg_res.items()}
+    ent["break_distance_months"] = {k: v.get("break_distance_months") for k, v in leg_res.items()}
     ent["recorded_at"] = dt.datetime.now().isoformat(timespec="seconds")
     state["entries"] = sorted(state["entries"], key=lambda e: e["market_date"])[-STATE_KEEP:]
     return state
@@ -469,7 +496,7 @@ def compute_drivers_today(drivers: dict, q_doc: dict, price_map: dict, fred_map:
     pbs = pullback_reading(drivers, price_map, market_date, spy_r5=spy_r5, sector_map=sector_map, leg_res=lr)
     evs = events_today(drivers, market_date)
     cands = show_today(drivers, lr, pbs, evs)
-    weakest = sorted(lr.items(), key=lambda kv: (-STATUS_RANK[kv[1]["status"]], TIER_RANK.get(kv[1].get("tier"), 9)))[0][0] if lr else None
+    weakest = sorted(lr.items(), key=lambda kv: weakest_key(kv[1]))[0][0] if lr else None
     return {
         "quarter": drivers.get("quarter"), "asof": market_date, "source": "scripts/drivers.py",
         "status": lr, "status_line": " · ".join(f"{v['short']} {v['mark']}" for v in lr.values()),
@@ -488,6 +515,8 @@ def weekly_summary(state: dict, week_end: str, days: int = 7, leg_res_now: dict 
     before = [e for e in ents if e["market_date"] < start]
     base = before[-1]["status"] if before else (in_week[0]["status"] if in_week else {})
     last = (in_week[-1]["status"] if in_week else (leg_res_now and {k: v["status"] for k, v in leg_res_now.items()})) or {}
+    last_d = (in_week[-1].get("break_distance_months") if in_week else
+              (leg_res_now and {k: v.get("break_distance_months") for k, v in leg_res_now.items()})) or {}
     changes = []
     prev = dict(base)
     for e in in_week:
@@ -495,8 +524,8 @@ def weekly_summary(state: dict, week_end: str, days: int = 7, leg_res_now: dict 
             if prev.get(k) and prev[k] != v:
                 changes.append({"date": e["market_date"], "leg": k, "from": prev[k], "to": v})
             prev[k] = v
-    weakest = sorted(last.items(), key=lambda kv: -STATUS_RANK.get(kv[1], 0))[0][0] if last else None
+    weakest = sorted(last.items(), key=lambda kv: weakest_key({"status": kv[1], "break_distance_months": last_d.get(kv[0])}))[0][0] if last else None
     return {"week_start": start, "week_end": week_end, "days_recorded": len(in_week), "changes": changes,
-            "status_end": last, "status_line": " · ".join(f"{k} {STATUS_MARK.get(v, '')}" for k, v in last.items()),
+            "status_end": last, "break_distance_months_end": last_d, "status_line": " · ".join(f"{k} {STATUS_MARK.get(v, '')}" for k, v in last.items()),
             "weakest_leg": weakest,
             "rule": "주간 01장 '이번 주 다리' 한 문단: 상태가 바뀐 다리와 가장 약한 다리만. 분기 확률을 옮겼다면 어느 다리 때문인지 한 문장."}

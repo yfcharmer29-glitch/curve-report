@@ -101,7 +101,7 @@ PROMPTS = {
 
 할 일: 2_judge.md 데일리 규칙대로 판정해 `data/neon_judge.json` 형식(02_schema.md 4절) JSON 하나를 만드세요.
 asof는 "{asof}"로 쓰고, macro_evidence · thesis_updates[] · ledger_stress_test[] · stock_role_judgments[] · daily_claim_grading[](오늘의 새 주장 0~2개, 2_judge.md 4번의 숫자 칸 모두) · user_rule_check(해당 시) · strong_opinions[](각자 invalidation)를 갖추세요.
-동인 지도(2_judge.md 7번): facts_slim.json의 drivers_today.pullbacks[] 종목마다 pullback_verdicts[] 하나(falsifier 필수, suspect_stock이면 이유를 그 자리에서 찾아 reason_kind 넷 중 하나), 다리 소식이 있으면 leg_news_flags[](없으면 []).
+동인 지도(2_judge.md 7번): facts_slim.json의 drivers_today.pullbacks[] 종목마다 pullback_verdicts[] 하나(falsifier 필수, suspect_stock이면 이유를 그 자리에서 찾아 reason_kind 넷 중 하나 · 순서 leg_hit > burden > transient > not_found, 지속형 짐(진행 중 인수 희석·소송·규제 심사)이 하나라도 있으면 burden · 판독 전에 ledger.json의 그 종목 기존 사유를 같이 봄 · "급등 뒤 차익 실현"은 pullbacks[].r20이 run_up_r20_ge 이상일 때만), 다리 소식이 있으면 leg_news_flags[](없으면 []).
 facts.retired_levels 숫자는 어디에도 쓰지 않습니다.
 """ + COMMON_TAIL,
 "daily_audit": """당신은 Curve Report 독립 감사관(cr-auditor, 데일리 모드)입니다. 판정관·글쓴이와 다른 새 세션입니다.
