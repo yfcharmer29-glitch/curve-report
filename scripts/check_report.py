@@ -398,7 +398,7 @@ def run_style(narr, terms, facts=None):
 
 DRIVER_MARKS = ("●", "◐", "○", "①", "②", "③", "④", "⑤")
 DRIVER_STATUS_WORDS = ("버팀", "흔들림", "꺾임")
-DRIVER_DATE_RE = re.compile(r"\d{1,2}/\d{1,2}")
+DRIVER_DATE_RE = re.compile(r"\d{1,2}/\d{1,2}|\d+\s*(?:년물|거래일|일선|주선|분기|월|년)")  # 날짜·이름 속 숫자(10년물·20거래일·11월)는 세지 않음
 DRIVER_NUM_RE = re.compile(r"\d[\d,]*(?:\.\d+)?")
 
 

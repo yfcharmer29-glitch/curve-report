@@ -297,6 +297,8 @@ ok(kinds(cr.check_drivers({"story_blocks": [head, good, h2]}, facts_q)) == ["dri
 ok(cr.check_drivers({"story_blocks": [head, good, h2]}, facts_c) == [], "후보 있는 날 01장 안의 바른 문단 → 경고 0")
 bad1 = dict(good, text="◐ 신용 다리가 흔들려요. 1.1 2.2 3.3 4.4 5.5")
 ok(kinds(cr.check_drivers({"story_blocks": [head, bad1, h2]}, facts_c)) == ["driver_listing"], "driver_listing: 기호로 시작·숫자 5개")
+okn = dict(good, text="에어비앤비가 오른 날이에요. 11월 중순 이후 최근 20거래일 동안 10년물 금리가 22bp 내려왔어요. 보통 한 달 폭의 1.38배예요.")
+ok(cr.check_drivers({"story_blocks": [head, okn, h2]}, facts_c) == [], "이름·기간 속 숫자(10년물·20거래일·11월)는 세지 않음")
 bad2 = {"type": "paragraph", "driver_ref": "PULLBACK_CONTRACTS", "text": "보안주가 이번 주 크게 빠진 건 결이 달라요."}
 ok(kinds(cr.check_drivers({"story_blocks": [head, bad2, h2]}, facts_c)) == ["pullback_no_falsifier"], "pullback_no_falsifier: 하락 판독 문단에 틀렸다고 볼 조건 없음")
 ok(kinds(cr.check_drivers({"story_blocks": [head, h2, good]}, facts_c)) == ["driver_place"], "driver_place: 02장 뒤에 놓임")
