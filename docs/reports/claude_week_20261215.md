@@ -385,3 +385,13 @@
 - **시험(브랜치·main 둘 다):** `test_handoff` 52/52 · `test_flow_log` 36/36 + `--identity`(update_ledger 데일리 모듈 있음/없음/강제 예외 → flow_log.json 말고 data·app 바이트 같음) · `test_drivers` · `test_line_judge` · `test_quarterly_v21` · `update_ledger --simulate` · `check_quarterly` Q1~Q27 · `node --check`. collect 12/11 재현: 새 collect와 main collect의 facts가 `handoff_today`·`handoff_pullback_candidates` 말고 같음(선물 실시간 종가만 실행 시각 차이).
 - **화면:** PC·390px 확인(예시 자료로 잠깐 띄우고 되돌림). 390px에서 목록 아래 종목 설명 칸이 목록 높이를 0으로 누르는 건 main에도 있는 기존 배치예요(이번에 안 바꿈).
 - **남은 것:** 화요일 데일리부터 collect가 넘김을 재고 update_ledger가 묶음에 `HANDOFF`를 실어요. 12/15 `handoff_today` 미리보기는 12/14 장 마감 자료가 들어온 뒤(화 06시쯤)에 볼 수 있어요. 데일리 순서에 5-C(넘김 문단 → 검사 다시)가 들어갔어요.
+
+## 12/14 저녁 — 계층 반영 (peer_basket_20261214 · 업종 계층 지도 v2)
+- 커밋: `67614d2` 계층 반영 → main 합침 `9d3046a`(월 17:15 · 화~토 07:20~09:20 밖).
+- **지도:** `data/taxonomy.json` 27종 · 마디 22개(L1 소프트웨어·인터넷 → L2 보안·데이터AI·업무 앱·IT 서비스·광고 → L3 제품군). 경로·매출 비중·꼬리표(과금 방식·주 고객·AI와의 관계)는 10-K·20-F 문구로 첫판을 만들었고 분기 작성 때 판정관이 확정해요. 복합: PANW(CyberArk 인수 뒤)·NET·IBM·ORCL·MSFT. 제외: ZS(CRWD 인수 진행 · 2026-11-23 발표) · CYBR(2026-02-11 PANW 인수 완료).
+- **세부 동종:** 같은 제품군이면서 서로 경쟁사로 적은 짝은 네트워크 보안(PANW·FTNT·CHKP)과 모바일 광고(APP·U)뿐 → 대부분 업계(L2)와 비교해요(글에 밝힘). PANW·FTNT는 바구니라 서로 빼요.
+- **계산:** `scripts/decompose.py` → `facts.split_today`(층별 몫 · 보통 하루 차이 = 3년 상위 20% · 꼬리표 갈림 · 바구니 동반 하락). 지도 종목 시세는 전용 사본에만(관심종목·묶음 시세 그대로).
+- **동인 판독:** '업종 대비 몇 배'를 IGV 대신 업계/동종 중앙값으로 · IGV는 `etf_ref`로 나란히. 12/11: PANW 1.51배→0.91배 · CRWD 3.53배→2.23배 · OKTA 3.79배→2.39배(판독 종류는 셋 다 그대로). 보고: `docs/reports/peers_20261214/README.md`.
+- **시험(브랜치·main 둘 다):** `test_decompose` 32/32 · `test_handoff` 52/52 · `test_flow_log` 36/36 + `--identity` 40/40 · `test_drivers` · `test_line_judge` · `test_quarterly_v21` · `update_ledger --simulate` · `check_quarterly` Q1~Q27 · `node --check`. collect 12/11 재현: main 대비 `split_today` 추가와 `drivers_today` 눌림 기준만 다름(선물 실시간 종가는 실행 시각 차이).
+- **화면:** 390px 작업대 목록 높이 0 고침(목록 400px · 종목 설명은 목록 아래로 이어짐 · PC 배치 그대로). 전후 스크린샷 `docs/reports/peers_20261214/workbench_390_before.jpg`·`_after.jpg`.
+- **남은 것:** 12/11 하루에 지도 26종 중 14종이 '갈라짐'으로 잡혔어요(층마다 상위 20%라 잦음) → 1월 검토 5장에서 문턱을 다시 봐요. 꼬리표 ai 축은 거의 모두 'AI를 판다'라 비교가 잘 안 돼요 → 다음 분기 축 다시 정하기.
