@@ -44,8 +44,11 @@ def build_pack(role, asof):
     weekly = role.startswith("weekly")
     facts = load(os.path.join(ROOT, "data", "weekly", f"facts_{asof}.json") if weekly else os.path.join(ROOT, "data", "facts.json"), {})
     name = "facts_weekly_slim.json" if weekly else "facts_slim.json"
-    dump(os.path.join(pack, name), {k: v for k, v in facts.items() if k != "bars"})
-    files.append((name, "facts에서 일봉(bars)만 뺀 사본"))
+    # 판정관에게는 주간 넘김의 결론·이유를 넘기지 않는다(독립 판단 · 넘김 가-3): handoff_today는 판정관 사본에서 뺀다.
+    # 깨짐선을 처음 깬 종목은 이름·Python 숫자만 handoff_pullback_candidates로 남는다.
+    drop = {"bars"} | ({"handoff_today"} if role in ("daily_judge", "weekly_judge") else set())
+    dump(os.path.join(pack, name), {k: v for k, v in facts.items() if k not in drop})
+    files.append((name, "facts에서 일봉(bars)" + ("·주간 넘김(handoff_today)" if "handoff_today" in drop else "") + "만 뺀 사본"))
     if role in ("weekly_audit", "daily_audit"):
         wc_path = os.path.join(ROOT, "data", "weekly", f"writer_context_{asof}.json") if weekly else os.path.join(ROOT, "data", "writer_context.json")
         wc = load(wc_path, {})
@@ -102,6 +105,7 @@ PROMPTS = {
 할 일: 2_judge.md 데일리 규칙대로 판정해 `data/neon_judge.json` 형식(02_schema.md 4절) JSON 하나를 만드세요.
 asof는 "{asof}"로 쓰고, macro_evidence · thesis_updates[] · ledger_stress_test[] · stock_role_judgments[] · daily_claim_grading[](오늘의 새 주장 0~2개, 2_judge.md 4번의 숫자 칸 모두) · user_rule_check(해당 시) · strong_opinions[](각자 invalidation)를 갖추세요.
 동인 지도(2_judge.md 7번): facts_slim.json의 drivers_today.pullbacks[] 종목마다 pullback_verdicts[] 하나(falsifier 필수, suspect_stock이면 이유를 그 자리에서 찾아 reason_kind 넷 중 하나 · 순서 leg_hit > burden > transient > not_found, 지속형 짐(진행 중 인수 희석·소송·규제 심사)이 하나라도 있으면 burden · 판독 전에 ledger.json의 그 종목 기존 사유를 같이 봄 · "급등 뒤 차익 실현"은 pullbacks[].r20이 run_up_r20_ge 이상일 때만), 다리 소식이 있으면 leg_news_flags[](없으면 []).
+facts_slim.json의 handoff_pullback_candidates[](있을 때만) 종목도 같은 네 갈래 표로 pullback_verdicts[]에 하나씩 넣고 "source":"handoff"를 답니다(python_classification은 null · 종목 이름과 숫자만 받았으니 이유는 1차 출처로 직접 찾음).
 facts.retired_levels 숫자는 어디에도 쓰지 않습니다.
 """ + COMMON_TAIL,
 "daily_audit": """당신은 Curve Report 독립 감사관(cr-auditor, 데일리 모드)입니다. 판정관·글쓴이와 다른 새 세션입니다.
@@ -145,6 +149,7 @@ checks.json의 passed가 false이면 passed는 반드시 false입니다. 본문�
 - weekly_predictions[] 2~3개: 각 id("wp_{asof_compact}_01" 형식), claim, target_symbol, check{{type,op,target}}, deadline(7~45일 뒤 거래일), prob(50~95), status:"진행 중", actual_value:null, graded_at:null, 그리고 하위 호환 ticker·expires·result:"진행 중"·basis. **check 칸 필수.** 만기일 종가 한 번으로 판정할 수 있게 쓰고 '2거래일 연속' 같은 조건은 쓰지 않습니다. 동일 종목·동일 만기 중복 금지. 기준 숫자는 자료에 있는 숫자만 쓰고 출처를 basis에 적습니다. facts.retired_levels 숫자는 쓰지 않습니다.
 - blindspot_classification[]: facts의 blindspot_weekly.rows 모든 행에 대해 {{ticker, classification, cause, why_up, cite, first_seen, repeatable}}. classification은 '잡았다'·'후보였지만 뺐다'·'후보에도 없었다' 셋 중 하나만(설명은 cause에).
 - strong_opinions[] (있다면 · 각자 invalidation 필수), proposals[] (개선 아이디어만)
+- flow_material[] (2_judge.md 주간 모드 '단기 수급 재료 분류'): facts_weekly_slim.json의 flow_log_week 행마다 {{id, ticker, market_date, material:"있음"|"없음", persistence:"지속형"|"일시적"|null, burden:true|false, source_url(1차 출처 · 없으면 null), note(한 줄)}}. 검색은 이 칸에 10~20번 안에서 씁니다. 주간판 본문 재료가 아닙니다(관찰 기간 기록용). 행이 없으면 [].
 - leg_news_flags[] (2_judge.md 주간 모드 '동인 지도': 이번 주 1차 출처로 다시 확인된 다리 소식만 weekly_confirmed:true · 없으면 []). 주간 예측 중 하나 이상은 다리(drivers_week)에서 냅니다.
 """ + COMMON_TAIL,
 "weekly_audit": """당신은 Curve Report 독립 감사관(cr-auditor, 주간 모드)입니다. 판정관·글쓴이와 다른 새 세션입니다.

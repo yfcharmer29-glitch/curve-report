@@ -2008,6 +2008,39 @@ def main():
         drivers_today = {"error": f"동인 계산 실패: {e}", "candidates": []}
         print(f"[경고] 동인 계산 실패(발행은 계속): {e}", file=sys.stderr)
 
+    # 주간 → 데일리 넘김(2026-12-14 · scripts/handoff.py): 주간판이 넘긴 예측·후보·업종을 Python으로만 잰다.
+    # 판정관에게는 깨짐선을 처음 깬 종목의 이름·숫자만(handoff_pullback_candidates), 넘김 전체는 별도 단계 글쓴이만 본다. 실패해도 발행을 막지 않아요.
+    handoff_today, handoff_pb, _ho_save = None, [], None
+    try:
+        import handoff as _ho
+        _ho_live = not (args.asof or args.offline or args.replay_scorefix)
+        _ho_doc = load_json(_ho.HANDOFF_PATH, None) if os.path.exists(_ho.HANDOFF_PATH) else None
+        _ho_doc = _ho.ensure_handoff(json.loads(json.dumps(_ho_doc)) if _ho_doc else None, ledger_now)
+        _ho_need = {str(p.get("target_symbol") or p.get("ticker") or "").upper() for p in (ledger_now.get("weekly_predictions") or [])
+                    if p.get("id") in ((_ho_doc.get("handoff") or {}).get("predictions") or [])}
+        _ho_need |= {t for t, tr in (_ho_doc.get("tracks") or {}).items() if tr.get("group") != "closed"}
+        _ho_need |= {(_ho.parse_series((s.get("check") or {}).get("series")) or {}).get(k) for s in ((_ho_doc.get("handoff") or {}).get("sectors") or []) for k in ("a", "b")}
+        # 넘김 전용 시세 사본: 목록 밖 종목 시세는 이 사본에만 넣는다(facts·묶음·본문 자료는 넘김이 있어도 없어도 같게)
+        _ho_bars = dict(bars_map)
+        for _t in sorted(x for x in _ho_need if x and x not in _ho_bars):
+            if args.offline:
+                continue
+            try:
+                _nb = fetch_yahoo_bars(UNIVERSE_YF_MAP.get(_t, _t), _t, "2y")
+                if _nb:
+                    _ho_bars[_t] = cut_bars(_nb, market_date)[0] if args.asof else _nb
+            except Exception as _e:
+                print(f"[경고] 넘김 종목 {_t} 시세 수집 실패: {_e}", file=sys.stderr)
+        _ho_judge = load_json(os.path.join(DATA_DIR, "neon_judge.json"), {}) if _ho_live else None
+        handoff_today, _ho_rec = _ho.measure(_ho_doc, ledger_now, _ho_bars, market_date, judge_doc=_ho_judge)
+        handoff_pb = _ho.pullback_candidates(handoff_today, _ho_bars, market_date)
+        if _ho_live:
+            _ho_save = (_ho_doc, _ho_rec)
+        print(f"[넘김] {handoff_today.get('kind')}({handoff_today.get('asof')}) · 예측 {len(handoff_today['predictions'])} · 후보 {len(handoff_today['candidates'])} · 업종 {len(handoff_today['sectors'])} · 사건 {len(handoff_today['events'])}건")
+    except Exception as e:
+        handoff_today = {"error": f"넘김 계산 실패: {e}", "has_event": False, "events": []}
+        print(f"[경고] 넘김 계산 실패(발행은 계속): {e}", file=sys.stderr)
+
     eval_res = evaluate_lines_with_judge(lines_doc, bars_map, market_date=market_date)
     chart_line_signals = eval_res["chart_line_signals"]
     line_group_problems = eval_res["line_group_problems"]
@@ -2076,6 +2109,9 @@ def main():
         facts["drivers_today"] = drivers_today
     else:
         facts.pop("drivers_today", None)
+    if handoff_today is not None:
+        facts["handoff_today"] = handoff_today
+        facts["handoff_pullback_candidates"] = handoff_pb
     if extra_uni_meta:
         um = dict(facts.get("universe_meta") or {})
         um.update(extra_uni_meta)
@@ -2114,6 +2150,12 @@ def main():
         return
 
     save_json(os.path.join(DATA_DIR, "facts.json"), facts)
+    if _ho_save:
+        try:
+            _ho.save_json(_ho.HANDOFF_PATH, _ho_save[0])
+            _ho.save_json(_ho.TRACK_PATH, _ho.record_track(load_json(_ho.TRACK_PATH, None), _ho_save[1], (_ho_save[0].get("handoff") or {}).get("asof")))
+        except Exception as e:
+            print(f"[경고] 넘김 기록 저장 실패(발행은 계속): {e}", file=sys.stderr)
 
     sync_bundle_facts(
         macro_atlas if not args.offline else None,

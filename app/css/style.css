@@ -2426,3 +2426,11 @@ table.top15-table th, table.top15-table td { vertical-align: top; padding: 8px 1
   .lines-today-box { padding: 13px 14px; }
   .lt-item { padding: 10px 11px; }
 }
+
+/* 주간 → 데일리 넘김 문단 · 작업대 '주간 후보' 묶음 (2026-12-14) */
+.handoff-story { margin: 14px 0 18px; padding: 12px 14px; border: 1px solid var(--border); border-left: 3px solid var(--accent); background: var(--surface); border-radius: 6px; }
+.handoff-story p { margin: 6px 0; }
+.handoff-kicker { font-size: 12px; font-weight: 600; color: var(--accent); letter-spacing: .02em; }
+.handoff-fals { font-size: 13.5px; color: var(--muted); }
+.handoff-notes { margin: 6px 0 0; padding-left: 18px; font-size: 12.5px; color: var(--muted); }
+.tv-wnote { display: block; font-size: 10px; line-height: 1.25; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

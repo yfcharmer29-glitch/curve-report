@@ -1,0 +1,51 @@
+{
+ "version": 1,
+ "updated": "2026-12-11",
+ "handoff": {
+  "asof": "2026-12-11",
+  "valid_until": "2026-12-18",
+  "kind": "predictions_only",
+  "auto": true,
+  "note": "주간판에 weekly_handoff 블록이 없어 장부의 진행 중 주간 예측으로 자동으로 만든 넘김(업종·후보 없음)",
+  "sectors": [],
+  "candidates": [],
+  "context": [],
+  "predictions": [
+   "wp_20261211_03",
+   "wp_20261211_02",
+   "wp_20261211_01"
+  ],
+  "dropped": []
+ },
+ "warnings": [],
+ "tracks": {},
+ "pred_sides": {
+  "wp_20261211_03": {
+   "side": "right",
+   "date": "2026-12-11"
+  },
+  "wp_20261211_02": {
+   "side": "right",
+   "date": "2026-12-11"
+  },
+  "wp_20261211_01": {
+   "side": "right",
+   "date": "2026-12-11"
+  }
+ },
+ "sector_sides": {},
+ "last_measured": "2026-12-11",
+ "boards": [
+  {
+   "asof": "2026-12-11",
+   "kind": "predictions_only",
+   "candidates": [],
+   "predictions": [
+    "wp_20261211_03",
+    "wp_20261211_02",
+    "wp_20261211_01"
+   ],
+   "sectors": []
+  }
+ ]
+}

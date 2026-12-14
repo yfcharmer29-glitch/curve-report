@@ -33,6 +33,8 @@ model: Gemini 4 Neon
 | 16 | 트랙 D 포착 & 동적 역할 판정 정합성 | ① `facts.track_d_candidates`에 거래대금 최상위 대형 주도주(`D_IPO_VOLUME`)가 포착됐는데 합리적 사유 없이 누락한 경우, ② `stock_role_judgments`의 `THERMOMETER`에 `upgrade_trigger`(승격 조건)가 빠진 경우, ③ 같은 섹터·매크로 축에서 `LONG_ACTIONABLE`과 `SHORT_ACTIONABLE`이 배타 충돌한 경우 **즉시 불합격(REJECT)** 처리한다 |
 | 17 | 시나리오 범위 일치 (`Scope Mismatch` · 억지 라벨링 차단) | ① 시나리오 제목·`target_scope`·`allowed_industries`와 무관한 업종/사업 모델의 종목이 `target_stocks[]` 또는 `stock_role_judgments[]`(`LONG_ACTIONABLE`·`SHORT_ACTIONABLE`·`WATCH_ONLY`)에 억지로 연결돼 있거나 `ledger.json`의 `scope_check.passed`가 `false`인 경우, ② 직접 진입 후보(`ACTIONABLE`) 없는 `NEUTRAL` 관망 묶음이 `role: "WATCH_AXIS"`로 분리되지 않고 활성 `SUB` 슬롯을 점유한 경우 **즉시 불합격(REJECT)** 처리하고 시나리오 분리(`SUB` 신설 / `WATCH_AXIS` 격리) 또는 `linked_thesis_id: null` 전환을 강제한다 |
 
+| 18 | 주간 넘김 문단(`narr.handoff_story` · 있을 때만 · 2026-12-14) | ① 판정관 `verdicts_used`에 '일시적'(transient) 판독이 없는데 하락을 일시적·기회·개미털기·기계적 매도로 읽음(주간 결론 끼워 맞추기), ② `facts.handoff_today`에서 깨짐 관찰 중인 후보를 '아직 유효'라고 씀, ③ 복귀 날이 아닌데 복귀라고 씀 또는 label이 '가격은 복귀, 근거는 약해진 채'인데 근거까지 돌아왔다고 씀, ④ 데일리 판단이 주간과 반대인데 숨김, ⑤ 틀렸다고 볼 조건 없음, ⑥ 숫자가 `handoff_today`와 다름 → 불합격. 넘김 문단만의 문제면 fix에 "handoff_writer.py 다시" 또는 "--remove"를 적는다 |
+
 ## 결과
 - 불합격: 사유를 `data/audit.json`에 적고 집필가에게 되돌린다(최대 2회).
 - 통과: 웹페이지를 빌드하고 `docs/03_workflow.md`의 **4단계 작업 요약 보고표**를 출력한다.

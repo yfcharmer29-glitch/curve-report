@@ -737,3 +737,39 @@
   - 해부(04~05막): `earnings_track` (`timing: "BMO"|"AMC"`, `fcf_def: "ocf_minus_capex"|"company_adjusted"`, 비달력 회계연도 `fiscal_label`, `reaction_ex_spy` Python 검증 — Q9·Q14), `supply_map`, `cash_clock`, `filing_excerpt`, `reaction_map` (Q11), `est_vs_price`
   - 인과·전환·달력(01~08막): `causal_chain`, `scenario_map`, `threshold_gauge`, `quarter_calendar`, `event_table`, `rule_line` (Q12)
 - **`citations[].date` 필수:** 모든 출처에 발행 날짜(`YYYY-MM-DD`)를 기록한다. 복기 `'시장이 믿었던 것'` 출처는 분기 시작일 기준 **`−30일 ~ +21일`** 이내여야 한다(Q13 · **사용자 12/12 승인**, 뒤쪽 `+21일` 유지).
+
+## 9. 주간 → 데일리 넘김 · 단기 수급 기록 (2026-12-14 · 지시서 handoff_flowlog_20261214)
+
+### 9-1. `weekly_handoff` (주간판 JSON 블록 · 주간 글쓴이가 매주 냄)
+- `{asof, valid_until, sectors[≤3], candidates[≤5], context[≤3], predictions[ids], dropped[]}`
+- `sectors[]`: `{name, why, check: {series: "A/B N일" 또는 "A N일", op: ">="|"<=", value, reason_kind, reason}}` — Python이 매일 잴 수 있는 것만(못 재면 검사기가 뺌).
+- `candidates[]`: `{ticker, why, ref: {price, level_source}, break: {price, level_source}}` — `level_source` = 사용자 선 id 또는 `{kind: event|history|structure|consistency, text}`. 없으면 그 항목만 뺌(경고 · 발행은 막지 않음). 온도계·지표는 `context`로 옮김. 앞 5개만(주간판 순서).
+- `dropped[]`: `{ticker, reason}` — 지난 후보를 뺀 이유. 결정 대기 종목은 다시 올리거나 여기에 이유를 적음.
+- 블록이 없는 주(12/11 주간판)는 장부의 진행 중 주간 예측으로 `kind: "predictions_only", auto: true` 넘김을 자동으로 만듦.
+
+### 9-2. `data/weekly_handoff.json` (넘김·추적 기록 · `scripts/handoff.py`)
+- `handoff`(지금 적용 중인 넘김) · `warnings` · `boards[]`(판마다 후보·예측·업종) · `pred_sides` · `sector_sides` · `last_measured`
+- `tracks.<TICKER>`: 같은 종목은 기록 하나. `group`: `current`(지금 후보) | `observing`(깨짐 관찰 · 판에서 빠졌어도 계속) | `await_decision`(복귀 · 다음 주간판 결정 대기) | `closed`(지난 후보 · `closed.kind`: `replaced` 교체됨 | `confirmed_broken` 깨짐 확정)
+- `state`(Python이 정함): `alive` 살아 있음 → `warn` 깨짐 경고(깨짐선 아래 첫 종가) → `observing` 깨짐 관찰(2거래일 연속 아래) → `returned` 복귀(관찰 중 2거래일 연속 위 · 표시 "복귀(휩쏘였음)", 깨진 날 판독이 `leg_hit`·`burden`이면 "가격은 복귀, 근거는 약해진 채") | `confirmed_broken`(관찰 20거래일 복귀 없음)
+- `weeks_listed`(연속 N주째) · `line_history[]`(옛 선) · `relisted`(다시 올림) · `lowered_breaks[]`({asof, old, new, reason, text} · 같은 근거면 거부) · `break_verdict`(깨진 날 판정관 판독) · `state_log[]`
+
+### 9-3. `facts.handoff_today` · `facts.handoff_pullback_candidates` (collect.py · 매일)
+- `predictions[]`: `close`, `distance_pct`, `typical_day_pct`(보통 하루 움직임 · 3년 1일 변화 나쁜 방향 상위 20% 경계), `distance_days`, `remaining_trading_days`, `side`, `side_changed`, `expiry_today`
+- `candidates[]`: `state`, `label`, `changes[]`, `distance_ref_pct`, `distance_break_pct`, `touched_ref`, `first_break_close`, `value_traded_mult20`, `weeks_listed`, `relisted`, `lowered_breaks`, `break_verdict`
+- `sectors[]`: `current`, `side`, `flipped` · `events[]`(kind: `prediction_side_flip` | `prediction_expiry` | `candidate_state` | `candidate_touch_ref` | `sector_flip`) · `has_event` · `groups` · `lowered_notes`
+- 판정관 자료(facts_slim)에서는 `handoff_today`를 뺌. `handoff_pullback_candidates`는 깨짐선을 처음 깬 종목의 이름과 Python 숫자만(주간의 이유 없음) → 판정관 `pullback_verdicts[]`에 `"source": "handoff"`.
+- 본문 글쓴이 자료(writer_context)에는 둘 다 들어가지 않음(넘김이 있어도 없어도 바이트 같음).
+- `data/weekly_track.json`: `daily[]`(130거래일) · `weekly_counts[]`(판마다 묶음별 종목 수).
+
+### 9-4. `narr.handoff_story` (별도 단계 `scripts/handoff_writer.py` · 넘김 사건이 있는 날만)
+- `{title, text(2~4문장), falsifier, tickers, events, notes, merge_into(같은 종목 동인 이야기 driver_ref · 그 뒤에 붙음), verdicts_used, handoff_asof, market_date, writer_model, lint_warnings, generated_at}`
+- 검사(C4 · 경고만): `handoff_noise` · `handoff_recital` · `handoff_no_falsifier` · `handoff_rationalize` · `handoff_still_valid` · `handoff_story_count`
+- 화면 묶음 `HANDOFF`(작업대 '주간 예측'·'주간 후보 · 살아 있음/깨짐 관찰/복귀'·'지난 후보' · 다른 묶음에서 빼지 않음).
+
+### 9-5. `data/flow_log.json` (단기 수급 기록 · `scripts/flow_log.py` · update_ledger 뒤 · 본문·판정관·화면 밖)
+- `daily[]`(130거래일 · 그보다 오래되면 `monthly_archive`로 접음) · `last_error`
+- 하루: `{market_date, scanner_stale, population, excluded_fixed, spy_change_pct, credit_leg, picks[]}`
+- `picks[]`(거래대금 배수 상위 10 ∪ 등락 절댓값 상위 10 · 데일리 고정 20종 뺌): `ticker, sector, industry, mcap_bn, change_pct, value_traded_m, mult(스캐너 · mult_basis), mult20(일봉 20일 평균 대비), close, open, high, low, close_pos, pctile_change_1y, pctile_vt_1y, spy_change_pct, credit_leg, rank_avg_vt/rank_of, picked_by, next_er_date, vt20_base_m`
+- `follow`: `ex_spy{1,5,10,20}`, `next_day{open_ret, close_ret, win, win_amt}`, `low_break_date`(소멸 ③), `vt_fade_date`(소멸 ② · 2일 연속), `first_pullback{depth_pct, days, vt_mult, ended}`, `blindspot_first_seen`, `flow_first` · `done`(20거래일 뒤 마감)
+- `material`: 주간 판정관 `flow_material[]`({id 또는 ticker+market_date, material, persistence, burden, source_url, note})을 update_ledger 주간이 붙임.
+- 1월 검토 표: `python scripts/flow_log.py --review`.

@@ -34,6 +34,7 @@ BLINDSPOT_COLS = (
     "change",
     "capital_expenditures_ttm",
     "total_revenue_ttm",
+    "earnings_release_next_date",  # 단기 수급 기록(flow_log.py) 다음 실적 예정일(신호 ①) — 같은 호출에 칸 하나만 더함
 )  # 사각지대 장부(scripts/missed.py) 전용 선택 칸 — 기본 scan_rows 호출은 그대로 둠
 
 
