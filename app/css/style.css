@@ -1561,7 +1561,12 @@ dialog h3 { margin: 0 0 4px; font-size: 16px; }
   .tv-shell { grid-template-columns: 1fr; height: auto; min-height: calc(100dvh - 55px); overflow: visible; }
   .tv-vsplit { display: none !important; }
   .tv-main { min-height: 560px; height: calc(100dvh - 55px); }
-  .tv-watch { max-height: 360px; border-left: 0; border-top: 1px solid var(--border); }
+  /* 폰·좁은 화면(2026-12-14): 목록 칸 전체를 340~360px로 묶으면 아래 종목 설명 칸(210px)이 목록 높이를 0으로 눌렀어요.
+     → 목록 칸 높이 상한을 풀고, 목록 자체에 최소 높이를 주고, 종목 설명 칸은 목록 아래로 이어지게(페이지가 스크롤) 해요. */
+  .tv-watch { max-height: none; overflow: visible; border-left: 0; border-top: 1px solid var(--border); }
+  .tv-watch-list { flex: none; height: min(52vh, 440px); min-height: 240px; }
+  .tv-mv-split { display: none; }
+  .tv-mini-verdict { max-height: none; }
   .tv-stage .chart-wrap { min-height: 220px; }
   body.tv-focus .tv-shell { height: 100dvh; overflow: hidden; }
   body.tv-focus .tv-main { height: 100dvh; min-height: 0; }
@@ -1600,7 +1605,7 @@ dialog h3 { margin: 0 0 4px; font-size: 16px; }
   .minicharts { grid-template-columns: 1fr; }
   .tv-shell { height: auto; min-height: calc(100dvh - 88px); }
   .tv-main { height: calc(100dvh - 88px); min-height: 520px; }
-  .tv-watch { max-height: 340px; }
+  .tv-watch-list { height: min(50vh, 400px); min-height: 220px; }
   .tv-header { padding: 6px 10px 5px; }
   .tv-pill { padding: 4px 8px; font-size: 11.5px; }
   .tv-stage .chart-wrap { min-height: 200px; }

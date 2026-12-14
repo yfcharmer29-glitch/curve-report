@@ -136,7 +136,7 @@ def level_source_text(ls) -> str:
     return ""
 
 
-SERIES_RE = re.compile(r"^\s*([A-Za-z0-9.^=\-]+)(?:\s*/\s*([A-Za-z0-9.^=\-]+))?\s+(\d+)\s*(?:일|D|d)\s*$")
+SERIES_RE = re.compile(r"^\s*([A-Za-z0-9_.^=\-]+)(?:\s*/\s*([A-Za-z0-9_.^=\-]+))?\s+(\d+)\s*(?:일|D|d)\s*$")
 
 
 def parse_series(series: str):
@@ -164,7 +164,8 @@ def normalize_handoff(raw: dict, ledger: dict = None, line_ids=None, thermo=None
         if not ps or chk.get("op") not in (">=", "<=") or _f(chk.get("value")) is None:
             warns.append(f"업종 '{name}': 매일 잴 수 있는 check(series 'A/B N일' · op · value)가 아니라 뺐어요")
             continue
-        if bars_map is not None and (ps["a"] not in bars_map or (ps["b"] and ps["b"] not in bars_map)):
+        _nodes = _taxonomy_nodes()
+        if bars_map is not None and ((ps["a"] not in bars_map and ps["a"] not in _nodes) or (ps["b"] and ps["b"] not in bars_map and ps["b"] not in _nodes)):
             warns.append(f"업종 '{name}': {chk.get('series')}의 시세가 없어 Python이 잴 수 없어 뺐어요")
             continue
         if not chk.get("reason_kind"):
@@ -449,15 +450,31 @@ def _ret_n(bars, n, market_date):
     return (_f(b[-1]["close"]) / _f(b[-1 - n]["close"]) - 1) * 100.0
 
 
+def _taxonomy_nodes():
+    """업종 계층 지도 마디 id(예: L3_SEC_NETWORK) — 주간 넘김 check.series에 쓸 수 있어요(peer_basket v2 3장)."""
+    try:
+        import decompose as _dc
+        return {n["id"] for n in ((_dc.load_taxonomy() or {}).get("nodes") or [])}
+    except Exception:
+        return set()
+
+
+def _series_ret(sym, n, bars_map, market_date):
+    if sym in _taxonomy_nodes() and sym not in (bars_map or {}):
+        import decompose as _dc
+        return _dc.node_return(_dc.load_taxonomy(), sym, bars_map, n, market_date)
+    return _ret_n((bars_map or {}).get(sym), n, market_date)
+
+
 def sector_value(chk: dict, bars_map: dict, market_date: str):
     ps = parse_series(chk.get("series"))
     if not ps:
         return None
-    ra = _ret_n(bars_map.get(ps["a"]), ps["n"], market_date)
+    ra = _series_ret(ps["a"], ps["n"], bars_map, market_date)
     if ra is None:
         return None
     if ps["b"]:
-        rb = _ret_n(bars_map.get(ps["b"]), ps["n"], market_date)
+        rb = _series_ret(ps["b"], ps["n"], bars_map, market_date)
         return None if rb is None else round(ra - rb, 2)
     return round(ra, 2)
 

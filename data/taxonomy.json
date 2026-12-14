@@ -1,0 +1,867 @@
+{
+ "version": "v2.0",
+ "quarter": "2027-Q1",
+ "updated": "2026-12-14",
+ "decided_by": "첫판: Claude가 10-K·20-F 문구로 작성(2026-12-14) · 분기 작성 때 판정관이 확정·수정",
+ "rules": {
+  "path": "종목 하나에 경로 하나. 10-K 매출 구성에서 50% 이상인 제품군의 마디. 없으면 mixed=true + 가장 큰 쪽.",
+  "peers_fine": "같은 제품군이고 10-K에서 서로를 경쟁사로 적은 종목만. 3종 미만이면 업계(L2)와 비교하고 글에 밝힘.",
+  "exclude": "자기 자신 · 인수 진행 중 · 상장 폐지 종목은 비교 대상에서 뺌. 베팅 바구니(분기 동인 지도 다리 members)끼리는 서로 뺌.",
+  "group_value": "묶음 값 = 비교 대상 수익률의 중앙값.",
+  "change": "분기마다 다시 정함. 분기 사이에는 인수·상장 폐지 때만 바꾸고 change_log에 기록.",
+  "tags": "꼬리표는 10-K 문구로 판정관이 분기 작성 때 정하고 출처를 남김. inferred에 적힌 칸은 공시가 직접 말하지 않은 추정."
+ },
+ "tag_axes": [
+  "pricing",
+  "customer",
+  "ai"
+ ],
+ "tag_values": {
+  "pricing": {
+   "seat": "좌석(사용자·기기·직원 수)",
+   "usage": "사용량",
+   "appliance_subscription": "장비+구독",
+   "contract_project": "계약·프로젝트"
+  },
+  "customer": {
+   "government": "정부",
+   "large_enterprise": "대기업",
+   "mid_small": "중견·중소",
+   "consumer": "소비자"
+  },
+  "ai": {
+   "sells_ai": "AI를 판다",
+   "cuts_cost_ai": "AI로 비용을 줄인다",
+   "displacement_risk": "AI에 일을 뺏길 위험"
+  }
+ },
+ "nodes": [
+  {
+   "id": "L1_SW",
+   "name": "소프트웨어·인터넷",
+   "parent": null,
+   "level": 1,
+   "source": "지시서 peer_basket v2 1장"
+  },
+  {
+   "id": "L2_SEC",
+   "name": "보안",
+   "parent": "L1_SW",
+   "level": 2,
+   "source": "지시서 1장"
+  },
+  {
+   "id": "L2_DATA",
+   "name": "데이터·AI 플랫폼",
+   "parent": "L1_SW",
+   "level": 2,
+   "source": "지시서 1장"
+  },
+  {
+   "id": "L2_WORK",
+   "name": "업무 앱·자동화",
+   "parent": "L1_SW",
+   "level": 2,
+   "source": "지시서 1장"
+  },
+  {
+   "id": "L2_ITS",
+   "name": "IT 서비스·인프라",
+   "parent": "L1_SW",
+   "level": 2,
+   "source": "지시서 1장"
+  },
+  {
+   "id": "L2_ADS",
+   "name": "광고·앱 마케팅",
+   "parent": "L1_SW",
+   "level": 2,
+   "source": "추가(관심종목 APP 자리 · APP·U 10-K 매출 대부분이 광고)"
+  },
+  {
+   "id": "L3_SEC_NETWORK",
+   "name": "네트워크 보안",
+   "parent": "L2_SEC",
+   "level": 3,
+   "source": "지시서 1장"
+  },
+  {
+   "id": "L3_SEC_ENDPOINT",
+   "name": "엔드포인트·보안 운영",
+   "parent": "L2_SEC",
+   "level": 3,
+   "source": "지시서 1장"
+  },
+  {
+   "id": "L3_SEC_IDENTITY",
+   "name": "신원 보안",
+   "parent": "L2_SEC",
+   "level": 3,
+   "source": "지시서 1장"
+  },
+  {
+   "id": "L3_SEC_CLOUD",
+   "name": "클라우드 보안",
+   "parent": "L2_SEC",
+   "level": 3,
+   "source": "지시서 1장"
+  },
+  {
+   "id": "L3_SEC_CONSUMER",
+   "name": "소비자 보안",
+   "parent": "L2_SEC",
+   "level": 3,
+   "source": "추가(GEN 10-K: consumer Cyber Safety)"
+  },
+  {
+   "id": "L3_DATA_ANALYTICS",
+   "name": "분석·AI 운영",
+   "parent": "L2_DATA",
+   "level": 3,
+   "source": "지시서 1장"
+  },
+  {
+   "id": "L3_DATA_CLOUD",
+   "name": "데이터 클라우드·DB",
+   "parent": "L2_DATA",
+   "level": 3,
+   "source": "지시서 1장"
+  },
+  {
+   "id": "L3_DATA_OBS",
+   "name": "관측(시스템 감시)",
+   "parent": "L2_DATA",
+   "level": 3,
+   "source": "추가(DDOG 10-K: observability and security platform)"
+  },
+  {
+   "id": "L3_WORK_WORKFLOW",
+   "name": "업무 흐름 자동화",
+   "parent": "L2_WORK",
+   "level": 3,
+   "source": "지시서 1장"
+  },
+  {
+   "id": "L3_WORK_CRM",
+   "name": "고객 관리(CRM)",
+   "parent": "L2_WORK",
+   "level": 3,
+   "source": "추가(CRM·HUBS 10-K)"
+  },
+  {
+   "id": "L3_WORK_HRFIN",
+   "name": "인사·재무",
+   "parent": "L2_WORK",
+   "level": 3,
+   "source": "추가(WDAY·INTU 10-K)"
+  },
+  {
+   "id": "L3_WORK_CREATIVE",
+   "name": "창작·문서",
+   "parent": "L2_WORK",
+   "level": 3,
+   "source": "추가(ADBE 10-K)"
+  },
+  {
+   "id": "L3_WORK_DEVCOLLAB",
+   "name": "개발·협업",
+   "parent": "L2_WORK",
+   "level": 3,
+   "source": "추가(TEAM 10-K)"
+  },
+  {
+   "id": "L3_ITS_PLATFORM",
+   "name": "기업 IT 기반(클라우드·DB·하이브리드)",
+   "parent": "L2_ITS",
+   "level": 3,
+   "source": "지시서 1장(IBM) · ORCL·MSFT 추가"
+  },
+  {
+   "id": "L3_ITS_CONSULT",
+   "name": "IT 컨설팅·위탁 운영",
+   "parent": "L2_ITS",
+   "level": 3,
+   "source": "추가(ACN 10-K)"
+  },
+  {
+   "id": "L3_ADS_MOBILE",
+   "name": "모바일·앱 광고",
+   "parent": "L2_ADS",
+   "level": 3,
+   "source": "추가(APP·U 10-K)"
+  }
+ ],
+ "tickers": {
+  "PANW": {
+   "node": "L3_SEC_NETWORK",
+   "revenue_share": {
+    "name": null,
+    "share_pct": null,
+    "basis": "제품군별 매출 미공시(제품 2,280 · 구독 6,239 · 지원 2,961 $M만). CyberArk 인수(2026-02-11 완료) 뒤 신원·보안 운영도 팔아 복합"
+   },
+   "mixed": true,
+   "tags": {
+    "pricing": "appliance_subscription",
+    "customer": "large_enterprise",
+    "ai": "sells_ai"
+   },
+   "peers_fine": [
+    "FTNT",
+    "CHKP"
+   ],
+   "excluded": [],
+   "source": {
+    "form": "10-K",
+    "fiscal_year_end": "2026-07-31",
+    "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756726000023/panw-20260731.htm"
+   },
+   "updated": "2026-12-14",
+   "note": "경쟁사로 Check Point·Fortinet·CrowdStrike·Okta·SailPoint·Zscaler 등을 적음. 가장 큰 쪽(Network & AI Security)에 둠"
+  },
+  "FTNT": {
+   "node": "L3_SEC_NETWORK",
+   "revenue_share": {
+    "name": null,
+    "share_pct": null,
+    "basis": "제품군별 매출 미공시(제품 2,218.4 · 서비스 4,581.2 $M). 사업 설명의 중심이 FortiGate 방화벽"
+   },
+   "mixed": false,
+   "tags": {
+    "pricing": "appliance_subscription",
+    "customer": "mid_small",
+    "ai": "sells_ai"
+   },
+   "peers_fine": [
+    "PANW",
+    "CHKP"
+   ],
+   "excluded": [],
+   "source": {
+    "form": "10-K",
+    "fiscal_year_end": "2025-12-31",
+    "url": "https://www.sec.gov/Archives/edgar/data/1262039/000126203926000007/ftnt-20251231.htm"
+   },
+   "updated": "2026-12-14"
+  },
+  "CHKP": {
+   "node": "L3_SEC_NETWORK",
+   "revenue_share": {
+    "name": null,
+    "share_pct": null,
+    "basis": "20-F: 'majority of our revenues from ... integrated appliances and internet security products' (숫자 없음)"
+   },
+   "mixed": false,
+   "tags": {
+    "pricing": "appliance_subscription",
+    "customer": "large_enterprise",
+    "ai": "sells_ai"
+   },
+   "peers_fine": [
+    "PANW",
+    "FTNT"
+   ],
+   "excluded": [],
+   "source": {
+    "form": "20-F",
+    "fiscal_year_end": "2025-12-31",
+    "url": "https://www.sec.gov/Archives/edgar/data/0001015922/000117891326001932/zk2634942.htm"
+   },
+   "updated": "2026-12-14"
+  },
+  "CRWD": {
+   "node": "L3_SEC_ENDPOINT",
+   "revenue_share": {
+    "name": "구독",
+    "share_pct": 95,
+    "basis": "10-K 'Subscription revenue accounted for 95%' · 모듈별 미공시"
+   },
+   "mixed": false,
+   "tags": {
+    "pricing": "seat",
+    "customer": "large_enterprise",
+    "ai": "sells_ai"
+   },
+   "peers_fine": [],
+   "excluded": [],
+   "source": {
+    "form": "10-K",
+    "fiscal_year_end": "2026-01-31",
+    "url": "https://www.sec.gov/Archives/edgar/data/1535527/000153552726000010/crwd-20260131.htm"
+   },
+   "updated": "2026-12-14",
+   "note": "경쟁사를 회사 이름 없이 종류로만 적음 → 세부 동종 없음. Zscaler 인수 진행 중(인수하는 쪽 · 2026-11-23 발표) — 끝나면 제품군 다시 봄"
+  },
+  "S": {
+   "node": "L3_SEC_ENDPOINT",
+   "revenue_share": {
+    "name": null,
+    "share_pct": null,
+    "basis": "매출 한 줄만 공시(1,001.3 $M)"
+   },
+   "mixed": false,
+   "tags": {
+    "pricing": "seat",
+    "customer": "large_enterprise",
+    "ai": "sells_ai"
+   },
+   "peers_fine": [],
+   "excluded": [],
+   "source": {
+    "form": "10-K",
+    "fiscal_year_end": "2026-01-31",
+    "url": "https://www.sec.gov/Archives/edgar/data/1583708/000158370826000020/s-20260131.htm"
+   },
+   "updated": "2026-12-14",
+   "note": "CrowdStrike를 경쟁사로 적었지만 CRWD는 S를 적지 않음 → 서로 적은 짝 아님"
+  },
+  "OKTA": {
+   "node": "L3_SEC_IDENTITY",
+   "revenue_share": {
+    "name": "신원(회사 전체)",
+    "share_pct": null,
+    "basis": "사업 설명 'leading independent identity partner' · 한 부문"
+   },
+   "mixed": false,
+   "tags": {
+    "pricing": "seat",
+    "customer": "large_enterprise",
+    "ai": "sells_ai"
+   },
+   "peers_fine": [],
+   "excluded": [],
+   "source": {
+    "form": "10-K",
+    "fiscal_year_end": "2026-01-31",
+    "url": "https://www.sec.gov/Archives/edgar/data/1660134/000166013426000020/okta-20260131.htm"
+   },
+   "updated": "2026-12-14",
+   "note": "경쟁사로 Microsoft만 적음"
+  },
+  "SAIL": {
+   "node": "L3_SEC_IDENTITY",
+   "revenue_share": {
+    "name": "신원 거버넌스(회사 전체)",
+    "share_pct": null,
+    "basis": "사업 설명 'adaptive identity security' · 신원 제품만"
+   },
+   "mixed": false,
+   "tags": {
+    "pricing": "seat",
+    "customer": "large_enterprise",
+    "ai": "sells_ai"
+   },
+   "peers_fine": [],
+   "excluded": [],
+   "source": {
+    "form": "10-K",
+    "fiscal_year_end": "2026-01-31",
+    "url": "https://www.sec.gov/Archives/edgar/data/2030781/000203078126000003/sail-20260131.htm"
+   },
+   "updated": "2026-12-14",
+   "note": "Okta·Palo Alto(CyberArk)를 적었지만 OKTA는 SAIL을 적지 않음"
+  },
+  "NET": {
+   "node": "L3_SEC_CLOUD",
+   "revenue_share": {
+    "name": null,
+    "share_pct": null,
+    "basis": "제품군별 매출 미공시. 보안·CDN·네트워크·개발자 플랫폼이 섞임"
+   },
+   "mixed": true,
+   "tags": {
+    "pricing": "usage",
+    "customer": "large_enterprise",
+    "ai": "sells_ai"
+   },
+   "peers_fine": [],
+   "excluded": [],
+   "source": {
+    "form": "10-K",
+    "fiscal_year_end": "2025-12-31",
+    "url": "https://www.sec.gov/Archives/edgar/data/1477333/000147733326000016/cloud-20251231.htm"
+   },
+   "updated": "2026-12-14",
+   "note": "보안에 둘지 자체가 판정관 확인 대상(복합)"
+  },
+  "GEN": {
+   "node": "L3_SEC_CONSUMER",
+   "revenue_share": {
+    "name": "Cyber Safety Platform",
+    "share_pct": 66.8,
+    "basis": "부문 3,339 / 총 5,000 $M (FY2026)"
+   },
+   "mixed": false,
+   "tags": {
+    "pricing": "seat",
+    "customer": "consumer",
+    "ai": "sells_ai"
+   },
+   "peers_fine": [],
+   "excluded": [],
+   "source": {
+    "form": "10-K",
+    "fiscal_year_end": "2026-04-03",
+    "url": "https://www.sec.gov/Archives/edgar/data/849399/000084939926000017/gen-20260403.htm"
+   },
+   "updated": "2026-12-14"
+  },
+  "ZS": {
+   "node": "L3_SEC_CLOUD",
+   "revenue_share": {
+    "name": null,
+    "share_pct": null,
+    "basis": "제품별 미공시 · 구독 약 98%"
+   },
+   "mixed": false,
+   "tags": {
+    "pricing": "seat",
+    "customer": "large_enterprise",
+    "ai": "sells_ai"
+   },
+   "peers_fine": [],
+   "excluded": [],
+   "source": {
+    "form": "10-K",
+    "fiscal_year_end": "2026-07-31",
+    "url": "https://www.sec.gov/Archives/edgar/data/0001713683/000171368326000157/zs-20260731.htm"
+   },
+   "updated": "2026-12-14",
+   "note": "8-K(2026-11-22): CrowdStrike가 ZS 1주당 CRWD 1.135주로 인수 합의",
+   "excluded_reason": "인수 진행 중(CRWD · 2026-11-23 발표) — 주가가 거래 조건에 묶여 비교에서 뺌"
+  },
+  "PLTR": {
+   "node": "L3_DATA_ANALYTICS",
+   "revenue_share": {
+    "name": "정부 부문",
+    "share_pct": 53.7,
+    "basis": "부문은 고객 종류별(정부 2,402.3 · 상업 2,073.2 $M) · 제품별 미공시"
+   },
+   "mixed": false,
+   "tags": {
+    "pricing": "contract_project",
+    "customer": "government",
+    "ai": "sells_ai"
+   },
+   "peers_fine": [],
+   "excluded": [],
+   "source": {
+    "form": "10-K",
+    "fiscal_year_end": "2025-12-31",
+    "url": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000011/pltr-20251231.htm"
+   },
+   "updated": "2026-12-14",
+   "note": "경쟁사를 종류로만 적음"
+  },
+  "SNOW": {
+   "node": "L3_DATA_CLOUD",
+   "revenue_share": {
+    "name": "Product(플랫폼 사용)",
+    "share_pct": 95.5,
+    "basis": "Product 4,472.3 / 총 4,683.9 $M (FY2026)"
+   },
+   "mixed": false,
+   "tags": {
+    "pricing": "usage",
+    "customer": "large_enterprise",
+    "ai": "sells_ai"
+   },
+   "peers_fine": [],
+   "excluded": [],
+   "source": {
+    "form": "10-K",
+    "fiscal_year_end": "2026-01-31",
+    "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014726000008/snow-20260131.htm"
+   },
+   "updated": "2026-12-14",
+   "note": "경쟁사로 AWS·Azure·GCP만 적음"
+  },
+  "MDB": {
+   "node": "L3_DATA_CLOUD",
+   "revenue_share": {
+    "name": "Atlas",
+    "share_pct": 73,
+    "basis": "10-K 'Atlas represented 73% ... of our total revenue'"
+   },
+   "mixed": false,
+   "tags": {
+    "pricing": "usage",
+    "customer": "large_enterprise",
+    "ai": "sells_ai"
+   },
+   "peers_fine": [],
+   "excluded": [],
+   "source": {
+    "form": "10-K",
+    "fiscal_year_end": "2026-01-31",
+    "url": "https://www.sec.gov/Archives/edgar/data/1441816/000162828026016799/mdb-20260131.htm"
+   },
+   "updated": "2026-12-14",
+   "note": "SNOW와 서로 적지 않음(IBM·Microsoft·Oracle·AWS 등)"
+  },
+  "DDOG": {
+   "node": "L3_DATA_OBS",
+   "revenue_share": {
+    "name": null,
+    "share_pct": null,
+    "basis": "제품군별 미공시 · 사업 설명 'observability and security platform'"
+   },
+   "mixed": false,
+   "tags": {
+    "pricing": "usage",
+    "customer": "large_enterprise",
+    "ai": "sells_ai"
+   },
+   "peers_fine": [],
+   "excluded": [],
+   "source": {
+    "form": "10-K",
+    "fiscal_year_end": "2025-12-31",
+    "url": "https://www.sec.gov/Archives/edgar/data/1561550/000162828026008819/ddog-20251231.htm"
+   },
+   "updated": "2026-12-14"
+  },
+  "NOW": {
+   "node": "L3_WORK_WORKFLOW",
+   "revenue_share": {
+    "name": null,
+    "share_pct": null,
+    "basis": "제품군 4개(Technology·CRM and Industry·Core Business·Creator) 매출 미공시 · 구독 97%"
+   },
+   "mixed": false,
+   "tags": {
+    "pricing": "seat",
+    "customer": "large_enterprise",
+    "ai": "sells_ai",
+    "inferred": [
+     "pricing"
+    ]
+   },
+   "peers_fine": [],
+   "excluded": [],
+   "source": {
+    "form": "10-K",
+    "fiscal_year_end": "2025-12-31",
+    "url": "https://www.sec.gov/Archives/edgar/data/1373715/000137371526000007/now-20251231.htm"
+   },
+   "updated": "2026-12-14",
+   "note": "Workday와 서로 경쟁사로 적었지만 제품군이 달라 세부 동종 아님"
+  },
+  "CRM": {
+   "node": "L3_WORK_CRM",
+   "revenue_share": {
+    "name": "Sales+Service+Marketing&Commerce",
+    "share_pct": 58.5,
+    "basis": "(9,028+9,818+5,428) / 41,525 $M · Sales+Service만이면 45.4%"
+   },
+   "mixed": false,
+   "tags": {
+    "pricing": "seat",
+    "customer": "large_enterprise",
+    "ai": "sells_ai",
+    "inferred": [
+     "pricing",
+     "customer"
+    ]
+   },
+   "peers_fine": [],
+   "excluded": [],
+   "source": {
+    "form": "10-K",
+    "fiscal_year_end": "2026-01-31",
+    "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000060/crm-20260131.htm"
+   },
+   "updated": "2026-12-14",
+   "note": "경쟁사를 종류로만 적음"
+  },
+  "HUBS": {
+   "node": "L3_WORK_CRM",
+   "revenue_share": {
+    "name": null,
+    "share_pct": null,
+    "basis": "Hub별 매출 미공시 · 사업 설명 'customer platform ... marketing, sales, and customer service'"
+   },
+   "mixed": false,
+   "tags": {
+    "pricing": "seat",
+    "customer": "mid_small",
+    "ai": "sells_ai"
+   },
+   "peers_fine": [],
+   "excluded": [],
+   "source": {
+    "form": "10-K",
+    "fiscal_year_end": "2025-12-31",
+    "url": "https://www.sec.gov/Archives/edgar/data/1404655/000119312526046646/hubs-20251231.htm"
+   },
+   "updated": "2026-12-14"
+  },
+  "WDAY": {
+   "node": "L3_WORK_HRFIN",
+   "revenue_share": {
+    "name": null,
+    "share_pct": null,
+    "basis": "인사·재무 매출 나눔 미공시 · 사업 설명 'managing people, money, and agents'"
+   },
+   "mixed": false,
+   "tags": {
+    "pricing": "seat",
+    "customer": "large_enterprise",
+    "ai": "sells_ai"
+   },
+   "peers_fine": [],
+   "excluded": [],
+   "source": {
+    "form": "10-K",
+    "fiscal_year_end": "2026-01-31",
+    "url": "https://www.sec.gov/Archives/edgar/data/1327811/000132781126000014/wday-20260131.htm"
+   },
+   "updated": "2026-12-14",
+   "note": "요금이 고객 직원 수에 묶임 → 고객 감원·AI 대체에 간접 노출"
+  },
+  "INTU": {
+   "node": "L3_WORK_HRFIN",
+   "revenue_share": {
+    "name": "Global Business Solutions",
+    "share_pct": 60.0,
+    "basis": "GBS 12,864 / 총 21,448 $M (FY2026)"
+   },
+   "mixed": false,
+   "tags": {
+    "pricing": "seat",
+    "customer": "mid_small",
+    "ai": "sells_ai",
+    "inferred": [
+     "pricing"
+    ]
+   },
+   "peers_fine": [],
+   "excluded": [],
+   "source": {
+    "form": "10-K",
+    "fiscal_year_end": "2026-07-31",
+    "url": "https://www.sec.gov/Archives/edgar/data/896878/000089687826000037/intu-20260731.htm"
+   },
+   "updated": "2026-12-14"
+  },
+  "ADBE": {
+   "node": "L3_WORK_CREATIVE",
+   "revenue_share": {
+    "name": "Digital Media",
+    "share_pct": 74.3,
+    "basis": "Digital Media 17,649 / 총 23,769 $M (FY2025)"
+   },
+   "mixed": false,
+   "tags": {
+    "pricing": "seat",
+    "customer": "mid_small",
+    "ai": "sells_ai",
+    "inferred": [
+     "pricing",
+     "customer"
+    ]
+   },
+   "peers_fine": [],
+   "excluded": [],
+   "source": {
+    "form": "10-K",
+    "fiscal_year_end": "2025-11-28",
+    "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000003/adbe-20251128.htm"
+   },
+   "updated": "2026-12-14",
+   "note": "주 고객이 전문가·소비자·기업으로 섞여 customer는 약한 추정"
+  },
+  "TEAM": {
+   "node": "L3_WORK_DEVCOLLAB",
+   "revenue_share": {
+    "name": null,
+    "share_pct": null,
+    "basis": "제품별 미공시(배포 방식별: Cloud 4,410.6 · Data Center 1,830.9 $M)"
+   },
+   "mixed": false,
+   "tags": {
+    "pricing": "seat",
+    "customer": "mid_small",
+    "ai": "sells_ai",
+    "inferred": [
+     "customer"
+    ]
+   },
+   "peers_fine": [],
+   "excluded": [],
+   "source": {
+    "form": "10-K",
+    "fiscal_year_end": "2026-06-30",
+    "url": "https://www.sec.gov/Archives/edgar/data/1650372/000165037226000036/team-20260630.htm"
+   },
+   "updated": "2026-12-14"
+  },
+  "IBM": {
+   "node": "L3_ITS_PLATFORM",
+   "revenue_share": {
+    "name": "Software",
+    "share_pct": 44.4,
+    "basis": "부문: Software 29,962 · Consulting 21,055 · Infrastructure 15,718 · Financing 737 / 총 67,535 $M"
+   },
+   "mixed": true,
+   "tags": {
+    "pricing": "contract_project",
+    "customer": "large_enterprise",
+    "ai": "sells_ai",
+    "inferred": [
+     "pricing"
+    ]
+   },
+   "peers_fine": [],
+   "excluded": [],
+   "source": {
+    "form": "10-K",
+    "fiscal_year_end": "2025-12-31",
+    "url": "https://www.sec.gov/Archives/edgar/data/51143/000005114326000010/ibm-20251231.htm"
+   },
+   "updated": "2026-12-14",
+   "note": "50% 넘는 부문 없음 → 복합. Microsoft·Oracle을 적었지만 서로 적은 짝 아님"
+  },
+  "ORCL": {
+   "node": "L3_ITS_PLATFORM",
+   "revenue_share": {
+    "name": "Software Support",
+    "share_pct": 29.4,
+    "basis": "Cloud Infrastructure 18,101 · Cloud Applications 15,888 · Software Support 19,804 · License 4,737 · Hardware 3,084 · Services 5,743 / 총 67,357 $M"
+   },
+   "mixed": true,
+   "tags": {
+    "pricing": "usage",
+    "customer": "large_enterprise",
+    "ai": "sells_ai"
+   },
+   "peers_fine": [],
+   "excluded": [],
+   "source": {
+    "form": "10-K",
+    "fiscal_year_end": "2026-05-31",
+    "url": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526277521/orcl-20260531.htm"
+   },
+   "updated": "2026-12-14",
+   "note": "인프라·앱 어느 쪽도 50% 아님 → 복합(공시 부문 'Cloud and Software'는 86.9%)"
+  },
+  "MSFT": {
+   "node": "L3_ITS_PLATFORM",
+   "revenue_share": {
+    "name": "Productivity and Business Processes",
+    "share_pct": 42.2,
+    "basis": "PBP 139,996 · Intelligent Cloud 137,791 · MPC 54,052 / 총 331,839 $M"
+   },
+   "mixed": true,
+   "tags": {
+    "pricing": "seat",
+    "customer": "large_enterprise",
+    "ai": "sells_ai",
+    "inferred": [
+     "pricing"
+    ]
+   },
+   "peers_fine": [],
+   "excluded": [],
+   "source": {
+    "form": "10-K",
+    "fiscal_year_end": "2026-06-30",
+    "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+   },
+   "updated": "2026-12-14",
+   "note": "50% 넘는 부문 없음 → 복합"
+  },
+  "ACN": {
+   "node": "L3_ITS_CONSULT",
+   "revenue_share": {
+    "name": "Managed Services",
+    "share_pct": 50.3,
+    "basis": "Consulting 36,883 · Managed Services 37,300 / 총 74,183 $M (둘 다 IT 서비스)"
+   },
+   "mixed": false,
+   "tags": {
+    "pricing": "contract_project",
+    "customer": "large_enterprise",
+    "ai": "displacement_risk"
+   },
+   "peers_fine": [],
+   "excluded": [],
+   "source": {
+    "form": "10-K",
+    "fiscal_year_end": "2026-08-31",
+    "url": "https://www.sec.gov/Archives/edgar/data/0001467373/000146737326000049/acn-20260831.htm"
+   },
+   "updated": "2026-12-14",
+   "note": "10-K: AI가 'reduced demand for our services'로 이어질 수 있다고 적음"
+  },
+  "APP": {
+   "node": "L3_ADS_MOBILE",
+   "revenue_share": {
+    "name": "광고(남은 유일 부문)",
+    "share_pct": 100,
+    "basis": "Apps 사업 2025-06-30 매각 · 계속 사업 매출 전부 광고"
+   },
+   "mixed": false,
+   "tags": {
+    "pricing": "usage",
+    "customer": "mid_small",
+    "ai": "sells_ai",
+    "inferred": [
+     "customer"
+    ]
+   },
+   "peers_fine": [
+    "U"
+   ],
+   "excluded": [],
+   "source": {
+    "form": "10-K",
+    "fiscal_year_end": "2025-12-31",
+    "url": "https://www.sec.gov/Archives/edgar/data/1751008/000175100826000010/app-20251231.htm"
+   },
+   "updated": "2026-12-14",
+   "note": "Unity Software를 경쟁사로 적고, U도 AppLovin을 적음(서로 적은 짝)"
+  },
+  "U": {
+   "node": "L3_ADS_MOBILE",
+   "revenue_share": {
+    "name": "Grow Solutions(광고)",
+    "share_pct": 66.4,
+    "basis": "Grow 1,228.2 / 총 1,849.6 $M (매출원 분류 · 보고 부문은 1개)"
+   },
+   "mixed": false,
+   "tags": {
+    "pricing": "usage",
+    "customer": "mid_small",
+    "ai": "sells_ai",
+    "inferred": [
+     "customer"
+    ]
+   },
+   "peers_fine": [
+    "APP"
+   ],
+   "excluded": [],
+   "source": {
+    "form": "10-K",
+    "fiscal_year_end": "2025-12-31",
+    "url": "https://www.sec.gov/Archives/edgar/data/1810806/000181080626000011/unity-20251231.htm"
+   },
+   "updated": "2026-12-14"
+  }
+ },
+ "excluded": {
+  "CYBR": "상장 폐지 — Palo Alto Networks가 인수 완료(2026-02-11 · PANW 10-Q 2026-01-31 분기)"
+ },
+ "change_log": [
+  {
+   "date": "2026-12-14",
+   "kind": "create",
+   "text": "첫판(지시서 peer_basket_20261214 v2)."
+  }
+ ],
+ "notes": [
+  "서로 경쟁사로 적은 같은 제품군 짝은 네트워크 보안(PANW·FTNT·CHKP)과 모바일 광고(APP·U)뿐이에요. 나머지는 세부 동종이 3종 미만이라 업계(L2)와 비교해요.",
+  "PANW·FTNT는 베팅 바구니라 서로 빼요 → PANW 세부 동종은 CHKP 하나 → 업계(보안)와 비교해요.",
+  "ai 축은 거의 모두 sells_ai라 그룹 비교가 잘 안 돼요(3종 이상 그룹만 비교). 다음 분기에 판정관이 축을 바꿀 수 있어요(최대 4축)."
+ ]
+}

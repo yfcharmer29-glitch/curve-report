@@ -1978,6 +1978,31 @@ def main():
     ratepeak = compute_ratepeak(macro_atlas, next((x["state"] for x in signals if x["key"] == "rate"), None))
     ratesens = compute_ratesens(bars_map, market_date)
 
+    # 업종 계층 지도(2026-12-14 · peer_basket v2 · scripts/decompose.py): 층별 몫·갈라진 층·꼬리표 갈림.
+    # 지도 종목 시세는 전용 사본(_tx_bars)에만 넣는다(관심종목·점수·funnel·묶음 시세는 그대로). 실패하면 동인 판독은 예전처럼 ETF와 비교해요.
+    split_today, _tx_peer_ref, _tx_bars, _tx_doc = None, None, dict(bars_map), None
+    try:
+        import decompose as _dc
+        _tx_doc = _dc.load_taxonomy()
+        if _tx_doc:
+            _tx_need = [t for t in _dc.needed_tickers(_tx_doc) if t not in _tx_bars or len(_tx_bars.get(t) or []) < 700]
+            if not args.offline and _tx_need:
+                def _tx_fetch(_t):
+                    return _t, fetch_yahoo_bars(UNIVERSE_YF_MAP.get(_t, _t.replace(".", "-")), _t, "5y")
+                with ThreadPoolExecutor(max_workers=8) as _ex:
+                    for _t, _nb in _ex.map(lambda x: _tx_fetch(x), _tx_need):
+                        if _nb:
+                            _tx_bars[_t] = cut_bars(_nb, market_date)[0]
+            _tx_baskets = sorted({m for l in ((_dc.load_json(os.path.join(DATA_DIR, "quarterly", f"{_tx_doc.get('quarter')}_drivers.json"), {}) or {}).get("legs") or []) for m in (l.get("members") or [])})
+            split_today = _dc.split_today(_tx_doc, _tx_bars, market_date, baskets=_tx_baskets)
+            _tx_peer_ref = _dc.peer_ref_for_pullbacks(_tx_doc, _tx_bars, market_date, list((_tx_doc.get("tickers") or {}).keys()), baskets=_tx_baskets, n=5)
+            _sp = [f"{t} {r.get('split_kr')}" for t, r in split_today["targets"].items() if r.get("split_layer")]
+            print(f"[계층] 지도 {len(split_today['targets'])}종 · 갈라진 종목 {len(_sp)}" + (f" ({', '.join(_sp[:6])})" if _sp else "")
+                  + f" · 꼬리표 갈림 {sum(1 for v in split_today['tag_splits'].values() for x in v if x.get('flagged'))}")
+    except Exception as e:
+        split_today = {"error": f"계층 분해 실패: {e}"}
+        print(f"[경고] 계층 분해 실패(발행은 계속 · 동인 판독은 ETF 비교): {e}", file=sys.stderr)
+
     # 동인 지도(2026-12-14 · scripts/drivers.py): 분기 베팅의 다리 상태 · 하락의 성격 판독 · 오늘 보일 이야기 후보.
     # 분기 갈래 이름·확률은 넣지 않아요(독립 판단). 실패해도 발행을 막지 않아요.
     drivers_today = None
@@ -1999,7 +2024,8 @@ def main():
                     _drv.ingest_judge_flags(_drv_state, load_json(os.path.join(_wk_dir, _wk_j[-1]), {}), source="weekly")
             _drv_sector = {k: v.get("sector_etf") for k, v in ((rel_perf or {}).get("items") or {}).items() if v.get("sector_etf")}
             drivers_today = _drv.compute_drivers_today(_drv_map, _drv_q, bars_map, _drv_fred, market_date,
-                                                       spy_r5=(rel_perf or {}).get("spy_r5"), sector_map=_drv_sector, state=_drv_state)
+                                                       spy_r5=(rel_perf or {}).get("spy_r5"), sector_map=_drv_sector, state=_drv_state,
+                                                       peer_ref=_tx_peer_ref)
             if _drv_live:
                 _drv.record_state(_drv_state, _drv_map.get("quarter"), market_date, drivers_today["status"])
                 save_json(_drv.STATE_PATH, _drv_state)
@@ -2022,6 +2048,8 @@ def main():
         _ho_need |= {(_ho.parse_series((s.get("check") or {}).get("series")) or {}).get(k) for s in ((_ho_doc.get("handoff") or {}).get("sectors") or []) for k in ("a", "b")}
         # 넘김 전용 시세 사본: 목록 밖 종목 시세는 이 사본에만 넣는다(facts·묶음·본문 자료는 넘김이 있어도 없어도 같게)
         _ho_bars = dict(bars_map)
+        for _k, _v in _tx_bars.items():  # 계층 지도 마디(check.series)용: 지도에만 있는 종목만 더함(있던 시세는 그대로)
+            _ho_bars.setdefault(_k, _v)
         for _t in sorted(x for x in _ho_need if x and x not in _ho_bars):
             if args.offline:
                 continue
@@ -2109,6 +2137,8 @@ def main():
         facts["drivers_today"] = drivers_today
     else:
         facts.pop("drivers_today", None)
+    if split_today is not None:
+        facts["split_today"] = split_today
     if handoff_today is not None:
         facts["handoff_today"] = handoff_today
         facts["handoff_pullback_candidates"] = handoff_pb
