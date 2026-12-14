@@ -1,0 +1,1077 @@
+{
+ "version": 1,
+ "updated": "2026-12-14",
+ "config": {
+  "top_mult_n": 10,
+  "top_move_n": 10,
+  "keep_days": 130,
+  "windows": [
+   1,
+   5,
+   10,
+   20
+  ],
+  "confirm_days": 2,
+  "vt_avg_days": 20,
+  "pctile_days": 250,
+  "pick_fetch_cap": 20,
+  "follow_fetch_cap": 20,
+  "min_mcap_usd": 5000000000,
+  "min_val_traded_usd": 50000000,
+  "mult_buckets": [
+   1.5,
+   2.0,
+   3.0,
+   5.0
+  ],
+  "move_buckets": [
+   2.0,
+   4.0,
+   7.0,
+   10.0
+  ]
+ },
+ "last_error": null,
+ "daily": [
+  {
+   "market_date": "2026-12-14",
+   "recorded_at": "2026-12-15T08:58:34",
+   "scanner_stale": false,
+   "population": 1052,
+   "excluded_fixed": [
+    "ABNB",
+    "AMD",
+    "APP",
+    "AVGO",
+    "CRWD",
+    "CRWV",
+    "EME",
+    "ETN",
+    "FTNT",
+    "GEV",
+    "MPWR",
+    "MU",
+    "NVDA",
+    "OKTA",
+    "ORCL",
+    "PANW",
+    "PLTR",
+    "PWR",
+    "TXN",
+    "U"
+   ],
+   "spy_close": 697.43,
+   "spy_change_pct": -1.11,
+   "credit_leg": "wobble",
+   "picks": [
+    {
+     "id": "2026-12-14:PRM",
+     "market_date": "2026-12-14",
+     "ticker": "PRM",
+     "name": "Perimeter Group Inc.",
+     "sector": "Process Industries",
+     "industry": "Chemicals: Major Diversified",
+     "mcap_bn": 5.2,
+     "change_pct": 11.5,
+     "value_traded_m": 334.8,
+     "mult": 6.94,
+     "mult_basis": "scanner: Value.Traded ÷ (30일 평균 거래량 × 종가) — 20일 평균을 원자료로 못 구해 스캐너 칸으로 고름",
+     "mult20": 10.16,
+     "mult20_basis": "yahoo 일봉: 그날 거래대금 ÷ 직전 20거래일 평균 거래대금(종가×거래량)",
+     "close": 31.5,
+     "open": 30.15,
+     "high": 33.44,
+     "low": 29.96,
+     "close_pos": 0.443,
+     "pctile_change_1y": 99.6,
+     "pctile_vt_1y": 100.0,
+     "pctile_obs": 249,
+     "spy_change_pct": -1.11,
+     "credit_leg": "wobble",
+     "rank_avg_vt": 1037,
+     "rank_of": 1052,
+     "rank_basis": "유동성 모집단 안 30일 평균 거래량×종가 순위(스캐너 칸 · 정규장 20일 평균 대신)",
+     "picked_by": [
+      "mult",
+      "move"
+     ],
+     "next_er_date": "2027-03-03",
+     "er_source": "scanner earnings_release_next_date",
+     "vt20_base_m": 32.97,
+     "bars_source": "yahoo 1y",
+     "follow": {
+      "ex_spy": {},
+      "next_day": null,
+      "low_break_date": null,
+      "vt_fade_date": null,
+      "first_pullback": {
+       "depth_pct": 0.0,
+       "days": 0,
+       "vt_mult": null,
+       "ended": false,
+       "peak": 31.5
+      },
+      "blindspot_first_seen": null,
+      "flow_first": null
+     },
+     "trail": [
+      [
+       "2026-12-14",
+       31.5,
+       334790001,
+       30.15,
+       697.43
+      ]
+     ],
+     "done": false,
+     "material": null,
+     "split": null
+    },
+    {
+     "id": "2026-12-14:ORKA",
+     "market_date": "2026-12-14",
+     "ticker": "ORKA",
+     "name": "Oruka Therapeutics, Inc.",
+     "sector": "Health Technology",
+     "industry": "Pharmaceuticals: Major",
+     "mcap_bn": 7.4,
+     "change_pct": 16.26,
+     "value_traded_m": 651.6,
+     "mult": 4.56,
+     "mult_basis": "scanner: Value.Traded ÷ (30일 평균 거래량 × 종가) — 20일 평균을 원자료로 못 구해 스캐너 칸으로 고름",
+     "mult20": 5.68,
+     "mult20_basis": "yahoo 일봉: 그날 거래대금 ÷ 직전 20거래일 평균 거래대금(종가×거래량)",
+     "close": 109.37,
+     "open": 104.06,
+     "high": 118.635,
+     "low": 103.0,
+     "close_pos": 0.407,
+     "pctile_change_1y": 99.2,
+     "pctile_vt_1y": 100.0,
+     "pctile_obs": 249,
+     "spy_change_pct": -1.11,
+     "credit_leg": "wobble",
+     "rank_avg_vt": 715,
+     "rank_of": 1052,
+     "rank_basis": "유동성 모집단 안 30일 평균 거래량×종가 순위(스캐너 칸 · 정규장 20일 평균 대신)",
+     "picked_by": [
+      "mult",
+      "move"
+     ],
+     "next_er_date": "2027-03-11",
+     "er_source": "scanner earnings_release_next_date",
+     "vt20_base_m": 114.6,
+     "bars_source": "yahoo 1y",
+     "follow": {
+      "ex_spy": {},
+      "next_day": null,
+      "low_break_date": null,
+      "vt_fade_date": null,
+      "first_pullback": {
+       "depth_pct": 0.0,
+       "days": 0,
+       "vt_mult": null,
+       "ended": false,
+       "peak": 109.37
+      },
+      "blindspot_first_seen": null,
+      "flow_first": null
+     },
+     "trail": [
+      [
+       "2026-12-14",
+       109.37,
+       650988067,
+       104.06,
+       697.43
+      ]
+     ],
+     "done": false,
+     "material": null,
+     "split": null
+    },
+    {
+     "id": "2026-12-14:PFG",
+     "market_date": "2026-12-14",
+     "ticker": "PFG",
+     "name": "Principal Financial Group Inc",
+     "sector": "Finance",
+     "industry": "Investment Managers",
+     "mcap_bn": 20.0,
+     "change_pct": 5.0,
+     "value_traded_m": 535.6,
+     "mult": 3.89,
+     "mult_basis": "scanner: Value.Traded ÷ (30일 평균 거래량 × 종가) — 20일 평균을 원자료로 못 구해 스캐너 칸으로 고름",
+     "mult20": 3.66,
+     "mult20_basis": "yahoo 일봉: 그날 거래대금 ÷ 직전 20거래일 평균 거래대금(종가×거래량)",
+     "close": 94.12,
+     "open": 90.5,
+     "high": 97.06,
+     "low": 89.6041,
+     "close_pos": 0.606,
+     "pctile_change_1y": 99.6,
+     "pctile_vt_1y": 99.6,
+     "pctile_obs": 249,
+     "spy_change_pct": -1.11,
+     "credit_leg": "wobble",
+     "rank_avg_vt": 729,
+     "rank_of": 1052,
+     "rank_basis": "유동성 모집단 안 30일 평균 거래량×종가 순위(스캐너 칸 · 정규장 20일 평균 대신)",
+     "picked_by": [
+      "mult"
+     ],
+     "next_er_date": "2027-02-10",
+     "er_source": "scanner earnings_release_next_date",
+     "vt20_base_m": 146.29,
+     "bars_source": "yahoo 1y",
+     "follow": {
+      "ex_spy": {},
+      "next_day": null,
+      "low_break_date": null,
+      "vt_fade_date": null,
+      "first_pullback": {
+       "depth_pct": 0.0,
+       "days": 0,
+       "vt_mult": null,
+       "ended": false,
+       "peak": 94.12
+      },
+      "blindspot_first_seen": null,
+      "flow_first": null
+     },
+     "trail": [
+      [
+       "2026-12-14",
+       94.12,
+       535474187,
+       90.5,
+       697.43
+      ]
+     ],
+     "done": false,
+     "material": null,
+     "split": null
+    },
+    {
+     "id": "2026-12-14:BMY",
+     "market_date": "2026-12-14",
+     "ticker": "BMY",
+     "name": "Bristol-Myers Squibb Company",
+     "sector": "Health Technology",
+     "industry": "Pharmaceuticals: Major",
+     "mcap_bn": 112.2,
+     "change_pct": -8.4,
+     "value_traded_m": 2604.9,
+     "mult": 3.83,
+     "mult_basis": "scanner: Value.Traded ÷ (30일 평균 거래량 × 종가) — 20일 평균을 원자료로 못 구해 스캐너 칸으로 고름",
+     "mult20": 3.53,
+     "mult20_basis": "yahoo 일봉: 그날 거래대금 ÷ 직전 20거래일 평균 거래대금(종가×거래량)",
+     "close": 54.87,
+     "open": 55.44,
+     "high": 55.845,
+     "low": 53.41,
+     "close_pos": 0.6,
+     "pctile_change_1y": 0.0,
+     "pctile_vt_1y": 99.6,
+     "pctile_obs": 249,
+     "spy_change_pct": -1.11,
+     "credit_leg": "wobble",
+     "rank_avg_vt": 153,
+     "rank_of": 1052,
+     "rank_basis": "유동성 모집단 안 30일 평균 거래량×종가 순위(스캐너 칸 · 정규장 20일 평균 대신)",
+     "picked_by": [
+      "mult",
+      "move"
+     ],
+     "next_er_date": "2027-02-04",
+     "er_source": "scanner earnings_release_next_date",
+     "vt20_base_m": 738.38,
+     "bars_source": "yahoo 1y",
+     "follow": {
+      "ex_spy": {},
+      "next_day": null,
+      "low_break_date": null,
+      "vt_fade_date": null,
+      "first_pullback": {
+       "depth_pct": 0.0,
+       "days": 0,
+       "vt_mult": null,
+       "ended": false,
+       "peak": 54.87
+      },
+      "blindspot_first_seen": null,
+      "flow_first": null
+     },
+     "trail": [
+      [
+       "2026-12-14",
+       54.87,
+       2603106326,
+       55.44,
+       697.43
+      ]
+     ],
+     "done": false,
+     "material": null,
+     "split": null
+    },
+    {
+     "id": "2026-12-14:CNQ",
+     "market_date": "2026-12-14",
+     "ticker": "CNQ",
+     "name": "Canadian Natural Resources Limited",
+     "sector": "Energy Minerals",
+     "industry": "Integrated Oil",
+     "mcap_bn": 89.8,
+     "change_pct": -0.29,
+     "value_traded_m": 824.2,
+     "mult": 2.53,
+     "mult_basis": "scanner: Value.Traded ÷ (30일 평균 거래량 × 종가) — 20일 평균을 원자료로 못 구해 스캐너 칸으로 고름",
+     "mult20": 2.72,
+     "mult20_basis": "yahoo 일봉: 그날 거래대금 ÷ 직전 20거래일 평균 거래대금(종가×거래량)",
+     "close": 44.13,
+     "open": 44.43,
+     "high": 44.74,
+     "low": 44.025,
+     "close_pos": 0.147,
+     "pctile_change_1y": 34.1,
+     "pctile_vt_1y": 96.4,
+     "pctile_obs": 249,
+     "spy_change_pct": -1.11,
+     "credit_leg": "wobble",
+     "rank_avg_vt": 351,
+     "rank_of": 1052,
+     "rank_basis": "유동성 모집단 안 30일 평균 거래량×종가 순위(스캐너 칸 · 정규장 20일 평균 대신)",
+     "picked_by": [
+      "mult"
+     ],
+     "next_er_date": "2027-03-04",
+     "er_source": "scanner earnings_release_next_date",
+     "vt20_base_m": 300.25,
+     "bars_source": "yahoo 1y",
+     "follow": {
+      "ex_spy": {},
+      "next_day": null,
+      "low_break_date": null,
+      "vt_fade_date": null,
+      "first_pullback": {
+       "depth_pct": 0.0,
+       "days": 0,
+       "vt_mult": null,
+       "ended": false,
+       "peak": 44.13
+      },
+      "blindspot_first_seen": null,
+      "flow_first": null
+     },
+     "trail": [
+      [
+       "2026-12-14",
+       44.13,
+       815189130,
+       44.43,
+       697.43
+      ]
+     ],
+     "done": false,
+     "material": null,
+     "split": null
+    },
+    {
+     "id": "2026-12-14:HBAN",
+     "market_date": "2026-12-14",
+     "ticker": "HBAN",
+     "name": "Huntington Bancshares Incorporated",
+     "sector": "Finance",
+     "industry": "Major Banks",
+     "mcap_bn": 25.9,
+     "change_pct": 1.5,
+     "value_traded_m": 777.5,
+     "mult": 2.52,
+     "mult_basis": "scanner: Value.Traded ÷ (30일 평균 거래량 × 종가) — 20일 평균을 원자료로 못 구해 스캐너 칸으로 고름",
+     "mult20": 2.2,
+     "mult20_basis": "yahoo 일봉: 그날 거래대금 ÷ 직전 20거래일 평균 거래대금(종가×거래량)",
+     "close": 12.83,
+     "open": 12.93,
+     "high": 13.215,
+     "low": 12.6349,
+     "close_pos": 0.336,
+     "pctile_change_1y": 85.5,
+     "pctile_vt_1y": 94.8,
+     "pctile_obs": 249,
+     "spy_change_pct": -1.11,
+     "credit_leg": "wobble",
+     "rank_avg_vt": 367,
+     "rank_of": 1052,
+     "rank_basis": "유동성 모집단 안 30일 평균 거래량×종가 순위(스캐너 칸 · 정규장 20일 평균 대신)",
+     "picked_by": [
+      "mult"
+     ],
+     "next_er_date": "2027-01-28",
+     "er_source": "scanner earnings_release_next_date",
+     "vt20_base_m": 352.5,
+     "bars_source": "yahoo 1y",
+     "follow": {
+      "ex_spy": {},
+      "next_day": null,
+      "low_break_date": null,
+      "vt_fade_date": null,
+      "first_pullback": {
+       "depth_pct": 0.0,
+       "days": 0,
+       "vt_mult": null,
+       "ended": false,
+       "peak": 12.83
+      },
+      "blindspot_first_seen": null,
+      "flow_first": null
+     },
+     "trail": [
+      [
+       "2026-12-14",
+       12.83,
+       776580693,
+       12.93,
+       697.43
+      ]
+     ],
+     "done": false,
+     "material": null,
+     "split": null
+    },
+    {
+     "id": "2026-12-14:CMG",
+     "market_date": "2026-12-14",
+     "ticker": "CMG",
+     "name": "Chipotle Mexican Grill, Inc.",
+     "sector": "Consumer Services",
+     "industry": "Restaurants",
+     "mcap_bn": 47.7,
+     "change_pct": -5.8,
+     "value_traded_m": 1482.4,
+     "mult": 2.5,
+     "mult_basis": "scanner: Value.Traded ÷ (30일 평균 거래량 × 종가) — 20일 평균을 원자료로 못 구해 스캐너 칸으로 고름",
+     "mult20": 2.79,
+     "mult20_basis": "yahoo 일봉: 그날 거래대금 ÷ 직전 20거래일 평균 거래대금(종가×거래량)",
+     "close": 37.69,
+     "open": 38.83,
+     "high": 39.2,
+     "low": 36.745,
+     "close_pos": 0.385,
+     "pctile_change_1y": 1.2,
+     "pctile_vt_1y": 97.6,
+     "pctile_obs": 249,
+     "spy_change_pct": -1.11,
+     "credit_leg": "wobble",
+     "rank_avg_vt": 180,
+     "rank_of": 1052,
+     "rank_basis": "유동성 모집단 안 30일 평균 거래량×종가 순위(스캐너 칸 · 정규장 20일 평균 대신)",
+     "picked_by": [
+      "mult"
+     ],
+     "next_er_date": "2027-02-09",
+     "er_source": "scanner earnings_release_next_date",
+     "vt20_base_m": 526.59,
+     "bars_source": "yahoo 1y",
+     "follow": {
+      "ex_spy": {},
+      "next_day": null,
+      "low_break_date": null,
+      "vt_fade_date": null,
+      "first_pullback": {
+       "depth_pct": 0.0,
+       "days": 0,
+       "vt_mult": null,
+       "ended": false,
+       "peak": 37.69
+      },
+      "blindspot_first_seen": null,
+      "flow_first": null
+     },
+     "trail": [
+      [
+       "2026-12-14",
+       37.69,
+       1470515867,
+       38.83,
+       697.43
+      ]
+     ],
+     "done": false,
+     "material": null,
+     "split": null
+    },
+    {
+     "id": "2026-12-14:BA",
+     "market_date": "2026-12-14",
+     "ticker": "BA",
+     "name": "Boeing Company (The)",
+     "sector": "Electronic Technology",
+     "industry": "Aerospace & Defense",
+     "mcap_bn": 119.8,
+     "change_pct": -5.44,
+     "value_traded_m": 2753.3,
+     "mult": 2.45,
+     "mult_basis": "scanner: Value.Traded ÷ (30일 평균 거래량 × 종가) — 20일 평균을 원자료로 못 구해 스캐너 칸으로 고름",
+     "mult20": 2.5,
+     "mult20_basis": "yahoo 일봉: 그날 거래대금 ÷ 직전 20거래일 평균 거래대금(종가×거래량)",
+     "close": 151.17,
+     "open": 153.81,
+     "high": 154.18,
+     "low": 150.09,
+     "close_pos": 0.264,
+     "pctile_change_1y": 0.8,
+     "pctile_vt_1y": 96.0,
+     "pctile_obs": 249,
+     "spy_change_pct": -1.11,
+     "credit_leg": "wobble",
+     "rank_avg_vt": 68,
+     "rank_of": 1052,
+     "rank_basis": "유동성 모집단 안 30일 평균 거래량×종가 순위(스캐너 칸 · 정규장 20일 평균 대신)",
+     "picked_by": [
+      "mult"
+     ],
+     "next_er_date": "2027-01-27",
+     "er_source": "scanner earnings_release_next_date",
+     "vt20_base_m": 1098.8,
+     "bars_source": "yahoo 1y",
+     "follow": {
+      "ex_spy": {},
+      "next_day": null,
+      "low_break_date": null,
+      "vt_fade_date": null,
+      "first_pullback": {
+       "depth_pct": 0.0,
+       "days": 0,
+       "vt_mult": null,
+       "ended": false,
+       "peak": 151.17
+      },
+      "blindspot_first_seen": null,
+      "flow_first": null
+     },
+     "trail": [
+      [
+       "2026-12-14",
+       151.17,
+       2750534673,
+       153.81,
+       697.43
+      ]
+     ],
+     "done": false,
+     "material": null,
+     "split": null
+    },
+    {
+     "id": "2026-12-14:LSCC",
+     "market_date": "2026-12-14",
+     "ticker": "LSCC",
+     "name": "Lattice Semiconductor Corporation",
+     "sector": "Electronic Technology",
+     "industry": "Semiconductors",
+     "mcap_bn": 21.9,
+     "change_pct": 3.15,
+     "value_traded_m": 1475.3,
+     "mult": 2.38,
+     "mult_basis": "scanner: Value.Traded ÷ (30일 평균 거래량 × 종가) — 20일 평균을 원자료로 못 구해 스캐너 칸으로 고름",
+     "mult20": 3.05,
+     "mult20_basis": "yahoo 일봉: 그날 거래대금 ÷ 직전 20거래일 평균 거래대금(종가×거래량)",
+     "close": 153.72,
+     "open": 150.425,
+     "high": 163.1899,
+     "low": 149.2,
+     "close_pos": 0.323,
+     "pctile_change_1y": 80.3,
+     "pctile_vt_1y": 99.6,
+     "pctile_obs": 249,
+     "spy_change_pct": -1.11,
+     "credit_leg": "wobble",
+     "rank_avg_vt": 166,
+     "rank_of": 1052,
+     "rank_basis": "유동성 모집단 안 30일 평균 거래량×종가 순위(스캐너 칸 · 정규장 20일 평균 대신)",
+     "picked_by": [
+      "mult"
+     ],
+     "next_er_date": "2027-02-15",
+     "er_source": "scanner earnings_release_next_date",
+     "vt20_base_m": 483.93,
+     "bars_source": "yahoo 1y",
+     "follow": {
+      "ex_spy": {},
+      "next_day": null,
+      "low_break_date": null,
+      "vt_fade_date": null,
+      "first_pullback": {
+       "depth_pct": 0.0,
+       "days": 0,
+       "vt_mult": null,
+       "ended": false,
+       "peak": 153.72
+      },
+      "blindspot_first_seen": null,
+      "flow_first": null
+     },
+     "trail": [
+      [
+       "2026-12-14",
+       153.72,
+       1474629504,
+       150.425,
+       697.43
+      ]
+     ],
+     "done": false,
+     "material": null,
+     "split": null
+    },
+    {
+     "id": "2026-12-14:SKYD",
+     "market_date": "2026-12-14",
+     "ticker": "SKYD",
+     "name": "Skydance Corporation",
+     "sector": "Consumer Services",
+     "industry": "Cable/Satellite TV",
+     "mcap_bn": 39.0,
+     "change_pct": 9.63,
+     "value_traded_m": 296.9,
+     "mult": 2.31,
+     "mult_basis": "scanner: Value.Traded ÷ (30일 평균 거래량 × 종가) — 20일 평균을 원자료로 못 구해 스캐너 칸으로 고름",
+     "mult20": 3.02,
+     "mult20_basis": "yahoo 일봉: 그날 거래대금 ÷ 직전 20거래일 평균 거래대금(종가×거래량)",
+     "close": 7.74,
+     "open": 7.33,
+     "high": 7.9299,
+     "low": 7.29,
+     "close_pos": 0.703,
+     "pctile_change_1y": 98.4,
+     "pctile_vt_1y": 92.4,
+     "pctile_obs": 249,
+     "spy_change_pct": -1.11,
+     "credit_leg": "wobble",
+     "rank_avg_vt": 746,
+     "rank_of": 1052,
+     "rank_basis": "유동성 모집단 안 30일 평균 거래량×종가 순위(스캐너 칸 · 정규장 20일 평균 대신)",
+     "picked_by": [
+      "mult",
+      "move"
+     ],
+     "next_er_date": "2027-03-03",
+     "er_source": "scanner earnings_release_next_date",
+     "vt20_base_m": 98.24,
+     "bars_source": "yahoo 1y",
+     "follow": {
+      "ex_spy": {},
+      "next_day": null,
+      "low_break_date": null,
+      "vt_fade_date": null,
+      "first_pullback": {
+       "depth_pct": 0.0,
+       "days": 0,
+       "vt_mult": null,
+       "ended": false,
+       "peak": 7.74
+      },
+      "blindspot_first_seen": null,
+      "flow_first": null
+     },
+     "trail": [
+      [
+       "2026-12-14",
+       7.74,
+       296415622,
+       7.33,
+       697.43
+      ]
+     ],
+     "done": false,
+     "material": null,
+     "split": null
+    },
+    {
+     "id": "2026-12-14:TTWO",
+     "market_date": "2026-12-14",
+     "ticker": "TTWO",
+     "name": "Take-Two Interactive Software, Inc.",
+     "sector": "Technology Services",
+     "industry": "Packaged Software",
+     "mcap_bn": 39.3,
+     "change_pct": -9.4,
+     "value_traded_m": 1062.1,
+     "mult": 1.02,
+     "mult_basis": "scanner: Value.Traded ÷ (30일 평균 거래량 × 종가) — 20일 평균을 원자료로 못 구해 스캐너 칸으로 고름",
+     "mult20": 0.95,
+     "mult20_basis": "yahoo 일봉: 그날 거래대금 ÷ 직전 20거래일 평균 거래대금(종가×거래량)",
+     "close": 210.15,
+     "open": 230.42,
+     "high": 232.0528,
+     "low": 209.78,
+     "close_pos": 0.017,
+     "pctile_change_1y": 0.0,
+     "pctile_vt_1y": 91.2,
+     "pctile_obs": 249,
+     "spy_change_pct": -1.11,
+     "credit_leg": "wobble",
+     "rank_avg_vt": 78,
+     "rank_of": 1052,
+     "rank_basis": "유동성 모집단 안 30일 평균 거래량×종가 순위(스캐너 칸 · 정규장 20일 평균 대신)",
+     "picked_by": [
+      "move"
+     ],
+     "next_er_date": "2027-02-08",
+     "er_source": "scanner earnings_release_next_date",
+     "vt20_base_m": 1121.33,
+     "bars_source": "yahoo 1y",
+     "follow": {
+      "ex_spy": {},
+      "next_day": null,
+      "low_break_date": null,
+      "vt_fade_date": null,
+      "first_pullback": {
+       "depth_pct": 0.0,
+       "days": 0,
+       "vt_mult": null,
+       "ended": false,
+       "peak": 210.15
+      },
+      "blindspot_first_seen": null,
+      "flow_first": null
+     },
+     "trail": [
+      [
+       "2026-12-14",
+       210.15,
+       1060519243,
+       230.42,
+       697.43
+      ]
+     ],
+     "done": false,
+     "material": null,
+     "split": null
+    },
+    {
+     "id": "2026-12-14:LQDA",
+     "market_date": "2026-12-14",
+     "ticker": "LQDA",
+     "name": "Liquidia Corporation",
+     "sector": "Health Technology",
+     "industry": "Pharmaceuticals: Major",
+     "mcap_bn": 5.9,
+     "change_pct": 8.22,
+     "value_traded_m": 158.0,
+     "mult": 1.2,
+     "mult_basis": "scanner: Value.Traded ÷ (30일 평균 거래량 × 종가) — 20일 평균을 원자료로 못 구해 스캐너 칸으로 고름",
+     "mult20": 1.66,
+     "mult20_basis": "yahoo 일봉: 그날 거래대금 ÷ 직전 20거래일 평균 거래대금(종가×거래량)",
+     "close": 65.99,
+     "open": 62.36,
+     "high": 67.15,
+     "low": 61.0044,
+     "close_pos": 0.811,
+     "pctile_change_1y": 97.2,
+     "pctile_vt_1y": 86.8,
+     "pctile_obs": 249,
+     "spy_change_pct": -1.11,
+     "credit_leg": "wobble",
+     "rank_avg_vt": 744,
+     "rank_of": 1052,
+     "rank_basis": "유동성 모집단 안 30일 평균 거래량×종가 순위(스캐너 칸 · 정규장 20일 평균 대신)",
+     "picked_by": [
+      "move"
+     ],
+     "next_er_date": "2027-03-18",
+     "er_source": "scanner earnings_release_next_date",
+     "vt20_base_m": 95.13,
+     "bars_source": "yahoo 1y",
+     "follow": {
+      "ex_spy": {},
+      "next_day": null,
+      "low_break_date": null,
+      "vt_fade_date": null,
+      "first_pullback": {
+       "depth_pct": 0.0,
+       "days": 0,
+       "vt_mult": null,
+       "ended": false,
+       "peak": 65.99
+      },
+      "blindspot_first_seen": null,
+      "flow_first": null
+     },
+     "trail": [
+      [
+       "2026-12-14",
+       65.99,
+       157913212,
+       62.36,
+       697.43
+      ]
+     ],
+     "done": false,
+     "material": null,
+     "split": null
+    },
+    {
+     "id": "2026-12-14:STLA",
+     "market_date": "2026-12-14",
+     "ticker": "STLA",
+     "name": "Stellantis N.V.",
+     "sector": "Consumer Durables",
+     "industry": "Motor Vehicles",
+     "mcap_bn": 11.6,
+     "change_pct": -8.08,
+     "value_traded_m": 238.7,
+     "mult": 1.66,
+     "mult_basis": "scanner: Value.Traded ÷ (30일 평균 거래량 × 종가) — 20일 평균을 원자료로 못 구해 스캐너 칸으로 고름",
+     "mult20": 1.42,
+     "mult20_basis": "yahoo 일봉: 그날 거래대금 ÷ 직전 20거래일 평균 거래대금(종가×거래량)",
+     "close": 3.07,
+     "open": 3.38,
+     "high": 3.3892,
+     "low": 3.05,
+     "close_pos": 0.059,
+     "pctile_change_1y": 0.4,
+     "pctile_vt_1y": 95.2,
+     "pctile_obs": 249,
+     "spy_change_pct": -1.11,
+     "credit_leg": "wobble",
+     "rank_avg_vt": 709,
+     "rank_of": 1052,
+     "rank_basis": "유동성 모집단 안 30일 평균 거래량×종가 순위(스캐너 칸 · 정규장 20일 평균 대신)",
+     "picked_by": [
+      "move"
+     ],
+     "next_er_date": "2027-03-03",
+     "er_source": "scanner earnings_release_next_date",
+     "vt20_base_m": 167.57,
+     "bars_source": "yahoo 1y",
+     "follow": {
+      "ex_spy": {},
+      "next_day": null,
+      "low_break_date": null,
+      "vt_fade_date": null,
+      "first_pullback": {
+       "depth_pct": 0.0,
+       "days": 0,
+       "vt_mult": null,
+       "ended": false,
+       "peak": 3.07
+      },
+      "blindspot_first_seen": null,
+      "flow_first": null
+     },
+     "trail": [
+      [
+       "2026-12-14",
+       3.07,
+       238582938,
+       3.38,
+       697.43
+      ]
+     ],
+     "done": false,
+     "material": null,
+     "split": null
+    },
+    {
+     "id": "2026-12-14:LNC",
+     "market_date": "2026-12-14",
+     "ticker": "LNC",
+     "name": "Lincoln National Corporation",
+     "sector": "Finance",
+     "industry": "Multi-Line Insurance",
+     "mcap_bn": 7.0,
+     "change_pct": 7.36,
+     "value_traded_m": 180.9,
+     "mult": 2.23,
+     "mult_basis": "scanner: Value.Traded ÷ (30일 평균 거래량 × 종가) — 20일 평균을 원자료로 못 구해 스캐너 칸으로 고름",
+     "mult20": 2.36,
+     "mult20_basis": "yahoo 일봉: 그날 거래대금 ÷ 직전 20거래일 평균 거래대금(종가×거래량)",
+     "close": 36.74,
+     "open": 36.08,
+     "high": 37.71,
+     "low": 35.648,
+     "close_pos": 0.53,
+     "pctile_change_1y": 99.6,
+     "pctile_vt_1y": 98.4,
+     "pctile_obs": 249,
+     "spy_change_pct": -1.11,
+     "credit_leg": "wobble",
+     "rank_avg_vt": 925,
+     "rank_of": 1052,
+     "rank_basis": "유동성 모집단 안 30일 평균 거래량×종가 순위(스캐너 칸 · 정규장 20일 평균 대신)",
+     "picked_by": [
+      "move"
+     ],
+     "next_er_date": "2027-02-11",
+     "er_source": "scanner earnings_release_next_date",
+     "vt20_base_m": 76.55,
+     "bars_source": "yahoo 1y",
+     "follow": {
+      "ex_spy": {},
+      "next_day": null,
+      "low_break_date": null,
+      "vt_fade_date": null,
+      "first_pullback": {
+       "depth_pct": 0.0,
+       "days": 0,
+       "vt_mult": null,
+       "ended": false,
+       "peak": 36.74
+      },
+      "blindspot_first_seen": null,
+      "flow_first": null
+     },
+     "trail": [
+      [
+       "2026-12-14",
+       36.74,
+       180909340,
+       36.08,
+       697.43
+      ]
+     ],
+     "done": false,
+     "material": null,
+     "split": null
+    },
+    {
+     "id": "2026-12-14:FRO",
+     "market_date": "2026-12-14",
+     "ticker": "FRO",
+     "name": "Frontline Plc",
+     "sector": "Transportation",
+     "industry": "Marine Shipping",
+     "mcap_bn": 9.3,
+     "change_pct": -7.11,
+     "value_traded_m": 162.2,
+     "mult": 1.1,
+     "mult_basis": "scanner: Value.Traded ÷ (30일 평균 거래량 × 종가) — 20일 평균을 원자료로 못 구해 스캐너 칸으로 고름",
+     "mult20": 1.18,
+     "mult20_basis": "yahoo 일봉: 그날 거래대금 ÷ 직전 20거래일 평균 거래대금(종가×거래량)",
+     "close": 41.56,
+     "open": 43.62,
+     "high": 43.89,
+     "low": 41.49,
+     "close_pos": 0.029,
+     "pctile_change_1y": 2.0,
+     "pctile_vt_1y": 74.0,
+     "pctile_obs": 249,
+     "spy_change_pct": -1.11,
+     "credit_leg": "wobble",
+     "rank_avg_vt": 699,
+     "rank_of": 1052,
+     "rank_basis": "유동성 모집단 안 30일 평균 거래량×종가 순위(스캐너 칸 · 정규장 20일 평균 대신)",
+     "picked_by": [
+      "move"
+     ],
+     "next_er_date": "2027-02-26",
+     "er_source": "scanner earnings_release_next_date",
+     "vt20_base_m": 137.71,
+     "bars_source": "yahoo 1y",
+     "follow": {
+      "ex_spy": {},
+      "next_day": null,
+      "low_break_date": null,
+      "vt_fade_date": null,
+      "first_pullback": {
+       "depth_pct": 0.0,
+       "days": 0,
+       "vt_mult": null,
+       "ended": false,
+       "peak": 41.56
+      },
+      "blindspot_first_seen": null,
+      "flow_first": null
+     },
+     "trail": [
+      [
+       "2026-12-14",
+       41.56,
+       162050129,
+       43.62,
+       697.43
+      ]
+     ],
+     "done": false,
+     "material": null,
+     "split": null
+    },
+    {
+     "id": "2026-12-14:DDOG",
+     "market_date": "2026-12-14",
+     "ticker": "DDOG",
+     "name": "Datadog, Inc.",
+     "sector": "Technology Services",
+     "industry": "Packaged Software",
+     "mcap_bn": 63.6,
+     "change_pct": 6.44,
+     "value_traded_m": 1076.9,
+     "mult": 1.04,
+     "mult_basis": "scanner: Value.Traded ÷ (30일 평균 거래량 × 종가) — 20일 평균을 원자료로 못 구해 스캐너 칸으로 고름",
+     "mult20": 1.06,
+     "mult20_basis": "yahoo 일봉: 그날 거래대금 ÷ 직전 20거래일 평균 거래대금(종가×거래량)",
+     "close": 176.0,
+     "open": 165.35,
+     "high": 184.4,
+     "low": 165.35,
+     "close_pos": 0.559,
+     "pctile_change_1y": 94.0,
+     "pctile_vt_1y": 72.4,
+     "pctile_obs": 249,
+     "spy_change_pct": -1.11,
+     "credit_leg": "wobble",
+     "rank_avg_vt": 77,
+     "rank_of": 1052,
+     "rank_basis": "유동성 모집단 안 30일 평균 거래량×종가 순위(스캐너 칸 · 정규장 20일 평균 대신)",
+     "picked_by": [
+      "move"
+     ],
+     "next_er_date": "2027-02-18",
+     "er_source": "scanner earnings_release_next_date",
+     "vt20_base_m": 1009.66,
+     "bars_source": "yahoo 1y",
+     "follow": {
+      "ex_spy": {},
+      "next_day": null,
+      "low_break_date": null,
+      "vt_fade_date": null,
+      "first_pullback": {
+       "depth_pct": 0.0,
+       "days": 0,
+       "vt_mult": null,
+       "ended": false,
+       "peak": 176.0
+      },
+      "blindspot_first_seen": null,
+      "flow_first": null
+     },
+     "trail": [
+      [
+       "2026-12-14",
+       176.0,
+       1068635392,
+       165.35,
+       697.43
+      ]
+     ],
+     "done": false,
+     "material": null,
+     "split": {
+      "layer": "company",
+      "path": {
+       "L3": "L3_DATA_OBS",
+       "L2": "L2_DATA",
+       "L1": "L1_SW"
+      },
+      "tag_flags": [
+       "pricing"
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "monthly_archive": {}
+}

@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "market_date": "2026-12-14",
+      "status": {
+        "CREDIT": "wobble",
+        "CONTRACTS": "hold",
+        "RATES": "hold",
+        "ABNB": "hold"
+      },
+      "break_distance_months": {
+        "CREDIT": 2.21,
+        "CONTRACTS": null,
+        "RATES": 2.63,
+        "ABNB": 5.16
+      },
+      "recorded_at": "2026-12-15T08:20:43"
+    }
+  ],
+  "quarter": "2027-Q1"
+}
