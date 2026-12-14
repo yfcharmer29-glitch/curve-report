@@ -445,6 +445,11 @@ main { width: 100%; max-width: 1040px; margin: 0 auto; padding: 24px 20px 56px; 
   color: var(--muted); padding-left: 14px;
   border-left: 2px solid var(--border); margin: 18px 0 16px;
 }
+/* 동인 지도(2026-12-14): 하락 판독의 '틀렸다고 볼 조건' · 주간 다리 상태 기호 줄 — 문단 아래 작게 */
+.sb-driver-sub {
+  margin: -8px 0 14px; font-size: 13px; line-height: 1.6; color: var(--muted);
+}
+.sb-driver-sub.sb-driver-line { letter-spacing: 0.02em; }
 
 /* 2. news_quote 인용 카드 */
 .sb-quote {

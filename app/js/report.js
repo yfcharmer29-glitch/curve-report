@@ -593,8 +593,12 @@
           </div>`;
       }
 
-      case 'paragraph':
-        return `<p class="sb-p ${blk.bridge ? 'bridge' : ''}">${rt(blk.text)}</p>`;
+      case 'paragraph': {
+        // 동인 지도(2026-12-14): 하락 판독 문단의 '틀렸다고 볼 조건'과 주간 다리 상태 기호 줄은 문단 아래 작게
+        const fals = blk.falsifier ? `<p class="sb-driver-sub">틀렸다고 볼 조건: ${rt(blk.falsifier)}</p>` : '';
+        const sline = blk.status_line ? `<p class="sb-driver-sub sb-driver-line">${esc(blk.status_line)}</p>` : '';
+        return `<p class="sb-p ${blk.bridge ? 'bridge' : ''}">${rt(blk.text)}</p>${fals}${sline}`;
+      }
 
       case 'news_quote': {
         const isWarn = blk.tier === '경보';

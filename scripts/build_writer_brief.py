@@ -517,6 +517,25 @@ def build_context(mode: str, asof: str = None):
         "user_portfolio_context": pf_clean,
         "previous_report_full": prev_report,
     }
+    # 동인 지도(2026-12-14): 데일리는 오늘 이야기 후보가 있는 날만 쓰고, 주간은 매번 '이번 주 다리' 한 문단을 쓴다.
+    # 분기 갈래·확률은 들어가지 않는다(drivers.py가 갈래 이름을 빼고 만든다).
+    if mode == "daily":
+        dtd = facts_raw.get("drivers_today")
+        if isinstance(dtd, dict) and not dtd.get("error"):
+            context["drivers_today"] = {
+                "asof": dtd.get("asof"),
+                "candidates": dtd.get("candidates") or [],
+                "status_line": dtd.get("status_line"),
+                "status": {k: {kk: v.get(kk) for kk in ("name", "status_kr", "prev_status", "changed", "reasons", "distance_to_break", "condition_events")}
+                           for k, v in (dtd.get("status") or {}).items()},
+                "pullbacks": dtd.get("pullbacks") or [],
+                "events_today": dtd.get("events_today") or [],
+                "rule": "candidates가 빈 배열이면 동인 이야기를 쓰지 않는다(변화 없음 문장도 금지). 있으면 01장 안 흐름에 맞는 자리에 paragraph 블록으로, 후보 하나에 하나씩(driver_ref = 후보 id).",
+            }
+    if mode == "weekly":
+        dwk = facts_raw.get("drivers_week")
+        if isinstance(dwk, dict) and not dwk.get("error"):
+            context["drivers_week"] = dwk
     # 주간 모드에서만 사각지대 장부 4주 초안과 주간 선 변화(lines_week)를 전달 (관찰 기간 동안 데일리에는 절대 넘기지 않음)
     if mode == "weekly":
         if facts_raw.get("blindspot_weekly"):

@@ -92,6 +92,26 @@ model: Gemini 4 Neon
   - **필수 필드:** `symbol`, `track`(`A`/`B`/`C`/`D`), `role_verdict`, `direction`(`LONG` | `SHORT` | `NEUTRAL`), `linked_thesis_id`, `role_reason`(1~2문장), `signal_link`(온도계 측정 대상), `upgrade_trigger`(`THERMOMETER`·`WATCH_ONLY`가 `LONG_ACTIONABLE`/`SHORT_ACTIONABLE`로 승격되는 구체적 가격·수급·실적 조건 — **온도계 누락 금지**), `downgrade_trigger`(`ACTIONABLE`이 강등 또는 철회되는 구체적 조건).
   - 결과를 `data/neon_judge.json`에 저장하면 `update_ledger.py`가 직전 판정 대비 역할 변화를 `role_changes[]`에 자동 누적한다.
 
+### 7. 동인 지도 판독 (`pullback_verdicts[]` · `leg_news_flags[]` · 2026-12-14)
+- 읽는 것: `facts.drivers_today`(Python이 계산한 다리 상태·하락 판독 숫자·오늘 이야기 후보)와 자료 묶음의 `drivers_map.json`(무엇을 볼지 정한 동인 지도). **분기 확률·갈래는 읽지 않는다**(독립 판단 원칙 그대로). 숫자는 `drivers_today` 값만 인용하고 새로 계산하지 않는다.
+- **`pullback_verdicts[]`** — `drivers_today.pullbacks[]` 한 종목마다 하나. 숫자 조건은 Python이 이미 쟀으니, 판정관은 **소식 조건**만 1차 출처(회사 발표·공시·실적 자료)로 판단한다. 2차 기사의 해석이 1차 자료와 다르면 1차 자료를 따른다.
+  - 필드: `ticker`, `python_classification`(Python 값 그대로), `verdict`(`live_pullback` | `suspect_stock` | `none`), `reason_kind`, `reason`(1~2문장), `source_url`(1차 출처), `falsifier`(**필수** · 이 판독이 틀렸다고 볼 조건: 근거 있는 가격 자리 하나(작업대 선 또는 날짜·사건이 붙은 자리) + 다음 다리 확인일), `burden_ends`(짐이 풀리는 날 · 해당 시).
+  - `verdict = live_pullback`은 모두 맞을 때만: 그 종목의 다리가 버팀 · 신용 다리가 꺾임이 아님 · 하락이 다리 밖의 힘으로 설명됨(Python 숫자 또는 그날 나쁜 소식이 다리와 무관) · 회사 쪽 다리를 건드리는 소식 없음(가이던스 하향·계약 취소·경영진 이탈 등).
+  - **판독 전에 장부(`data/ledger.json`)에 적힌 그 종목의 기존 사유를 같이 본다**(시나리오·`stock_role_judgments`의 `role_reason`·반박 칸 · 예: CRWD의 Zscaler 지분 맞교환 인수). 이미 적힌 지속형 짐을 빼고 판독하지 않는다.
+  - Python이 `suspect_stock`(업종의 2배 넘게 빠짐)이면 **그 자리에서 이유를 찾는다**("찾아봐야 해요"로 끝내지 않는다). 모든 종목의 이유를 **아래 순서(위가 먼저)**로 넷 중 하나로 `reason_kind`에 적는다(3차 결정 2026-12-14):
+    1) `leg_hit`(다리를 건드림 · 예: 보안 지출 둔화·계약 취소) → `verdict: none` + 같은 다리의 `leg_news_flags`(wobble) 하나
+    2) `burden`(지속형 짐 · 진행 중인 인수·합병의 희석, 차익거래 매도, 소송, 규제 심사 등) → `verdict: suspect_stock` "짐 진 종목", `burden_ends`에 짐이 풀리는 날(인수 종료·판결 등 · 모르면 "인수 종료 때까지"처럼 사건으로)
+       - **지속형 짐이 하나라도 있으면 일시적 재료가 같이 있어도 `burden`이다**(일시적 재료는 `reason`에 덧붙여 적는다).
+    3) `transient`(회사 고유 + 일시적 · 예: 유명 투자자의 공매도 발표·단발 투자의견 변경·내부자 정기 매도) → 다른 조건도 맞으면 `live_pullback`, 아니면 `none`
+    4) `not_found` → `reason`에 "이유를 찾지 못했어요"라고 쓴다. 시장 전체 탓으로 넘기지 않는다.
+  - **숫자로 하는 말은 Python 사실과 맞아야 한다.** `drivers_today.pullbacks[]`의 그 종목 값만 근거로 쓴다.
+    - "급등 뒤 차익 실현·과열이 식음"은 `r20`이 `drivers_map.json`의 `pullback_rules.run_up_r20_ge`(임시값 +20%) 이상일 때만 쓴다. 아니면 쓰지 않는다.
+    - "거래량이 크게 늘었다·공포 매도"는 `volume_mult_today`·`panic_fingerprint`가 `volume_mult_ge` 이상일 때만, "업종과 같이 빠졌다"는 `sector_ratio`가 `sector_ratio_max` 이하일 때만 쓴다.
+    - 2차 보도(1차 출처로 확인 못 한 공매도 공개 등)는 `reason`에 "[경보]"를 붙인다.
+- **`leg_news_flags[]`** — 다리의 소식 칸(`drivers_map.json`의 `status_rules.<다리>.wobble_news`·`break_news`)에 해당하는 1차 출처 소식이 오늘 있을 때만 쓴다. 없으면 빈 배열.
+  - 필드: `leg`(CREDIT·CONTRACTS·RATES·ABNB), `kind`(`wobble` | `break`), `topic`(한 줄), `source_url`(1차 출처), `source_tier`. 주간 판정에서 확인한 소식이면 `weekly_confirmed: true`.
+  - 소식 하나로 다리 상태가 바로 바뀌지 않는다. Python이 **이틀 연속**이거나 **주간 확인**일 때만 반영한다(하루 소식에 상태가 흔들리지 않게).
+
 ## 금지
 - 새 숫자 계산 금지. PER 평가 금지. 매매 지시 표현 금지. 근거 없는 억지 반박 금지. 동일 섹터 롱/숏 양다리·매크로 전제 충돌 금지.
 
@@ -106,6 +126,7 @@ model: Gemini 4 Neon
   - `id`, `claim`(예측 문장), `target_symbol`(티커 또는 16대 매크로 ID), `check`: `{ "type": "price" | "macro", "op": ">=" | "<=" | ">ma200" | "<ma200", "target": 숫자 }`, `deadline`(마감일, 보통 다음 주 금요일, 만기 7~45일), `prob`(50~95), `status`: `"진행 중"`, `actual_value`: `null`, `graded_at`: `null` (하위 호환용 `ticker`, `expires`, `result`, `basis` 병기).
   - **중복 금지 & 조기 오답:** 동일 `target_symbol`·동일 `deadline` 중복 예측은 금지한다. 기존 미만기 예측과 정반대 방향으로 입장을 뒤집으면 기존 예측을 `조기 오답` 처리하도록 명시한다.
 - 규칙·코드·`portfolio.json`·`lines.json` 직접 수정 금지. 개선 아이디어는 `proposals[]`에만 남긴다.
+- **동인 지도 (주간 · 2026-12-14):** `facts_<asof>.json`의 `drivers_week`(한 주 다리 상태 변화·가장 약한 다리)를 읽고, 이번 주 데일리 판정관이 올린 다리 소식 중 1차 출처로 다시 확인된 것만 `leg_news_flags[]`에 `weekly_confirmed: true`로 올린다. 주간 예측 2~3개 중 하나 이상은 **다리에서 낸다**(예: "12/18 종가에 HYG/IEF가 꺾임 문턱까지 보통 한 달 움직임 2개보다 멀리 있다" · 숫자는 `drivers_week`·`facts` 값만). 가격선 예측은 다리와 연결될 때만 낸다.
 
 ### 사각지대 장부 — 놓친 승자 분류 (주간 전용 · 데일리 미적용)
 - `facts_<asof>.json`의 `blindspot_weekly.rows`(지난 4주 상승 상위 10 + 시총 상위 15 중 3, 중복 제거)와 `news_<asof>.md`의 조사 결과를 대조해 종목마다 아래를 빠짐없이 판정한다:

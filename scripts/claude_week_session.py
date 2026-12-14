@@ -60,6 +60,16 @@ def build_pack(role, asof):
         with open(os.path.join(pack, "weekly_check_output.txt"), "w", encoding="utf-8") as f:
             f.write((r.stdout or "") + (r.stderr or "") + f"\n(exit={r.returncode})\n")
         files.append(("weekly_check_output.txt", "주간 Python 검사 출력"))
+    if role in ("daily_judge", "weekly_judge"):
+        # 동인 지도(2026-12-14): '무엇을 볼지'만 넘긴다. 분기 갈래 연결·확률은 빠진 판정관용 사본.
+        try:
+            import drivers as dv
+            drv, _ = dv.load_active_drivers()
+            if drv:
+                dump(os.path.join(pack, "drivers_map.json"), dv.judge_view(drv))
+                files.append(("drivers_map.json", "동인 지도(다리·볼 것·소식 칸·판독 규칙 · 분기 갈래·확률 없음)"))
+        except Exception as e:
+            print(f"(동인 지도 묶기 생략: {e})")
     ledger = load(os.path.join(ROOT, "data", "ledger.json"), {})
     if role == "weekly_qreview":
         dump(os.path.join(pack, "ledger.json"), ledger)
@@ -91,6 +101,7 @@ PROMPTS = {
 
 할 일: 2_judge.md 데일리 규칙대로 판정해 `data/neon_judge.json` 형식(02_schema.md 4절) JSON 하나를 만드세요.
 asof는 "{asof}"로 쓰고, macro_evidence · thesis_updates[] · ledger_stress_test[] · stock_role_judgments[] · daily_claim_grading[](오늘의 새 주장 0~2개, 2_judge.md 4번의 숫자 칸 모두) · user_rule_check(해당 시) · strong_opinions[](각자 invalidation)를 갖추세요.
+동인 지도(2_judge.md 7번): facts_slim.json의 drivers_today.pullbacks[] 종목마다 pullback_verdicts[] 하나(falsifier 필수, suspect_stock이면 이유를 그 자리에서 찾아 reason_kind 넷 중 하나 · 순서 leg_hit > burden > transient > not_found, 지속형 짐(진행 중 인수 희석·소송·규제 심사)이 하나라도 있으면 burden · 판독 전에 ledger.json의 그 종목 기존 사유를 같이 봄 · "급등 뒤 차익 실현"은 pullbacks[].r20이 run_up_r20_ge 이상일 때만), 다리 소식이 있으면 leg_news_flags[](없으면 []).
 facts.retired_levels 숫자는 어디에도 쓰지 않습니다.
 """ + COMMON_TAIL,
 "daily_audit": """당신은 Curve Report 독립 감사관(cr-auditor, 데일리 모드)입니다. 판정관·글쓴이와 다른 새 세션입니다.
@@ -134,6 +145,7 @@ checks.json의 passed가 false이면 passed는 반드시 false입니다. 본문�
 - weekly_predictions[] 2~3개: 각 id("wp_{asof_compact}_01" 형식), claim, target_symbol, check{{type,op,target}}, deadline(7~45일 뒤 거래일), prob(50~95), status:"진행 중", actual_value:null, graded_at:null, 그리고 하위 호환 ticker·expires·result:"진행 중"·basis. **check 칸 필수.** 만기일 종가 한 번으로 판정할 수 있게 쓰고 '2거래일 연속' 같은 조건은 쓰지 않습니다. 동일 종목·동일 만기 중복 금지. 기준 숫자는 자료에 있는 숫자만 쓰고 출처를 basis에 적습니다. facts.retired_levels 숫자는 쓰지 않습니다.
 - blindspot_classification[]: facts의 blindspot_weekly.rows 모든 행에 대해 {{ticker, classification, cause, why_up, cite, first_seen, repeatable}}. classification은 '잡았다'·'후보였지만 뺐다'·'후보에도 없었다' 셋 중 하나만(설명은 cause에).
 - strong_opinions[] (있다면 · 각자 invalidation 필수), proposals[] (개선 아이디어만)
+- leg_news_flags[] (2_judge.md 주간 모드 '동인 지도': 이번 주 1차 출처로 다시 확인된 다리 소식만 weekly_confirmed:true · 없으면 []). 주간 예측 중 하나 이상은 다리(drivers_week)에서 냅니다.
 """ + COMMON_TAIL,
 "weekly_audit": """당신은 Curve Report 독립 감사관(cr-auditor, 주간 모드)입니다. 판정관·글쓴이와 다른 새 세션입니다.
 기준일(asof): {asof}
@@ -170,8 +182,9 @@ checks.json의 passed가 false이면 passed는 반드시 false입니다. 본문�
 - check_by가 지난 EVENT(큰 예측 포함)는 하나도 빠짐없이 status를 '적중'·'빗나감'·'미확인' 중 하나로, 1차 출처 URL(http/https)과 함께 채점. 1차 출처가 없으면 '미확인'.
 - rationalization_alert.triggered가 true이면 ACTIVE 갈래 확률을 내리거나, 만기 4주 이내에 종가로 채점 가능한 주장(made_at={asof}, ticker, level, direction above/below, expires)을 rationalization_claims에 올립니다.
 - 확률 근거는 이번 주 사실(가격·1차 출처)로만 씁니다. 가격 킬로 내려간 갈래를 되살리지 않습니다.
+- 확률을 하나라도 옮기면 moved_by_leg를 반드시 씁니다(동인 지도 data/quarterly/<quarter>_drivers.json의 다리 id: CREDIT·CONTRACTS·RATES·ABNB 중, 그리고 그 다리의 이번 주 사실 한 줄). 옮기지 않았으면 빈 객체.
 
-출력 JSON: {{"asof":"{asof}","probabilities":{{"<갈래id>":정수,...}},"event_grades":[{{"id":"...","status":"적중|빗나감|미확인","source_url":"https://...","actual":"...","note":"..."}}],"rationalization_claims":[],"rationale":"한두 문장"}}
+출력 JSON: {{"asof":"{asof}","probabilities":{{"<갈래id>":정수,...}},"moved_by_leg":{{"leg":"CREDIT","why":"한 줄"}},"event_grades":[{{"id":"...","status":"적중|빗나감|미확인","source_url":"https://...","actual":"...","note":"..."}}],"rationalization_claims":[],"rationale":"한두 문장"}}
 """ + COMMON_TAIL,
 }
 

@@ -1,8 +1,8 @@
 {
   "quarter": "2027-Q1",
   "quarterly_path": "data\\quarterly\\2027-Q1.json",
-  "quarterly_sha256": "7825ef955832ce998d89ff66196d041cd2123f481203979cbdf1f22dc08e66d6",
-  "checked_at": "2026-12-14T14:42:38",
+  "quarterly_sha256": "956a38766a8dcb2e11fdb5f6a789789f7c287ded7dd0cbdde497fd9f99286b74",
+  "checked_at": "2026-12-14T15:44:52",
   "passed": true,
   "failures": [],
   "style_warnings": [
@@ -206,7 +206,7 @@
       "check": "C4",
       "kind": "visual_gap",
       "field": "story_blocks[237]",
-      "sentence": "매일 봐야 할 선은 따로 있어요. 하이일드 채권과 중기 국채의 가격 비율(HYG/IEF, 신용 시장 체온계)이 0.8298로, 0.795까지 약 4.2%만 남았어요[6]. 베팅을 깨는 쪽 경계선 가운데 지금 가장 가",
+      "sentence": "매일 봐야 할 선은 따로 있어요. 하이일드 채권과 중기 국채의 가격 비율(HYG/IEF, 신용 시장 체온계)이 0.8298로, 0.795까지 약 4.2%만 남았어요[6]. 하이일드 가산금리는 3.76%(12/10 기",
       "reason": "자료 없이 문단이 세 개째 이어져요 → 숫자는 그림·표로 꺼내요"
     },
     {

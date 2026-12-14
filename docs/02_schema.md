@@ -155,6 +155,21 @@
   }
 ```
 
+### 3-A. 동인 지도 (`facts.drivers_today` · `scripts/drivers.py` · 2026-12-14)
+- 지도: `data/quarterly/<quarter>_drivers.json`(분기 잠금과 별개 · 다리 `legs[]`·`status_rules`·`wobble_rule`·`pullback_rules`·`show_rules`). 꺾임 숫자는 분기 파일의 켜기 조건을 그대로 읽는다. 숫자 칸은 모두 `{"value", "reason_kind", "reason"}`(근거 없는 숫자는 넣지 않음 · 보완 2장).
+  - `wobble_rule.typical_month["<지표>|<below|above>"]`: '보통 한 달 움직임' = 지난 3년 20거래일(ICSA는 4주) 변화 중 나쁜 방향 상위 20% 경계(`history` · `docs/reports/dongin_20261214/qa_typical_month.py`). 흔들림 = 꺾임 조건 지표 하나라도 남은 거리 ≤ 1개 또는 최근 20거래일 나쁜 변화 ≥ 1개.
+  - `status_rules.RATES.condition_events`: 위쪽 경계 없음. 2년물 올해 최고 자리 돌파는 사건으로만 기록(상태는 버팀).
+- 상태 이력: `data/drivers_state.json` `{"quarter", "entries": [{"market_date", "status": {다리: hold|wobble|break}, "flags_daily": [], "flags_weekly": [], "news_flags": []}]}` (데일리 collect만 씀 · 재현·오프라인 모드는 안 씀)
+- `facts.drivers_today`(데일리): `{asof, status: {다리: {name, short, tier, status, status_kr, mark, prev_status, prev_source(이력|계산(직전 거래일)), changed, reasons[], distance_to_break[{label, target, level, direction, current, asof, triggered, distance, typical_month, typical_unit, distance_months, change_20d_adverse, change_months, near, moved}], condition_events[], break_combine(하나라도|모두), break_distance_months(하나라도=가장 가까운 지표 · 모두=가장 먼 지표), news_applied{}}}
+  - 흔들림(3차 결정 2장): '하나라도' 다리는 지표 하나만 다가가도, '모두' 다리는 모든 지표가 같이 다가갈 때만. `weakest_leg` = 상태(꺾임>흔들림>버팀) → 같으면 `break_distance_months`가 짧은 쪽. 서로 다른 지표의 거리 비교·순위는 '보통 한 달 움직임' 단위로만 한다., status_line, weakest_leg, pullbacks[], events_today[], candidates[], rule}`
+  - `pullbacks[]`: `{ticker, leg, role, r5, r20, ex_spy_5d, sector_etf, sector_r5, sector_ratio, volume_mult_today, panic_fingerprint, explained_by[], classification: live_pullback|suspect_stock|none, why, needs_judge[]}`
+  - `candidates[]`(최대 2개 · 빈 배열이면 데일리에 동인 이야기 없음): `{id, kind: leg|pullback|event, leg, leg_name, status, status_kr, conds[1|3|4], triggers[], readings[]}` (조건 2는 보완 2장으로 조건 1에 흡수)
+  - 분기 갈래 이름·확률은 넣지 않는다(판정관·글쓴이 독립 판단).
+- 주간 `facts_<asof>.json`의 `drivers_week`: `{week_start, week_end, days_recorded, changes[{date, leg, from, to}], status_end, status_line, weakest_leg, status_now, legs[]}`
+- 판정관(`neon_judge.json`): `pullback_verdicts[{ticker, python_classification, verdict, reason_kind: leg_hit|burden|transient|not_found, reason, source_url, falsifier, burden_ends}]`, `leg_news_flags[{leg, kind: wobble|break, topic, source_url, source_tier, weekly_confirmed}]`
+- 글(`narr.json`): 동인 문단은 `story_blocks`의 `paragraph`에 `driver_ref`(후보 id)와 하락 판독이면 `falsifier`를 단다. 주간은 `driver_ref: "WEEK"` + `status_line`.
+- 주간 분기 재채점(`quarterly_review_<asof>.json`): 확률을 옮기면 `moved_by_leg: {leg, why}` 필수(없으면 검사 경고).
+
 ### 3-B. 동적 종목 역할 판정 (`stock_role_judgments[]` & `role_changes[]`)
 판정관(`2_judge.md`)이 매 발행마다 데이터와 논리로 재판정해 `neon_judge.json`과 `ledger.json`에 저장해요:
 ```json

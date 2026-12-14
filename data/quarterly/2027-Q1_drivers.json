@@ -1,0 +1,419 @@
+{
+  "quarter": "2027-Q1",
+  "version": "v1.2",
+  "source": "2027-Q1.json(v2.1) header·playbooks·bet_common_review에서 추림 · Claude 12/14 · 지시서 dongin_map_v1_20261214.md + 보완 dongin_map_v1_addendum_20261214.md(우선) · 꺾임 = 분기 갈래 켜기 조건 그대로 · 흔들림 = '보통 한 달 움직임' 규칙 하나 · 3차 결정 dongin_decisions3_20261214.md(우선): '모두' 조건은 모든 지표가 다가갈 때만 흔들림 · 가장 약한 다리는 상태 → 꺾임까지 거리",
+  "bet": {
+    "basket": [
+      "PANW",
+      "FTNT",
+      "ABNB"
+    ],
+    "one_liner": "돈값이 오래 비싼 분기, 서명된 계약과 스스로 번 현금으로 이익을 올리는 소수가 이긴다"
+  },
+  "legs": [
+    {
+      "id": "CREDIT",
+      "name": "신용은 아직 버틴다",
+      "short": "신용",
+      "tier": "core",
+      "why_bottleneck": "깨지면 바구니와 시장 전체가 같이 팔리고, 지금 실제로 나빠지고 있다(12/11 기준 최근 20거래일 악화가 보통 한 달 움직임의 약 3배 · drivers.py 계산)",
+      "measures": [
+        {
+          "target": "HYG/IEF"
+        },
+        {
+          "target": "BAMLH0A0HYM2"
+        },
+        {
+          "target": "VIX"
+        }
+      ],
+      "news_topics": [
+        "AI 인프라 신용등급",
+        "데이터센터 리스 채무",
+        "GPU 클라우드 부도"
+      ],
+      "sensitive": [
+        "CRWV",
+        "ORCL",
+        "SMH"
+      ]
+    },
+    {
+      "id": "CONTRACTS",
+      "name": "서명된 계약이 매출로 바뀐다",
+      "short": "계약",
+      "tier": "core",
+      "why_bottleneck": "바구니 2/3의 존재 이유이고, PANW·FTNT가 같은 이야기에 묶여 함께 꺾인다",
+      "measures": [],
+      "events": [
+        {
+          "what": "FTNT 4분기 실적·2027 가이던스",
+          "date": null,
+          "window": [
+            "2027-02-04",
+            "2027-02-10"
+          ],
+          "note": "회사가 날짜를 확정하면 date 칸을 채운다(분기 달력 출처 [11][14])",
+          "reason_kind": "schedule"
+        },
+        {
+          "what": "PANW 회계 2분기 실적",
+          "date": null,
+          "window": [
+            "2027-02-16",
+            "2027-02-24"
+          ],
+          "note": "회사가 날짜를 확정하면 date 칸을 채운다(분기 달력 출처 [7])",
+          "reason_kind": "schedule"
+        }
+      ],
+      "news_topics": [
+        "보안 지출 둔화",
+        "청구액·RPO",
+        "PANW 인수 희석",
+        "양자내성암호 수요"
+      ],
+      "members": [
+        "PANW",
+        "FTNT"
+      ],
+      "peers": [
+        "CRWD",
+        "OKTA",
+        "IGV"
+      ]
+    },
+    {
+      "id": "RATES",
+      "name": "돈값은 오래 비싸다",
+      "short": "돈값",
+      "tier": "background",
+      "measures": [
+        {
+          "target": "US02Y"
+        },
+        {
+          "target": "fed_gap"
+        }
+      ],
+      "events": [
+        {
+          "what": "1월 FOMC 결정",
+          "date": "2027-01-27",
+          "source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm (2027 회의 1/26-27 · 12/09/2026 갱신 · 12/14 확인)",
+          "reason_kind": "schedule"
+        },
+        {
+          "what": "3월 FOMC 결정·점도표",
+          "date": "2027-03-17",
+          "source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm (2027 회의 3/16-17* 경제전망 · 12/14 확인)",
+          "reason_kind": "schedule"
+        }
+      ],
+      "sensitive": [
+        "SMH"
+      ]
+    },
+    {
+      "id": "ABNB",
+      "name": "ABNB: 스스로 번 현금과 소비",
+      "short": "ABNB",
+      "tier": "support",
+      "measures": [
+        {
+          "target": "ICSA"
+        }
+      ],
+      "events": [
+        {
+          "what": "ABNB 4분기 실적",
+          "date": "2027-02-17",
+          "source": "분기 전망 달력(2027-Q1.json story_blocks 217 · 출처 [15])",
+          "reason_kind": "schedule"
+        },
+        {
+          "what": "12월 고용보고서",
+          "date": "2027-01-08",
+          "source": "https://www.bls.gov/schedule/news_release/empsit.htm (12/14 확인)",
+          "reason_kind": "schedule"
+        },
+        {
+          "what": "1월 고용보고서",
+          "date": "2027-02-05",
+          "source": "https://www.bls.gov/schedule/news_release/empsit.htm (12/14 확인)",
+          "reason_kind": "schedule"
+        },
+        {
+          "what": "2월 고용보고서",
+          "date": "2027-03-05",
+          "source": "https://www.bls.gov/schedule/news_release/empsit.htm (12/14 확인)",
+          "reason_kind": "schedule"
+        }
+      ],
+      "news_topics": [
+        "여행 예약 둔화",
+        "자사주 집행"
+      ],
+      "members": [
+        "ABNB"
+      ]
+    }
+  ],
+  "status_rules": {
+    "note": "보완 2장. 꺾임 = 분기 갈래 켜기 조건(분기 파일에서 그대로 읽음 · 값을 복사하지 않음) 또는 1차 출처 소식. 흔들림 = wobble_rule('보통 한 달 움직임') 또는 판정관 소식(이틀 연속·주간 확인). 다리별 흔들림 숫자는 두지 않는다.",
+    "CREDIT": {
+      "break": {
+        "playbook": "STRESS",
+        "part": "activation_trigger",
+        "label": "신용 꺾임 조건"
+      },
+      "break_news": [
+        "AI 인프라 회사의 하이일드 강등(1차 출처)"
+      ],
+      "wobble_news": [
+        "AI 인프라 신용 소식(등급 전망 하향 등, 1차 출처)"
+      ]
+    },
+    "CONTRACTS": {
+      "break": null,
+      "break_news": [
+        "PANW·FTNT 둘 다 실적에서 제품 매출 또는 차세대 보안 매출 증가율이 직전 분기보다 느려짐(1차 출처)"
+      ],
+      "wobble_news": [
+        "PANW·FTNT 중 한 곳이 가이던스를 낮춤·청구액 둔화(1차 출처)",
+        "같은 업종 회사들이 보안 지출 둔화를 말함(1차 출처)",
+        "큰 인수로 희석(1차 출처)"
+      ],
+      "note": "보완 2장: 계약 다리는 그대로(BCR2 · 소식 칸만)"
+    },
+    "RATES": {
+      "break": {
+        "playbook": "PIVOT",
+        "part": "activation_trigger",
+        "label": "돈값 꺾임 조건"
+      },
+      "break_news": [],
+      "wobble_news": [
+        "연준 발언에서 인상 가능성이 약해짐(1차 출처)"
+      ],
+      "note": "보완 2장: 위쪽 경계 없음. 2년물이 올해 최고 자리를 넘는 건 베팅에 유리한 쪽이라 버팀 유지 · 사건으로만 기록(condition_events).",
+      "condition_events": [
+        {
+          "playbook": "BASE",
+          "part": "activation_trigger",
+          "cond": "BASE_T_A1",
+          "label": "2년물이 1년 최고 종가 자리 위(돈값이 더 비싸지는 쪽 · 상태는 버팀)"
+        }
+      ]
+    },
+    "ABNB": {
+      "break": {
+        "playbook": "SLOWDOWN",
+        "part": "activation_trigger",
+        "label": "소비 꺾임 조건"
+      },
+      "break_news": [
+        "ABNB 가이던스가 4분기 실적보다 낮음(1차 출처)"
+      ],
+      "wobble_news": [
+        "경쟁사의 예약 둔화 소식(1차 출처)",
+        "ABNB 자사주 집행 중단 소식(1차 출처)"
+      ]
+    }
+  },
+  "pullback_rules": {
+    "note": "지시서 3장 · 보완 2장(임시값). 숫자 조건만 Python이 잰다. 다리·소식 조건은 판정관이 1차 출처로 판단한다.",
+    "trigger": {
+      "r5_le": {
+        "value": -5.0,
+        "reason_kind": "provisional",
+        "reason": "보완 2장: 가설 문턱이 아니라 분류 기준이라 임시값 · 1월 말 사각지대 점검 때 실제 판독 결과로 다시 본다"
+      },
+      "ex_spy_5d_le": {
+        "value": -2.0,
+        "reason_kind": "provisional",
+        "reason": "보완 2장: 가설 문턱이 아니라 분류 기준이라 임시값 · 1월 말 사각지대 점검 때 실제 판독 결과로 다시 본다"
+      },
+      "lookback_obs": {
+        "value": 5,
+        "reason_kind": "provisional",
+        "reason": "보완 2장: 가설 문턱이 아니라 분류 기준이라 임시값 · 1월 말 사각지대 점검 때 실제 판독 결과로 다시 본다"
+      },
+      "label": "5거래일 -5% 이상 하락이고 지수보다 2%p 이상 더 빠짐"
+    },
+    "sector_ratio_max": {
+      "value": 2.0,
+      "reason_kind": "provisional",
+      "reason": "보완 2장: 가설 문턱이 아니라 분류 기준이라 임시값 · 1월 말 사각지대 점검 때 실제 판독 결과로 다시 본다"
+    },
+    "run_up_r20_ge": {
+      "value": 20.0,
+      "reason_kind": "provisional",
+      "reason": "보완 2장: 가설 문턱이 아니라 분류 기준이라 임시값 · 1월 말 사각지대 점검 때 실제 판독 결과로 다시 본다"
+    },
+    "run_up_lookback_obs": {
+      "value": 20,
+      "reason_kind": "provisional",
+      "reason": "보완 2장: 가설 문턱이 아니라 분류 기준이라 임시값 · 1월 말 사각지대 점검 때 실제 판독 결과로 다시 본다"
+    },
+    "volume_mult_ge": {
+      "value": 2.0,
+      "reason_kind": "provisional",
+      "reason": "보완 2장: 가설 문턱이 아니라 분류 기준이라 임시값 · 1월 말 사각지대 점검 때 실제 판독 결과로 다시 본다"
+    },
+    "volume_avg_obs": {
+      "value": 20,
+      "reason_kind": "provisional",
+      "reason": "보완 2장: 가설 문턱이 아니라 분류 기준이라 임시값 · 1월 말 사각지대 점검 때 실제 판독 결과로 다시 본다"
+    },
+    "recovery_pct_ge": {
+      "value": 50.0,
+      "reason_kind": "provisional",
+      "reason": "보완 2장: 가설 문턱이 아니라 분류 기준이라 임시값 · 1월 말 사각지대 점검 때 실제 판독 결과로 다시 본다"
+    },
+    "sector_etf_fallback": {
+      "PANW": "IGV",
+      "FTNT": "IGV",
+      "CRWD": "IGV",
+      "OKTA": "IGV",
+      "ABNB": "XLY"
+    }
+  },
+  "show_rules": {
+    "note": "지시서 4장 · 보완 2장: 조건 1(다리 상태가 바뀐 날) · 3(하락 판독) · 4(다리 일정). 조건 2(흔들림 첫 진입·1/3 거리)는 조건 1에 흡수되어 지움.",
+    "max_stories": {
+      "value": 2,
+      "reason_kind": "spec",
+      "reason": "지시서 4장: 하루 최대 2개"
+    },
+    "weakest_leg": {
+      "value": null,
+      "reason_kind": "rule",
+      "reason": "3차 결정 2장: 상태 순서(꺾임 > 흔들림 > 버팀), 같으면 꺾임까지 거리(보통 한 달 움직임 단위)가 짧은 쪽"
+    }
+  },
+  "wobble_rule": {
+    "note": "보완 2장 + 3차 결정 2장: 흔들림 = (1) 꺾임 문턱까지 남은 거리가 '보통 한 달 움직임' 안이거나 (2) 최근 20거래일 변화가 '보통 한 달 움직임'만큼 나빠짐. 꺾임 조건이 '하나라도'(OR)면 지표 하나만 그래도 흔들림, '모두'(AND)면 모든 지표가 (1)이거나 모든 지표가 (2)일 때만 흔들림. 꺾임까지 거리는 OR면 가장 가까운 지표, AND면 가장 먼 지표의 거리(보통 한 달 움직임 단위). 서로 다른 지표의 거리 비교·순위는 이 단위로만 한다(퍼센트로 비교하지 않음). 소식 칸은 그대로.",
+    "near_months": {
+      "value": 1.0,
+      "reason_kind": "rule",
+      "reason": "보완 2장: 남은 거리가 '보통 한 달 움직임' 한 번 안"
+    },
+    "move_months": {
+      "value": 1.0,
+      "reason_kind": "rule",
+      "reason": "보완 2장: 최근 20거래일 변화가 '보통 한 달 움직임'만큼 나빠짐"
+    },
+    "lookback_obs": {
+      "value": 20,
+      "reason_kind": "consistency",
+      "reason": "'보통 한 달 움직임'을 잰 창과 같은 20거래일(주간 ICSA는 step_obs 4관측)"
+    },
+    "typical_month": {
+      "HYG/IEF|below": {
+        "target": "HYG/IEF",
+        "direction": "below",
+        "kind": "pct",
+        "value": 0.9412,
+        "unit": "%",
+        "value_bp": null,
+        "step_obs": 20,
+        "reason_kind": "history",
+        "reason": "Yahoo HYG÷IEF 종가 · 변화 끝 날짜 2023-12-11~2026-12-11의 20거래일 변화 754개 중 하락(나쁜 방향) 상위 20% 경계",
+        "n": 754,
+        "source": "Yahoo HYG÷IEF 종가",
+        "calc": "docs/reports/dongin_20261214/qa_typical_month.py → typical_month.json"
+      },
+      "BAMLH0A0HYM2|above": {
+        "target": "BAMLH0A0HYM2",
+        "direction": "above",
+        "kind": "abs",
+        "value": 0.19,
+        "unit": "%p",
+        "value_bp": 19,
+        "step_obs": 20,
+        "reason_kind": "history",
+        "reason": "FRED BAMLH0A0HYM2 · 변화 끝 날짜 2023-12-11~2026-12-10의 20거래일 변화 766개 중 상승(나쁜 방향) 상위 20% 경계",
+        "n": 766,
+        "source": "FRED BAMLH0A0HYM2",
+        "calc": "docs/reports/dongin_20261214/qa_typical_month.py → typical_month.json"
+      },
+      "VIX|above": {
+        "target": "VIX",
+        "direction": "above",
+        "kind": "pct",
+        "value": 19.0871,
+        "unit": "%",
+        "value_bp": null,
+        "step_obs": 20,
+        "reason_kind": "history",
+        "reason": "Yahoo ^VIX 종가 · 변화 끝 날짜 2023-12-11~2026-12-11의 20거래일 변화 757개 중 상승(나쁜 방향) 상위 20% 경계",
+        "n": 757,
+        "source": "Yahoo ^VIX 종가",
+        "calc": "docs/reports/dongin_20261214/qa_typical_month.py → typical_month.json"
+      },
+      "US02Y|below": {
+        "target": "US02Y",
+        "direction": "below",
+        "kind": "abs",
+        "value": 0.18,
+        "unit": "%p",
+        "value_bp": 18,
+        "step_obs": 20,
+        "reason_kind": "history",
+        "reason": "FRED DGS2 · 변화 끝 날짜 2023-12-11~2026-12-10의 20거래일 변화 749개 중 하락(나쁜 방향) 상위 20% 경계",
+        "n": 749,
+        "source": "FRED DGS2",
+        "calc": "docs/reports/dongin_20261214/qa_typical_month.py → typical_month.json"
+      },
+      "BAMLH0A0HYM2|below": {
+        "target": "BAMLH0A0HYM2",
+        "direction": "below",
+        "kind": "abs",
+        "value": 0.19,
+        "unit": "%p",
+        "value_bp": 19,
+        "step_obs": 20,
+        "reason_kind": "history",
+        "reason": "FRED BAMLH0A0HYM2 · 변화 끝 날짜 2023-12-11~2026-12-10의 20거래일 변화 766개 중 하락(나쁜 방향) 상위 20% 경계",
+        "n": 766,
+        "source": "FRED BAMLH0A0HYM2",
+        "calc": "docs/reports/dongin_20261214/qa_typical_month.py → typical_month.json"
+      },
+      "ICSA|above": {
+        "target": "ICSA",
+        "direction": "above",
+        "kind": "pct",
+        "value": 4.717,
+        "unit": "%",
+        "value_bp": null,
+        "step_obs": 4,
+        "reason_kind": "history",
+        "reason": "FRED ICSA(주간, 천 건) · 변화 끝 날짜 2023-12-11~2026-12-05의 4주(주간 4관측 ≈ 20거래일) 변화 156개 중 상승(나쁜 방향) 상위 20% 경계",
+        "n": 156,
+        "source": "FRED ICSA(주간, 천 건)",
+        "calc": "docs/reports/dongin_20261214/qa_typical_month.py → typical_month.json"
+      },
+      "US10Y|below": {
+        "target": "US10Y",
+        "direction": "below",
+        "kind": "abs",
+        "value": 0.16,
+        "unit": "%p",
+        "value_bp": 16,
+        "step_obs": 20,
+        "reason_kind": "history",
+        "reason": "FRED DGS10 · 변화 끝 날짜 2023-12-11~2026-12-10의 20거래일 변화 749개 중 하락(나쁜 방향) 상위 20% 경계",
+        "n": 749,
+        "source": "FRED DGS10",
+        "calc": "docs/reports/dongin_20261214/qa_typical_month.py → typical_month.json"
+      }
+    },
+    "typical_month_rule": {
+      "value": 0.8,
+      "reason_kind": "consistency",
+      "reason": "지난 3년 20거래일 변화 중 나쁜 방향 상위 20% 경계 — 분기 SEMI_LEAD 문턱과 같은 상위 20% 규칙(보완 2장)"
+    }
+  }
+}
