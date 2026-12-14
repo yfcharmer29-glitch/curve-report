@@ -90,6 +90,25 @@ sup_no.pop("retired_ids")
 r2 = qe.evaluate_superseded_v1({"meta": {"superseded": [sup_no]}, "playbooks": []}, {}, {}, fred, "2026-12-11")[0]
 ok("OLD_M1" in r2["milestones"] and r2["retired"] == {}, "retired_ids가 없으면 예전처럼 모두 채점")
 
+print("[2차 결정 C] 측정 전용 축 measure_axes")
+spy = [{"time": f"2026-12-{d:02d}", "close": 100.0} for d in range(8, 19)]
+smh = [{"time": f"2026-12-{d:02d}", "close": 100.0 + (d - 11) * 5.0} for d in range(8, 19)]
+pm = {"SPY": spy, "SMH": smh}
+mq = four({"ks_auto": [cond("B_K_A1")]})
+mq["measure_axes"] = {"SEMI_LEAD": ["SMH"]}
+mq["header"] = {"active_playbook": "BASE", "bet_basket": ["PANW"]}
+ok(qe._build_axis_baskets(mq).get("SEMI_LEAD") == ["SMH"], "엔진이 measure_axes를 축 시계열로 읽음")
+ok("SMH" not in qe._get_active_basket_tickers(mq, "BASE") and "SMH" not in qe._get_active_basket_tickers(mq, "PIVOT"), "합리화 경보 바구니에는 안 들어감")
+ok(not [f for f in cq.check_q1(mq) if "long_axes" in f["field"]], "Q1 바구니 검사(1차 출처·중복)에 안 걸림")
+sc = cond("PIVOT_M1", target="SEMI_LEAD", level=16.7, direction="above", days=1)
+r_lo = qe.evaluate_condition(sc, pm, {}, qe._build_axis_baskets(mq), "2026-12-13", published_at="2026-12-11")
+r_hi = qe.evaluate_condition(sc, pm, {}, qe._build_axis_baskets(mq), "2026-12-15", published_at="2026-12-11")
+ok(r_lo["current_value"] == 10.0 and not r_lo["triggered"], f"발행 뒤 +10%p면 안 켜짐({r_lo['current_value']})")
+ok(r_hi["current_value"] == 20.0 and r_hi["triggered"], f"발행 뒤 +20%p면 켜짐({r_hi['current_value']})")
+mq["playbooks"][1]["milestones"]["auto"] = [dict(sc, horizon="3M")]
+mq["playbooks"][1]["kill_switch"]["auto"] = [cond("P_K_A1"), dict(sc, id="X_SEMI", days=3)]
+ok("+16.7%p" in qe.format_rule_line(mq, "PIVOT", "kill"), "규칙 줄은 '+16.7%p'로 읽음")
+
 print()
 if FAILS:
     print(f"TEST_QUARTERLY_V21 FAILED: {len(FAILS)}건")

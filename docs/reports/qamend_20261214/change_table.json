@@ -1,0 +1,743 @@
+{
+ "generated_at": "2026-12-14T14:42:38+09:00",
+ "qualifier_applied": true,
+ "changes": [
+  {
+   "key": "BASE.kill_switch.price.BASE_K_P1",
+   "before": "SMH 360 below 2일",
+   "after": "삭제",
+   "requested_by": "지시서 1장(SMH 가격 킬 삭제)"
+  },
+  {
+   "key": "PIVOT.kill_switch.price.PIVOT_K_P1",
+   "before": "SMH 360 below 2일",
+   "after": "삭제",
+   "requested_by": "지시서 1장(SMH 가격 킬 삭제)"
+  },
+  {
+   "key": "STRESS.kill_switch.price.STRESS_K_P1",
+   "before": "SMH 480 above 5일",
+   "after": "삭제",
+   "requested_by": "지시서 1장(SMH 가격 킬 삭제)"
+  },
+  {
+   "key": "BASE.kill_switch.auto.BASE_K_A1.reason_kind",
+   "before": null,
+   "after": "consistency",
+   "requested_by": "지시서 0장(근거 종류)"
+  },
+  {
+   "key": "BASE.kill_switch.auto.BASE_K_A2.level_reason",
+   "before": null,
+   "after": "신용 경색 시나리오가 켜지는 문턱과 같게 맞춰, 신용이 무너지는 날 기본 시나리오가 함께 꺼지게 했어요. 4.75%는 3년 자료 최고였던 2025-04-07의 4.61%보다 위예요.",
+   "requested_by": "지시서 0장(근거 한 줄)"
+  },
+  {
+   "key": "BASE.kill_switch.auto.BASE_K_A2.reason_kind",
+   "before": null,
+   "after": "consistency",
+   "requested_by": "지시서 0장(근거 종류)"
+  },
+  {
+   "key": "BASE.kill_switch.auto.BASE_K_A3.reason_kind",
+   "before": null,
+   "after": "consistency",
+   "requested_by": "지시서 0장(근거 종류)"
+  },
+  {
+   "key": "BASE.kill_switch.auto.BASE_K_A4.level",
+   "before": 0.8,
+   "after": 0.795,
+   "requested_by": "2차 결정 A"
+  },
+  {
+   "key": "BASE.kill_switch.auto.BASE_K_A4.reason_kind",
+   "before": null,
+   "after": "consistency",
+   "requested_by": "지시서 0장(근거 종류)"
+  },
+  {
+   "key": "BASE.kill_switch.auto.BASE_K_A5.reason_kind",
+   "before": null,
+   "after": "consistency",
+   "requested_by": "지시서 0장(근거 종류)"
+  },
+  {
+   "key": "BASE.activation_trigger.auto.BASE_T_A1.level",
+   "before": 4.95,
+   "after": 4.92,
+   "requested_by": "2차 결정 B"
+  },
+  {
+   "key": "BASE.activation_trigger.auto.BASE_T_A1.level_reason",
+   "before": "기준일 4.74%보다 21bp 위로, 추가 인상 가격 반영을 확인하는 선이에요.",
+   "after": "2년물 1년 최고 종가 4.92%(2026-09-28) 위에서 5일 버티면, 시장이 올해 어느 때보다 높은 금리 경로를 가격에 넣은 거예요. 12/10 인상 뒤 정책금리 상단 4.25%에 25bp를 더한 자리는 이미 넘어 있어 쓰지 않았어요.",
+   "requested_by": "지시서 0장(근거 한 줄)"
+  },
+  {
+   "key": "BASE.activation_trigger.auto.BASE_T_A1.reason_kind",
+   "before": null,
+   "after": "history",
+   "requested_by": "지시서 0장(근거 종류)"
+  },
+  {
+   "key": "BASE.activation_trigger.auto.BASE_T_A2.level_reason",
+   "before": null,
+   "after": "10년물이 5.15%를 넘은 날은 10년 중 0.6%뿐이고, 모두 2026년에 나왔어요(올해 최고 2026-10-05, 5.31%). 여기서 5일 머물면 올가을의 높은 금리가 잠깐이 아니었다는 확인이에요.",
+   "requested_by": "지시서 0장(근거 한 줄)"
+  },
+  {
+   "key": "BASE.activation_trigger.auto.BASE_T_A2.reason_kind",
+   "before": null,
+   "after": "history",
+   "requested_by": "지시서 0장(근거 종류)"
+  },
+  {
+   "key": "BASE.milestones.auto.BASE_M1.level_reason",
+   "before": "52주 고점 $481.24 재돌파로, 12월 차익실현을 소화하고 추세가 이어지는지 확인해요.",
+   "after": "PANW 52주 장중 고점 $481.24(2026-12-08)를 종가로 넘는지 봐요. 12월에 밀린 부분을 소화하고 추세가 이어지는지 확인하는 자리예요.",
+   "requested_by": "지시서 0장(근거 한 줄)"
+  },
+  {
+   "key": "BASE.milestones.auto.BASE_M1.reason_kind",
+   "before": null,
+   "after": "structure",
+   "requested_by": "지시서 0장(근거 종류)"
+  },
+  {
+   "key": "BASE.milestones.auto.BASE_M2.level_reason",
+   "before": "52주 고점 $197.13 재돌파로, 10월 급락 이전 고점을 넘어서는지 확인해요.",
+   "after": "FTNT 52주 장중 고점 $197.13(2026-10-13)을 종가로 넘는지 봐요. 10월 급락 전 고점을 되찾는지 확인하는 자리예요.",
+   "requested_by": "지시서 0장(근거 한 줄)"
+  },
+  {
+   "key": "BASE.milestones.auto.BASE_M2.reason_kind",
+   "before": null,
+   "after": "structure",
+   "requested_by": "지시서 0장(근거 종류)"
+  },
+  {
+   "key": "BASE.milestones.auto.BASE_M3.level_reason",
+   "before": null,
+   "after": "10년물이 5.1%를 넘은 날은 10년 중 0.9%뿐이고, 모두 2026년에 나왔어요. 5일 문턱(5.15%)에 닿기 전에 올해 고점 부근으로 다시 다가가는지 먼저 보는 중간 점검이에요.",
+   "requested_by": "지시서 0장(근거 한 줄)"
+  },
+  {
+   "key": "BASE.milestones.auto.BASE_M3.reason_kind",
+   "before": null,
+   "after": "history",
+   "requested_by": "지시서 0장(근거 종류)"
+  },
+  {
+   "key": "PIVOT.kill_switch.auto.PIVOT_K_A1.level",
+   "before": 4.95,
+   "after": 4.92,
+   "requested_by": "2차 결정 B"
+  },
+  {
+   "key": "PIVOT.kill_switch.auto.PIVOT_K_A1.level_reason",
+   "before": null,
+   "after": "완화 길이 켜진 뒤 2년물이 다시 1년 최고 종가 4.92%(2026-09-28) 위에서 5일 머물면, 인하 전제와 반대로 금리가 올해 최고를 넘은 것이라 이 길을 접어요. 기본 길 켜기 문턱(BASE_T_A1)과 같은 자리예요.",
+   "requested_by": "지시서 0장(근거 한 줄)"
+  },
+  {
+   "key": "PIVOT.kill_switch.auto.PIVOT_K_A1.reason_kind",
+   "before": null,
+   "after": "history",
+   "requested_by": "지시서 0장(근거 종류)"
+  },
+  {
+   "key": "PIVOT.kill_switch.auto.PIVOT_K_A2.level_reason",
+   "before": null,
+   "after": "3년 자료에서 4.4%를 넘은 날은 0.5%뿐이고, 그런 해는 2025년(2025-04-07 고점 4.61%) 하나뿐이었어요. 신용이 아문다는 전제는 경색 문턱 4.75%에 닿기 전에 여기서 먼저 접어요.",
+   "requested_by": "지시서 0장(근거 한 줄)"
+  },
+  {
+   "key": "PIVOT.kill_switch.auto.PIVOT_K_A2.reason_kind",
+   "before": null,
+   "after": "history",
+   "requested_by": "지시서 0장(근거 종류)"
+  },
+  {
+   "key": "PIVOT.activation_trigger.auto.PIVOT_T_A1.level_reason",
+   "before": null,
+   "after": "2년물이 2025년 최고였던 4.40%(2025-01-10)보다 아래에서 5일 머무는 자리예요. 작년 범위 안으로 돌아오면 시장이 인상 기조의 끝을 받아들인 것이고, 둔화 쪽 중간 점검(4.4%)보다 한 칸 깊어요.",
+   "requested_by": "지시서 0장(근거 한 줄)"
+  },
+  {
+   "key": "PIVOT.activation_trigger.auto.PIVOT_T_A1.reason_kind",
+   "before": null,
+   "after": "history",
+   "requested_by": "지시서 0장(근거 종류)"
+  },
+  {
+   "key": "PIVOT.activation_trigger.auto.PIVOT_T_A2.level_reason",
+   "before": null,
+   "after": "3년 자료에서 81.4%의 날이 3.3% 아래였던 평소 수준이에요. 여기까지 좁혀져 5일 머물면 신용이 아물었다고 보고, 경색 시나리오를 끄는 문턱(3.4%)보다 아래라 둘이 함께 켜지지 않아요.",
+   "requested_by": "지시서 0장(근거 한 줄)"
+  },
+  {
+   "key": "PIVOT.activation_trigger.auto.PIVOT_T_A2.reason_kind",
+   "before": null,
+   "after": "history",
+   "requested_by": "지시서 0장(근거 종류)"
+  },
+  {
+   "key": "PIVOT.milestones.auto.PIVOT_M1",
+   "before": "SMH 480 above 1일",
+   "after": "SEMI_LEAD 16.7 above 1일",
+   "requested_by": "2차 결정 C(측정 전용 축)"
+  },
+  {
+   "key": "PIVOT.milestones.auto.PIVOT_M1.level_reason",
+   "before": null,
+   "after": "SMH의 지난 3년 60거래일 SPY 대비 초과수익 분포(754개)에서 상위 20% 경계 +16.7%p예요. 발행 뒤 반도체가 시장을 이만큼 앞서면 주도권을 되찾은 것으로 봐요.",
+   "requested_by": "지시서 0장(근거 한 줄)"
+  },
+  {
+   "key": "PIVOT.milestones.auto.PIVOT_M1.reason_kind",
+   "before": null,
+   "after": "history",
+   "requested_by": "지시서 0장(근거 종류)"
+  },
+  {
+   "key": "PIVOT.milestones.auto.PIVOT_M2.level_reason",
+   "before": null,
+   "after": "10년 중 6.4%의 날만 넘었던 높은 자리이고, 2024~2026년에는 해마다 고점이 이 위에서 나왔어요(올해 2026-09-24, 0.8684). 회사채가 국채보다 강했던 시절로 돌아오는지 보는 점검이에요.",
+   "requested_by": "지시서 0장(근거 한 줄)"
+  },
+  {
+   "key": "PIVOT.milestones.auto.PIVOT_M2.reason_kind",
+   "before": null,
+   "after": "history",
+   "requested_by": "지시서 0장(근거 종류)"
+  },
+  {
+   "key": "SLOWDOWN.kill_switch.price.SLOW_K_P1",
+   "before": "SMH 500 above 3일",
+   "after": "SEMI_LEAD 16.7 above 3일",
+   "requested_by": "2차 결정 C(측정 전용 축)"
+  },
+  {
+   "key": "SLOWDOWN.kill_switch.price.SLOW_K_P1.level_reason",
+   "before": null,
+   "after": "SMH의 지난 3년 60거래일 SPY 대비 초과수익 분포(754개)에서 상위 20% 경계 +16.7%p예요. 둔화 길이 켜진 뒤 반도체가 발행 뒤 시장을 이만큼 3일 앞서면 둔화 전제와 맞지 않아 접어요.",
+   "requested_by": "지시서 0장(근거 한 줄)"
+  },
+  {
+   "key": "SLOWDOWN.kill_switch.price.SLOW_K_P1.reason_kind",
+   "before": null,
+   "after": "history",
+   "requested_by": "지시서 0장(근거 종류)"
+  },
+  {
+   "key": "SLOWDOWN.kill_switch.auto.SLOW_K_A1.level_reason",
+   "before": null,
+   "after": "둔화 시나리오는 신용 가산금리가 4.75% 아래에서 멈춘다고 전제해요. 경색 시나리오가 켜지는 자리와 같게 맞춰, 둔화와 경색이 함께 켜지지 않게 했어요.",
+   "requested_by": "지시서 0장(근거 한 줄)"
+  },
+  {
+   "key": "SLOWDOWN.kill_switch.auto.SLOW_K_A1.reason_kind",
+   "before": null,
+   "after": "consistency",
+   "requested_by": "지시서 0장(근거 종류)"
+  },
+  {
+   "key": "SLOWDOWN.kill_switch.auto.SLOW_K_A2.level_reason",
+   "before": null,
+   "after": "10년물이 내려간다는 둔화 전제와 반대로, 2026년에만 나왔던 5.15% 위 금리에서 5일 머물면 이 시나리오를 접어요. 기본 시나리오가 켜지는 문턱과 같게 맞췄어요.",
+   "requested_by": "지시서 0장(근거 한 줄)"
+  },
+  {
+   "key": "SLOWDOWN.kill_switch.auto.SLOW_K_A2.reason_kind",
+   "before": null,
+   "after": "consistency",
+   "requested_by": "지시서 0장(근거 종류)"
+  },
+  {
+   "key": "SLOWDOWN.activation_trigger.auto.SLOW_T_A1.level_reason",
+   "before": null,
+   "after": "240K는 올해 최고였던 230K(2026-01-31)보다 위예요. 2023~2025년 해마다 고점이 258~259K였던 만큼, 올해 범위를 벗어나는 첫 단계로 보고 3주 연속을 요구해요.",
+   "requested_by": "지시서 0장(근거 한 줄)"
+  },
+  {
+   "key": "SLOWDOWN.activation_trigger.auto.SLOW_T_A1.reason_kind",
+   "before": null,
+   "after": "history",
+   "requested_by": "지시서 0장(근거 종류)"
+  },
+  {
+   "key": "SLOWDOWN.activation_trigger.auto.SLOW_T_A2.level_reason",
+   "before": null,
+   "after": "4.5%는 2024년 최고 4.70%와 2025년 최고 4.79%보다 낮은 자리예요. 10년물이 여기 아래에서 5일 머물면 올해 오른 금리가 지난 두 해 범위 안으로 돌아온 것이라, 물가 둔화 쪽 신호로 봐요.",
+   "requested_by": "지시서 0장(근거 한 줄)"
+  },
+  {
+   "key": "SLOWDOWN.activation_trigger.auto.SLOW_T_A2.reason_kind",
+   "before": null,
+   "after": "history",
+   "requested_by": "지시서 0장(근거 종류)"
+  },
+  {
+   "key": "SLOWDOWN.milestones.auto.SLOW_M1.level_reason",
+   "before": null,
+   "after": "2023~2025년에는 해마다 청구 고점이 258~259K에서 멈췄어요. 260K를 넘으면 2022년 이후 어느 해에도 없던 해고 수준이라, 둔화가 깊어진다는 확인이에요.",
+   "requested_by": "지시서 0장(근거 한 줄)"
+  },
+  {
+   "key": "SLOWDOWN.milestones.auto.SLOW_M1.reason_kind",
+   "before": null,
+   "after": "history",
+   "requested_by": "지시서 0장(근거 종류)"
+  },
+  {
+   "key": "SLOWDOWN.milestones.auto.SLOW_M2.level_reason",
+   "before": null,
+   "after": "2년물이 2025년 최고였던 4.40%(2025-01-10) 아래로 내려오는 첫날을 봐요. 인하 기대가 작년 범위까지 돌아왔는지 확인하는 중간 점검이에요.",
+   "requested_by": "지시서 0장(근거 한 줄)"
+  },
+  {
+   "key": "SLOWDOWN.milestones.auto.SLOW_M2.reason_kind",
+   "before": null,
+   "after": "history",
+   "requested_by": "지시서 0장(근거 종류)"
+  },
+  {
+   "key": "STRESS.kill_switch.auto.STRESS_K_A1.level_reason",
+   "before": null,
+   "after": "3년 자료에서 87.3%의 날이 3.4% 아래였고, 위쪽 10% 경계(3.47%)보다도 낮아요. 여기서 5일 머물면 신용이 평소 범위로 돌아온 것이라 경색 전제를 접어요.",
+   "requested_by": "지시서 0장(근거 한 줄)"
+  },
+  {
+   "key": "STRESS.kill_switch.auto.STRESS_K_A1.reason_kind",
+   "before": null,
+   "after": "history",
+   "requested_by": "지시서 0장(근거 종류)"
+  },
+  {
+   "key": "STRESS.kill_switch.auto.STRESS_K_A2.level_reason",
+   "before": null,
+   "after": "VIX(공포 지수) 18은 10년 중앙값 17.09 바로 위이고, 10년 중 56.7%의 날이 이보다 낮았어요. 여기서 5일 머물면 공포가 평소 수준으로 식은 것이라 경색 전제를 접어요.",
+   "requested_by": "지시서 0장(근거 한 줄)"
+  },
+  {
+   "key": "STRESS.kill_switch.auto.STRESS_K_A2.reason_kind",
+   "before": null,
+   "after": "history",
+   "requested_by": "지시서 0장(근거 종류)"
+  },
+  {
+   "key": "STRESS.activation_trigger.auto.STRESS_T_A1.level_reason",
+   "before": null,
+   "after": "3년 자료 최고였던 4.61%(2025-04-07)보다 위인 자리예요. 3일 이어지면 최근 3년 중 가장 큰 충격보다 신용 가산금리가 더 벌어진 것이라, 경색이 시작됐다고 봐요.",
+   "requested_by": "지시서 0장(근거 한 줄)"
+  },
+  {
+   "key": "STRESS.activation_trigger.auto.STRESS_T_A1.reason_kind",
+   "before": null,
+   "after": "history",
+   "requested_by": "지시서 0장(근거 종류)"
+  },
+  {
+   "key": "STRESS.activation_trigger.auto.STRESS_T_A2.level",
+   "before": 0.8,
+   "after": 0.795,
+   "requested_by": "2차 결정 A"
+  },
+  {
+   "key": "STRESS.activation_trigger.auto.STRESS_T_A2.level_reason",
+   "before": "기준일 0.8298보다 약 3.6% 아래로, 모든 문턱 중 가장 가깝지만 이미 충족된 조건은 아니에요.",
+   "after": "가산금리 3년 최고 4.61%(2025-04-07) 앞뒤 5거래일 가운데 HYG/IEF 최저 종가 0.795(2025-04-04)예요. 같은 충격 때보다 더 나빠졌는지를 가산금리 문턱(STRESS_T_A1)과 같은 뜻으로 재요.",
+   "requested_by": "지시서 0장(근거 한 줄)"
+  },
+  {
+   "key": "STRESS.activation_trigger.auto.STRESS_T_A2.reason_kind",
+   "before": null,
+   "after": "consistency",
+   "requested_by": "지시서 0장(근거 종류)"
+  },
+  {
+   "key": "STRESS.activation_trigger.auto.STRESS_T_A3.level_reason",
+   "before": null,
+   "after": "VIX가 35를 넘은 날은 10년 중 2.4%뿐이에요. 올해도 2026-11-20에 35.89까지 올랐던 자리라, 이틀 이어지면 하루짜리가 아니라 계속되는 공포로 봐요.",
+   "requested_by": "지시서 0장(근거 한 줄)"
+  },
+  {
+   "key": "STRESS.activation_trigger.auto.STRESS_T_A3.reason_kind",
+   "before": null,
+   "after": "history",
+   "requested_by": "지시서 0장(근거 종류)"
+  },
+  {
+   "key": "STRESS.milestones.auto.STRESS_M1.level_reason",
+   "before": null,
+   "after": "5.25%는 3년 자료 어디에도 없던 수준이에요(최고 4.61%, 2025-04-07). 켜기 문턱 4.75%를 지나 경색이 더 깊어졌는지 보는 점검이에요.",
+   "requested_by": "지시서 0장(근거 한 줄)"
+  },
+  {
+   "key": "STRESS.milestones.auto.STRESS_M1.reason_kind",
+   "before": null,
+   "after": "history",
+   "requested_by": "지시서 0장(근거 종류)"
+  },
+  {
+   "key": "STRESS.milestones.auto.STRESS_M2.level_reason",
+   "before": null,
+   "after": "VIX가 30을 넘은 날은 10년 중 6.1%뿐이에요. 켜기 문턱 35에 닿기 전에, 공포가 평소 범위를 벗어나는 첫날을 먼저 확인해요.",
+   "requested_by": "지시서 0장(근거 한 줄)"
+  },
+  {
+   "key": "STRESS.milestones.auto.STRESS_M2.reason_kind",
+   "before": null,
+   "after": "history",
+   "requested_by": "지시서 0장(근거 종류)"
+  },
+  {
+   "key": "measure_axes",
+   "before": null,
+   "after": {
+    "SEMI_LEAD": [
+     "SMH"
+    ]
+   },
+   "requested_by": "2차 결정 C"
+  },
+  {
+   "key": "header.subhead",
+   "before": "HYG/IEF 0.80이에요.",
+   "after": "HYG/IEF 0.795예요.",
+   "requested_by": "2차 결정 A"
+  },
+  {
+   "key": "header.macro_strip[2].text",
+   "before": "STRESS 켜기 문턱 0.80까지 약 3.6%만",
+   "after": "STRESS 켜기 문턱 0.795까지 약 4.2%만",
+   "requested_by": "2차 결정 A"
+  },
+  {
+   "key": "header.market_belief_axis.if_market_right",
+   "before": "HYG/IEF 0.80에서",
+   "after": "HYG/IEF 0.795에서",
+   "requested_by": "2차 결정 A"
+  },
+  {
+   "key": "playbooks[3].one_liner",
+   "before": "켜기 문턱 0.80에",
+   "after": "켜기 문턱 0.795에",
+   "requested_by": "2차 결정 A"
+  },
+  {
+   "key": "outline.structure_reason",
+   "before": "(HYG/IEF 0.80)",
+   "after": "(HYG/IEF 0.795)",
+   "requested_by": "2차 결정 A"
+  },
+  {
+   "key": "outline.chapters[6].title",
+   "before": "HYG/IEF 0.80이에요",
+   "after": "HYG/IEF 0.795예요",
+   "requested_by": "2차 결정 A"
+  },
+  {
+   "key": "outline.chapters[6].claim",
+   "before": "HYG/IEF 0.80이에요. 지금 0.8298이라 약 3.6%만",
+   "after": "HYG/IEF 0.795예요. 지금 0.8298이라 약 4.2%만",
+   "requested_by": "2차 결정 A"
+  },
+  {
+   "key": "outline.chapters[6].figure_slots[0]",
+   "before": "HYG/IEF 0.80이 가장",
+   "after": "HYG/IEF 0.795가 가장",
+   "requested_by": "2차 결정 A"
+  },
+  {
+   "key": "outline.chapters[6].figure_slots[0]",
+   "before": "0.8298→0.80,",
+   "after": "0.8298→0.795,",
+   "requested_by": "2차 결정 A"
+  },
+  {
+   "key": "outline.chapters[6].figure_slots[0]",
+   "before": "4.30/4.95",
+   "after": "4.30/4.92",
+   "requested_by": "2차 결정 B"
+  },
+  {
+   "key": "outline.chapters[8].claim",
+   "before": "HYG/IEF 0.80은",
+   "after": "HYG/IEF 0.795는",
+   "requested_by": "2차 결정 A"
+  },
+  {
+   "key": "story_blocks[170].text",
+   "before": "HYG/IEF 0.80이에요",
+   "after": "HYG/IEF 0.795예요",
+   "requested_by": "2차 결정 A"
+  },
+  {
+   "key": "story_blocks[171].text",
+   "before": "가격 비율) 0.80이에요. 지금 0.8298이라 남은 거리는 약 3.6%뿐",
+   "after": "가격 비율) 0.795예요. 지금 0.8298이라 남은 거리는 약 4.2%뿐",
+   "requested_by": "2차 결정 A"
+  },
+  {
+   "key": "story_blocks[178].text",
+   "before": "문턱까지 남은 약 3.6%는",
+   "after": "문턱까지 남은 약 4.2%는",
+   "requested_by": "2차 결정 A"
+  },
+  {
+   "key": "story_blocks[241].text",
+   "before": "신용 체온계가 0.80에서",
+   "after": "신용 체온계가 0.795에서",
+   "requested_by": "2차 결정 A"
+  },
+  {
+   "key": "story_blocks[180].transitions[0].rule",
+   "before": "HYG/IEF가 0.80 아래",
+   "after": "HYG/IEF가 0.795 아래",
+   "requested_by": "2차 결정 A"
+  },
+  {
+   "key": "story_blocks[197].text",
+   "before": "SMH가 480 위에서 종가로 마감하면 반도체가 주도권을 되찾은 것으로 봐요.",
+   "after": "반도체(SMH)가 발행 뒤 SPY보다 16.7%p 이상 앞서면 반도체가 주도권을 되찾은 것으로 봐요.",
+   "requested_by": "지시서 2장(SMH 인용 문장) · 2차 결정 C"
+  },
+  {
+   "key": "story_blocks[207].rows[4][2]",
+   "before": "HYG/IEF가 0.80 쪽",
+   "after": "HYG/IEF가 0.795 쪽",
+   "requested_by": "2차 결정 A"
+  },
+  {
+   "key": "story_blocks[210].text",
+   "before": "HYG/IEF가 0.80 쪽",
+   "after": "HYG/IEF가 0.795 쪽",
+   "requested_by": "2차 결정 A"
+  },
+  {
+   "key": "story_blocks[237].text",
+   "before": "0.80까지 약 3.6%만",
+   "after": "0.795까지 약 4.2%만",
+   "requested_by": "2차 결정 A"
+  },
+  {
+   "key": "story_blocks[239].rows[0][1]",
+   "before": "HYG/IEF 0.80 하향",
+   "after": "HYG/IEF 0.795 하향",
+   "requested_by": "2차 결정 A"
+  },
+  {
+   "key": "story_blocks[239].rows[4][1]",
+   "before": "2년물 4.95% 상회",
+   "after": "2년물 4.92% 상회",
+   "requested_by": "2차 결정 B"
+  },
+  {
+   "key": "story_blocks[239].caption",
+   "before": "HYG/IEF 0.80이고",
+   "after": "HYG/IEF 0.795이고",
+   "requested_by": "2차 결정 A"
+  },
+  {
+   "key": "header.subhead",
+   "before": "다만 지금 가장 가까운 경계선은",
+   "after": "다만 지금 베팅을 깨는 쪽에서 가장 가까운 경계선은",
+   "requested_by": "결정 대기: 가장 가까운 문턱 문구"
+  },
+  {
+   "key": "outline.structure_reason",
+   "before": "가장 가까운 경계선(HYG/IEF",
+   "after": "베팅을 깨는 쪽 가장 가까운 경계선(HYG/IEF",
+   "requested_by": "결정 대기: 가장 가까운 문턱 문구"
+  },
+  {
+   "key": "outline.chapters[8].claim",
+   "before": "매일 보는 가장 가까운 경계선이에요.",
+   "after": "매일 보는, 베팅을 깨는 쪽 가장 가까운 경계선이에요.",
+   "requested_by": "결정 대기: 가장 가까운 문턱 문구"
+  },
+  {
+   "key": "story_blocks[32].text",
+   "before": "지금 가장 가까이 다가온 경계는 금리가 아니라 신용 쪽이에요",
+   "after": "지금 베팅을 깨는 쪽에서 가장 가까이 다가온 경계는 금리가 아니라 신용 쪽이에요",
+   "requested_by": "결정 대기: 가장 가까운 문턱 문구"
+  },
+  {
+   "key": "story_blocks[174].text",
+   "before": "게이지 여섯 개를 나란히 놓으면 바늘이 문턱 바로 앞까지 온 건 HYG/IEF 하나예요.",
+   "after": "게이지 여섯 개를 나란히 놓으면 베팅을 깨는 쪽에서 바늘이 문턱 가장 앞까지 온 건 HYG/IEF예요.",
+   "requested_by": "결정 대기: 가장 가까운 문턱 문구"
+  },
+  {
+   "key": "story_blocks[239].rows[0][1]",
+   "before": "· 가장 가까운 경계",
+   "after": "· 베팅을 깨는 쪽 가장 가까운 경계",
+   "requested_by": "결정 대기: 가장 가까운 문턱 문구"
+  },
+  {
+   "key": "story_blocks[239].caption",
+   "before": "지금 가장 가까운 경계는 HYG/IEF",
+   "after": "베팅을 깨는 쪽에서 지금 가장 가까운 경계는 HYG/IEF",
+   "requested_by": "결정 대기: 가장 가까운 문턱 문구"
+  },
+  {
+   "key": "header.macro_strip[2].text",
+   "before": "지금 모든 갈래 문턱 중 가장 가까운 경계선이에요.",
+   "after": "베팅을 깨는 쪽 문턱 가운데 지금 가장 가까운 경계선이에요.",
+   "requested_by": "결정 대기: 가장 가까운 문턱 문구"
+  },
+  {
+   "key": "outline.chapters[6].claim",
+   "before": "모든 갈래 문턱 가운데 가장 가까워요.",
+   "after": "베팅을 깨는 쪽 문턱 가운데 가장 가까워요.",
+   "requested_by": "결정 대기: 가장 가까운 문턱 문구"
+  },
+  {
+   "key": "outline.chapters[6].figure_slots[0]",
+   "before": "모든 문턱 중 HYG/IEF",
+   "after": "베팅을 깨는 쪽 문턱 중 HYG/IEF",
+   "requested_by": "결정 대기: 가장 가까운 문턱 문구"
+  },
+  {
+   "key": "story_blocks[171].text",
+   "before": "모든 갈래 문턱 가운데 가장 가까워요.",
+   "after": "베팅을 깨는 쪽 문턱 가운데 가장 가까워요.",
+   "requested_by": "결정 대기: 가장 가까운 문턱 문구"
+  },
+  {
+   "key": "story_blocks[237].text",
+   "before": "모든 경계선 가운데 지금 가장 가까운 선이에요.",
+   "after": "베팅을 깨는 쪽 경계선 가운데 지금 가장 가까운 선이에요.",
+   "requested_by": "결정 대기: 가장 가까운 문턱 문구"
+  },
+  {
+   "key": "story_blocks[173].caption",
+   "before": "게이지 여섯 개 가운데 바늘이 문턱 바로 앞까지 온 건 HYG/IEF 하나예요. 금리와 고용은 아직 이야기를 바꿀 자리에 오지 않았어요.",
+   "after": "베팅을 깨는 쪽 게이지 가운데 바늘이 문턱에 가장 가까운 건 HYG/IEF예요. 2년물 위 경계(4.92%)는 더 가깝지만 넘으면 지금 길이 굳어지는 쪽이고, 고용은 아직 이야기를 바꿀 자리에 오지 않았어요.",
+   "requested_by": "결정 대기: 가장 가까운 문턱 문구"
+  },
+  {
+   "key": "story_blocks[173].gauges[HYG_IEF]",
+   "before": {
+    "threshold": 0.8,
+    "distance_note": "약 3.6%"
+   },
+   "after": {
+    "threshold": 0.795,
+    "distance_note": "약 4.2%"
+   },
+   "requested_by": "2차 결정 A"
+  },
+  {
+   "key": "story_blocks[173].gauges[US02Y_HIGH].threshold",
+   "before": 4.95,
+   "after": 4.92,
+   "requested_by": "2차 결정 B"
+  },
+  {
+   "key": "story_blocks[176].threshold_lines[HYG/IEF]",
+   "before": {
+    "value": 0.8,
+    "label": "0.80"
+   },
+   "after": {
+    "value": 0.795,
+    "label": "0.795"
+   },
+   "requested_by": "2차 결정 A"
+  },
+  {
+   "key": "story_blocks[187].rule_ids",
+   "before": [
+    "BASE_K_P1"
+   ],
+   "after": [
+    "BASE_K_A1",
+    "BASE_K_A2",
+    "BASE_K_A3",
+    "BASE_K_A4",
+    "BASE_K_A5"
+   ],
+   "requested_by": "지시서 1장(삭제한 BASE_K_P1 자리)"
+  },
+  {
+   "key": "story_blocks[187].level",
+   "before": 360,
+   "after": null,
+   "requested_by": "지시서 1장(삭제한 BASE_K_P1의 숫자)"
+  },
+  {
+   "key": "story_blocks[187].basis",
+   "before": "close",
+   "after": null,
+   "requested_by": "지시서 1장(삭제한 BASE_K_P1의 숫자)"
+  },
+  {
+   "key": "story_blocks[182].text(rule_line 생성)",
+   "before": "하이일드 가산금리가 4.75% 위에서 3거래일 연속 마감하거나, 하이일드/국채 비율(HYG/IEF)이 0.8 아래에서 5거래일 연속 마감하거나, 변동성 지수(VIX)가 35 위에서 2거래일 연속 마감하면(하나 이상 충족) 또는 공시·발표 조건(AI 인프라 기업(데이터센터 리스·GPU 클라우드)의 신용등급이 하이일드로 강등되거나 채무불이행이 확인됨)이 확인되면 신용이 흔들리는 길의 문이 열려요.",
+   "after": "하이일드 가산금리가 4.75% 위에서 3거래일 연속 마감하거나, 하이일드/국채 비율(HYG/IEF)이 0.795 아래에서 5거래일 연속 마감하거나, 변동성 지수(VIX)가 35 위에서 2거래일 연속 마감하면(하나 이상 충족) 또는 공시·발표 조건(AI 인프라 기업(데이터센터 리스·GPU 클라우드)의 신용등급이 하이일드로 강등되거나 채무불이행이 확인됨)이 확인되면 신용이 흔들리는 길의 문이 열려요.",
+   "requested_by": "조건 변경에 따른 Python 생성문"
+  },
+  {
+   "key": "story_blocks[187].text(rule_line 생성)",
+   "before": "반도체 지수(SMH)가 $360 아래에서 2거래일 연속 마감하거나, 미국 2년물 금리가 4.3% 아래에서 5거래일 연속 마감하거나, 하이일드 가산금리가 4.75% 위에서 3거래일 연속 마감하거나, 신규 실업수당 청구가 240K 위에서 주간 발표 3회 연속 기록하거나, 하이일드/국채 비율(HYG/IEF)이 0.8 아래에서 5거래일 연속 마감하거나, 변동성 지수(VIX)가 35 위에서 2거래일 연속 마감하면 또는 공시·발표 조건(FOMC가 정례 회의 사이에 긴급 금리 인하를 발표함 · 대형 하이퍼스케일러 2곳 이상이 2027 설비투자 가이던스를 전년 실적보다 낮게 제시함 · AI 인프라 기업(데이터센터 리스·GPU 클라우드)의 신용등급이 하이일드로 강등됨)이 확인되면 가장 유력한 길은 미련 없이 접고 다음 길로 넘어가요.",
+   "after": "미국 2년물 금리가 4.3% 아래에서 5거래일 연속 마감하거나, 하이일드 가산금리가 4.75% 위에서 3거래일 연속 마감하거나, 신규 실업수당 청구가 240K 위에서 주간 발표 3회 연속 기록하거나, 하이일드/국채 비율(HYG/IEF)이 0.795 아래에서 5거래일 연속 마감하거나, 변동성 지수(VIX)가 35 위에서 2거래일 연속 마감하면 또는 공시·발표 조건(FOMC가 정례 회의 사이에 긴급 금리 인하를 발표함 · 대형 하이퍼스케일러 2곳 이상이 2027 설비투자 가이던스를 전년 실적보다 낮게 제시함 · AI 인프라 기업(데이터센터 리스·GPU 클라우드)의 신용등급이 하이일드로 강등됨)이 확인되면 가장 유력한 길은 미련 없이 접고 다음 길로 넘어가요.",
+   "requested_by": "조건 변경에 따른 Python 생성문"
+  },
+  {
+   "key": "story_blocks[188].text(rule_line 생성)",
+   "before": "미국 2년물 금리가 4.95% 위에서 5거래일 연속 마감하거나, 미국 10년물 금리가 5.15% 위에서 5거래일 연속 마감하면(하나 이상 충족) 또는 공시·발표 조건(다음 FOMC 점도표가 2027년 말 정책금리 중간값을 12월 점도표보다 높임)이 확인되면 가장 유력한 길의 문이 열려요.",
+   "after": "미국 2년물 금리가 4.92% 위에서 5거래일 연속 마감하거나, 미국 10년물 금리가 5.15% 위에서 5거래일 연속 마감하면(하나 이상 충족) 또는 공시·발표 조건(다음 FOMC 점도표가 2027년 말 정책금리 중간값을 12월 점도표보다 높임)이 확인되면 가장 유력한 길의 문이 열려요.",
+   "requested_by": "조건 변경에 따른 Python 생성문"
+  },
+  {
+   "key": "meta.superseded[+]",
+   "before": null,
+   "after": {
+    "revision": "v2",
+    "published_at": "2026-12-14",
+    "superseded_at": "2026-12-14",
+    "base_asof": "2026-12-11",
+    "lock_sha256": "d7969ecb0888e2237ff7ee8e75fa269fb0ac6bad8535ae45cc9a8cdc05b0f14a",
+    "title": "고금리가 오래가는 분기, 잠긴 계약과 자기 현금으로 이익을 올리는 PANW·FTNT·ABNB가 지수를 이겨요",
+    "probabilities": {
+     "BASE": 37,
+     "PIVOT": 15,
+     "SLOWDOWN": 27,
+     "STRESS": 21
+    },
+    "reason": "v2.1 근거 개정(12/14): 문턱마다 '왜 이 숫자인가' 한 줄과 근거 종류(사건·과거 분포·가격 자리·다른 조건과 맞춤)를 달고, 근거 없는 SMH 가격 조건 5개를 뺐어요(가격 킬 3개 삭제 · 이정표·둔화 킬 2개는 반도체의 발행 뒤 SPY 대비 초과수익 +16.7%p로 교체). 2년물 위 문턱 4.95→4.92%(1년 최고 종가), HYG/IEF 문턱 0.80→0.795(2025년 4월 신용 충격 최저). 확률·큰 예측은 그대로예요.",
+    "archive_file": "data/quarterly/2027-Q1_v2.json",
+    "retired_ids": [
+     "BASE_K_P1",
+     "PIVOT_K_P1",
+     "STRESS_K_P1",
+     "PIVOT_M1",
+     "SLOW_K_P1"
+    ],
+    "retired_note": "근거 없는 조건이라 12/14 개정에서 뺐어요"
+   },
+   "requested_by": "지시서 3장(개정 경로)"
+  },
+  {
+   "key": "meta.revision",
+   "before": "v2",
+   "after": "v2.1",
+   "requested_by": "지시서 3장"
+  },
+  {
+   "key": "meta.published_at",
+   "before": "2026-12-14T06:00:44+09:00",
+   "after": "2026-12-14T14:42:38+09:00",
+   "requested_by": "지시서 3장(개정 발행 시각)"
+  },
+  {
+   "key": "meta.lock_sha256",
+   "before": "d7969ecb0888e2237ff7ee8e75fa269fb0ac6bad8535ae45cc9a8cdc05b0f14a",
+   "after": "c16fa2db0115d3dd41e5c46c1f3fee8f34de94fcf6433002bfb62b5f06d6b967",
+   "requested_by": "지시서 3장(잠금 다시 계산)"
+  }
+ ]
+}
