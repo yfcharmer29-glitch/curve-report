@@ -2153,27 +2153,35 @@ def evaluate_superseded_v1(
         prev = prev_by_rev.get(rev) or {}
         prev_ms = dict(prev.get("milestones") or {})
         base_d = str(sup.get("base_asof") or "2026-12-11")[:10]
+        # 결정 6(2026-12-14 분기 개정 v2.1): 개정에서 근거 없는 조건이라 뺀 아이디는 옛 판에서도 채점하지 않아요.
+        retired_ids = {str(x) for x in (sup.get("retired_ids") or []) if x}
+        retired_note = str(sup.get("retired_note") or RETIRED_NOTE_DEFAULT)
         ks_res = {}
         at_res = {}
         ms_res = {}
+        retired_res = {}
         for pb in (sup.get("playbooks_conditions") or []):
             if not isinstance(pb, dict):
                 continue
             pid = pb.get("id") or ""
             ks = pb.get("kill_switch") or {}
+            at = pb.get("activation_trigger") or {}
+            ms = pb.get("milestones") or {}
+            for cond in list(ks.get("price") or []) + list(ks.get("auto") or []) + list(at.get("auto") or []) + list(ms.get("auto") or []):
+                cid = cond.get("id")
+                if cid and cid in retired_ids:
+                    retired_res[cid] = {"id": cid, "playbook": pid, "target": cond.get("target"), "level": cond.get("level"), "note": retired_note}
             for cond in list(ks.get("price") or []) + list(ks.get("auto") or []):
                 cid = cond.get("id")
-                if cid:
+                if cid and cid not in retired_ids:
                     ks_res[cid] = evaluate_condition(cond, price_map, fred_map, axis_baskets, market_date, published_at=base_d)
-            at = pb.get("activation_trigger") or {}
             for cond in (at.get("auto") or []):
                 cid = cond.get("id")
-                if cid:
+                if cid and cid not in retired_ids:
                     at_res[cid] = evaluate_condition(cond, price_map, fred_map, axis_baskets, market_date, published_at=base_d)
-            ms = pb.get("milestones") or {}
             for cond in (ms.get("auto") or []):
                 cid = cond.get("id")
-                if cid:
+                if cid and cid not in retired_ids:
                     ms_res[cid] = grade_milestone(cond, prev_ms.get(cid), price_map, fred_map, axis_baskets, market_date, base_d)
         out.append({
             "revision": rev,
@@ -2183,8 +2191,12 @@ def evaluate_superseded_v1(
             "kill_switch": ks_res,
             "activation_trigger": at_res,
             "milestones": ms_res,
+            "retired": retired_res,
         })
     return out
+
+
+RETIRED_NOTE_DEFAULT = "근거 없는 조건이라 12/14 개정에서 뺐어요"
 
 
 def _basket_1d_excess_median(tks: list, price_map: dict, market_date: str):

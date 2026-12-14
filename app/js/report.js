@@ -3096,6 +3096,7 @@
           const msVals = sr ? Object.values(sr.milestones || {}) : [];
           const ksVals = sr ? Object.values(sr.kill_switch || {}) : [];
           const trigKs = ksVals.filter(x => x.triggered).length;
+          const retiredVals = sr ? Object.values(sr.retired || {}) : [];
           return `
             <div class="q-sup-card">
               <div class="q-sup-hd tnum">
@@ -3107,6 +3108,7 @@
               ${probsTxt ? `<div class="muted small tnum" style="margin-top:2px">당시 확률: ${esc(probsTxt)}</div>` : ''}
               ${s.reason ? `<p class="muted small" style="margin:4px 0 0">${esc(s.reason)}</p>` : ''}
               ${sr ? `<div class="muted small tnum" style="margin-top:4px">만기 채점 유지(${esc(sr.last_evaluated || '')} 기준): 킬 ${ksVals.length}건(발동 ${trigKs}건) · 이정표 ${msVals.length}건 추적 중</div>` : ''}
+              ${retiredVals.length ? `<div class="muted small tnum" style="margin-top:2px">채점 멈춤 ${retiredVals.length}건: ${retiredVals.map(r => esc(String(r.id || ''))).join(' · ')} — ${esc(retiredVals[0].note || '')}</div>` : ''}
               <details style="margin-top:6px"><summary class="muted small" style="cursor:pointer">옛 기준선 상세 보기</summary><pre class="q-pre" style="margin-top:6px">${esc(JSON.stringify(s, null, 2))}</pre></details>
             </div>`;
         }).join('')}

@@ -1,0 +1,91 @@
+{
+ "STRESS_T_A2": {
+  "baml_window": [
+   "2023-12-12",
+   "2026-12-10"
+  ],
+  "baml_obs": 786,
+  "baml_max": [
+   "2025-04-07",
+   4.61
+  ],
+  "days_baml_ge_4_75": 0,
+  "median_hyg_ief_on_those_days": null,
+  "hyg_ief_at_baml_max_date": 0.7976,
+  "alternatives_not_applied": {
+   "4.4": {
+    "days": 4,
+    "median_hyg_ief": 0.7978,
+    "dates": [
+     "2025-04-04",
+     "2025-04-10"
+    ]
+   },
+   "4.0": {
+    "days": 12,
+    "median_hyg_ief": 0.8161,
+    "dates": [
+     "2025-04-03",
+     "2025-04-21"
+    ]
+   }
+  }
+ },
+ "SEMI_LEAD_60d": {
+  "definition": "SMH 60거래일 수익률 − SPY 60거래일 수익률(%p), Yahoo 종가",
+  "window_end_from": "2023-12-11",
+  "n": 754,
+  "p80_top20_boundary_pp": 16.7,
+  "median_pp": 7.73,
+  "asof_value_pp": -16.31,
+  "asof_date": "2026-12-11"
+ },
+ "BASE_T_A1": {
+  "DFEDTARU_asof": [
+   "2026-12-11",
+   4.25
+  ],
+  "level": 4.5,
+  "last_change": [
+   "2026-12-10",
+   4.0,
+   4.25
+  ]
+ },
+ "BASE_M1": {
+  "ticker": "PANW",
+  "level": 481.24,
+  "yahoo_52w_intraday_high": [
+   "2026-12-08",
+   481.24
+  ],
+  "bundle_52w_intraday_high": [
+   "2026-12-08",
+   481.24
+  ],
+  "dates_high_equals_level_yahoo": [
+   "2026-12-08"
+  ],
+  "dates_high_equals_level_bundle": [
+   "2026-12-08"
+  ]
+ },
+ "BASE_M2": {
+  "ticker": "FTNT",
+  "level": 197.13,
+  "yahoo_52w_intraday_high": [
+   "2026-10-13",
+   197.13
+  ],
+  "bundle_52w_intraday_high": [
+   "2026-10-13",
+   197.13
+  ],
+  "dates_high_equals_level_yahoo": [
+   "2026-10-13"
+  ],
+  "dates_high_equals_level_bundle": [
+   "2026-10-13"
+  ]
+ }
+}
