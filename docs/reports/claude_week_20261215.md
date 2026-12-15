@@ -439,3 +439,26 @@
   - 고치기 전 코드로 돌리면 `reading 'map'` 6건(report.js만) · `reading 'GEV'` 8건(engine.js까지)을 잡고 종료 1. 고친 뒤 0건
 - 원인: 오늘 판정 세션 요청문(`claude_week_session.py` daily_judge)과 `2_judge.md`(v2.2)가 그 8칸을 요구하지 않음. 안티그래비티 판정은 헌법 제6조·`03_workflow.md` ②·`02_schema.md` 4절 예시를 따라 날마다 새로 만들었음(12/07~12/11 내용이 날마다 다름)
 - 장부 경고 4건: 오늘 판정이 시나리오 4개(TH_*)를 `ledger_stress_test`에도 넣었는데, `apply_stress_tests`는 세부 가설 목록(`ledger.active`)에서만 찾아서 생긴 경고. `hypotheses` 칸과는 관계없음(update_ledger는 그 칸을 읽지 않음). 13개 세부 가설은 모두 찾았고, 시나리오 상태는 `thesis_updates`로 따로 반영됨
+
+## 12/16 데일리 (기준일 12/15) — 예약 실행 · 발행함
+- 실행: 시작 08:20 · 끝 시각은 실행기 로그(`logs/claude_daily_20261216.txt`) 참고(push는 08:50대) · 단계 0~7 모두 · 발행 커밋 `584c144`(push `68a2578..584c144`)
+- 헤드라인: "지수는 반등을 내줬고, 신용은 한 계단 더 조였어요."
+- 모델: 뉴스 진행세션(Claude Code opus) · 판정 opus(412초) · 집필 opus(재시도 0 · 처음 330초 · 다시 쓰기 146초 opus) · 넘김 문단 opus · 감사 opus 2회(247·249초) · 내린 것 없음
+- 0단계: SYNC OK(선 52개 · 포트폴리오 6종목) · 1단계: COLLECT OK(기준일 2026-12-15 · 동인 신용 ◐·계약 ●·돈값 ●·ABNB ● · 계층 갈라짐 11종 · 넘김 사건 1건 · 신호판 대기, 신용 red)
+- 검색: 23회(standard 4 · extended 19) · 1차/주요 통신 원문 약 12건(BLS PPI·CNBC·Reuters·Bloomberg·NET 8-K 등) · `data/news.md`(반론 5개)
+  - 12/15 엠파이어스테이트 지수·소매판매 컨센서스는 찾지 못해 적지 않았어요
+- 검사: C1 0 · C2 0 · C3 0 · C4 6건(`style_summary` "도구 이름 1 · 긴 문단 2 · 분기 끝 채점 줄 1" + 거리 낭독 2) · 점수 신선도 경고 26건(13종 · 12/04 기준) · grade_recital 0(checks에 칸 없음) · lines_today 5항목(U·NQ=F·HYG/IEF·APP·PANW) · 분기 끝 채점 줄 없음(C4 경고)
+- 다시 쓰기: 1회 · 감사 불합격: 1회 → 2차 통과
+  - 1차 불합격 2건: 트랙 D SPCX 누락 · "업종 ETF가 하나같이 내린 날"(IGV +0.62%라 방향 오기)
+- 장부: 주장 채점 1건(적중 1) · 사각지대(13종)·수급 기록(19종) 완료 · 가설 4개 '활성 목록에 없음' 경고(12/15와 같은 원인 · 발행 막지 않음)
+- 화면 검사: `check_page.py` 0(페이지 오류 0 · 콘솔 오류 0 · 가짜 보유 GEV)
+- 표기: `stamp_run_by.py`로 `neon_judge.json`(judge_model=opus · news_model=claude-code-opus)·`audit.json`(auditor_model=opus). `narr.json`은 집필 스크립트가 이미 `run_by` 넣음
+- 안티그래비티 방식과 다르게 한 것:
+  - 넘김 문단이 다시 '판정관' 표현을 써서 C4 machine 경고 1건이 남았어요. C1~C3 불합격이 아니고 감사 2차도 통과라 **이번엔 `--remove`하지 않고 그대로 발행**했어요(12/15는 감사가 지적해서 뺐음)
+  - 다시 쓰기 뒤 넘김 문단이 없어져서 검사 → 넘김 → 검사를 다시 돌렸어요(12/15와 같음)
+  - 발행 파일을 이름으로 골라 `git add` 했어요(`.claude/`·`data/usage_log.json` 제외 · 12/15와 같음)
+- 고친 코드: 없음
+- 사용자에게 알릴 문제:
+  1. 넘김 문단 글쓴이의 '판정관' 표현이 이틀 연속 나왔어요(12/15 문제 1과 같음 · 아직 결정 없음)
+  2. 데일리 끝 채점 줄(`daily_score_line`)이 이틀 연속 없어요(C4 경고만)
+  3. commit 때 `.git/worktrees/{curve-report-wt-blindspot,curve-report-wt-scorefix,range}` 지우기 실패(OneDrive 잠금 · 커밋은 됨)
