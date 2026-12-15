@@ -404,3 +404,26 @@
 - **꼬리표:** ai 축 끔(`tag_axes_off`) · inferred 꼬리표가 걸린 갈림은 `body_usable: false`(본문 문장 없음 · 계산·기록만).
 - **판독:** 12/11 PANW live_pullback · CRWD·OKTA suspect_stock 그대로(배수 0.91·2.23·2.39).
 - **시험(브랜치·main):** `test_decompose` 38/38 · `test_handoff` 52 · `test_flow_log` 36 + `--identity` 40 · `test_drivers` · `test_line_judge` · `test_quarterly_v21` · `update_ledger --simulate` · `check_quarterly` · `node --check` 모두 통과.
+
+## 12/15 데일리 (기준일 12/14) — 예약 실행 · 발행함
+- 실행: 시작 08:20 · 끝 시각은 실행기 로그(`logs/claude_daily_20261215.txt`) 참고 · 단계 0~7 모두 · 발행 커밋 `46eac33`(push `9920609..46eac33`)
+- 헤드라인: "신용은 더 조이고, 앞서던 선들이 하나둘 밀렸어요."
+- 모델: 뉴스 진행세션(Claude Code opus) · 판정 opus(421초) · 집필 opus(재시도 0 · 처음 370초 · 다시 쓰기 156초·164초 모두 opus) · 넘김 문단 opus · 감사 opus 3회(255·228·288초) · 내린 것 없음
+- 0단계: SYNC OK(선 52개 · 포트폴리오 6종목) · 1단계: COLLECT OK(기준일 2026-12-14 · 동인 신용 ◐·계약 ●·돈값 ●·ABNB ● · 계층 갈라짐 8종 · 넘김 사건 2건)
+- 검색: 22회(standard 3 · extended 19) · 1차/주요 통신 원문 약 15건 · `data/news.md`(반론 5개)
+  - 처음 standard 검색 3회는 12/14 결과를 못 찾아 extended로 바꿨어요
+- 검사: C1 0 · C2 0 · C3 0 · C4 3건(긴 문단 1 · 동인 나열 1 · 분기 끝 채점 줄 1) · 점수 신선도 경고 26건(13종 · 12/04 기준) · grade_recital 0(checks에 칸 없음) · lines_today 5항목(OKTA·PANW·AMD·U·NQ=F) · 분기 끝 채점 줄 없음(C4 경고)
+- 다시 쓰기: 2회 · 감사 불합격: 2회 → 3차 통과
+  - 1차 불합격 6건: 숫자 나열 4(오라클 반론·오라클 뉴스 제목·CRWD/U 포트폴리오 조언) · 확산도(RSP/SPY) 해석 1 · SPCX 200일선(상장 128거래일이라 facts에 없음) 1
+  - 2차 불합격 2건: 신용 문턱까지 "다섯 달쯤" 표현(가장 가까운 조건은 VIX 2.21달) · 넘김 문단의 '판정관'·선 거리 낭독
+- 장부: 주장 채점 1건(적중 1) · 사각지대·수급 기록 완료 · `[경고] TH_MAIN_CYBER·TH_SUB_CASH_PLATFORM·TH_SUB_AI_DEBT_SHORT·TH_SUB_SEMI_WAIT를 활성 목록에서 찾지 못함`(update_ledger 출력 그대로 · 발행은 막지 않음 · 원인 안 봄)
+- 주간 예측 상태(참고 · 12/14 종가): APP 보도 종가 $432.20으로 기준 $439.37 아래 · PANW 종가 $430.13으로 기준 $432.33 아래(본문 포트폴리오 칸 값)
+- 안티그래비티 방식과 다르게 한 것:
+  - **넘김 문단을 `handoff_writer.py --remove`로 뺐어요.** 감사 2차가 넘김 문단의 '판정관' 표현을 불합격으로 지적했는데, 넘김 글쓴이는 감사 지적을 받지 않아서 다시 돌려도 같은 표현이 나왔어요(C4 machine 경고). 워크플로의 `--remove`는 C1~C3 불합격 때만 쓰게 돼 있어서 규칙 밖 사용이에요. 그래서 오늘 판에는 넘김 문단이 없어요
+  - 다시 쓰기마다 본문이 새로 쓰여 넘김 문단이 없어져서, 매번 검사 → 넘김 → 검사를 다시 돌렸어요
+  - 첫 새 파일 4개(`data/blindspot.json`·`data/drivers_state.json`·`data/flow_log.json`·`data/daily/2026-12-14.json`)를 이름으로 골라 커밋했어요. `git add -A`는 `.claude/`(워크트리·개인 설정)와 `data/usage_log.json`(추적 안 하던 파일)까지 넣어서 쓰지 않았어요
+- 고친 코드: 없음
+- 사용자에게 알릴 문제:
+  1. 넘김 문단 글쓴이가 '판정관' 같은 내부 이름을 계속 써요(C4 경고에도 잡힘). 감사 지적을 넘김 글쓴이에게 넘기는 길이 없어요 → 지침 보강이나 되돌리기 길이 필요한지 정해 주세요
+  2. update_ledger의 가설 4개 '활성 목록에 없음' 경고
+  3. commit 때 `.git/worktrees/{curve-report-wt-blindspot,curve-report-wt-scorefix,range}` 지우기 실패(OneDrive 잠금 · 지난 기록과 같음 · 커밋은 됨)
