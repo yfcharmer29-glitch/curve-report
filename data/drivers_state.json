@@ -14,7 +14,41 @@
         "RATES": 2.63,
         "ABNB": 5.16
       },
-      "recorded_at": "2026-12-15T08:20:43"
+      "recorded_at": "2026-12-15T08:20:43",
+      "flags_daily": [
+        {
+          "leg": "CREDIT",
+          "kind": "wobble",
+          "topic": "오라클 회계 2분기 분기 FCF 약 -244억 달러·설비투자 약 308억 달러, FCF 마이너스가 2027회계연도 하반기까지 이어진다는 회사 전망 — AI 인프라 차입 수요가 커지는 신용 소식(등급 조치는 아님)",
+          "source_url": "https://www.stocktitan.net/articles/oracle-q2-fiscal-2027-earnings-cloud-growth-capex-cash-flow",
+          "source_tier": 1
+        }
+      ],
+      "news_flags": [
+        {
+          "leg": "CREDIT",
+          "kind": "wobble",
+          "topic": "오라클 회계 2분기 분기 FCF 약 -244억 달러·설비투자 약 308억 달러, FCF 마이너스가 2027회계연도 하반기까지 이어진다는 회사 전망 — AI 인프라 차입 수요가 커지는 신용 소식(등급 조치는 아님)",
+          "source_url": "https://www.stocktitan.net/articles/oracle-q2-fiscal-2027-earnings-cloud-growth-capex-cash-flow",
+          "source_tier": 1
+        }
+      ]
+    },
+    {
+      "market_date": "2026-12-15",
+      "status": {
+        "CREDIT": "wobble",
+        "CONTRACTS": "hold",
+        "RATES": "hold",
+        "ABNB": "hold"
+      },
+      "break_distance_months": {
+        "CREDIT": 1.98,
+        "CONTRACTS": null,
+        "RATES": 2.89,
+        "ABNB": 5.16
+      },
+      "recorded_at": "2026-12-16T08:20:40"
     }
   ],
   "quarter": "2027-Q1"

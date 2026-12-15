@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "updated_at": "2026-12-13T23:35:33.900Z",
-  "updated_by": "claude-code · PRUNE 종목 선 10개 삭제(사용자 결정 12/14)",
-  "source": "yfcharmer29-glitch/curve-sync@0011063",
+  "updated_at": "2026-12-15T01:43:45.348Z",
+  "updated_by": "Windows PC",
+  "source": "yfcharmer29-glitch/curve-sync@f82ea24",
   "lines": [
     {
       "id": "ln_mx8zh6algf8",
@@ -665,8 +665,8 @@
         "price": 62.66
       },
       "p2": {
-        "time": "2026-11-17",
-        "price": 174.54
+        "time": "2026-11-06",
+        "price": 164.18
       },
       "extend": true,
       "shape": "line",
@@ -677,7 +677,9 @@
       "review": {
         "confidence": "high",
         "why": "메모: 장기 상승 추세선. 6개월간 이어진 상승 랠"
-      }
+      },
+      "local_modified_at": "2026-12-15T01:43:43.221Z",
+      "_dirty_local": true
     },
     {
       "id": "ln_mxcbhu1gov1",

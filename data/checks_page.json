@@ -1,6 +1,6 @@
 {
- "checked_at": "2026-12-15T10:23:03",
- "bundle_end": "2026-12-14",
+ "checked_at": "2026-12-16T08:48:24",
+ "bundle_end": "2026-12-15",
  "ok": true,
  "status": "pass",
  "page_errors": [],
@@ -8,15 +8,15 @@
  "tabs": {
   "pc": {
    "daily": {
-    "html_len": 241438,
+    "html_len": 251893,
     "chapters": 3
    },
    "weekly": {
-    "html_len": 211411,
+    "html_len": 215252,
     "chapters": 4
    },
    "quarterly": {
-    "html_len": 219179,
+    "html_len": 219182,
     "chapters": 1
    },
    "chart": {
@@ -30,15 +30,15 @@
   },
   "mobile": {
    "daily": {
-    "html_len": 241438,
+    "html_len": 251893,
     "chapters": 3
    },
    "weekly": {
-    "html_len": 211411,
+    "html_len": 215252,
     "chapters": 4
    },
    "quarterly": {
-    "html_len": 219179,
+    "html_len": 219182,
     "chapters": 1
    },
    "chart": {

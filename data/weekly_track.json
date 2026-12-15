@@ -87,12 +87,56 @@
     "observing": 0,
     "await_decision": 0
    }
+  },
+  {
+   "market_date": "2026-12-15",
+   "handoff_asof": "2026-12-11",
+   "kind": "predictions_only",
+   "predictions": [
+    {
+     "id": "wp_20261211_03",
+     "ticker": "SMH",
+     "close": 409.58,
+     "side": "right",
+     "distance_pct": 10.4,
+     "distance_days": 5.01,
+     "remaining_trading_days": 3
+    },
+    {
+     "id": "wp_20261211_02",
+     "ticker": "APP",
+     "close": 432.54,
+     "side": "wrong",
+     "distance_pct": -1.58,
+     "distance_days": -0.51,
+     "remaining_trading_days": 3
+    },
+    {
+     "id": "wp_20261211_01",
+     "ticker": "PANW",
+     "close": 439.64,
+     "side": "right",
+     "distance_pct": 1.66,
+     "distance_days": 0.83,
+     "remaining_trading_days": 3
+    }
+   ],
+   "candidates": [],
+   "sectors": [],
+   "events": [
+    "prediction_side_flip:PANW"
+   ],
+   "group_counts": {
+    "current": 0,
+    "observing": 0,
+    "await_decision": 0
+   }
   }
  ],
  "weekly_counts": [
   {
    "asof": "2026-12-11",
-   "as_of_market_date": "2026-12-14",
+   "as_of_market_date": "2026-12-15",
    "current": 0,
    "observing": 0,
    "await_decision": 0

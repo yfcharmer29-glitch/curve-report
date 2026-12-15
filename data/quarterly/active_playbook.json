@@ -48,9 +48,9 @@
       "expires": "2027-03-31",
       "grade": "진행 중",
       "grade_date": null,
-      "current_value": 430.13,
-      "asof": "2026-12-14",
-      "evidence": "진행 중 · 최신 2026-12-14 값 430.13 · 만기 2027-03-31"
+      "current_value": 439.64,
+      "asof": "2026-12-15",
+      "evidence": "진행 중 · 최신 2026-12-15 값 439.64 · 만기 2027-03-31"
     },
     "BASE_M2": {
       "id": "BASE_M2",
@@ -62,9 +62,9 @@
       "expires": "2027-03-31",
       "grade": "진행 중",
       "grade_date": null,
-      "current_value": 168.37,
-      "asof": "2026-12-14",
-      "evidence": "진행 중 · 최신 2026-12-14 값 168.37 · 만기 2027-03-31"
+      "current_value": 171.6,
+      "asof": "2026-12-15",
+      "evidence": "진행 중 · 최신 2026-12-15 값 171.6 · 만기 2027-03-31"
     },
     "BASE_M3": {
       "id": "BASE_M3",
@@ -76,9 +76,9 @@
       "expires": "2027-03-31",
       "grade": "진행 중",
       "grade_date": null,
-      "current_value": 4.859,
-      "asof": "2026-12-14",
-      "evidence": "진행 중 · 최신 2026-12-14 값 4.859 · 만기 2027-03-31"
+      "current_value": 4.839,
+      "asof": "2026-12-15",
+      "evidence": "진행 중 · 최신 2026-12-15 값 4.839 · 만기 2027-03-31"
     },
     "PIVOT_M1": {
       "id": "PIVOT_M1",
@@ -91,8 +91,8 @@
       "grade": "진행 중",
       "grade_date": null,
       "current_value": -1.73,
-      "asof": "2026-12-14",
-      "evidence": "진행 중 · 최신 2026-12-14 값 -1.73 · 만기 2027-03-31"
+      "asof": "2026-12-15",
+      "evidence": "진행 중 · 최신 2026-12-15 값 -1.73 · 만기 2027-03-31"
     },
     "PIVOT_M2": {
       "id": "PIVOT_M2",
@@ -104,9 +104,9 @@
       "expires": "2027-03-31",
       "grade": "진행 중",
       "grade_date": null,
-      "current_value": 0.8269,
-      "asof": "2026-12-14",
-      "evidence": "진행 중 · 최신 2026-12-14 값 0.8269 · 만기 2027-03-31"
+      "current_value": 0.8253,
+      "asof": "2026-12-15",
+      "evidence": "진행 중 · 최신 2026-12-15 값 0.8253 · 만기 2027-03-31"
     },
     "SLOW_M1": {
       "id": "SLOW_M1",
@@ -132,9 +132,9 @@
       "expires": "2027-03-31",
       "grade": "진행 중",
       "grade_date": null,
-      "current_value": 4.72,
-      "asof": "2026-12-14",
-      "evidence": "진행 중 · 최신 2026-12-14 값 4.72 · 만기 2027-03-31"
+      "current_value": 4.67,
+      "asof": "2026-12-15",
+      "evidence": "진행 중 · 최신 2026-12-15 값 4.67 · 만기 2027-03-31"
     },
     "STRESS_M1": {
       "id": "STRESS_M1",
@@ -146,9 +146,9 @@
       "expires": "2027-03-31",
       "grade": "진행 중",
       "grade_date": null,
-      "current_value": 3.8,
-      "asof": "2026-12-11",
-      "evidence": "진행 중 · 최신 2026-12-11 값 3.8 · 만기 2027-03-31"
+      "current_value": 3.85,
+      "asof": "2026-12-14",
+      "evidence": "진행 중 · 최신 2026-12-14 값 3.85 · 만기 2027-03-31"
     },
     "STRESS_M2": {
       "id": "STRESS_M2",
@@ -160,21 +160,21 @@
       "expires": "2027-03-31",
       "grade": "진행 중",
       "grade_date": null,
-      "current_value": 24.61,
-      "asof": "2026-12-14",
-      "evidence": "진행 중 · 최신 2026-12-14 값 24.61 · 만기 2027-03-31"
+      "current_value": 25.4,
+      "asof": "2026-12-15",
+      "evidence": "진행 중 · 최신 2026-12-15 값 25.4 · 만기 2027-03-31"
     }
   },
   "rationalization_alert": {
     "triggered": false,
     "banner": "",
-    "trading_days_since": 1,
+    "trading_days_since": 2,
     "consecutive_underperf_days": 0,
-    "latest_ex_spy_pp": -1.09,
+    "latest_ex_spy_pp": 1.49,
     "prob_not_lowered": true,
-    "reason": "미발동 (경과 1/10일 · 부진연속 0/5일 · 확률유지=True)"
+    "reason": "미발동 (경과 2/10일 · 부진연속 0/5일 · 확률유지=True)"
   },
-  "last_evaluated": "2026-12-14",
+  "last_evaluated": "2026-12-15",
   "registry": {
     "quarter": "2027-Q1",
     "revision": "v2.1",
@@ -833,7 +833,7 @@
       "revision": "v1",
       "published_at": "2026-12-12",
       "superseded_at": "2026-12-14",
-      "last_evaluated": "2026-12-14",
+      "last_evaluated": "2026-12-15",
       "kill_switch": {
         "KS_BASE_P01": {
           "id": "KS_BASE_P01",
@@ -843,17 +843,17 @@
           "triggered": false,
           "near": false,
           "near_reason": "",
-          "current_value": 3.8,
-          "distance_pct": -20.0,
-          "distance_display": "-95.0bp",
+          "current_value": 3.85,
+          "distance_pct": -18.95,
+          "distance_display": "-90.0bp",
           "consec_days": 0,
           "days_required": 3,
-          "asof": "2026-12-11",
+          "asof": "2026-12-14",
           "is_fred": true,
           "vol_threshold": {
             "kind": "rate_bp",
-            "sigma20": 8.74,
-            "threshold": 15.13,
+            "sigma20": 8.54,
+            "threshold": 14.8,
             "unit": "bp"
           }
         },
@@ -865,12 +865,12 @@
           "triggered": false,
           "near": false,
           "near_reason": "",
-          "current_value": 4.72,
-          "distance_pct": 8.51,
-          "distance_display": "+37.0bp",
+          "current_value": 4.67,
+          "distance_pct": 7.36,
+          "distance_display": "+32.0bp",
           "consec_days": 0,
           "days_required": 5,
-          "asof": "2026-12-14",
+          "asof": "2026-12-15",
           "is_fred": false,
           "vol_threshold": {
             "kind": "rate_bp",
@@ -887,18 +887,18 @@
           "triggered": false,
           "near": false,
           "near_reason": "",
-          "current_value": 24.61,
-          "distance_pct": -23.09,
-          "distance_display": "-23.09%",
+          "current_value": 25.4,
+          "distance_pct": -20.63,
+          "distance_display": "-20.63%",
           "consec_days": 0,
           "days_required": 3,
-          "asof": "2026-12-14",
+          "asof": "2026-12-15",
           "is_fred": false,
           "vol_threshold": {
             "kind": "price_log",
-            "sigma20": 13.29,
-            "threshold": 0.230208,
-            "threshold_pct": 25.89,
+            "sigma20": 13.09,
+            "threshold": 0.226793,
+            "threshold_pct": 25.46,
             "unit": "%"
           }
         },
@@ -910,12 +910,12 @@
           "triggered": false,
           "near": false,
           "near_reason": "",
-          "current_value": 4.72,
-          "distance_pct": -4.65,
-          "distance_display": "-23.0bp",
+          "current_value": 4.67,
+          "distance_pct": -5.66,
+          "distance_display": "-28.0bp",
           "consec_days": 0,
           "days_required": 3,
-          "asof": "2026-12-14",
+          "asof": "2026-12-15",
           "is_fred": false,
           "vol_threshold": {
             "kind": "rate_bp",
@@ -931,19 +931,19 @@
           "direction": "below",
           "triggered": false,
           "near": true,
-          "near_reason": "변동성 문턱(9.89%) 이내",
-          "current_value": 414.88,
-          "distance_pct": 5.03,
-          "distance_display": "+5.03%",
+          "near_reason": "변동성 문턱(9.7%) 이내",
+          "current_value": 409.58,
+          "distance_pct": 3.69,
+          "distance_display": "+3.69%",
           "consec_days": 0,
           "days_required": 3,
-          "asof": "2026-12-14",
+          "asof": "2026-12-15",
           "is_fred": false,
           "vol_threshold": {
             "kind": "price_log",
-            "sigma20": 5.44,
-            "threshold": 0.094309,
-            "threshold_pct": 9.89,
+            "sigma20": 5.35,
+            "threshold": 0.092596,
+            "threshold_pct": 9.7,
             "unit": "%"
           }
         },
@@ -955,17 +955,17 @@
           "triggered": false,
           "near": false,
           "near_reason": "",
-          "current_value": 3.8,
-          "distance_pct": 22.58,
-          "distance_display": "+70.0bp",
+          "current_value": 3.85,
+          "distance_pct": 24.19,
+          "distance_display": "+75.0bp",
           "consec_days": 0,
           "days_required": 5,
-          "asof": "2026-12-11",
+          "asof": "2026-12-14",
           "is_fred": true,
           "vol_threshold": {
             "kind": "rate_bp",
-            "sigma20": 8.74,
-            "threshold": 19.54,
+            "sigma20": 8.54,
+            "threshold": 19.1,
             "unit": "bp"
           }
         }
@@ -979,12 +979,12 @@
           "triggered": false,
           "near": false,
           "near_reason": "",
-          "current_value": 4.72,
-          "distance_pct": 6.07,
-          "distance_display": "+27.0bp",
+          "current_value": 4.67,
+          "distance_pct": 4.94,
+          "distance_display": "+22.0bp",
           "consec_days": 0,
           "days_required": 5,
-          "asof": "2026-12-14",
+          "asof": "2026-12-15",
           "is_fred": false,
           "vol_threshold": {
             "kind": "rate_bp",
@@ -1001,18 +1001,18 @@
           "triggered": false,
           "near": false,
           "near_reason": "",
-          "current_value": 414.88,
-          "distance_pct": -13.57,
-          "distance_display": "-13.57%",
+          "current_value": 409.58,
+          "distance_pct": -14.67,
+          "distance_display": "-14.67%",
           "consec_days": 0,
           "days_required": 3,
-          "asof": "2026-12-14",
+          "asof": "2026-12-15",
           "is_fred": false,
           "vol_threshold": {
             "kind": "price_log",
-            "sigma20": 5.44,
-            "threshold": 0.094309,
-            "threshold_pct": 9.89,
+            "sigma20": 5.35,
+            "threshold": 0.092596,
+            "threshold_pct": 9.7,
             "unit": "%"
           }
         },
@@ -1024,17 +1024,17 @@
           "triggered": false,
           "near": false,
           "near_reason": "",
-          "current_value": 3.8,
-          "distance_pct": -10.59,
-          "distance_display": "-45.0bp",
+          "current_value": 3.85,
+          "distance_pct": -9.41,
+          "distance_display": "-40.0bp",
           "consec_days": 0,
           "days_required": 3,
-          "asof": "2026-12-11",
+          "asof": "2026-12-14",
           "is_fred": true,
           "vol_threshold": {
             "kind": "rate_bp",
-            "sigma20": 8.74,
-            "threshold": 15.13,
+            "sigma20": 8.54,
+            "threshold": 14.8,
             "unit": "bp"
           }
         },
@@ -1045,19 +1045,19 @@
           "direction": "above",
           "triggered": false,
           "near": true,
-          "near_reason": "변동성 문턱(25.89%) 이내",
-          "current_value": 24.61,
-          "distance_pct": -17.97,
-          "distance_display": "-17.97%",
+          "near_reason": "변동성 문턱(25.46%) 이내",
+          "current_value": 25.4,
+          "distance_pct": -15.33,
+          "distance_display": "-15.33%",
           "consec_days": 0,
           "days_required": 3,
-          "asof": "2026-12-14",
+          "asof": "2026-12-15",
           "is_fred": false,
           "vol_threshold": {
             "kind": "price_log",
-            "sigma20": 13.29,
-            "threshold": 0.230208,
-            "threshold_pct": 25.89,
+            "sigma20": 13.09,
+            "threshold": 0.226793,
+            "threshold_pct": 25.46,
             "unit": "%"
           }
         }
@@ -1073,9 +1073,9 @@
           "expires": "2027-01-15",
           "grade": "진행 중",
           "grade_date": null,
-          "current_value": 3.8,
-          "asof": "2026-12-11",
-          "evidence": "진행 중 · 최신 2026-12-11 값 3.8 · 만기 2027-01-15"
+          "current_value": 3.85,
+          "asof": "2026-12-14",
+          "evidence": "진행 중 · 최신 2026-12-14 값 3.85 · 만기 2027-01-15"
         },
         "MS_BASE_A02": {
           "id": "MS_BASE_A02",
@@ -1101,9 +1101,9 @@
           "expires": "2027-03-31",
           "grade": "진행 중",
           "grade_date": null,
-          "current_value": 414.88,
-          "asof": "2026-12-14",
-          "evidence": "진행 중 · 최신 2026-12-14 값 414.88 · 만기 2027-03-31"
+          "current_value": 409.58,
+          "asof": "2026-12-15",
+          "evidence": "진행 중 · 최신 2026-12-15 값 409.58 · 만기 2027-03-31"
         },
         "MS_STRESS_A01": {
           "id": "MS_STRESS_A01",
@@ -1115,9 +1115,9 @@
           "expires": "2027-03-31",
           "grade": "진행 중",
           "grade_date": null,
-          "current_value": 3.8,
-          "asof": "2026-12-11",
-          "evidence": "진행 중 · 최신 2026-12-11 값 3.8 · 만기 2027-03-31"
+          "current_value": 3.85,
+          "asof": "2026-12-14",
+          "evidence": "진행 중 · 최신 2026-12-14 값 3.85 · 만기 2027-03-31"
         }
       },
       "retired": {}
@@ -1126,7 +1126,7 @@
       "revision": "v2",
       "published_at": "2026-12-14",
       "superseded_at": "2026-12-14",
-      "last_evaluated": "2026-12-14",
+      "last_evaluated": "2026-12-15",
       "kill_switch": {
         "BASE_K_A1": {
           "id": "BASE_K_A1",
@@ -1136,12 +1136,12 @@
           "triggered": false,
           "near": false,
           "near_reason": "",
-          "current_value": 4.72,
-          "distance_pct": 9.77,
-          "distance_display": "+42.0bp",
+          "current_value": 4.67,
+          "distance_pct": 8.6,
+          "distance_display": "+37.0bp",
           "consec_days": 0,
           "days_required": 5,
-          "asof": "2026-12-14",
+          "asof": "2026-12-15",
           "is_fred": false,
           "vol_threshold": {
             "kind": "rate_bp",
@@ -1158,17 +1158,17 @@
           "triggered": false,
           "near": false,
           "near_reason": "",
-          "current_value": 3.8,
-          "distance_pct": -20.0,
-          "distance_display": "-95.0bp",
+          "current_value": 3.85,
+          "distance_pct": -18.95,
+          "distance_display": "-90.0bp",
           "consec_days": 0,
           "days_required": 3,
-          "asof": "2026-12-11",
+          "asof": "2026-12-14",
           "is_fred": true,
           "vol_threshold": {
             "kind": "rate_bp",
-            "sigma20": 8.74,
-            "threshold": 15.13,
+            "sigma20": 8.54,
+            "threshold": 14.8,
             "unit": "bp"
           }
         },
@@ -1203,18 +1203,18 @@
           "triggered": false,
           "near": false,
           "near_reason": "",
-          "current_value": 0.8269,
-          "distance_pct": 3.36,
-          "distance_display": "+3.36%",
+          "current_value": 0.8253,
+          "distance_pct": 3.16,
+          "distance_display": "+3.16%",
           "consec_days": 0,
           "days_required": 5,
-          "asof": "2026-12-14",
+          "asof": "2026-12-15",
           "is_fred": false,
           "vol_threshold": {
             "kind": "price_log",
-            "sigma20": 0.44,
-            "threshold": 0.009858,
-            "threshold_pct": 0.99,
+            "sigma20": 0.43,
+            "threshold": 0.009708,
+            "threshold_pct": 0.98,
             "unit": "%"
           }
         },
@@ -1226,18 +1226,18 @@
           "triggered": false,
           "near": false,
           "near_reason": "",
-          "current_value": 24.61,
-          "distance_pct": -29.69,
-          "distance_display": "-29.69%",
+          "current_value": 25.4,
+          "distance_pct": -27.43,
+          "distance_display": "-27.43%",
           "consec_days": 0,
           "days_required": 2,
-          "asof": "2026-12-14",
+          "asof": "2026-12-15",
           "is_fred": false,
           "vol_threshold": {
             "kind": "price_log",
-            "sigma20": 13.29,
-            "threshold": 0.187964,
-            "threshold_pct": 20.68,
+            "sigma20": 13.09,
+            "threshold": 0.185176,
+            "threshold_pct": 20.34,
             "unit": "%"
           }
         },
@@ -1249,12 +1249,12 @@
           "triggered": false,
           "near": false,
           "near_reason": "",
-          "current_value": 4.72,
-          "distance_pct": -4.65,
-          "distance_display": "-23.0bp",
+          "current_value": 4.67,
+          "distance_pct": -5.66,
+          "distance_display": "-28.0bp",
           "consec_days": 0,
           "days_required": 5,
-          "asof": "2026-12-14",
+          "asof": "2026-12-15",
           "is_fred": false,
           "vol_threshold": {
             "kind": "rate_bp",
@@ -1271,17 +1271,17 @@
           "triggered": false,
           "near": false,
           "near_reason": "",
-          "current_value": 3.8,
-          "distance_pct": -13.64,
-          "distance_display": "-60.0bp",
+          "current_value": 3.85,
+          "distance_pct": -12.5,
+          "distance_display": "-55.0bp",
           "consec_days": 0,
           "days_required": 3,
-          "asof": "2026-12-11",
+          "asof": "2026-12-14",
           "is_fred": true,
           "vol_threshold": {
             "kind": "rate_bp",
-            "sigma20": 8.74,
-            "threshold": 15.13,
+            "sigma20": 8.54,
+            "threshold": 14.8,
             "unit": "bp"
           }
         },
@@ -1293,17 +1293,17 @@
           "triggered": false,
           "near": false,
           "near_reason": "",
-          "current_value": 3.8,
-          "distance_pct": -20.0,
-          "distance_display": "-95.0bp",
+          "current_value": 3.85,
+          "distance_pct": -18.95,
+          "distance_display": "-90.0bp",
           "consec_days": 0,
           "days_required": 3,
-          "asof": "2026-12-11",
+          "asof": "2026-12-14",
           "is_fred": true,
           "vol_threshold": {
             "kind": "rate_bp",
-            "sigma20": 8.74,
-            "threshold": 15.13,
+            "sigma20": 8.54,
+            "threshold": 14.8,
             "unit": "bp"
           }
         },
@@ -1315,17 +1315,17 @@
           "triggered": false,
           "near": false,
           "near_reason": "",
-          "current_value": 4.859,
-          "distance_pct": -5.65,
-          "distance_display": "-29.1bp",
+          "current_value": 4.839,
+          "distance_pct": -6.04,
+          "distance_display": "-31.1bp",
           "consec_days": 0,
           "days_required": 5,
-          "asof": "2026-12-14",
+          "asof": "2026-12-15",
           "is_fred": false,
           "vol_threshold": {
             "kind": "rate_bp",
-            "sigma20": 5.51,
-            "threshold": 12.32,
+            "sigma20": 5.49,
+            "threshold": 12.28,
             "unit": "bp"
           }
         },
@@ -1337,17 +1337,17 @@
           "triggered": false,
           "near": false,
           "near_reason": "",
-          "current_value": 3.8,
-          "distance_pct": 11.76,
-          "distance_display": "+40.0bp",
+          "current_value": 3.85,
+          "distance_pct": 13.24,
+          "distance_display": "+45.0bp",
           "consec_days": 0,
           "days_required": 5,
-          "asof": "2026-12-11",
+          "asof": "2026-12-14",
           "is_fred": true,
           "vol_threshold": {
             "kind": "rate_bp",
-            "sigma20": 8.74,
-            "threshold": 19.54,
+            "sigma20": 8.54,
+            "threshold": 19.1,
             "unit": "bp"
           }
         },
@@ -1359,18 +1359,18 @@
           "triggered": false,
           "near": false,
           "near_reason": "",
-          "current_value": 24.61,
-          "distance_pct": 36.72,
-          "distance_display": "+36.72%",
+          "current_value": 25.4,
+          "distance_pct": 41.11,
+          "distance_display": "+41.11%",
           "consec_days": 0,
           "days_required": 5,
-          "asof": "2026-12-14",
+          "asof": "2026-12-15",
           "is_fred": false,
           "vol_threshold": {
             "kind": "price_log",
-            "sigma20": 13.29,
-            "threshold": 0.297197,
-            "threshold_pct": 34.61,
+            "sigma20": 13.09,
+            "threshold": 0.292789,
+            "threshold_pct": 34.02,
             "unit": "%"
           }
         }
@@ -1384,12 +1384,12 @@
           "triggered": false,
           "near": false,
           "near_reason": "",
-          "current_value": 4.72,
-          "distance_pct": -4.65,
-          "distance_display": "-23.0bp",
+          "current_value": 4.67,
+          "distance_pct": -5.66,
+          "distance_display": "-28.0bp",
           "consec_days": 0,
           "days_required": 5,
-          "asof": "2026-12-14",
+          "asof": "2026-12-15",
           "is_fred": false,
           "vol_threshold": {
             "kind": "rate_bp",
@@ -1406,17 +1406,17 @@
           "triggered": false,
           "near": false,
           "near_reason": "",
-          "current_value": 4.859,
-          "distance_pct": -5.65,
-          "distance_display": "-29.1bp",
+          "current_value": 4.839,
+          "distance_pct": -6.04,
+          "distance_display": "-31.1bp",
           "consec_days": 0,
           "days_required": 5,
-          "asof": "2026-12-14",
+          "asof": "2026-12-15",
           "is_fred": false,
           "vol_threshold": {
             "kind": "rate_bp",
-            "sigma20": 5.51,
-            "threshold": 12.32,
+            "sigma20": 5.49,
+            "threshold": 12.28,
             "unit": "bp"
           }
         },
@@ -1428,12 +1428,12 @@
           "triggered": false,
           "near": false,
           "near_reason": "",
-          "current_value": 4.72,
-          "distance_pct": 9.77,
-          "distance_display": "+42.0bp",
+          "current_value": 4.67,
+          "distance_pct": 8.6,
+          "distance_display": "+37.0bp",
           "consec_days": 0,
           "days_required": 5,
-          "asof": "2026-12-14",
+          "asof": "2026-12-15",
           "is_fred": false,
           "vol_threshold": {
             "kind": "rate_bp",
@@ -1450,17 +1450,17 @@
           "triggered": false,
           "near": false,
           "near_reason": "",
-          "current_value": 3.8,
-          "distance_pct": 15.15,
-          "distance_display": "+50.0bp",
+          "current_value": 3.85,
+          "distance_pct": 16.67,
+          "distance_display": "+55.0bp",
           "consec_days": 0,
           "days_required": 5,
-          "asof": "2026-12-11",
+          "asof": "2026-12-14",
           "is_fred": true,
           "vol_threshold": {
             "kind": "rate_bp",
-            "sigma20": 8.74,
-            "threshold": 19.54,
+            "sigma20": 8.54,
+            "threshold": 19.1,
             "unit": "bp"
           }
         },
@@ -1495,17 +1495,17 @@
           "triggered": false,
           "near": false,
           "near_reason": "",
-          "current_value": 4.859,
-          "distance_pct": 7.98,
-          "distance_display": "+35.9bp",
+          "current_value": 4.839,
+          "distance_pct": 7.53,
+          "distance_display": "+33.9bp",
           "consec_days": 0,
           "days_required": 5,
-          "asof": "2026-12-14",
+          "asof": "2026-12-15",
           "is_fred": false,
           "vol_threshold": {
             "kind": "rate_bp",
-            "sigma20": 5.51,
-            "threshold": 12.32,
+            "sigma20": 5.49,
+            "threshold": 12.28,
             "unit": "bp"
           }
         },
@@ -1517,17 +1517,17 @@
           "triggered": false,
           "near": false,
           "near_reason": "",
-          "current_value": 3.8,
-          "distance_pct": -20.0,
-          "distance_display": "-95.0bp",
+          "current_value": 3.85,
+          "distance_pct": -18.95,
+          "distance_display": "-90.0bp",
           "consec_days": 0,
           "days_required": 3,
-          "asof": "2026-12-11",
+          "asof": "2026-12-14",
           "is_fred": true,
           "vol_threshold": {
             "kind": "rate_bp",
-            "sigma20": 8.74,
-            "threshold": 15.13,
+            "sigma20": 8.54,
+            "threshold": 14.8,
             "unit": "bp"
           }
         },
@@ -1539,18 +1539,18 @@
           "triggered": false,
           "near": false,
           "near_reason": "",
-          "current_value": 0.8269,
-          "distance_pct": 3.36,
-          "distance_display": "+3.36%",
+          "current_value": 0.8253,
+          "distance_pct": 3.16,
+          "distance_display": "+3.16%",
           "consec_days": 0,
           "days_required": 5,
-          "asof": "2026-12-14",
+          "asof": "2026-12-15",
           "is_fred": false,
           "vol_threshold": {
             "kind": "price_log",
-            "sigma20": 0.44,
-            "threshold": 0.009858,
-            "threshold_pct": 0.99,
+            "sigma20": 0.43,
+            "threshold": 0.009708,
+            "threshold_pct": 0.98,
             "unit": "%"
           }
         },
@@ -1562,18 +1562,18 @@
           "triggered": false,
           "near": false,
           "near_reason": "",
-          "current_value": 24.61,
-          "distance_pct": -29.69,
-          "distance_display": "-29.69%",
+          "current_value": 25.4,
+          "distance_pct": -27.43,
+          "distance_display": "-27.43%",
           "consec_days": 0,
           "days_required": 2,
-          "asof": "2026-12-14",
+          "asof": "2026-12-15",
           "is_fred": false,
           "vol_threshold": {
             "kind": "price_log",
-            "sigma20": 13.29,
-            "threshold": 0.187964,
-            "threshold_pct": 20.68,
+            "sigma20": 13.09,
+            "threshold": 0.185176,
+            "threshold_pct": 20.34,
             "unit": "%"
           }
         }
@@ -1589,9 +1589,9 @@
           "expires": "2027-03-31",
           "grade": "진행 중",
           "grade_date": null,
-          "current_value": 430.13,
-          "asof": "2026-12-14",
-          "evidence": "진행 중 · 최신 2026-12-14 값 430.13 · 만기 2027-03-31"
+          "current_value": 439.64,
+          "asof": "2026-12-15",
+          "evidence": "진행 중 · 최신 2026-12-15 값 439.64 · 만기 2027-03-31"
         },
         "BASE_M2": {
           "id": "BASE_M2",
@@ -1603,9 +1603,9 @@
           "expires": "2027-03-31",
           "grade": "진행 중",
           "grade_date": null,
-          "current_value": 168.37,
-          "asof": "2026-12-14",
-          "evidence": "진행 중 · 최신 2026-12-14 값 168.37 · 만기 2027-03-31"
+          "current_value": 171.6,
+          "asof": "2026-12-15",
+          "evidence": "진행 중 · 최신 2026-12-15 값 171.6 · 만기 2027-03-31"
         },
         "BASE_M3": {
           "id": "BASE_M3",
@@ -1617,9 +1617,9 @@
           "expires": "2027-03-31",
           "grade": "진행 중",
           "grade_date": null,
-          "current_value": 4.859,
-          "asof": "2026-12-14",
-          "evidence": "진행 중 · 최신 2026-12-14 값 4.859 · 만기 2027-03-31"
+          "current_value": 4.839,
+          "asof": "2026-12-15",
+          "evidence": "진행 중 · 최신 2026-12-15 값 4.839 · 만기 2027-03-31"
         },
         "PIVOT_M2": {
           "id": "PIVOT_M2",
@@ -1631,9 +1631,9 @@
           "expires": "2027-03-31",
           "grade": "진행 중",
           "grade_date": null,
-          "current_value": 0.8269,
-          "asof": "2026-12-14",
-          "evidence": "진행 중 · 최신 2026-12-14 값 0.8269 · 만기 2027-03-31"
+          "current_value": 0.8253,
+          "asof": "2026-12-15",
+          "evidence": "진행 중 · 최신 2026-12-15 값 0.8253 · 만기 2027-03-31"
         },
         "SLOW_M1": {
           "id": "SLOW_M1",
@@ -1659,9 +1659,9 @@
           "expires": "2027-03-31",
           "grade": "진행 중",
           "grade_date": null,
-          "current_value": 4.72,
-          "asof": "2026-12-14",
-          "evidence": "진행 중 · 최신 2026-12-14 값 4.72 · 만기 2027-03-31"
+          "current_value": 4.67,
+          "asof": "2026-12-15",
+          "evidence": "진행 중 · 최신 2026-12-15 값 4.67 · 만기 2027-03-31"
         },
         "STRESS_M1": {
           "id": "STRESS_M1",
@@ -1673,9 +1673,9 @@
           "expires": "2027-03-31",
           "grade": "진행 중",
           "grade_date": null,
-          "current_value": 3.8,
-          "asof": "2026-12-11",
-          "evidence": "진행 중 · 최신 2026-12-11 값 3.8 · 만기 2027-03-31"
+          "current_value": 3.85,
+          "asof": "2026-12-14",
+          "evidence": "진행 중 · 최신 2026-12-14 값 3.85 · 만기 2027-03-31"
         },
         "STRESS_M2": {
           "id": "STRESS_M2",
@@ -1687,9 +1687,9 @@
           "expires": "2027-03-31",
           "grade": "진행 중",
           "grade_date": null,
-          "current_value": 24.61,
-          "asof": "2026-12-14",
-          "evidence": "진행 중 · 최신 2026-12-14 값 24.61 · 만기 2027-03-31"
+          "current_value": 25.4,
+          "asof": "2026-12-15",
+          "evidence": "진행 중 · 최신 2026-12-15 값 25.4 · 만기 2027-03-31"
         }
       },
       "retired": {
@@ -1741,12 +1741,12 @@
       "triggered": false,
       "near": false,
       "near_reason": "",
-      "current_value": 4.72,
-      "distance_pct": 9.77,
-      "distance_display": "+42.0bp",
+      "current_value": 4.67,
+      "distance_pct": 8.6,
+      "distance_display": "+37.0bp",
       "consec_days": 0,
       "days_required": 5,
-      "asof": "2026-12-14",
+      "asof": "2026-12-15",
       "is_fred": false,
       "vol_threshold": {
         "kind": "rate_bp",
@@ -1763,17 +1763,17 @@
       "triggered": false,
       "near": false,
       "near_reason": "",
-      "current_value": 3.8,
-      "distance_pct": -20.0,
-      "distance_display": "-95.0bp",
+      "current_value": 3.85,
+      "distance_pct": -18.95,
+      "distance_display": "-90.0bp",
       "consec_days": 0,
       "days_required": 3,
-      "asof": "2026-12-11",
+      "asof": "2026-12-14",
       "is_fred": true,
       "vol_threshold": {
         "kind": "rate_bp",
-        "sigma20": 8.74,
-        "threshold": 15.13,
+        "sigma20": 8.54,
+        "threshold": 14.8,
         "unit": "bp"
       }
     },
@@ -1808,18 +1808,18 @@
       "triggered": false,
       "near": false,
       "near_reason": "",
-      "current_value": 0.8269,
-      "distance_pct": 4.01,
-      "distance_display": "+4.01%",
+      "current_value": 0.8253,
+      "distance_pct": 3.81,
+      "distance_display": "+3.81%",
       "consec_days": 0,
       "days_required": 5,
-      "asof": "2026-12-14",
+      "asof": "2026-12-15",
       "is_fred": false,
       "vol_threshold": {
         "kind": "price_log",
-        "sigma20": 0.44,
-        "threshold": 0.009858,
-        "threshold_pct": 0.99,
+        "sigma20": 0.43,
+        "threshold": 0.009708,
+        "threshold_pct": 0.98,
         "unit": "%"
       }
     },
@@ -1831,18 +1831,18 @@
       "triggered": false,
       "near": false,
       "near_reason": "",
-      "current_value": 24.61,
-      "distance_pct": -29.69,
-      "distance_display": "-29.69%",
+      "current_value": 25.4,
+      "distance_pct": -27.43,
+      "distance_display": "-27.43%",
       "consec_days": 0,
       "days_required": 2,
-      "asof": "2026-12-14",
+      "asof": "2026-12-15",
       "is_fred": false,
       "vol_threshold": {
         "kind": "price_log",
-        "sigma20": 13.29,
-        "threshold": 0.187964,
-        "threshold_pct": 20.68,
+        "sigma20": 13.09,
+        "threshold": 0.185176,
+        "threshold_pct": 20.34,
         "unit": "%"
       }
     },
@@ -1854,12 +1854,12 @@
       "triggered": false,
       "near": false,
       "near_reason": "",
-      "current_value": 4.72,
-      "distance_pct": -4.07,
-      "distance_display": "-20.0bp",
+      "current_value": 4.67,
+      "distance_pct": -5.08,
+      "distance_display": "-25.0bp",
       "consec_days": 0,
       "days_required": 5,
-      "asof": "2026-12-14",
+      "asof": "2026-12-15",
       "is_fred": false,
       "vol_threshold": {
         "kind": "rate_bp",
@@ -1876,17 +1876,17 @@
       "triggered": false,
       "near": false,
       "near_reason": "",
-      "current_value": 4.859,
-      "distance_pct": -5.65,
-      "distance_display": "-29.1bp",
+      "current_value": 4.839,
+      "distance_pct": -6.04,
+      "distance_display": "-31.1bp",
       "consec_days": 0,
       "days_required": 5,
-      "asof": "2026-12-14",
+      "asof": "2026-12-15",
       "is_fred": false,
       "vol_threshold": {
         "kind": "rate_bp",
-        "sigma20": 5.51,
-        "threshold": 12.32,
+        "sigma20": 5.49,
+        "threshold": 12.28,
         "unit": "bp"
       }
     },
@@ -1900,9 +1900,9 @@
       "expires": "2027-03-31",
       "grade": "진행 중",
       "grade_date": null,
-      "current_value": 430.13,
-      "asof": "2026-12-14",
-      "evidence": "진행 중 · 최신 2026-12-14 값 430.13 · 만기 2027-03-31"
+      "current_value": 439.64,
+      "asof": "2026-12-15",
+      "evidence": "진행 중 · 최신 2026-12-15 값 439.64 · 만기 2027-03-31"
     },
     "BASE_M2": {
       "id": "BASE_M2",
@@ -1914,9 +1914,9 @@
       "expires": "2027-03-31",
       "grade": "진행 중",
       "grade_date": null,
-      "current_value": 168.37,
-      "asof": "2026-12-14",
-      "evidence": "진행 중 · 최신 2026-12-14 값 168.37 · 만기 2027-03-31"
+      "current_value": 171.6,
+      "asof": "2026-12-15",
+      "evidence": "진행 중 · 최신 2026-12-15 값 171.6 · 만기 2027-03-31"
     },
     "BASE_M3": {
       "id": "BASE_M3",
@@ -1928,9 +1928,9 @@
       "expires": "2027-03-31",
       "grade": "진행 중",
       "grade_date": null,
-      "current_value": 4.859,
-      "asof": "2026-12-14",
-      "evidence": "진행 중 · 최신 2026-12-14 값 4.859 · 만기 2027-03-31"
+      "current_value": 4.839,
+      "asof": "2026-12-15",
+      "evidence": "진행 중 · 최신 2026-12-15 값 4.839 · 만기 2027-03-31"
     },
     "PIVOT_K_A1": {
       "id": "PIVOT_K_A1",
@@ -1940,12 +1940,12 @@
       "triggered": false,
       "near": false,
       "near_reason": "",
-      "current_value": 4.72,
-      "distance_pct": -4.07,
-      "distance_display": "-20.0bp",
+      "current_value": 4.67,
+      "distance_pct": -5.08,
+      "distance_display": "-25.0bp",
       "consec_days": 0,
       "days_required": 5,
-      "asof": "2026-12-14",
+      "asof": "2026-12-15",
       "is_fred": false,
       "vol_threshold": {
         "kind": "rate_bp",
@@ -1962,17 +1962,17 @@
       "triggered": false,
       "near": false,
       "near_reason": "",
-      "current_value": 3.8,
-      "distance_pct": -13.64,
-      "distance_display": "-60.0bp",
+      "current_value": 3.85,
+      "distance_pct": -12.5,
+      "distance_display": "-55.0bp",
       "consec_days": 0,
       "days_required": 3,
-      "asof": "2026-12-11",
+      "asof": "2026-12-14",
       "is_fred": true,
       "vol_threshold": {
         "kind": "rate_bp",
-        "sigma20": 8.74,
-        "threshold": 15.13,
+        "sigma20": 8.54,
+        "threshold": 14.8,
         "unit": "bp"
       }
     },
@@ -1984,12 +1984,12 @@
       "triggered": false,
       "near": false,
       "near_reason": "",
-      "current_value": 4.72,
-      "distance_pct": 9.77,
-      "distance_display": "+42.0bp",
+      "current_value": 4.67,
+      "distance_pct": 8.6,
+      "distance_display": "+37.0bp",
       "consec_days": 0,
       "days_required": 5,
-      "asof": "2026-12-14",
+      "asof": "2026-12-15",
       "is_fred": false,
       "vol_threshold": {
         "kind": "rate_bp",
@@ -2006,17 +2006,17 @@
       "triggered": false,
       "near": false,
       "near_reason": "",
-      "current_value": 3.8,
-      "distance_pct": 15.15,
-      "distance_display": "+50.0bp",
+      "current_value": 3.85,
+      "distance_pct": 16.67,
+      "distance_display": "+55.0bp",
       "consec_days": 0,
       "days_required": 5,
-      "asof": "2026-12-11",
+      "asof": "2026-12-14",
       "is_fred": true,
       "vol_threshold": {
         "kind": "rate_bp",
-        "sigma20": 8.74,
-        "threshold": 19.54,
+        "sigma20": 8.54,
+        "threshold": 19.1,
         "unit": "bp"
       }
     },
@@ -2031,8 +2031,8 @@
       "grade": "진행 중",
       "grade_date": null,
       "current_value": -1.73,
-      "asof": "2026-12-14",
-      "evidence": "진행 중 · 최신 2026-12-14 값 -1.73 · 만기 2027-03-31"
+      "asof": "2026-12-15",
+      "evidence": "진행 중 · 최신 2026-12-15 값 -1.73 · 만기 2027-03-31"
     },
     "PIVOT_M2": {
       "id": "PIVOT_M2",
@@ -2044,9 +2044,9 @@
       "expires": "2027-03-31",
       "grade": "진행 중",
       "grade_date": null,
-      "current_value": 0.8269,
-      "asof": "2026-12-14",
-      "evidence": "진행 중 · 최신 2026-12-14 값 0.8269 · 만기 2027-03-31"
+      "current_value": 0.8253,
+      "asof": "2026-12-15",
+      "evidence": "진행 중 · 최신 2026-12-15 값 0.8253 · 만기 2027-03-31"
     },
     "SLOW_K_P1": {
       "id": "SLOW_K_P1",
@@ -2061,12 +2061,12 @@
       "distance_display": "-18.43%p",
       "consec_days": 0,
       "days_required": 3,
-      "asof": "2026-12-14",
+      "asof": "2026-12-15",
       "is_fred": false,
       "vol_threshold": {
         "kind": "basket",
-        "sigma20": 3.973,
-        "threshold": 6.882,
+        "sigma20": 3.914,
+        "threshold": 6.779,
         "unit": "%p"
       }
     },
@@ -2078,17 +2078,17 @@
       "triggered": false,
       "near": false,
       "near_reason": "",
-      "current_value": 3.8,
-      "distance_pct": -20.0,
-      "distance_display": "-95.0bp",
+      "current_value": 3.85,
+      "distance_pct": -18.95,
+      "distance_display": "-90.0bp",
       "consec_days": 0,
       "days_required": 3,
-      "asof": "2026-12-11",
+      "asof": "2026-12-14",
       "is_fred": true,
       "vol_threshold": {
         "kind": "rate_bp",
-        "sigma20": 8.74,
-        "threshold": 15.13,
+        "sigma20": 8.54,
+        "threshold": 14.8,
         "unit": "bp"
       }
     },
@@ -2100,17 +2100,17 @@
       "triggered": false,
       "near": false,
       "near_reason": "",
-      "current_value": 4.859,
-      "distance_pct": -5.65,
-      "distance_display": "-29.1bp",
+      "current_value": 4.839,
+      "distance_pct": -6.04,
+      "distance_display": "-31.1bp",
       "consec_days": 0,
       "days_required": 5,
-      "asof": "2026-12-14",
+      "asof": "2026-12-15",
       "is_fred": false,
       "vol_threshold": {
         "kind": "rate_bp",
-        "sigma20": 5.51,
-        "threshold": 12.32,
+        "sigma20": 5.49,
+        "threshold": 12.28,
         "unit": "bp"
       }
     },
@@ -2145,17 +2145,17 @@
       "triggered": false,
       "near": false,
       "near_reason": "",
-      "current_value": 4.859,
-      "distance_pct": 7.98,
-      "distance_display": "+35.9bp",
+      "current_value": 4.839,
+      "distance_pct": 7.53,
+      "distance_display": "+33.9bp",
       "consec_days": 0,
       "days_required": 5,
-      "asof": "2026-12-14",
+      "asof": "2026-12-15",
       "is_fred": false,
       "vol_threshold": {
         "kind": "rate_bp",
-        "sigma20": 5.51,
-        "threshold": 12.32,
+        "sigma20": 5.49,
+        "threshold": 12.28,
         "unit": "bp"
       }
     },
@@ -2183,9 +2183,9 @@
       "expires": "2027-03-31",
       "grade": "진행 중",
       "grade_date": null,
-      "current_value": 4.72,
-      "asof": "2026-12-14",
-      "evidence": "진행 중 · 최신 2026-12-14 값 4.72 · 만기 2027-03-31"
+      "current_value": 4.67,
+      "asof": "2026-12-15",
+      "evidence": "진행 중 · 최신 2026-12-15 값 4.67 · 만기 2027-03-31"
     },
     "STRESS_K_A1": {
       "id": "STRESS_K_A1",
@@ -2195,17 +2195,17 @@
       "triggered": false,
       "near": false,
       "near_reason": "",
-      "current_value": 3.8,
-      "distance_pct": 11.76,
-      "distance_display": "+40.0bp",
+      "current_value": 3.85,
+      "distance_pct": 13.24,
+      "distance_display": "+45.0bp",
       "consec_days": 0,
       "days_required": 5,
-      "asof": "2026-12-11",
+      "asof": "2026-12-14",
       "is_fred": true,
       "vol_threshold": {
         "kind": "rate_bp",
-        "sigma20": 8.74,
-        "threshold": 19.54,
+        "sigma20": 8.54,
+        "threshold": 19.1,
         "unit": "bp"
       }
     },
@@ -2217,18 +2217,18 @@
       "triggered": false,
       "near": false,
       "near_reason": "",
-      "current_value": 24.61,
-      "distance_pct": 36.72,
-      "distance_display": "+36.72%",
+      "current_value": 25.4,
+      "distance_pct": 41.11,
+      "distance_display": "+41.11%",
       "consec_days": 0,
       "days_required": 5,
-      "asof": "2026-12-14",
+      "asof": "2026-12-15",
       "is_fred": false,
       "vol_threshold": {
         "kind": "price_log",
-        "sigma20": 13.29,
-        "threshold": 0.297197,
-        "threshold_pct": 34.61,
+        "sigma20": 13.09,
+        "threshold": 0.292789,
+        "threshold_pct": 34.02,
         "unit": "%"
       }
     },
@@ -2240,17 +2240,17 @@
       "triggered": false,
       "near": false,
       "near_reason": "",
-      "current_value": 3.8,
-      "distance_pct": -20.0,
-      "distance_display": "-95.0bp",
+      "current_value": 3.85,
+      "distance_pct": -18.95,
+      "distance_display": "-90.0bp",
       "consec_days": 0,
       "days_required": 3,
-      "asof": "2026-12-11",
+      "asof": "2026-12-14",
       "is_fred": true,
       "vol_threshold": {
         "kind": "rate_bp",
-        "sigma20": 8.74,
-        "threshold": 15.13,
+        "sigma20": 8.54,
+        "threshold": 14.8,
         "unit": "bp"
       }
     },
@@ -2262,18 +2262,18 @@
       "triggered": false,
       "near": false,
       "near_reason": "",
-      "current_value": 0.8269,
-      "distance_pct": 4.01,
-      "distance_display": "+4.01%",
+      "current_value": 0.8253,
+      "distance_pct": 3.81,
+      "distance_display": "+3.81%",
       "consec_days": 0,
       "days_required": 5,
-      "asof": "2026-12-14",
+      "asof": "2026-12-15",
       "is_fred": false,
       "vol_threshold": {
         "kind": "price_log",
-        "sigma20": 0.44,
-        "threshold": 0.009858,
-        "threshold_pct": 0.99,
+        "sigma20": 0.43,
+        "threshold": 0.009708,
+        "threshold_pct": 0.98,
         "unit": "%"
       }
     },
@@ -2285,18 +2285,18 @@
       "triggered": false,
       "near": false,
       "near_reason": "",
-      "current_value": 24.61,
-      "distance_pct": -29.69,
-      "distance_display": "-29.69%",
+      "current_value": 25.4,
+      "distance_pct": -27.43,
+      "distance_display": "-27.43%",
       "consec_days": 0,
       "days_required": 2,
-      "asof": "2026-12-14",
+      "asof": "2026-12-15",
       "is_fred": false,
       "vol_threshold": {
         "kind": "price_log",
-        "sigma20": 13.29,
-        "threshold": 0.187964,
-        "threshold_pct": 20.68,
+        "sigma20": 13.09,
+        "threshold": 0.185176,
+        "threshold_pct": 20.34,
         "unit": "%"
       }
     },
@@ -2310,9 +2310,9 @@
       "expires": "2027-03-31",
       "grade": "진행 중",
       "grade_date": null,
-      "current_value": 3.8,
-      "asof": "2026-12-11",
-      "evidence": "진행 중 · 최신 2026-12-11 값 3.8 · 만기 2027-03-31"
+      "current_value": 3.85,
+      "asof": "2026-12-14",
+      "evidence": "진행 중 · 최신 2026-12-14 값 3.85 · 만기 2027-03-31"
     },
     "STRESS_M2": {
       "id": "STRESS_M2",
@@ -2324,16 +2324,16 @@
       "expires": "2027-03-31",
       "grade": "진행 중",
       "grade_date": null,
-      "current_value": 24.61,
-      "asof": "2026-12-14",
-      "evidence": "진행 중 · 최신 2026-12-14 값 24.61 · 만기 2027-03-31"
+      "current_value": 25.4,
+      "asof": "2026-12-15",
+      "evidence": "진행 중 · 최신 2026-12-15 값 25.4 · 만기 2027-03-31"
     }
   },
   "daily_score_line": {
-    "asof": "2026-12-14",
-    "verdict": "반박",
-    "line": "오늘 시장은 분기 베팅을 반박해요 · PANW·FTNT·ABNB 중앙값이 SPY보다 -1.09%p 뒤처졌어요.",
+    "asof": "2026-12-15",
+    "verdict": "지지",
+    "line": "오늘 시장은 분기 베팅을 지지해요 · PANW·FTNT·ABNB 중앙값이 SPY보다 +3.18%p 앞섰어요.",
     "metric_label": "1일 SPY 대비 중앙값",
-    "metric_value": -1.09
+    "metric_value": 3.18
   }
 }

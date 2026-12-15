@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-14",
+ "updated": "2026-12-15",
  "config": {
   "top_mult_n": 10,
   "top_move_n": 10,
@@ -100,14 +100,21 @@
      "vt20_base_m": 32.97,
      "bars_source": "yahoo 1y",
      "follow": {
-      "ex_spy": {},
-      "next_day": null,
-      "low_break_date": null,
+      "ex_spy": {
+       "1": -4.09
+      },
+      "next_day": {
+       "open_ret": -1.05,
+       "close_ret": -5.37,
+       "win": false,
+       "win_amt": null
+      },
+      "low_break_date": "2026-12-15",
       "vt_fade_date": null,
       "first_pullback": {
-       "depth_pct": 0.0,
-       "days": 0,
-       "vt_mult": null,
+       "depth_pct": -5.37,
+       "days": 1,
+       "vt_mult": 26.09,
        "ended": false,
        "peak": 31.5
       },
@@ -121,6 +128,13 @@
        334790001,
        30.15,
        697.43
+      ],
+      [
+       "2026-12-15",
+       29.81,
+       860086377,
+       31.17,
+       688.57
       ]
      ],
      "done": false,
@@ -163,14 +177,21 @@
      "vt20_base_m": 114.6,
      "bars_source": "yahoo 1y",
      "follow": {
-      "ex_spy": {},
-      "next_day": null,
+      "ex_spy": {
+       "1": -2.46
+      },
+      "next_day": {
+       "open_ret": 0.55,
+       "close_ret": -3.73,
+       "win": true,
+       "win_amt": 0.55
+      },
       "low_break_date": null,
       "vt_fade_date": null,
       "first_pullback": {
-       "depth_pct": 0.0,
-       "days": 0,
-       "vt_mult": null,
+       "depth_pct": -3.73,
+       "days": 1,
+       "vt_mult": 1.67,
        "ended": false,
        "peak": 109.37
       },
@@ -184,6 +205,13 @@
        650988067,
        104.06,
        697.43
+      ],
+      [
+       "2026-12-15",
+       105.29,
+       191270130,
+       109.97,
+       688.57
       ]
      ],
      "done": false,
@@ -225,14 +253,21 @@
      "vt20_base_m": 146.29,
      "bars_source": "yahoo 1y",
      "follow": {
-      "ex_spy": {},
-      "next_day": null,
+      "ex_spy": {
+       "1": 0.31
+      },
+      "next_day": {
+       "open_ret": 0.05,
+       "close_ret": -0.96,
+       "win": true,
+       "win_amt": 0.05
+      },
       "low_break_date": null,
       "vt_fade_date": null,
       "first_pullback": {
-       "depth_pct": 0.0,
-       "days": 0,
-       "vt_mult": null,
+       "depth_pct": -0.96,
+       "days": 1,
+       "vt_mult": 2.09,
        "ended": false,
        "peak": 94.12
       },
@@ -246,6 +281,13 @@
        535474187,
        90.5,
        697.43
+      ],
+      [
+       "2026-12-15",
+       93.22,
+       305979735,
+       94.17,
+       688.57
       ]
      ],
      "done": false,
@@ -288,14 +330,21 @@
      "vt20_base_m": 738.38,
      "bars_source": "yahoo 1y",
      "follow": {
-      "ex_spy": {},
-      "next_day": null,
+      "ex_spy": {
+       "1": -1.23
+      },
+      "next_day": {
+       "open_ret": -1.2,
+       "close_ret": -2.5,
+       "win": false,
+       "win_amt": null
+      },
       "low_break_date": null,
       "vt_fade_date": null,
       "first_pullback": {
-       "depth_pct": 0.0,
-       "days": 0,
-       "vt_mult": null,
+       "depth_pct": -2.5,
+       "days": 1,
+       "vt_mult": 1.74,
        "ended": false,
        "peak": 54.87
       },
@@ -309,6 +358,13 @@
        2603106326,
        55.44,
        697.43
+      ],
+      [
+       "2026-12-15",
+       53.5,
+       1287181484,
+       54.21,
+       688.57
       ]
      ],
      "done": false,
@@ -350,14 +406,21 @@
      "vt20_base_m": 300.25,
      "bars_source": "yahoo 1y",
      "follow": {
-      "ex_spy": {},
-      "next_day": null,
-      "low_break_date": null,
+      "ex_spy": {
+       "1": -2.51
+      },
+      "next_day": {
+       "open_ret": -1.88,
+       "close_ret": -3.78,
+       "win": false,
+       "win_amt": null
+      },
+      "low_break_date": "2026-12-15",
       "vt_fade_date": null,
       "first_pullback": {
-       "depth_pct": 0.0,
-       "days": 0,
-       "vt_mult": null,
+       "depth_pct": -3.78,
+       "days": 1,
+       "vt_mult": 0.99,
        "ended": false,
        "peak": 44.13
       },
@@ -371,6 +434,13 @@
        815189130,
        44.43,
        697.43
+      ],
+      [
+       "2026-12-15",
+       42.46,
+       297866199,
+       43.3,
+       688.57
       ]
      ],
      "done": false,
@@ -412,14 +482,21 @@
      "vt20_base_m": 352.5,
      "bars_source": "yahoo 1y",
      "follow": {
-      "ex_spy": {},
-      "next_day": null,
-      "low_break_date": null,
+      "ex_spy": {
+       "1": -0.29
+      },
+      "next_day": {
+       "open_ret": 0.94,
+       "close_ret": -1.56,
+       "win": true,
+       "win_amt": 0.94
+      },
+      "low_break_date": "2026-12-15",
       "vt_fade_date": null,
       "first_pullback": {
-       "depth_pct": 0.0,
-       "days": 0,
-       "vt_mult": null,
+       "depth_pct": -1.56,
+       "days": 1,
+       "vt_mult": 1.51,
        "ended": false,
        "peak": 12.83
       },
@@ -433,6 +510,13 @@
        776580693,
        12.93,
        697.43
+      ],
+      [
+       "2026-12-15",
+       12.63,
+       530676099,
+       12.95,
+       688.57
       ]
      ],
      "done": false,
@@ -474,14 +558,21 @@
      "vt20_base_m": 526.59,
      "bars_source": "yahoo 1y",
      "follow": {
-      "ex_spy": {},
-      "next_day": null,
+      "ex_spy": {
+       "1": -0.3
+      },
+      "next_day": {
+       "open_ret": 1.25,
+       "close_ret": -1.57,
+       "win": true,
+       "win_amt": 1.25
+      },
       "low_break_date": null,
       "vt_fade_date": null,
       "first_pullback": {
-       "depth_pct": 0.0,
-       "days": 0,
-       "vt_mult": null,
+       "depth_pct": -1.57,
+       "days": 1,
+       "vt_mult": 1.22,
        "ended": false,
        "peak": 37.69
       },
@@ -495,6 +586,13 @@
        1470515867,
        38.83,
        697.43
+      ],
+      [
+       "2026-12-15",
+       37.1,
+       642907829,
+       38.16,
+       688.57
       ]
      ],
      "done": false,
@@ -536,14 +634,21 @@
      "vt20_base_m": 1098.8,
      "bars_source": "yahoo 1y",
      "follow": {
-      "ex_spy": {},
-      "next_day": null,
+      "ex_spy": {
+       "1": 0.61
+      },
+      "next_day": {
+       "open_ret": 0.15,
+       "close_ret": -0.66,
+       "win": true,
+       "win_amt": 0.15
+      },
       "low_break_date": null,
       "vt_fade_date": null,
       "first_pullback": {
-       "depth_pct": 0.0,
-       "days": 0,
-       "vt_mult": null,
+       "depth_pct": -0.66,
+       "days": 1,
+       "vt_mult": 1.39,
        "ended": false,
        "peak": 151.17
       },
@@ -557,6 +662,13 @@
        2750534673,
        153.81,
        697.43
+      ],
+      [
+       "2026-12-15",
+       150.17,
+       1524360202,
+       151.4,
+       688.57
       ]
      ],
      "done": false,
@@ -598,8 +710,15 @@
      "vt20_base_m": 483.93,
      "bars_source": "yahoo 1y",
      "follow": {
-      "ex_spy": {},
-      "next_day": null,
+      "ex_spy": {
+       "1": 3.53
+      },
+      "next_day": {
+       "open_ret": 2.41,
+       "close_ret": 2.26,
+       "win": true,
+       "win_amt": 2.41
+      },
       "low_break_date": null,
       "vt_fade_date": null,
       "first_pullback": {
@@ -607,10 +726,10 @@
        "days": 0,
        "vt_mult": null,
        "ended": false,
-       "peak": 153.72
+       "peak": 157.19
       },
-      "blindspot_first_seen": null,
-      "flow_first": null
+      "blindspot_first_seen": "2026-12-15",
+      "flow_first": true
      },
      "trail": [
       [
@@ -619,6 +738,13 @@
        1474629504,
        150.425,
        697.43
+      ],
+      [
+       "2026-12-15",
+       157.19,
+       731074814,
+       157.43,
+       688.57
       ]
      ],
      "done": false,
@@ -661,8 +787,15 @@
      "vt20_base_m": 98.24,
      "bars_source": "yahoo 1y",
      "follow": {
-      "ex_spy": {},
-      "next_day": null,
+      "ex_spy": {
+       "1": 1.53
+      },
+      "next_day": {
+       "open_ret": -0.13,
+       "close_ret": 0.26,
+       "win": true,
+       "win_amt": 0.26
+      },
       "low_break_date": null,
       "vt_fade_date": null,
       "first_pullback": {
@@ -670,7 +803,7 @@
        "days": 0,
        "vt_mult": null,
        "ended": false,
-       "peak": 7.74
+       "peak": 7.76
       },
       "blindspot_first_seen": null,
       "flow_first": null
@@ -682,6 +815,13 @@
        296415622,
        7.33,
        697.43
+      ],
+      [
+       "2026-12-15",
+       7.76,
+       182035236,
+       7.73,
+       688.57
       ]
      ],
      "done": false,
@@ -723,14 +863,21 @@
      "vt20_base_m": 1121.33,
      "bars_source": "yahoo 1y",
      "follow": {
-      "ex_spy": {},
-      "next_day": null,
-      "low_break_date": null,
+      "ex_spy": {
+       "1": 0.1
+      },
+      "next_day": {
+       "open_ret": -0.05,
+       "close_ret": -1.18,
+       "win": false,
+       "win_amt": null
+      },
+      "low_break_date": "2026-12-15",
       "vt_fade_date": null,
       "first_pullback": {
-       "depth_pct": 0.0,
-       "days": 0,
-       "vt_mult": null,
+       "depth_pct": -1.18,
+       "days": 1,
+       "vt_mult": 0.72,
        "ended": false,
        "peak": 210.15
       },
@@ -744,6 +891,13 @@
        1060519243,
        230.42,
        697.43
+      ],
+      [
+       "2026-12-15",
+       207.68,
+       807737716,
+       210.05,
+       688.57
       ]
      ],
      "done": false,
@@ -785,8 +939,15 @@
      "vt20_base_m": 95.13,
      "bars_source": "yahoo 1y",
      "follow": {
-      "ex_spy": {},
-      "next_day": null,
+      "ex_spy": {
+       "1": 3.95
+      },
+      "next_day": {
+       "open_ret": 1.27,
+       "close_ret": 2.68,
+       "win": true,
+       "win_amt": 2.68
+      },
       "low_break_date": null,
       "vt_fade_date": null,
       "first_pullback": {
@@ -794,7 +955,7 @@
        "days": 0,
        "vt_mult": null,
        "ended": false,
-       "peak": 65.99
+       "peak": 67.76
       },
       "blindspot_first_seen": null,
       "flow_first": null
@@ -806,6 +967,13 @@
        157913212,
        62.36,
        697.43
+      ],
+      [
+       "2026-12-15",
+       67.76,
+       88566250,
+       66.83,
+       688.57
       ]
      ],
      "done": false,
@@ -847,14 +1015,21 @@
      "vt20_base_m": 167.57,
      "bars_source": "yahoo 1y",
      "follow": {
-      "ex_spy": {},
-      "next_day": null,
-      "low_break_date": null,
+      "ex_spy": {
+       "1": -0.36
+      },
+      "next_day": {
+       "open_ret": 1.3,
+       "close_ret": -1.63,
+       "win": true,
+       "win_amt": 1.3
+      },
+      "low_break_date": "2026-12-15",
       "vt_fade_date": null,
       "first_pullback": {
-       "depth_pct": 0.0,
-       "days": 0,
-       "vt_mult": null,
+       "depth_pct": -1.63,
+       "days": 1,
+       "vt_mult": 1.21,
        "ended": false,
        "peak": 3.07
       },
@@ -868,6 +1043,13 @@
        238582938,
        3.38,
        697.43
+      ],
+      [
+       "2026-12-15",
+       3.02,
+       203307303,
+       3.11,
+       688.57
       ]
      ],
      "done": false,
@@ -909,14 +1091,21 @@
      "vt20_base_m": 76.55,
      "bars_source": "yahoo 1y",
      "follow": {
-      "ex_spy": {},
-      "next_day": null,
-      "low_break_date": null,
+      "ex_spy": {
+       "1": -1.81
+      },
+      "next_day": {
+       "open_ret": 0.44,
+       "close_ret": -3.08,
+       "win": true,
+       "win_amt": 0.44
+      },
+      "low_break_date": "2026-12-15",
       "vt_fade_date": null,
       "first_pullback": {
-       "depth_pct": 0.0,
-       "days": 0,
-       "vt_mult": null,
+       "depth_pct": -3.08,
+       "days": 1,
+       "vt_mult": 1.44,
        "ended": false,
        "peak": 36.74
       },
@@ -930,6 +1119,13 @@
        180909340,
        36.08,
        697.43
+      ],
+      [
+       "2026-12-15",
+       35.61,
+       109861337,
+       36.9,
+       688.57
       ]
      ],
      "done": false,
@@ -971,14 +1167,21 @@
      "vt20_base_m": 137.71,
      "bars_source": "yahoo 1y",
      "follow": {
-      "ex_spy": {},
-      "next_day": null,
-      "low_break_date": null,
+      "ex_spy": {
+       "1": 0.79
+      },
+      "next_day": {
+       "open_ret": -0.29,
+       "close_ret": -0.48,
+       "win": false,
+       "win_amt": null
+      },
+      "low_break_date": "2026-12-15",
       "vt_fade_date": null,
       "first_pullback": {
-       "depth_pct": 0.0,
-       "days": 0,
-       "vt_mult": null,
+       "depth_pct": -0.48,
+       "days": 1,
+       "vt_mult": 0.84,
        "ended": false,
        "peak": 41.56
       },
@@ -992,6 +1195,13 @@
        162050129,
        43.62,
        697.43
+      ],
+      [
+       "2026-12-15",
+       41.36,
+       115524974,
+       41.44,
+       688.57
       ]
      ],
      "done": false,
@@ -1033,8 +1243,15 @@
      "vt20_base_m": 1009.66,
      "bars_source": "yahoo 1y",
      "follow": {
-      "ex_spy": {},
-      "next_day": null,
+      "ex_spy": {
+       "1": 7.54
+      },
+      "next_day": {
+       "open_ret": 1.34,
+       "close_ret": 6.27,
+       "win": true,
+       "win_amt": 6.27
+      },
       "low_break_date": null,
       "vt_fade_date": null,
       "first_pullback": {
@@ -1042,7 +1259,7 @@
        "days": 0,
        "vt_mult": null,
        "ended": false,
-       "peak": 176.0
+       "peak": 187.03
       },
       "blindspot_first_seen": null,
       "flow_first": null
@@ -1054,6 +1271,13 @@
        1068635392,
        165.35,
        697.43
+      ],
+      [
+       "2026-12-15",
+       187.03,
+       1276789285,
+       178.35,
+       688.57
       ]
      ],
      "done": false,
@@ -1069,6 +1293,1228 @@
        "pricing"
       ]
      }
+    }
+   ]
+  },
+  {
+   "market_date": "2026-12-15",
+   "recorded_at": "2026-12-16T08:47:43",
+   "scanner_stale": false,
+   "population": 1046,
+   "excluded_fixed": [
+    "ABNB",
+    "AMD",
+    "APP",
+    "AVGO",
+    "CRWD",
+    "CRWV",
+    "EME",
+    "ETN",
+    "FTNT",
+    "GEV",
+    "MPWR",
+    "MU",
+    "NVDA",
+    "OKTA",
+    "ORCL",
+    "PANW",
+    "PLTR",
+    "PWR",
+    "TXN",
+    "U"
+   ],
+   "spy_close": 688.57,
+   "spy_change_pct": -1.27,
+   "credit_leg": "wobble",
+   "picks": [
+    {
+     "id": "2026-12-15:RYTM",
+     "market_date": "2026-12-15",
+     "ticker": "RYTM",
+     "name": "Rhythm Pharmaceuticals, Inc.",
+     "sector": "Health Technology",
+     "industry": "Pharmaceuticals: Major",
+     "mcap_bn": 8.8,
+     "change_pct": -0.13,
+     "value_traded_m": 2828.1,
+     "mult": 8.74,
+     "mult_basis": "scanner: Value.Traded ÷ (30일 평균 거래량 × 종가) — 20일 평균을 원자료로 못 구해 스캐너 칸으로 고름",
+     "mult20": 18.8,
+     "mult20_basis": "yahoo 일봉: 그날 거래대금 ÷ 직전 20거래일 평균 거래대금(종가×거래량)",
+     "close": 127.58,
+     "open": 127.31,
+     "high": 127.75,
+     "low": 127.05,
+     "close_pos": 0.757,
+     "pctile_change_1y": 45.4,
+     "pctile_vt_1y": 100.0,
+     "pctile_obs": 249,
+     "spy_change_pct": -1.27,
+     "credit_leg": "wobble",
+     "rank_avg_vt": 347,
+     "rank_of": 1046,
+     "rank_basis": "유동성 모집단 안 30일 평균 거래량×종가 순위(스캐너 칸 · 정규장 20일 평균 대신)",
+     "picked_by": [
+      "mult"
+     ],
+     "next_er_date": "2027-03-03",
+     "er_source": "scanner earnings_release_next_date",
+     "vt20_base_m": 150.2,
+     "bars_source": "yahoo 1y",
+     "follow": {
+      "ex_spy": {},
+      "next_day": null,
+      "low_break_date": null,
+      "vt_fade_date": null,
+      "first_pullback": {
+       "depth_pct": 0.0,
+       "days": 0,
+       "vt_mult": null,
+       "ended": false,
+       "peak": 127.58
+      },
+      "blindspot_first_seen": null,
+      "flow_first": null
+     },
+     "trail": [
+      [
+       "2026-12-15",
+       127.58,
+       2823741153,
+       127.31,
+       688.57
+      ]
+     ],
+     "done": false,
+     "material": null,
+     "split": null
+    },
+    {
+     "id": "2026-12-15:IRDM",
+     "market_date": "2026-12-15",
+     "ticker": "IRDM",
+     "name": "Iridium Communications Inc",
+     "sector": "Communications",
+     "industry": "Specialty Telecommunications",
+     "mcap_bn": 5.1,
+     "change_pct": 4.45,
+     "value_traded_m": 220.1,
+     "mult": 5.14,
+     "mult_basis": "scanner: Value.Traded ÷ (30일 평균 거래량 × 종가) — 20일 평균을 원자료로 못 구해 스캐너 칸으로 고름",
+     "mult20": 6.52,
+     "mult20_basis": "yahoo 일봉: 그날 거래대금 ÷ 직전 20거래일 평균 거래대금(종가×거래량)",
+     "close": 48.09,
+     "open": 45.94,
+     "high": 48.35,
+     "low": 45.815,
+     "close_pos": 0.897,
+     "pctile_change_1y": 93.2,
+     "pctile_vt_1y": 98.0,
+     "pctile_obs": 249,
+     "spy_change_pct": -1.27,
+     "credit_leg": "wobble",
+     "rank_avg_vt": 1041,
+     "rank_of": 1046,
+     "rank_basis": "유동성 모집단 안 30일 평균 거래량×종가 순위(스캐너 칸 · 정규장 20일 평균 대신)",
+     "picked_by": [
+      "mult"
+     ],
+     "next_er_date": "2027-02-18",
+     "er_source": "scanner earnings_release_next_date",
+     "vt20_base_m": 32.47,
+     "bars_source": "yahoo 1y",
+     "follow": {
+      "ex_spy": {},
+      "next_day": null,
+      "low_break_date": null,
+      "vt_fade_date": null,
+      "first_pullback": {
+       "depth_pct": 0.0,
+       "days": 0,
+       "vt_mult": null,
+       "ended": false,
+       "peak": 48.09
+      },
+      "blindspot_first_seen": null,
+      "flow_first": null
+     },
+     "trail": [
+      [
+       "2026-12-15",
+       48.09,
+       211842798,
+       45.94,
+       688.57
+      ]
+     ],
+     "done": false,
+     "material": null,
+     "split": null
+    },
+    {
+     "id": "2026-12-15:KOD",
+     "market_date": "2026-12-15",
+     "ticker": "KOD",
+     "name": "Kodiak Sciences Inc",
+     "sector": "Health Technology",
+     "industry": "Biotechnology",
+     "mcap_bn": 8.0,
+     "change_pct": 3.4,
+     "value_traded_m": 439.6,
+     "mult": 4.0,
+     "mult_basis": "scanner: Value.Traded ÷ (30일 평균 거래량 × 종가) — 20일 평균을 원자료로 못 구해 스캐너 칸으로 고름",
+     "mult20": 5.13,
+     "mult20_basis": "yahoo 일봉: 그날 거래대금 ÷ 직전 20거래일 평균 거래대금(종가×거래량)",
+     "close": 123.09,
+     "open": 129.5,
+     "high": 135.0,
+     "low": 118.16,
+     "close_pos": 0.293,
+     "pctile_change_1y": 77.5,
+     "pctile_vt_1y": 98.4,
+     "pctile_obs": 249,
+     "spy_change_pct": -1.27,
+     "credit_leg": "wobble",
+     "rank_avg_vt": 801,
+     "rank_of": 1046,
+     "rank_basis": "유동성 모집단 안 30일 평균 거래량×종가 순위(스캐너 칸 · 정규장 20일 평균 대신)",
+     "picked_by": [
+      "mult"
+     ],
+     "next_er_date": "2027-04-01",
+     "er_source": "scanner earnings_release_next_date",
+     "vt20_base_m": 85.48,
+     "bars_source": "yahoo 1y",
+     "follow": {
+      "ex_spy": {},
+      "next_day": null,
+      "low_break_date": null,
+      "vt_fade_date": null,
+      "first_pullback": {
+       "depth_pct": 0.0,
+       "days": 0,
+       "vt_mult": null,
+       "ended": false,
+       "peak": 123.09
+      },
+      "blindspot_first_seen": null,
+      "flow_first": null
+     },
+     "trail": [
+      [
+       "2026-12-15",
+       123.09,
+       438229572,
+       129.5,
+       688.57
+      ]
+     ],
+     "done": false,
+     "material": null,
+     "split": null
+    },
+    {
+     "id": "2026-12-15:RLAY",
+     "market_date": "2026-12-15",
+     "ticker": "RLAY",
+     "name": "Relay Therapeutics, Inc.",
+     "sector": "Health Technology",
+     "industry": "Biotechnology",
+     "mcap_bn": 5.0,
+     "change_pct": 16.5,
+     "value_traded_m": 302.3,
+     "mult": 3.87,
+     "mult_basis": "scanner: Value.Traded ÷ (30일 평균 거래량 × 종가) — 20일 평균을 원자료로 못 구해 스캐너 칸으로 고름",
+     "mult20": 5.26,
+     "mult20_basis": "yahoo 일봉: 그날 거래대금 ÷ 직전 20거래일 평균 거래대금(종가×거래량)",
+     "close": 22.81,
+     "open": 21.5,
+     "high": 23.12,
+     "low": 21.43,
+     "close_pos": 0.817,
+     "pctile_change_1y": 100.0,
+     "pctile_vt_1y": 100.0,
+     "pctile_obs": 249,
+     "spy_change_pct": -1.27,
+     "credit_leg": "wobble",
+     "rank_avg_vt": 938,
+     "rank_of": 1046,
+     "rank_basis": "유동성 모집단 안 30일 평균 거래량×종가 순위(스캐너 칸 · 정규장 20일 평균 대신)",
+     "picked_by": [
+      "mult",
+      "move"
+     ],
+     "next_er_date": "2027-02-25",
+     "er_source": "scanner earnings_release_next_date",
+     "vt20_base_m": 57.45,
+     "bars_source": "yahoo 1y",
+     "follow": {
+      "ex_spy": {},
+      "next_day": null,
+      "low_break_date": null,
+      "vt_fade_date": null,
+      "first_pullback": {
+       "depth_pct": 0.0,
+       "days": 0,
+       "vt_mult": null,
+       "ended": false,
+       "peak": 22.81
+      },
+      "blindspot_first_seen": null,
+      "flow_first": null
+     },
+     "trail": [
+      [
+       "2026-12-15",
+       22.81,
+       302324744,
+       21.5,
+       688.57
+      ]
+     ],
+     "done": false,
+     "material": null,
+     "split": null
+    },
+    {
+     "id": "2026-12-15:AXS",
+     "market_date": "2026-12-15",
+     "ticker": "AXS",
+     "name": "Axis Capital Holdings Limited",
+     "sector": "Finance",
+     "industry": "Multi-Line Insurance",
+     "mcap_bn": 7.0,
+     "change_pct": 1.22,
+     "value_traded_m": 242.0,
+     "mult": 3.48,
+     "mult_basis": "scanner: Value.Traded ÷ (30일 평균 거래량 × 종가) — 20일 평균을 원자료로 못 구해 스캐너 칸으로 고름",
+     "mult20": 3.47,
+     "mult20_basis": "yahoo 일봉: 그날 거래대금 ÷ 직전 20거래일 평균 거래대금(종가×거래량)",
+     "close": 97.54,
+     "open": 96.07,
+     "high": 98.28,
+     "low": 95.63,
+     "close_pos": 0.721,
+     "pctile_change_1y": 83.5,
+     "pctile_vt_1y": 99.6,
+     "pctile_obs": 249,
+     "spy_change_pct": -1.27,
+     "credit_leg": "wobble",
+     "rank_avg_vt": 977,
+     "rank_of": 1046,
+     "rank_basis": "유동성 모집단 안 30일 평균 거래량×종가 순위(스캐너 칸 · 정규장 20일 평균 대신)",
+     "picked_by": [
+      "mult"
+     ],
+     "next_er_date": "2027-01-27",
+     "er_source": "scanner earnings_release_next_date",
+     "vt20_base_m": 66.88,
+     "bars_source": "yahoo 1y",
+     "follow": {
+      "ex_spy": {},
+      "next_day": null,
+      "low_break_date": null,
+      "vt_fade_date": null,
+      "first_pullback": {
+       "depth_pct": 0.0,
+       "days": 0,
+       "vt_mult": null,
+       "ended": false,
+       "peak": 97.54
+      },
+      "blindspot_first_seen": null,
+      "flow_first": null
+     },
+     "trail": [
+      [
+       "2026-12-15",
+       97.54,
+       231912665,
+       96.07,
+       688.57
+      ]
+     ],
+     "done": false,
+     "material": null,
+     "split": null
+    },
+    {
+     "id": "2026-12-15:ERAS",
+     "market_date": "2026-12-15",
+     "ticker": "ERAS",
+     "name": "Erasca, Inc.",
+     "sector": "Health Technology",
+     "industry": "Pharmaceuticals: Major",
+     "mcap_bn": 6.5,
+     "change_pct": 1.37,
+     "value_traded_m": 393.8,
+     "mult": 3.16,
+     "mult_basis": "scanner: Value.Traded ÷ (30일 평균 거래량 × 종가) — 20일 평균을 원자료로 못 구해 스캐너 칸으로 고름",
+     "mult20": 3.83,
+     "mult20_basis": "yahoo 일봉: 그날 거래대금 ÷ 직전 20거래일 평균 거래대금(종가×거래량)",
+     "close": 18.44,
+     "open": 17.72,
+     "high": 18.6,
+     "low": 17.35,
+     "close_pos": 0.872,
+     "pctile_change_1y": 58.6,
+     "pctile_vt_1y": 99.2,
+     "pctile_obs": 249,
+     "spy_change_pct": -1.27,
+     "credit_leg": "wobble",
+     "rank_avg_vt": 754,
+     "rank_of": 1046,
+     "rank_basis": "유동성 모집단 안 30일 평균 거래량×종가 순위(스캐너 칸 · 정규장 20일 평균 대신)",
+     "picked_by": [
+      "mult"
+     ],
+     "next_er_date": "2027-03-25",
+     "er_source": "scanner earnings_release_next_date",
+     "vt20_base_m": 102.77,
+     "bars_source": "yahoo 1y",
+     "follow": {
+      "ex_spy": {},
+      "next_day": null,
+      "low_break_date": null,
+      "vt_fade_date": null,
+      "first_pullback": {
+       "depth_pct": 0.0,
+       "days": 0,
+       "vt_mult": null,
+       "ended": false,
+       "peak": 18.44
+      },
+      "blindspot_first_seen": null,
+      "flow_first": null
+     },
+     "trail": [
+      [
+       "2026-12-15",
+       18.44,
+       393747679,
+       17.72,
+       688.57
+      ]
+     ],
+     "done": false,
+     "material": null,
+     "split": null
+    },
+    {
+     "id": "2026-12-15:PFE",
+     "market_date": "2026-12-15",
+     "ticker": "PFE",
+     "name": "Pfizer, Inc.",
+     "sector": "Health Technology",
+     "industry": "Pharmaceuticals: Major",
+     "mcap_bn": 151.6,
+     "change_pct": -4.9,
+     "value_traded_m": 2655.5,
+     "mult": 2.77,
+     "mult_basis": "scanner: Value.Traded ÷ (30일 평균 거래량 × 종가) — 20일 평균을 원자료로 못 구해 스캐너 칸으로 고름",
+     "mult20": 3.02,
+     "mult20_basis": "yahoo 일봉: 그날 거래대금 ÷ 직전 20거래일 평균 거래대금(종가×거래량)",
+     "close": 26.59,
+     "open": 27.29,
+     "high": 27.775,
+     "low": 26.49,
+     "close_pos": 0.078,
+     "pctile_change_1y": 0.0,
+     "pctile_vt_1y": 99.2,
+     "pctile_obs": 249,
+     "spy_change_pct": -1.27,
+     "credit_leg": "wobble",
+     "rank_avg_vt": 89,
+     "rank_of": 1046,
+     "rank_basis": "유동성 모집단 안 30일 평균 거래량×종가 순위(스캐너 칸 · 정규장 20일 평균 대신)",
+     "picked_by": [
+      "mult"
+     ],
+     "next_er_date": "2027-02-02",
+     "er_source": "scanner earnings_release_next_date",
+     "vt20_base_m": 876.31,
+     "bars_source": "yahoo 1y",
+     "follow": {
+      "ex_spy": {},
+      "next_day": null,
+      "low_break_date": null,
+      "vt_fade_date": null,
+      "first_pullback": {
+       "depth_pct": 0.0,
+       "days": 0,
+       "vt_mult": null,
+       "ended": false,
+       "peak": 26.59
+      },
+      "blindspot_first_seen": null,
+      "flow_first": null
+     },
+     "trail": [
+      [
+       "2026-12-15",
+       26.59,
+       2644912272,
+       27.29,
+       688.57
+      ]
+     ],
+     "done": false,
+     "material": null,
+     "split": null
+    },
+    {
+     "id": "2026-12-15:ARCC",
+     "market_date": "2026-12-15",
+     "ticker": "ARCC",
+     "name": "Ares Capital Corporation",
+     "sector": "Finance",
+     "industry": "Financial Conglomerates",
+     "mcap_bn": 12.7,
+     "change_pct": -5.07,
+     "value_traded_m": 201.6,
+     "mult": 2.54,
+     "mult_basis": "scanner: Value.Traded ÷ (30일 평균 거래량 × 종가) — 20일 평균을 원자료로 못 구해 스캐너 칸으로 고름",
+     "mult20": 2.55,
+     "mult20_basis": "yahoo 일봉: 그날 거래대금 ÷ 직전 20거래일 평균 거래대금(종가×거래량)",
+     "close": 17.6,
+     "open": 18.075,
+     "high": 18.15,
+     "low": 17.58,
+     "close_pos": 0.035,
+     "pctile_change_1y": 0.0,
+     "pctile_vt_1y": 96.0,
+     "pctile_obs": 249,
+     "spy_change_pct": -1.27,
+     "credit_leg": "wobble",
+     "rank_avg_vt": 928,
+     "rank_of": 1046,
+     "rank_basis": "유동성 모집단 안 30일 평균 거래량×종가 순위(스캐너 칸 · 정규장 20일 평균 대신)",
+     "picked_by": [
+      "mult"
+     ],
+     "next_er_date": "2027-02-10",
+     "er_source": "scanner earnings_release_next_date",
+     "vt20_base_m": 78.95,
+     "bars_source": "yahoo 1y",
+     "follow": {
+      "ex_spy": {},
+      "next_day": null,
+      "low_break_date": null,
+      "vt_fade_date": null,
+      "first_pullback": {
+       "depth_pct": 0.0,
+       "days": 0,
+       "vt_mult": null,
+       "ended": false,
+       "peak": 17.6
+      },
+      "blindspot_first_seen": null,
+      "flow_first": null
+     },
+     "trail": [
+      [
+       "2026-12-15",
+       17.6,
+       201004971,
+       18.075,
+       688.57
+      ]
+     ],
+     "done": false,
+     "material": null,
+     "split": null
+    },
+    {
+     "id": "2026-12-15:CM",
+     "market_date": "2026-12-15",
+     "ticker": "CM",
+     "name": "Canadian Imperial Bank of Commerce",
+     "sector": "Finance",
+     "industry": "Major Banks",
+     "mcap_bn": 90.3,
+     "change_pct": -0.83,
+     "value_traded_m": 194.0,
+     "mult": 2.39,
+     "mult_basis": "scanner: Value.Traded ÷ (30일 평균 거래량 × 종가) — 20일 평균을 원자료로 못 구해 스캐너 칸으로 고름",
+     "mult20": 1.98,
+     "mult20_basis": "yahoo 일봉: 그날 거래대금 ÷ 직전 20거래일 평균 거래대금(종가×거래량)",
+     "close": 100.24,
+     "open": 100.79,
+     "high": 101.25,
+     "low": 99.965,
+     "close_pos": 0.214,
+     "pctile_change_1y": 26.9,
+     "pctile_vt_1y": 83.6,
+     "pctile_obs": 249,
+     "spy_change_pct": -1.27,
+     "credit_leg": "wobble",
+     "rank_avg_vt": 914,
+     "rank_of": 1046,
+     "rank_basis": "유동성 모집단 안 30일 평균 거래량×종가 순위(스캐너 칸 · 정규장 20일 평균 대신)",
+     "picked_by": [
+      "mult"
+     ],
+     "next_er_date": "2027-02-25",
+     "er_source": "scanner earnings_release_next_date",
+     "vt20_base_m": 92.54,
+     "bars_source": "yahoo 1y",
+     "follow": {
+      "ex_spy": {},
+      "next_day": null,
+      "low_break_date": null,
+      "vt_fade_date": null,
+      "first_pullback": {
+       "depth_pct": 0.0,
+       "days": 0,
+       "vt_mult": null,
+       "ended": false,
+       "peak": 100.24
+      },
+      "blindspot_first_seen": null,
+      "flow_first": null
+     },
+     "trail": [
+      [
+       "2026-12-15",
+       100.24,
+       183657122,
+       100.79,
+       688.57
+      ]
+     ],
+     "done": false,
+     "material": null,
+     "split": null
+    },
+    {
+     "id": "2026-12-15:TTC",
+     "market_date": "2026-12-15",
+     "ticker": "TTC",
+     "name": "Toro Company (The)",
+     "sector": "Producer Manufacturing",
+     "industry": "Trucks/Construction/Farm Machinery",
+     "mcap_bn": 9.4,
+     "change_pct": -0.96,
+     "value_traded_m": 166.0,
+     "mult": 2.36,
+     "mult_basis": "scanner: Value.Traded ÷ (30일 평균 거래량 × 종가) — 20일 평균을 원자료로 못 구해 스캐너 칸으로 고름",
+     "mult20": 2.24,
+     "mult20_basis": "yahoo 일봉: 그날 거래대금 ÷ 직전 20거래일 평균 거래대금(종가×거래량)",
+     "close": 99.21,
+     "open": 100.46,
+     "high": 101.58,
+     "low": 98.08,
+     "close_pos": 0.323,
+     "pctile_change_1y": 19.7,
+     "pctile_vt_1y": 97.2,
+     "pctile_obs": 249,
+     "spy_change_pct": -1.27,
+     "credit_leg": "wobble",
+     "rank_avg_vt": 974,
+     "rank_of": 1046,
+     "rank_basis": "유동성 모집단 안 30일 평균 거래량×종가 순위(스캐너 칸 · 정규장 20일 평균 대신)",
+     "picked_by": [
+      "mult"
+     ],
+     "next_er_date": "2026-12-16",
+     "er_source": "scanner earnings_release_next_date",
+     "vt20_base_m": 74.19,
+     "bars_source": "yahoo 1y",
+     "follow": {
+      "ex_spy": {},
+      "next_day": null,
+      "low_break_date": null,
+      "vt_fade_date": null,
+      "first_pullback": {
+       "depth_pct": 0.0,
+       "days": 0,
+       "vt_mult": null,
+       "ended": false,
+       "peak": 99.21
+      },
+      "blindspot_first_seen": null,
+      "flow_first": null
+     },
+     "trail": [
+      [
+       "2026-12-15",
+       99.21,
+       166000751,
+       100.46,
+       688.57
+      ]
+     ],
+     "done": false,
+     "material": null,
+     "split": null
+    },
+    {
+     "id": "2026-12-15:MANE",
+     "market_date": "2026-12-15",
+     "ticker": "MANE",
+     "name": "Veradermics, Incorporated",
+     "sector": "Health Technology",
+     "industry": "Pharmaceuticals: Major",
+     "mcap_bn": 6.2,
+     "change_pct": 14.31,
+     "value_traded_m": 196.8,
+     "mult": 2.22,
+     "mult_basis": "scanner: Value.Traded ÷ (30일 평균 거래량 × 종가) — 20일 평균을 원자료로 못 구해 스캐너 칸으로 고름",
+     "mult20": 3.27,
+     "mult20_basis": "yahoo 일봉: 그날 거래대금 ÷ 직전 20거래일 평균 거래대금(종가×거래량)",
+     "close": 147.17,
+     "open": 135.39,
+     "high": 149.38,
+     "low": 135.39,
+     "close_pos": 0.842,
+     "pctile_change_1y": 99.1,
+     "pctile_vt_1y": 96.3,
+     "pctile_obs": 216,
+     "spy_change_pct": -1.27,
+     "credit_leg": "wobble",
+     "rank_avg_vt": 881,
+     "rank_of": 1046,
+     "rank_basis": "유동성 모집단 안 30일 평균 거래량×종가 순위(스캐너 칸 · 정규장 20일 평균 대신)",
+     "picked_by": [
+      "move"
+     ],
+     "next_er_date": "2027-04-05",
+     "er_source": "scanner earnings_release_next_date",
+     "vt20_base_m": 60.15,
+     "bars_source": "yahoo 1y",
+     "follow": {
+      "ex_spy": {},
+      "next_day": null,
+      "low_break_date": null,
+      "vt_fade_date": null,
+      "first_pullback": {
+       "depth_pct": 0.0,
+       "days": 0,
+       "vt_mult": null,
+       "ended": false,
+       "peak": 147.17
+      },
+      "blindspot_first_seen": null,
+      "flow_first": null
+     },
+     "trail": [
+      [
+       "2026-12-15",
+       147.17,
+       196666214,
+       135.39,
+       688.57
+      ]
+     ],
+     "done": false,
+     "material": null,
+     "split": null
+    },
+    {
+     "id": "2026-12-15:VIRT",
+     "market_date": "2026-12-15",
+     "ticker": "VIRT",
+     "name": "Virtu Financial, Inc.",
+     "sector": "Finance",
+     "industry": "Investment Banks/Brokers",
+     "mcap_bn": 7.7,
+     "change_pct": -10.56,
+     "value_traded_m": 153.0,
+     "mult": 2.29,
+     "mult_basis": "scanner: Value.Traded ÷ (30일 평균 거래량 × 종가) — 20일 평균을 원자료로 못 구해 스캐너 칸으로 고름",
+     "mult20": 1.95,
+     "mult20_basis": "yahoo 일봉: 그날 거래대금 ÷ 직전 20거래일 평균 거래대금(종가×거래량)",
+     "close": 49.65,
+     "open": 55.5,
+     "high": 56.03,
+     "low": 49.205,
+     "close_pos": 0.065,
+     "pctile_change_1y": 0.0,
+     "pctile_vt_1y": 98.4,
+     "pctile_obs": 249,
+     "spy_change_pct": -1.27,
+     "credit_leg": "wobble",
+     "rank_avg_vt": 982,
+     "rank_of": 1046,
+     "rank_basis": "유동성 모집단 안 30일 평균 거래량×종가 순위(스캐너 칸 · 정규장 20일 평균 대신)",
+     "picked_by": [
+      "move"
+     ],
+     "next_er_date": "2027-01-28",
+     "er_source": "scanner earnings_release_next_date",
+     "vt20_base_m": 78.39,
+     "bars_source": "yahoo 1y",
+     "follow": {
+      "ex_spy": {},
+      "next_day": null,
+      "low_break_date": null,
+      "vt_fade_date": null,
+      "first_pullback": {
+       "depth_pct": 0.0,
+       "days": 0,
+       "vt_mult": null,
+       "ended": false,
+       "peak": 49.65
+      },
+      "blindspot_first_seen": null,
+      "flow_first": null
+     },
+     "trail": [
+      [
+       "2026-12-15",
+       49.65,
+       152983367,
+       55.5,
+       688.57
+      ]
+     ],
+     "done": false,
+     "material": null,
+     "split": null
+    },
+    {
+     "id": "2026-12-15:NET",
+     "market_date": "2026-12-15",
+     "ticker": "NET",
+     "name": "Cloudflare, Inc.",
+     "sector": "Technology Services",
+     "industry": "Information Technology Services",
+     "mcap_bn": 122.3,
+     "change_pct": 10.27,
+     "value_traded_m": 4184.7,
+     "mult": 2.15,
+     "mult_basis": "scanner: Value.Traded ÷ (30일 평균 거래량 × 종가) — 20일 평균을 원자료로 못 구해 스캐너 칸으로 고름",
+     "mult20": 2.33,
+     "mult20_basis": "yahoo 일봉: 그날 거래대금 ÷ 직전 20거래일 평균 거래대금(종가×거래량)",
+     "close": 343.54,
+     "open": 330.3,
+     "high": 349.76,
+     "low": 313.37,
+     "close_pos": 0.829,
+     "pctile_change_1y": 98.4,
+     "pctile_vt_1y": 99.6,
+     "pctile_obs": 249,
+     "spy_change_pct": -1.27,
+     "credit_leg": "wobble",
+     "rank_avg_vt": 35,
+     "rank_of": 1046,
+     "rank_basis": "유동성 모집단 안 30일 평균 거래량×종가 순위(스캐너 칸 · 정규장 20일 평균 대신)",
+     "picked_by": [
+      "move"
+     ],
+     "next_er_date": "2027-02-11",
+     "er_source": "scanner earnings_release_next_date",
+     "vt20_base_m": 1790.54,
+     "bars_source": "yahoo 1y",
+     "follow": {
+      "ex_spy": {},
+      "next_day": null,
+      "low_break_date": null,
+      "vt_fade_date": null,
+      "first_pullback": {
+       "depth_pct": 0.0,
+       "days": 0,
+       "vt_mult": null,
+       "ended": false,
+       "peak": 343.54
+      },
+      "blindspot_first_seen": null,
+      "flow_first": null
+     },
+     "trail": [
+      [
+       "2026-12-15",
+       343.54,
+       4178400411,
+       330.3,
+       688.57
+      ]
+     ],
+     "done": false,
+     "material": null,
+     "split": {
+      "layer": "company",
+      "path": {
+       "L3": "L3_SEC_CLOUD",
+       "L2": "L2_SEC",
+       "L1": "L1_SW"
+      },
+      "tag_flags": [
+       "pricing"
+      ]
+     }
+    },
+    {
+     "id": "2026-12-15:KVYO",
+     "market_date": "2026-12-15",
+     "ticker": "KVYO",
+     "name": "Klaviyo, Inc. Series A",
+     "sector": "Technology Services",
+     "industry": "Packaged Software",
+     "mcap_bn": 5.1,
+     "change_pct": -7.37,
+     "value_traded_m": 172.2,
+     "mult": 1.57,
+     "mult_basis": "scanner: Value.Traded ÷ (30일 평균 거래량 × 종가) — 20일 평균을 원자료로 못 구해 스캐너 칸으로 고름",
+     "mult20": 1.24,
+     "mult20_basis": "yahoo 일봉: 그날 거래대금 ÷ 직전 20거래일 평균 거래대금(종가×거래량)",
+     "close": 18.1,
+     "open": 19.42,
+     "high": 19.42,
+     "low": 17.92,
+     "close_pos": 0.12,
+     "pctile_change_1y": 6.0,
+     "pctile_vt_1y": 90.0,
+     "pctile_obs": 249,
+     "spy_change_pct": -1.27,
+     "credit_leg": "wobble",
+     "rank_avg_vt": 806,
+     "rank_of": 1046,
+     "rank_basis": "유동성 모집단 안 30일 평균 거래량×종가 순위(스캐너 칸 · 정규장 20일 평균 대신)",
+     "picked_by": [
+      "move"
+     ],
+     "next_er_date": "2027-03-02",
+     "er_source": "scanner earnings_release_next_date",
+     "vt20_base_m": 138.94,
+     "bars_source": "yahoo 1y",
+     "follow": {
+      "ex_spy": {},
+      "next_day": null,
+      "low_break_date": null,
+      "vt_fade_date": null,
+      "first_pullback": {
+       "depth_pct": 0.0,
+       "days": 0,
+       "vt_mult": null,
+       "ended": false,
+       "peak": 18.1
+      },
+      "blindspot_first_seen": null,
+      "flow_first": null
+     },
+     "trail": [
+      [
+       "2026-12-15",
+       18.1,
+       172205862,
+       19.42,
+       688.57
+      ]
+     ],
+     "done": false,
+     "material": null,
+     "split": null
+    },
+    {
+     "id": "2026-12-15:RBRK",
+     "market_date": "2026-12-15",
+     "ticker": "RBRK",
+     "name": "Rubrik, Inc.",
+     "sector": "Technology Services",
+     "industry": "Information Technology Services",
+     "mcap_bn": 22.3,
+     "change_pct": 7.26,
+     "value_traded_m": 435.9,
+     "mult": 1.04,
+     "mult_basis": "scanner: Value.Traded ÷ (30일 평균 거래량 × 종가) — 20일 평균을 원자료로 못 구해 스캐너 칸으로 고름",
+     "mult20": 0.86,
+     "mult20_basis": "yahoo 일봉: 그날 거래대금 ÷ 직전 20거래일 평균 거래대금(종가×거래량)",
+     "close": 106.78,
+     "open": 102.25,
+     "high": 109.9137,
+     "low": 98.5406,
+     "close_pos": 0.724,
+     "pctile_change_1y": 94.8,
+     "pctile_vt_1y": 84.4,
+     "pctile_obs": 249,
+     "spy_change_pct": -1.27,
+     "credit_leg": "wobble",
+     "rank_avg_vt": 251,
+     "rank_of": 1046,
+     "rank_basis": "유동성 모집단 안 30일 평균 거래량×종가 순위(스캐너 칸 · 정규장 20일 평균 대신)",
+     "picked_by": [
+      "move"
+     ],
+     "next_er_date": "2027-03-18",
+     "er_source": "scanner earnings_release_next_date",
+     "vt20_base_m": 494.49,
+     "bars_source": "yahoo 1y",
+     "follow": {
+      "ex_spy": {},
+      "next_day": null,
+      "low_break_date": null,
+      "vt_fade_date": null,
+      "first_pullback": {
+       "depth_pct": 0.0,
+       "days": 0,
+       "vt_mult": null,
+       "ended": false,
+       "peak": 106.78
+      },
+      "blindspot_first_seen": null,
+      "flow_first": null
+     },
+     "trail": [
+      [
+       "2026-12-15",
+       106.78,
+       424773403,
+       102.25,
+       688.57
+      ]
+     ],
+     "done": false,
+     "material": null,
+     "split": null
+    },
+    {
+     "id": "2026-12-15:QNT",
+     "market_date": "2026-12-15",
+     "ticker": "QNT",
+     "name": "Quantinuum Inc.",
+     "sector": "Electronic Technology",
+     "industry": "Computer Processing Hardware",
+     "mcap_bn": 14.5,
+     "change_pct": 7.11,
+     "value_traded_m": 226.9,
+     "mult": 1.15,
+     "mult_basis": "scanner: Value.Traded ÷ (30일 평균 거래량 × 종가) — 20일 평균을 원자료로 못 구해 스캐너 칸으로 고름",
+     "mult20": 1.3,
+     "mult20_basis": "yahoo 일봉: 그날 거래대금 ÷ 직전 20거래일 평균 거래대금(종가×거래량)",
+     "close": 54.4,
+     "open": 51.53,
+     "high": 58.73,
+     "low": 50.85,
+     "close_pos": 0.451,
+     "pctile_change_1y": 85.7,
+     "pctile_vt_1y": 84.3,
+     "pctile_obs": 133,
+     "spy_change_pct": -1.27,
+     "credit_leg": "wobble",
+     "rank_avg_vt": 539,
+     "rank_of": 1046,
+     "rank_basis": "유동성 모집단 안 30일 평균 거래량×종가 순위(스캐너 칸 · 정규장 20일 평균 대신)",
+     "picked_by": [
+      "move"
+     ],
+     "next_er_date": "2027-02-18",
+     "er_source": "scanner earnings_release_next_date",
+     "vt20_base_m": 173.72,
+     "bars_source": "yahoo 1y",
+     "follow": {
+      "ex_spy": {},
+      "next_day": null,
+      "low_break_date": null,
+      "vt_fade_date": null,
+      "first_pullback": {
+       "depth_pct": 0.0,
+       "days": 0,
+       "vt_mult": null,
+       "ended": false,
+       "peak": 54.4
+      },
+      "blindspot_first_seen": "2026-12-14",
+      "flow_first": false
+     },
+     "trail": [
+      [
+       "2026-12-15",
+       54.4,
+       226599610,
+       51.53,
+       688.57
+      ]
+     ],
+     "done": false,
+     "material": null,
+     "split": null
+    },
+    {
+     "id": "2026-12-15:PRAX",
+     "market_date": "2026-12-15",
+     "ticker": "PRAX",
+     "name": "Praxis Precision Medicines, Inc.",
+     "sector": "Health Technology",
+     "industry": "Pharmaceuticals: Major",
+     "mcap_bn": 10.9,
+     "change_pct": 7.04,
+     "value_traded_m": 283.0,
+     "mult": 1.21,
+     "mult_basis": "scanner: Value.Traded ÷ (30일 평균 거래량 × 종가) — 20일 평균을 원자료로 못 구해 스캐너 칸으로 고름",
+     "mult20": 1.25,
+     "mult20_basis": "yahoo 일봉: 그날 거래대금 ÷ 직전 20거래일 평균 거래대금(종가×거래량)",
+     "close": 388.65,
+     "open": 369.25,
+     "high": 394.66,
+     "low": 369.25,
+     "close_pos": 0.763,
+     "pctile_change_1y": 95.2,
+     "pctile_vt_1y": 94.0,
+     "pctile_obs": 249,
+     "spy_change_pct": -1.27,
+     "credit_leg": "wobble",
+     "rank_avg_vt": 468,
+     "rank_of": 1046,
+     "rank_basis": "유동성 모집단 안 30일 평균 거래량×종가 순위(스캐너 칸 · 정규장 20일 평균 대신)",
+     "picked_by": [
+      "move"
+     ],
+     "next_er_date": "2027-03-03",
+     "er_source": "scanner earnings_release_next_date",
+     "vt20_base_m": 225.52,
+     "bars_source": "yahoo 1y",
+     "follow": {
+      "ex_spy": {},
+      "next_day": null,
+      "low_break_date": null,
+      "vt_fade_date": null,
+      "first_pullback": {
+       "depth_pct": 0.0,
+       "days": 0,
+       "vt_mult": null,
+       "ended": false,
+       "peak": 388.65
+      },
+      "blindspot_first_seen": null,
+      "flow_first": null
+     },
+     "trail": [
+      [
+       "2026-12-15",
+       388.65,
+       281168842,
+       369.25,
+       688.57
+      ]
+     ],
+     "done": false,
+     "material": null,
+     "split": null
+    },
+    {
+     "id": "2026-12-15:CBRS",
+     "market_date": "2026-12-15",
+     "ticker": "CBRS",
+     "name": "Cerebras Systems Inc.",
+     "sector": "Technology Services",
+     "industry": "Packaged Software",
+     "mcap_bn": 25.0,
+     "change_pct": 6.8,
+     "value_traded_m": 1086.8,
+     "mult": 0.8,
+     "mult_basis": "scanner: Value.Traded ÷ (30일 평균 거래량 × 종가) — 20일 평균을 원자료로 못 구해 스캐너 칸으로 고름",
+     "mult20": 0.9,
+     "mult20_basis": "yahoo 일봉: 그날 거래대금 ÷ 직전 20거래일 평균 거래대금(종가×거래량)",
+     "close": 108.97,
+     "open": 103.854,
+     "high": 113.55,
+     "low": 103.854,
+     "close_pos": 0.528,
+     "pctile_change_1y": 83.0,
+     "pctile_vt_1y": 42.6,
+     "pctile_obs": 147,
+     "spy_change_pct": -1.27,
+     "credit_leg": "wobble",
+     "rank_avg_vt": 58,
+     "rank_of": 1046,
+     "rank_basis": "유동성 모집단 안 30일 평균 거래량×종가 순위(스캐너 칸 · 정규장 20일 평균 대신)",
+     "picked_by": [
+      "move"
+     ],
+     "next_er_date": "2027-02-25",
+     "er_source": "scanner earnings_release_next_date",
+     "vt20_base_m": 1195.98,
+     "bars_source": "yahoo 1y",
+     "follow": {
+      "ex_spy": {},
+      "next_day": null,
+      "low_break_date": null,
+      "vt_fade_date": null,
+      "first_pullback": {
+       "depth_pct": 0.0,
+       "days": 0,
+       "vt_mult": null,
+       "ended": false,
+       "peak": 108.97
+      },
+      "blindspot_first_seen": null,
+      "flow_first": null
+     },
+     "trail": [
+      [
+       "2026-12-15",
+       108.97,
+       1070610853,
+       103.854,
+       688.57
+      ]
+     ],
+     "done": false,
+     "material": null,
+     "split": null
+    },
+    {
+     "id": "2026-12-15:RELY",
+     "market_date": "2026-12-15",
+     "ticker": "RELY",
+     "name": "Remitly Global, Inc.",
+     "sector": "Commercial Services",
+     "industry": "Miscellaneous Commercial Services",
+     "mcap_bn": 5.1,
+     "change_pct": -6.36,
+     "value_traded_m": 189.3,
+     "mult": 2.16,
+     "mult_basis": "scanner: Value.Traded ÷ (30일 평균 거래량 × 종가) — 20일 평균을 원자료로 못 구해 스캐너 칸으로 고름",
+     "mult20": 2.64,
+     "mult20_basis": "yahoo 일봉: 그날 거래대금 ÷ 직전 20거래일 평균 거래대금(종가×거래량)",
+     "close": 23.72,
+     "open": 25.37,
+     "high": 25.38,
+     "low": 23.66,
+     "close_pos": 0.035,
+     "pctile_change_1y": 2.0,
+     "pctile_vt_1y": 96.4,
+     "pctile_obs": 249,
+     "spy_change_pct": -1.27,
+     "credit_leg": "wobble",
+     "rank_avg_vt": 890,
+     "rank_of": 1046,
+     "rank_basis": "유동성 모집단 안 30일 평균 거래량×종가 순위(스캐너 칸 · 정규장 20일 평균 대신)",
+     "picked_by": [
+      "move"
+     ],
+     "next_er_date": "2027-02-24",
+     "er_source": "scanner earnings_release_next_date",
+     "vt20_base_m": 71.71,
+     "bars_source": "yahoo 1y",
+     "follow": {
+      "ex_spy": {},
+      "next_day": null,
+      "low_break_date": null,
+      "vt_fade_date": null,
+      "first_pullback": {
+       "depth_pct": 0.0,
+       "days": 0,
+       "vt_mult": null,
+       "ended": false,
+       "peak": 23.72
+      },
+      "blindspot_first_seen": null,
+      "flow_first": null
+     },
+     "trail": [
+      [
+       "2026-12-15",
+       23.72,
+       189202034,
+       25.37,
+       688.57
+      ]
+     ],
+     "done": false,
+     "material": null,
+     "split": null
     }
    ]
   }
