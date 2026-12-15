@@ -2000,7 +2000,7 @@
   }
 
   function renderDaily(root, state) {
-    const F = S.FACTS_STATIC, NE = S.NEON, lines = state.lines;
+    const F = S.FACTS_STATIC, NE = S.NEON || {}, lines = state.lines;
     const dArchive = S.DAILY_ARCHIVE || { dates: [], reports: {} };
     const dDates = dArchive.dates || [];
     const latestDailyAsof = dDates.length ? (dDates[0].asof || dDates[0]) : (F.market_date || '');
@@ -2224,12 +2224,12 @@
           <ul class="closing-list">${housekeeping.map(h => `<li>${richText(h, lines)}</li>`).join('')}</ul>
         </details>` : ''}
         ${buildLedgerAccordionHtml(ledgerData, NE, 'foldLedger')}
-        <details class="fold"><summary>새 얼굴 발굴</summary>
-          ${NE.new_faces.map(n => `<div class="face"><b>${n.ticker}</b> <span class="muted">${esc(n.name)}</span><p>${esc(n.text)}</p></div>`).join('')}
-        </details>
-        <details class="fold"><summary>닮은 과거 국면 (20거래일 이상 기준)</summary>
-          ${NE.similar_regimes.map(r => `<div class="face"><b>${esc(r.period)}</b> <span class="chip tnum">${r.days}거래일</span><p>${esc(r.text)}</p></div>`).join('')}
-        </details>
+        ${(NE.new_faces || []).length ? `<details class="fold"><summary>새 얼굴 발굴</summary>
+          ${(NE.new_faces || []).map(n => `<div class="face"><b>${esc(n.ticker)}</b> <span class="muted">${esc(n.name)}</span><p>${esc(n.text)}</p></div>`).join('')}
+        </details>` : ''}
+        ${(NE.similar_regimes || []).length ? `<details class="fold"><summary>닮은 과거 국면 (20거래일 이상 기준)</summary>
+          ${(NE.similar_regimes || []).map(r => `<div class="face"><b>${esc(r.period)}</b> <span class="chip tnum">${r.days}거래일</span><p>${esc(r.text)}</p></div>`).join('')}
+        </details>` : ''}
         <details class="fold"><summary>예측 채점표 — ${pr.list.length === 0 ? '12/15부터 새로 세요' : `적중률 ${rateText} ${pr.smallSample ? '(표본 부족 · 참고용)' : ''}`}</summary>
           ${pr.list.length === 0
             ? '<p class="muted small">12/15부터 새로 세요.</p>'

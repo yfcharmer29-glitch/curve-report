@@ -510,7 +510,7 @@
     const warns = [];
     if (st.gap20 >= 15) warns.push({ type: 'gap', text: `고이격: 20일선보다 ${st.gap20.toFixed(1)}% 위` });
     if (st.close < st.ma200) warns.push({ type: 'trend', text: '200일선 아래 (추세 생존 실패)' });
-    const mr = S.NEON.material_risk[h.ticker];
+    const mr = (S.NEON?.material_risk || {})[h.ticker];
     if (mr) warns.push({ type: 'material', text: mr });
     const myLines = lines.filter(l => l.ticker === h.ticker);
     return { ...h, st, pnl, checks, warns, lineCount: myLines.length, protectOn: pnl >= 10 };

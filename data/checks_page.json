@@ -1,0 +1,57 @@
+{
+ "checked_at": "2026-12-15T10:23:03",
+ "bundle_end": "2026-12-14",
+ "ok": true,
+ "status": "pass",
+ "page_errors": [],
+ "console_errors": [],
+ "tabs": {
+  "pc": {
+   "daily": {
+    "html_len": 241438,
+    "chapters": 3
+   },
+   "weekly": {
+    "html_len": 211411,
+    "chapters": 4
+   },
+   "quarterly": {
+    "html_len": 219179,
+    "chapters": 1
+   },
+   "chart": {
+    "html_len": null,
+    "chapters": null
+   },
+   "portfolio": {
+    "html_len": 6852,
+    "chapters": 0
+   }
+  },
+  "mobile": {
+   "daily": {
+    "html_len": 241438,
+    "chapters": 3
+   },
+   "weekly": {
+    "html_len": 211411,
+    "chapters": 4
+   },
+   "quarterly": {
+    "html_len": 219179,
+    "chapters": 1
+   },
+   "chart": {
+    "html_len": null,
+    "chapters": null
+   },
+   "portfolio": {
+    "html_len": 6852,
+    "chapters": 0
+   }
+  }
+ },
+ "notes": [
+  "가짜 보유 종목 1개(GEV)로 포트폴리오 점검 코드를 돌렸어요"
+ ]
+}
