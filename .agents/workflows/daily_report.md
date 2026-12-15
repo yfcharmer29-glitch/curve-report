@@ -41,4 +41,8 @@ description: Curve Report 데일리 리포트를 네온(수집·검색·판정·
    - 감사 통과 직후 `python scripts/update_ledger.py --mode daily`를 실행해 `data/ledger.json`, `data/ledger_archive.json`, 날짜별 데일리 보관함(`data/daily/<기준일>.json`, `data/daily/dates.json`), `app/data/sample_bundle.js`를 자동 동기화한다.
    - `update_ledger.py` 맨 끝에서 `scripts/missed.py`가 **사각지대 장부(`data/blindspot.json`)**를 코드로만(토큰 0) 기록한다. 실패해도 발행을 절대 막지 않고 직전 장부를 유지한 채 `last_error`만 남기고 배포를 계속한다. (관찰 기간 동안 데일리 본문·판정관·`sample_bundle.js`에는 넘기지 않는다.)
    - 바로 뒤에서 `scripts/flow_log.py`가 **단기 수급 기록(`data/flow_log.json`)**을 같은 방식(코드 전용 · 토큰 0 · 실패해도 `last_error`만)으로 쓴다. 데일리 본문·판정관·화면 묶음에는 넘기지 않는다.
+   - **화면 검사(필수 · 2026-12-15 · `python scripts/check_page.py`):** `update_ledger.py`가 `app/data/sample_bundle.js`를 쓴 뒤, `git add` 전에 돌린다. 화면을 헤드리스(창 없는 브라우저)로 열어 PC 1280·폰 390에서 다섯 탭을 차례로 누르고(이 검사 브라우저 안에만 가짜 보유 종목 1개), 결과를 `data/checks_page.json`에 쓴다.
+     - 종료 코드 0(페이지 오류 0건)일 때만 다음 줄로 간다.
+     - **1(페이지 오류 · 오늘 판 빈 화면)·3(검사 못 함)이면 commit·push하지 않는다.** 경고가 아니라 멈춤이다. 출력 원문을 그날 기록에 남기고 사용자에게 "~요"체로 알린다. 전날 판이 화면에 그대로 남는다. 고칠 수 있는 가장 작은 화면 코드 수정(예: 판정 칸 기본값)은 `claude-week: 고침 - <무엇>`으로 하고 검사를 다시 돌린다.
+     - 콘솔 오류(`console_errors`)는 기록만 하고 막지 않는다.
    - `git status`로 개인정보(`data/portfolio.json`, `data/writer_context.json` 등) 미포함을 확인한 뒤 무인 `git add -A && git commit && git push origin main`으로 GitHub Pages에 자동 배포한다.

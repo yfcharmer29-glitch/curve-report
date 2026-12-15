@@ -81,3 +81,4 @@ description: Curve Report v2.2 주간 리포트를 5단계(중복방지·수집 
    - `data/weekly/<asof>.json`의 `story_blocks`에서 소환된 모든 종목 + 스캐너 통과 후보의 `BARS`·`fundamentals`를 `app/data/sample_bundle.js`에 자동 병합(누락 티커 발견 시 저장 직전 자동 1회 보충 수집 → 빈 차트·빈 체력 바 0건 보장).
    - `data/weekly/<asof>.json`, `data/weekly/dates.json`, `data/ledger.json`, `data/ledger_archive.json`, `app/data/sample_bundle.js`만 갱신 확인 (`data/portfolio.json`, `data/lines.json` 미변경 검증).
 3. 모바일(390px)·PC 화면 넘침 및 JS 오류·빈 차트 0건 확인 후 GitHub Pages에 `git push`로 배포한다.
+   - **화면 검사(필수 · 2026-12-15):** `git add` 전에 `python scripts/check_page.py`를 돌린다(헤드리스 · PC 1280·폰 390 · 다섯 탭 · 결과 `data/checks_page.json`). 종료 코드 0일 때만 commit·push한다. **1(페이지 오류)·3(검사 못 함)이면 push하지 않고** 출력 원문을 그날 기록에 남긴 뒤 사용자에게 알린다. 경고가 아니라 멈춤이다.

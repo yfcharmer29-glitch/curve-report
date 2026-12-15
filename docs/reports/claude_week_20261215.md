@@ -427,3 +427,15 @@
   1. 넘김 문단 글쓴이가 '판정관' 같은 내부 이름을 계속 써요(C4 경고에도 잡힘). 감사 지적을 넘김 글쓴이에게 넘기는 길이 없어요 → 지침 보강이나 되돌리기 길이 필요한지 정해 주세요
   2. update_ledger의 가설 4개 '활성 목록에 없음' 경고
   3. commit 때 `.git/worktrees/{curve-report-wt-blindspot,curve-report-wt-scorefix,range}` 지우기 실패(OneDrive 잠금 · 지난 기록과 같음 · 커밋은 됨)
+
+## 12/15 낮 — 데일리 화면 멈춤 고침 (사용자 지시 · 화 10:18~)
+- 증상: 오늘 판(기준일 12/14)에서 데일리 화면이 안 뜸. `report.js` 부록의 `NE.new_faces.map`·`NE.similar_regimes.map`이 undefined라 `renderDaily`가 멈춤
+- 고침: `cdef836` push(`3a092d1..cdef836` · 화 10시대 · 07:20~09:20 밖)
+  - `report.js`: `(NE.new_faces || [])`·`(NE.similar_regimes || [])`, 칸이 비면 그 접힘 자체를 숨김 · `NE = S.NEON || {}`
+  - `engine.js`: 포트폴리오 점검 `S.NEON.material_risk[...]`도 같은 식으로 막음. 보유 종목이 있으면(폰 포트폴리오 6종목) 오늘 판·포트폴리오 탭이 똑같이 멈추던 자리
+  - 판정 결과(NEON) 칸을 기본값 없이 쓰던 곳은 이 셋이 전부. `components.js`는 NEON을 안 씀. `hypotheses`는 이미 `?.`·`|| []`로 막혀 있었음
+  - `index.html`: engine.js·report.js 캐시 번호 올림
+- 재발 방지: `scripts/check_page.py`(헤드리스 · PC 1280·폰 390 · 다섯 탭 · 검사 브라우저 안에만 가짜 보유 1개) → `data/checks_page.json`. 페이지 오류 있으면 1, 검사 못 하면 3 → push하지 않음. `daily_report.md` 7단계·`weekly_report.md` 3단계·안내서 2장 7행·`03_workflow.md`·`deploy.ps1`에 넣음
+  - 고치기 전 코드로 돌리면 `reading 'map'` 6건(report.js만) · `reading 'GEV'` 8건(engine.js까지)을 잡고 종료 1. 고친 뒤 0건
+- 원인: 오늘 판정 세션 요청문(`claude_week_session.py` daily_judge)과 `2_judge.md`(v2.2)가 그 8칸을 요구하지 않음. 안티그래비티 판정은 헌법 제6조·`03_workflow.md` ②·`02_schema.md` 4절 예시를 따라 날마다 새로 만들었음(12/07~12/11 내용이 날마다 다름)
+- 장부 경고 4건: 오늘 판정이 시나리오 4개(TH_*)를 `ledger_stress_test`에도 넣었는데, `apply_stress_tests`는 세부 가설 목록(`ledger.active`)에서만 찾아서 생긴 경고. `hypotheses` 칸과는 관계없음(update_ledger는 그 칸을 읽지 않음). 13개 세부 가설은 모두 찾았고, 시나리오 상태는 `thesis_updates`로 따로 반영됨

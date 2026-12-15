@@ -13,6 +13,13 @@ if ($stagedCheck -match "portfolio\.json|data/legacy|\.env|\.zip") {
   exit 1
 }
 
+# 1-2. 화면 검사(2026-12-15): 헤드리스로 다섯 탭을 열어 페이지 오류가 0일 때만 올려요. 경고가 아니라 멈춤이에요.
+python scripts/check_page.py
+if ($LASTEXITCODE -ne 0) {
+  Write-Error "화면 검사를 통과하지 못해 배포를 멈췄어요(종료 코드 $LASTEXITCODE). data/checks_page.json을 확인하세요."
+  exit 1
+}
+
 # 2. 커밋 & 푸시 (푸시하면 GitHub Actions가 약 30초 안에 폰 웹앱을 자동 갱신)
 git add -A
 $diff = git diff --cached --name-only

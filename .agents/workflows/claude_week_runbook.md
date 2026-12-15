@@ -49,7 +49,7 @@
 | 5-B Python 검사 | Python | 그대로 (`check_report.py`). C1~C3 불합격은 글쓴이에게 되돌려 최대 2회 |
 | 5-C 넘김 문단 | Python + 별도 글쓴이 | 본문 확정 뒤 `handoff_writer.py`(사건 없으면 토큰 0) → `check_report.py` 다시. 넘김 문단 때문에 C1~C3 불합격이면 `handoff_writer.py --remove` 뒤 다시 검사 |
 | 6 독립 감사 | 네온 | **새 세션**: `claude -p --model opus`. `.agents/agents/4_auditor.md`를 지침으로 쓴다. 판정 세션과 다른 세션이어야 한다. 출력 파일은 워크플로·지침이 정한 이름 그대로. 불합격이면 글쓴이에게 되돌려 최대 2회 |
-| 7 장부·보관·배포 | Python + git | 그대로 (`update_ledger.py --mode daily` → 개인정보 확인 → push) |
+| 7 장부·보관·배포 | Python + git | 그대로 (`update_ledger.py --mode daily` → **`check_page.py`(화면 검사 · 0일 때만 다음)** → 개인정보 확인 → push). 화면 검사 1·3이면 push하지 않고 기록·보고 |
 
 **독립성 규칙(중요)**
 - 진행 세션은 명령 실행, 뉴스 모으기, 파일 옮기기만 한다. **판정·본문·감사 내용을 직접 쓰거나 고치지 않는다.**
@@ -80,7 +80,7 @@
 - **4단계 집필**: 그대로(`run_opus_writer.py --mode weekly`). opus·sonnet 둘 다 실패하면 발행하지 않는다.
 - **5단계 감사**: 새 세션 `claude -p --model opus`, `4_auditor.md`.
 - **5단계 분기 재채점**: 감사와도 다른 **새 세션**(`claude -p --model opus`)에서 `quarterly_review_<asof>.json`을 만든다. 한 주 독립 정리가 끝난 뒤에만 한다. 규칙(±10%p, 킬·승격 예외, EVENT 1차 출처 채점, 합리화 경보 의무)은 워크플로 그대로다.
-- 배포 전에 PC·390px 화면 넘침·JS 오류·빈 차트 0건을 확인한다(워크플로 그대로).
+- 배포 전에 PC·390px 화면 넘침·JS 오류·빈 차트 0건을 확인한다(워크플로 그대로). `python scripts/check_page.py`가 0이 아니면 push하지 않는다.
 
 ---
 

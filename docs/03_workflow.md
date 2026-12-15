@@ -57,6 +57,7 @@ flowchart LR
 | 3. 집필 | Claude Opus 5.5 | 본문 완성 | 재작성 횟수 |
 | 3-B. Python 검사 | `check_report.py` | C1·C2·C3 통과 / 불합격 (+ C4 문체 경고, 발행 영향 없음) | 걸린 문장 |
 | 4. 감사 | Gemini 4 Neon (판정관과 다른 새 세션) | 통과 / 불합격 | 지적 사항 |
+| 5. 화면 검사 | `check_page.py` (헤드리스 · PC 1280·폰 390 · 다섯 탭) | 페이지 오류 0 → 배포 / 1건 이상·검사 못 함 → 배포 멈춤 | 오류 원문(`data/checks_page.json`) |
 
 ## 실행 시점
 
