@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-15",
+  "updated": "2026-12-16",
   "config": {
     "top_n": 10,
     "top_mcap_n": 15,
@@ -28,7 +28,7 @@
       "after_5d_date": null,
       "after_20d_ex_spy": null,
       "after_20d_date": null,
-      "days_seen": 2
+      "days_seen": 3
     },
     "SMMT": {
       "first_seen": "2026-12-14",
@@ -38,7 +38,7 @@
       "after_5d_date": null,
       "after_20d_ex_spy": null,
       "after_20d_date": null,
-      "days_seen": 2
+      "days_seen": 3
     },
     "NTSK": {
       "first_seen": "2026-12-14",
@@ -48,7 +48,7 @@
       "after_5d_date": null,
       "after_20d_ex_spy": null,
       "after_20d_date": null,
-      "days_seen": 2
+      "days_seen": 3
     },
     "VKTX": {
       "first_seen": "2026-12-14",
@@ -78,7 +78,7 @@
       "after_5d_date": null,
       "after_20d_ex_spy": null,
       "after_20d_date": null,
-      "days_seen": 2
+      "days_seen": 3
     },
     "QNT": {
       "first_seen": "2026-12-14",
@@ -88,7 +88,7 @@
       "after_5d_date": null,
       "after_20d_ex_spy": null,
       "after_20d_date": null,
-      "days_seen": 2
+      "days_seen": 3
     },
     "S": {
       "first_seen": "2026-12-14",
@@ -98,7 +98,7 @@
       "after_5d_date": null,
       "after_20d_ex_spy": null,
       "after_20d_date": null,
-      "days_seen": 2
+      "days_seen": 3
     },
     "CHTR": {
       "first_seen": "2026-12-14",
@@ -128,7 +128,7 @@
       "after_5d_date": null,
       "after_20d_ex_spy": null,
       "after_20d_date": null,
-      "days_seen": 2
+      "days_seen": 3
     },
     "META": {
       "first_seen": "2026-12-14",
@@ -158,12 +158,52 @@
       "after_5d_date": null,
       "after_20d_ex_spy": null,
       "after_20d_date": null,
-      "days_seen": 1
+      "days_seen": 2
     },
     "LSCC": {
       "first_seen": "2026-12-15",
       "first_close": 157.19,
       "first_spy_close": 688.57,
+      "after_5d_ex_spy": null,
+      "after_5d_date": null,
+      "after_20d_ex_spy": null,
+      "after_20d_date": null,
+      "days_seen": 2
+    },
+    "ALKS": {
+      "first_seen": "2026-12-16",
+      "first_close": 67.91,
+      "first_spy_close": 696.15,
+      "after_5d_ex_spy": null,
+      "after_5d_date": null,
+      "after_20d_ex_spy": null,
+      "after_20d_date": null,
+      "days_seen": 1
+    },
+    "FFIV": {
+      "first_seen": "2026-12-16",
+      "first_close": 436.95,
+      "first_spy_close": 696.15,
+      "after_5d_ex_spy": null,
+      "after_5d_date": null,
+      "after_20d_ex_spy": null,
+      "after_20d_date": null,
+      "days_seen": 1
+    },
+    "MU": {
+      "first_seen": "2026-12-16",
+      "first_close": 801.79,
+      "first_spy_close": 696.15,
+      "after_5d_ex_spy": null,
+      "after_5d_date": null,
+      "after_20d_ex_spy": null,
+      "after_20d_date": null,
+      "days_seen": 1
+    },
+    "AVGO": {
+      "first_seen": "2026-12-16",
+      "first_close": 360.68,
+      "first_spy_close": 696.15,
       "after_5d_ex_spy": null,
       "after_5d_date": null,
       "after_20d_ex_spy": null,
@@ -1848,6 +1888,852 @@
           "blocked_by": [
             "데일리피어 밖(20종 고정)",
             "주간 순위 컷(79위/230 > 15위)"
+          ],
+          "first_seen": null,
+          "after_5d_ex_spy": null,
+          "after_20d_ex_spy": null
+        }
+      ]
+    },
+    {
+      "market_date": "2026-12-16",
+      "recorded_at": "2026-12-17T08:49:44",
+      "spy_close": 696.15,
+      "spy_1m_pct": -5.92,
+      "spy_3m_pct": -8.71,
+      "scanner_stale": false,
+      "scanner_freshness": {
+        "stale": false,
+        "checks": [
+          {
+            "ticker": "AAPL",
+            "scanner_chg": -0.34,
+            "bar_chg": -0.34,
+            "diff_pp": 0.0,
+            "ok": true
+          },
+          {
+            "ticker": "MSFT",
+            "scanner_chg": 0.0,
+            "bar_chg": 0.0,
+            "diff_pp": 0.0,
+            "ok": true
+          },
+          {
+            "ticker": "NVDA",
+            "scanner_chg": 3.41,
+            "bar_chg": 3.41,
+            "diff_pp": 0.0,
+            "ok": true
+          }
+        ],
+        "rule": "AAPL·MSFT·NVDA 스캐너 1일 등락률이 2026-12-16 일봉 등락률과 0.1%p 안이어야 당일 자료로 씀"
+      },
+      "liquidity_count": 1086,
+      "top_winners": [
+        {
+          "ticker": "MOD",
+          "name": "Modexus Solutions, Inc.",
+          "sector": "Producer Manufacturing",
+          "industry": "Industrial Machinery",
+          "mcap_bn": 13.5,
+          "val_traded_m": 926.7,
+          "close": 253.09,
+          "perf_1m": 91.23,
+          "perf_3m": 45.8,
+          "ex_spy_1m": 97.15,
+          "ex_spy_3m": 54.51,
+          "ev_score": 3,
+          "capex_ratio": 0.048,
+          "weekly_rank": null,
+          "in_lists": [],
+          "entrances": [],
+          "blocked_by": [
+            "데일리피어 밖(20종 고정)",
+            "시총 600위 컷(mcap $13.5B)"
+          ],
+          "bucket": "top10",
+          "first_seen": "2026-12-14",
+          "after_5d_ex_spy": null,
+          "after_20d_ex_spy": null
+        },
+        {
+          "ticker": "SMMT",
+          "name": "Summit Therapeutics Inc.",
+          "sector": "Health Technology",
+          "industry": "Biotechnology",
+          "mcap_bn": 18.1,
+          "val_traded_m": 119.3,
+          "close": 22.61,
+          "perf_1m": 77.96,
+          "perf_3m": 27.52,
+          "ex_spy_1m": 83.88,
+          "ex_spy_3m": 36.23,
+          "ev_score": 1,
+          "capex_ratio": null,
+          "weekly_rank": null,
+          "in_lists": [],
+          "entrances": [
+            "주간_스캐너600"
+          ],
+          "blocked_by": [
+            "데일리피어 밖(20종 고정)",
+            "버는증거 미달(ev_score 1/5 < 3)"
+          ],
+          "bucket": "top10",
+          "first_seen": "2026-12-14",
+          "after_5d_ex_spy": null,
+          "after_20d_ex_spy": null
+        },
+        {
+          "ticker": "NTSK",
+          "name": "Netskope, Inc.",
+          "sector": "Technology Services",
+          "industry": "Packaged Software",
+          "mcap_bn": 14.9,
+          "val_traded_m": 401.5,
+          "close": 35.68,
+          "perf_1m": 67.12,
+          "perf_3m": 108.41,
+          "ex_spy_1m": 73.04,
+          "ex_spy_3m": 117.12,
+          "ev_score": 3,
+          "capex_ratio": 0.051,
+          "weekly_rank": 15,
+          "in_lists": [],
+          "entrances": [
+            "주간_스캐너_상위15(15위)"
+          ],
+          "blocked_by": [
+            "데일리피어 밖(20종 고정)"
+          ],
+          "bucket": "top10",
+          "first_seen": "2026-12-14",
+          "after_5d_ex_spy": null,
+          "after_20d_ex_spy": null
+        },
+        {
+          "ticker": "LSCC",
+          "name": "Lattice Semiconductor Corporation",
+          "sector": "Electronic Technology",
+          "industry": "Semiconductors",
+          "mcap_bn": 24.2,
+          "val_traded_m": 1162.7,
+          "close": 170.5,
+          "perf_1m": 61.5,
+          "perf_3m": 54.54,
+          "ex_spy_1m": 67.42,
+          "ex_spy_3m": 63.25,
+          "ev_score": 5,
+          "capex_ratio": 0.113,
+          "weekly_rank": 7,
+          "in_lists": [],
+          "entrances": [
+            "주간_스캐너_상위15(7위)"
+          ],
+          "blocked_by": [
+            "데일리피어 밖(20종 고정)"
+          ],
+          "bucket": "top10",
+          "first_seen": "2026-12-15",
+          "after_5d_ex_spy": null,
+          "after_20d_ex_spy": null
+        },
+        {
+          "ticker": "QNT",
+          "name": "Quantinuum Inc.",
+          "sector": "Electronic Technology",
+          "industry": "Computer Processing Hardware",
+          "mcap_bn": 14.4,
+          "val_traded_m": 173.2,
+          "close": 54.01,
+          "perf_1m": 59.37,
+          "perf_3m": 1.91,
+          "ex_spy_1m": 65.29,
+          "ex_spy_3m": 10.62,
+          "ev_score": 0,
+          "capex_ratio": null,
+          "weekly_rank": null,
+          "in_lists": [],
+          "entrances": [
+            "주간_스캐너600"
+          ],
+          "blocked_by": [
+            "데일리피어 밖(20종 고정)",
+            "자료 누락(SMA200)"
+          ],
+          "bucket": "top10",
+          "first_seen": "2026-12-14",
+          "after_5d_ex_spy": null,
+          "after_20d_ex_spy": null
+        },
+        {
+          "ticker": "S",
+          "name": "SentinelOne, Inc.",
+          "sector": "Technology Services",
+          "industry": "Packaged Software",
+          "mcap_bn": 11.0,
+          "val_traded_m": 305.2,
+          "close": 31.85,
+          "perf_1m": 46.03,
+          "perf_3m": 40.0,
+          "ex_spy_1m": 51.95,
+          "ex_spy_3m": 48.71,
+          "ev_score": 4,
+          "capex_ratio": 0.023,
+          "weekly_rank": null,
+          "in_lists": [],
+          "entrances": [],
+          "blocked_by": [
+            "데일리피어 밖(20종 고정)",
+            "시총 600위 컷(mcap $11.0B)"
+          ],
+          "bucket": "top10",
+          "first_seen": "2026-12-14",
+          "after_5d_ex_spy": null,
+          "after_20d_ex_spy": null
+        },
+        {
+          "ticker": "ALKS",
+          "name": "Alkermes plc",
+          "sector": "Health Technology",
+          "industry": "Pharmaceuticals: Major",
+          "mcap_bn": 11.4,
+          "val_traded_m": 797.2,
+          "close": 67.91,
+          "perf_1m": 44.43,
+          "perf_3m": 44.18,
+          "ex_spy_1m": 50.35,
+          "ex_spy_3m": 52.89,
+          "ev_score": 3,
+          "capex_ratio": 0.009,
+          "weekly_rank": null,
+          "in_lists": [],
+          "entrances": [],
+          "blocked_by": [
+            "데일리피어 밖(20종 고정)",
+            "시총 600위 컷(mcap $11.4B)"
+          ],
+          "bucket": "top10",
+          "first_seen": "2026-12-16",
+          "after_5d_ex_spy": null,
+          "after_20d_ex_spy": null
+        },
+        {
+          "ticker": "FFIV",
+          "name": "F5, Inc.",
+          "sector": "Technology Services",
+          "industry": "Packaged Software",
+          "mcap_bn": 24.9,
+          "val_traded_m": 986.8,
+          "close": 436.95,
+          "perf_1m": 43.22,
+          "perf_3m": 2.68,
+          "ex_spy_1m": 49.14,
+          "ex_spy_3m": 11.39,
+          "ev_score": 3,
+          "capex_ratio": 0.027,
+          "weekly_rank": 62,
+          "in_lists": [],
+          "entrances": [
+            "주간_스캐너600"
+          ],
+          "blocked_by": [
+            "데일리피어 밖(20종 고정)",
+            "주간 순위 컷(62위/235 > 15위)"
+          ],
+          "bucket": "top10",
+          "first_seen": "2026-12-16",
+          "after_5d_ex_spy": null,
+          "after_20d_ex_spy": null
+        },
+        {
+          "ticker": "PANW",
+          "name": "Palo Alto Networks, Inc.",
+          "sector": "Technology Services",
+          "industry": "Packaged Software",
+          "mcap_bn": 373.8,
+          "val_traded_m": 3399.3,
+          "close": 455.27,
+          "perf_1m": 42.3,
+          "perf_3m": 24.57,
+          "ex_spy_1m": 48.22,
+          "ex_spy_3m": 33.28,
+          "ev_score": 3,
+          "capex_ratio": 0.036,
+          "weekly_rank": 84,
+          "in_lists": [
+            "데일리피어",
+            "사용자선(C)",
+            "활성시나리오",
+            "장부(LONG_ACTIONABLE)",
+            "보유"
+          ],
+          "entrances": [
+            "데일리_깔때기",
+            "트랙C",
+            "주간_스캐너600",
+            "장부역할",
+            "보유"
+          ],
+          "blocked_by": [
+            "주간 순위 컷(84위/235 > 15위)"
+          ],
+          "bucket": "top10",
+          "first_seen": "2026-12-15",
+          "after_5d_ex_spy": null,
+          "after_20d_ex_spy": null
+        },
+        {
+          "ticker": "RBLX",
+          "name": "Roblox Corporation",
+          "sector": "Technology Services",
+          "industry": "Packaged Software",
+          "mcap_bn": 49.7,
+          "val_traded_m": 701.5,
+          "close": 69.46,
+          "perf_1m": 41.37,
+          "perf_3m": 44.26,
+          "ex_spy_1m": 47.29,
+          "ex_spy_3m": 52.97,
+          "ev_score": 3,
+          "capex_ratio": 0.066,
+          "weekly_rank": 67,
+          "in_lists": [],
+          "entrances": [
+            "주간_스캐너600"
+          ],
+          "blocked_by": [
+            "데일리피어 밖(20종 고정)",
+            "주간 순위 컷(67위/235 > 15위)"
+          ],
+          "bucket": "top10",
+          "first_seen": "2026-12-14",
+          "after_5d_ex_spy": null,
+          "after_20d_ex_spy": null
+        },
+        {
+          "ticker": "ANT",
+          "name": "Anthropic, PBC Class A",
+          "sector": "Technology Services",
+          "industry": "Packaged Software",
+          "mcap_bn": 1756.4,
+          "val_traded_m": 18764.8,
+          "close": 131.4,
+          "perf_1m": 17.85,
+          "perf_3m": 17.85,
+          "ex_spy_1m": 23.77,
+          "ex_spy_3m": 26.56,
+          "ev_score": 0,
+          "capex_ratio": null,
+          "weekly_rank": null,
+          "in_lists": [
+            "사용자선(C)",
+            "트랙D",
+            "장부(THERMOMETER)"
+          ],
+          "entrances": [
+            "트랙C",
+            "트랙D",
+            "장부역할"
+          ],
+          "blocked_by": [
+            "데일리피어 밖(20종 고정)",
+            "자료 누락(30일 평균 거래량 없음)"
+          ],
+          "bucket": "top15_mcap",
+          "first_seen": "2026-12-14",
+          "after_5d_ex_spy": null,
+          "after_20d_ex_spy": null
+        },
+        {
+          "ticker": "MU",
+          "name": "Micron Technology, Inc.",
+          "sector": "Electronic Technology",
+          "industry": "Semiconductors",
+          "mcap_bn": 1027.0,
+          "val_traded_m": 34475.4,
+          "close": 801.79,
+          "perf_1m": 9.21,
+          "perf_3m": -16.0,
+          "ex_spy_1m": 15.13,
+          "ex_spy_3m": -7.29,
+          "ev_score": 5,
+          "capex_ratio": 0.231,
+          "weekly_rank": 4,
+          "in_lists": [
+            "데일리피어",
+            "사용자선(C)",
+            "장부(THERMOMETER)"
+          ],
+          "entrances": [
+            "데일리_깔때기",
+            "트랙C",
+            "주간_스캐너_상위15(4위)",
+            "장부역할"
+          ],
+          "blocked_by": [],
+          "bucket": "top15_mcap",
+          "first_seen": "2026-12-16",
+          "after_5d_ex_spy": null,
+          "after_20d_ex_spy": null
+        },
+        {
+          "ticker": "AVGO",
+          "name": "Broadcom Inc.",
+          "sector": "Electronic Technology",
+          "industry": "Semiconductors",
+          "mcap_bn": 1721.8,
+          "val_traded_m": 13614.7,
+          "close": 360.68,
+          "perf_1m": 8.48,
+          "perf_3m": 4.06,
+          "ex_spy_1m": 14.4,
+          "ex_spy_3m": 12.77,
+          "ev_score": 5,
+          "capex_ratio": 0.018,
+          "weekly_rank": 13,
+          "in_lists": [
+            "데일리피어",
+            "장부(THERMOMETER)"
+          ],
+          "entrances": [
+            "데일리_깔때기",
+            "주간_스캐너_상위15(13위)",
+            "장부역할"
+          ],
+          "blocked_by": [],
+          "bucket": "top15_mcap",
+          "first_seen": "2026-12-16",
+          "after_5d_ex_spy": null,
+          "after_20d_ex_spy": null
+        }
+      ],
+      "top15_mcap": [
+        {
+          "ticker": "AAPL",
+          "name": "Apple Inc.",
+          "sector": "Electronic Technology",
+          "industry": "Telecommunications Equipment",
+          "mcap_bn": 4745.8,
+          "val_traded_m": 18023.5,
+          "close": 326.57,
+          "perf_1m": -8.56,
+          "perf_3m": -2.45,
+          "ex_spy_1m": -2.64,
+          "ex_spy_3m": 6.26,
+          "ev_score": 5,
+          "capex_ratio": 0.019,
+          "weekly_rank": 187,
+          "in_lists": [],
+          "entrances": [
+            "주간_스캐너600"
+          ],
+          "blocked_by": [
+            "데일리피어 밖(20종 고정)",
+            "주간 순위 컷(187위/235 > 15위)"
+          ],
+          "first_seen": null,
+          "after_5d_ex_spy": null,
+          "after_20d_ex_spy": null
+        },
+        {
+          "ticker": "GOOGL",
+          "name": "Alphabet Inc.",
+          "sector": "Technology Services",
+          "industry": "Internet Software/Services",
+          "mcap_bn": 3230.9,
+          "val_traded_m": 9138.9,
+          "close": 266.0,
+          "perf_1m": -9.47,
+          "perf_3m": -23.71,
+          "ex_spy_1m": -3.55,
+          "ex_spy_3m": -15.0,
+          "ev_score": 5,
+          "capex_ratio": 0.339,
+          "weekly_rank": null,
+          "in_lists": [],
+          "entrances": [
+            "주간_스캐너600"
+          ],
+          "blocked_by": [
+            "데일리피어 밖(20종 고정)",
+            "추세 탈락(200일선 -20.5%, 50일선 -11.4%, RS1M -3.5%p)"
+          ],
+          "first_seen": null,
+          "after_5d_ex_spy": null,
+          "after_20d_ex_spy": null
+        },
+        {
+          "ticker": "MSFT",
+          "name": "Microsoft Corporation",
+          "sector": "Technology Services",
+          "industry": "Packaged Software",
+          "mcap_bn": 3136.0,
+          "val_traded_m": 13132.3,
+          "close": 422.29,
+          "perf_1m": -19.58,
+          "perf_3m": -15.17,
+          "ex_spy_1m": -13.66,
+          "ex_spy_3m": -6.46,
+          "ev_score": 5,
+          "capex_ratio": 0.392,
+          "weekly_rank": null,
+          "in_lists": [],
+          "entrances": [
+            "주간_스캐너600"
+          ],
+          "blocked_by": [
+            "데일리피어 밖(20종 고정)",
+            "추세 탈락(200일선 -6.0%, 50일선 -16.4%, RS1M -13.7%p)"
+          ],
+          "first_seen": null,
+          "after_5d_ex_spy": null,
+          "after_20d_ex_spy": null
+        },
+        {
+          "ticker": "NVDA",
+          "name": "NVIDIA Corporation",
+          "sector": "Electronic Technology",
+          "industry": "Semiconductors",
+          "mcap_bn": 2958.7,
+          "val_traded_m": 38287.8,
+          "close": 123.28,
+          "perf_1m": -22.47,
+          "perf_3m": -43.55,
+          "ex_spy_1m": -16.55,
+          "ex_spy_3m": -34.84,
+          "ev_score": 5,
+          "capex_ratio": 0.028,
+          "weekly_rank": null,
+          "in_lists": [
+            "데일리피어",
+            "사용자선(C)",
+            "장부(THERMOMETER)"
+          ],
+          "entrances": [
+            "데일리_깔때기",
+            "트랙C",
+            "주간_스캐너600",
+            "장부역할"
+          ],
+          "blocked_by": [
+            "추세 탈락(200일선 -38.2%, 50일선 -30.7%, RS1M -16.6%p)"
+          ],
+          "first_seen": null,
+          "after_5d_ex_spy": null,
+          "after_20d_ex_spy": null
+        },
+        {
+          "ticker": "AMZN",
+          "name": "Amazon.com, Inc.",
+          "sector": "Retail Trade",
+          "industry": "Internet Retail",
+          "mcap_bn": 2706.4,
+          "val_traded_m": 12409.0,
+          "close": 250.29,
+          "perf_1m": -4.61,
+          "perf_3m": -0.31,
+          "ex_spy_1m": 1.31,
+          "ex_spy_3m": 8.4,
+          "ev_score": 4,
+          "capex_ratio": 0.27,
+          "weekly_rank": 72,
+          "in_lists": [],
+          "entrances": [
+            "주간_스캐너600"
+          ],
+          "blocked_by": [
+            "데일리피어 밖(20종 고정)",
+            "주간 순위 컷(72위/235 > 15위)"
+          ],
+          "first_seen": null,
+          "after_5d_ex_spy": null,
+          "after_20d_ex_spy": null
+        },
+        {
+          "ticker": "SPCX",
+          "name": "Space Exploration Technologies Corp",
+          "sector": "Communications",
+          "industry": "Specialty Telecommunications",
+          "mcap_bn": 1999.3,
+          "val_traded_m": 18005.8,
+          "close": 147.21,
+          "perf_1m": 6.29,
+          "perf_3m": -4.28,
+          "ex_spy_1m": 12.21,
+          "ex_spy_3m": 4.43,
+          "ev_score": 0,
+          "capex_ratio": null,
+          "weekly_rank": null,
+          "in_lists": [
+            "트랙D",
+            "장부(THERMOMETER)"
+          ],
+          "entrances": [
+            "트랙D",
+            "주간_스캐너600",
+            "장부역할"
+          ],
+          "blocked_by": [
+            "데일리피어 밖(20종 고정)",
+            "자료 누락(SMA200)"
+          ],
+          "first_seen": "2026-12-14",
+          "after_5d_ex_spy": null,
+          "after_20d_ex_spy": null
+        },
+        {
+          "ticker": "ANT",
+          "name": "Anthropic, PBC Class A",
+          "sector": "Technology Services",
+          "industry": "Packaged Software",
+          "mcap_bn": 1756.4,
+          "val_traded_m": 18764.8,
+          "close": 131.4,
+          "perf_1m": 17.85,
+          "perf_3m": 17.85,
+          "ex_spy_1m": 23.77,
+          "ex_spy_3m": 26.56,
+          "ev_score": 0,
+          "capex_ratio": null,
+          "weekly_rank": null,
+          "in_lists": [
+            "사용자선(C)",
+            "트랙D",
+            "장부(THERMOMETER)"
+          ],
+          "entrances": [
+            "트랙C",
+            "트랙D",
+            "장부역할"
+          ],
+          "blocked_by": [
+            "데일리피어 밖(20종 고정)",
+            "자료 누락(30일 평균 거래량 없음)"
+          ],
+          "first_seen": "2026-12-14",
+          "after_5d_ex_spy": null,
+          "after_20d_ex_spy": null
+        },
+        {
+          "ticker": "META",
+          "name": "Meta Platforms, Inc.",
+          "sector": "Technology Services",
+          "industry": "Internet Software/Services",
+          "mcap_bn": 1732.9,
+          "val_traded_m": 8996.5,
+          "close": 677.91,
+          "perf_1m": 5.92,
+          "perf_3m": -0.66,
+          "ex_spy_1m": 11.84,
+          "ex_spy_3m": 8.05,
+          "ev_score": 5,
+          "capex_ratio": 0.432,
+          "weekly_rank": 43,
+          "in_lists": [],
+          "entrances": [
+            "주간_스캐너600"
+          ],
+          "blocked_by": [
+            "데일리피어 밖(20종 고정)",
+            "주간 순위 컷(43위/235 > 15위)"
+          ],
+          "first_seen": "2026-12-14",
+          "after_5d_ex_spy": null,
+          "after_20d_ex_spy": null
+        },
+        {
+          "ticker": "AVGO",
+          "name": "Broadcom Inc.",
+          "sector": "Electronic Technology",
+          "industry": "Semiconductors",
+          "mcap_bn": 1721.8,
+          "val_traded_m": 13614.7,
+          "close": 360.68,
+          "perf_1m": 8.48,
+          "perf_3m": 4.06,
+          "ex_spy_1m": 14.4,
+          "ex_spy_3m": 12.77,
+          "ev_score": 5,
+          "capex_ratio": 0.018,
+          "weekly_rank": 13,
+          "in_lists": [
+            "데일리피어",
+            "장부(THERMOMETER)"
+          ],
+          "entrances": [
+            "데일리_깔때기",
+            "주간_스캐너_상위15(13위)",
+            "장부역할"
+          ],
+          "blocked_by": [],
+          "first_seen": "2026-12-16",
+          "after_5d_ex_spy": null,
+          "after_20d_ex_spy": null
+        },
+        {
+          "ticker": "TSLA",
+          "name": "Tesla, Inc.",
+          "sector": "Consumer Durables",
+          "industry": "Motor Vehicles",
+          "mcap_bn": 1437.1,
+          "val_traded_m": 9909.0,
+          "close": 363.56,
+          "perf_1m": -6.06,
+          "perf_3m": -1.07,
+          "ex_spy_1m": -0.14,
+          "ex_spy_3m": 7.64,
+          "ev_score": 2,
+          "capex_ratio": 0.149,
+          "weekly_rank": null,
+          "in_lists": [],
+          "entrances": [
+            "주간_스캐너600"
+          ],
+          "blocked_by": [
+            "데일리피어 밖(20종 고정)",
+            "버는증거 미달(ev_score 2/5 < 3)",
+            "추세 탈락(200일선 -4.1%, 50일선 -4.6%, RS1M -0.1%p)"
+          ],
+          "first_seen": null,
+          "after_5d_ex_spy": null,
+          "after_20d_ex_spy": null
+        },
+        {
+          "ticker": "LLY",
+          "name": "Eli Lilly and Company",
+          "sector": "Health Technology",
+          "industry": "Pharmaceuticals: Major",
+          "mcap_bn": 1252.2,
+          "val_traded_m": 4255.5,
+          "close": 1331.11,
+          "perf_1m": -8.44,
+          "perf_3m": 15.72,
+          "ex_spy_1m": -2.52,
+          "ex_spy_3m": 24.43,
+          "ev_score": 5,
+          "capex_ratio": 0.219,
+          "weekly_rank": 118,
+          "in_lists": [],
+          "entrances": [
+            "주간_스캐너600"
+          ],
+          "blocked_by": [
+            "데일리피어 밖(20종 고정)",
+            "주간 순위 컷(118위/235 > 15위)"
+          ],
+          "first_seen": null,
+          "after_5d_ex_spy": null,
+          "after_20d_ex_spy": null
+        },
+        {
+          "ticker": "BRK.B",
+          "name": "Berkshire Hathaway Inc. New",
+          "sector": "Finance",
+          "industry": "Property/Casualty Insurance",
+          "mcap_bn": 1185.0,
+          "val_traded_m": 3049.9,
+          "close": 558.17,
+          "perf_1m": -6.19,
+          "perf_3m": 7.56,
+          "ex_spy_1m": -0.27,
+          "ex_spy_3m": 16.27,
+          "ev_score": 4,
+          "capex_ratio": 0.057,
+          "weekly_rank": 186,
+          "in_lists": [],
+          "entrances": [
+            "주간_스캐너600"
+          ],
+          "blocked_by": [
+            "데일리피어 밖(20종 고정)",
+            "주간 순위 컷(186위/235 > 15위)"
+          ],
+          "first_seen": null,
+          "after_5d_ex_spy": null,
+          "after_20d_ex_spy": null
+        },
+        {
+          "ticker": "MU",
+          "name": "Micron Technology, Inc.",
+          "sector": "Electronic Technology",
+          "industry": "Semiconductors",
+          "mcap_bn": 1027.0,
+          "val_traded_m": 34475.4,
+          "close": 801.79,
+          "perf_1m": 9.21,
+          "perf_3m": -16.0,
+          "ex_spy_1m": 15.13,
+          "ex_spy_3m": -7.29,
+          "ev_score": 5,
+          "capex_ratio": 0.231,
+          "weekly_rank": 4,
+          "in_lists": [
+            "데일리피어",
+            "사용자선(C)",
+            "장부(THERMOMETER)"
+          ],
+          "entrances": [
+            "데일리_깔때기",
+            "트랙C",
+            "주간_스캐너_상위15(4위)",
+            "장부역할"
+          ],
+          "blocked_by": [],
+          "first_seen": "2026-12-16",
+          "after_5d_ex_spy": null,
+          "after_20d_ex_spy": null
+        },
+        {
+          "ticker": "WMT",
+          "name": "Walmart Inc.",
+          "sector": "Retail Trade",
+          "industry": "Specialty Stores",
+          "mcap_bn": 945.7,
+          "val_traded_m": 2696.3,
+          "close": 119.43,
+          "perf_1m": -8.01,
+          "perf_3m": 10.79,
+          "ex_spy_1m": -2.09,
+          "ex_spy_3m": 19.5,
+          "ev_score": 2,
+          "capex_ratio": 0.041,
+          "weekly_rank": null,
+          "in_lists": [],
+          "entrances": [
+            "주간_스캐너600"
+          ],
+          "blocked_by": [
+            "데일리피어 밖(20종 고정)",
+            "버는증거 미달(ev_score 2/5 < 3)"
+          ],
+          "first_seen": null,
+          "after_5d_ex_spy": null,
+          "after_20d_ex_spy": null
+        },
+        {
+          "ticker": "V",
+          "name": "Visa Inc.",
+          "sector": "Finance",
+          "industry": "Finance/Rental/Leasing",
+          "mcap_bn": 776.3,
+          "val_traded_m": 3162.9,
+          "close": 418.96,
+          "perf_1m": -2.49,
+          "perf_3m": 12.81,
+          "ex_spy_1m": 3.43,
+          "ex_spy_3m": 21.52,
+          "ev_score": 4,
+          "capex_ratio": 0.036,
+          "weekly_rank": 107,
+          "in_lists": [],
+          "entrances": [
+            "주간_스캐너600"
+          ],
+          "blocked_by": [
+            "데일리피어 밖(20종 고정)",
+            "주간 순위 컷(107위/235 > 15위)"
           ],
           "first_seen": null,
           "after_5d_ex_spy": null,

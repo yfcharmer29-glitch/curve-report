@@ -1,9 +1,9 @@
 {
   "ok": true,
-  "checked_at": "2026-12-16T08:20:13+09:00",
+  "checked_at": "2026-12-17T08:20:15+09:00",
   "repo": "yfcharmer29-glitch/curve-sync",
   "commit": "f82ea24ed89b",
   "lines_count": 52,
-  "lines_changed": true,
+  "lines_changed": false,
   "portfolio_changed": false
 }
