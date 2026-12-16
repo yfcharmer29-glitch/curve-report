@@ -462,3 +462,29 @@
   1. 넘김 문단 글쓴이의 '판정관' 표현이 이틀 연속 나왔어요(12/15 문제 1과 같음 · 아직 결정 없음)
   2. 데일리 끝 채점 줄(`daily_score_line`)이 이틀 연속 없어요(C4 경고만)
   3. commit 때 `.git/worktrees/{curve-report-wt-blindspot,curve-report-wt-scorefix,range}` 지우기 실패(OneDrive 잠금 · 커밋은 됨)
+
+## 12/17 데일리 (기준일 12/16) — 예약 실행 · 발행함
+- 실행: 시작 08:20 · 끝 시각은 실행기 로그(`logs/claude_daily_20261217.txt`) 참고(push는 09:10 무렵) · 단계 0~7 모두 · 발행 커밋 `84edf16`(push `684e229..84edf16`)
+- 헤드라인: "반도체가 끌어올린 좁은 반등, 신용은 아직 제자리예요."
+- 모델: 뉴스 진행세션(Claude Code opus) · 판정 opus(431초) · 집필 opus(재시도 0 · 처음 310초 · 다시 쓰기 152초 opus) · 넘김 문단 opus · 감사 opus 2회(270·295초) · 내린 것 없음
+- 0단계: SYNC OK(선 52개 · 포트폴리오 6종목) · 1단계: COLLECT OK(기준일 2026-12-16 · 동인 신용 ◐·계약 ●·돈값 ●·ABNB ● · 계층 갈라짐 5종 · 넘김 사건 1건 · 신호판 대기, 신용 나빠지는 중 → 보통)
+- 검색: 27회(standard 11 · extended 16) · 1차/주요 통신 원문 약 14건(Apple 뉴스룸·CoreWeave IR·S&P Global PMI·CNBC·Reuters·AP·상원 은행위 서한 등) · `data/news.md`(반론 5개)
+  - 12/16 EIA 원유 재고 원문, APP·사이버보안·ORCL·U 당일 1차 소식, Mizuho·Baird의 CRWV 12월 노트 원문은 찾지 못했어요([경보]로 표시)
+- 검사: C1 0 · C2 0 · C3 0 · C4 2건(`style_summary` "도구 이름 1 · 분기 끝 채점 줄 1" — 도구 이름은 넘김 문단의 '판정관') · 점수 신선도 경고 26건(13종 · 12/04 기준) · grade_recital 0(checks에 칸 없음) · lines_today 4항목(GEV·NQ=F·APP·HYG/IEF) · 분기 끝 채점 줄 없음(C4 경고)
+- 다시 쓰기: 1회 · 감사 불합격: 1회 → 2차 통과
+  - 1차 불합격 3건: PANW 포트폴리오 조언 숫자 나열 · 03장 상대수익 캡션 "나머지 업종은 모두 뒤처짐"(IGV +0.24%p 앞섬) · TXN "200일선 위 첫 종가"(12/09·12/11에도 위)
+- 장부: 주장 채점 1건(적중 1) · 사각지대(13종)·수급 기록(16종) 완료 · 이번엔 가설 '활성 목록에 없음' 경고가 출력에 없었어요
+- 화면 검사: `check_page.py` 0(페이지 오류 0 · 콘솔 오류 0 · 가짜 보유 GEV)
+- 표기: `stamp_run_by.py`로 `neon_judge.json`(judge_model=opus · news_model=claude-code-opus)·`audit.json`(auditor_model=opus). `narr.json`은 집필 스크립트가 넣음
+- 개인정보: `portfolio.json`·`writer_context.json`은 변경 목록에 없음. 번들의 `yfcharmer29-glitch/curve-sync@…` 문자열은 동기화 저장소 이름(이메일 아님)이고 이전 판에도 있었어요
+- 안티그래비티 방식과 다르게 한 것:
+  - 넘김 문단의 '판정관' 표현(C4 machine 1건)은 C1~C3 불합격이 아니고 감사 2차도 통과라 `--remove`하지 않고 그대로 발행했어요(12/16과 같음)
+  - 다시 쓰기 뒤 넘김 문단이 없어져서 검사 → 넘김 → 검사를 다시 돌렸어요
+  - 발행 파일을 이름으로 골라 `git add` 했어요(`.claude/`·`data/usage_log.json` 제외)
+  - 진행 세션에서 `python -c`로 facts 키 목록을 보려다 허용 목록 밖이라 거절됐어요 → Grep으로 대신 읽었어요(발행에 영향 없음)
+- 고친 코드: 없음
+- 사용자에게 알릴 문제:
+  1. 넘김 문단 글쓴이의 '판정관' 표현이 사흘 연속 나왔어요(아직 결정 없음)
+  2. 데일리 끝 채점 줄(`daily_score_line`)이 사흘 연속 없어요(C4 경고만)
+  3. commit 때 `.git/worktrees/{curve-report-wt-blindspot,curve-report-wt-scorefix,range}` 지우기 실패(OneDrive 잠금 · 커밋은 됨)
+  4. 주간 예측 만기(12/18 종가)가 내일이에요: PANW ≥ $432.33 · APP ≥ $439.37 · SMH ≤ $452.18. 12/16 PANW 종가는 $455.27(본문 포트폴리오 칸 값)
