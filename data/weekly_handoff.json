@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-16",
+ "updated": "2026-12-17",
  "handoff": {
   "asof": "2026-12-11",
   "valid_until": "2026-12-18",
@@ -21,20 +21,20 @@
  "tracks": {},
  "pred_sides": {
   "wp_20261211_03": {
-   "side": "right",
-   "date": "2026-12-16"
+   "side": "wrong",
+   "date": "2026-12-17"
   },
   "wp_20261211_02": {
    "side": "right",
-   "date": "2026-12-16"
+   "date": "2026-12-17"
   },
   "wp_20261211_01": {
    "side": "right",
-   "date": "2026-12-16"
+   "date": "2026-12-17"
   }
  },
  "sector_sides": {},
- "last_measured": "2026-12-16",
+ "last_measured": "2026-12-17",
  "boards": [
   {
    "asof": "2026-12-11",

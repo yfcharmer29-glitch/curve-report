@@ -1,81 +1,105 @@
-# 2026-12-16 미국 증시 1차 출처 뉴스 & 반론 정리
+# 2026-12-17 미국 증시 1차 출처 뉴스 & 반론 정리
 
-> 정리: Claude Code 진행 세션(웹 검색 27회 · 2026-12-17 08:2x~08:4x KST). 가격·등락률은 `facts.json`(Python) 값이 기준이고, 아래 기사 숫자는 출처 문장 그대로 옮긴 것이에요. 출처끼리 숫자가 엇갈리면 그대로 적었어요. 장중 보도 숫자는 종가가 아니에요.
+> 정리: Claude Code 진행 세션(웹 검색 27회 · 2026-12-18 08:2x~08:4x KST). 가격·등락률은 `facts.json`(Python) 값이 기준이고, 아래 기사 숫자는 출처 문장 그대로 옮긴 것이에요. 출처끼리 숫자가 엇갈리면 그대로 적었어요. 장중 보도 숫자는 종가가 아니에요.
 > Tier 표기: 1 = 회사·정부·거래소 1차 자료 또는 그것을 직접 인용한 주요 통신(AP·Reuters·CNBC·Bloomberg 등) / 2 = 2차 요약·집계 사이트(검증 필요).
 
 ## 1. 지수·거시·금리
-1. **[3대 지수 반등 — 반도체가 이끌고, 다우 5일 연속 하락 끝]** (AP 계열 "Wall Street rallies to its best day in weeks as AI chip stocks lead the way" · Yahoo Finance(AP) "How major US stock indexes fared Wednesday 12/16/2026" · Motley Fool 장 마감 정리, Tier 1~2)
-   - 보도 종가: S&P 500 6,974.07(+80.61pt, +1.17%) · 다우 47,916.42(+202.91pt, +0.43%) · 나스닥 종합 약 23,448(+342.07pt, 약 +1.5%). facts 기준 SPY +1.10%.
-   - "몇 주 만의 가장 좋은 날"(AP 제목). 항공주는 브렌트유 상승으로 약했다는 보도. 러셀 2000 등락은 출처끼리 엇갈려(−0.53% / +0.8% / 5%[오류로 보임]) 쓰지 않음.
-   - https://www.sooleader.com/michigan-news-ap/wall-street-rallies-to-its-best-day-in-weeks-as-ai-chip-stocks-lead-the-way-13136401 · https://finance.yahoo.com/markets/world-indices/articles/major-us-stock-indexes-fared-212030028.html · https://www.fool.com/coverage/stock-market-today/2026/12/16/stock-market-today-dec-16-stocks-rebound-as-chipmakers-rally-on-us-china-trade-hopes/
-2. **[11월 소매판매 — 헤드라인 0.0%(예상과 같음), 컨트롤 그룹 +0.7%(예상 +0.4%)]** (Census 발표 2026-12-16 · Breitbart·financialmarkets.com 등 인용, Tier 1~2)
-   - 총 7,487억 달러로 10월과 같음. 주유소 매출 −5.3%가 다른 곳의 증가를 상쇄. 주유소 제외 +0.5%. 의류 +1.8%. 전년 대비 +6.2%(10월 수정 6.9%).
-   - 컨트롤 그룹(GDP 계산에 들어가는 묶음) +0.7%, 전년 대비 약 6.1%(2022년 9월 이후 최고라는 보도).
-   - [엇갈림] Investing.com은 "근원 소매판매 0%(예상 −0.1%)"라고 씀 — '근원' 정의가 출처마다 달라요. 컨트롤 그룹 숫자가 일시적(계절) 급증이라는 해석도 있음.
-   - https://www.breitbart.com/economy/2026/12/16/retail-sales-november-2026/ · https://www.financialmarkets.com/article/shoppers-kept-spending-as-factories-stalled-bond-yields-rose-anyway
-3. **[12월 S&P Global 속보 PMI — 종합 51.3, 9개월 최저 · 공장 생산 1년 반 만에 위축]** (S&P Global 보도자료 · Reuters via Investing.com · Kitco 2026-12-16, Tier 1)
-   - 종합 51.3(11월 53.7) · 서비스 51.7(11월 53.8, 예상 약 54.4~54.5) · 제조 52.2(11월 53.8). 제조업 '생산' 지수는 1년 반 넘어 처음 위축.
-   - S&P Global 윌리엄슨: 12월 연율 GDP 약 1.0%, 4분기 1.9% 시사. 기업 신뢰는 팬데믹 이후 가장 낮은 축.
-   - 속보치라 1월 초 확정치에서 바뀔 수 있음. 11월 비교 기준(확정 53.7 vs 속보 54.6)도 출처마다 다르게 씀.
-   - https://www.investing.com/news/economy-news/us-business-activity-slows-sharply-as-factory-output-contracts-survey-shows-5090427 · https://stockanalysis.com/news/sp-global-flash-us-pmi-december-2026/
-4. **[국채 금리 반등 · 1월 인상 확률 80~85%]** (CNBC "10-year Treasury yield rises as investors weigh retail sales data" 2026-12-16 · financialmarkets.com, Tier 1~2)
-   - CNBC: 10년물 약 4.899%(+5~6bp). 2년물 약 4.71%, 30년물 약 5.30%. 앞선 두 거래일 금리 하락 뒤 반등.
-   - 1/26~27 FOMC 25bp 인상 확률 약 81.5%·82%·85%(출처마다 다름, CME FedWatch 인용, Tier 2). 지난주 FOMC가 4.00~4.25%로 인상.
-   - **facts(재무부 당일 값): 2년물 4.71%(1M −0.12%p) · 10년물 4.90%(1M −0.22%p, 3M위치 13%) · 기대물가 2.09% · 연준 피벗 격차 0.32%p.**
-   - "달러 21개월 최고" 문장이 financialmarkets.com에 있으나 12/16 당일 다른 출처로 확인 못 함(21개월 최고 보도는 12/2~4, DXY 약 105.1). **facts DXY 106.59(1M +2.9%, 3M위치 100%).**
-   - https://cnbc.com/2026/12/16/us-treasurys-bonds-yields.html
-5. **[유가 반등 — 미국 원유 재고 예상 밖 감소 보도]** (Financefeeds · 각종 시세 페이지, Tier 2)
-   - 브렌트 약 +2.8%(85.54달러) · WTI 약 78달러 보도(장중). 전날 정산가 WTI 76.08·브렌트 83.17달러. EIA 주간 재고 원문은 확인하지 못함 [경보: 재고 숫자 1차 미확인].
-   - **facts WTI 78.8달러(1M −8.1%, 3M위치 10%) · 구리 5.345달러(1M −10.9%, 3M위치 7%).**
-   - https://financefeeds.com/oil-price-today-brent-85-wednesday-rebounds-after-surprise-us-stock-draw-bull-90-bear-82/
-6. **[남은 일정]** (CNBC 12/2 · PBS · 회사 공지, Tier 1)
-   - 12/17(목) 09:00 ET 러트닉 상무장관 상원 은행위 공개 청문회(엔비디아 칩 중국 유출·수출 통제 관리) · 12/17 장 마감 뒤 마이크론(MU) 회계 1분기 실적(콜 14:30 MT) · ECB·BOE, 그날 밤 BOJ
-   - 12/18(금) 나스닥-100 옛 구성 마지막 거래일(12/21 개장 전 ANT 편입·CRWV 제외)
-   - https://www.cnbc.com/2026/12/02/howard-lutnick-nvidia-china-senate-banking.html
+1. **[3대 지수 급등 — S&P 500 올해 두 번째로 좋은 날, 반도체·엔비디아가 이끎]** (AP "How major US stock indexes fared Thursday 12/17/2026"(Yahoo Finance·Chron 게재) · Motley Fool 장 마감 정리 · WSVN(AP), Tier 1~2)
+   - 보도 종가: S&P 500 7,196.60(+222.52pt, 약 +3.2%) · 다우 48,973.79(+1,057.37pt, 약 +2.2%) · 나스닥 종합 24,420.18(+971.68pt, +4.14%) · 러셀 2000 2,667.86(약 +2.3%).
+   - AP: "S&P 500 올해 두 번째로 좋은 날". 주간으로 S&P 약 +1.9%, 나스닥 약 +3.5%, 다우 거의 보합(보도 문장).
+   - facts 기준 SPY +3.30%(5일 +2.22%).
+   - https://finance.yahoo.com/markets/stocks/articles/major-us-stock-indexes-fared-214033744.html · https://fool.com/coverage/stock-market-today/2026/12/17/stock-market-today-dec-17-stocks-surge-as-nvidia-jumps-nearly-12-is-wall-street-s-ai-sell-off-over · https://wsvn.com/news/us-world/wall-street-ai-boom-rally/
+2. **[신규 실업수당 청구 18.1만 건 — 1969년 5월 이후 최저와 같은 수준]** (노동부 주간 발표 2026-12-17 · Reuters 인용 Korea Times · FXStreet · stockanalysis, Tier 1)
+   - 12/12 주간 18.1만 건(직전 수정 19.5만, −1.4만). 예상 19.4만~19.5만(출처마다 다름). 4주 평균 18.7만.
+   - 계속 청구는 3만 건 늘어난 168.3만(12/5 주간).
+   - [경보] Reuters: 최소 17개 주 실업급여 시스템에 사이버 공격이 있었다는 보도 — 청구 숫자가 덜 잡혔을 수 있음. 씨티 클라크: "앞으로 몇 주 청구가 반등할 것".
+   - **facts 신규 실업수당 청구 181.0K(1M −21K, 3M위치 0%).**
+   - https://www.koreatimes.co.kr/world/20261218/us-weekly-jobless-claims-back-at-more-than-57-year-lows · https://www.fxstreet.com/news/united-states-weekly-initial-jobless-claims-decline-to-181k-vs-194k-expected-202612171333 · https://stockanalysis.com/news/jobless-claims-december-17-2026/
+3. **[12월 필라델피아 연은 제조업 지수 2.3 — 4개월 연속 하락, 예상 12.3 밑]** (필라델피아 연은 MBOS 2026-12 보고서 · Advisor Perspectives, Tier 1)
+   - 전체 활동 2.3(11월 6.3). 신규 주문 21.5(11월 −0.4)로 반등, 출하 26.7. 고용 5.3(11월 11.6). 지불 가격 51.3(58.2), 받는 가격 23.2(47.0)로 반 토막. 6개월 뒤 설비투자 기대 35.1(+16).
+   - 응답 수집 12/7~12/14 — 12/9 연준 인상 뒤 첫 조사.
+   - https://www.philadelphiafed.org/surveys-and-data/regional-economic-analysis/mbos-2026-12 · https://www.advisorperspectives.com/dshort/updates/2026/12/17/philadelphia-fed-manufacturing-index-december-2026
+4. **[국채 금리 이틀째 상승 · 연준 인사들 '추가 인상' 발언]** (CNBC "Treasury yields rise for a second day as stocks recover and oil climbs" 2026-12-17 · CNBC 12/15 윌리엄스 · Investing.com 보우먼 · FXStreet 굴스비, Tier 1)
+   - CNBC: 10년물 약 4.995%(+10bp) · 2년물 약 4.817% · 30년물 약 5.38%(장중 시점 숫자).
+   - 윌리엄스(뉴욕 연은): 내년 추가 인상이 "적절할 가능성이 크다", 물가 2% 복귀 2029년으로 늦춤. 해맥(클리블랜드)·무살렘(세인트루이스): 2027년 몇 차례 더 인상. 굴스비(시카고): AI 관련 수요 과열을 봐야 하지만 경로를 미리 약속하면 안 된다. 보우먼: 점진적 조정, 인하 여부 언급 안 함.
+   - 1월 인상 확률 80%대 보도는 2차 집계(Tier 2) — 숫자는 쓰지 않음.
+   - **facts(재무부 당일 값): 2년물 4.81%(1M +0.01%p) · 10년물 4.99%(1M −0.11%p, 3M위치 32%) · 장단기 금리차 0.18%p · 연준 피벗 격차 0.41%p · 기대물가 2.13%.**
+   - https://www.cnbc.com/2026/12/17/treasury-yields-bonds-fed.html · https://www.cnbc.com/2026/12/15/rate-hikes-ai-new-york-fed-williams.html · https://www.investing.com/news/economy-news/feds-bowman-backs-last-rate-hike-wont-commit-to-future-cuts-5090462 · https://fxstreet.com/news/feds-goolsbee-ai-related-price-pressure-overheating-must-be-watched-202612171350
+5. **[ECB 0.25%p 인상(예금금리 2.75%) · 영란은행 5대4 동결(4%, 시장은 인상 예상)]** (CNBC 2026-12-17 · Investing.com · Quartz, Tier 1)
+   - ECB 올해 세 번째 인상, "특정 금리 경로를 미리 약속하지 않음". 영란은행은 4명이 4.25% 인상 표결, 11월 물가 3.6%.
+   - 달러 지수: 12/16 약 106.65(2025년 3월 이후 최고) 뒤 12/17 약 106.0~106.2로 밀림(FXStreet·MarketScreener, Tier 1~2). 일본은행 결정은 12/18(금).
+   - **facts DXY 106.03(1M +2.5%, 3M위치 91%).**
+   - https://www.cnbc.com/2026/12/17/boe-ecb-fed-interest-rates.html · https://www.investing.com/news/economy-news/bank-of-england-narrowly-votes-to-leave-interest-rates-unchanged-5092308 · https://www.fxstreet.com/news/fx-today-ecb-raises-boe-holds-and-the-boj-decides-on-friday-202612171749
+6. **[유가 이틀째 상승 — 이란, 하루 만에 유조선 8척 이상 공격(전쟁 뒤 최다)]** (CNBC "Oil prices surge 4% as Iran escalates attacks on Middle East tankers" · Al Jazeera · The National 2026-12-17, Tier 1)
+   - 24시간 사이 최소 8척(알자지라 9건) — 이라크 바스라 인근, 사우디 라스알카프지 동쪽, UAE 푸자이라, 지부티 앞바다 침몰(실종자 보도). IRGC "호르무즈 해협 관리 새 단계" 선언. 미국의 이란 원유 해상 봉쇄에 대한 대응이라는 분석.
+   - CNBC: 브렌트 약 +4%, 89.66달러(장중). 12/16 정산가 WTI 78.34·브렌트 86.18달러(출처마다 날짜 표기 엇갈림). 10월 이후 첫 미국 원유 재고 감소 보도(EIA 원문은 확인 못 함 [경보]).
+   - **facts WTI 80.52달러(1M −6.4%, 3M위치 16%) · 구리 5.48달러(1M −8.3%) · 기대물가 2.13%(3M위치 19%).**
+   - https://www.cnbc.com/2026/12/17/oil-price-iran-war-strait-hormuz-tanker-attack.html · https://www.aljazeera.com/news/2026/12/17/iran-attacks-most-tankers-in-single-day-since-start-of-war · https://www.thenationalnews.com/business/energy/2026/12/17/oil-prices-climb-for-a-second-day-as-tanker-attacks-spread-across-the-gulf/
+7. **[남은 일정 — 12/18(금) 쿼드러플 위칭 + 나스닥-100·S&P 500 정기 변경 직전 거래일]** (Nasdaq 발표 인용 StockTitan · Investing.com, Tier 1~2)
+   - 12/18 지수 선물·지수 옵션·개별 종목 옵션 동시 만기. 12/21 개장 전 나스닥-100에 앤트로픽(ANT)·GM·힐튼·킴벌리클라크·메드라인 편입(CRWV 제외는 12/16 정리 그대로). 지수 펀드는 금요일 종가에 맞춰 거래 — 거래량이 커질 수 있음.
+   - 12/18 일본은행 결정. 주간 예측 만기도 12/18 종가.
+   - https://www.stocktitan.net/articles/quadruple-witching-december-2026 · https://www.investing.com/analysis/quad-witching-friday-67-expirations-since-2010-say-watch-volume-not-range-200693542
 
 ## 2. 반도체 · AI 인프라 · 부채 사슬
-7. **[중국 신화통신 "트럼프가 시진핑에게 '칩을 더 수출할 의향' 밝혀" — 미국 쪽 확인 없음]** (CNBC "Trump tells Xi U.S. is willing to export more chips to China, Xinhua says" · Forbes · Washington Times 2026-12-16, Tier 1)
-   - G20 마지막 날 플로리다 비공개 만찬 뒤 중국 외교부·신화통신 발표. 어떤 칩인지, 수출 규정이 바뀌는지 세부 없음. 백악관 확인 없음. "만찬 발언은 정책 변경이 아니다"는 분석(Tier 2).
-   - 만찬은 Reuters의 "엔비디아, 규정 준수 AI 칩 4종 중국 출하 중단" 보도 몇 시간 뒤. 양당 의원들은 오히려 통제 강화를 추진 중.
-   - facts 기준 NVDA +3.41%(5일 −7.18%) · AMD +9.30% · SMH +5.54%(5일 −0.80%) · AVGO +3.07%.
-   - https://www.cnbc.com/2026/12/16/us-export-more-chips-china.html · https://www.forbes.com/sites/siladityaray/2026/12/16/trump-told-xi-he-was-willing-to-export-more-chips-to-china-beijing-says/
-8. **[반대 방향 압력 — 상원 은행위 "엔비디아 대중 수출 허가 중지" 요구 서한 · 12/17 청문회]** (CSMonitor 12/16 · The Hill · Senate Banking 서한 PDF, Tier 1)
-   - 워런(민주) 등 은행위 위원들이 상무부에 중국·동남아 중개지 대상 엔비디아 AI 칩·서버 수출 허가를 즉시 철회·중지하고 우회 통로를 막으라고 요구.
-   - Chip Dispatch(Tier 2): BIS가 2025-12~2026-05 중국행 AI 칩 87만 9천 개 이상 수출을 승인했다는 주장. 러트닉 반론: 수출 통제 벌금이 바이든 마지막 해 1,600만 달러 → 2025년 3억 2,400만 달러.
-   - 하원·상원 국방수권법(NDAA) 안에 AI 칩 수출 허가 요건·위치 확인 조항.
-   - https://www.csmonitor.com/USA/Politics/2026/1216/lutnick-hearing-nvidia-chips-china · https://thehill.com/policy/technology/6279754-lawmakers-demand-nvidia-chip-ban/
-9. **[마이크론(MU)–애플 85억 달러 미국산 메모리 계약]** (Apple 뉴스룸 보도자료 · Reuters via Investing.com · Bloomberg 2026-12-16, Tier 1)
-   - 버지니아 매너서스 공장 메모리 구매 약정 약 85억 달러(기간 미공개, Reuters). 애플 자체 5G 모뎀용 LPDDR5X, 생산 2028년 시작~2030년 이후. 마이크론은 매너서스에 10억 달러 넘게 추가 투자.
-   - facts 기준 MU +7.87%(5일 +8.48%).
-   - https://www.apple.com/newsroom/2026/12/micron-and-apple-expand-partnership-with-american-made-memory/ · https://ca.investing.com/news/stock-market-news/micron-apple-sign-85-billion-deal-for-usmade-memory-chips-5017031
-10. **[마이크론 12/17 실적 컨센서스]** (Earnings Whispers 인용 Finviz 12/11 · S&P Global MI 12/8, Tier 2)
-    - 매출 약 620.4억 달러 · 조정 EPS 약 38.28달러(12/11 기준). 이전 집계 617억(범위 581~648억). 회사 가이던스 매출 615억±15억 · 총마진 약 86.25%.
-    - 전략 고객 약정 16 → 26곳, 약정액 320억 달러, 2027 회계연도 생산의 75% 넘게 이미 약속됐다는 보도. 2027년 가격 재설정은 1월(회계 2분기) 반영.
-    - https://finviz.com/news/432800/microns-whisper-sits-above-its-own-guidance-as-a-battered-stock-tests-the-memory-boom
-11. **[GE 버노바(GEV) 배당 두 배 · 자사주 매입 200억 달러]** (Seeking Alpha "GE Vernova climbs 7% as it doubles quarterly dividend" · Benzinga · Investing.com 2026-12-16, Tier 1~2)
-    - 분기 배당 주당 1달러로 두 배, 자사주 매입 한도 200억 달러로 확대, 스트라지크 CEO 이사회 의장 겸임. 12/15 씨티 매수 상향(목표 988달러). 12/7 JPM은 중립 하향(목표 950달러).
-    - 장중 상승폭 보도는 2.8~8.6%로 시간대마다 다름. facts 기준 GEV +8.63% · PWR +4.25% · ETN +2.91% · EME +2.36%.
-    - https://seekingalpha.com/news/4683480-ge-vernova-climbs-7-as-it-doubles-quarterly-dividend · https://www.benzinga.com/trading-ideas/dividends/26/12/64198034/ge-vernova-doubles-dividend-names-ceo-scott-strazik-board-chair
-12. **[코어위브(CRWV) +14% — 투자등급 43억 달러 대출 · 분석가 호평, 나스닥-100 제외 앞두고]** (회사 IR 보도자료 · Benzinga "CoreWeave Stock Is Surging Wednesday" · Investing.com, Tier 1~2)
-    - 43억 달러 투자등급 지연인출 대출(DDTL 4.5) 마감: SOFR+300bp, 2032년 12월 만기, Fitch A−·Moody's Baa1, 전용 금융 법인 자산 담보(비소구). 발표일은 12/14로 보도(12/7 패키지 발표와 날짜가 출처마다 다름). 약정이지 이미 빌린 돈은 아님.
-    - 상승 이유로 기술주 반등·대출 마감·Baird 호평을 들고, 같은 날 Mizuho는 목표가 인하했다는 보도(Mizuho·Baird 12월 노트 원문은 확인 못 함 [경보]).
-    - 12/21 나스닥-100 제외 확정 그대로. facts 기준 CRWV +14.35%(5일 +0.47%).
-    - https://investors.coreweave.com/news/news-details/2026/CoreWeave-Closes-4-3-Billion-Investment-Grade-Financing-Facility-Further-Capitalizing-on-the-Strength-of-its-Contracted-Customer-Demand/default.aspx · https://www.benzinga.com/markets/tech/26/12/64217251/coreweave-stock-is-surging-wednesday-whats-going-on
-13. **[하이일드 신용 — 12/16 당일 새 1차 숫자 못 찾음]** (CNBC 12/4 · FRED 인용 2차 보도, Tier 1~2)
-    - "하이일드 가산금리 금요일 3.80%, 2025년 4월 이후 가장 넓음"(ICE BofA via FRED 인용, 2차). CNBC 12/4: CCC 이하 수익률 18% 넘음, 가산금리 약 1,350bp — 뱅가드 "하단에 몰린 스트레스".
-    - **facts: 하이일드 가산금리 3.91%(1M +57bp, 3M위치 100%) · HYG/IEF 0.8288(+0.42%, 1M −2.5%) · VIX 23.77.** 기사 숫자는 날짜가 달라 본문에 쓰지 않음.
+8. **[엔비디아 +11.75% — 앤트로픽 170억 달러 칩 구매 자금 조달 협의 보도(Bloomberg)]** (Bloomberg "Goldman, Apollo in Talks on $17 Billion Anthropic Chip Financing Deal" 2026-12-16 · Yahoo Finance · Quartz, Tier 1)
+   - 골드만삭스·아폴로·블랙스톤이 앤트로픽의 엔비디아 칩 구매 자금 약 170억 달러를 주선하는 **초기 협의**. 칩을 담보로 한 자산담보부 부채라는 보도와 구조(대출·리스·벤더 금융)가 정해지지 않았다는 보도가 엇갈림. 마무리는 2027년 초 가능.
+   - 엔비디아의 5,000억 달러 금융 플랫폼 첫 거래가 될 것이라는 보도(아폴로·블랙록·블랙스톤·브룩필드·골드만·KKR 참여). "엔비디아가 개별 거래의 최대 25%까지 칩 잔존가치를 받쳐 줄 수 있다"는 내용은 한 출처뿐 [경보: 미확인].
+   - 10월 블랙스톤 등이 앤트로픽 브로드컴 칩용 630억 달러 제공에 합의한 전례.
+   - Yahoo Finance: NVDA 종가 137.77달러(+14.49, +11.75%). 올해 여전히 약 −29%라는 보도.
+   - facts 기준 NVDA +11.75%(5일 +9.72%) · AMD +11.60%(5일 +24.48%) · AVGO +7.87% · SMH +8.33%(5일 +13.25%) · ANT +4.64%(5일 +18.33%).
+   - https://www.bloomberg.com/news/articles/2026-12-16/goldman-apollo-weigh-17-billion-chip-debt-deal-for-anthropic · https://finance.yahoo.com/markets/stocks/articles/anthropic-talks-borrow-17-billion-204530743.html · https://qz.com/how-anthropic-got-to-a-17-billion-loan-for-nvidia-chips-a-timeline
+9. **[러트닉 상무장관 상원 은행위 청문회 — 3시간 넘게 양당 추궁]** (CNBC 라이브 · NBC News · PBS · Yahoo News 2026-12-17, Tier 1)
+   - 엔비디아 칩 중국 밀반출(메가스피드) 관련. 러트닉: 메가스피드 임원 앨리스 황이 "곧" 기소될 것, 해외 위치 칩을 통한 중국 접근 구멍은 "이제 막혔다", 엔비디아·AMD도 밀반출을 못 막으면 "책임에서 자유롭지 않다", 젠슨 황이 알았냐는 질문엔 "그렇게 생각하지 않는다". 상무부가 엔비디아 칩 12만 7천 개 중국행 허가를 낸 적 있다고 언급.
+   - 워런(민주) "수출 통제를 되돌렸다", 앤디 김(민주) "장관 자격 없다". 새 규정·허가 변경 발표는 없음.
+   - https://www.cnbc.com/2026/12/17/howard-lutnick-testimony-live-updates.html · https://www.nbcnews.com/politics/trump-administration/live-blog/trump-howard-lutnick-senate-nvidia-huang-china-epstein-live-updates-rcna615075 · https://www.pbs.org/newshour/politics/live-updates-commerce-secretary-lutnick-testifies-in-senate-hearing-on-ai-chips-and-china
+10. **[마이크론(MU) 회계 1분기 — 매출 636억 달러로 예상 넘음, 장 마감 뒤 하락]** (AP "Micron: Fiscal Q1 Earnings Snapshot" · Seeking Alpha · TheStreet · Investing.com 2026-12-17, Tier 1)
+    - 매출 약 636.1억 달러(전년 136.4억, +366%) · 조정 EPS 39.93달러(예상 약 38.44~38.47) · 비GAAP 총마진 87.0% · 영업이익률 83.6%.
+    - 회계 2분기 가이던스: 매출 680억±15억 달러, 조정 EPS 43.50달러. 자사주 매입 한도 360억 달러 추가(분기 중 매입은 없었음), 분기 배당 0.15달러.
+    - 시간외 하락 폭 보도 약 −2.7%~−6%(시점마다 다름). "실적 전 11월 저점 대비 70% 넘게 올랐다"는 보도 — 기대가 이미 높았다는 해석. HBM·설비투자 세부는 확인 못 함.
+    - facts 기준 MU 정규장 +7.24%(5일 +21.14%). 시간외 값은 facts에 없음 — 본문 숫자로 쓰지 않음.
+    - https://finance.yahoo.com/markets/stocks/articles/micron-fiscal-q1-earnings-snapshot-211549568.html · https://seekingalpha.com/news/4684082-micron-q1-revenue-surges-366-while-margins-strengthen · https://za.investing.com/news/stock-market-news/micron-shares-slip-5-despite-record-quarter-strong-outlook-4634615
+11. **[자빌(JBL) 연간 전망 대폭 상향 — AI 매출 +92% 예상]** (Jabil 회계 1분기 실적 발표 12/16 · 콜 녹취록(Motley Fool) · Yahoo Finance, Tier 1)
+    - 2027 회계연도 매출 전망 약 504억 달러(약 60억 상향), 핵심 EPS 22.25달러(17.55에서). AI 관련 매출 약 276억 달러(+92%), 클라우드·데이터센터 인프라 213억 달러. AI 매출이 여러 하이퍼스케일러로 분산.
+    - 주가 약 +22% 보도. 코어위브 상승 배경으로도 언급됨.
+    - https://www.fool.com/earnings/call-transcripts/2026/12/16/jabil-jbl-q1-2027-earnings-call-transcript/ · https://finance.yahoo.com/markets/stocks/articles/jabil-soars-22-blowout-guidance-143256478.html
+12. **[코어위브(CRWV) 이틀째 상승]** (Investing.com "Why is CoreWeave stock surging today?" 12/17, Tier 1~2)
+    - 오전 +8.3%(51.09달러) 보도, 자빌 실적·AI 수요 전망을 이유로 듦. New Street Research 신규 '강력 매수'(목표 75달러), Mizuho 중립 유지·목표 50달러로 인하.
+    - 12/21 나스닥-100 제외 그대로. facts 기준 CRWV +9.44%(5일 +17.48%).
+    - https://www.investing.com/news/stock-market-news/why-is-coreweave-stock-surging-today-93CH-5092423
+13. **[오라클(ORCL) 실적 뒤 반등 이어짐]** (Motley Fool "Why Oracle Stock Keeps Gaining" 12/17 · 24/7 Wall St. 12/16, Tier 2)
+    - 장중 +6~7% 보도(12/16 종가 112.42달러). 회계 2분기 매출 +38%(221억 달러), 클라우드 인프라 +146%가 근거로 반복 인용. 연초 대비 여전히 약 −42%.
+    - 12/17 회사 1차 새 소식은 못 찾음. facts 기준 ORCL +6.75%(5일 +24.03%).
+    - https://www.fool.com/investing/2026/12/17/why-oracle-stock-is-up-today/ · https://247wallst.com/investing/2026/12/16/oracle-is-down-42-this-year-even-after-a-15-rebound-in-the-past-week-what-will-it-take-to-get-orcl-stock-back-to-125/
+14. **[전력 인프라 — 앤트로픽 칩 대출 보도에 같이 상승]** (Yahoo Finance "GE Vernova Rises 5%, Eaton Up 5% as Anthropic Seeks $17 Billion Loan for Nvidia Chips" 12/17, Tier 1~2)
+    - GEV 자체 새 소식 없이 앤트로픽 보도로 상승, 이튼·버티브·콴타도 함께. GEV는 앞서 레드번·JPM 하향 뒤 6거래일 약 19% 밀렸다가 12/16 배당 두 배·자사주 200억 달러로 반등(12/16 정리 11번).
+    - facts 기준 GEV +4.97%(5일 +16.40%) · ETN +5.22% · PWR +7.67%(5일 +9.01%) · EME +4.30%.
+    - https://finance.yahoo.com/markets/stocks/articles/ge-vernova-rises-5-eaton-180013603.html
+15. **[하이일드 신용 — 12/17 당일 1차 숫자 못 찾음]** (집계 사이트, Tier 2)
+    - "12/15 기준 하이일드 가산금리 3.91%, 수익률 8.57%" 집계 페이지. CCC 가산금리 1,150~1,350bp 보도(날짜 다름). 12/17 공식 값(FRED BAMLH0A0HYM2)은 확인 못 함.
+    - **facts: 하이일드 가산금리 3.89%(1M +46bp, 3M위치 98%) · HYG/IEF 0.8365(+0.93%, 1M −1.3%) · VIX 20.38(1M −17.0%) · MOVE 87.8.** 신호판: 신용 '보통 → 돌아섬'.
     - https://www.cnbc.com/2026/12/04/junk-bond-ccc-yields-bond-funds.html
-14. **[오라클(ORCL)]** — 12/16 회사 1차 소식 찾지 못함(12/15 +약 10% 뒤). 12/15 정리 7번(RPO 6,380억 달러로 감소, FCF 마이너스) 그대로.
 
-## 3. 사이버보안 · 현금창출 플랫폼 · 소비
-15. **[사이버보안]** — 12/16 업종·회사별 1차 소식 찾지 못함. facts 기준 PANW +3.56% · CRWD +1.46% · FTNT +1.47% · IGV +1.35%(PANW 5일 −0.13%, CRWD 5일 −4.56%, FTNT 5일 −0.96%). 12/17 상원 청문회·NDAA처럼 AI 안전 논의가 업종 재료가 될 수 있으나 오늘 연결된 1차 보도는 없음.
-16. **[앱러빈(APP)]** — 12/16 1차 소식·종가 보도 못 찾음(시세 페이지 숫자 서로 엇갈려 쓰지 않음). **주간 예측 APP ≥ $439.37(만기 12/18) 판정은 facts 종가로만.** Culper 공매도 보고서(12/8) 독립 검증 여전히 없음.
-17. **[유니티(U)]** — 12/16 하락 이유 1차 소식 못 찾음(12/15 실버레이크 지분 매각 서류 보도 이어짐). facts 기준 U −2.68%(5일 −14.26%).
-18. **[에어비앤비(ABNB)·로열캐리비안(RCL)·DHI]** — 12/16 회사별 1차 소식 못 찾음. facts 기준 ABNB +1.16% · RCL −1.07% · DHI −1.32%(5일 −10.51%). 같은 날 항공주 약세 보도(유가 반등 · Tier 1 AP 정리 문장).
+## 3. 사이버보안 · 현금창출 플랫폼 · 소비 · 주택
+16. **[앱러빈(APP) — 크리테오 인수 구속력 있는 제안(주당 27.50달러 현금) · 분석가 목표가 상향]** (AppLovin·Criteo 공동 보도자료(Business Wire) · SEC 8-K 2026-12-16 · Investing.com·MarketBeat 12/17, Tier 1)
+    - 지분가치 약 15억 달러(순현금 차감 약 12억 달러), 보유 현금으로 지급. 크리테오가 프랑스 노사협의·미국 이전을 마친 뒤 풋옵션 행사로 수락하는 구조. 마무리 2027년 중반 보도.
+    - 12/17 니덤 목표가 475 → 550달러(매수 유지, "기업가치 1,440억 달러 대비 하방 작음"). 미즈호 신규 '시장수익률 상회'(550), BTIG 550, JPM 비중확대 상향(525) 보도(날짜 일부 불분명).
+    - MarketBeat: 12/17 시가 448.21달러. Culper 공매도 보고서(12/8) 독립 검증 여전히 없음.
+    - facts 기준 APP +0.42%(SPY 대비 −2.89%p) — 지수 급등일에 뒤처짐. **주간 예측 APP ≥ $439.37(만기 12/18) 판정은 facts 종가로만.**
+    - https://www.businesswire.com/news/home/20261216900641/en/AppLovin-Submits-Binding-Offer-to-Acquire-Criteo-for-$27.50-Per-Share-in-Cash-to-Accelerate-Growth-of-Consumer-Advertising-Business · https://www.sec.gov/Archives/edgar/data/0001751008/000119312526498548/d175026dex991.htm · https://investing.com/news/analyst-ratings/applovin-stock-price-target-raised-to-550-by-needham-on-crto-deal-93CH-5092377
+17. **[사이버보안]** — 12/17 업종·회사별 1차 소식 찾지 못함. 12/2 NSA 양자내성암호 권고 뒤 랠리(12/3 CRWD 약 +14%, PANW 약 +15%) 이후 흐름. CRWD의 지스케일러 인수 추진에 규제·통합 위험 지적(Tier 2). 같은 날 신규 실업수당 청구 기사에 "17개 주 급여 시스템 사이버 공격" 보도(2번)가 있으나 업종 주가와 연결한 1차 보도는 없음.
+    - facts 기준 PANW +2.35% · CRWD +2.54% · FTNT +3.07% · OKTA +1.54% · IGV +3.37% — 사이버 4종 모두 SPY(+3.30%)보다 뒤처짐(ex_spy_1d PANW −0.95 · CRWD −0.76 · FTNT −0.23 · OKTA −1.76). 5일은 PANW +6.12% · FTNT +4.72% · CRWD +2.78%.
+    - https://www.cnbc.com/investingclub/2026/12/03/cyber-stocks-soar-on-new-ai-fears-how-we-view-crowdstrike-palo-alto.html
+18. **[레나(LEN) 회계 4분기 — 주문 −20%, 1분기 총마진 가이던스 약 11%]** (Lennar 실적 발표·콜(Yahoo Finance·Investing.com 녹취) 2026-12-17, Tier 1)
+    - 신규 주문 15,954채(전년 −20%, 회사 가이던스 19,500~20,500 밑). 주택 총마진 12.2%(손상차손 전 14.4%), 커뮤니티 손상 1.63억 달러, 인센티브 매출의 12.8%. 조정 EPS 0.79달러(예상 약 1.41~1.43), 매출 76.5억 달러(예상 약 87억).
+    - 1분기 가이던스: 주문 약 16,000 · 인도 15,500 · 총마진 약 11% · 평균 가격 약 35만 달러. 4분기 자사주 매입 멈춘 것으로 보인다는 분석.
+    - 주가 −5.33% 보도. facts 기준 DHI −0.29%(SPY 대비 −3.59%p, 5일 −7.60%).
+    - https://finance.yahoo.com/markets/stocks/articles/lennar-stocks-fall-5-33-185840431.html · https://in.investing.com/news/stock-market-news/earnings-call-transcript-lennar-misses-q4-2026-estimates-as-housing-weakens-93CH-5763596
+19. **[유니티(U)]** — 12/17 회사 1차 소식 못 찾음(12/15 CFO 4.7만 주 매도 보도·실버레이크 지분 매각 보도 이어짐). 오전 약 −1% 시세 보도는 장중 값. facts 기준 U +2.02%(SPY 대비 −1.28%p, 5일 −9.75%).
+20. **[에어비앤비(ABNB)·로열캐리비안(RCL)]** — 12/17 회사별 1차 소식 못 찾음. facts 기준 ABNB +0.13% · RCL +0.30% — 지수 급등일에 거의 제자리(SPY 대비 각각 −3.17%p · −3.01%p). 같은 날 유가 약 +4%(6번).
 
 ## 4. 반대 증거 · 반론 (Counter-Evidence)
-- **반론 1 (연준이 조인다 `FED` 반대 · 성장 둔화 쪽):** 소매판매 컨트롤 그룹(+0.7%)은 뜨거웠지만 같은 날 S&P Global 종합 PMI가 51.3으로 9개월 최저였고, 제조 생산은 1년 반 만에 위축, 윌리엄슨은 12월 GDP 연율 약 1.0%를 시사했어요. facts 구리(1M −10.9%)·WTI(1M −8.1%)·기대물가(2.09%, 3M위치 6%)도 둔화 쪽이에요. 10년물은 하루 올랐지만 3M위치 13%로 여전히 낮은 쪽이에요.
-- **반론 2 (반도체 반등 지속 반대 · 롱 쪽 근거의 약점):** 오늘 반도체 급등(SMH +5.54%)의 주재료는 중국 관영매체의 만찬 발언 전언이고, 백악관 확인·규정 변경은 없어요. 같은 주에 엔비디아가 규정 준수 칩 4종 출하를 멈췄다는 Reuters 보도가 있고, 상원 은행위는 수출 허가 중지를 요구했으며 12/17 청문회가 열려요. NVDA 5일 수익률은 여전히 −7.18%예요. 반대로 마이크론은 애플 계약이라는 회사 1차 재료가 있어서 결이 달라요.
-- **반론 3 (증설 자금이 빚으로 `CREDIT` · AI 부채 사슬 숏 반대):** 코어위브가 A−/Baa1 투자등급 대출(SOFR+300bp)을 마감했고 주가가 +14.35% 올랐어요 — 담보가 있으면 돈이 아직 들어온다는 반대 증거예요. HYG/IEF도 +0.42%. 다만 facts 하이일드 가산금리는 3.91%로 3M위치 100%(1M +57bp)이고, 대출은 약정일 뿐 실제 인출이 아니며, CRWV는 12/21 나스닥-100에서 빠져요.
-- **반론 4 (전력망 시공 · 전력 인프라 롱 쪽 · 근거 질):** GEV +8.63%의 재료는 배당 두 배·자사주 200억 달러라는 회사 1차 발표라서 수요 증거라기보다 주주환원이에요. 12/7 JPM 중립 하향(밸류에이션)도 그대로예요. 바구니 5일 수익률은 PWR −5.36%·ETN −6.33%로 아직 회복 전이에요.
-- **반론 5 (사이버보안·현금창출 플랫폼 롱 반대):** 오늘 사이버 4종목은 SPY보다 조금 나았지만(facts ex_spy_1d PANW +2.45·FTNT +0.37·CRWD +0.36) 회사별 1차 재료는 없었고 5일은 여전히 마이너스예요. APP는 12/16 소식이 없고 Culper 보고서 독립 검증도 없어요. U는 5일 −14.26%, DHI 5일 −10.51%로 소비·성장주 약세가 이어져요.
+- **반론 1 (오늘 급등의 '질' · 반도체 반등 지속 반대):** 골드만삭스 트레이딩 쪽은 이번 상승을 "참여가 적은 과매도 반등"으로 봤다는 보도가 있어요(오른 종목 수가 비슷한 지수 상승일 중앙값보다 훨씬 적다는 주장, Tier 2). HSBC 케트너는 모멘텀 투자자들의 극단적 반대 베팅이 되감기며 강제 매수가 나왔다고 했어요. 재료인 앤트로픽 170억 달러는 **초기 협의**이고, 중국 수출 확대는 여전히 미국 쪽 확인이 없으며, 청문회에선 새 허가 대신 기소·통제 강화 얘기가 나왔어요. 마이크론은 예상을 넘었는데도 시간외에서 밀렸어요(기대가 이미 가격에 들어갔다는 해석). 반면 facts 확산도(RSP/SPY) 29.56, 3M위치 79%라 '좁은 상승' 주장과 결이 다른 숫자도 있어요.
+- **반론 2 (증설 자금이 빚으로 `CREDIT` · AI 부채 사슬 숏 반대):** 앤트로픽 170억 달러 칩 담보 대출을 골드만·아폴로·블랙스톤이 주선하려 하고, 코어위브가 이틀 연속 올랐어요(+9.44%). 빚을 내 칩을 사는 길이 아직 열려 있다는 반대 증거예요. HYG/IEF +0.93%, 신호판 신용 '돌아섬'. 다만 facts 하이일드 가산금리는 3.89%로 3M위치 98%(1M +46bp)이고, 이번 대출은 결국 AI 부채 사슬이 더 길어진다는 뜻이기도 해요. CRWV는 12/21 나스닥-100에서 빠져요.
+- **반론 3 (연준이 조인다 `FED` 쪽 · 둔화 반대 증거):** 신규 실업수당 청구 18.1만 건(1969년 이후 최저와 같은 수준), 연준 인사들(윌리엄스·해맥·무살렘)이 2027년 추가 인상을 말했고, 10년물은 4.99%로 이틀째 올랐어요. 유가는 이란 유조선 공격으로 다시 뛰었어요. **반대로** 필라델피아 연은 지수는 2.3으로 예상(12.3)을 크게 밑돌고 받는 가격 지수가 반 토막 났으며, 실업수당 숫자는 17개 주 시스템 사이버 공격으로 덜 잡혔을 수 있다는 경고가 있어요. facts 구리(1M −8.3%)·WTI(1M −6.4%)·기대물가(3M위치 19%)도 아직 둔화 쪽이에요.
+- **반론 4 (전력망 시공 · 전력 인프라 롱 쪽 · 근거 질):** 오늘 GEV·ETN·PWR 상승은 회사 자체 소식이 아니라 앤트로픽 대출 보도에 묻어간 것이라는 보도예요. 자빌 AI 매출 +92% 전망은 데이터센터 수요의 1차 증거지만, 같은 날 레나 주문 −20%·마진 11% 가이던스처럼 금리에 민감한 실물 쪽은 나빠지고 있어요.
+- **반론 5 (사이버보안·현금창출 플랫폼 롱 반대):** 지수가 3% 넘게 오른 날 사이버 4종목(PANW·CRWD·FTNT·OKTA)과 APP·ABNB·RCL·U는 모두 SPY보다 뒤처졌어요(facts ex_spy_1d 전부 마이너스). APP는 크리테오 인수·목표가 상향이라는 1차 재료가 있었는데도 +0.42%에 그쳤어요. 돈이 반도체·AI 인프라로 몰리면서 롱 바구니에서 빠져나간 날로 읽힐 수 있어요. 반대로 5일 기준으로는 PANW +6.12%·FTNT +4.72%로 아직 플러스예요.
