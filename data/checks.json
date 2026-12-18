@@ -1,7 +1,7 @@
 {
-  "market_date": "2026-12-17",
-  "narr_sha256": "bd1b773b36d872545cddfd499532f3e3fd3ff4d703e96b9b2bcbbd66b18399d9",
-  "checked_at": "2026-12-18T08:51:48",
+  "market_date": "2026-12-18",
+  "narr_sha256": "93eec3d6278f4605ac6d519d8a86574b74347f3abf4a78d91035bf70a6706ed8",
+  "checked_at": "2026-12-19T08:38:20",
   "passed": true,
   "failures": [],
   "style_warnings": [
@@ -9,8 +9,50 @@
       "check": "C4",
       "kind": "machine",
       "field": "handoff_story.text",
-      "sentence": "왜 이렇게 움직였는지에 대한 판정관 판독은 아직 없어요.",
+      "sentence": "왜 그랬는지에 대한 판정관 판독은 아직 없어요.",
       "reason": "도구·내부 이름을 글에 썼어요: 판정관 → 시장 말로 바꿔요"
+    },
+    {
+      "check": "C4",
+      "kind": "long_para",
+      "field": "story_blocks[0].paragraphs[0]",
+      "sentence": "나스닥 선물은 쌍바닥 넥라인 위에서 이틀째 끝났어요. 머리 위를 막던 선이 발밑 받침으로 바뀐 거예요. 오늘은 2.70% 더 올라 200일선 바로 아래에서 멈췄어요. 다만 넥라인을 처음 넘던 날 거래가 평소보다 훨씬 적었다는 점은 그대로 남아 있어요. 10월부터 누르던 하락 저항선은 이",
+      "reason": "한 문단이 6문장이에요(최대 5). 주장 → 자료 → 그림이 보여 주는 것으로 쪼개요"
+    },
+    {
+      "check": "C4",
+      "kind": "long_para",
+      "field": "story_blocks[7].text",
+      "sentence": "10년물은 4.98%로 5% 바로 아래에서 끝났어요[5]. 그어 둔 하락 추세선은 지금까지 세 번 금리를 막았어요. 네 번째로 두드릴 때 뚫릴 위험이 커진다고 본 선이에요. 30년물도 머리 위 선 바로 밑이에요. 반면 10년 기대물가는 2.14%로 석 달 범위 아래쪽이에요. 금리를 밀어",
+      "reason": "한 문단이 6문장이에요(최대 5). 주장 → 자료 → 그림이 보여 주는 것으로 쪼개요"
+    },
+    {
+      "check": "C4",
+      "kind": "long_para",
+      "field": "story_blocks[12].text",
+      "sentence": "HYG/IEF는 0.8361로 끝나 20일 평균 위에 남았어요. 하지만 하이일드 가산금리 공식 값은 3.89%로 석 달 범위 맨 위예요(12/16 기준). 그 뒤 값은 수집되지 않았어요[경보]. AI 차입자 채권의 가산금리가 일반 하이일드의 두 배쯤 된다는 집계도 있어요[9]. 한 기관",
+      "reason": "한 문단이 6문장이에요(최대 5). 주장 → 자료 → 그림이 보여 주는 것으로 쪼개요"
+    },
+    {
+      "check": "C4",
+      "kind": "long_para",
+      "field": "story_blocks[24].text",
+      "sentence": "[온도계] 엔비디아(NVDA)는 2.50% 올라 상승 채널 안에서 이틀째 끝났어요. 하지만 200일선과는 한참 멀어요. 규정상 팔 수 있는 일부 중국용 칩의 출하를 멈췄다는 보도도 풀리지 않았어요[16]. [온도계] AMD는 한 주에 22.02% 뛰었어요. 회사 고유의 새 재료 없이 업",
+      "reason": "한 문단이 6문장이에요(최대 5). 주장 → 자료 → 그림이 보여 주는 것으로 쪼개요"
+    },
+    {
+      "check": "C4",
+      "kind": "long_para",
+      "field": "story_blocks[45].text",
+      "sentence": "[보류] 팔란티어(PLTR)는 4.86% 올라 그어 둔 박스의 윗변을 되찾았어요. 거래는 평소의 2.08배였어요. [보류] 유니티(U)는 5.43% 반등했지만 아래로 풀린 수렴 밑에 있고, 한 주로는 여전히 지수보다 8.35%p 뒤처져요. [롱 관찰 후보] 에어비앤비(ABNB)는 1.0",
+      "reason": "한 문단이 6문장이에요(최대 5). 주장 → 자료 → 그림이 보여 주는 것으로 쪼개요"
+    },
+    {
+      "check": "C4",
+      "kind": "long_para",
+      "field": "story_blocks[49].text",
+      "sentence": "[숏 관찰 후보] 코어위브(CRWV)는 7.56% 올라 한 주에 36.22% 뛰었어요. 43.5억 달러 투자등급 대출 보도가 나왔어요[10]. 데이터센터 증권화 채권 규정을 느슨하게 해석한 SEC 직원 서한 보도도 있어요[경보]. 빌릴 길이 막힌다는 숏 논리의 한 축이 흔들린 거예요. ",
+      "reason": "한 문단이 6문장이에요(최대 5). 주장 → 자료 → 그림이 보여 주는 것으로 쪼개요"
     },
     {
       "check": "C4",
@@ -20,7 +62,7 @@
       "reason": "분기 연동 중인데 데일리 끝 채점 한 줄('지지/반박/중립 + 근거 숫자 1개')이 아직 없어요 (경고 전용)"
     }
   ],
-  "style_summary": "도구 이름 1 · 분기 끝 채점 줄 1",
+  "style_summary": "도구 이름 1 · 긴 문단 6 · 분기 끝 채점 줄 1",
   "freshness_max_trading_days": 5,
   "freshness_warnings": [
     {
@@ -29,9 +71,9 @@
       "field": "rs1m",
       "in_funnel": false,
       "asof": "2026-12-04",
-      "market_date": "2026-12-17",
-      "age_trading_days": 9,
-      "reason": "BEN.rs1m 기준일(2026-12-04)이 2026-12-17보다 9거래일 오래됐어요 (임시 기준 5거래일 초과)"
+      "market_date": "2026-12-18",
+      "age_trading_days": 10,
+      "reason": "BEN.rs1m 기준일(2026-12-04)이 2026-12-18보다 10거래일 오래됐어요 (임시 기준 5거래일 초과)"
     },
     {
       "check": "FRESHNESS",
@@ -39,9 +81,9 @@
       "field": "trend",
       "in_funnel": false,
       "asof": "2026-12-04",
-      "market_date": "2026-12-17",
-      "age_trading_days": 9,
-      "reason": "BEN.trend 기준일(2026-12-04)이 2026-12-17보다 9거래일 오래됐어요 (임시 기준 5거래일 초과)"
+      "market_date": "2026-12-18",
+      "age_trading_days": 10,
+      "reason": "BEN.trend 기준일(2026-12-04)이 2026-12-18보다 10거래일 오래됐어요 (임시 기준 5거래일 초과)"
     },
     {
       "check": "FRESHNESS",
@@ -49,9 +91,9 @@
       "field": "rs1m",
       "in_funnel": false,
       "asof": "2026-12-04",
-      "market_date": "2026-12-17",
-      "age_trading_days": 9,
-      "reason": "FIX.rs1m 기준일(2026-12-04)이 2026-12-17보다 9거래일 오래됐어요 (임시 기준 5거래일 초과)"
+      "market_date": "2026-12-18",
+      "age_trading_days": 10,
+      "reason": "FIX.rs1m 기준일(2026-12-04)이 2026-12-18보다 10거래일 오래됐어요 (임시 기준 5거래일 초과)"
     },
     {
       "check": "FRESHNESS",
@@ -59,9 +101,9 @@
       "field": "trend",
       "in_funnel": false,
       "asof": "2026-12-04",
-      "market_date": "2026-12-17",
-      "age_trading_days": 9,
-      "reason": "FIX.trend 기준일(2026-12-04)이 2026-12-17보다 9거래일 오래됐어요 (임시 기준 5거래일 초과)"
+      "market_date": "2026-12-18",
+      "age_trading_days": 10,
+      "reason": "FIX.trend 기준일(2026-12-04)이 2026-12-18보다 10거래일 오래됐어요 (임시 기준 5거래일 초과)"
     },
     {
       "check": "FRESHNESS",
@@ -69,9 +111,9 @@
       "field": "rs1m",
       "in_funnel": false,
       "asof": "2026-12-04",
-      "market_date": "2026-12-17",
-      "age_trading_days": 9,
-      "reason": "FNV.rs1m 기준일(2026-12-04)이 2026-12-17보다 9거래일 오래됐어요 (임시 기준 5거래일 초과)"
+      "market_date": "2026-12-18",
+      "age_trading_days": 10,
+      "reason": "FNV.rs1m 기준일(2026-12-04)이 2026-12-18보다 10거래일 오래됐어요 (임시 기준 5거래일 초과)"
     },
     {
       "check": "FRESHNESS",
@@ -79,9 +121,9 @@
       "field": "trend",
       "in_funnel": false,
       "asof": "2026-12-04",
-      "market_date": "2026-12-17",
-      "age_trading_days": 9,
-      "reason": "FNV.trend 기준일(2026-12-04)이 2026-12-17보다 9거래일 오래됐어요 (임시 기준 5거래일 초과)"
+      "market_date": "2026-12-18",
+      "age_trading_days": 10,
+      "reason": "FNV.trend 기준일(2026-12-04)이 2026-12-18보다 10거래일 오래됐어요 (임시 기준 5거래일 초과)"
     },
     {
       "check": "FRESHNESS",
@@ -89,9 +131,9 @@
       "field": "rs1m",
       "in_funnel": false,
       "asof": "2026-12-04",
-      "market_date": "2026-12-17",
-      "age_trading_days": 9,
-      "reason": "FROG.rs1m 기준일(2026-12-04)이 2026-12-17보다 9거래일 오래됐어요 (임시 기준 5거래일 초과)"
+      "market_date": "2026-12-18",
+      "age_trading_days": 10,
+      "reason": "FROG.rs1m 기준일(2026-12-04)이 2026-12-18보다 10거래일 오래됐어요 (임시 기준 5거래일 초과)"
     },
     {
       "check": "FRESHNESS",
@@ -99,9 +141,9 @@
       "field": "trend",
       "in_funnel": false,
       "asof": "2026-12-04",
-      "market_date": "2026-12-17",
-      "age_trading_days": 9,
-      "reason": "FROG.trend 기준일(2026-12-04)이 2026-12-17보다 9거래일 오래됐어요 (임시 기준 5거래일 초과)"
+      "market_date": "2026-12-18",
+      "age_trading_days": 10,
+      "reason": "FROG.trend 기준일(2026-12-04)이 2026-12-18보다 10거래일 오래됐어요 (임시 기준 5거래일 초과)"
     },
     {
       "check": "FRESHNESS",
@@ -109,9 +151,9 @@
       "field": "rs1m",
       "in_funnel": false,
       "asof": "2026-12-04",
-      "market_date": "2026-12-17",
-      "age_trading_days": 9,
-      "reason": "ICLR.rs1m 기준일(2026-12-04)이 2026-12-17보다 9거래일 오래됐어요 (임시 기준 5거래일 초과)"
+      "market_date": "2026-12-18",
+      "age_trading_days": 10,
+      "reason": "ICLR.rs1m 기준일(2026-12-04)이 2026-12-18보다 10거래일 오래됐어요 (임시 기준 5거래일 초과)"
     },
     {
       "check": "FRESHNESS",
@@ -119,9 +161,9 @@
       "field": "trend",
       "in_funnel": false,
       "asof": "2026-12-04",
-      "market_date": "2026-12-17",
-      "age_trading_days": 9,
-      "reason": "ICLR.trend 기준일(2026-12-04)이 2026-12-17보다 9거래일 오래됐어요 (임시 기준 5거래일 초과)"
+      "market_date": "2026-12-18",
+      "age_trading_days": 10,
+      "reason": "ICLR.trend 기준일(2026-12-04)이 2026-12-18보다 10거래일 오래됐어요 (임시 기준 5거래일 초과)"
     },
     {
       "check": "FRESHNESS",
@@ -129,9 +171,9 @@
       "field": "rs1m",
       "in_funnel": false,
       "asof": "2026-12-04",
-      "market_date": "2026-12-17",
-      "age_trading_days": 9,
-      "reason": "MCHP.rs1m 기준일(2026-12-04)이 2026-12-17보다 9거래일 오래됐어요 (임시 기준 5거래일 초과)"
+      "market_date": "2026-12-18",
+      "age_trading_days": 10,
+      "reason": "MCHP.rs1m 기준일(2026-12-04)이 2026-12-18보다 10거래일 오래됐어요 (임시 기준 5거래일 초과)"
     },
     {
       "check": "FRESHNESS",
@@ -139,9 +181,9 @@
       "field": "trend",
       "in_funnel": false,
       "asof": "2026-12-04",
-      "market_date": "2026-12-17",
-      "age_trading_days": 9,
-      "reason": "MCHP.trend 기준일(2026-12-04)이 2026-12-17보다 9거래일 오래됐어요 (임시 기준 5거래일 초과)"
+      "market_date": "2026-12-18",
+      "age_trading_days": 10,
+      "reason": "MCHP.trend 기준일(2026-12-04)이 2026-12-18보다 10거래일 오래됐어요 (임시 기준 5거래일 초과)"
     },
     {
       "check": "FRESHNESS",
@@ -149,9 +191,9 @@
       "field": "rs1m",
       "in_funnel": false,
       "asof": "2026-12-04",
-      "market_date": "2026-12-17",
-      "age_trading_days": 9,
-      "reason": "NXPI.rs1m 기준일(2026-12-04)이 2026-12-17보다 9거래일 오래됐어요 (임시 기준 5거래일 초과)"
+      "market_date": "2026-12-18",
+      "age_trading_days": 10,
+      "reason": "NXPI.rs1m 기준일(2026-12-04)이 2026-12-18보다 10거래일 오래됐어요 (임시 기준 5거래일 초과)"
     },
     {
       "check": "FRESHNESS",
@@ -159,9 +201,9 @@
       "field": "trend",
       "in_funnel": false,
       "asof": "2026-12-04",
-      "market_date": "2026-12-17",
-      "age_trading_days": 9,
-      "reason": "NXPI.trend 기준일(2026-12-04)이 2026-12-17보다 9거래일 오래됐어요 (임시 기준 5거래일 초과)"
+      "market_date": "2026-12-18",
+      "age_trading_days": 10,
+      "reason": "NXPI.trend 기준일(2026-12-04)이 2026-12-18보다 10거래일 오래됐어요 (임시 기준 5거래일 초과)"
     },
     {
       "check": "FRESHNESS",
@@ -169,9 +211,9 @@
       "field": "rs1m",
       "in_funnel": false,
       "asof": "2026-12-04",
-      "market_date": "2026-12-17",
-      "age_trading_days": 9,
-      "reason": "ON.rs1m 기준일(2026-12-04)이 2026-12-17보다 9거래일 오래됐어요 (임시 기준 5거래일 초과)"
+      "market_date": "2026-12-18",
+      "age_trading_days": 10,
+      "reason": "ON.rs1m 기준일(2026-12-04)이 2026-12-18보다 10거래일 오래됐어요 (임시 기준 5거래일 초과)"
     },
     {
       "check": "FRESHNESS",
@@ -179,9 +221,9 @@
       "field": "trend",
       "in_funnel": false,
       "asof": "2026-12-04",
-      "market_date": "2026-12-17",
-      "age_trading_days": 9,
-      "reason": "ON.trend 기준일(2026-12-04)이 2026-12-17보다 9거래일 오래됐어요 (임시 기준 5거래일 초과)"
+      "market_date": "2026-12-18",
+      "age_trading_days": 10,
+      "reason": "ON.trend 기준일(2026-12-04)이 2026-12-18보다 10거래일 오래됐어요 (임시 기준 5거래일 초과)"
     },
     {
       "check": "FRESHNESS",
@@ -189,9 +231,9 @@
       "field": "rs1m",
       "in_funnel": false,
       "asof": "2026-12-04",
-      "market_date": "2026-12-17",
-      "age_trading_days": 9,
-      "reason": "STRL.rs1m 기준일(2026-12-04)이 2026-12-17보다 9거래일 오래됐어요 (임시 기준 5거래일 초과)"
+      "market_date": "2026-12-18",
+      "age_trading_days": 10,
+      "reason": "STRL.rs1m 기준일(2026-12-04)이 2026-12-18보다 10거래일 오래됐어요 (임시 기준 5거래일 초과)"
     },
     {
       "check": "FRESHNESS",
@@ -199,9 +241,9 @@
       "field": "trend",
       "in_funnel": false,
       "asof": "2026-12-04",
-      "market_date": "2026-12-17",
-      "age_trading_days": 9,
-      "reason": "STRL.trend 기준일(2026-12-04)이 2026-12-17보다 9거래일 오래됐어요 (임시 기준 5거래일 초과)"
+      "market_date": "2026-12-18",
+      "age_trading_days": 10,
+      "reason": "STRL.trend 기준일(2026-12-04)이 2026-12-18보다 10거래일 오래됐어요 (임시 기준 5거래일 초과)"
     },
     {
       "check": "FRESHNESS",
@@ -209,9 +251,9 @@
       "field": "rs1m",
       "in_funnel": false,
       "asof": "2026-12-04",
-      "market_date": "2026-12-17",
-      "age_trading_days": 9,
-      "reason": "TOST.rs1m 기준일(2026-12-04)이 2026-12-17보다 9거래일 오래됐어요 (임시 기준 5거래일 초과)"
+      "market_date": "2026-12-18",
+      "age_trading_days": 10,
+      "reason": "TOST.rs1m 기준일(2026-12-04)이 2026-12-18보다 10거래일 오래됐어요 (임시 기준 5거래일 초과)"
     },
     {
       "check": "FRESHNESS",
@@ -219,9 +261,9 @@
       "field": "trend",
       "in_funnel": false,
       "asof": "2026-12-04",
-      "market_date": "2026-12-17",
-      "age_trading_days": 9,
-      "reason": "TOST.trend 기준일(2026-12-04)이 2026-12-17보다 9거래일 오래됐어요 (임시 기준 5거래일 초과)"
+      "market_date": "2026-12-18",
+      "age_trading_days": 10,
+      "reason": "TOST.trend 기준일(2026-12-04)이 2026-12-18보다 10거래일 오래됐어요 (임시 기준 5거래일 초과)"
     },
     {
       "check": "FRESHNESS",
@@ -229,9 +271,9 @@
       "field": "rs1m",
       "in_funnel": false,
       "asof": "2026-12-04",
-      "market_date": "2026-12-17",
-      "age_trading_days": 9,
-      "reason": "TPR.rs1m 기준일(2026-12-04)이 2026-12-17보다 9거래일 오래됐어요 (임시 기준 5거래일 초과)"
+      "market_date": "2026-12-18",
+      "age_trading_days": 10,
+      "reason": "TPR.rs1m 기준일(2026-12-04)이 2026-12-18보다 10거래일 오래됐어요 (임시 기준 5거래일 초과)"
     },
     {
       "check": "FRESHNESS",
@@ -239,9 +281,9 @@
       "field": "trend",
       "in_funnel": false,
       "asof": "2026-12-04",
-      "market_date": "2026-12-17",
-      "age_trading_days": 9,
-      "reason": "TPR.trend 기준일(2026-12-04)이 2026-12-17보다 9거래일 오래됐어요 (임시 기준 5거래일 초과)"
+      "market_date": "2026-12-18",
+      "age_trading_days": 10,
+      "reason": "TPR.trend 기준일(2026-12-04)이 2026-12-18보다 10거래일 오래됐어요 (임시 기준 5거래일 초과)"
     },
     {
       "check": "FRESHNESS",
@@ -249,9 +291,9 @@
       "field": "rs1m",
       "in_funnel": false,
       "asof": "2026-12-04",
-      "market_date": "2026-12-17",
-      "age_trading_days": 9,
-      "reason": "VRT.rs1m 기준일(2026-12-04)이 2026-12-17보다 9거래일 오래됐어요 (임시 기준 5거래일 초과)"
+      "market_date": "2026-12-18",
+      "age_trading_days": 10,
+      "reason": "VRT.rs1m 기준일(2026-12-04)이 2026-12-18보다 10거래일 오래됐어요 (임시 기준 5거래일 초과)"
     },
     {
       "check": "FRESHNESS",
@@ -259,9 +301,9 @@
       "field": "trend",
       "in_funnel": false,
       "asof": "2026-12-04",
-      "market_date": "2026-12-17",
-      "age_trading_days": 9,
-      "reason": "VRT.trend 기준일(2026-12-04)이 2026-12-17보다 9거래일 오래됐어요 (임시 기준 5거래일 초과)"
+      "market_date": "2026-12-18",
+      "age_trading_days": 10,
+      "reason": "VRT.trend 기준일(2026-12-04)이 2026-12-18보다 10거래일 오래됐어요 (임시 기준 5거래일 초과)"
     },
     {
       "check": "FRESHNESS",
@@ -269,9 +311,9 @@
       "field": "rs1m",
       "in_funnel": false,
       "asof": "2026-12-04",
-      "market_date": "2026-12-17",
-      "age_trading_days": 9,
-      "reason": "WPM.rs1m 기준일(2026-12-04)이 2026-12-17보다 9거래일 오래됐어요 (임시 기준 5거래일 초과)"
+      "market_date": "2026-12-18",
+      "age_trading_days": 10,
+      "reason": "WPM.rs1m 기준일(2026-12-04)이 2026-12-18보다 10거래일 오래됐어요 (임시 기준 5거래일 초과)"
     },
     {
       "check": "FRESHNESS",
@@ -279,9 +321,9 @@
       "field": "trend",
       "in_funnel": false,
       "asof": "2026-12-04",
-      "market_date": "2026-12-17",
-      "age_trading_days": 9,
-      "reason": "WPM.trend 기준일(2026-12-04)이 2026-12-17보다 9거래일 오래됐어요 (임시 기준 5거래일 초과)"
+      "market_date": "2026-12-18",
+      "age_trading_days": 10,
+      "reason": "WPM.trend 기준일(2026-12-04)이 2026-12-18보다 10거래일 오래됐어요 (임시 기준 5거래일 초과)"
     }
   ]
 }

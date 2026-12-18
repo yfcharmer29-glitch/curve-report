@@ -84,7 +84,25 @@
         "RATES": 3.11,
         "ABNB": 6.91
       },
-      "recorded_at": "2026-12-18T08:20:42"
+      "recorded_at": "2026-12-18T08:20:42",
+      "flags_daily": [],
+      "news_flags": []
+    },
+    {
+      "market_date": "2026-12-18",
+      "status": {
+        "CREDIT": "wobble",
+        "CONTRACTS": "hold",
+        "RATES": "hold",
+        "ABNB": "hold"
+      },
+      "break_distance_months": {
+        "CREDIT": 4.53,
+        "CONTRACTS": null,
+        "RATES": 3.11,
+        "ABNB": 6.91
+      },
+      "recorded_at": "2026-12-19T08:20:43"
     }
   ],
   "quarter": "2027-Q1"
