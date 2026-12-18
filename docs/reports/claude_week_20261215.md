@@ -514,3 +514,29 @@
   2. 데일리 끝 채점 줄(`daily_score_line`)이 나흘 연속 없어요(C4 경고만)
   3. commit 때 `.git/worktrees/{curve-report-wt-blindspot,curve-report-wt-scorefix,range}` 지우기 실패(OneDrive 잠금 · 커밋은 됨)
   4. 주간 예측 만기는 오늘 밤 종가(12/18, 쿼드러플 위칭·나스닥-100 변경 직전 날)예요: PANW ≥ $432.33 · APP ≥ $439.37 · SMH ≤ $452.18(판정은 장부가 종가로 해요)
+
+## 12/19 데일리 (기준일 12/18) — 예약 실행 · 발행함
+- 실행: 시작 08:20 · 끝 시각은 실행기 로그(`logs/claude_daily_20261219.txt`) 참고 · 단계 0~7 모두 · 발행 커밋 `cf8778b`(push `5118f67..cf8778b`)
+- 헤드라인: "반도체가 고점을 넘자 돈은 보안으로 돌았어요."
+- 모델: 뉴스 진행세션(Claude Code opus) · 판정 opus(449초) · 집필 opus(재시도 0 · 처음 242초 · 다시 쓰기 135초 opus) · 넘김 문단 opus · 감사 opus 1회(236초) · 내린 것 없음
+- 0단계: SYNC OK(선 52개 · 포트폴리오 6종목) · 1단계: COLLECT OK(기준일 2026-12-18 · SPY +1.15% · 동인 신용 ◐·계약 ●·돈값 ●·ABNB ● · 판독 0건 · 계층 갈라짐 14종 · 넘김 사건 3건 · 신호판 '후보를 가까이'(돌아선 신호 2개) · 신용 돌아섬 · 변곡점 수급 보통 → 돌아섬(SMH $470.61))
+  - **collect 경고**: FRED 7개 시리즈(DGS3MO·DGS2·DFII10·BAMLH0A0HYM2·RRPONTSYD·WTREGEN·WALCL)가 HTTP 403으로 수집 실패. 금리는 재무부 당일 값으로 보강됐고, 하이일드 가산금리는 12/16 값(3.89%)에 머물렀어요. collect는 OK로 끝나 멈춤 조건은 아니에요
+- 검색: 24회(모두 extended) · 1차/주요 통신 원문 약 15건(CNBC·Reuters·Bloomberg·Nasdaq IR·SEC 8-K(APP·Criteo)·일본은행 결정 보도·미시간대 등) · `data/news.md`(반론 5개)
+  - 12/17·18 하이일드 가산금리 공식 값, 12/18 유가 정산가, BofA 사이버보안 보고서 원문, 콘퍼런스보드 경기선행지수 원문은 찾지 못했어요([경보]로 표시)
+- 검사: 1차 **C2 불합격 3건**(하이일드 가산금리 12/16 값의 날짜 꼬리표 없음 · housekeeping·wait_for·watch_points) → 다시 쓰기 1회 뒤 C1 0 · C2 0 · C3 0 · C4 8건(`style_summary` "도구 이름 1 · 긴 문단 6 · 분기 끝 채점 줄 1" — 도구 이름은 넘김 문단의 '판정관') · 점수 신선도 경고 26건(13종 · 12/04 기준) · grade_recital 0(checks에 칸 없음) · lines_today 5항목(PLTR·SMH·NQ=F·CRWD·TXN) · 분기 끝 채점 줄 없음(C4 경고)
+- 다시 쓰기: 1회(C2 때문) · 감사 불합격: 0회(1차 통과)
+  - 되돌리기는 `claude_week_session.py revise daily 2026-12-18 1`로 만들었어요. 이때 `data/audit.json`은 어제(12/17) 통과본이라 `fail_reasons`가 비어 있음을 먼저 확인했어요(Python 검사 실패만 넘어감)
+- 장부: 주장 채점 3건(적중 1 · 철회 2) · 사각지대(13종)·수급 기록(20종) 완료 · 가설 '활성 목록에 없음' 경고 없음
+- 화면 검사: `check_page.py` 0(페이지 오류 0 · 콘솔 오류 0 · 가짜 보유 GEV)
+- 표기: `stamp_run_by.py`로 `neon_judge.json`(judge_model=opus · news_model=claude-code-opus)·`audit.json`(auditor_model=opus). `narr.json`은 집필 스크립트가 넣음
+- 개인정보: `portfolio.json`·`writer_context.json`은 변경 목록에 없음
+- 안티그래비티 방식과 다르게 한 것:
+  - 넘김 문단의 '판정관' 표현(C4 machine 1건)은 C1~C3 불합격이 아니고 감사 1차도 통과라 `--remove`하지 않고 그대로 발행했어요(12/16~12/18과 같음)
+  - 발행 파일을 이름으로 골라 `git add` 했어요(`.claude/`·`data/usage_log.json` 제외)
+- 고친 코드: 없음
+- 사용자에게 알릴 문제:
+  1. **FRED 403**: 오늘 FRED 7개 시리즈가 모두 403으로 거절됐어요. 하이일드 가산금리·순유동성 구성·실질금리가 갱신되지 않아요. 다음 판(12/20 주간)에서도 반복되면 신용 다리 판단이 이틀 넘게 묵은 값으로 가요
+  2. 넘김 문단 글쓴이의 '판정관' 표현이 닷새 연속 나왔어요(아직 결정 없음)
+  3. 데일리 끝 채점 줄(`daily_score_line`)이 닷새 연속 없어요(C4 경고만)
+  4. commit 때 `.git/worktrees/{curve-report-wt-blindspot,curve-report-wt-scorefix,range}` 지우기 실패(OneDrive 잠금 · 커밋은 됨)
+  5. 이번 주 데일리 5판 모두 발행됐어요. 다음은 12/20(일) 09:40 주간판이에요
