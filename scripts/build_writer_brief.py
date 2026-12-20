@@ -215,7 +215,8 @@ def build_bounded_ledger(ledger: dict, archive: dict, asof: str) -> dict:
     def trim_archive(arr):
         out = []
         for a in (arr or [])[:MAX_ARCHIVE_ITEMS]:
-            item = {k: v for k, v in a.items() if k != "history"}
+            # 독립 판단 원칙: 아카이브로 옮겨진 시나리오에도 분기 키(premise_check*)가 남아 있어 활성 시나리오와 똑같이 뺀다.
+            item = {k: v for k, v in a.items() if k != "history" and k not in ("premise_check", "premise_check_reason", "premise_check_asof")}
             if a.get("history"):
                 item["final_history"] = a["history"][-2:]
             out.append(item)
