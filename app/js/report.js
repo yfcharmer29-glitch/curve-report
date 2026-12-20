@@ -2853,14 +2853,80 @@
       </div>`;
   }
 
+  const V3_QUARTERS = [
+    { quarter: '2027-Q1-v3', label: '2027년 1분기 (V3 · 메인 + 18개 분야)', src: 'v3/2027-Q1/index.html' }
+  ];
+
   function renderQuarterly(root, state) {
     const qArchive = S.QUARTERLY_ARCHIVE || { dates: [], reports: {} };
     const qDates = qArchive.dates || [];
-    const latestQ = qDates.length ? (qDates[0].quarter || qDates[0]) : (S.QUARTERLY?.meta?.quarter || '');
+    const latestQ = V3_QUARTERS.length
+      ? V3_QUARTERS[0].quarter
+      : (qDates.length ? (qDates[0].quarter || qDates[0]) : (S.QUARTERLY?.meta?.quarter || ''));
 
-    if (!state.selectedQuarter || (qDates.length && !qArchive.reports?.[state.selectedQuarter])) {
+    const isV3Key = (k) => V3_QUARTERS.some(v => v.quarter === k);
+    if (!state.selectedQuarter || (!isV3Key(state.selectedQuarter) && qDates.length && !qArchive.reports?.[state.selectedQuarter])) {
       state.selectedQuarter = latestQ;
     }
+
+    const v3Hit = V3_QUARTERS.find(v => v.quarter === state.selectedQuarter);
+    if (v3Hit) {
+      window.CR_QUARTERLY_SNAP = null;
+      const allOptions = [
+        ...V3_QUARTERS.map(v => ({ key: v.quarter, label: v.label })),
+        ...qDates.map(d => {
+          const qk = d.quarter || d;
+          const lbl = d.status === 'draft' ? `${fmtQuarterKr(qk)} (구 v2 초안)` : `${fmtQuarterKr(qk)} (구 v2 · ${d.revision || 'v1'})`;
+          return { key: qk, label: lbl };
+        })
+      ];
+      root.innerHTML = `
+        <div class="report-shell">
+          <div class="weekly-bar">
+            <div class="weekly-bar-left">
+              <span class="ch-kicker" style="margin:0">QUARTERLY OUTLOOK · V3</span>
+              <span class="chip">V3 공식 발행 · 분야 18편</span>
+              <a class="chip" href="${esc(v3Hit.src)}" target="_blank" rel="noopener" style="text-decoration:none;cursor:pointer">새 창으로 보기 ↗</a>
+            </div>
+            <label class="weekly-pick-wrap">
+              <span class="muted small">분기 선택</span>
+              <select id="quarterlyPicker" class="weekly-select">
+                ${allOptions.map(o => `<option value="${esc(o.key)}" ${o.key === state.selectedQuarter ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}
+              </select>
+            </label>
+          </div>
+          <div class="paper" style="padding:0;overflow:hidden">
+            <iframe id="v3QuarterlyFrame" src="${esc(v3Hit.src)}" title="${esc(v3Hit.label)}" style="width:100%;min-height:82vh;border:0;display:block;background:transparent"></iframe>
+          </div>
+        </div>`;
+
+      const picker = root.querySelector('#quarterlyPicker');
+      if (picker) {
+        picker.addEventListener('change', (e) => {
+          state.selectedQuarter = e.target.value;
+          renderQuarterly(root, state);
+        });
+      }
+      const frame = root.querySelector('#v3QuarterlyFrame');
+      if (frame) {
+        const syncFrame = () => {
+          try {
+            const doc = frame.contentDocument;
+            if (!doc || !doc.documentElement) return;
+            const theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+            doc.documentElement.style.colorScheme = theme;
+            const h = Math.max(doc.documentElement.scrollHeight, doc.body ? doc.body.scrollHeight : 0, 600);
+            frame.style.height = (h + 40) + 'px';
+          } catch (_) {}
+        };
+        frame.addEventListener('load', () => {
+          syncFrame();
+          setTimeout(syncFrame, 200);
+        });
+      }
+      return;
+    }
+
     const Q = (state.selectedQuarter && qArchive.reports?.[state.selectedQuarter]) || S.QUARTERLY || null;
 
     if (!Q || !Array.isArray(Q.playbooks)) {
@@ -2901,9 +2967,10 @@
         <label class="weekly-pick-wrap">
           <span class="muted small">분기 선택</span>
           <select id="quarterlyPicker" class="weekly-select">
+            ${V3_QUARTERS.map(v => `<option value="${esc(v.quarter)}" ${v.quarter === state.selectedQuarter ? 'selected' : ''}>${esc(v.label)}</option>`).join('')}
             ${qDates.map(d => {
               const qk = d.quarter || d;
-              const lbl = d.status === 'draft' ? `${fmtQuarterKr(qk)} (잠금 전 초안)` : `${fmtQuarterKr(qk)} (${d.revision || 'v1'})`;
+              const lbl = d.status === 'draft' ? `${fmtQuarterKr(qk)} (구 v2 초안)` : `${fmtQuarterKr(qk)} (구 v2 · ${d.revision || 'v1'})`;
               return `<option value="${esc(qk)}" ${qk === state.selectedQuarter ? 'selected' : ''}>${esc(lbl)}</option>`;
             }).join('')}
           </select>
