@@ -103,6 +103,16 @@
     const btn = document.getElementById('btnTheme');
     if (btn) btn.textContent = theme === 'dark' ? '라이트' : '다크';
     if (window.CR_CHART.ready) window.CR_CHART.applyTheme();
+    const v3Frame = document.getElementById('v3QuarterlyFrame');
+    if (v3Frame) {
+      try {
+        if (v3Frame.contentWindow) v3Frame.contentWindow.postMessage({ type: 'cr-theme', theme }, '*');
+        if (v3Frame.contentDocument && v3Frame.contentDocument.documentElement) {
+          v3Frame.contentDocument.documentElement.dataset.theme = theme;
+          v3Frame.contentDocument.documentElement.style.colorScheme = theme;
+        }
+      } catch (_) {}
+    }
     if (state.tab === 'daily' || state.tab === 'weekly' || state.tab === 'quarterly') {
       const rootId = state.tab === 'daily' ? 'dailyRoot' : (state.tab === 'weekly' ? 'weeklyRoot' : 'quarterlyRoot');
       const el = document.getElementById(rootId);

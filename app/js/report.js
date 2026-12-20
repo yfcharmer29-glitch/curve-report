@@ -2909,19 +2909,26 @@
       }
       const frame = root.querySelector('#v3QuarterlyFrame');
       if (frame) {
+        let firstLoad = true;
         const syncFrame = () => {
           try {
+            const theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+            if (frame.contentWindow) frame.contentWindow.postMessage({ type: 'cr-theme', theme }, '*');
             const doc = frame.contentDocument;
             if (!doc || !doc.documentElement) return;
-            const theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+            doc.documentElement.dataset.theme = theme;
             doc.documentElement.style.colorScheme = theme;
+            if (doc.body) doc.body.classList.add('in-embed');
             const h = Math.max(doc.documentElement.scrollHeight, doc.body ? doc.body.scrollHeight : 0, 600);
-            frame.style.height = (h + 40) + 'px';
+            frame.style.height = (h + 24) + 'px';
           } catch (_) {}
         };
         frame.addEventListener('load', () => {
           syncFrame();
-          setTimeout(syncFrame, 200);
+          setTimeout(syncFrame, 180);
+          setTimeout(syncFrame, 500);
+          if (!firstLoad) window.scrollTo({ top: 0, behavior: 'smooth' });
+          firstLoad = false;
         });
       }
       return;

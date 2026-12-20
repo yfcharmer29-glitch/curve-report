@@ -1,17 +1,11 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>2027-Q1 · 여행과 소비</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
-:root{color-scheme:light dark}
-*{box-sizing:border-box}
-body{max-width:640px;margin:0 auto;padding:24px 16px 48px;font:16px/1.68 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-x:hidden}
-h1{font-size:1.45rem;line-height:1.35;margin:0 0 16px}
-h2{font-size:1.2rem;line-height:1.4;margin:28px 0 12px}
-h3{font-size:1.05rem;line-height:1.4;margin:20px 0 8px}
-.v-footer-meta{margin-top:28px;font-size:.82rem;opacity:.68;border-top:1px solid currentColor;padding-top:12px}
 /* 곡선 리포트 그림 양식의 모양. 색은 여기 맨 위에서만 바꾼다. 글자는 13픽셀 아래로 내려가지 않는다. */
 .v{--v1:light-dark(#1e3a5f,#8fb4e0);--v2:light-dark(#b4690e,#e6a24a);--v3:light-dark(#2d7f6b,#5fbfa5);--v4:light-dark(#b3bcc7,#586573);--vi:light-dark(#16202c,#e9edf2);--vs:light-dark(#566373,#a3afbd);--vl:light-dark(#dfe4ea,#2c3642);--vc:light-dark(#f5f7f9,#19212b);--vh:light-dark(#e8eef6,#22303f);--vup:light-dark(#1f7a4d,#62c795);--vdn:light-dark(#b23a3a,#f08a8a);
 margin:18px 0;color:var(--vi);font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums;word-break:keep-all}
@@ -70,10 +64,315 @@ margin:18px 0;color:var(--vi);font-size:15px;line-height:1.5;font-variant-numeri
 .v-md-list{margin:12px 0;padding-left:1.3em}.v-md-list li+li{margin-top:5px}
 .v-fold{margin:20px 0;border:1px solid rgba(128,128,128,.35);border-radius:10px;padding:10px 14px}.v-fold summary{cursor:pointer;font-weight:600;font-size:15px}.v-fold-body{margin-top:12px}
 
-.q-nav{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 20px;font-size:.9rem}.q-nav a{color:inherit;text-decoration:none;border:1px solid currentColor;border-radius:8px;padding:6px 10px;opacity:.85}.q-nav div{display:flex;gap:8px}
+
+:root {
+  color-scheme: light;
+  --bg: #F9F9F7;
+  --surface: #FFFFFF;
+  --surface-hover: #FAF9F5;
+  --border: #E6E5E0;
+  --border-row: #EFECE6;
+  --badge-bg: #F2F1EC;
+  --badge-border: #E2E0D8;
+  --badge-text: #3F3F3C;
+  --text: #191918;
+  --muted: #6B6B66;
+  --caption: #9B9A94;
+  --accent: #1E3A5F;
+  --up: #1D6F42;
+  --down: #B43B3B;
+  --warn: #9A6B2F;
+  --radius: 10px;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111214;
+  --surface: #17181B;
+  --surface-hover: #1D1E22;
+  --border: #26272B;
+  --border-row: #222328;
+  --badge-bg: #202126;
+  --badge-border: #2E3036;
+  --badge-text: #C8C7C0;
+  --text: #ECEBE6;
+  --muted: #9A9993;
+  --caption: #6E6D68;
+  --accent: #6C92BF;
+  --up: #3A9D68;
+  --down: #D15A5A;
+  --warn: #C28F47;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  font-size: 15.5px;
+  line-height: 1.78;
+  -webkit-font-smoothing: antialiased;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  overflow-x: hidden;
+  transition: background-color .15s ease, color .15s ease;
+}
+body.in-embed { background: var(--surface); }
+.v3-wrap {
+  max-width: 820px;
+  margin: 24px auto 48px;
+  padding: 36px 40px 44px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+body.in-embed .v3-wrap {
+  max-width: 100%;
+  margin: 0;
+  padding: 28px 36px 40px;
+  border: 0;
+  border-radius: 0;
+}
+@media (max-width: 640px) {
+  .v3-wrap { margin: 0; padding: 22px 18px 36px; border: 0; border-radius: 0; }
+  body.in-embed .v3-wrap { padding: 20px 18px 32px; }
+}
+.v3-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.v3-kicker {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.v3-theme-btn {
+  background: var(--badge-bg);
+  color: var(--badge-text);
+  border: 1px solid var(--badge-border);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+body.in-embed .v3-theme-btn { display: none; }
+h1 {
+  font-size: 1.62rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.36;
+  color: var(--text);
+  margin: 0 0 18px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+}
+h2 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.4;
+  color: var(--text);
+  margin: 34px 0 12px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border-row);
+}
+h3 {
+  font-size: 1.03rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--accent);
+  margin: 22px 0 8px;
+}
+p { margin: 0 0 14px; color: var(--text); }
+b, strong { font-weight: 600; color: var(--text); }
+a { color: var(--accent); }
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  background: var(--badge-bg);
+  color: var(--badge-text);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.v-footer-meta {
+  margin-top: 34px;
+  font-size: 12.5px;
+  color: var(--caption);
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+/* V3 visuals explicit light/dark tokens (overrides light-dark for 100% browser parity) */
+.v {
+  --v1: #1E3A5F; --v2: #9A6B2F; --v3: #1D6F42; --v4: #B3BCC7;
+  --vi: #191918; --vs: #6B6B66; --vl: #E6E5E0; --vc: #FAF9F5; --vh: #F0F3F7;
+  --vup: #1D6F42; --vdn: #B43B3B;
+  margin: 22px 0;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-hover);
+  color: var(--text);
+}
+[data-theme="dark"] .v {
+  --v1: #6C92BF; --v2: #D49A4A; --v3: #3A9D68; --v4: #4A5260;
+  --vi: #ECEBE6; --vs: #9A9993; --vl: #26272B; --vc: #1D1E22; --vh: #1D232B;
+  --vup: #3A9D68; --vdn: #D15A5A;
+}
+[data-theme="dark"] .v text.v-tw { fill: #111214; }
+[data-theme="dark"] .v-lad .v-now, [data-theme="dark"] .v-cc i, [data-theme="dark"] .v-fk > strong, [data-theme="dark"] .v-ck > div > i { color: #111214; }
+.v figcaption { font-size: 14.5px; font-weight: 700; color: var(--text); margin-bottom: 12px; }
+.v-card { background: var(--surface); border-color: var(--border); }
+.v-md-tbl { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.v-md-tbl th { color: var(--muted); font-weight: 600; background: var(--surface-hover); border-bottom: 1px solid var(--border); padding: 9px 10px; }
+.v-md-tbl td { color: var(--text); border-bottom: 1px solid var(--border-row); padding: 9px 10px; }
+.v-fold { border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px; background: var(--surface-hover); }
+.v-fold summary { color: var(--text); font-weight: 600; }
+.q-fields { margin-top: 38px; padding-top: 8px; }
+.q-fields > h2 { margin-top: 8px; }
+.q-group-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  background: var(--badge-bg);
+  border: 1px solid var(--badge-border);
+  border-radius: 999px;
+  padding: 3px 11px;
+  margin: 20px 0 12px;
+}
+.q-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 14px;
+}
+@media (max-width: 640px) { .q-grid { grid-template-columns: 1fr; } }
+.q-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  text-decoration: none;
+  color: var(--text);
+  transition: border-color .15s ease, background-color .15s ease, transform .12s ease;
+}
+.q-card:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+  transform: translateY(-1px);
+}
+.q-card strong {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+.q-card strong::after {
+  content: '→';
+  font-size: 13px;
+  color: var(--caption);
+  font-weight: 500;
+}
+.q-card:hover strong::after { color: var(--accent); }
+.q-card span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.q-empty { opacity: .5; pointer-events: none; }
+.q-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 22px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-row);
+  font-size: 13px;
+}
+.q-nav-bottom {
+  margin: 28px 0 0;
+  padding: 16px 0 0;
+  border-bottom: 0;
+  border-top: 1px solid var(--border-row);
+}
+.q-nav a {
+  color: var(--badge-text);
+  background: var(--badge-bg);
+  border: 1px solid var(--badge-border);
+  border-radius: 6px;
+  padding: 6px 11px;
+  text-decoration: none;
+  font-weight: 500;
+  transition: border-color .12s, color .12s;
+}
+.q-nav a:hover { border-color: var(--accent); color: var(--text); }
+.q-nav div { display: flex; gap: 8px; flex-wrap: wrap; }
+
+
 </style>
 </head>
 <body>
-<nav class="q-nav"><a href="../index.html">← 분기 메인으로</a><div><a href="ads_games.html">← 광고와 게임</a><a href="finance_housing.html">금융과 주택 →</a></div></nav><article><h1>2027-Q1 여행과 소비 섹터 분기 리포트 (`travel_consumer.md`)</h1><p><b>작성 기준일</b>: 2026-12-18 (미국 2026-12-17 종가 기준) | <b>담당</b>: 여행과 소비 애널리스트 (`travel_consumer`) | <b>직접 담당 보유 종목</b>: ABNB(에어비앤비) | <b>커버리지</b>: ABNB, RCL, CVNA, YUM (비교: BKNG, EXPE, CCL, MAR)</p><h2>1. 분기 핵심 요약과 기준선 점검</h2><p>2027년 1분기 여행과 소비 업종은 겉으로 보이는 매출 성장률과 내부 현금흐름·신용 체력 사이의 괴리가 가장 크게 벌어지는 구간에 진입했다. 기준선 환경은 기준금리 4.00~4.25%(12월 9일 +25bp 인상), 미국 10년물 국채금리 4.90%, 뉴욕연은(NY Fed) 카드 90일 이상 연체율 12.9%, 11월 소매판매 전월 대비 0.0%, 비농업고용 -6천 명, WTI 배럴당 $81.30, S&amp;P 500 7,196.84로 요약된다. 고금리가 다시 한 단계 높아진 상황에서 고용과 소매판매가 정체되면서 소비 시장은 상위 소득층의 경험 소비와 중저소득층의 할부·외식 소비로 극명하게 갈리고 있다.</p><p>우리 보유 6종목 가운데 직접 담당하는 <b>ABNB(에어비앤비)</b>는 12월 17일 종가 $182.45(시가총액 $108.9B, PER 34.1배)를 기록 중이다. 2026년 3분기 실적은 매출 +19%, 숙박·좌석 예약 +16%로 3년 만에 가장 빠른 외형 반등을 보였으나, 일회성 요인과 결제 시점 이연 효과를 걷어낸 기저 성장률은 11~12% 수준으로 낮아진다. 2027년 1분기는 외형 성장의 착시를 경계하고 취소율·순주식수 감소율·고소득 수요 유지 여부를 냉정하게 점검해야 하는 분기다.</p><h2>2. 거시·여행·소비 고빈도 지표 진단</h2><p>고빈도 이동 지표는 여행 수요가 아직 급랭하지 않았음을 보여주지만, 상승 탄력은 완만해졌다. 미국 교통안전청(TSA) 공항 보안검색 통과 인원은 추수감사절 직후인 11월 29일 304.4만 명으로 연말 정점을 찍은 뒤, 12월 1~16일 구간에서 일평균 약 220만 명 수준(12월 16일 220.1만 명)으로 계절적 정상화 흐름을 유지했다. 항공 이동량은 붕괴하지 않았으나 소비 여력의 내부 균열은 뚜렷하다.</p><p>11월 미국 소매판매가 0.0%로 멈춰 서고 비농업고용이 -6천 명으로 꺾인 가운데, 카드 90일 이상 연체율이 12.9%까지 올라온 점은 재량소비 전반에 경고등을 켠다. 소비자들은 필수 지출과 고가 경험 소비는 유지하되, 할부 금융 부담이 큰 내구재나 가격 인상에 민감한 저가 외식 지출을 먼저 줄이고 있다. 이에 따라 2027년 1분기 업종 내 성과는 단순한 여행 수요 총량보다 고객의 소득 계층과 결제 구조에 의해 결정될 가능성이 높다.</p><h2>3. ABNB(에어비앤비) 겉숫자 벗기기: RNPL·월드컵·취소율</h2><p>에어비앤비의 2026년 3분기 실적은 매출 $4.87B(+19% YoY, 환율 제외 +16%), 총예약금액(GBV) $27.7B(+21%), 숙박·좌석 예약 1.55억 건(+16%), 조정 EBITDA $2.51B(마진 52%), 희석 EPS $3.16으로 시장 예상치를 크게 웃돌았다. 그러나 겉으로 드러난 숙박 일수 +16% 성장은 세 가지 층위를 벗겨내야 실체가 보인다.</p><p>첫째, <b>&quot;먼저 예약하고 나중에 내기(Reserve Now, Pay Later, RNPL)&quot; 효과</b>다. 3분기 초 에어비앤비는 RNPL 적용 대상을 기존 유연·보통 정책에서 제한(Limited)·엄격(Firm) 취소 정책까지 넓히며 전체 GBV의 40% 이상에 후불 예약 옵션을 열었다. 엘리 머츠 CFO는 RNPL이 취소분을 제외하고도 3분기 숙박 일수 성장에 약 3%p의 순기여를 했다고 밝혔다. 이를 차감하면 기저 숙박 일수 성장률은 약 13%로 내려온다.</p><p>둘째, <b>2026년 여름 북미 월드컵 효과</b>다. 3분기 북미 숙박 일수는 4년 만에 가장 빠른 성장세를 기록했고, 개최 도시 숙박 단가도 급등했다. 비교 기업인 메리어트(MAR)의 3분기 북미 RevPAR 성장률(+7.4%)에서 월드컵 기여분이 약 1.2%p로 확인된 점을 준용하면, 북미 비중이 큰 에어비앤비 역시 약 1~2%p의 일회성 행사 수혜를 입은 것으로 추정된다. RNPL(3%p)과 월드컵 효과(1~2%p)를 모두 벗겨낸 <b>실수요 기저 성장률은 약 11~12%</b> 수준이다.</p><p>셋째, <b>취소율 상승과 예약 리드타임·현금흐름 시차</b>다. RNPL 확대 직후 전체 취소율은 전년 동기 약 16%에서 3분기 약 19%로 3%p 뛰었다. RNPL 이용자는 무료 취소 마감 8일 전(엄격 정책 기준 체크인 약 38일 전)에 결제하기 때문에 예약 리드타임이 길어질수록 대금 회수가 늦어지고 무료 취소 옵션 행사가 쉬워진다. 실제로 3분기 선수수수료(unearned fees)는 $1.54B로 전년($1.82B) 대비 감소했고, 잉여현금흐름(FCF) 마진은 33%에서 29%로 4%p 하락했다. 경영진 역시 4분기 가이던스에서 매출 $3.22B~$3.28B(+16~18%, 환율 +2%p 순풍 포함)를 제시하면서도, RNPL 순기여 축소에 따라 4분기 숙박 일수 성장률이 최소 10%대 초반(low double-digit)으로 둔화될 것임을 예고했다.</p><h2>4. ABNB 자사주 매입의 진짜 크기와 주식보상(SBC) 상쇄</h2><p>에어비앤비는 3분기 실적과 함께 신규 $12B 자사주 매입 한도를 발표했다. 9월 말 잔여 한도 $2.7B를 더하면 총 $14.7B로 12월 17일 시가총액($108.9B)의 약 13.5%에 달하는 대형 숫자다. 하지만 실제 주당 가치 제고 효과를 보려면 주식보상(SBC)을 반드시 차감해야 한다.</p><p>3분기 실제 자사주 매입 집행액은 $712M(440만 주)이었고, 같은 기간 GAAP 기준 SBC 비용은 $462M(전년 대비 +16%)이었다. 2026년 1~3분기 누적 기준으로는 매입액 $2.9B 대비 SBC가 $1.4B로 매입 규모의 48%를 차지했고, 최근 12개월(TTM) 기준 매입액 $3.9B 대비 SBC는 $1.8B(46%)에 이르렀다. 그 결과 3분기 희석 평균주식수는 5.97억 주로 전년 동기(6.21억 주) 대비 <b>순주식수 감소율은 -3.9%</b>(전분기 대비 0.0%)에 머물렀다. 총 $14.7B 한도는 매력적인 신호이나, 실제 집행 속도와 높은 SBC 비중을 감안하면 연간 순주식수 축소 효과는 3~4% 수준으로 보수적으로 할인해 평가하는 것이 타당하다.</p><h2>5. 고금리 이자 방패와 신용 악화 취약성의 충돌 해소</h2><p>에어비앤비를 볼 때 투자자들이 가장 혼동하는 대목은 &quot;고금리 수혜주인데 왜 금리 인하 국면인 시나리오 D(고용 급랭·신용 경색형 피벗)에 취약한가&quot;라는 충돌이다. 이 모순은 재무제표의 자산 구조와 손익계산서의 수요 민감도를 분리하면 명확히 풀린다.</p><p>고금리 장기화 구간(시나리오 A)에서 에어비앤비는 현금·단기투자 $12.6B와 고객예탁금 $7.4B 등 총 $20B 규모의 유동성 풀을 보유한 반면 장기부채는 $2.37B에 불과하다. 기준금리 4.00~4.25% 환경에서는 이 유동성 풀에서 나오는 이자수익이 순이익과 마진을 든든하게 방어한다.</p><p>반면 시나리오 D처럼 고용이 급랭하고 신용 경색이 동반된 금리 인하 국면이 오면 두 가지 역풍이 동시에 닥친다. 첫째, 단기금리 하락으로 $20B 현금·예탁금 풀의 이자수익이 빠르게 줄어들고, RNPL 확산으로 고객 자금 예치 기간마저 짧아져 이자 방패가 이중으로 약해진다. 둘째, 고용 위축과 카드 연체율(12.9%) 상승이 결합되면 가장 먼저 줄이는 지출이 비필수 여행이며, 이미 19%까지 높아진 RNPL 기반 선예약 물량에서 대규모 취소가 발생해 매출과 FCF가 동시에 꺾인다. 즉 에어비앤비는 금리 수준 자체가 아니라 <b>고용과 소비 신용의 건전성</b>에 훨씬 민감한 사업 모델이다.</p><h2>6. 소비 양극화: 고소득 선예약 vs 저소득·할부 의존</h2><p>2026년 3분기 실적과 4분기 가이던스는 미국 소비 시장의 상하층 분화를 숫자로 입증했다.</p><p><b>고소득·경험 소비 축</b>은 여전히 탄탄하다. <b>로열캐리비안(RCL)</b>은 3분기 매출 $5.6B(+9%), 탑승률 112%, 조정 EPS $6.57로 호실적을 내고 연간 조정 EPS 가이던스를 $17.85~$17.95로 높였으며, 4분기 순수익률(Net Yields)도 +4.4~4.9%로 가속될 전망이다. <b>메리어트(MAR)</b> 역시 3분기 북미 럭셔리 호텔 RevPAR가 +12% 급등한 반면 중저가 셀렉트서비스는 +6%에 그쳐 뚜렷한 격차를 보였다. <b>부킹홀딩스(BKNG)</b>는 3분기 숙박 일수 +7%, 조정 매출 +9%, 조정 EBITDA 마진 47.0%의 높은 수익성을 유지하며 분기 $2.1B 자사주를 매입했다. <b>익스피디아(EXPE)</b>도 B2B 매출(+23%)에 힘입어 전체 매출이 +12% 늘었다.</p><p><b>저소득·할부 의존 축</b>은 신용 비용과 트래픽 압박에 노출돼 있다. <b>카바나(CVNA)</b>는 3분기 소매 판매 21.7만 대(+39%), 매출 $8.04B(+42%), 조정 EBITDA $800M으로 외형 급성장을 이어갔으나, 기준금리 상승과 연료비 부담으로 대당 총이익(GPU)이 전년 대비 $365 줄어든 $6,997에 그쳤고(금리·연료 역풍 대당 약 $200), 앨라이뱅크(Ally Bank) 등 외부 매각에 의존하는 할부 채권 구조상 서브프라임 연체 확대 시 수익성이 급변할 위험을 안고 있다. <b>염브랜즈(YUM)</b>는 3분기 매출이 +3.8%($2.05B) 성장에 머물렀고, 핵심 이익원인 타코벨의 미국 동일매장매출이 식품안전 이슈와 저가 경쟁 속에 -4% 역성장하며 해외 시장(영국 +6%)이 겨우 방어하는 구도였다. <b>카니발(CCL)</b> 역시 PER 12.6배로 밸류에이션 부담은 낮으나 RCL 대비 중저가 승객 비중이 높아 경기 둔화 민감도가 크다.</p><h2>7. 담당·비교 종목 밸류에이션 및 3분기 실적 대조표</h2><div class="v-tbl-wrap"><table class="v-md-tbl"><thead><tr><th>종목</th><th>12/17 종가</th><th>시가총액</th><th>PER(배)</th><th>2026 Q3 핵심 실적</th><th>2026 Q4/연간 핵심 체크포인트</th></tr></thead><tbody><tr><td><b>ABNB</b></td><td>$182.45</td><td>$108.9B</td><td>34.1</td><td>매출 +19%, 숙박 +16%</td><td>RNPL 3%p·월드컵 제거 시 실수요 11~12%, Q4 10%대 초반 둔화</td></tr><tr><td><b>RCL</b></td><td>$307.08</td><td>$82.1B</td><td>18.2</td><td>매출 +9%, 탑승률 112%</td><td>Q4 순수익률 +4.4~4.9%, 연료 58% 헤지, 고소득 선예약 견조</td></tr><tr><td><b>CVNA</b></td><td>$77.37</td><td>$85.4B</td><td>40.5</td><td>매출 +42%, 판매 +39%</td><td>GPU -$365 하락, 서브프라임 할부 채권 매각·신용 스프레드 민감</td></tr><tr><td><b>YUM</b></td><td>$163.96</td><td>$44.0B</td><td>13.2</td><td>매출 +3.8%, EPS $1.56</td><td>타코벨 미국 -4%, 저소득 외식 가격 저항 및 해외 성장 방어력</td></tr><tr><td>BKNG</td><td>$148.21</td><td>$110.2B</td><td>16.0</td><td>조정매출 +9%, 숙박 +7%</td><td>Q4 숙박 +1~3% 보수적 가이던스, EBITDA 마진 47%</td></tr><tr><td>EXPE</td><td>$233.66</td><td>$27.7B</td><td>13.6</td><td>매출 +12%, 숙박 +7%</td><td>B2B(+23%) 호조, Q4 매출 +4.0~5.7% 둔화 전망</td></tr><tr><td>CCL</td><td>$29.40</td><td>$39.5B</td><td>12.6</td><td>LTM 매출 +5.2%</td><td>저밸류·배당 2.0%, RCL 대비 중저가 객단가 민감도</td></tr><tr><td>MAR</td><td>$398.22</td><td>$102.5B</td><td>39.8</td><td>글로벌 RevPAR +6.5%</td><td>북미 럭셔리 +12% vs 셀렉트 +6%, 로열티·카드 수수료 견조</td></tr></tbody></table></div><h2>8. 2027-Q1 4개 시나리오별 수혜·피해 매핑</h2><ul class="v-md-list"><li><b>시나리오 A (확률 45%, 고금리 장기화·국지 신용 마찰 속 선별 순환)</b>: 가장 우세한 기본 경로다. 고소득 경험 소비와 현금 창출력이 높은 <b>RCL·BKNG·MAR</b>이 상대 강세를 보이며, <b>ABNB</b>는 이자수익 방어와 자사주 매입으로 하방을 지지하되 PER 34.1배 부담과 Q4 숙박 둔화로 박스권 등락이 유력하다. 반면 <b>CVNA</b>는 높은 할부 금리와 국지 연체 마찰로 멀티플 압축 압력을 받는다.</li><li><b>시나리오 B (확률 30%, 스태그플레이션과 BB·IG 신용 확산 — 최악 경로·신규 진입 보류)</b>: 유가($81.30 이상)와 금리가 동시에 높아지며 여행·외식 원가와 소비 여력이 함께 훼손된다. <b>CVNA·CCL</b>이 신용 스프레드 확대의 직격탄을 맞고, <b>ABNB</b>도 34배 멀티플 할인과 취소율 상승이 겹쳐 신규 진입을 보류해야 하는 구간이다. 업종 내에서는 저밸류·프랜차이즈 로열티 구조인 <b>YUM</b>과 높은 마진의 <b>BKNG</b>만 상대 방어가 가능하다.</li><li><b>시나리오 C (확률 15%, 물가 둔화·연준 동결 전환과 멀티플 회복)</b>: 10년물 금리가 4.90%에서 내려오며 성장주 밸류에이션이 회복된다. <b>ABNB</b>(신규 $12B 매입 모멘텀 결합)와 <b>CVNA</b>(금리 하락에 따른 대출 매각 차익 반등)가 가장 큰 탄력을 받고, <b>RCL</b>도 견조한 예약 흐름을 이어간다.</li><li><b>시나리오 D (확률 10%, 고용 급랭·물가 둔화와 신용 경색형 피벗)</b>: 경기 침체형 금리 인하로, <b>ABNB</b>는 이자수익 감소와 RNPL 취소율 급등의 이중 타격을 입는다. <b>CVNA</b>는 채권 매각 경로 위축 위험이 커지고, <b>RCL·MAR</b>도 신규 예약 둔화를 피하기 어렵다. <b>YUM</b> 같은 저단가 가치 메뉴 중심 프랜차이즈만 상대적 방어력을 발휘한다.</li></ul><h2>9. 우리 보유 6종목 연결과 포트폴리오 시사점</h2><p>우리 보유 6종목 가운데 <b>ABNB</b>는 포트폴리오 내 순수 글로벌 소비·여행 플랫폼 노출을 대표한다. 현재 34.1배 PER은 11~12% 수준의 기저 숙박 성장률과 3.9% 순주식수 감소율을 감안하면 2027년 1분기 실적 확인 전까지 프리미엄이 넉넉한 가격대는 아니다. 특히 2월 발표될 2026년 4분기 실적에서 RNPL 제외 숙박 일수 성장률이 11% 이상을 지키는지, 취소율이 19%에서 추가 상승하지 않는지가 핵심 검증 관문이다.</p><p>나머지 5종목과의 포트폴리오 연결 관점에서 보면, ABNB는 고금리 장기화(시나리오 A)에서는 현금 풀 이자수익 덕분에 금리 민감도가 높은 성장·기술 축의 변동성을 일부 완충한다. 그러나 스태그플레이션(시나리오 B)이나 고용 급랭(시나리오 D) 국면에서는 소비 위축과 밸류에이션 축소가 동시에 나타나며 경기민감·성장 보유 축과 같은 방향으로 하락할 위험이 크다. 따라서 나머지 5종목의 현금흐름 방어력·신용 노출도와 합산해 볼 때, 2027년 1분기에는 ABNB의 비중을 성급히 늘리기보다 시나리오 B·D 전이 신호(카드 연체율 13% 돌파, TSA 일평균 200만 명 하회, ABNB 취소율 20% 상회)를 점검하며 균형을 유지하는 전략이 합리적이다.</p><h2>10. 종목별 번호 붙인 핵심 이유 (`ABNB-1~3`, `소비-1`)</h2><ul class="v-md-list"><li><b>`ABNB-1` (겉성장 착시와 4분기 둔화 확인 필요)</b>: 3분기 숙박 일수 +16%에서 RNPL 순기여(약 3%p)와 북미 월드컵 일회성 효과를 빼면 기저 실수요 성장률은 약 11~12%이며, 4분기 가이던스도 최소 10%대 초반 둔화를 예고하고 있어 34.1배 멀티플의 정당화 여부를 4분기 실적에서 재검증해야 한다.</li><li><b>`ABNB-2` (자사주 매입의 실질 희석 상쇄 한계)</b>: 총 $14.7B 매입 여력은 크지만 최근 12개월 기준 SBC($1.8B)가 실제 매입($3.9B)의 46%를 흡수해 순주식수 감소율이 -3.9%에 그치므로, 발표 한도 전체를 주당가치 상승으로 직결해선 안 된다.</li><li><b>`ABNB-3` (고금리 이자 방패와 신용 침체 취약성의 비대칭)</b>: $20B 유동성 풀은 고금리 장기화(시나리오 A)에서 이익을 방어하지만, 고용 급랭·신용 경색형 금리 인하(시나리오 D)에서는 이자수익 감소와 RNPL 취소율(19%) 급등이 겹쳐 방어력이 급격히 약해진다.</li><li><b>`소비-1` (소득 계층별 소비 양극화 심화)</b>: 카드 90일 이상 연체율 12.9%와 소매판매 0.0% 환경에서 고소득 경험 소비(RCL 탑승률 112%, MAR 럭셔리 +12%)는 버티는 반면 저소득·할부 의존 소비(CVNA GPU 하락, YUM 타코벨 미국 -4%)는 압박이 커지고 있어 소비 업종 내 선별 대응이 필수다.</li></ul><h2>11. 네 물음 끝 문장과 출처</h2><ol class="v-md-list"><li><b>지금 여행·소비 업종의 겉숫자 뒤에 숨은 실체는 무엇인가?</b> 여행 이동량은 버티고 있으나 카드 연체율 12.9%와 소매판매 0.0% 속에서 고소득 경험 소비와 저소득·할부 소비의 양극화가 실적과 마진을 가르고 있다.</li><li><b>ABNB의 3분기 고성장과 대형 자사주 매입을 액면 그대로 믿어도 되는가?</b> RNPL(3%p)과 월드컵 효과를 뺀 기저 숙박 성장률은 11~12%, SBC를 뺀 순주식수 감소율은 3.9%이므로 4분기 10%대 초반 둔화와 취소율 추이를 확인하기 전까지 과신은 금물이다.</li><li><b>고금리 이자수익 수혜주인 ABNB가 어떤 거시 경로에서 가장 취약한가?</b> 금리 자체보다 고용 급랭과 신용 경색이 동반된 피벗(시나리오 D) 및 스태그플레이션(시나리오 B)에서 이자 방패 약화와 취소율 급등이 겹치며 가장 크게 타격을 입는다.</li><li><b>2027년 1분기 여행·소비 섹터와 ABNB 대응의 기준점은 무엇인가?</b> 2월 ABNB 4분기 실적의 RNPL 제외 숙박 성장률(11% 방어 여부)과 취소율(20% 미만 유지 여부), 그리고 시나리오 B·D 전이 지표를 확인하기 전까지 보수적 관찰 기조를 유지한다.</li></ol><p>### 출처<br>- [Airbnb Q3 2026 Financial Results (Airbnb Newsroom)](https://news.airbnb.com/airbnb-q3-2026-financial-results)<br>- [Airbnb Q3 2026 Revenue, RNPL &amp; Q4 Guidance Analysis (MLQ.ai)](https://mlq.ai/research/airbnb-q3-2026-revenue-up-19-to-4-87b-gbv-up-21-to-27-7b-new-12b-buyback/)<br>- [Airbnb Q3 2026 Buyback vs. SBC &amp; Diluted Shares (WeightedShares)](https://weightedshares.com/companies/abnb)<br>- [Airbnb Q3 2026 Cancellations &amp; RNPL Breakdown (RentalScaleUp)](https://www.rentalscaleup.com/airbnb-q3-2026-earnings/)<br>- [Booking Holdings Q3 2026 Financial Results (IR PDF)](https://s25.q4cdn.com/383369491/files/content_files/BKNG-Q3-2026-Earnings-Release.pdf)<br>- [Royal Caribbean Group Q3 2026 Results &amp; Guidance (Press Center)](https://royalcaribbeangrouppresscenter.com/news/royal-caribbean-group-reports-third-quarter-results-above-expectations-and-raises-full-year-guidance)<br>- [Carvana Q3 2026 Shareholder Letter (Carvana IR PDF)](https://investors.carvana.com/~/media/Files/C/Carvana-IR/documents/cvna-shareholder-letter-q3-2026.pdf)<br>- [Yum! Brands Q3 2026 Earnings Report (MarketBeat)](https://www.marketbeat.com/earnings/reports/2026-11-3-yum-brands-inc-stock/)<br>- [Expedia Group Q3 2026 Results (Expedia IR)](https://ir.expediagroup.com/news-and-events/news/news-details/2026/Expedia-Group-Reports-Third-Quarter-2026-Results/default.aspx)<br>- [Marriott International Q3 2026 Results &amp; RevPAR Highlights (Marriott IR / GuruFocus)](https://marriott.gcs-web.com/news-releases/news-release-details/marriott-international-reports-third-quarter-2026-results)<br>- [TSA Checkpoint Travel Numbers (TSA.gov)](https://www.tsa.gov/travel/passenger-volumes)</p></article><nav class="q-nav"><a href="../index.html">← 분기 메인으로</a><div><a href="ads_games.html">← 광고와 게임</a><a href="finance_housing.html">금융과 주택 →</a></div></nav><p class="v-footer-meta">매매 권유가 아니에요</p>
+<div class="v3-wrap">
+  <div class="v3-topbar">
+    <span class="v3-kicker">QUARTERLY SPECIALIST · 2027-Q1 · 여행과 소비</span>
+    <button type="button" class="v3-theme-btn" id="v3ThemeBtn">다크</button>
+  </div>
+  <nav class="q-nav"><a href="../index.html">← 분기 메인으로</a><div><a href="ads_games.html">← 광고와 게임</a><a href="finance_housing.html">금융과 주택 →</a></div></nav><article><h1>2027-Q1 여행과 소비 섹터 분기 리포트 (`travel_consumer.md`)</h1><p><b>작성 기준일</b>: 2026-12-18 (미국 2026-12-17 종가 기준) | <b>담당</b>: 여행과 소비 애널리스트 (`travel_consumer`) | <b>직접 담당 보유 종목</b>: ABNB(에어비앤비) | <b>커버리지</b>: ABNB, RCL, CVNA, YUM (비교: BKNG, EXPE, CCL, MAR)</p><h2>1. 분기 핵심 요약과 기준선 점검</h2><p>2027년 1분기 여행과 소비 업종은 겉으로 보이는 매출 성장률과 내부 현금흐름·신용 체력 사이의 괴리가 가장 크게 벌어지는 구간에 진입했다. 기준선 환경은 기준금리 4.00~4.25%(12월 9일 +25bp 인상), 미국 10년물 국채금리 4.90%, 뉴욕연은(NY Fed) 카드 90일 이상 연체율 12.9%, 11월 소매판매 전월 대비 0.0%, 비농업고용 -6천 명, WTI 배럴당 $81.30, S&amp;P 500 7,196.84로 요약된다. 고금리가 다시 한 단계 높아진 상황에서 고용과 소매판매가 정체되면서 소비 시장은 상위 소득층의 경험 소비와 중저소득층의 할부·외식 소비로 극명하게 갈리고 있다.</p><p>우리 보유 6종목 가운데 직접 담당하는 <b>ABNB(에어비앤비)</b>는 12월 17일 종가 $182.45(시가총액 $108.9B, PER 34.1배)를 기록 중이다. 2026년 3분기 실적은 매출 +19%, 숙박·좌석 예약 +16%로 3년 만에 가장 빠른 외형 반등을 보였으나, 일회성 요인과 결제 시점 이연 효과를 걷어낸 기저 성장률은 11~12% 수준으로 낮아진다. 2027년 1분기는 외형 성장의 착시를 경계하고 취소율·순주식수 감소율·고소득 수요 유지 여부를 냉정하게 점검해야 하는 분기다.</p><h2>2. 거시·여행·소비 고빈도 지표 진단</h2><p>고빈도 이동 지표는 여행 수요가 아직 급랭하지 않았음을 보여주지만, 상승 탄력은 완만해졌다. 미국 교통안전청(TSA) 공항 보안검색 통과 인원은 추수감사절 직후인 11월 29일 304.4만 명으로 연말 정점을 찍은 뒤, 12월 1~16일 구간에서 일평균 약 220만 명 수준(12월 16일 220.1만 명)으로 계절적 정상화 흐름을 유지했다. 항공 이동량은 붕괴하지 않았으나 소비 여력의 내부 균열은 뚜렷하다.</p><p>11월 미국 소매판매가 0.0%로 멈춰 서고 비농업고용이 -6천 명으로 꺾인 가운데, 카드 90일 이상 연체율이 12.9%까지 올라온 점은 재량소비 전반에 경고등을 켠다. 소비자들은 필수 지출과 고가 경험 소비는 유지하되, 할부 금융 부담이 큰 내구재나 가격 인상에 민감한 저가 외식 지출을 먼저 줄이고 있다. 이에 따라 2027년 1분기 업종 내 성과는 단순한 여행 수요 총량보다 고객의 소득 계층과 결제 구조에 의해 결정될 가능성이 높다.</p><h2>3. ABNB(에어비앤비) 겉숫자 벗기기: RNPL·월드컵·취소율</h2><p>에어비앤비의 2026년 3분기 실적은 매출 $4.87B(+19% YoY, 환율 제외 +16%), 총예약금액(GBV) $27.7B(+21%), 숙박·좌석 예약 1.55억 건(+16%), 조정 EBITDA $2.51B(마진 52%), 희석 EPS $3.16으로 시장 예상치를 크게 웃돌았다. 그러나 겉으로 드러난 숙박 일수 +16% 성장은 세 가지 층위를 벗겨내야 실체가 보인다.</p><p>첫째, <b>&quot;먼저 예약하고 나중에 내기(Reserve Now, Pay Later, RNPL)&quot; 효과</b>다. 3분기 초 에어비앤비는 RNPL 적용 대상을 기존 유연·보통 정책에서 제한(Limited)·엄격(Firm) 취소 정책까지 넓히며 전체 GBV의 40% 이상에 후불 예약 옵션을 열었다. 엘리 머츠 CFO는 RNPL이 취소분을 제외하고도 3분기 숙박 일수 성장에 약 3%p의 순기여를 했다고 밝혔다. 이를 차감하면 기저 숙박 일수 성장률은 약 13%로 내려온다.</p><p>둘째, <b>2026년 여름 북미 월드컵 효과</b>다. 3분기 북미 숙박 일수는 4년 만에 가장 빠른 성장세를 기록했고, 개최 도시 숙박 단가도 급등했다. 비교 기업인 메리어트(MAR)의 3분기 북미 RevPAR 성장률(+7.4%)에서 월드컵 기여분이 약 1.2%p로 확인된 점을 준용하면, 북미 비중이 큰 에어비앤비 역시 약 1~2%p의 일회성 행사 수혜를 입은 것으로 추정된다. RNPL(3%p)과 월드컵 효과(1~2%p)를 모두 벗겨낸 <b>실수요 기저 성장률은 약 11~12%</b> 수준이다.</p><p>셋째, <b>취소율 상승과 예약 리드타임·현금흐름 시차</b>다. RNPL 확대 직후 전체 취소율은 전년 동기 약 16%에서 3분기 약 19%로 3%p 뛰었다. RNPL 이용자는 무료 취소 마감 8일 전(엄격 정책 기준 체크인 약 38일 전)에 결제하기 때문에 예약 리드타임이 길어질수록 대금 회수가 늦어지고 무료 취소 옵션 행사가 쉬워진다. 실제로 3분기 선수수수료(unearned fees)는 $1.54B로 전년($1.82B) 대비 감소했고, 잉여현금흐름(FCF) 마진은 33%에서 29%로 4%p 하락했다. 경영진 역시 4분기 가이던스에서 매출 $3.22B~$3.28B(+16~18%, 환율 +2%p 순풍 포함)를 제시하면서도, RNPL 순기여 축소에 따라 4분기 숙박 일수 성장률이 최소 10%대 초반(low double-digit)으로 둔화될 것임을 예고했다.</p><h2>4. ABNB 자사주 매입의 진짜 크기와 주식보상(SBC) 상쇄</h2><p>에어비앤비는 3분기 실적과 함께 신규 $12B 자사주 매입 한도를 발표했다. 9월 말 잔여 한도 $2.7B를 더하면 총 $14.7B로 12월 17일 시가총액($108.9B)의 약 13.5%에 달하는 대형 숫자다. 하지만 실제 주당 가치 제고 효과를 보려면 주식보상(SBC)을 반드시 차감해야 한다.</p><p>3분기 실제 자사주 매입 집행액은 $712M(440만 주)이었고, 같은 기간 GAAP 기준 SBC 비용은 $462M(전년 대비 +16%)이었다. 2026년 1~3분기 누적 기준으로는 매입액 $2.9B 대비 SBC가 $1.4B로 매입 규모의 48%를 차지했고, 최근 12개월(TTM) 기준 매입액 $3.9B 대비 SBC는 $1.8B(46%)에 이르렀다. 그 결과 3분기 희석 평균주식수는 5.97억 주로 전년 동기(6.21억 주) 대비 <b>순주식수 감소율은 -3.9%</b>(전분기 대비 0.0%)에 머물렀다. 총 $14.7B 한도는 매력적인 신호이나, 실제 집행 속도와 높은 SBC 비중을 감안하면 연간 순주식수 축소 효과는 3~4% 수준으로 보수적으로 할인해 평가하는 것이 타당하다.</p><h2>5. 고금리 이자 방패와 신용 악화 취약성의 충돌 해소</h2><p>에어비앤비를 볼 때 투자자들이 가장 혼동하는 대목은 &quot;고금리 수혜주인데 왜 금리 인하 국면인 시나리오 D(고용 급랭·신용 경색형 피벗)에 취약한가&quot;라는 충돌이다. 이 모순은 재무제표의 자산 구조와 손익계산서의 수요 민감도를 분리하면 명확히 풀린다.</p><p>고금리 장기화 구간(시나리오 A)에서 에어비앤비는 현금·단기투자 $12.6B와 고객예탁금 $7.4B 등 총 $20B 규모의 유동성 풀을 보유한 반면 장기부채는 $2.37B에 불과하다. 기준금리 4.00~4.25% 환경에서는 이 유동성 풀에서 나오는 이자수익이 순이익과 마진을 든든하게 방어한다.</p><p>반면 시나리오 D처럼 고용이 급랭하고 신용 경색이 동반된 금리 인하 국면이 오면 두 가지 역풍이 동시에 닥친다. 첫째, 단기금리 하락으로 $20B 현금·예탁금 풀의 이자수익이 빠르게 줄어들고, RNPL 확산으로 고객 자금 예치 기간마저 짧아져 이자 방패가 이중으로 약해진다. 둘째, 고용 위축과 카드 연체율(12.9%) 상승이 결합되면 가장 먼저 줄이는 지출이 비필수 여행이며, 이미 19%까지 높아진 RNPL 기반 선예약 물량에서 대규모 취소가 발생해 매출과 FCF가 동시에 꺾인다. 즉 에어비앤비는 금리 수준 자체가 아니라 <b>고용과 소비 신용의 건전성</b>에 훨씬 민감한 사업 모델이다.</p><h2>6. 소비 양극화: 고소득 선예약 vs 저소득·할부 의존</h2><p>2026년 3분기 실적과 4분기 가이던스는 미국 소비 시장의 상하층 분화를 숫자로 입증했다.</p><p><b>고소득·경험 소비 축</b>은 여전히 탄탄하다. <b>로열캐리비안(RCL)</b>은 3분기 매출 $5.6B(+9%), 탑승률 112%, 조정 EPS $6.57로 호실적을 내고 연간 조정 EPS 가이던스를 $17.85~$17.95로 높였으며, 4분기 순수익률(Net Yields)도 +4.4~4.9%로 가속될 전망이다. <b>메리어트(MAR)</b> 역시 3분기 북미 럭셔리 호텔 RevPAR가 +12% 급등한 반면 중저가 셀렉트서비스는 +6%에 그쳐 뚜렷한 격차를 보였다. <b>부킹홀딩스(BKNG)</b>는 3분기 숙박 일수 +7%, 조정 매출 +9%, 조정 EBITDA 마진 47.0%의 높은 수익성을 유지하며 분기 $2.1B 자사주를 매입했다. <b>익스피디아(EXPE)</b>도 B2B 매출(+23%)에 힘입어 전체 매출이 +12% 늘었다.</p><p><b>저소득·할부 의존 축</b>은 신용 비용과 트래픽 압박에 노출돼 있다. <b>카바나(CVNA)</b>는 3분기 소매 판매 21.7만 대(+39%), 매출 $8.04B(+42%), 조정 EBITDA $800M으로 외형 급성장을 이어갔으나, 기준금리 상승과 연료비 부담으로 대당 총이익(GPU)이 전년 대비 $365 줄어든 $6,997에 그쳤고(금리·연료 역풍 대당 약 $200), 앨라이뱅크(Ally Bank) 등 외부 매각에 의존하는 할부 채권 구조상 서브프라임 연체 확대 시 수익성이 급변할 위험을 안고 있다. <b>염브랜즈(YUM)</b>는 3분기 매출이 +3.8%($2.05B) 성장에 머물렀고, 핵심 이익원인 타코벨의 미국 동일매장매출이 식품안전 이슈와 저가 경쟁 속에 -4% 역성장하며 해외 시장(영국 +6%)이 겨우 방어하는 구도였다. <b>카니발(CCL)</b> 역시 PER 12.6배로 밸류에이션 부담은 낮으나 RCL 대비 중저가 승객 비중이 높아 경기 둔화 민감도가 크다.</p><h2>7. 담당·비교 종목 밸류에이션 및 3분기 실적 대조표</h2><div class="v-tbl-wrap"><table class="v-md-tbl"><thead><tr><th>종목</th><th>12/17 종가</th><th>시가총액</th><th>PER(배)</th><th>2026 Q3 핵심 실적</th><th>2026 Q4/연간 핵심 체크포인트</th></tr></thead><tbody><tr><td><b>ABNB</b></td><td>$182.45</td><td>$108.9B</td><td>34.1</td><td>매출 +19%, 숙박 +16%</td><td>RNPL 3%p·월드컵 제거 시 실수요 11~12%, Q4 10%대 초반 둔화</td></tr><tr><td><b>RCL</b></td><td>$307.08</td><td>$82.1B</td><td>18.2</td><td>매출 +9%, 탑승률 112%</td><td>Q4 순수익률 +4.4~4.9%, 연료 58% 헤지, 고소득 선예약 견조</td></tr><tr><td><b>CVNA</b></td><td>$77.37</td><td>$85.4B</td><td>40.5</td><td>매출 +42%, 판매 +39%</td><td>GPU -$365 하락, 서브프라임 할부 채권 매각·신용 스프레드 민감</td></tr><tr><td><b>YUM</b></td><td>$163.96</td><td>$44.0B</td><td>13.2</td><td>매출 +3.8%, EPS $1.56</td><td>타코벨 미국 -4%, 저소득 외식 가격 저항 및 해외 성장 방어력</td></tr><tr><td>BKNG</td><td>$148.21</td><td>$110.2B</td><td>16.0</td><td>조정매출 +9%, 숙박 +7%</td><td>Q4 숙박 +1~3% 보수적 가이던스, EBITDA 마진 47%</td></tr><tr><td>EXPE</td><td>$233.66</td><td>$27.7B</td><td>13.6</td><td>매출 +12%, 숙박 +7%</td><td>B2B(+23%) 호조, Q4 매출 +4.0~5.7% 둔화 전망</td></tr><tr><td>CCL</td><td>$29.40</td><td>$39.5B</td><td>12.6</td><td>LTM 매출 +5.2%</td><td>저밸류·배당 2.0%, RCL 대비 중저가 객단가 민감도</td></tr><tr><td>MAR</td><td>$398.22</td><td>$102.5B</td><td>39.8</td><td>글로벌 RevPAR +6.5%</td><td>북미 럭셔리 +12% vs 셀렉트 +6%, 로열티·카드 수수료 견조</td></tr></tbody></table></div><h2>8. 2027-Q1 4개 시나리오별 수혜·피해 매핑</h2><ul class="v-md-list"><li><b>시나리오 A (확률 45%, 고금리 장기화·국지 신용 마찰 속 선별 순환)</b>: 가장 우세한 기본 경로다. 고소득 경험 소비와 현금 창출력이 높은 <b>RCL·BKNG·MAR</b>이 상대 강세를 보이며, <b>ABNB</b>는 이자수익 방어와 자사주 매입으로 하방을 지지하되 PER 34.1배 부담과 Q4 숙박 둔화로 박스권 등락이 유력하다. 반면 <b>CVNA</b>는 높은 할부 금리와 국지 연체 마찰로 멀티플 압축 압력을 받는다.</li><li><b>시나리오 B (확률 30%, 스태그플레이션과 BB·IG 신용 확산 — 최악 경로·신규 진입 보류)</b>: 유가($81.30 이상)와 금리가 동시에 높아지며 여행·외식 원가와 소비 여력이 함께 훼손된다. <b>CVNA·CCL</b>이 신용 스프레드 확대의 직격탄을 맞고, <b>ABNB</b>도 34배 멀티플 할인과 취소율 상승이 겹쳐 신규 진입을 보류해야 하는 구간이다. 업종 내에서는 저밸류·프랜차이즈 로열티 구조인 <b>YUM</b>과 높은 마진의 <b>BKNG</b>만 상대 방어가 가능하다.</li><li><b>시나리오 C (확률 15%, 물가 둔화·연준 동결 전환과 멀티플 회복)</b>: 10년물 금리가 4.90%에서 내려오며 성장주 밸류에이션이 회복된다. <b>ABNB</b>(신규 $12B 매입 모멘텀 결합)와 <b>CVNA</b>(금리 하락에 따른 대출 매각 차익 반등)가 가장 큰 탄력을 받고, <b>RCL</b>도 견조한 예약 흐름을 이어간다.</li><li><b>시나리오 D (확률 10%, 고용 급랭·물가 둔화와 신용 경색형 피벗)</b>: 경기 침체형 금리 인하로, <b>ABNB</b>는 이자수익 감소와 RNPL 취소율 급등의 이중 타격을 입는다. <b>CVNA</b>는 채권 매각 경로 위축 위험이 커지고, <b>RCL·MAR</b>도 신규 예약 둔화를 피하기 어렵다. <b>YUM</b> 같은 저단가 가치 메뉴 중심 프랜차이즈만 상대적 방어력을 발휘한다.</li></ul><h2>9. 우리 보유 6종목 연결과 포트폴리오 시사점</h2><p>우리 보유 6종목 가운데 <b>ABNB</b>는 포트폴리오 내 순수 글로벌 소비·여행 플랫폼 노출을 대표한다. 현재 34.1배 PER은 11~12% 수준의 기저 숙박 성장률과 3.9% 순주식수 감소율을 감안하면 2027년 1분기 실적 확인 전까지 프리미엄이 넉넉한 가격대는 아니다. 특히 2월 발표될 2026년 4분기 실적에서 RNPL 제외 숙박 일수 성장률이 11% 이상을 지키는지, 취소율이 19%에서 추가 상승하지 않는지가 핵심 검증 관문이다.</p><p>나머지 5종목과의 포트폴리오 연결 관점에서 보면, ABNB는 고금리 장기화(시나리오 A)에서는 현금 풀 이자수익 덕분에 금리 민감도가 높은 성장·기술 축의 변동성을 일부 완충한다. 그러나 스태그플레이션(시나리오 B)이나 고용 급랭(시나리오 D) 국면에서는 소비 위축과 밸류에이션 축소가 동시에 나타나며 경기민감·성장 보유 축과 같은 방향으로 하락할 위험이 크다. 따라서 나머지 5종목의 현금흐름 방어력·신용 노출도와 합산해 볼 때, 2027년 1분기에는 ABNB의 비중을 성급히 늘리기보다 시나리오 B·D 전이 신호(카드 연체율 13% 돌파, TSA 일평균 200만 명 하회, ABNB 취소율 20% 상회)를 점검하며 균형을 유지하는 전략이 합리적이다.</p><h2>10. 종목별 번호 붙인 핵심 이유 (`ABNB-1~3`, `소비-1`)</h2><ul class="v-md-list"><li><b>`ABNB-1` (겉성장 착시와 4분기 둔화 확인 필요)</b>: 3분기 숙박 일수 +16%에서 RNPL 순기여(약 3%p)와 북미 월드컵 일회성 효과를 빼면 기저 실수요 성장률은 약 11~12%이며, 4분기 가이던스도 최소 10%대 초반 둔화를 예고하고 있어 34.1배 멀티플의 정당화 여부를 4분기 실적에서 재검증해야 한다.</li><li><b>`ABNB-2` (자사주 매입의 실질 희석 상쇄 한계)</b>: 총 $14.7B 매입 여력은 크지만 최근 12개월 기준 SBC($1.8B)가 실제 매입($3.9B)의 46%를 흡수해 순주식수 감소율이 -3.9%에 그치므로, 발표 한도 전체를 주당가치 상승으로 직결해선 안 된다.</li><li><b>`ABNB-3` (고금리 이자 방패와 신용 침체 취약성의 비대칭)</b>: $20B 유동성 풀은 고금리 장기화(시나리오 A)에서 이익을 방어하지만, 고용 급랭·신용 경색형 금리 인하(시나리오 D)에서는 이자수익 감소와 RNPL 취소율(19%) 급등이 겹쳐 방어력이 급격히 약해진다.</li><li><b>`소비-1` (소득 계층별 소비 양극화 심화)</b>: 카드 90일 이상 연체율 12.9%와 소매판매 0.0% 환경에서 고소득 경험 소비(RCL 탑승률 112%, MAR 럭셔리 +12%)는 버티는 반면 저소득·할부 의존 소비(CVNA GPU 하락, YUM 타코벨 미국 -4%)는 압박이 커지고 있어 소비 업종 내 선별 대응이 필수다.</li></ul><h2>11. 네 물음 끝 문장과 출처</h2><ol class="v-md-list"><li><b>지금 여행·소비 업종의 겉숫자 뒤에 숨은 실체는 무엇인가?</b> 여행 이동량은 버티고 있으나 카드 연체율 12.9%와 소매판매 0.0% 속에서 고소득 경험 소비와 저소득·할부 소비의 양극화가 실적과 마진을 가르고 있다.</li><li><b>ABNB의 3분기 고성장과 대형 자사주 매입을 액면 그대로 믿어도 되는가?</b> RNPL(3%p)과 월드컵 효과를 뺀 기저 숙박 성장률은 11~12%, SBC를 뺀 순주식수 감소율은 3.9%이므로 4분기 10%대 초반 둔화와 취소율 추이를 확인하기 전까지 과신은 금물이다.</li><li><b>고금리 이자수익 수혜주인 ABNB가 어떤 거시 경로에서 가장 취약한가?</b> 금리 자체보다 고용 급랭과 신용 경색이 동반된 피벗(시나리오 D) 및 스태그플레이션(시나리오 B)에서 이자 방패 약화와 취소율 급등이 겹치며 가장 크게 타격을 입는다.</li><li><b>2027년 1분기 여행·소비 섹터와 ABNB 대응의 기준점은 무엇인가?</b> 2월 ABNB 4분기 실적의 RNPL 제외 숙박 성장률(11% 방어 여부)과 취소율(20% 미만 유지 여부), 그리고 시나리오 B·D 전이 지표를 확인하기 전까지 보수적 관찰 기조를 유지한다.</li></ol><p>### 출처<br>- [Airbnb Q3 2026 Financial Results (Airbnb Newsroom)](https://news.airbnb.com/airbnb-q3-2026-financial-results)<br>- [Airbnb Q3 2026 Revenue, RNPL &amp; Q4 Guidance Analysis (MLQ.ai)](https://mlq.ai/research/airbnb-q3-2026-revenue-up-19-to-4-87b-gbv-up-21-to-27-7b-new-12b-buyback/)<br>- [Airbnb Q3 2026 Buyback vs. SBC &amp; Diluted Shares (WeightedShares)](https://weightedshares.com/companies/abnb)<br>- [Airbnb Q3 2026 Cancellations &amp; RNPL Breakdown (RentalScaleUp)](https://www.rentalscaleup.com/airbnb-q3-2026-earnings/)<br>- [Booking Holdings Q3 2026 Financial Results (IR PDF)](https://s25.q4cdn.com/383369491/files/content_files/BKNG-Q3-2026-Earnings-Release.pdf)<br>- [Royal Caribbean Group Q3 2026 Results &amp; Guidance (Press Center)](https://royalcaribbeangrouppresscenter.com/news/royal-caribbean-group-reports-third-quarter-results-above-expectations-and-raises-full-year-guidance)<br>- [Carvana Q3 2026 Shareholder Letter (Carvana IR PDF)](https://investors.carvana.com/~/media/Files/C/Carvana-IR/documents/cvna-shareholder-letter-q3-2026.pdf)<br>- [Yum! Brands Q3 2026 Earnings Report (MarketBeat)](https://www.marketbeat.com/earnings/reports/2026-11-3-yum-brands-inc-stock/)<br>- [Expedia Group Q3 2026 Results (Expedia IR)](https://ir.expediagroup.com/news-and-events/news/news-details/2026/Expedia-Group-Reports-Third-Quarter-2026-Results/default.aspx)<br>- [Marriott International Q3 2026 Results &amp; RevPAR Highlights (Marriott IR / GuruFocus)](https://marriott.gcs-web.com/news-releases/news-release-details/marriott-international-reports-third-quarter-2026-results)<br>- [TSA Checkpoint Travel Numbers (TSA.gov)](https://www.tsa.gov/travel/passenger-volumes)</p></article><nav class="q-nav q-nav-bottom"><a href="../index.html">← 분기 메인으로</a><div><a href="ads_games.html">← 광고와 게임</a><a href="finance_housing.html">금융과 주택 →</a></div></nav><p class="v-footer-meta">매매 권유가 아니에요</p>
+</div>
+<script>
+(function(){
+  function setTheme(t){
+    var mode = (t === 'dark') ? 'dark' : 'light';
+    document.documentElement.dataset.theme = mode;
+    document.documentElement.style.colorScheme = mode;
+    var btn = document.getElementById('v3ThemeBtn');
+    if (btn) btn.textContent = mode === 'dark' ? '라이트' : '다크';
+  }
+  var initial = 'light';
+  try {
+    if (window.self !== window.top) {
+      document.body.classList.add('in-embed');
+      if (window.parent && window.parent.document && window.parent.document.documentElement.dataset.theme) {
+        initial = window.parent.document.documentElement.dataset.theme;
+      }
+    } else {
+      initial = localStorage.getItem('cr_theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    }
+  } catch(_) {}
+  setTheme(initial);
+  window.addEventListener('message', function(e){
+    if (e && e.data && e.data.type === 'cr-theme') setTheme(e.data.theme);
+  });
+  var btn = document.getElementById('v3ThemeBtn');
+  if (btn) {
+    btn.addEventListener('click', function(){
+      var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('cr_theme', next); } catch(_) {}
+      setTheme(next);
+    });
+  }
+})();
+</script>
 </body>
 </html>

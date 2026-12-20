@@ -1,17 +1,11 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>2027-Q1 · 반도체</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
-:root{color-scheme:light dark}
-*{box-sizing:border-box}
-body{max-width:640px;margin:0 auto;padding:24px 16px 48px;font:16px/1.68 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-x:hidden}
-h1{font-size:1.45rem;line-height:1.35;margin:0 0 16px}
-h2{font-size:1.2rem;line-height:1.4;margin:28px 0 12px}
-h3{font-size:1.05rem;line-height:1.4;margin:20px 0 8px}
-.v-footer-meta{margin-top:28px;font-size:.82rem;opacity:.68;border-top:1px solid currentColor;padding-top:12px}
 /* 곡선 리포트 그림 양식의 모양. 색은 여기 맨 위에서만 바꾼다. 글자는 13픽셀 아래로 내려가지 않는다. */
 .v{--v1:light-dark(#1e3a5f,#8fb4e0);--v2:light-dark(#b4690e,#e6a24a);--v3:light-dark(#2d7f6b,#5fbfa5);--v4:light-dark(#b3bcc7,#586573);--vi:light-dark(#16202c,#e9edf2);--vs:light-dark(#566373,#a3afbd);--vl:light-dark(#dfe4ea,#2c3642);--vc:light-dark(#f5f7f9,#19212b);--vh:light-dark(#e8eef6,#22303f);--vup:light-dark(#1f7a4d,#62c795);--vdn:light-dark(#b23a3a,#f08a8a);
 margin:18px 0;color:var(--vi);font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums;word-break:keep-all}
@@ -70,10 +64,315 @@ margin:18px 0;color:var(--vi);font-size:15px;line-height:1.5;font-variant-numeri
 .v-md-list{margin:12px 0;padding-left:1.3em}.v-md-list li+li{margin-top:5px}
 .v-fold{margin:20px 0;border:1px solid rgba(128,128,128,.35);border-radius:10px;padding:10px 14px}.v-fold summary{cursor:pointer;font-weight:600;font-size:15px}.v-fold-body{margin-top:12px}
 
-.q-nav{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 20px;font-size:.9rem}.q-nav a{color:inherit;text-decoration:none;border:1px solid currentColor;border-radius:8px;padding:6px 10px;opacity:.85}.q-nav div{display:flex;gap:8px}
+
+:root {
+  color-scheme: light;
+  --bg: #F9F9F7;
+  --surface: #FFFFFF;
+  --surface-hover: #FAF9F5;
+  --border: #E6E5E0;
+  --border-row: #EFECE6;
+  --badge-bg: #F2F1EC;
+  --badge-border: #E2E0D8;
+  --badge-text: #3F3F3C;
+  --text: #191918;
+  --muted: #6B6B66;
+  --caption: #9B9A94;
+  --accent: #1E3A5F;
+  --up: #1D6F42;
+  --down: #B43B3B;
+  --warn: #9A6B2F;
+  --radius: 10px;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111214;
+  --surface: #17181B;
+  --surface-hover: #1D1E22;
+  --border: #26272B;
+  --border-row: #222328;
+  --badge-bg: #202126;
+  --badge-border: #2E3036;
+  --badge-text: #C8C7C0;
+  --text: #ECEBE6;
+  --muted: #9A9993;
+  --caption: #6E6D68;
+  --accent: #6C92BF;
+  --up: #3A9D68;
+  --down: #D15A5A;
+  --warn: #C28F47;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  font-size: 15.5px;
+  line-height: 1.78;
+  -webkit-font-smoothing: antialiased;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  overflow-x: hidden;
+  transition: background-color .15s ease, color .15s ease;
+}
+body.in-embed { background: var(--surface); }
+.v3-wrap {
+  max-width: 820px;
+  margin: 24px auto 48px;
+  padding: 36px 40px 44px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+body.in-embed .v3-wrap {
+  max-width: 100%;
+  margin: 0;
+  padding: 28px 36px 40px;
+  border: 0;
+  border-radius: 0;
+}
+@media (max-width: 640px) {
+  .v3-wrap { margin: 0; padding: 22px 18px 36px; border: 0; border-radius: 0; }
+  body.in-embed .v3-wrap { padding: 20px 18px 32px; }
+}
+.v3-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.v3-kicker {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.v3-theme-btn {
+  background: var(--badge-bg);
+  color: var(--badge-text);
+  border: 1px solid var(--badge-border);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+body.in-embed .v3-theme-btn { display: none; }
+h1 {
+  font-size: 1.62rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.36;
+  color: var(--text);
+  margin: 0 0 18px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+}
+h2 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.4;
+  color: var(--text);
+  margin: 34px 0 12px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border-row);
+}
+h3 {
+  font-size: 1.03rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--accent);
+  margin: 22px 0 8px;
+}
+p { margin: 0 0 14px; color: var(--text); }
+b, strong { font-weight: 600; color: var(--text); }
+a { color: var(--accent); }
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  background: var(--badge-bg);
+  color: var(--badge-text);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.v-footer-meta {
+  margin-top: 34px;
+  font-size: 12.5px;
+  color: var(--caption);
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+/* V3 visuals explicit light/dark tokens (overrides light-dark for 100% browser parity) */
+.v {
+  --v1: #1E3A5F; --v2: #9A6B2F; --v3: #1D6F42; --v4: #B3BCC7;
+  --vi: #191918; --vs: #6B6B66; --vl: #E6E5E0; --vc: #FAF9F5; --vh: #F0F3F7;
+  --vup: #1D6F42; --vdn: #B43B3B;
+  margin: 22px 0;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-hover);
+  color: var(--text);
+}
+[data-theme="dark"] .v {
+  --v1: #6C92BF; --v2: #D49A4A; --v3: #3A9D68; --v4: #4A5260;
+  --vi: #ECEBE6; --vs: #9A9993; --vl: #26272B; --vc: #1D1E22; --vh: #1D232B;
+  --vup: #3A9D68; --vdn: #D15A5A;
+}
+[data-theme="dark"] .v text.v-tw { fill: #111214; }
+[data-theme="dark"] .v-lad .v-now, [data-theme="dark"] .v-cc i, [data-theme="dark"] .v-fk > strong, [data-theme="dark"] .v-ck > div > i { color: #111214; }
+.v figcaption { font-size: 14.5px; font-weight: 700; color: var(--text); margin-bottom: 12px; }
+.v-card { background: var(--surface); border-color: var(--border); }
+.v-md-tbl { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.v-md-tbl th { color: var(--muted); font-weight: 600; background: var(--surface-hover); border-bottom: 1px solid var(--border); padding: 9px 10px; }
+.v-md-tbl td { color: var(--text); border-bottom: 1px solid var(--border-row); padding: 9px 10px; }
+.v-fold { border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px; background: var(--surface-hover); }
+.v-fold summary { color: var(--text); font-weight: 600; }
+.q-fields { margin-top: 38px; padding-top: 8px; }
+.q-fields > h2 { margin-top: 8px; }
+.q-group-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  background: var(--badge-bg);
+  border: 1px solid var(--badge-border);
+  border-radius: 999px;
+  padding: 3px 11px;
+  margin: 20px 0 12px;
+}
+.q-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 14px;
+}
+@media (max-width: 640px) { .q-grid { grid-template-columns: 1fr; } }
+.q-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  text-decoration: none;
+  color: var(--text);
+  transition: border-color .15s ease, background-color .15s ease, transform .12s ease;
+}
+.q-card:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+  transform: translateY(-1px);
+}
+.q-card strong {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+.q-card strong::after {
+  content: '→';
+  font-size: 13px;
+  color: var(--caption);
+  font-weight: 500;
+}
+.q-card:hover strong::after { color: var(--accent); }
+.q-card span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.q-empty { opacity: .5; pointer-events: none; }
+.q-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 22px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-row);
+  font-size: 13px;
+}
+.q-nav-bottom {
+  margin: 28px 0 0;
+  padding: 16px 0 0;
+  border-bottom: 0;
+  border-top: 1px solid var(--border-row);
+}
+.q-nav a {
+  color: var(--badge-text);
+  background: var(--badge-bg);
+  border: 1px solid var(--badge-border);
+  border-radius: 6px;
+  padding: 6px 11px;
+  text-decoration: none;
+  font-weight: 500;
+  transition: border-color .12s, color .12s;
+}
+.q-nav a:hover { border-color: var(--accent); color: var(--text); }
+.q-nav div { display: flex; gap: 8px; flex-wrap: wrap; }
+
+
 </style>
 </head>
 <body>
-<nav class="q-nav"><a href="../index.html">← 분기 메인으로</a><div><a href="bigtech_ai.html">← 빅테크와 AI 연구소</a><a href="power_build.html">전력과 데이터센터 공사 →</a></div></nav><article><h1>[2027-Q1 반도체] 사상 최대 이익과 10배대 멀티플의 정면충돌</h1><p>## 1. 결론 세 줄과 논리의 계단<br>- <b>결론 1</b>: AI 연산·메모리·파운드리 실적은 역사상 가장 가파른 확장 구간에 있으나, 10년물 4.90%와 2027년 하반기 피크 우려가 겹치며 주가는 고점 대비 20~59% 디레이팅된 상태다.<br>- <b>결론 2</b>: 12/15 BIS 전 세계 허가 규칙 강화와 1/10 미·중 무역휴전 만료는 중국 비중을 이미 덜어낸 NVDA보다 동남아 우회 수요와 산업용 아날로그·광통신·레거시 메모리에 더 큰 마찰을 준다.<br>- <b>결론 3</b>: 2027-Q1은 지수 일괄 베팅보다 시나리오 A(45%) 기준 현금흐름과 고객 락인이 확인된 ASIC·파운드리·고마진 아날로그 선별이 유리하며, 시나리오 B(30%) 전이 시 신규 진입을 보류한다.</p><p><b>논리의 계단</b>: ① 하이퍼스케일러 3사(구글·MS·메타) 분기 설비투자가 2,029억 달러(+107% YoY)로 폭증 → ② NVDA·AVGO·MU·SKHY·TSM의 매출과 마진이 분기마다 기록을 경신 → ③ 그러나 12/9 연준 금리 인상(4.00~4.25%)과 실질금리 2.81%, 메모리 정점론이 밸류에이션 멀티플을 먼저 압축 → ④ 여기에 12/15 BIS 통제와 1/10 관세 휴전 만료가 2027년 상반기 주문 가시성을 시험 → ⑤ 따라서 Q1 승부는 이익 성장 여부가 아니라 2027년 하반기 가격·마진 유지력과 금리 상단 확인에서 갈린다.</p><p>## 2. 지난 리포트<br>첫 리포트이므로 이전 분기 대비 추적 항목은 없으며, 본 문서를 2027년 기준선으로 삼는다.</p><p>## 3. 지금 어디까지 왔나 + 갈린 것 하나<br><b>AI GPU·ASIC (NVDA vs AVGO vs AMD)</b>: 12/17 기준 SMH는 $468.28(+8.32%)로 급반등했다. NVDA는 Q3 FY27 매출 $115.8B(+103% YoY), 데이터센터 $107.6B(+110% YoY), GAAP GM 74.8%를 기록하고 Vera Rubin NVL72 출하를 시작했으나, 12/17 종가는 $137.77(+11.75%)로 52주 고점($243.37) 대비 43% 아래에 있다. AVGO는 Q4 FY26 매출 $35.44B(+97% YoY), AI 반도체 $22.3B(+245% YoY)에 이어 Q1 FY27 AI 매출 $26.0B를 제시하며 12/17 장중 $380.39(+5.46%)로 GPU 대비 상대 강세를 유지했다. 다만 10-K상 매출채권이 $19.91B(+179% YoY)로 불어나 현금 회수 속도 점검이 필요하다. AMD는 Q3 매출 $13.38B(+45% YoY), 데이터센터 $8.5B(+97% YoY, Instinct MI450 출시)와 Q4 가이던스 $17.0B(+66% YoY)를 제시했고 12/17 +11.60% 반등했다.</p><p><b>메모리 (MU, SKHY, SNDK)</b>: 12/17 장 마감 후 MU는 Q1 FY27 매출 $63.61B(+366% YoY), Non-GAAP GM 87.0%, EPS $39.93으로 컨센서스($62.07B / $38.30)를 웃돌고 Q2 매출 $68.0B·GM 약 87%를 제시했다. 순설비투자 $11.73B, 조정 FCF $36.52B에 자사주 한도 $36B 증액까지 내놓았으나 정규장 $859.81(+7.2%) 마감 뒤 시간외 약 5%($817.03) 밀렸다. SK하이닉스(SKHY)는 Q3 영업이익 83.3조원(OPM 80%), 4분기 HBM4의 HBM3E 역전, 2027~28년 물량 50% 이상 장기공급계약(LTA) 및 2029년까지 예약 완료를 밝혔고 12/17 KRX 종가는 1,224,000원(+4.08%)이었으나 52주 고점 대비 여전히 절반 이하 구간이다. SNDK는 Q1 FY27 매출 $11.03B(+378% YoY, 데이터센터 +61% QoQ)와 Q2 가이던스 $12.2~12.6B, 8대 1 액면분할을 발표했지만 분할 후 12/11 종가 $85.59로 한 달간 약 30% 조정을 받았다.</p><p><b>아날로그·임베디드·파운드리·광트랜시버</b>: ADI는 Q4 FY26 매출 $4.37B(+42% YoY), 조정 OPM 52.3%로 반등 확인 후 $338.61(1개월 -17.2%)에 거래 중이다. TXN은 TTM 매출 $20.77B(+20.3% YoY), FCF +251.8% YoY로 현금흐름 전환이 뚜렷하며 $275.85(YTD +59.0%)로 방어력이 높다. LSCC는 Q3 매출 $291.0M(+118.3% YoY, FPGA +90% YoY)과 Q4 +130% YoY 가이던스를 냈고, MPWR은 AI 서버 전력관리 수요의 핵심 축이다. TSM은 11월 매출 NT$561.91B(-4.3% MoM, +63.5% YoY)로 10월 사상최대(NT$586.89B) 직후에도 Q4 가이던스 중간값 페이스에 안착했으나 주가는 $330.64로 고점 대비 32% 빠졌다. COHR은 AI 광트랜시버 수요로 $336.8(시총 $57.41B, P/E 81.8x)에 형성돼 멀티플 부담이 가장 크다.</p><p><b>갈린 것 하나</b>: 실적·가격·마진은 사상 최고치로 치솟는데 주가와 멀티플은 20~59% 급락한 괴리, 그리고 같은 AI 내부에서도 맞춤형 ASIC(AVGO)은 고점 대비 21% 조정에 그친 반면 GPU(NVDA -43%)와 메모리(SKHY -59%, MU 시간외 반락)는 정점 공포가 집중된 구도다.</p><p>지금 반도체 업황은 이익의 절정과 멀티플의 선제적 압축이 정면으로 충돌하는 구간이다.</p><p>## 4. 왜 여기까지 왔나<br>첫째, 거시 할인율의 급등이다. 11월 CPI +3.7%와 12/9 연준 +25bp 인상, 10년물 4.90%(실질 2.81%)가 장기 성장주인 반도체 밸류에이션을 강하게 눌렀다. 둘째, 메모리 가격 정점론의 확산이다. 12/8 번스타인이 MU 목표가를 $1,300에서 $760으로 낮추고, TrendForce가 2027년 DRAM 계약가 상승폭 둔화 및 2028년 1분기(약세 시 2027년 4분기) 하락 전환을 제시하면서 초고마진(80~87%)의 지속성에 의문이 붙었다. 셋째, 정책 리스크의 현실화다. BIS가 11월 브라질·인도네시아·말레이시아·싱가포르·태국 등 우회경로 허가 요건을 추가한 데 이어 12월 중순 양자·반도체 전 세계 허가 규칙을 강화하자 12/14 중국 상무부가 공식 반발했다. 넷째, 수급 왜곡이다. 한국 서학개미가 SOXL -33% 하락 중 5.04억 달러를 역추세 순매수하며 단기 반등 때마다 매물 소화 부담을 키웠다.</p><p>여기까지 온 핵심 이유는 사상 최대 실적보다 금리 상승, 2027년 하반기 피크 경계, 대중국 통제 변수가 가격에 먼저 반영됐기 때문이다.</p><p>## 5. 누가 무엇을 하려 하나<br>하이퍼스케일러는 2026년 3분기 2,029억 달러 규모의 설비투자를 집행하면서도 GPU 종속을 줄이기 위해 AVGO 기반 맞춤형 ASIC 비중을 늘려 단가를 낮추려 한다. NVDA는 Vera Rubin NVL72 조기 출하와 $227.3B 자사주 한도로 랙 단위 생태계 장악력을 지키려 하며, AMD는 MI450으로 2위 추론·학습 시장을 잠식하려 한다. 메모리 3사(MU·SKHY·SNDK)는 무리한 증설 대신 장기공급계약(LTA)과 대형 자사주 매입(MU +$36B)으로 마진과 주가를 방어하려 한다. 미 상무부(BIS)는 동남아·중남미 우회 유입까지 차단하려 하고, 중국 상무부는 1/10 무역휴전 만료를 앞두고 대응 수위를 저울질한다.</p><p>결국 각 주체는 공급자는 계약과 자사주로 마진을 지키고, 수요자는 ASIC 다변화로 비용을 낮추며, 정부는 기술 통제 범위를 넓히려 한다.</p><p>## 6. 시장은 어디까지 알고 있나<br>시장은 NVDA(P/E 13배대)와 SKHY(Forward P/E 2.2배)에 사실상 2027~28년 이익 역성장과 중국 매출 제로를 상당 부분 선반영했다. 반면 AVGO(P/E 40.2배)와 COHR(P/E 81.8배)에는 ASIC·광트랜시버의 고성장 프리미엄이 여전히 크게 남아 있어 매출채권 증가나 고객 CapEx 둔화 시 하방 민감도가 높다. <b>12/15 BIS·1/10 휴전 만료의 종목별 실질 영향</b>을 보면, NVDA는 가이던스에서 이미 중국을 제외해 직접 추가 감소는 제한적이나 동남아 우회 물량 점검이 변수다. AVGO는 북미 빅테크 중심이라 직접 노출이 가장 낮다. AMD·COHR·아날로그(TXN·ADI·MPWR·LSCC)는 중국 산업·전장 및 우회 서버 수요와 관세 재부과 시 원가 부담에 노출돼 있다. MU·SKHY·SNDK는 중국 레거시 모바일·PC 수요 약화 및 장비 반입 규제 마찰이 리스크다.</p><p>시장은 GPU·메모리의 2027년 둔화 가능성까지 가격에 넣었고, ASIC 매출채권 질과 1/10 관세 재부과의 아날로그·광통신 파급은 아직 덜 넣었다.</p><h2>7. 앞으로의 길 (합 100%)</h2><div class="v-tbl-wrap"><table class="v-md-tbl"><thead><tr><th>시나리오 (확률)</th><th>핵심 경로</th><th>수혜 종목</th><th>피해 종목</th><th>차트 상태</th><th>이미 들어간 정도</th></tr></thead><tbody><tr><td><b>A (45%)</b> 고금리 장기화·선별 순환</td><td>10년물 4.7~5.0% 유지, AI CapEx 지속 속 마진·현금흐름 선별</td><td>TSM, AVGO, TXN, ADI, LSCC</td><td>COHR(고멀티플), SNDK(레거시 변동성)</td><td>12/17 단기 급반등, 중기 하락 추세선 저항 테스트</td><td>NVDA·SKHY 과매도 반영, AVGO·TXN 중립</td></tr><tr><td><b>B (30%)</b> 스태그플레이션·신용 확산</td><td>CPI 4%대·10년물 5% 돌파, BB·IG 스프레드 확대, 신규 진입 보류</td><td>상대 방어: TXN, ADI(순현금·배당)</td><td>COHR, AMD, MU, SNDK, MPWR, SMH 전반</td><td>전 종목 200일선 이탈·이중 저점 훼손 위험</td><td>신용 경색과 빅테크 CapEx 축소는 미반영</td></tr><tr><td><b>C (15%)</b> 물가 둔화·연준 동결 전환</td><td>CPI 둔화·실질금리 하락, 1/10 휴전 연장, 멀티플 급반등</td><td>NVDA, MU, SKHY, AMD, COHR, SMH</td><td>상대 소외: TXN(방어주)</td><td>급락 후 V자 기술적 반등 여지 최대</td><td>거의 미반영(가장 강한 숏커버 경로)</td></tr><tr><td><b>D (10%)</b> 고용 급랭·신용 경색형 피벗</td><td>경기 침체 우려 속 금리 인하, 산업·전장 수요 급감</td><td>TSM(최선단 독점), AVGO(장기 계약)</td><td>TXN, ADI, MPWR, LSCC, SNDK(경기 민감)</td><td>방어주 동반 하락, 변동성 확대</td><td>경기 침체발 산업용 주문 취소 미반영</td></tr></tbody></table></div><p>## 8. 답이 나오는 날 (KST)<br>- <b>2027-01-10</b>: 미·중 무역휴전 만료 여부 및 관세 재부과 확정, TSM 12월 매출(Q4 가이던스 $52.3~54.3B 달성 확인).<br>- <b>2027-01-15 전후</b>: TSM Q4 2026 실적 발표 및 2027년 연간 CapEx·AI 매출 가이던스.<br>- <b>2027-01-27</b>: SK하이닉스 Q4 2026 실적 발표(HBM4 비중 역전 및 2027년 계약가 코멘트).<br>- <b>2027-01월 말~02월 초</b>: 12월 CPI, FOMC 회의, 빅테크 4사(구글·MS·메타·아마존) 2027년 CapEx 가이던스, TXN·AMD·LSCC 실적.<br>- <b>2027-02월 말</b>: NVDA Q4 FY27 실적(컨센서스 매출 $124.8B 돌파 및 Vera Rubin 마진 확인).</p><p>## 9. 번호 붙인 이유 + 우리 6종목 연결<br>- <b>반도체-1 (이익 vs 멀티플 괴리)</b>: NVDA P/E 13배대, SKHY Forward P/E 2.2배는 역사적 저평가 구간이나 금리 4.90%와 피크론 해소 전까지 재평가 속도가 제한된다.<br>- <b>반도체-2 (메모리 가격 지속성)</b>: MU의 Q1 GM 87%와 Q2 매출 $68B 가이던스는 단기 피크론을 반박했으나 시간외 반락이 보여주듯 시장은 2027년 하반기 계약가 추이를 요구한다.<br>- <b>반도체-3 (ASIC vs GPU 분화)</b>: AVGO AI 매출 +245% YoY가 증명하듯 맞춤형 칩 확산이 뚜렷하지만 매출채권 +179% YoY 급증은 현금전환 리스크를 동반한다.<br>- <b>반도체-4 (규제·관세 비대칭)</b>: 12/15 BIS 우회통제와 1/10 휴전 만료는 중국 매출을 이미 제외한 선단 GPU보다 동남아 우회·산업용 아날로그·광통신에 추가 마찰을 일으킨다.</p><p><b>우리 보유 6종목 연결</b>:<br>- <b>PLTR</b>: Vera Rubin·MI450·ASIC 확산으로 AI 추론 단가가 내려갈수록 기업용 온톨로지·AI 플랫폼 도입 장벽이 낮아져 간접 수혜가 닿는다.<br>- <b>APP</b>: 데이터센터 연산 효율 개선이 광고 추천 모델 학습·추론 비용 절감으로 이어지는 약한 간접 경로가 있다.<br>- <b>CRWD · PANW</b>: AI 클러스터·데이터센터 확장에 따른 워크로드 보안 수요와 간접 연결되나, 반도체 가격·관세 사이클과의 직접 연동은 약하다.<br>- <b>U</b>: 게임·실시간 3D 엔진 특성상 소비자 GPU 수요와 미약하게 닿을 뿐, 현재 핵심인 데이터센터 AI 반도체 사이클과는 거의 닿지 않는다.<br>- <b>ABNB</b>: 여행·소비 플랫폼으로 반도체 업황·수출통제와 거의 닿지 않는다.</p><p>## 10. 반대 리포트<br>첫째, <b>2027년 하반기 AI 투자 급감 시나리오</b>다. 빅테크 CapEx가 분기 2,000억 달러 수준에서 정체되면 현재 P/E 13배(NVDA)와 2.2배(SKHY)는 저평가가 아니라 이익 정점 직전의 밸류 트랩이 된다. 둘째, <b>고금리·신용 마찰의 과소평가</b>다. BBB OAS 129bp·HY OAS 389bp에서 신용 스프레드가 더 벌어지면(시나리오 B), AI 데이터센터 프로젝트 파이낸싱과 중소 클라우드 발주가 먼저 얼어붙어 AVGO 매출채권($19.91B)과 COHR 고밸류(P/E 81.8x)가 급격히 훼손될 수 있다. 셋째, <b>메모리 공급 부족 장기화의 반전</b>이다. SKHY의 2029년 예약 완료 주장이 맞다면 시나리오 C 전환 시 보수적 선별 전략이 메모리 급반등 수익을 놓칠 위험이 있다.</p><p>## 11. 못 구한 것과 출처 + 웹 조회 횟수 + 쓴 모델<br>- <b>못 구한 것</b>: AMD·TXN·ADI·LSCC·MPWR·COHR·SNDK의 12/17 정규장 최종 종가 단일 스냅샷(일부는 12/11~12/16 종가 또는 장중가 사용), MPWR Q3 2026 세부 실적, 1/10 미·중 무역휴전 만료 관련 공식 관세율 표.<br>- <b>출처</b>:<br>  - [TSMC 11월 월매출 분석 (VLSI Korea)](https://www.vlsi.kr/en/tsmc-2026-11-monthly-sales-en/) / [Nasdaq TSMC 11월 매출](https://www.nasdaq.com/articles/taiwan-semiconductor-manufacturing-company-limited-reports-november-2026-net-revenue-nt)<br>  - [Broadcom Q4 FY26 공식 보도자료](https://investors.broadcom.com/news-releases/news-release-details/broadcom-inc-announces-fourth-quarter-and-fiscal-year-2026) / [GeminIQ AVGO 10-K 분석](https://www.geminiq.com/blog/broadcom-earnings-q4-fy2026)<br>  - [Micron Q1 FY27 공식 보도자료](https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Results-for-the-First-Quarter-of-Fiscal-2027/default.aspx) / [VLSI Korea MU 실적·시간외 분석](https://www.vlsi.kr/en/micron-q1-fy27-earnings-7-facts-en/)<br>  - [NVIDIA Q3 FY27 공식 보도자료](https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Third-Quarter-Fiscal-2027/) / [REX Shares NVDA 컨센서스·CapEx](https://www.rexshares.com/nvidia-earnings/)<br>  - [CASRAI 중국 상무부 BIS 통제 반발](https://casrai.org/news/china-response-us-quantum-semiconductor-controls-december-2026) / [Legis1 BIS 우회통제 분석](https://legis1.com/news/chip-export-controls-us-china-face-gaps-and)<br>  - [SMH 12/17 종가](https://www.fool.com/investing/2026/11/30/vaneck-semiconductor-etf-just-had-its-worst-month-of-2026-here-s-why-i-see-it-as-the-best-buying-opportunity-of-the-year/) / [Business Quant AVGO·NVDA·TSM 비교](https://businessquant.com/compare/avgo-vs-nvda-vs-tsm/) / [Stock Analysis NVDA 12/17 종가](https://stockanalysis.com/stocks/nvda/history/) / [AroundPrague AVGO 12/17 장중](https://aroundprague.cz/en/news/us/why-is-broadcom-stock-up-today-shares-jump-5-46-to-380-39-as-chip-stocks)<br>  - [ADI Q4 FY26 보도자료](https://investor.analog.com/news-releases/news-release-details/analog-devices-reports-record-fourth-quarter-and-fiscal-2026/) / [Business Quant ADI·TXN 비교](https://businessquant.com/compare/adi-vs-txn/) / [Lattice Q3 2026 보도자료](https://ir.latticesemi.com/news-releases/news-release-details/lattice-semiconductor-reports-record-3q26-revenue-118-yoy/)<br>  - [SK하이닉스 IR 12/17 종가](https://www.skhynix.com/ir/UI-FR-IR02/) / [Singularity Research SKHY·TrendForce 요약](https://singularityresearchfund.com/stock/000660.KS)<br>  - [AMD Q3 2026 보도자료](https://ir.amd.com/news-events/press-releases/detail/1303/amd-reports-third-quarter-2026-financial-results) / [SanDisk Q1 FY27 보도자료](https://investor.sandisk.com/news-releases/news-release-details/sandisk-reports-fiscal-first-quarter-2027-financial-results) / [Pluang COHR·SNDK 비교](https://pluang.com/en/compare/cohr-vs-sndk)<br>- <b>웹 조회 횟수</b>: 15회 (3회 배치, 쿼리 15건)<br>- <b>쓴 모델</b>: Gemini</p></article><nav class="q-nav"><a href="../index.html">← 분기 메인으로</a><div><a href="bigtech_ai.html">← 빅테크와 AI 연구소</a><a href="power_build.html">전력과 데이터센터 공사 →</a></div></nav><p class="v-footer-meta">매매 권유가 아니에요</p>
+<div class="v3-wrap">
+  <div class="v3-topbar">
+    <span class="v3-kicker">QUARTERLY SPECIALIST · 2027-Q1 · 반도체</span>
+    <button type="button" class="v3-theme-btn" id="v3ThemeBtn">다크</button>
+  </div>
+  <nav class="q-nav"><a href="../index.html">← 분기 메인으로</a><div><a href="bigtech_ai.html">← 빅테크와 AI 연구소</a><a href="power_build.html">전력과 데이터센터 공사 →</a></div></nav><article><h1>[2027-Q1 반도체] 사상 최대 이익과 10배대 멀티플의 정면충돌</h1><p>## 1. 결론 세 줄과 논리의 계단<br>- <b>결론 1</b>: AI 연산·메모리·파운드리 실적은 역사상 가장 가파른 확장 구간에 있으나, 10년물 4.90%와 2027년 하반기 피크 우려가 겹치며 주가는 고점 대비 20~59% 디레이팅된 상태다.<br>- <b>결론 2</b>: 12/15 BIS 전 세계 허가 규칙 강화와 1/10 미·중 무역휴전 만료는 중국 비중을 이미 덜어낸 NVDA보다 동남아 우회 수요와 산업용 아날로그·광통신·레거시 메모리에 더 큰 마찰을 준다.<br>- <b>결론 3</b>: 2027-Q1은 지수 일괄 베팅보다 시나리오 A(45%) 기준 현금흐름과 고객 락인이 확인된 ASIC·파운드리·고마진 아날로그 선별이 유리하며, 시나리오 B(30%) 전이 시 신규 진입을 보류한다.</p><p><b>논리의 계단</b>: ① 하이퍼스케일러 3사(구글·MS·메타) 분기 설비투자가 2,029억 달러(+107% YoY)로 폭증 → ② NVDA·AVGO·MU·SKHY·TSM의 매출과 마진이 분기마다 기록을 경신 → ③ 그러나 12/9 연준 금리 인상(4.00~4.25%)과 실질금리 2.81%, 메모리 정점론이 밸류에이션 멀티플을 먼저 압축 → ④ 여기에 12/15 BIS 통제와 1/10 관세 휴전 만료가 2027년 상반기 주문 가시성을 시험 → ⑤ 따라서 Q1 승부는 이익 성장 여부가 아니라 2027년 하반기 가격·마진 유지력과 금리 상단 확인에서 갈린다.</p><p>## 2. 지난 리포트<br>첫 리포트이므로 이전 분기 대비 추적 항목은 없으며, 본 문서를 2027년 기준선으로 삼는다.</p><p>## 3. 지금 어디까지 왔나 + 갈린 것 하나<br><b>AI GPU·ASIC (NVDA vs AVGO vs AMD)</b>: 12/17 기준 SMH는 $468.28(+8.32%)로 급반등했다. NVDA는 Q3 FY27 매출 $115.8B(+103% YoY), 데이터센터 $107.6B(+110% YoY), GAAP GM 74.8%를 기록하고 Vera Rubin NVL72 출하를 시작했으나, 12/17 종가는 $137.77(+11.75%)로 52주 고점($243.37) 대비 43% 아래에 있다. AVGO는 Q4 FY26 매출 $35.44B(+97% YoY), AI 반도체 $22.3B(+245% YoY)에 이어 Q1 FY27 AI 매출 $26.0B를 제시하며 12/17 장중 $380.39(+5.46%)로 GPU 대비 상대 강세를 유지했다. 다만 10-K상 매출채권이 $19.91B(+179% YoY)로 불어나 현금 회수 속도 점검이 필요하다. AMD는 Q3 매출 $13.38B(+45% YoY), 데이터센터 $8.5B(+97% YoY, Instinct MI450 출시)와 Q4 가이던스 $17.0B(+66% YoY)를 제시했고 12/17 +11.60% 반등했다.</p><p><b>메모리 (MU, SKHY, SNDK)</b>: 12/17 장 마감 후 MU는 Q1 FY27 매출 $63.61B(+366% YoY), Non-GAAP GM 87.0%, EPS $39.93으로 컨센서스($62.07B / $38.30)를 웃돌고 Q2 매출 $68.0B·GM 약 87%를 제시했다. 순설비투자 $11.73B, 조정 FCF $36.52B에 자사주 한도 $36B 증액까지 내놓았으나 정규장 $859.81(+7.2%) 마감 뒤 시간외 약 5%($817.03) 밀렸다. SK하이닉스(SKHY)는 Q3 영업이익 83.3조원(OPM 80%), 4분기 HBM4의 HBM3E 역전, 2027~28년 물량 50% 이상 장기공급계약(LTA) 및 2029년까지 예약 완료를 밝혔고 12/17 KRX 종가는 1,224,000원(+4.08%)이었으나 52주 고점 대비 여전히 절반 이하 구간이다. SNDK는 Q1 FY27 매출 $11.03B(+378% YoY, 데이터센터 +61% QoQ)와 Q2 가이던스 $12.2~12.6B, 8대 1 액면분할을 발표했지만 분할 후 12/11 종가 $85.59로 한 달간 약 30% 조정을 받았다.</p><p><b>아날로그·임베디드·파운드리·광트랜시버</b>: ADI는 Q4 FY26 매출 $4.37B(+42% YoY), 조정 OPM 52.3%로 반등 확인 후 $338.61(1개월 -17.2%)에 거래 중이다. TXN은 TTM 매출 $20.77B(+20.3% YoY), FCF +251.8% YoY로 현금흐름 전환이 뚜렷하며 $275.85(YTD +59.0%)로 방어력이 높다. LSCC는 Q3 매출 $291.0M(+118.3% YoY, FPGA +90% YoY)과 Q4 +130% YoY 가이던스를 냈고, MPWR은 AI 서버 전력관리 수요의 핵심 축이다. TSM은 11월 매출 NT$561.91B(-4.3% MoM, +63.5% YoY)로 10월 사상최대(NT$586.89B) 직후에도 Q4 가이던스 중간값 페이스에 안착했으나 주가는 $330.64로 고점 대비 32% 빠졌다. COHR은 AI 광트랜시버 수요로 $336.8(시총 $57.41B, P/E 81.8x)에 형성돼 멀티플 부담이 가장 크다.</p><p><b>갈린 것 하나</b>: 실적·가격·마진은 사상 최고치로 치솟는데 주가와 멀티플은 20~59% 급락한 괴리, 그리고 같은 AI 내부에서도 맞춤형 ASIC(AVGO)은 고점 대비 21% 조정에 그친 반면 GPU(NVDA -43%)와 메모리(SKHY -59%, MU 시간외 반락)는 정점 공포가 집중된 구도다.</p><p>지금 반도체 업황은 이익의 절정과 멀티플의 선제적 압축이 정면으로 충돌하는 구간이다.</p><p>## 4. 왜 여기까지 왔나<br>첫째, 거시 할인율의 급등이다. 11월 CPI +3.7%와 12/9 연준 +25bp 인상, 10년물 4.90%(실질 2.81%)가 장기 성장주인 반도체 밸류에이션을 강하게 눌렀다. 둘째, 메모리 가격 정점론의 확산이다. 12/8 번스타인이 MU 목표가를 $1,300에서 $760으로 낮추고, TrendForce가 2027년 DRAM 계약가 상승폭 둔화 및 2028년 1분기(약세 시 2027년 4분기) 하락 전환을 제시하면서 초고마진(80~87%)의 지속성에 의문이 붙었다. 셋째, 정책 리스크의 현실화다. BIS가 11월 브라질·인도네시아·말레이시아·싱가포르·태국 등 우회경로 허가 요건을 추가한 데 이어 12월 중순 양자·반도체 전 세계 허가 규칙을 강화하자 12/14 중국 상무부가 공식 반발했다. 넷째, 수급 왜곡이다. 한국 서학개미가 SOXL -33% 하락 중 5.04억 달러를 역추세 순매수하며 단기 반등 때마다 매물 소화 부담을 키웠다.</p><p>여기까지 온 핵심 이유는 사상 최대 실적보다 금리 상승, 2027년 하반기 피크 경계, 대중국 통제 변수가 가격에 먼저 반영됐기 때문이다.</p><p>## 5. 누가 무엇을 하려 하나<br>하이퍼스케일러는 2026년 3분기 2,029억 달러 규모의 설비투자를 집행하면서도 GPU 종속을 줄이기 위해 AVGO 기반 맞춤형 ASIC 비중을 늘려 단가를 낮추려 한다. NVDA는 Vera Rubin NVL72 조기 출하와 $227.3B 자사주 한도로 랙 단위 생태계 장악력을 지키려 하며, AMD는 MI450으로 2위 추론·학습 시장을 잠식하려 한다. 메모리 3사(MU·SKHY·SNDK)는 무리한 증설 대신 장기공급계약(LTA)과 대형 자사주 매입(MU +$36B)으로 마진과 주가를 방어하려 한다. 미 상무부(BIS)는 동남아·중남미 우회 유입까지 차단하려 하고, 중국 상무부는 1/10 무역휴전 만료를 앞두고 대응 수위를 저울질한다.</p><p>결국 각 주체는 공급자는 계약과 자사주로 마진을 지키고, 수요자는 ASIC 다변화로 비용을 낮추며, 정부는 기술 통제 범위를 넓히려 한다.</p><p>## 6. 시장은 어디까지 알고 있나<br>시장은 NVDA(P/E 13배대)와 SKHY(Forward P/E 2.2배)에 사실상 2027~28년 이익 역성장과 중국 매출 제로를 상당 부분 선반영했다. 반면 AVGO(P/E 40.2배)와 COHR(P/E 81.8배)에는 ASIC·광트랜시버의 고성장 프리미엄이 여전히 크게 남아 있어 매출채권 증가나 고객 CapEx 둔화 시 하방 민감도가 높다. <b>12/15 BIS·1/10 휴전 만료의 종목별 실질 영향</b>을 보면, NVDA는 가이던스에서 이미 중국을 제외해 직접 추가 감소는 제한적이나 동남아 우회 물량 점검이 변수다. AVGO는 북미 빅테크 중심이라 직접 노출이 가장 낮다. AMD·COHR·아날로그(TXN·ADI·MPWR·LSCC)는 중국 산업·전장 및 우회 서버 수요와 관세 재부과 시 원가 부담에 노출돼 있다. MU·SKHY·SNDK는 중국 레거시 모바일·PC 수요 약화 및 장비 반입 규제 마찰이 리스크다.</p><p>시장은 GPU·메모리의 2027년 둔화 가능성까지 가격에 넣었고, ASIC 매출채권 질과 1/10 관세 재부과의 아날로그·광통신 파급은 아직 덜 넣었다.</p><h2>7. 앞으로의 길 (합 100%)</h2><div class="v-tbl-wrap"><table class="v-md-tbl"><thead><tr><th>시나리오 (확률)</th><th>핵심 경로</th><th>수혜 종목</th><th>피해 종목</th><th>차트 상태</th><th>이미 들어간 정도</th></tr></thead><tbody><tr><td><b>A (45%)</b> 고금리 장기화·선별 순환</td><td>10년물 4.7~5.0% 유지, AI CapEx 지속 속 마진·현금흐름 선별</td><td>TSM, AVGO, TXN, ADI, LSCC</td><td>COHR(고멀티플), SNDK(레거시 변동성)</td><td>12/17 단기 급반등, 중기 하락 추세선 저항 테스트</td><td>NVDA·SKHY 과매도 반영, AVGO·TXN 중립</td></tr><tr><td><b>B (30%)</b> 스태그플레이션·신용 확산</td><td>CPI 4%대·10년물 5% 돌파, BB·IG 스프레드 확대, 신규 진입 보류</td><td>상대 방어: TXN, ADI(순현금·배당)</td><td>COHR, AMD, MU, SNDK, MPWR, SMH 전반</td><td>전 종목 200일선 이탈·이중 저점 훼손 위험</td><td>신용 경색과 빅테크 CapEx 축소는 미반영</td></tr><tr><td><b>C (15%)</b> 물가 둔화·연준 동결 전환</td><td>CPI 둔화·실질금리 하락, 1/10 휴전 연장, 멀티플 급반등</td><td>NVDA, MU, SKHY, AMD, COHR, SMH</td><td>상대 소외: TXN(방어주)</td><td>급락 후 V자 기술적 반등 여지 최대</td><td>거의 미반영(가장 강한 숏커버 경로)</td></tr><tr><td><b>D (10%)</b> 고용 급랭·신용 경색형 피벗</td><td>경기 침체 우려 속 금리 인하, 산업·전장 수요 급감</td><td>TSM(최선단 독점), AVGO(장기 계약)</td><td>TXN, ADI, MPWR, LSCC, SNDK(경기 민감)</td><td>방어주 동반 하락, 변동성 확대</td><td>경기 침체발 산업용 주문 취소 미반영</td></tr></tbody></table></div><p>## 8. 답이 나오는 날 (KST)<br>- <b>2027-01-10</b>: 미·중 무역휴전 만료 여부 및 관세 재부과 확정, TSM 12월 매출(Q4 가이던스 $52.3~54.3B 달성 확인).<br>- <b>2027-01-15 전후</b>: TSM Q4 2026 실적 발표 및 2027년 연간 CapEx·AI 매출 가이던스.<br>- <b>2027-01-27</b>: SK하이닉스 Q4 2026 실적 발표(HBM4 비중 역전 및 2027년 계약가 코멘트).<br>- <b>2027-01월 말~02월 초</b>: 12월 CPI, FOMC 회의, 빅테크 4사(구글·MS·메타·아마존) 2027년 CapEx 가이던스, TXN·AMD·LSCC 실적.<br>- <b>2027-02월 말</b>: NVDA Q4 FY27 실적(컨센서스 매출 $124.8B 돌파 및 Vera Rubin 마진 확인).</p><p>## 9. 번호 붙인 이유 + 우리 6종목 연결<br>- <b>반도체-1 (이익 vs 멀티플 괴리)</b>: NVDA P/E 13배대, SKHY Forward P/E 2.2배는 역사적 저평가 구간이나 금리 4.90%와 피크론 해소 전까지 재평가 속도가 제한된다.<br>- <b>반도체-2 (메모리 가격 지속성)</b>: MU의 Q1 GM 87%와 Q2 매출 $68B 가이던스는 단기 피크론을 반박했으나 시간외 반락이 보여주듯 시장은 2027년 하반기 계약가 추이를 요구한다.<br>- <b>반도체-3 (ASIC vs GPU 분화)</b>: AVGO AI 매출 +245% YoY가 증명하듯 맞춤형 칩 확산이 뚜렷하지만 매출채권 +179% YoY 급증은 현금전환 리스크를 동반한다.<br>- <b>반도체-4 (규제·관세 비대칭)</b>: 12/15 BIS 우회통제와 1/10 휴전 만료는 중국 매출을 이미 제외한 선단 GPU보다 동남아 우회·산업용 아날로그·광통신에 추가 마찰을 일으킨다.</p><p><b>우리 보유 6종목 연결</b>:<br>- <b>PLTR</b>: Vera Rubin·MI450·ASIC 확산으로 AI 추론 단가가 내려갈수록 기업용 온톨로지·AI 플랫폼 도입 장벽이 낮아져 간접 수혜가 닿는다.<br>- <b>APP</b>: 데이터센터 연산 효율 개선이 광고 추천 모델 학습·추론 비용 절감으로 이어지는 약한 간접 경로가 있다.<br>- <b>CRWD · PANW</b>: AI 클러스터·데이터센터 확장에 따른 워크로드 보안 수요와 간접 연결되나, 반도체 가격·관세 사이클과의 직접 연동은 약하다.<br>- <b>U</b>: 게임·실시간 3D 엔진 특성상 소비자 GPU 수요와 미약하게 닿을 뿐, 현재 핵심인 데이터센터 AI 반도체 사이클과는 거의 닿지 않는다.<br>- <b>ABNB</b>: 여행·소비 플랫폼으로 반도체 업황·수출통제와 거의 닿지 않는다.</p><p>## 10. 반대 리포트<br>첫째, <b>2027년 하반기 AI 투자 급감 시나리오</b>다. 빅테크 CapEx가 분기 2,000억 달러 수준에서 정체되면 현재 P/E 13배(NVDA)와 2.2배(SKHY)는 저평가가 아니라 이익 정점 직전의 밸류 트랩이 된다. 둘째, <b>고금리·신용 마찰의 과소평가</b>다. BBB OAS 129bp·HY OAS 389bp에서 신용 스프레드가 더 벌어지면(시나리오 B), AI 데이터센터 프로젝트 파이낸싱과 중소 클라우드 발주가 먼저 얼어붙어 AVGO 매출채권($19.91B)과 COHR 고밸류(P/E 81.8x)가 급격히 훼손될 수 있다. 셋째, <b>메모리 공급 부족 장기화의 반전</b>이다. SKHY의 2029년 예약 완료 주장이 맞다면 시나리오 C 전환 시 보수적 선별 전략이 메모리 급반등 수익을 놓칠 위험이 있다.</p><p>## 11. 못 구한 것과 출처 + 웹 조회 횟수 + 쓴 모델<br>- <b>못 구한 것</b>: AMD·TXN·ADI·LSCC·MPWR·COHR·SNDK의 12/17 정규장 최종 종가 단일 스냅샷(일부는 12/11~12/16 종가 또는 장중가 사용), MPWR Q3 2026 세부 실적, 1/10 미·중 무역휴전 만료 관련 공식 관세율 표.<br>- <b>출처</b>:<br>  - [TSMC 11월 월매출 분석 (VLSI Korea)](https://www.vlsi.kr/en/tsmc-2026-11-monthly-sales-en/) / [Nasdaq TSMC 11월 매출](https://www.nasdaq.com/articles/taiwan-semiconductor-manufacturing-company-limited-reports-november-2026-net-revenue-nt)<br>  - [Broadcom Q4 FY26 공식 보도자료](https://investors.broadcom.com/news-releases/news-release-details/broadcom-inc-announces-fourth-quarter-and-fiscal-year-2026) / [GeminIQ AVGO 10-K 분석](https://www.geminiq.com/blog/broadcom-earnings-q4-fy2026)<br>  - [Micron Q1 FY27 공식 보도자료](https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Results-for-the-First-Quarter-of-Fiscal-2027/default.aspx) / [VLSI Korea MU 실적·시간외 분석](https://www.vlsi.kr/en/micron-q1-fy27-earnings-7-facts-en/)<br>  - [NVIDIA Q3 FY27 공식 보도자료](https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Third-Quarter-Fiscal-2027/) / [REX Shares NVDA 컨센서스·CapEx](https://www.rexshares.com/nvidia-earnings/)<br>  - [CASRAI 중국 상무부 BIS 통제 반발](https://casrai.org/news/china-response-us-quantum-semiconductor-controls-december-2026) / [Legis1 BIS 우회통제 분석](https://legis1.com/news/chip-export-controls-us-china-face-gaps-and)<br>  - [SMH 12/17 종가](https://www.fool.com/investing/2026/11/30/vaneck-semiconductor-etf-just-had-its-worst-month-of-2026-here-s-why-i-see-it-as-the-best-buying-opportunity-of-the-year/) / [Business Quant AVGO·NVDA·TSM 비교](https://businessquant.com/compare/avgo-vs-nvda-vs-tsm/) / [Stock Analysis NVDA 12/17 종가](https://stockanalysis.com/stocks/nvda/history/) / [AroundPrague AVGO 12/17 장중](https://aroundprague.cz/en/news/us/why-is-broadcom-stock-up-today-shares-jump-5-46-to-380-39-as-chip-stocks)<br>  - [ADI Q4 FY26 보도자료](https://investor.analog.com/news-releases/news-release-details/analog-devices-reports-record-fourth-quarter-and-fiscal-2026/) / [Business Quant ADI·TXN 비교](https://businessquant.com/compare/adi-vs-txn/) / [Lattice Q3 2026 보도자료](https://ir.latticesemi.com/news-releases/news-release-details/lattice-semiconductor-reports-record-3q26-revenue-118-yoy/)<br>  - [SK하이닉스 IR 12/17 종가](https://www.skhynix.com/ir/UI-FR-IR02/) / [Singularity Research SKHY·TrendForce 요약](https://singularityresearchfund.com/stock/000660.KS)<br>  - [AMD Q3 2026 보도자료](https://ir.amd.com/news-events/press-releases/detail/1303/amd-reports-third-quarter-2026-financial-results) / [SanDisk Q1 FY27 보도자료](https://investor.sandisk.com/news-releases/news-release-details/sandisk-reports-fiscal-first-quarter-2027-financial-results) / [Pluang COHR·SNDK 비교](https://pluang.com/en/compare/cohr-vs-sndk)<br>- <b>웹 조회 횟수</b>: 15회 (3회 배치, 쿼리 15건)<br>- <b>쓴 모델</b>: Gemini</p></article><nav class="q-nav q-nav-bottom"><a href="../index.html">← 분기 메인으로</a><div><a href="bigtech_ai.html">← 빅테크와 AI 연구소</a><a href="power_build.html">전력과 데이터센터 공사 →</a></div></nav><p class="v-footer-meta">매매 권유가 아니에요</p>
+</div>
+<script>
+(function(){
+  function setTheme(t){
+    var mode = (t === 'dark') ? 'dark' : 'light';
+    document.documentElement.dataset.theme = mode;
+    document.documentElement.style.colorScheme = mode;
+    var btn = document.getElementById('v3ThemeBtn');
+    if (btn) btn.textContent = mode === 'dark' ? '라이트' : '다크';
+  }
+  var initial = 'light';
+  try {
+    if (window.self !== window.top) {
+      document.body.classList.add('in-embed');
+      if (window.parent && window.parent.document && window.parent.document.documentElement.dataset.theme) {
+        initial = window.parent.document.documentElement.dataset.theme;
+      }
+    } else {
+      initial = localStorage.getItem('cr_theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    }
+  } catch(_) {}
+  setTheme(initial);
+  window.addEventListener('message', function(e){
+    if (e && e.data && e.data.type === 'cr-theme') setTheme(e.data.theme);
+  });
+  var btn = document.getElementById('v3ThemeBtn');
+  if (btn) {
+    btn.addEventListener('click', function(){
+      var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('cr_theme', next); } catch(_) {}
+      setTheme(next);
+    });
+  }
+})();
+</script>
 </body>
 </html>
