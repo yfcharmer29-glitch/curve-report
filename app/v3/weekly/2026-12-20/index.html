@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>곡선 리포트 주간 · 2026-12-20</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* 곡선 리포트 그림 양식의 모양. 색은 여기 맨 위에서만 바꾼다. 글자는 13픽셀 아래로 내려가지 않는다. */
+.v{--v1:light-dark(#1e3a5f,#8fb4e0);--v2:light-dark(#b4690e,#e6a24a);--v3:light-dark(#2d7f6b,#5fbfa5);--v4:light-dark(#b3bcc7,#586573);--vi:light-dark(#16202c,#e9edf2);--vs:light-dark(#566373,#a3afbd);--vl:light-dark(#dfe4ea,#2c3642);--vc:light-dark(#f5f7f9,#19212b);--vh:light-dark(#e8eef6,#22303f);--vup:light-dark(#1f7a4d,#62c795);--vdn:light-dark(#b23a3a,#f08a8a);
+margin:18px 0;color:var(--vi);font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums;word-break:keep-all}
+.v *{box-sizing:border-box}.v p,.v ul,.v ol{margin:0}.v figcaption{font-weight:600;margin-bottom:10px}.v figcaption em{font-style:normal;font-weight:500;font-size:13px;color:var(--v2);border:1px solid var(--v2);border-radius:4px;padding:0 5px;margin-left:8px}
+.v-note{margin-top:10px!important;font-size:13px;color:var(--vs)}.v em{font-style:normal}.v i{font-style:normal}.v-p{margin-top:10px!important}.v-why{font-weight:600}.v-win,.v-lose{margin-top:10px}.v-dim{color:var(--vs)}.v-up{color:var(--vup)}.v-dn{color:var(--vdn)}.v-sub{font-weight:600;margin:12px 0 6px}.v-sub:first-child{margin-top:0}
+.v-bg1{background:var(--v1)}.v-bg2{background:var(--v2)}.v-bg3{background:var(--v3)}.v-bg4{background:var(--v4)}.v-hat{background:repeating-linear-gradient(45deg,var(--v2) 0 4px,transparent 4px 7px)}
+.v-c1{background:#2f74c8}.v-c2{background:#cf5a1c}.v-c3{background:#0a8f78}.v-c4{background:#7a55d0}.v-c5{background:var(--v4)}
+.v svg{display:block;width:100%;max-width:560px;height:auto}.v text{font-size:14.5px;fill:var(--vi)}.v text.v-s{fill:var(--vs)}.v text.v-b{font-weight:600}.v text.v-tw{fill:light-dark(#fff,#10161d);font-weight:600;font-size:14px}
+.v-l1,.v-l2,.v-l3,.v-l4{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;stroke:var(--v1)}.v-l2{stroke:var(--v2)}.v-l3{stroke:var(--v3)}.v-l4{stroke:var(--v4);stroke-width:1.4}.v-dd{stroke-dasharray:5 4}.v-f1{fill:var(--v1)}.v-f2{fill:var(--v2)}.v-f3{fill:var(--v3)}.v-f4{fill:var(--v4)}.v-dash{stroke:var(--v4);stroke-dasharray:4 4}.v-zone{fill:var(--vh)}.v-box{fill:none;stroke:var(--vl)}.v-fan1{fill:var(--v1);opacity:.14}.v-fan2{fill:var(--v1);opacity:.24}
+.v-cu{stroke:var(--vup);fill:var(--vup)}.v-cd{stroke:var(--vdn);fill:var(--vdn)}.v-ln{stroke:#2f74c8;stroke-width:1.8}.v-stop{stroke:var(--vdn);stroke-width:1.6;stroke-dasharray:5 4}.v-tag1{fill:var(--vi)}.v-tag2{fill:#2f74c8}.v-tag3{fill:var(--vdn)}
+.v-key{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 10px;font-size:13px;color:var(--vs)}.v svg+.v-key{margin:8px 0 0}.v-key i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}.v-key .v-kl,.v-key .v-ks{height:0;width:16px;border-top:2px solid #2f74c8;vertical-align:4px}.v-key .v-ks{border-top:2px dashed var(--vdn)}
+.v-g2,.v-g3,.v-g4,.v-g1{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.v-g3{grid-template-columns:repeat(3,minmax(0,1fr))}.v-g4{grid-template-columns:repeat(4,minmax(0,1fr))}.v-g1{grid-template-columns:1fr}.v-tight{gap:8px}.v-tight+.v-g2{margin-top:10px}
+.v-card{border:1px solid var(--vl);border-radius:10px;padding:12px;background:var(--vc)}.v-card>strong{display:block;margin-bottom:4px}.v-card p+p{margin-top:6px}.v ul{padding-left:1.1em}.v li+li{margin-top:3px}.v-sb{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-top:4px}.v-sb b{font-size:17px}.v-sb span{font-size:13px;color:var(--vs)}.v-kv{display:flex;justify-content:space-between;gap:6px;font-size:14px}.v-kv+.v-kv{margin-top:2px!important}
+.v-chip{border:1px solid var(--vl);border-radius:8px;padding:8px 6px;text-align:center;background:var(--vc)}.v-chip span{display:block;font-size:13px;color:var(--vs)}.v-chip b{font-size:16px}.v-chip strong{color:var(--vi)}
+.v-big b{display:block;font-size:54px;line-height:1.05;letter-spacing:-.03em;color:var(--v1)}.v-big span{display:block;margin-top:8px}.v-big em{display:block;color:var(--vs);margin-top:2px}
+.v-rows{display:grid;gap:7px}.v-row{display:grid;grid-template-columns:minmax(64px,26%) 1fr 68px;gap:10px;align-items:center}.v-row>b{text-align:right;font-weight:500}.v-em>*{font-weight:700!important}.v-trk{position:relative;height:16px}.v-trk i{position:absolute;top:0;height:16px;border-radius:3px}.v-trk u{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--v4)}.v-flat{height:6px;border-radius:3px;background:var(--vl)}.v-flat .v-dot{width:16px;height:16px;border-radius:50%;top:-5px;margin-left:-8px}.v-thin{gap:3px}.v-thin .v-row{font-size:13px;color:var(--vs)}.v-thin .v-trk,.v-thin .v-trk i{height:13px}.v-thin .v-row>b{color:var(--vi)}.v-sum{border-top:1px solid var(--vl);padding-top:8px;margin-top:2px}
+.v-ax{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--vs);margin-top:8px}.v-range_spot .v-ax{margin-left:calc(26% + 10px);margin-right:78px}
+.v-lad>div{display:grid;grid-template-columns:1fr auto 64px;gap:12px;padding:9px 12px;border-left:3px solid #2f74c8;align-items:center}.v-lad>div+div{margin-top:4px}.v-lad em{text-align:right;color:var(--vs);font-size:14px}.v-lad b{font-weight:500}.v-lad .v-now{background:var(--v1);color:light-dark(#fff,#10161d);border-color:var(--v1);border-radius:6px}.v-lad .v-now em{color:inherit}.v-lad .v-now *{font-weight:700}.v-lad .v-stop{border-left:3px dashed var(--vdn)}.v-lad .v-avg{border-left-color:var(--v4)}
+.v-cols{display:flex;gap:8px;align-items:flex-end;margin-top:6px}.v-cols>div{flex:1;text-align:center;display:flex;flex-direction:column;justify-content:flex-end}.v-cols b{font-weight:500;font-size:14px}.v-cols i{display:block;border-radius:3px 3px 0 0;margin-top:3px}.v-cols .v-hat+i{border-radius:0;margin-top:2px}.v-cols span{font-size:13px;color:var(--vs);margin-top:4px}.v-tall{gap:16px;max-width:420px}
+.v-gg{display:grid;grid-template-columns:1fr auto;gap:3px 10px}.v-gg+.v-gg{margin-top:14px}.v-gg span,.v-gg em{font-size:13px;color:var(--vs)}.v-gg div{grid-column:1/-1;height:14px;border-radius:7px 0 0 7px;background:var(--vl);border-right:4px solid var(--v2)}.v-gg div i{display:block;height:100%;border-radius:7px}
+.v-stp{display:grid;gap:6px}.v-stp>div{display:grid;grid-template-columns:16px 1fr auto;gap:10px;align-items:center;padding:9px 12px;border:1px solid var(--vl);border-radius:8px;color:var(--vs)}.v-stp i{width:13px;height:13px;border-radius:50%;border:2px solid var(--v4)}.v-stp .v-on{color:var(--vi)}.v-stp .v-on i{background:var(--v1);border-color:var(--v1)}.v-stp .v-here{border:2px solid var(--v1);font-weight:700}
+.v-th{position:relative;padding-top:34px}.v-th>b{position:absolute;top:0;transform:translateX(-50%);font-size:20px}.v-th>div{position:relative;display:flex;gap:2px}.v-th>div i{height:18px;background:var(--vl)}.v-th>div i.v-bg1{background:var(--v1)}.v-th u{position:absolute;top:-6px;bottom:-4px;width:3px;margin-left:-1px;background:var(--v2)}.v-th p{display:flex;gap:2px;margin-top:6px}.v-th span{text-align:center;font-size:13px;color:var(--vs)}.v-th .v-hot{color:var(--vi);font-weight:700}
+.v-tile{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.v-tile>div{padding:10px 8px;border-radius:6px}.v-tile span{display:block;font-size:13px}.v-tile b{font-size:16px}.v-tu{background:color-mix(in srgb,var(--vup) var(--a),var(--vc))}.v-td{background:color-mix(in srgb,var(--vdn) var(--a),var(--vc))}
+.v table{width:100%;border-collapse:collapse}.v th{font-weight:500;font-size:13px;color:var(--vs);text-align:left;padding:6px 8px;border-bottom:1px solid var(--vl)}.v td{padding:8px;border-bottom:1px solid var(--vl)}.v-heat th,.v-heat td+td{text-align:center}.v-heat td{border:2px solid light-dark(#fff,#11161d);border-left:0}.v-heat td:first-child{padding-left:0}
+.v-ba{display:grid;grid-template-columns:minmax(70px,26%) 1fr auto;gap:12px;align-items:center;padding:6px 0}.v-ba>div{position:relative;height:2px;background:var(--vl)}.v-ba i{position:absolute;top:-7px;width:16px;height:16px;margin-left:-8px;border-radius:50%}.v-ba s{position:absolute;top:-1px;height:4px;background:var(--v4)}.v-ba b{font-weight:500}
+.v-vs{font-size:22px;font-weight:700;color:var(--v1);margin:2px 0 6px}.v-hb{display:grid;grid-template-columns:56px 1fr 84px;gap:4px 10px;align-items:center}.v-hb+.v-hb{margin-top:12px}.v-hb strong{grid-row:span 2}.v-hb div{height:14px}.v-hb div i{display:block;height:100%;border-radius:0 3px 3px 0;min-width:2px}.v-hb span{font-size:13px;color:var(--vs)}
+.v-grp{display:grid;grid-template-columns:1fr 1fr;gap:10px}.v-grp>div{border:2px solid var(--v1);border-radius:12px;padding:10px 12px}.v-grp .v-one{border-color:var(--v4)}.v-grp strong{display:block;font-size:16px}.v-grp span{font-size:13px;color:var(--vs)}
+.v-size{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}.v-size i{display:block;aspect-ratio:1;border-radius:4px}.v-size span{display:block;margin-top:6px;font-size:14px}.v-size b{font-size:16px}
+.v-pb{display:flex;gap:2px;height:44px}.v-pb i{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}.v-pb .v-c5{color:var(--vi)}.v-pl{display:grid;grid-template-columns:12px 1fr auto;gap:6px 10px;align-items:center;margin-top:12px}.v-pl i{width:12px;height:12px;border-radius:2px}.v-pl em{color:var(--vs);font-weight:400;font-size:13px}.v-pl b{font-weight:500}
+.v-ev{padding-left:1.4em;margin-top:8px!important}.v-ev em{display:inline-block;min-width:74px;color:var(--vs)}
+.v-cc>div{display:grid;grid-template-columns:28px 1fr;gap:12px;position:relative;padding-bottom:16px}.v-cc>div:not(:last-child)::after{content:"";position:absolute;left:13px;top:30px;bottom:2px;width:2px;background:var(--v4)}.v-cc i{width:28px;height:28px;border-radius:50%;background:var(--v1);color:light-dark(#fff,#10161d);display:flex;align-items:center;justify-content:center;font-weight:700}.v-cc .v-here i{background:var(--v2)}.v-cc strong{display:block}.v-cc span{color:var(--vs)}.v-cc strong{color:var(--vi)}.v-brk{border:1px dashed var(--vdn);border-radius:8px;padding:9px 12px}.v-brk b{color:var(--vdn);margin-right:6px}
+.v-sup{display:grid;gap:14px}.v-sup>div{display:grid;grid-template-columns:56px 1fr 1fr;gap:8px;position:relative}.v-sup>div>em{color:var(--vs);font-size:14px;padding-top:9px}.v-sup>div>div{border:1px solid var(--vl);border-radius:8px;padding:8px 10px;background:var(--vc)}.v-sup strong{display:block}.v-sup span{font-size:13px;color:var(--vs)}.v-sup .v-here{border:2px solid var(--v2)!important}
+.v-clk{position:relative;height:20px;background:var(--vl);border-radius:3px}.v-clk i{position:absolute;top:0;bottom:0;border-radius:3px;border-right:2px solid light-dark(#fff,#11161d)}.v-ct{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:5px;font-size:13px;color:var(--vs)}.v-ct i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.v-ot{display:grid;grid-template-columns:minmax(96px,32%) 1fr;gap:10px;align-items:center}.v-ot>div{position:relative;height:20px;border-bottom:1px solid var(--vl)}.v-ot i{position:absolute;left:0;bottom:-1px;height:3px;background:var(--v4)}.v-ot b{position:absolute;bottom:-6px;width:13px;height:13px;margin-left:-6px;border-radius:50%;background:var(--v1)}.v-ot em{position:absolute;bottom:5px;font-size:13px;color:var(--vs);white-space:nowrap}
+.v-bf{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}.v-bf>em{font-size:13px;color:var(--vs)}.v-bf>em:first-child,.v-bf .v-l{text-align:right}.v-bf i{display:block;height:12px;border-radius:0 3px 3px 0;margin-top:3px}.v-bf .v-l i{margin-left:auto;border-radius:3px 0 0 3px}.v-bf span{font-size:14px}
+.v-wc{display:grid;gap:8px}.v-wc>div{border:1px solid var(--vl);border-radius:8px;padding:10px 12px;color:var(--vs)}.v-wc .v-here{border:2px solid var(--v1);color:var(--vi)}.v-wc em{font-size:13px;color:var(--vs)}
+.v-db{margin-top:12px}.v-db>span{font-size:13px;color:var(--vs)}.v-db>div{position:relative;height:46px;margin:2px 8px 0}.v-db u{position:absolute;top:30px;left:0;right:0;height:2px;background:var(--vl)}.v-db s{position:absolute;top:28px;height:6px;background:var(--v2);opacity:.5}.v-db i{position:absolute;top:23px;width:16px;height:16px;margin-left:-8px;border-radius:50%}.v-db em{position:absolute;top:0;transform:translateX(-50%);font-size:14px;white-space:nowrap}
+.v-il+.v-il{margin-top:16px}.v-il{display:grid;grid-template-columns:1fr auto;gap:4px 10px}.v-il>div{grid-column:1/-1;height:18px;border-radius:4px;background:repeating-linear-gradient(45deg,var(--vl) 0 5px,transparent 5px 9px);border:1px solid var(--vl);overflow:hidden}.v-il>div i{display:block;height:100%;border-right:3px solid var(--v2)}.v-il>span{font-size:13px;color:var(--vs);grid-row:1;grid-column:2}.v-il p{grid-column:1/-1;font-size:14px}
+.v-ps{position:relative}.v-ps>div{position:absolute;left:0;right:0;border-top:2px dashed var(--v4);padding-top:2px;display:flex;justify-content:space-between;font-size:14px;color:var(--vs)}.v-ps .v-now{border-top:3px solid var(--v1);color:var(--vi);font-weight:700}.v-ps b{font-weight:inherit}
+.v-bo{display:grid;gap:12px}.v-bo>div>em{font-weight:600}.v-bo p{border:1px solid var(--vl);border-radius:8px;padding:8px 12px;margin-top:5px;color:var(--vs)}.v-bo p b{display:inline-block;min-width:54px;font-size:13px;color:var(--vs)}.v-bo .v-here{border-color:var(--v1);color:var(--vi)}
+.v-cd+.v-cd{margin-top:12px}.v-cd>div{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}.v-cd i{width:22px;height:22px;border-radius:50%;border:2px solid var(--v4)}.v-cd i.v-bg1{border-color:var(--v1)}
+.v-et{display:grid;gap:12px}.v-et>div{display:grid;grid-template-columns:78px 1fr auto;gap:2px 10px;align-items:center}.v-etb{position:relative;height:24px}.v-etb i{position:absolute;inset:0 auto 0 0;border-radius:4px;opacity:.6}.v-etb span{position:relative;padding-left:8px;line-height:24px;font-size:14px}.v-et p{grid-column:2/-1;font-size:14px;color:var(--vs)}
+.v-ms,.v-ap,.v-bt{display:grid;gap:10px}.v-ms>div,.v-ap>div{display:grid;grid-template-columns:1fr auto;gap:2px 10px;border-top:1px solid var(--vl);padding-top:10px}.v-ms p,.v-ap p{grid-column:1/-1;font-size:14px}.v-ap em{color:var(--v1);font-weight:600}.v-bt>div{border-left:4px solid var(--v1);padding:4px 0 4px 14px}.v-bt strong{font-size:18px;line-height:1.35;display:block}.v-bt p,.v-bt em{font-size:14px;color:var(--vs)}
+.v-fk>strong{display:block;background:var(--v1);color:light-dark(#fff,#10161d);border-radius:8px;padding:10px 14px;text-align:center}.v-fk>div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:16px}.v-fk>div>div{position:relative;border:1px solid var(--vl);border-radius:8px;padding:10px;background:var(--vc)}.v-fk>div>div::before{content:"";position:absolute;left:50%;top:-16px;height:16px;width:2px;background:var(--v4)}.v-fk b{display:block}.v-fk em{color:var(--v2);font-weight:600}.v-fk p{font-size:14px;margin-top:4px}
+.v-win{border-color:var(--v3)}.v-lose{border-color:var(--v2)}.v-win>strong{color:var(--v3)}.v-lose>strong{color:var(--v2)}.v-win p,.v-lose p{font-size:14px}.v-lose b{display:block;font-size:13px;color:var(--vs);font-weight:500}
+.v-tl>div:first-child{position:relative;height:16px;margin:0 8px}.v-tl>div:first-child::before{content:"";position:absolute;top:7px;left:0;right:0;height:2px;background:var(--v4)}.v-tl>div i{position:absolute;top:0;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--v1);border:2px solid light-dark(#fff,#11161d)}.v-tl ol{list-style:none;padding:0;margin-top:10px}.v-tl li{display:grid;grid-template-columns:52px 1fr;gap:8px}.v-tl li+li{margin-top:5px}.v-tl li b{color:var(--v1)}
+.v-wk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.v-wk>div{border:1px solid var(--vl);border-radius:8px;padding:8px 5px;text-align:center;min-height:104px;background:var(--vc)}.v-wk em{display:block;font-size:13px;color:var(--vs)}.v-wk b{display:block}.v-wk span{display:block;font-size:13px;margin-top:5px;line-height:1.35}.v-wk .v-here{border:2px solid var(--v1);background:var(--vh)}
+.v-qc>div{display:grid;grid-template-columns:50px 1fr auto;gap:10px;padding:9px 0;border-bottom:1px solid var(--vl);align-items:baseline}.v-qc b{color:var(--v1)}.v-qc em{font-size:13px;background:var(--vh);border-radius:5px;padding:2px 8px}
+.v-nq{border-left:4px solid var(--v4);padding:2px 0 2px 14px}.v-nq>em{font-size:13px;color:var(--vs)}.v-nq>strong{display:block;font-size:17px;margin:2px 0 6px}.v-fl{display:grid;grid-template-columns:1fr auto;gap:1px 10px;padding:8px 0;border-top:1px solid var(--vl);margin-top:6px}.v-fl p{grid-column:1/-1;font-size:14px;color:var(--vs)}
+.v-rm{display:grid;gap:12px}.v-rm>div{display:grid;grid-template-columns:1fr auto;gap:4px 12px}.v-rm em{font-weight:600;color:var(--v1)}.v-rm>div>div{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:3px}.v-rm i{height:7px;background:var(--vl);border-radius:2px}.v-rm i.v-bg1{background:var(--v1)}
+.v-bl{position:relative;height:74px;max-width:420px;margin:0 auto 6px}.v-beam{position:absolute;left:8%;right:8%;top:40px;height:4px;background:var(--v4);border-radius:2px}.v-beam i{position:absolute;bottom:4px;width:34px;height:26px;border-radius:5px}.v-beam i:first-child{left:0}.v-beam i:last-child{right:0}.v-piv{position:absolute;left:50%;top:44px;margin-left:-13px;border:13px solid transparent;border-top:0;border-bottom:28px solid var(--v4)}
+.v-ck{display:grid;gap:12px}.v-ck>div{display:grid;grid-template-columns:34px 1fr;gap:12px}.v-ck>div>i{width:34px;height:34px;border-radius:50%;background:var(--v1);color:light-dark(#fff,#10161d);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px}.v-ck strong{display:block}.v-ck em{font-size:13px;color:var(--vs)}.v-ck p{font-size:14px}
+.v-rb p,.v-rl p{padding:10px 0;border-top:1px solid var(--vl)}.v-rb b,.v-rl b{display:block;font-size:13px;color:var(--vs);font-weight:600}.v-rb p:last-child b{color:var(--vdn)}.v-co{border:2px solid var(--v2);border-radius:10px;padding:12px 14px;font-weight:600}
+.v-mb-card summary{list-style:none;cursor:pointer}.v-mb-card summary::-webkit-details-marker{display:none}.v-mb-card summary strong{display:block;margin-bottom:4px}.v-mb-desc{margin-top:8px!important;padding-top:8px;border-top:1px solid var(--vl);font-size:13.5px;color:var(--vs);line-height:1.55}
+.v-tbl-wrap{overflow-x:auto;margin:16px 0;-webkit-overflow-scrolling:touch}.v-md-tbl{width:100%;border-collapse:collapse;font-size:14px}.v-md-tbl th,.v-md-tbl td{padding:8px 10px;border-bottom:1px solid var(--vl,rgba(128,128,128,.3));text-align:left;vertical-align:top}.v-md-tbl th{font-weight:600;opacity:.8}
+.v-md-list{margin:12px 0;padding-left:1.3em}.v-md-list li+li{margin-top:5px}
+.v-fold{margin:20px 0;border:1px solid rgba(128,128,128,.35);border-radius:10px;padding:10px 14px}.v-fold summary{cursor:pointer;font-weight:600;font-size:15px}.v-fold-body{margin-top:12px}
+
+
+:root {
+  color-scheme: light;
+  --bg: #F9F9F7;
+  --surface: #FFFFFF;
+  --surface-hover: #FAF9F5;
+  --border: #E6E5E0;
+  --border-row: #EFECE6;
+  --badge-bg: #F2F1EC;
+  --badge-border: #E2E0D8;
+  --badge-text: #3F3F3C;
+  --text: #191918;
+  --muted: #6B6B66;
+  --caption: #9B9A94;
+  --accent: #1E3A5F;
+  --up: #1D6F42;
+  --down: #B43B3B;
+  --warn: #9A6B2F;
+  --radius: 10px;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111214;
+  --surface: #17181B;
+  --surface-hover: #1D1E22;
+  --border: #26272B;
+  --border-row: #222328;
+  --badge-bg: #202126;
+  --badge-border: #2E3036;
+  --badge-text: #C8C7C0;
+  --text: #ECEBE6;
+  --muted: #9A9993;
+  --caption: #6E6D68;
+  --accent: #6C92BF;
+  --up: #3A9D68;
+  --down: #D15A5A;
+  --warn: #C28F47;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  font-size: 15.5px;
+  line-height: 1.78;
+  -webkit-font-smoothing: antialiased;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  overflow-x: hidden;
+  transition: background-color .15s ease, color .15s ease;
+}
+body.in-embed { background: var(--surface); }
+.v3-wrap {
+  max-width: 820px;
+  margin: 24px auto 48px;
+  padding: 36px 40px 44px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+body.in-embed .v3-wrap {
+  max-width: 100%;
+  margin: 0;
+  padding: 28px 36px 40px;
+  border: 0;
+  border-radius: 0;
+}
+@media (max-width: 640px) {
+  .v3-wrap { margin: 0; padding: 22px 18px 36px; border: 0; border-radius: 0; }
+  body.in-embed .v3-wrap { padding: 20px 18px 32px; }
+}
+.v3-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.v3-kicker {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.v3-theme-btn {
+  background: var(--badge-bg);
+  color: var(--badge-text);
+  border: 1px solid var(--badge-border);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+body.in-embed .v3-theme-btn { display: none; }
+h1 {
+  font-size: 1.62rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.36;
+  color: var(--text);
+  margin: 0 0 18px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+}
+h2 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.4;
+  color: var(--text);
+  margin: 34px 0 12px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border-row);
+}
+h3 {
+  font-size: 1.03rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--accent);
+  margin: 22px 0 8px;
+}
+h4 {
+  font-size: 0.96rem;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--text);
+  margin: 18px 0 6px;
+}
+p { margin: 0 0 15px; color: var(--text); line-height: 1.82; }
+b, strong { font-weight: 600; color: var(--text); }
+a { color: var(--accent); text-underline-offset: 2px; }
+ul.v-md-list, ol.v-md-list {
+  margin: 0 0 16px;
+  padding-left: 20px;
+}
+ul.v-md-list li, ol.v-md-list li {
+  margin-bottom: 9px;
+  line-height: 1.78;
+  color: var(--text);
+}
+ul.v-md-list li.v-sub-li {
+  margin-left: 16px;
+  list-style-type: circle;
+  font-size: 14.5px;
+  color: var(--muted);
+}
+ul.v-md-list li::marker, ol.v-md-list li::marker {
+  color: var(--accent);
+  font-weight: 600;
+}
+blockquote.v-quote {
+  margin: 16px 0;
+  padding: 12px 16px;
+  background: var(--surface-hover);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  color: var(--text);
+  font-size: 14.5px;
+  line-height: 1.72;
+}
+hr.v-hr {
+  border: 0;
+  border-top: 1px solid var(--border-row);
+  margin: 24px 0;
+}
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  background: var(--badge-bg);
+  color: var(--badge-text);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.v-footer-meta {
+  margin-top: 34px;
+  font-size: 12.5px;
+  color: var(--caption);
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+/* V3 visuals explicit light/dark tokens (overrides light-dark for 100% browser parity) */
+.v {
+  --v1: #1E3A5F; --v2: #9A6B2F; --v3: #1D6F42; --v4: #B3BCC7;
+  --vi: #191918; --vs: #6B6B66; --vl: #E6E5E0; --vc: #FAF9F5; --vh: #F0F3F7;
+  --vup: #1D6F42; --vdn: #B43B3B;
+  margin: 22px 0;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-hover);
+  color: var(--text);
+}
+[data-theme="dark"] .v {
+  --v1: #6C92BF; --v2: #D49A4A; --v3: #3A9D68; --v4: #4A5260;
+  --vi: #ECEBE6; --vs: #9A9993; --vl: #26272B; --vc: #1D1E22; --vh: #1D232B;
+  --vup: #3A9D68; --vdn: #D15A5A;
+}
+[data-theme="dark"] .v text.v-tw { fill: #111214; }
+[data-theme="dark"] .v-lad .v-now, [data-theme="dark"] .v-cc i, [data-theme="dark"] .v-fk > strong, [data-theme="dark"] .v-ck > div > i { color: #111214; }
+.v figcaption { font-size: 14.5px; font-weight: 700; color: var(--text); margin-bottom: 12px; }
+.v-card { background: var(--surface); border-color: var(--border); }
+.v-tbl-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 18px 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.v-md-tbl { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 13.8px; font-variant-numeric: tabular-nums; }
+.v-md-tbl th { color: var(--muted); font-weight: 600; background: var(--surface-hover); border-bottom: 1px solid var(--border); padding: 10px 11px; text-align: left; white-space: nowrap; }
+.v-md-tbl td { color: var(--text); border-bottom: 1px solid var(--border-row); padding: 10px 11px; line-height: 1.55; vertical-align: top; }
+.v-md-tbl tr:last-child td { border-bottom: 0; }
+.v-fold { border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px; background: var(--surface-hover); margin: 16px 0; }
+.v-fold summary { color: var(--text); font-weight: 600; cursor: pointer; }
+.q-fields { margin-top: 38px; padding-top: 8px; }
+.q-fields > h2 { margin-top: 8px; }
+.q-group-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  background: var(--badge-bg);
+  border: 1px solid var(--badge-border);
+  border-radius: 999px;
+  padding: 3px 11px;
+  margin: 20px 0 12px;
+}
+.q-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 14px;
+}
+@media (max-width: 640px) { .q-grid { grid-template-columns: 1fr; } }
+.q-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  text-decoration: none;
+  color: var(--text);
+  transition: border-color .15s ease, background-color .15s ease, transform .12s ease;
+}
+.q-card:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+  transform: translateY(-1px);
+}
+.q-card strong {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+.q-card strong::after {
+  content: '→';
+  font-size: 13px;
+  color: var(--caption);
+  font-weight: 500;
+}
+.q-card:hover strong::after { color: var(--accent); }
+.q-card span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.q-empty { opacity: .5; pointer-events: none; }
+.q-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 22px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-row);
+  font-size: 13px;
+}
+.q-nav-bottom {
+  margin: 28px 0 0;
+  padding: 16px 0 0;
+  border-bottom: 0;
+  border-top: 1px solid var(--border-row);
+}
+.q-nav a {
+  color: var(--badge-text);
+  background: var(--badge-bg);
+  border: 1px solid var(--badge-border);
+  border-radius: 6px;
+  padding: 6px 11px;
+  text-decoration: none;
+  font-weight: 500;
+  transition: border-color .12s, color .12s;
+}
+.q-nav a:hover { border-color: var(--accent); color: var(--text); }
+.q-nav div { display: flex; gap: 8px; flex-wrap: wrap; }
+.v3-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 22px;
+  padding: 12px 14px;
+  background: var(--surface-hover);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.v3-toc-lbl {
+  width: 100%;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+.v3-toc a {
+  display: inline-block;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--badge-text);
+  background: var(--surface);
+  border: 1px solid var(--badge-border);
+  border-radius: 999px;
+  padding: 3px 10px;
+  text-decoration: none;
+  transition: border-color .12s, color .12s;
+}
+.v3-toc a:hover { border-color: var(--accent); color: var(--accent); }
+
+
+</style>
+</head>
+<body>
+<div class="v3-wrap">
+  <div class="v3-topbar">
+    <span class="v3-kicker">WEEKLY OUTLOOK · 2026-12-20 · V3</span>
+    <button type="button" class="v3-theme-btn" id="v3ThemeBtn">다크</button>
+  </div>
+  <h1>곡선 주간 · 2026-12-20 (미국 12/18 금요일 마감 · 크리스마스 주간 전망)</h1><nav class="v3-toc" aria-label="바로가기"><span class="v3-toc-lbl">바로가기</span><a href="#sec-1">한 줄 결론</a><a href="#sec-2">1. 이번 주 시장 복기 — 52주선 회복 뒤에 남은 3대 균열</a><a href="#sec-3">2. 보유 6종목 주간 추세 — 보안·APP 돌파 vs U 손절 이탈</a><a href="#sec-4">3. 다음 주(12/21~12/25) 크리스마스 단축장 3대 분기점</a></nav><h2 id="sec-1">한 줄 결론</h2><p>이번 주 미국 증시는 나스닥100(<code>+5.75%</code>, <code>QQQ +5.83%</code>)과 S&amp;P 500(<code>+3.33%</code>, <code>7,301.33</code>)이 3거래일 연속 급등하며 52주 이동평균선을 되찾았어요. 하지만 <b>미 국채 10년물(<code>4.979%</code>, 주간 <code>+10bp</code>)이 5% 문턱에 바짝 붙은 채 주택(<code>LEN -15.66%</code>)과 지역은행(<code>KRE 20일 -11.65%</code>)이 역행</b>하는 양극화가 뚜렷해요. <b>12/21(월) 패시브 매수 종료·연말 자사주 블랙아웃·ON RRP 바닥(<code>$4.7억</code>) 속에서 열리는 크리스마스 단축장(12/22 <code>KBH</code>·12/23 <code>11월 근원 PCE</code>·12/24 <code>우에다 연설</code>)이 이번 반등의 진짜 체력을 가르는 분기점</b>이에요.</p><blockquote class="v-quote"><b>시나리오 유지 (2027-Q1 기준 · 변동 없음)</b>: A 고금리 장기화·국지 마찰 <b>45%</b> / B 스태그플레이션·신용 확산 <b>30%</b> / C 물가 둔화·동결 전환 <b>15%</b> / D 고용 급랭 피벗 <b>10%</b>. 신용 악화 경로(B+D) 합산 <b>40%</b> 부담이 남아 있어 12/23 PCE와 연말 유동성 통과 전까지 공격적 신규 진입은 보류해요.</blockquote><h2 id="sec-2">1. 이번 주 시장 복기 — 52주선 회복 뒤에 남은 3대 균열</h2><p>주간으로 글로벌 33개 주요 지수 중 19개가 올랐고(일본 닛케이 <code>+5.07%</code>, 대만 <code>+4.41%</code>), 금요일에는 S&amp;P 500 11개 전 업종이 상승하며 <code>VIX</code>가 <code>17.39</code>까지 내려왔어요. BofA 집계 글로벌 주식 펀드에는 주간 <code>+$725억</code>(미국 <code>+$508억</code>)이 들어왔고, 12/17 확정치 기준 하이일드(<code>HY OAS 371bp</code>, <code>-18bp</code>)와 <code>BB</code>(<code>222bp</code>, <code>-17bp</code>) 가산금리도 한숨 돌렸어요.</p><p>다만 지수 반등에는 네 마녀의 날·나스닥100 리밸런싱(<code>ANT +27.48%</code> 주간)과 숏커버(<code>CRWV +36.22%</code>, <code>ORCL +23.96%</code> 주간) 등 일회성 수급이 큰 몫을 차지했어요. 같은 주에 ECB(<code>2.75%</code>)·BoJ(<code>1.50%</code>, 7-2)·대만이 일제히 금리를 올렸고, 미국 국채금리도 전 만기에서 상승(10년물 <code>4.979%</code>, 2년물 <code>4.81%</code>)하며 실물 취약 부문을 눌렀어요.</p><ul class="v-md-list"><li><b>주택(<code>LEN</code> 주간 <code>-15.66%</code>, 20일 <code>-19.90%</code>)</b>: 레나가 Q4 조정 EPS <code>$0.79</code>(예상 <code>$1.42~1.43</code> 하회)·Q1 총마진 약 <code>11%</code>(본업 손익분기) 가이던스를 내놓았고, 11월 잠정주택판매(<code>62.7</code>)는 3개월 연속 사상 최저를 기록했어요.</li><li><b>지역은행(<code>KRE</code> 주간 <code>-2.16%</code>, 20일 <code>-11.65%</code>)</b>: 12거래일 연속 하락 뒤 반등장에서도 역행해 오피스 CMBS 연체(<code>11.87%</code>)와 수익률곡선 부담이 풀리지 않았음을 보여 줬어요.</li><li><b>메모리(<code>MU</code> 금요일 <code>-6.22%</code>, 주간 <code>+6.56%</code>)</b>: Q1 사상 최대 실적에도 Q2 성장 감속(<code>+6.9%E</code>)·NAND 출하 경고로 급락하며 AI 하드웨어의 높은 눈높이를 드러냈어요.</li></ul><figure class="v v-rel_bars"><figcaption>이번 주(5거래일) 시장 양극화: 주도주 vs 역행 업종(%)</figcaption><div class="v-rows"><div class="v-row "><span>PLTR (보유·AI 보안)</span><div class="v-trk"><u style="left:53.5%"></u><i class="v-bg1" style="left:53.5%;width:46.5%"></i></div><b>+13.6%</b></div><div class="v-row "><span>PANW (보유·사이버보안)</span><div class="v-trk"><u style="left:53.5%"></u><i class="v-bg1" style="left:53.5%;width:37.0%"></i></div><b>+10.8%</b></div><div class="v-row "><span>CRWD (보유·사이버보안)</span><div class="v-trk"><u style="left:53.5%"></u><i class="v-bg1" style="left:53.5%;width:35.1%"></i></div><b>+10.3%</b></div><div class="v-row "><span>APP (보유·광고AI)</span><div class="v-trk"><u style="left:53.5%"></u><i class="v-bg1" style="left:53.5%;width:32.9%"></i></div><b>+9.6%</b></div><div class="v-row "><span>QQQ (나스닥100 ETF)</span><div class="v-trk"><u style="left:53.5%"></u><i class="v-bg1" style="left:53.5%;width:19.9%"></i></div><b>+5.8%</b></div><div class="v-row "><span>SPY (S&amp;P500 ETF)</span><div class="v-trk"><u style="left:53.5%"></u><i class="v-bg1" style="left:53.5%;width:10.7%"></i></div><b>+3.1%</b></div><div class="v-row v-em"><span>KRE (지역은행 ETF)</span><div class="v-trk"><u style="left:53.5%"></u><i class="v-bg4" style="left:46.2%;width:7.4%"></i></div><b>−2.2%</b></div><div class="v-row v-em"><span>ABNB (보유·여행)</span><div class="v-trk"><u style="left:53.5%"></u><i class="v-bg4" style="left:44.1%;width:9.4%"></i></div><b>−2.8%</b></div><div class="v-row v-em"><span>U (보유·손절 이탈)</span><div class="v-trk"><u style="left:53.5%"></u><i class="v-bg4" style="left:35.7%;width:17.8%"></i></div><b>−5.2%</b></div><div class="v-row v-em"><span>LEN (주택건설)</span><div class="v-trk"><u style="left:53.5%"></u><i class="v-bg4" style="left:0.0%;width:53.5%"></i></div><b>−15.7%</b></div></div><p class="v-note">2026-12-18 미국 종가 기준 5거래일 수익률(SPY는 12/18 배당락 $2.34 포함).</p></figure><h2 id="sec-3">2. 보유 6종목 주간 추세 — 보안·APP 돌파 vs <code>U</code> 손절 이탈</h2><p>보유 6종목의 주간 성적표는 극명하게 갈렸어요.</p><ul class="v-md-list"><li><b><code>PLTR</code> (<code>$204.26</code>, 5일 <code>+13.59%</code>, 20일 <code>+32.91%</code> · 손절 <code>$173</code> 대비 <code>+18.07%</code>)</b>: 보유 중 추세가 가장 강하고 손절 여유도 가장 넉넉해요(<code>롱</code> 유지). 다만 20일 <code>+33%</code> 가까이 오른 데다 1/5 <code>ANT</code> 2차 락업 해제(<code>1.74억~3.03억 주</code> 보도 혼재) 구간에서 AI 소프트웨어 차익 매물이 나올 수 있어 추격은 피해요.</li><li><b><code>APP</code> (<code>$491.71</code>, 5일 <code>+9.63%</code>, 20일 <code>+29.73%</code> · 손절 <code>$422</code> 대비 <code>+16.52%</code>)</b>: 크리테오 현금 인수 제안(<code>$27.50</code>, 순가치 약 <code>$12억</code>), 네바다 이전 완료, SEC 조사 무조치 종결(8/5) 확인으로 <code>$445.34</code> 저항을 돌파했어요(<code>롱</code> 유지). 사흘 만에 시총이 약 <code>$195억</code> 불어난 단기 과열을 감안해 <b><code>$445.34</code> 지지 안착 여부</b>를 확인해요.</li><li><b><code>PANW</code> (<code>$487.45</code>, 5일 <code>+10.83%</code>, 20일 <code>+34.76%</code>) &amp; <code>CRWD</code> (<code>$255.14</code>, 5일 <code>+10.26%</code>, 20일 <code>+4.80%</code>)</b>: <code>PANW</code>의 Clutch Security 인수(보도 약 <code>$5억</code>)와 2027년 보안 최선호 전망으로 동반 급등했어요(<code>롱</code> 유지, 손절 여유 각각 <code>+12.84%</code>·<code>+9.97%</code>). 단 두 종목의 120일 상관계수가 <b><code>0.87</code></b>로 한 덩어리로 움직이는 점을 늘 염두에 둬요.</li><li><b><code>ABNB</code> (<code>$184.37</code>, 5일 <code>-2.76%</code>, 20일 <code>+6.70%</code> · 손절 <code>$167</code> 대비 <code>+10.40%</code>)</b>: 주간 SPY 대비 <code>-5.89%p</code> 뒤처졌지만 상승 추세선(<code>$172.20</code>) 위에서 버티고 있어요(<code>지켜봄</code>).</li><li><b><code>U</code> (<code>$49.94</code>, 5일 <code>-5.22%</code>, 20일 <code>+6.94%</code> · 손절 <code>$51.00</code> 대비 <code>-2.08%</code> 이탈)</b>: 금요일 <code>+5.43%</code> 반등에도 5거래일 연속 손절 기준(<code>$51.00</code>) 아래에 머물렀어요. 실버레이크(<code>400만 주</code>)·CFO(<code>4.7만 주</code>) 매각으로 인수 프리미엄이 빠진 만큼 규칙대로 의견을 <b><code>지켜봄</code></b>으로 유지하고, <b><code>$51.00</code> 종가 회복</b> 전까지 재진입을 보류해요.</li></ul><figure class="v v-rel_bars"><figcaption>보유 6종목 손절 기준 대비 현재 여유(%)</figcaption><div class="v-rows"><div class="v-row "><span>PLTR ($204.26 / 손절 $173)</span><div class="v-trk"><u style="left:10.3%"></u><i class="v-bg1" style="left:10.3%;width:89.7%"></i></div><b>+18.1%</b></div><div class="v-row "><span>APP ($491.71 / 손절 $422)</span><div class="v-trk"><u style="left:10.3%"></u><i class="v-bg1" style="left:10.3%;width:82.0%"></i></div><b>+16.5%</b></div><div class="v-row "><span>PANW ($487.45 / 손절 $432)</span><div class="v-trk"><u style="left:10.3%"></u><i class="v-bg1" style="left:10.3%;width:63.7%"></i></div><b>+12.8%</b></div><div class="v-row "><span>ABNB ($184.37 / 손절 $167)</span><div class="v-trk"><u style="left:10.3%"></u><i class="v-bg1" style="left:10.3%;width:51.6%"></i></div><b>+10.4%</b></div><div class="v-row "><span>CRWD ($255.14 / 손절 $232)</span><div class="v-trk"><u style="left:10.3%"></u><i class="v-bg1" style="left:10.3%;width:49.5%"></i></div><b>+10.0%</b></div><div class="v-row v-em"><span>U ($49.94 / 손절 $51)</span><div class="v-trk"><u style="left:10.3%"></u><i class="v-bg4" style="left:0.0%;width:10.3%"></i></div><b>−2.1%</b></div></div><p class="v-note">2026-12-18 미국 종가 기준. PLTR·PANW·APP은 20일 +30% 안팎 급등 후 단기 되돌림 경계 병행.</p></figure><h2 id="sec-4">3. 다음 주(12/21~12/25) 크리스마스 단축장 3대 분기점</h2><p>다음 주는 <b>12/24(목) 오후 1시(ET) 조기 폐장, 12/25(금) 휴장</b>으로 거래량이 얇아지는 단축장인데, 수급·물가·환율의 핵심 시험이 사흘에 몰려 있어요.</p><ol class="v-md-list"><li><b>12/21(월) 수급 공백 개시</b>: 나스닥100 패시브 매수 종료와 동시에 연말 <b>자사주 매입 블랙아웃</b>이 시작돼요. 단기자금 마지막 완충인 <b>역레포(ON RRP)가 <code>$195억→$4.7억</code>(-97.6%)으로 비었고</b> 은행 준비금(<code>$2조 9,195억</code>)도 3조 경계 아래여서, S&amp;P 500이 <code>7,300</code>과 52주 이평선을 스스로 지켜내는지가 첫 관문이에요.</li><li><b>12/22(화) <code>KBH</code>·<code>PAYX</code> 실적 &amp; 12/23(수) <code>11월 근원 PCE</code>·<code>Q3 GDP 최종치</code>·<code>신규주택판매</code></b>: 화요일 장후 <b>KB홈(<code>KBH</code>)</b> 실적(주택 총마진 <code>16.0~16.6%</code> 가이던스)과 수요일 <b>11월 신규주택판매(예상 약 <code>-6%</code>)</b>가 <code>LEN</code> 쇼크의 확산 여부를 가려요. 수요일 최대 관문인 <b>11월 근원 PCE</b>는 컨센서스 <code>+0.2% MoM(YoY 3.3%)</code>이지만 시장 일부에서 <code>0.25~0.28%</code> 반올림 <code>0.3%</code> 가능성을 경계하고 있어요.</li><li><b>12/24(목) BoJ 우에다 총재 연설 &amp; 12/25(금) 도쿄 CPI</b>: 12/18 BoJ <code>1.50%</code> 인상 뒤에도 <code>USD/JPY</code>가 <code>161.8엔</code>으로 올라 개입 경계(<code>162~165엔</code>)에 붙었어요. 휴장 직전 얇은 유동성 속에서 우에다 총재의 매파 발언이나 구두 개입이 나오면 엔 캐리 변동성이 순간 확대될 수 있어요.</li></ol><figure class="v v-versus"><figcaption>다음 주(12/21~24) 양방향 분기점: 산타 랠리 연장 vs 5% 금리 압박</figcaption><div class="v-g2"><div class="v-card "><strong>상방 경로 (산타 랠리 연장)</strong><div class="v-vs">12/23 근원 PCE +0.2% 이하</div><ul><li>10년물 4.90% 아래 안착 &amp; S&amp;P 500 7,300 방어</li><li>KBH 주택 마진 선방 및 HY·BB 스프레드 추가 축소</li><li>시나리오 C(15%) 상향 검토 조건 충족</li></ul></div><div class="v-card "><strong>하방 경로 (5% 금리·수급 공백)</strong><div class="v-vs">근원 PCE 반올림 0.3%+ &amp; 10년물 5.01% 돌파</div><ul><li>자사주 블랙아웃·ON RRP $4.7억 바닥 속 매물 소화 난항</li><li>KBH 마진 하향 + KRE $58 위협 시 시나리오 B 전이 경보</li><li>20일 +30% 급등한 보유 성장주 차익 매물 확대</li></ul></div></div><p class="v-p v-why">휴장 전 얇은 유동성 구간에서 12/23 PCE와 10년물 5.01% 돌파 여부가 연말 방향을 결정</p><p class="v-note">12/24(목) 13:00 ET 조기 폐장, 12/25(금) 휴장.</p></figure><details class="v-fold"><summary>병목 악화 시 빠른 대응 점검표 (현금화 + 비과밀 방어주 전환)</summary><div class="v-fold-body"><p>시나리오 B(스태그플레이션·신용 확산) 병목이 실제로 악화되면, 차트가 꺾인 보유 종목부터 우선 현금화하고 차트가 살아 있는 비과밀 방어주로만 선별 대응해요(급등 추격 금지).</p><div class="v-tbl-wrap"><table class="v-md-tbl"><thead><tr><th>위험 축</th><th>경보 기준선</th><th>현재 위치 (12/18~17)</th><th>돌파 시 1차 현금화 대상</th><th>비과밀 방어주 전환 후보</th></tr></thead><tbody><tr><td><b>금리·물가</b></td><td>10년물 <b>5.01%</b> 종가 돌파 + 근원 PCE <b>0.3%+</b></td><td>4.979% / 12/23 대기</td><td>손절 이탈 <code>U</code> 최우선 정리, 소외 <code>ABNB</code> 비중 점검</td><td>초단기 국채·현금 우선, <b><code>AHR</code>·<code>UNH</code>·<code>XLU</code></b> 눌림목만 관찰</td></tr><tr><td><b>신용·지역은행</b></td><td><b>KRE $58</b> 하회 또는 <b>BB OAS 280bp</b> 돌파</td><td>$61.19 / 222bp(12/17)</td><td>성장·경기민감 신규 진입 전면 중단, <code>CRWD·PANW</code>(상관 0.87) 비중 점검</td><td>현금 확대 + 시니어리츠 <b><code>AHR</code></b>($63.25)·손해보험 <b><code>CB</code></b>($354.56)</td></tr><tr><td><b>유동성·환율</b></td><td><code>SOFR−IORB</code> <b>+10bp+</b> 또는 <code>USD/JPY</code> 2주 <b>-5%+</b></td><td>+2bp / 161.8엔</td><td>고베타·쏠림주(<code>PLTR</code>·<code>APP</code>) 변동성 방어, 레버리지 금지</td><td>달러 현금·필수유통 <b><code>WMT</code></b>($121.78, 주간 -1.92% 비과열)</td></tr><tr><td><b>중동·에너지</b></td><td>브렌트 <b>$105+</b> 안착 &amp; 호르무즈 900만 bpd 하회</td><td>현물 $87.80(선물 $90.02)</td><td>여행·소비(<code>ABNB</code>) 하방 경계</td><td>LNG 인프라 <b><code>LNG</code></b>($306.63, 카타르 불가항력 2027년 5월 연장 수혜)</td></tr></tbody></table></div></div></details><details class="v-fold"><summary>주간 관찰 후보 순위 &amp; 주말 에너지·분기 정정 요약</summary><div class="v-fold-body"><p>보유 6종목이 소프트웨어·인터넷에 100% 편중돼 있어, 실물 수주·인프라·방어 축 후보를 차트와 촉매 순으로 점검해요(신용 경계 해소 전까지 관찰 유지).</p><ol class="v-md-list"><li><b><code>HWM</code> (하우멧 에어로스페이스 · <code>$240.38</code>, 주간 <code>+2.61%</code>)</b>: 관찰 4종목 중 유일한 주간 플러스. 12/16 미시간 <code>$1.2억</code> 초합금 신공장 투자로 항공·가스터빈 병목 수혜를 재확인했어요.</li><li><b><code>WAB</code> (웹텍 · <code>$282.62</code>, 주간 <code>-1.18%</code>)</b>: 12/17 멕시코 GMXT <code>$3.7억</code> 기관차 수주 확보. 52주 고점(<code>$307.96</code>) 아래 건전한 횡보예요.</li><li><b><code>LNG</code> (셰니어 에너지 · <code>$306.63</code>, 주간 <code>-0.83%</code>)</b>: 이번 주 미국 천연가스(Henry Hub)가 <code>-10.07%</code> 내린 반면, 12/19 <b>카타르에너지가 LNG 화물 불가항력을 2027년 5월 초까지 연장</b>했다는 보도가 나왔어요. 미국 원재료 가격 하락과 글로벌 LNG 대체 수요 확대가 동시에 겹쳐 미국 액화 수출 사업자에게 우호적인 구조예요.</li><li><b><code>AHR</code> (아메리칸 헬스케어 리츠 · <code>$63.25</code>, 40일 신고가 <code>$64.035</code>)</b>: 방어주 중 차트가 가장 견조하고 12/18 Q4 배당 <code>$0.25</code>를 확정했어요(단기 추격 금지).</li><li><b><code>AEM</code> (애그니코 이글 · <code>$167.26</code>, 주간 <code>-3.76%</code>)</b>: 현물 금(<code>$3,677.90</code>)의 <code>$3,590~$3,627</code> 지지 확인 후 스태그플레이션 헤지용으로만 관찰해요.</li></ol><ul class="v-md-list"><li><b>주간 분기 리포트 정정 완료 4건</b>: <code>APP</code> SEC 조사 무조치 종결(8/5), <code>INSM</code> 사노피 <code>$175</code> 현금 피인수 합의(11/24, 방어 수혜에서 분리), <code>SMMT</code> 아스트라제네카 <code>$20억</code> 계약 및 HARMONi-3 PFS 통과, <code>LNG</code> 페트로브라스 계약(9/29 기존 공시)을 모두 현행화했어요.</li></ul></div></details><p class="v-footer-meta">매매 권유가 아니에요</p>
+</div>
+<script>
+(function(){
+  function setTheme(t){
+    var mode = (t === 'dark') ? 'dark' : 'light';
+    document.documentElement.dataset.theme = mode;
+    document.documentElement.style.colorScheme = mode;
+    var btn = document.getElementById('v3ThemeBtn');
+    if (btn) btn.textContent = mode === 'dark' ? '라이트' : '다크';
+  }
+  var initial = 'light';
+  try {
+    if (window.self !== window.top) {
+      document.body.classList.add('in-embed');
+      if (window.parent && window.parent.document && window.parent.document.documentElement.dataset.theme) {
+        initial = window.parent.document.documentElement.dataset.theme;
+      }
+    } else {
+      initial = localStorage.getItem('cr_theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    }
+  } catch(_) {}
+  setTheme(initial);
+  window.addEventListener('message', function(e){
+    if (e && e.data && e.data.type === 'cr-theme') setTheme(e.data.theme);
+  });
+  var btn = document.getElementById('v3ThemeBtn');
+  if (btn) {
+    btn.addEventListener('click', function(){
+      var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('cr_theme', next); } catch(_) {}
+      setTheme(next);
+    });
+  }
+})();
+</script>
+</body>
+</html>

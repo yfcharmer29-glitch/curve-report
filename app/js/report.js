@@ -2409,7 +2409,11 @@
     U.mountInlineCharts(root, lines);
   }
 
-  // ================= 주간 리포트 (v2.2 3막 story_blocks + 주차 선택) =================
+  const V3_WEEKLIES = [
+    { key: '2026-12-20-v3', label: '2026-12-20 (V3 주간 · 크리스마스 주간 전망)', src: 'v3/weekly/2026-12-20/index.html' }
+  ];
+
+  // ================= 주간 리포트 (V3 iframe + 구 v2.2 폴백) =================
   function renderWeekly(root, state) {
     const lines = state.lines;
     const funnel = E.runFunnel(lines);
@@ -2417,26 +2421,57 @@
     const archive = S.WEEKLY_ARCHIVE || { dates: [], reports: {} };
     const dates = archive.dates || [];
 
-    // 선택된 주차 결정 (기본 최신 주차)
-    const latestAsof = dates.length ? (dates[0].asof || dates[0]) : (S.WEEKLY?.asof || '');
-    if (!state.selectedWeek || (dates.length && !archive.reports?.[state.selectedWeek])) {
+    // 선택된 주차 결정 (기본 최신 주차 · V3 우선)
+    const latestAsof = V3_WEEKLIES.length
+      ? V3_WEEKLIES[0].key
+      : (dates.length ? (dates[0].asof || dates[0]) : (S.WEEKLY?.asof || ''));
+    const isV3Weekly = (k) => V3_WEEKLIES.some(v => v.key === k);
+    if (!state.selectedWeek || (!isV3Weekly(state.selectedWeek) && dates.length && !archive.reports?.[state.selectedWeek])) {
       state.selectedWeek = latestAsof;
     }
+    const v3WeeklyHit = V3_WEEKLIES.find(v => v.key === state.selectedWeek);
+    if (v3WeeklyHit) {
+      const allOptions = [
+        ...V3_WEEKLIES.map((v, idx) => ({ key: v.key, label: v.label + (idx === 0 ? ' (최신)' : '') })),
+        ...dates.map(d => {
+          const asof = d.asof || d;
+          return { key: asof, label: (d.label || `${asof} 주간판`) + ' (구 v2)' };
+        })
+      ];
+      mountV3Embed(root, {
+        kicker: 'WEEKLY OUTLOOK · V3',
+        badge: 'V3 공식 발행 · 일요일 주간',
+        pickerId: 'weeklyPicker',
+        pickerLabel: '주차 선택',
+        frameId: 'v3WeeklyFrame',
+        hit: v3WeeklyHit,
+        options: allOptions,
+        selectedKey: state.selectedWeek,
+        onSelect: (val) => {
+          state.selectedWeek = val;
+          renderWeekly(root, state);
+          window.CR_APP?.resetTabScroll?.('weekly');
+        }
+      });
+      return;
+    }
+
     const W = (state.selectedWeek && archive.reports?.[state.selectedWeek]) || S.WEEKLY || {};
     const hasV22 = Array.isArray(W.story_blocks) && W.story_blocks.length > 0;
 
-    const pickerHtml = dates.length ? `
+    const pickerHtml = (V3_WEEKLIES.length || dates.length) ? `
       <div class="weekly-bar">
         <div class="weekly-bar-left">
           <span class="ch-kicker" style="margin:0">WEEKLY ARCHIVE</span>
-          <span class="muted small">발행된 주간판 (${dates.length}건)</span>
+          <span class="muted small">발행된 주간판 (${V3_WEEKLIES.length + dates.length}건)</span>
         </div>
         <label class="weekly-pick-wrap">
           <span class="muted small">주차 선택</span>
           <select id="weeklyPicker" class="weekly-select">
+            ${V3_WEEKLIES.map((v, idx) => `<option value="${esc(v.key)}">${esc(v.label + (idx === 0 ? ' (최신)' : ''))}</option>`).join('')}
             ${dates.map(d => {
               const asof = d.asof || d;
-              const lbl = d.label || `${asof} 주간판`;
+              const lbl = (d.label || `${asof} 주간판`) + (V3_WEEKLIES.length ? ' (구 v2)' : '');
               return `<option value="${esc(asof)}" ${asof === state.selectedWeek ? 'selected' : ''}>${esc(lbl)}</option>`;
             }).join('')}
           </select>
