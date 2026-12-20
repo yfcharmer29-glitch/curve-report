@@ -1999,13 +1999,94 @@
     return `<p class="usage-footer run-by-footer">이번 판은 Claude Code가 검색·판정·감사를 맡았어요.</p>`;
   }
 
+  const V3_DAILIES = [
+    { key: '2026-12-19-v3', label: '2026-12-19 (V3 데일리 · 12/18 미국 마감)', src: 'v3/daily/2026-12-19/index.html' }
+  ];
+
+  function mountV3Embed(root, { kicker, badge, pickerId, pickerLabel, frameId, hit, options, selectedKey, onSelect }) {
+    root.innerHTML = `
+      <div class="report-shell">
+        <div class="weekly-bar">
+          <div class="weekly-bar-left">
+            <span class="ch-kicker" style="margin:0">${esc(kicker)}</span>
+            <span class="chip">${esc(badge)}</span>
+            <a class="chip" href="${esc(hit.src)}" target="_blank" rel="noopener" style="text-decoration:none;cursor:pointer">새 창으로 보기 ↗</a>
+          </div>
+          <label class="weekly-pick-wrap">
+            <span class="muted small">${esc(pickerLabel)}</span>
+            <select id="${esc(pickerId)}" class="weekly-select">
+              ${options.map(o => `<option value="${esc(o.key)}" ${o.key === selectedKey ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}
+            </select>
+          </label>
+        </div>
+        <div class="paper" style="padding:0;overflow:hidden">
+          <iframe id="${esc(frameId)}" src="${esc(hit.src)}" title="${esc(hit.label)}" style="width:100%;min-height:82vh;border:0;display:block;background:transparent"></iframe>
+        </div>
+      </div>`;
+    const picker = root.querySelector('#' + pickerId);
+    if (picker) picker.addEventListener('change', (e) => onSelect(e.target.value));
+    const frame = root.querySelector('#' + frameId);
+    if (frame) {
+      let firstLoad = true;
+      const syncFrame = () => {
+        try {
+          const theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+          if (frame.contentWindow) frame.contentWindow.postMessage({ type: 'cr-theme', theme }, '*');
+          const doc = frame.contentDocument;
+          if (!doc || !doc.documentElement) return;
+          doc.documentElement.dataset.theme = theme;
+          doc.documentElement.style.colorScheme = theme;
+          if (doc.body) doc.body.classList.add('in-embed');
+          const h = Math.max(doc.documentElement.scrollHeight, doc.body ? doc.body.scrollHeight : 0, 600);
+          frame.style.height = (h + 24) + 'px';
+        } catch (_) {}
+      };
+      frame.addEventListener('load', () => {
+        syncFrame();
+        setTimeout(syncFrame, 180);
+        setTimeout(syncFrame, 500);
+        if (!firstLoad) window.scrollTo({ top: 0, behavior: 'smooth' });
+        firstLoad = false;
+      });
+    }
+  }
+
   function renderDaily(root, state) {
     const F = S.FACTS_STATIC, NE = S.NEON || {}, lines = state.lines;
     const dArchive = S.DAILY_ARCHIVE || { dates: [], reports: {} };
     const dDates = dArchive.dates || [];
-    const latestDailyAsof = dDates.length ? (dDates[0].asof || dDates[0]) : (F.market_date || '');
-    if (!state.selectedDaily || (dDates.length && !dDates.some(d => (d.asof || d) === state.selectedDaily))) {
+    const latestDailyAsof = V3_DAILIES.length
+      ? V3_DAILIES[0].key
+      : (dDates.length ? (dDates[0].asof || dDates[0]) : (F.market_date || ''));
+    const isV3Daily = (k) => V3_DAILIES.some(v => v.key === k);
+    if (!state.selectedDaily || (!isV3Daily(state.selectedDaily) && dDates.length && !dDates.some(d => (d.asof || d) === state.selectedDaily))) {
       state.selectedDaily = latestDailyAsof;
+    }
+    const v3DailyHit = V3_DAILIES.find(v => v.key === state.selectedDaily);
+    if (v3DailyHit) {
+      const allOptions = [
+        ...V3_DAILIES.map((v, idx) => ({ key: v.key, label: v.label + (idx === 0 ? ' (최신)' : '') })),
+        ...dDates.map(d => {
+          const asof = d.asof || d;
+          return { key: asof, label: (d.label || `${asof} 마감`) + ' (구 v2)' };
+        })
+      ];
+      mountV3Embed(root, {
+        kicker: 'DAILY REPORT · V3',
+        badge: 'V3 공식 발행 · 18명 점검',
+        pickerId: 'dailyPicker',
+        pickerLabel: '날짜 선택',
+        frameId: 'v3DailyFrame',
+        hit: v3DailyHit,
+        options: allOptions,
+        selectedKey: state.selectedDaily,
+        onSelect: (val) => {
+          state.selectedDaily = val;
+          renderDaily(root, state);
+          window.CR_APP?.resetTabScroll?.('daily');
+        }
+      });
+      return;
     }
     const archivedRec = state.selectedDaily && dArchive.reports?.[state.selectedDaily];
     const isPastDaily = Boolean(latestDailyAsof && state.selectedDaily && state.selectedDaily !== latestDailyAsof);
@@ -2033,9 +2114,10 @@
         <label class="weekly-pick-wrap">
           <span class="muted small">날짜 선택</span>
           <select id="dailyPicker" class="weekly-select">
+            ${V3_DAILIES.map((v, idx) => `<option value="${esc(v.key)}">${esc(v.label + (idx === 0 ? ' (최신)' : ''))}</option>`).join('')}
             ${dDates.map((d, idx) => {
               const asof = d.asof || d;
-              const lbl = (d.label || `${asof} 마감`) + (idx === 0 ? ' (최신)' : '');
+              const lbl = (d.label || `${asof} 마감`) + (V3_DAILIES.length ? ' (구 v2)' : (idx === 0 ? ' (최신)' : ''));
               return `<option value="${esc(asof)}" ${asof === state.selectedDaily ? 'selected' : ''}>${esc(lbl)}</option>`;
             }).join('')}
           </select>
