@@ -63,6 +63,8 @@ margin:18px 0;color:var(--vi);font-size:15px;line-height:1.5;font-variant-numeri
 .v-tbl-wrap{overflow-x:auto;margin:16px 0;-webkit-overflow-scrolling:touch}.v-md-tbl{width:100%;border-collapse:collapse;font-size:14px}.v-md-tbl th,.v-md-tbl td{padding:8px 10px;border-bottom:1px solid var(--vl,rgba(128,128,128,.3));text-align:left;vertical-align:top}.v-md-tbl th{font-weight:600;opacity:.8}
 .v-md-list{margin:12px 0;padding-left:1.3em}.v-md-list li+li{margin-top:5px}
 .v-fold{margin:20px 0;border:1px solid rgba(128,128,128,.35);border-radius:10px;padding:10px 14px}.v-fold summary{cursor:pointer;font-weight:600;font-size:15px}.v-fold-body{margin-top:12px}
+/* 매크로 16칸을 작게 (12/21): 이름 한 줄, 값과 한 달 변화 한 줄, 흐름 선은 얇게 */
+.v-mb{gap:6px}.v-mb .v-mb-card{padding:8px 10px}.v-mb-card summary strong{font-size:12.5px;font-weight:600;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v-mb-card summary svg{width:72%;max-width:120px;margin:1px 0}.v-mb .v-sb{flex-wrap:wrap;justify-content:flex-start;gap:0 6px;margin-top:0}.v-mb .v-sb b{font-size:15px;white-space:nowrap}.v-mb .v-sb span{font-size:11.5px;white-space:nowrap}
 
 
 :root {
@@ -199,6 +201,7 @@ h4 {
 }
 p { margin: 0 0 15px; color: var(--text); line-height: 1.82; }
 b, strong { font-weight: 600; color: var(--text); }
+.v-lad .v-now b, .v-lad .v-now strong { color: inherit; } /* 12/21: 가격 사다리 '지금' 줄의 값이 배경에 묻히던 것 */
 a { color: var(--accent); text-underline-offset: 2px; }
 ul.v-md-list, ol.v-md-list {
   margin: 0 0 16px;
@@ -410,17 +413,278 @@ code {
 }
 .v3-toc a:hover { border-color: var(--accent); color: var(--accent); }
 
+/* 옛(v2) 앱 style.css에서 뽑은 리포트용 스타일. 직접 고치지 말고 extract_v2_css.py로 다시 만든다 */
+:root{--bg: #F9F9F7; --surface: #FFFFFF; --surface-hover: #FAF9F5; --border: #E6E5E0; --border-row: #EFECE6; --badge-bg: #F2F1EC; --badge-border: #E2E0D8; --badge-text: #3F3F3C; --text: #191918; --muted: #6B6B66; --caption: #9B9A94; --accent: #1E3A5F; --up: #1D6F42; --down: #B43B3B; --burgundy: #991B1B; --warn-dot: #9A6B2F; --track: #E5E5E0; --dot-off: #E2E0D8; --topbar-bg: rgba(255, 255, 255, 0.94); --active-row: #F0F3F7; --accent-text: #FFFFFF; --radius: 8px;}
+[data-theme="dark"]{--bg: #111214; --surface: #17181B; --surface-hover: #1D1E22; --border: #26272B; --border-row: #222328; --badge-bg: #202126; --badge-border: #2E3036; --badge-text: #C8C7C0; --text: #ECEBE6; --muted: #9A9993; --caption: #6E6D68; --accent: #6C92BF; --up: #3A9D68; --down: #D15A5A; --burgundy: #B84040; --warn-dot: #C28F47; --track: #2B2C32; --dot-off: #2E3036; --topbar-bg: rgba(17, 18, 20, 0.92); --active-row: #1D232B; --accent-text: #111214;}
+.tnum, table, td, th{font-variant-numeric: tabular-nums;}
+.muted{color: var(--muted);}
+.small{font-size: 12.5px; color: var(--muted);}
+.up{color: var(--up);}
+.down{color: var(--down);}
+.sdot{display: inline-block; width: 6px; height: 6px; border-radius: 50%; vertical-align: middle; margin-right: 6px; flex: none;}
+.sdot-up{background: var(--up);}
+.sdot-down{background: var(--down);}
+.sdot-warn{background: var(--warn-dot);}
+.sdot-hollow{background: transparent; border: 1.5px solid var(--caption);}
+.paper{width: 100%; max-width: 100%; min-width: 0; overflow-x: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 44px 52px 48px;}
+.paper-head{padding-bottom: 24px;}
+.paper-kicker{font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; color: var(--accent); text-transform: uppercase; margin-bottom: 12px;}
+.paper-title{margin: 0 0 18px; font-size: 25px; line-height: 1.38; font-weight: 700; letter-spacing: -0.025em; color: var(--text); word-break: keep-all;}
+.paper-lead p{margin: 0 0 12px; font-size: 15.5px; line-height: 1.82; color: var(--text); word-break: keep-all;}
+.paper-lead p:last-child{margin-bottom: 0;}
+.delta-box{margin-top: 20px; padding: 14px 18px; background: var(--bg); border: 1px solid var(--border); border-left: 2px solid var(--accent); border-radius: var(--radius);}
+.delta-title{font-size: 12px; font-weight: 700; color: var(--accent); letter-spacing: 0.01em; margin-bottom: 8px;}
+.delta-box ul{margin: 0; padding-left: 18px;}
+.delta-box li{font-size: 13.5px; line-height: 1.65; color: var(--text); margin: 4px 0; word-break: keep-all;}
+.ch-kicker{font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 4px; font-variant-numeric: tabular-nums;}
+.fig{width: 100%; max-width: 100%; min-width: 0; margin: 24px 0; padding: 18px 20px 14px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);}
+.fig figcaption{margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--border-row); font-size: 12px; color: var(--caption); line-height: 1.5;}
+.fig-sub{width: 100%; max-width: 100%; min-width: 0; margin-top: 16px;}
+.fig-sub:first-of-type{margin-top: 10px;}
+.fig-sub-head{display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; font-size: 13.5px;}
+.fig-stock{margin-top: 16px; padding: 14px 16px 12px;}
+.fig .posbar, .fig .minichart{background: var(--surface);}
+.ma-board{margin-top: 28px; padding-top: 26px; border-top: 1px solid var(--border); width: 100%; max-width: 100%; min-width: 0;}
+.ma-board-head{display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 10px 14px; margin-bottom: 16px;}
+.ma-board-head h2{margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em;}
+.ma-board-head h2 small{font-size: 12.5px; font-weight: 400; color: var(--caption);}
+.ma-board-ctrl{display: flex; align-items: center; flex-wrap: wrap; gap: 6px;}
+.ma-filters{display: inline-flex; flex-wrap: wrap; gap: 4px;}
+.ma-fbtn{background: var(--badge-bg); color: var(--badge-text); border: 1px solid var(--badge-border); border-radius: 5px; padding: 3px 9px; font: inherit; font-size: 12px; font-weight: 500; cursor: pointer;}
+.ma-fbtn:hover{border-color: var(--accent); color: var(--text);}
+.ma-fbtn.active{background: var(--accent); color: var(--accent-text); border-color: var(--accent);}
+.ma-board-body.is-collapsed{display: none;}
+.ma-top3{display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: 0 0 16px; padding: 10px 14px; background: var(--bg); border: 1px solid var(--border); border-left: 2px solid var(--accent); border-radius: var(--radius); width: 100%; max-width: 100%; min-width: 0;}
+.ma-top3-label{font-size: 11.5px; font-weight: 700; color: var(--accent); letter-spacing: 0.01em; white-space: nowrap; flex: none;}
+.ma-top3-items{display: flex; flex-wrap: wrap; gap: 6px 8px; flex: 1 1 auto; min-width: 0;}
+.ma-top3-item{display: inline-flex; align-items: center; gap: 5px; max-width: 100%; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; font: inherit; font-size: 12.5px; cursor: pointer; transition: border-color .12s, background .12s;}
+.ma-top3-item:hover{border-color: var(--accent); background: var(--surface-hover);}
+.ma-top3-item .sdot{margin-right: 0;}
+.ma-top3-rk{font-size: 10.5px; font-weight: 700; color: var(--muted); background: var(--badge-bg); border: 1px solid var(--badge-border); border-radius: 4px; padding: 0 4px; line-height: 1.45;}
+.ma-top3-name{font-weight: 600; color: var(--text);}
+.ma-top3-val{color: var(--muted); font-size: 12px;}
+.ma-top3-chg{font-weight: 700; font-size: 12px;}
+.ma-group{margin-bottom: 20px; width: 100%; max-width: 100%; min-width: 0;}
+.ma-group:last-child{margin-bottom: 0;}
+.ma-group-title{font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 8px; letter-spacing: 0.01em;}
+.ma-grid{display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 100%;}
+.mstrip-grid{display: grid; gap: 10px; width: 100%; max-width: 100%;}
+.mstrip-2{grid-template-columns: repeat(2, minmax(0, 1fr));}
+.mstrip-3{grid-template-columns: repeat(3, minmax(0, 1fr));}
+.mstrip-4{grid-template-columns: repeat(4, minmax(0, 1fr));}
+.ma-card{min-width: 0; max-width: 100%; overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 11px 9px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; transition: border-color .12s, background .12s;}
+.ma-card:hover{background: var(--surface-hover); border-color: #C7C6BE;}
+.ma-card.is-active{border: 1.5px solid var(--accent); background: var(--surface);}
+.ma-card-top{display: flex; justify-content: space-between; align-items: center; gap: 6px; min-width: 0;}
+.ma-name{font-size: 12px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+.ma-card-top .sdot{margin-right: 0;}
+.ma-spark-wrap{position: relative; width: 100%; height: 34px; color: var(--accent);}
+.ma-spark{display: block; width: 100%; height: 100%;}
+.ma-tip{display: none; position: absolute; top: 0; right: 0; font-size: 10px; font-weight: 600; padding: 1px 5px; border-radius: 4px; background: var(--text); color: var(--bg); pointer-events: none; white-space: nowrap;}
+.ma-tip.show{display: block;}
+.ma-nums{display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin-top: 2px;}
+.ma-nums b{font-size: 14.5px; font-weight: 700; color: var(--text);}
+.ma-nums span{font-size: 11.5px; font-weight: 600;}
+.ma-card-foot{display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 2px; padding-top: 4px; border-top: 1px solid var(--border-row);}
+.ma-kw{font-size: 11px; color: var(--caption); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;}
+.ma-more{font-size: 10.5px; color: var(--accent); font-weight: 600; white-space: nowrap; flex: none;}
+.ma-detail-slot:not(:empty){margin-top: 10px;}
+.ma-panel{width: 100%; max-width: 100%; min-width: 0; background: var(--bg); border: 1px solid var(--accent); border-radius: var(--radius); padding: 18px 20px;}
+.ma-panel-head{display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border);}
+.ma-panel-head b{font-size: 15.5px; color: var(--text);}
+.ma-sec{margin-bottom: 14px;}
+.ma-sec:last-child{margin-bottom: 0;}
+.ma-sec-label{font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 5px;}
+.ma-sec p{margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text);}
+.ma-diag{display: flex; flex-wrap: wrap; gap: 4px;}
+.ma-paths{display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;}
+.ma-path{min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px;}
+.ma-path-title{font-size: 12.5px; font-weight: 700; margin-bottom: 4px; color: var(--text);}
+.ma-sectors{display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;}
+.ma-sectors > div{min-width: 0;}
+.ma-panel-foot{margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end;}
+.sb-regime{width: 100%; max-width: 100%; min-width: 0;}
+.rb-tags{display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 16px;}
+.rb-badge{display: inline-flex; align-items: baseline; gap: 7px; max-width: 100%; background: var(--badge-bg); color: var(--badge-text); border: 1px solid var(--badge-border); border-radius: 6px; padding: 5px 12px; font-size: 13px;}
+.rb-badge small{font-size: 11px; color: var(--muted); font-weight: 500;}
+.rb-badge b{font-weight: 700; color: var(--text);}
+.rb-badge.rb-tone{border-color: var(--accent);}
+.rb-badge.rb-tone b{color: var(--accent);}
+.rb-lines{margin: 14px 0 18px; padding: 12px 14px; background: var(--bg); border: 1px solid var(--border); border-left: 2px solid var(--accent); border-radius: var(--radius);}
+.rb-lines-title{font-size: 11.5px; font-weight: 700; color: var(--accent); margin-bottom: 6px;}
+.rb-litem{display: flex; align-items: center; flex-wrap: wrap; gap: 5px 7px; padding: 4px 0; font-size: 13px;}
+.rb-litem + .rb-litem{border-top: 1px solid var(--border-row);}
+.rb-grid{display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 18px 0 16px; width: 100%; max-width: 100%;}
+.rb-col{min-width: 0; max-width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px;}
+.rb-caution{border-top: 2px solid var(--burgundy);}
+.rb-wait{border-top: 2px solid var(--accent);}
+.rb-col-title{font-size: 12.5px; font-weight: 700; margin-bottom: 8px; color: var(--text);}
+.rb-caution .rb-col-title{color: var(--burgundy);}
+.rb-wait .rb-col-title{color: var(--accent);}
+.rb-col ul{margin: 0; padding-left: 16px;}
+.rb-col li{font-size: 13.5px; line-height: 1.65; color: var(--text); margin: 4px 0;}
+.sb-heading{margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--border);}
+.sb-heading h2{margin: 0 0 16px; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); line-height: 1.38;}
+.sb-p{margin: 0 0 14px; font-size: 15px; line-height: 1.82; color: var(--text);}
+.sb-p.bridge{color: var(--muted); padding-left: 14px; border-left: 2px solid var(--border); margin: 18px 0 16px;}
+.sb-driver-sub{margin: -8px 0 14px; font-size: 13px; line-height: 1.6; color: var(--muted);}
+.sb-driver-sub.sb-driver-line{letter-spacing: 0.02em;}
+.sb-quote{margin: 18px 0; padding: 16px 20px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); max-width: 100%; min-width: 0;}
+.sb-quote.is-warn{border-left: 2px solid var(--warn-dot);}
+.sb-quote-meta{display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 8px;}
+.sb-quote-src{margin-left: auto;}
+.sb-quote-head{font-size: 15px; font-weight: 700; color: var(--text); line-height: 1.48; margin-bottom: 8px;}
+.sb-quote-list{margin: 0; padding-left: 18px;}
+.sb-quote-list li{font-size: 13.5px; line-height: 1.65; color: var(--muted); margin: 3px 0;}
+.sb-fig-title{font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 10px;}
+.ichart-head{display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 10px;}
+.ichart-head.compact{margin-bottom: 6px;}
+.ichart-id{display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; min-width: 0;}
+.ichart-meta{display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12.5px; min-width: 0;}
+.ichart-px{font-weight: 700; color: var(--text);}
+.ichart-mount{position: relative; width: 100%; max-width: 100%; min-width: 0; overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: 6px;}
+.ichart-mount canvas{max-width: 100% !important;}
+.ichart-ov{position: absolute; left: 0; top: 0; pointer-events: none; z-index: 5;}
+.ichart-tip{display: none; position: absolute; z-index: 12; pointer-events: none; max-width: min(300px, calc(100% - 16px)); padding: 9px 12px; border-radius: 8px; background: var(--surface); color: var(--text); border: 1px solid var(--border); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14); font-size: 12px; line-height: 1.5; word-break: keep-all;}
+.ichart-tip.show{display: block;}
+.ichart-tip-hd{display: flex; align-items: center; gap: 6px; margin-bottom: 4px;}
+.ichart-tip-hd i{width: 8px; height: 8px; border-radius: 50%; flex: none;}
+.ichart-tip-hd b{font-size: 12px; font-weight: 700;}
+.ichart-tip-desc{white-space: pre-wrap; color: var(--text);}
+.ichart-tip-rule{margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--border-row); font-size: 11px; color: var(--muted);}
+.role-badge.rb-long{background: #1E3A5F; color: #FFFFFF; border: 1px solid #1E3A5F;}
+.role-badge.rb-short{background: rgba(153, 27, 27, 0.06); color: #991B1B; border: 1px solid #991B1B;}
+.role-badge.rb-thermo{background: #ECEAE3; color: #57544D; border: 1px solid #D5D1C7;}
+.role-badge.rb-watch{background: var(--badge-bg); color: var(--muted); border: 1px solid var(--badge-border);}
+.role-badge.rb-prune{background: transparent; color: var(--caption); border: 1px dashed var(--border);}
+[data-theme="dark"] .role-badge.rb-long{background: #2D527F; color: #F2F4F7; border-color: #3D699E;}
+[data-theme="dark"] .role-badge.rb-short{background: rgba(209, 90, 90, 0.12); color: #E58080; border-color: #B44A4A;}
+[data-theme="dark"] .role-badge.rb-thermo{background: #2A2926; color: #C5C1B6; border-color: #3D3B36;}
+.cgrid{display: grid; gap: 18px; width: 100%; max-width: 100%; min-width: 0; grid-template-columns: minmax(0, 1fr);}
+.cgrid-2, .cgrid-3{grid-template-columns: minmax(0, 1fr);}
+.cgrid-cell{min-width: 0; max-width: 100%; overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 14px 10px; display: flex; flex-direction: column;}
+.cgrid-cell .ichart-mount{border: 1px solid var(--border); border-radius: 6px;}
+.cgrid-foot{display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-row);}
+.sb-cgrid-stack{width: 100%; max-width: 100%; min-width: 0;}
+.sb-cgrid-stack .sb-chart-fig{margin: 16px 0;}
+.sb-stack-cap{margin: -6px 0 22px; font-size: 12px; color: var(--caption); line-height: 1.55;}
+.counter-box{margin-top: 20px; padding: 16px 20px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);}
+.counter-box p{margin: 0; font-size: 14.5px; line-height: 1.75; color: var(--muted);}
+.headline-bullets{list-style: none; margin: 12px 0 18px; padding: 12px 16px; background: var(--bg); border: 1px solid var(--border); border-left: 2px solid var(--accent); border-radius: 6px; display: flex; flex-direction: column; gap: 6px; max-width: 100%; min-width: 0;}
+.headline-bullets li{position: relative; padding-left: 14px; font-size: 14px; font-weight: 500; line-height: 1.58; color: var(--text); overflow-wrap: anywhere; word-break: keep-all; min-width: 0;}
+.headline-bullets li::before{content: ""; position: absolute; left: 0; top: 9px; width: 5px; height: 5px; border-radius: 1px; background: var(--accent);}
+.disclaimer{text-align: center; color: var(--caption); font-size: 12px; margin-top: 28px;}
+.chip, .tag{display: inline-flex; align-items: center; max-width: 100%; min-width: 0; font-size: 12px; font-weight: 500; line-height: 1.45; padding: 2px 8px; border-radius: 5px; background: var(--badge-bg); color: var(--badge-text); border: 1px solid var(--badge-border); margin: 2px 4px 2px 0; white-space: normal; overflow-wrap: anywhere; word-break: keep-all;}
+.opinion{background: var(--surface); border: 1px solid var(--border); border-left: 2px solid var(--accent); border-radius: var(--radius); padding: 16px 20px; margin: 14px 0;}
+.opinion.red{border-left: 2px solid var(--burgundy);}
+.opinion-head{display: flex; align-items: center; gap: 8px; margin-bottom: 6px;}
+.opinion-label{font-weight: 700; font-size: 13px; color: var(--accent); letter-spacing: -0.01em;}
+.opinion.red .opinion-label{color: var(--burgundy);}
+.opinion p{margin: 4px 0; font-size: 14.5px; color: var(--text);}
+.opinion .invalid{margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-row); font-size: 13px; color: var(--muted);}
+.tk-link{cursor: pointer; border-bottom: 1px dotted var(--caption); color: var(--text);}
+.tk-link:hover{color: var(--accent); border-color: var(--accent);}
+.tv-wchg.up, .tv-wc.up{color: var(--up);}
+.tv-wchg.down, .tv-wc.down{color: var(--down);}
+.tv-mv-px .up{color: var(--up);}
+.tv-mv-px .down{color: var(--down);}
+.tv-ohlc b.up{color: var(--up);}
+.tv-ohlc b.down{color: var(--down);}
+.btn{background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 12px; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: border-color .12s, background .12s;}
+.btn:hover{border-color: #C7C6BE; background: var(--bg);}
+.btn.primary{background: var(--accent); color: var(--accent-text); border-color: var(--accent);}
+.btn.primary:hover{opacity: 0.9;}
+.btn.danger{color: var(--burgundy);}
+.btn.sm{padding: 4px 10px; font-size: 12.5px;}
+.btn.xs{padding: 2px 8px; font-size: 11.5px; border-radius: 5px;}
+@media (max-width: 768px){.cgrid-2, .cgrid-3, .rb-grid, .ma-paths, .ma-sectors{ grid-template-columns: 1fr; }.ma-grid, .mstrip-3, .mstrip-4{ grid-template-columns: repeat(2, minmax(0, 1fr)); }.sb-quote-src{ margin-left: 0; }}
+@media (max-width: 640px){.paper{ padding: 22px 16px 26px; }.paper-title{ font-size: 19.5px; line-height: 1.4; }.fig{ padding: 12px 12px 10px; }.ma-top3{ padding: 10px 11px; gap: 6px; }.ma-top3-item{ width: 100%; justify-content: flex-start; flex-wrap: wrap; font-size: 12px; }.ma-top3-chg{ margin-left: auto; }.headline-bullets{ padding: 10px 12px; gap: 5px; }.headline-bullets li{ font-size: 13.5px; line-height: 1.55; }}
+.sb-claim{margin: 26px 0 12px; font-size: 17.5px; line-height: 1.6; font-weight: 700; color: var(--text); letter-spacing: -0.2px; word-break: keep-all; padding-left: 12px; border-left: 3px solid var(--accent);}
+.sb-regime .sb-claim{margin-top: 10px;}
+.fig figcaption.claim-cap{font-size: 14px; line-height: 1.65; color: var(--text); font-weight: 500;}
+.rb-row{display: grid; grid-template-columns: 92px 1fr 64px; align-items: center; gap: 10px; font-size: 13px;}
+.rb-track{position: relative; height: 12px; background: var(--badge-bg); border-radius: 3px;}
+.rb-mid{position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--border);}
+.rb-fill{position: absolute; top: 0; bottom: 0; border-radius: 3px; background: var(--caption);}
+.rb-row.beat .rb-fill{background: var(--up);}
+.rb-row.lag .rb-fill{background: var(--down);}
+.rb-row.bench .rb-fill{background: var(--muted);}
+.rb-val{text-align: right;}
+.sb-missed-fig .ms-subtitle{margin: -2px 0 10px; font-size: 12.5px;}
+@media (max-width: 640px){.sb-missed-fig .table-scroll, #foldWeeklyTop15 .table-scroll{ max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }}
+.sb-subhead{font-size: 16.5px; font-weight: 700; margin: 22px 0 10px; color: var(--text);}
+.usage-footer{margin: 14px 0 0; padding-top: 10px; border-top: 1px dashed var(--border); font-size: 11.5px; line-height: 1.55; color: var(--muted);}
+.chip-m-green{border-color: rgba(29, 111, 66, 0.35); background: rgba(29, 111, 66, 0.08); color: #165934;}
+.chip-m-orange{border-color: rgba(194, 107, 31, 0.38); background: rgba(194, 107, 31, 0.09); color: #9A5212;}
+.chip-m-red{border-color: rgba(180, 59, 59, 0.42); background: rgba(180, 59, 59, 0.10); color: #962828;}
+.chip-m-blue{border-color: rgba(41, 98, 255, 0.35); background: rgba(41, 98, 255, 0.08); color: #1D4ED8;}
+.chip-m-gray{border-color: var(--border); background: var(--bg); color: var(--muted);}
+.chip-role{border-color: var(--border); background: var(--surface); color: var(--text);}
+.chip-range{font-size: 0.86em; padding-top: 1px; padding-bottom: 1px;}
+[data-theme="dark"] .chip-m-green{background: rgba(58, 157, 104, 0.16); color: #6ED19B; border-color: rgba(58, 157, 104, 0.38);}
+[data-theme="dark"] .chip-m-orange{background: rgba(217, 130, 43, 0.18); color: #F0B26A; border-color: rgba(217, 130, 43, 0.4);}
+[data-theme="dark"] .chip-m-red{background: rgba(209, 90, 90, 0.18); color: #F28B8B; border-color: rgba(209, 90, 90, 0.42);}
+[data-theme="dark"] .chip-m-blue{background: rgba(77, 130, 255, 0.18); color: #8FB4FF; border-color: rgba(77, 130, 255, 0.4);}
+.lines-today-box{margin: 18px 0 22px; padding: 16px 18px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);}
+.lt-head{display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px;}
+.lt-head h2{margin: 0; font-size: 16.5px; letter-spacing: -0.02em;}
+.lt-empty{margin: 2px 0 0; font-size: 13.5px; color: var(--muted);}
+.lt-list{display: flex; flex-direction: column; gap: 12px;}
+.lt-item{padding: 11px 13px; border: 1px solid var(--border); border-left: 3px solid #8A8A84; border-radius: 7px; background: var(--bg);}
+.lt-item.is-green{border-left-color: #1D6F42;}
+.lt-item.is-orange{border-left-color: #C26B1F;}
+.lt-item.is-red{border-left-color: #B43B3B;}
+.lt-item.is-blue{border-left-color: #2962FF;}
+.lt-item-top{display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px;}
+.lt-item-text{margin: 0; font-size: 14px; line-height: 1.65; color: var(--text);}
+.lt-item-sub{margin-top: 5px; font-size: 12px; color: var(--muted);}
+@media (max-width: 600px){.lines-today-box{ padding: 13px 14px; }.lt-item{ padding: 10px 11px; }}
+
+
+/* ===== V3 → 옛(v2) 리포트 모양 이음새 (12/21) ===== */
+html, body { background: var(--bg); font-size: 14.5px; line-height: 1.72; }
+.v3-wrap { max-width: 760px; margin: 0 auto; padding: 12px 10px 36px; background: transparent; border: 0; border-radius: 0; }
+body.in-embed .v3-wrap { max-width: 100%; margin: 0; padding: 0 0 12px; border: 0; }
+@media (max-width: 640px) { .v3-wrap { margin: 0; padding: 12px 10px 28px; border: 0; } body.in-embed .v3-wrap { padding: 0 0 12px; } }
+.paper-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.paper-top .v3-theme-btn { flex: 0 0 auto; white-space: nowrap; }
+body.in-embed .v3-theme-btn { display: none; }
+.paper .paper-kicker { margin-bottom: 12px; }
+.paper .paper-title { border: 0; padding: 0; }
+.paper > p, .paper .lt-item p { font-size: 15.5px; line-height: 1.82; margin: 0 0 12px; }
+.paper h2 { border-top: 0; padding-top: 0; margin: 0 0 16px; font-size: 20px; line-height: 1.38; letter-spacing: -.02em; }
+.paper .paper-head + .sb-heading, .paper .paper-head + .ma-board + .sb-heading { margin-top: 24px; }
+.paper h3 { font-size: 16px; font-weight: 700; color: var(--text); margin: 24px 0 8px; }
+.paper code { font-family: inherit; font-size: 1em; background: none; color: inherit; padding: 0; border-radius: 0; font-weight: 600; }
+.paper blockquote.v-quote { margin: 20px 0; padding: 14px 18px; background: var(--bg); border: 1px solid var(--border); border-left: 2px solid var(--accent); border-radius: 8px; font-size: 14.5px; line-height: 1.72; }
+.paper ul.v-md-list li, .paper ol.v-md-list li { font-size: 15px; line-height: 1.78; margin-bottom: 6px; }
+.paper figure.fig.v { margin: 24px 0; padding: 12px 12px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); }
+.paper figure.fig.v > figcaption.sb-fig-title { margin: 0 0 10px; padding: 0; border: 0; font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.45; }
+.paper figure.fig.v .v-note { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--border-row); font-size: 12px; color: var(--caption); line-height: 1.5; }
+.paper figure.fig .v-card { background: var(--surface); }
+.paper .v-vs { font-size: 18px; line-height: 1.35; }
+.paper .v-tbl-wrap { border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.paper details.v-fold { margin: 28px 0 0; padding: 0; border: 0; border-top: 1px solid var(--border); border-radius: 0; }
+.paper details.v-fold > summary { padding: 14px 0 6px; font-size: 13.5px; font-weight: 600; color: var(--muted); list-style: none; cursor: pointer; }
+.paper details.v-fold > summary::-webkit-details-marker { display: none; }
+.paper details.v-fold > summary::before { content: '▶'; font-size: 10px; margin-right: 6px; color: var(--caption); }
+.paper details.v-fold[open] > summary::before { content: '▼'; }
+.lt-item { margin: 14px 0; padding: 12px 13px 4px; }
+.lt-item .lt-item-top .tk-link { font-size: 15px; font-weight: 700; margin-right: 2px; }
+.lt-item .lt-name { font-size: 12.5px; color: var(--muted); margin-right: 4px; }
+.lt-item .fig { background: var(--surface) !important; }
+.paper .ma-board { margin: 6px 0 8px; }
+.ma-nums { flex-wrap: wrap; row-gap: 0; }
+.ma-nums b, .ma-nums span { white-space: nowrap; }
+.paper > p.usage-footer { margin: 26px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--muted); }
+
 
 </style>
 </head>
 <body>
-<div class="v3-wrap">
-  <div class="v3-topbar">
-    <span class="v3-kicker">QUARTERLY OUTLOOK · 2027-Q1 · V3</span>
-    <button type="button" class="v3-theme-btn" id="v3ThemeBtn">다크</button>
-  </div>
-  <h1>차입이 늘어난 AI 투자와 얇아진 신용, 1분기는 추격보다 검증의 시간</h1><nav class="v3-toc" aria-label="바로가기"><span class="v3-toc-lbl">바로가기</span><a href="#sec-1">AI 실적은 역대급인데, 돈을 빌리는 값은 비싸졌어요</a><a href="#sec-2">포지션은 엇갈렸고, 연초엔 큰 물량이 기다려요</a><a href="#sec-3">2027년 1분기 네 가지 시나리오와 신용 원칙</a><a href="#sec-4">앞으로 봐야 할 종목: 1분기 3축 7종목 해부</a><a href="#sec-5">제일 센 반론과 우리가 틀리는 조건</a><a href="#sec-6">2027년 1분기, 답이 나오는 날</a><a href="#sec-7">전문가별 분기 리포트 (18개 분야)</a></nav><p>12월 17일 S&amp;P 500이 하루 만에 3.19% 급등해 7,196.84로 마감하자 시장은 다시 안도하는 분위기예요. 하지만 속을 들여다보면 펀더멘털 개선은 40% 정도에 그치고, 나머지 60%는 추세추종 펀드(CTA)의 공매도 청산(숏커버)과 선물·옵션 동시 만기(네 마녀의 날), 나스닥 100 리밸런싱이 겹친 강제 수급이었어요. 참고로 이 리포트는 구글(Gemini)이 2026년 12월 17일 미국 종가 기준 데이터를 바탕으로 작성했어요.</p><p>통화 환경도 결코 느슨하지 않아요. 12월 9일 워시 연준이 만장일치로 기준금리를 4.00~4.25%까지 올리고 2027년 점도표를 4.6%로 제시한 데 이어, 12월 18일 일본은행마저 금리를 1.50%로 인상했어요. 미국 10년물 실질금리가 2.81%까지 올라선 만큼, 이번 1분기는 급등을 쫓기보다 시나리오별로 진짜 체력이 확인되는 기업을 가려내는 시기예요.</p><h2 id="sec-1">AI 실적은 역대급인데, 돈을 빌리는 값은 비싸졌어요</h2><p>지금 시장에서 가장 크게 갈리는 지점은 AI의 화려한 실적과 커진 차입 부담이에요. 엔비디아(NVDA)가 3분기 매출 $115.8B를 찍고 브로드컴(AVGO) AI 매출이 245% 늘었으며 마이크론(MU) 매출총이익률이 87%에 달해 2027년 S&amp;P 500 이익 성장 전망도 16.3%로 탄탄해요. 그런데 이 설비를 먼저 사들이는 4대 하이퍼스케일러의 3분기 잉여현금흐름(FCF)은 -$264억으로 적자 전환했고, 2027년 채권 발행 전망만 $2,200억~$4,400억에 달해요.</p><p>현금 대신 빚으로 투자를 이어가니 채권 시장부터 반응이 달라졌어요. 국채금리는 소폭 내려왔는데, 기업이 추가로 얹어주는 가산금리는 오히려 뚜렷하게 벌어졌거든요.</p><figure class="v v-before_after"><figcaption>국채금리는 내려왔는데 빌리는 값은 올랐다</figcaption><div class="v-key"><span><i class="v-bg4"></i>이전</span><span><i class="v-bg1"></i>12월 중순</span></div><div class="v-ba"><span>미 10년물 국채금리 (%)</span><div><s style="left:27.272727272727277%;width:45.45454545454545%"></s><i class="v-bg4" style="left:72.72727272727273%"></i><i class="v-bg1" style="left:27.272727272727277%"></i></div><b>4.99 → 4.90</b></div><div class="v-ba"><span>BBB 가산금리 (bp)</span><div><s style="left:27.272727272727277%;width:45.45454545454545%"></s><i class="v-bg4" style="left:27.272727272727277%"></i><i class="v-bg1" style="left:72.72727272727273%"></i></div><b>98 → 129</b></div><div class="v-ba"><span>하이일드 가산금리 (bp)</span><div><s style="left:27.272727272727277%;width:45.45454545454545%"></s><i class="v-bg4" style="left:27.272727272727277%"></i><i class="v-bg1" style="left:72.72727272727273%"></i></div><b>260 → 389</b></div><p class="v-note">10년물·BBB는 10/6 대비, 하이일드는 8월 말 대비</p></figure><p>국채금리가 내려오는데 가산금리(OAS)가 뛰었다는 건 시장이 물가보다 신용 위험을 걱정하기 시작했다는 뜻이에요. BB는 239bp, 부실 등급인 CCC는 1,374bp까지 올라왔고, 오라클(ORCL) 5년 부도위험지표(CDS)도 12월 초 384.87bp까지 치솟았어요.</p><p>기업 바깥에서도 오피스 CMBS 연체율 11.87%, 뉴욕연은 카드 90일 이상 연체율 12.9%, 지역은행 지수(KRE) $61.33, 사모신용 BCRED 4분기 환매 요청 9%(분기 한도 5%) 등 균열이 이어지고 있어요.</p><figure class="v v-stage_ladder"><figcaption>미국 신용 시장은 지금 어디까지 왔나</figcaption><div class="v-stp"><div class="v-on"><i></i><span>무사</span><em>지남</em></div><div class="v-on"><i></i><span>CCC 균열</span><em>지남</em></div><div class="v-on v-here"><i></i><span>BB까지</span><em>지금</em></div><div class=""><i></i><span>투자등급(IG) 확산</span><em></em></div><div class=""><i></i><span>전면 경색</span><em></em></div></div><p class="v-p">다음 칸은 투자등급(IG) 확산이에요. 투자등급 가산금리와 새로 낼 이자(Effective Yield)가 함께 오르고 빅테크·우량 회사채 발행 수요가 눈에 띄게 꺾이면 다음 칸으로 넘어가요.</p><p class="v-note">FRED ICE BofA 기준 BB OAS 239bp(12/16), CCC OAS 1,374bp(12/14)</p></figure><p>지금 미국 신용 시장은 CCC를 넘어 BB 등급까지 균열이 번진 단계예요. 여기서 투자등급(IG)으로 번지느냐, 아니면 BB 선에서 멈추느냐가 1분기 주식 시장의 방향을 갈라놓을 거예요.</p><h2 id="sec-2">포지션은 엇갈렸고, 연초엔 큰 물량이 기다려요</h2><p>신용이 얇아진 와중에 수급의 온도 차도 극단적으로 벌어졌어요. 큰손과 방어주는 과밀해졌는데 단기 자금은 바닥까지 비어 있고, 연초에는 대형 락업 물량까지 대기 중이에요.</p><figure class="v v-versus"><figcaption>큰손 낙관과 단기 자금 이탈이 정면으로 갈렸다</figcaption><div class="v-g2"><div class="v-card "><strong>큰손·방어주 과밀</strong><div class="v-vs">연착륙 93%</div><ul><li>BofA FMS 현금 3.5% · 주식 +50% 쏠림</li><li>월마트(WMT)·코스트코(COST) PER 46배</li><li>헬스케어(XLV)도 IT 대비 +25%p 선반영</li></ul></div><div class="v-card "><strong>단기 자금 이탈·연초 물량</strong><div class="v-vs">순노출 15~16%</div><ul><li>헤지펀드 순노출 2009년 이후 최저</li><li>미국 개인 투자자 매수세 2년 만에 최저</li><li>12/21 자사주 블랙아웃 · 앤트로픽 약 10억 주 락업 해제</li></ul></div></div><p class="v-p v-why">양쪽 포지션이 극단으로 갈린 상태에서 1월 5일(1.74억 주)·1월 19일(2.03억 주) 앤트로픽 물량까지 풀려 연초 변동성이 커져요.</p><p class="v-note">BofA FMS · 주요 수급 지표 및 락업 일정 기준</p></figure><h2 id="sec-3">2027년 1분기 네 가지 시나리오와 신용 원칙</h2><p>먼저 원칙부터 분명히 짚고 갈게요. <b>신용이 나빠지는 동안에는 공격·성장·경기민감·고부채 종목의 신규 진입을 권하지 않아요.</b> 아래 주목 종목도 1분기 실적과 신용 안정을 확인하기 전까지는 <b>관찰 대상</b>으로만 둬요. 또 같은 금리 하락이라도 신용이 진정될 때(C)는 주가 호재지만, 신용이 악화될 때(B·D)는 주가 악재로 작용한다는 점을 꼭 기억해야 해요.</p><figure class="v v-prob_strip"><figcaption>2027년 1분기 네 가지 시나리오 무게<em>의견</em></figcaption><div class="v-pb"><i class="v-c1" style="flex:40">40</i><i class="v-c2" style="flex:30">30</i><i class="v-c3" style="flex:20">20</i><i class="v-c4" style="flex:10">10</i></div><div class="v-pl"><i class="v-c1"></i><span>고금리 속 선별 순환 (A)</span><b>40%</b><i class="v-c2"></i><span>스태그플레이션·신용 확산 (B)</span><b>30%</b><i class="v-c3"></i><span>물가 둔화·연준 동결 (C)</span><b>20%</b><i class="v-c4"></i><span>고용 급랭·신용경색 피벗 (D)</span><b>10%</b></div><p class="v-note">2026-12-18 기준, 우리 의견</p></figure><p>기본 경로는 <b>시나리오 A(40%, 고금리 속 선별 순환)</b>예요. 고금리가 이어지되 신용 마찰이 BB 선에서 멈추면, 확정 수주와 현금흐름이 확실한 실물·대형주로 자금이 좁혀져요. 반대로 <b>시나리오 B(30%, 스태그플레이션·신용 확산)</b>는 경기 둔화와 물가 잔존, 투자등급 신용 확산이 겹치는 가장 험난한 경로예요.</p><p><b>시나리오 C(20%, 물가 둔화·연준 동결)</b>가 열리면 1월 FOMC 비둘기 위원 4명 합류와 유가($81.30) 둔화가 맞물려 15~16%까지 비어 있던 헤지펀드 숏커버가 가장 강하게 터져요. 반면 <b>시나리오 D(10%, 고용 급랭·신용경색 피벗)</b>에서는 장기 국채와 금, 순현금 방어주만 버팀목 역할을 해내요.</p><h2 id="sec-4">앞으로 봐야 할 종목: 1분기 3축 7종목 해부</h2><p>4분기 S&amp;P 493(+30.8%)이 Mag-7(+24.1%)을 앞지른 배경인 <b>실질 이익 상향, 공급 병목, 순현금 방어력</b>을 기준으로 앞으로 봐야 할 핵심 7종목을 세 축으로 추렸어요.</p><p>먼저 전력·반도체 쪽은 역대급 수주와 실적에도 고금리·규제 우려로 주가가 52주 고점 대비 크게 먼저 빠졌어요.</p><figure class="v v-rel_bars"><figcaption>실적은 탄탄한데 주가는 먼저 25~43% 눌렸다</figcaption><div class="v-rows"><div class="v-row v-em"><span>엔비디아 (NVDA)</span><div class="v-trk"><u style="left:100.0%"></u><i class="v-bg4" style="left:0.0%;width:100.0%"></i></div><b>−43.0%</b></div><div class="v-row v-em"><span>GE버노바 (GEV)</span><div class="v-trk"><u style="left:100.0%"></u><i class="v-bg4" style="left:24.0%;width:76.0%"></i></div><b>−32.7%</b></div><div class="v-row "><span>엠코 (EME)</span><div class="v-trk"><u style="left:100.0%"></u><i class="v-bg4" style="left:34.0%;width:66.0%"></i></div><b>−28.4%</b></div><div class="v-row v-em"><span>비스트라 (VST)</span><div class="v-trk"><u style="left:100.0%"></u><i class="v-bg4" style="left:40.0%;width:60.0%"></i></div><b>−25.8%</b></div></div><p class="v-note">52주 고점 대비 하락폭 (2026-12-17 종가 기준)</p></figure><p>세 축의 핵심 주목 7종목을 한눈에 비교하면 아래 표처럼 역할이 뚜렷하게 갈려요.</p><figure class="v v-data_table"><figcaption>2027년 1분기 핵심 주목 7종목 한눈에 보기</figcaption><table class="v-tbl"><tr><th>종목 · 시나리오 축</th><th>지금 수치 · 핵심 체력</th><th>확인할 변수 · 경계</th></tr><tr><td>VST · 실물 A</td><td>$135.55 · 2027년 발전량 98% 헤지 · PER 18.3배</td><td>전력 단가 · 계통 규제 지연</td></tr><tr><td>GEV · 실물 A</td><td>$805.20 · 수주잔고 $1,970억→$2,500억</td><td>2월 실적 수주 전환 속도</td></tr><tr><td>HWM · 실물 A</td><td>$240.92 · 매출 +29% · 마진 39.1%</td><td>베타 1.12 · 경기 급랭(D) 민감</td></tr><tr><td>AEM · 방어 B·D</td><td>$167.60 · 순현금 $3.4B · 베타 0.62</td><td>금값($3,675) · 신용 확산 방어</td></tr><tr><td>NVDA · 반등 C</td><td>$137.77 · 3Q 매출 $115.8B · 고점 -43%</td><td>AI 차입 우려 · 금리 동결 시 반등</td></tr><tr><td>AVGO · 반등 C</td><td>$380.39 · AI 매출 +245%</td><td>맞춤형 칩 수주 · 1월 FOMC</td></tr><tr><td>MU · 반등 C</td><td>매출총이익률 87% · HBM 병목</td><td>고금리 할인율 · 메모리 단가</td></tr></table><p class="v-note">모두 1분기 실적·신용 안정 확인 전까지 관찰 대상</p></figure><h3>1) 시나리오 A · 실물 병목과 확정 계약</h3><p>변압기 리드타임이 85~150주 이상 밀린 전력·인프라에서는 <b>비스트라(VST)</b>·<b>GE버노바(GEV)</b>·<b>엠코(EME, RPO $185.7억)</b>가 대표 관찰 축이에요. 냉각 업종의 <b>모덱서스(MOD)</b>는 삼성전자 $267.35 현금 인수 합의로 합병 차익거래 영역으로 분리해 봐요.</p><p>전력 바깥에서는 제트엔진 터빈 블레이드 병목의 <b>하메트(HWM)</b>, 철도 현대화의 <b>웹텍(WAB, PER 35.6배 부담)</b>, 16년 장기 계약의 <b>셰니에르(LNG, 부채비율 4.01배 경계)</b>가 눈에 띄고, 대형 금융(<b>JPM·V·MA</b>)·보험(<b>CB</b>)·제약(<b>LLY·VRTX·INSM</b>)·고소득 여행(<b>RCL·MAR·BKNG</b>)도 순환 관찰군이에요.</p><h3>2) 시나리오 B·D · 순현금 방어 축</h3><p>신용이 투자등급까지 번지거나(B) 고용이 급랭하면(D) 부채나 베타가 큰 실물주도 흔들려요. <b>애그니코이글(AEM)</b>은 순현금 $3.4B와 낮은 베타(0.62), 3분기 FCF $852M을 갖춘 유일한 순현금 방어 축이에요. 이미 PER 46배까지 과밀해진 WMT·COST 대신, 금광 ETF(<b>GDX</b>)와 함께 <b>AEM</b>을 최우선 방어 관찰 후보로 둬요.</p><h3>3) 시나리오 C · 선압축 멀티플 반등 축</h3><p>물가가 식고 1월 FOMC가 동결로 기울면, 이익은 역대급인데 밸류에이션이 먼저 깎인 <b>엔비디아(NVDA)</b>·<b>브로드컴(AVGO)</b>·<b>마이크론(MU)</b>·<b>TSMC(TSM)</b>가 헤지펀드 숏커버의 중심에 서요. 같은 흐름에서 선조정을 받은 <b>GEV·PWR·EME</b> 같은 전력·시공주도 강한 반등 후보예요.</p><figure class="v v-bet_cards"><figcaption>이번 분기 우리가 거는 세 가지 검증<em>의견</em></figcaption><div class="v-bt"><div><strong>신용 마찰이 BB에 머무르며 실물·병목으로 순환</strong><p>시장은: 12/17 급등 후 연착륙 낙관(FMS 93%)</p><em>1/13 CPI · 1/28 FOMC</em></div><div><strong>전력·반도체 선조정과 역대급 수주잔고의 괴리 해소</strong><p>시장은: 고금리·규제 지연으로 25~58% 선조정</p><em>2월 실적 시즌 수주 전환</em></div><div><strong>신용 악화 중 공격 진입 보류 · 비과밀 AEM 우선 관찰</strong><p>시장은: 방어주 과밀(WMT·COST 46배)</p><em>BB·IG 가산금리 진정 · KRE 안정</em></div></div><p class="v-note">2026-12-18 기준</p></figure><h2 id="sec-5">제일 센 반론과 우리가 틀리는 조건</h2><p>보수적 시각을 겨냥한 가장 날카로운 반론은 &quot;헤지펀드가 이미 바닥까지 몸을 사렸고 유가도 크게 내려왔는데, 연준 동결 시나리오를 너무 작게 본 것 아니냐&quot;는 지적이에요.</p><figure class="v v-rebuttal_box"><figcaption>제일 센 반론과 우리 답</figcaption><div class="v-rb"><p><b>반대 의견</b>헤지펀드 순노출이 2009년 최저(15~16%)고 유가도 20% 내려왔는데, 물가 둔화·연준 동결(C)을 너무 낮게 본 것 아닌가?</p><p><b>우리 답</b>반론을 일부 받아들여 C 확률을 15%에서 20%로 올렸어요. 다만 12/9 연준 만장일치 인상과 12/18 일본은행 1.50% 인상, BB OAS 239bp가 동시에 확인된 만큼 추격보다 확인이 먼저예요.</p><p><b>이러면 우리가 틀린 거예요</b>국제유가(WTI) 추가 하락 + 1~2월 CPI 둔화 확인 + 1/28 FOMC 동결 시사 + BB·IG 가산금리 되돌림</p></div><p class="v-note">반박 검증 반영</p></figure><p>위 네 가지 틀리는 조건이 동시에 나타나면 보수적 전제는 틀린 것이 돼요. 그때는 주저하지 않고 시나리오 C로 무게를 옮겨 선압축된 반도체·전력 성장 축을 전면에 올려야 해요.</p><h2 id="sec-6">2027년 1분기, 답이 나오는 날</h2><p>이번 분기의 승부는 연초 락업 물량 소화, 1월 물가와 FOMC, 그리고 2~3월 핵심 주목 기업의 실적과 정책 일정에서 판가름 나요.</p><figure class="v v-quarter_calendar"><figcaption>2027년 1분기, 답이 나오는 날 (한국 시각)</figcaption><div class="v-qc"><div><b>1/5 · 1/19</b><span>앤트로픽 락업 해제(1.74억·2.03억 주)</span><em>AI·SW 수급 소화력</em></div><div><b>1/13</b><span>미국 12월 소비자물가(CPI)</span><em>A·B vs C 분기점</em></div><div><b>1/28</b><span>1월 FOMC · 인스메드(INSM) PDUFA</span><em>금리 인상 vs 동결</em></div><div><b>2/9~11</b><span>WAB · HWM 실적 · 미국 1월 CPI</span><em>실물 병목 마진·물가 재확인</em></div><div><b>2/11~28</b><span>AEM 실적 · 버텍스(VRTX) PDUFA</span><em>순현금 방어력·제약 일정</em></div><div><b>3/11 · 3/18~19</b><span>LNG 실적 · 3월 FOMC · 임시예산 만료</span><em>연간 점도표·셧다운 분기점</em></div></div><p class="v-note">한국 시각(KST) 기준 핵심 일정</p></figure><p>1월 중순 CPI와 FOMC로 거시 경로가 좁혀지고, 2~3월 실적에서 실물 병목과 순현금 방어 축의 숫자가 확인되면 2분기 전략도 선명해질 거예요. 그전까지는 급등장을 쫓지 말고 신용 가산금리의 방향과 주목 기업들의 핵심 실적을 차분하게 확인하며 대응하는 편이 가장 현명한 1분기 접근이에요.</p><section class="q-fields"><h2 id="sec-7">전문가별 분기 리포트 (18개 분야)</h2><div class="q-group-title">매크로 (7)</div><div class="q-grid"><a class="q-card" href="fields/credit.html"><strong>신용</strong><span>2027-Q1 신용 전문가 리포트 — 균열은 CCC와 AI 차입에 쌓였지만, BB 경계선에서 2027년 1분기 물량 시험대에 오른다</span></a><a class="q-card" href="fields/fed.html"><strong>금리와 연준</strong><span>2027-Q1 연준은 1~2회 추가 인상을 끝으로 고점에 도달하되, 실질금리 2.8%대가 성장주 할인율 압박을 이어간다</span></a><a class="q-card" href="fields/economy.html"><strong>경기와 물가</strong><span>미국 경기는 식어가는 초입인데 물가가 아직 못 내려와, 2027년 상반기에는 '버팀+물가↑'에서 '식음+물가↑'로 기울 위험이 크다</span></a><a class="q-card" href="fields/money_fx.html"><strong>시중의 돈과 환율</strong><span>기준일: 2026-12-18 | 대상 분기: 2027-Q1 | 맡은 질문: 금융 시장 안에 돈이 도나 마르나. 해외에서 한꺼번에 빠져나갈 돈이 있나.</span></a><a class="q-card" href="fields/us_politics.html"><strong>미국 정치</strong><span>대상 분기: 2027-Q1 (2027-01-01 ~ 2027-03-31)</span></a><a class="q-card" href="fields/world.html"><strong>세계 정세</strong><span>대상 분기: 2027-Q1</span></a><a class="q-card" href="fields/flows_earnings.html"><strong>큰손과 지수 이익</strong><span>대상 분기: 2027-Q1 (2027년 1월 ~ 3월)</span></a></div><div class="q-group-title">기업 애널리스트 (9)</div><div class="q-grid"><a class="q-card" href="fields/bigtech_ai.html"><strong>빅테크와 AI 연구소</strong><span>기준일: 2026-12-18 (미국 12/17 정규장 종가 기준) · 파일: backend/reports/2027-Q1/bigtech_ai.md</span></a><a class="q-card" href="fields/semis.html"><strong>반도체</strong><span>사상 최대 이익과 10배대 멀티플의 정면충돌</span></a><a class="q-card" href="fields/power_build.html"><strong>전력과 데이터센터 공사</strong><span>2027-Q1 전력과 데이터센터 공사 리포트 (power_build)</span></a><a class="q-card" href="fields/software_security.html"><strong>소프트웨어와 보안</strong><span>기준일: 2026-12-18(미국 12/17 종가) | 담당: PANW·CRWD·PLTR (비교: FTNT·OKTA·NET·SNOW·DDOG·NOW·CRM·WDAY·ACN</span></a><a class="q-card" href="fields/ads_games.html"><strong>광고와 게임</strong><span>기준일: 2026-12-18 (미국 12/17 종가) | 담당: U, APP [핵심 보유] · RBLX, SPOT, WMG, FWONK</span></a><a class="q-card" href="fields/travel_consumer.html"><strong>여행과 소비</strong><span>2027-Q1 여행과 소비 섹터 분기 리포트 (travel_consumer.md)</span></a><a class="q-card" href="fields/finance_housing.html"><strong>금융과 주택</strong><span>기준일: 2026-12-18 (미국 12/17 종가 기준) | 담당: SOFI, AFRM, RKT, DHI, LEN, PHM, MLM, V, MA, JPM, XLF</span></a><a class="q-card" href="fields/healthcare.html"><strong>헬스케어</strong><span>기준일: 2026-12-18 (미국 12/17 종가) | 대상: 2027-Q1</span></a><a class="q-card" href="fields/defensive.html"><strong>방어주</strong><span>기준일: 2026-12-18 (미국 2026-12-17 정규장 종가 기준)</span></a></div><div class="q-group-title">대중 · 발굴 (2)</div><div class="q-grid"><a class="q-card" href="fields/crowd.html"><strong>대중의 반응</strong><span>대상 분기: 2027-Q1</span></a><a class="q-card" href="fields/discovery.html"><strong>새 종목 발굴</strong><span>신용이 BB까지 악화된 시장에서 찾는 다섯째 덩어리 관찰 후보 4선</span></a></div></section><p class="v-footer-meta">매매 권유가 아니에요</p>
-</div>
+<main class="v3-wrap">
+  <article class="paper"><header class="paper-head"><div class="paper-top"><div class="paper-kicker tnum">CURVE REPORT · 2027-Q1 · V3 분기 전망</div><button type="button" class="v3-theme-btn btn xs" id="v3ThemeBtn">다크</button></div><h1 class="paper-title">차입이 늘어난 AI 투자와 얇아진 신용, 1분기는 추격보다 검증의 시간</h1></header><p>12월 17일 S&amp;P 500이 하루 만에 3.19% 급등해 7,196.84로 마감하자 시장은 다시 안도하는 분위기예요. 하지만 속을 들여다보면 펀더멘털 개선은 40% 정도에 그치고, 나머지 60%는 추세추종 펀드(CTA)의 공매도 청산(숏커버)과 선물·옵션 동시 만기(네 마녀의 날), 나스닥 100 리밸런싱이 겹친 강제 수급이었어요. 참고로 이 리포트는 구글(Gemini)이 2026년 12월 17일 미국 종가 기준 데이터를 바탕으로 작성했어요.</p><p>통화 환경도 결코 느슨하지 않아요. 12월 9일 워시 연준이 만장일치로 기준금리를 4.00~4.25%까지 올리고 2027년 점도표를 4.6%로 제시한 데 이어, 12월 18일 일본은행마저 금리를 1.50%로 인상했어요. 미국 10년물 실질금리가 2.81%까지 올라선 만큼, 이번 1분기는 급등을 쫓기보다 시나리오별로 진짜 체력이 확인되는 기업을 가려내는 시기예요.</p><div class="sb-heading"><div class="ch-kicker">01</div><h2>AI 실적은 역대급인데, 돈을 빌리는 값은 비싸졌어요</h2></div><p>지금 시장에서 가장 크게 갈리는 지점은 AI의 화려한 실적과 커진 차입 부담이에요. 엔비디아(NVDA)가 3분기 매출 $115.8B를 찍고 브로드컴(AVGO) AI 매출이 245% 늘었으며 마이크론(MU) 매출총이익률이 87%에 달해 2027년 S&amp;P 500 이익 성장 전망도 16.3%로 탄탄해요. 그런데 이 설비를 먼저 사들이는 4대 하이퍼스케일러의 3분기 잉여현금흐름(FCF)은 -$264억으로 적자 전환했고, 2027년 채권 발행 전망만 $2,200억~$4,400억에 달해요.</p><p>현금 대신 빚으로 투자를 이어가니 채권 시장부터 반응이 달라졌어요. 국채금리는 소폭 내려왔는데, 기업이 추가로 얹어주는 가산금리는 오히려 뚜렷하게 벌어졌거든요.</p><figure class="fig v v-before_after"><figcaption class="sb-fig-title">국채금리는 내려왔는데 빌리는 값은 올랐다</figcaption><div class="v-key"><span><i class="v-bg4"></i>이전</span><span><i class="v-bg1"></i>12월 중순</span></div><div class="v-ba"><span>미 10년물 국채금리 (%)</span><div><s style="left:27.272727272727277%;width:45.45454545454545%"></s><i class="v-bg4" style="left:72.72727272727273%"></i><i class="v-bg1" style="left:27.272727272727277%"></i></div><b>4.99 → 4.90</b></div><div class="v-ba"><span>BBB 가산금리 (bp)</span><div><s style="left:27.272727272727277%;width:45.45454545454545%"></s><i class="v-bg4" style="left:27.272727272727277%"></i><i class="v-bg1" style="left:72.72727272727273%"></i></div><b>98 → 129</b></div><div class="v-ba"><span>하이일드 가산금리 (bp)</span><div><s style="left:27.272727272727277%;width:45.45454545454545%"></s><i class="v-bg4" style="left:27.272727272727277%"></i><i class="v-bg1" style="left:72.72727272727273%"></i></div><b>260 → 389</b></div><p class="v-note">10년물·BBB는 10/6 대비, 하이일드는 8월 말 대비</p></figure><p>국채금리가 내려오는데 가산금리(OAS)가 뛰었다는 건 시장이 물가보다 신용 위험을 걱정하기 시작했다는 뜻이에요. BB는 239bp, 부실 등급인 CCC는 1,374bp까지 올라왔고, 오라클(ORCL) 5년 부도위험지표(CDS)도 12월 초 384.87bp까지 치솟았어요.</p><p>기업 바깥에서도 오피스 CMBS 연체율 11.87%, 뉴욕연은 카드 90일 이상 연체율 12.9%, 지역은행 지수(KRE) $61.33, 사모신용 BCRED 4분기 환매 요청 9%(분기 한도 5%) 등 균열이 이어지고 있어요.</p><figure class="fig v v-stage_ladder"><figcaption class="sb-fig-title">미국 신용 시장은 지금 어디까지 왔나</figcaption><div class="v-stp"><div class="v-on"><i></i><span>무사</span><em>지남</em></div><div class="v-on"><i></i><span>CCC 균열</span><em>지남</em></div><div class="v-on v-here"><i></i><span>BB까지</span><em>지금</em></div><div class=""><i></i><span>투자등급(IG) 확산</span><em></em></div><div class=""><i></i><span>전면 경색</span><em></em></div></div><p class="v-p">다음 칸은 투자등급(IG) 확산이에요. 투자등급 가산금리와 새로 낼 이자(Effective Yield)가 함께 오르고 빅테크·우량 회사채 발행 수요가 눈에 띄게 꺾이면 다음 칸으로 넘어가요.</p><p class="v-note">FRED ICE BofA 기준 BB OAS 239bp(12/16), CCC OAS 1,374bp(12/14)</p></figure><p>지금 미국 신용 시장은 CCC를 넘어 BB 등급까지 균열이 번진 단계예요. 여기서 투자등급(IG)으로 번지느냐, 아니면 BB 선에서 멈추느냐가 1분기 주식 시장의 방향을 갈라놓을 거예요.</p><div class="sb-heading"><div class="ch-kicker">02</div><h2>포지션은 엇갈렸고, 연초엔 큰 물량이 기다려요</h2></div><p>신용이 얇아진 와중에 수급의 온도 차도 극단적으로 벌어졌어요. 큰손과 방어주는 과밀해졌는데 단기 자금은 바닥까지 비어 있고, 연초에는 대형 락업 물량까지 대기 중이에요.</p><figure class="fig v v-versus"><figcaption class="sb-fig-title">큰손 낙관과 단기 자금 이탈이 정면으로 갈렸다</figcaption><div class="v-g2"><div class="v-card "><strong>큰손·방어주 과밀</strong><div class="v-vs">연착륙 93%</div><ul><li>BofA FMS 현금 3.5% · 주식 +50% 쏠림</li><li>월마트(WMT)·코스트코(COST) PER 46배</li><li>헬스케어(XLV)도 IT 대비 +25%p 선반영</li></ul></div><div class="v-card "><strong>단기 자금 이탈·연초 물량</strong><div class="v-vs">순노출 15~16%</div><ul><li>헤지펀드 순노출 2009년 이후 최저</li><li>미국 개인 투자자 매수세 2년 만에 최저</li><li>12/21 자사주 블랙아웃 · 앤트로픽 약 10억 주 락업 해제</li></ul></div></div><p class="v-p v-why">양쪽 포지션이 극단으로 갈린 상태에서 1월 5일(1.74억 주)·1월 19일(2.03억 주) 앤트로픽 물량까지 풀려 연초 변동성이 커져요.</p><p class="v-note">BofA FMS · 주요 수급 지표 및 락업 일정 기준</p></figure><div class="sb-heading"><div class="ch-kicker">03</div><h2>2027년 1분기 네 가지 시나리오와 신용 원칙</h2></div><p>먼저 원칙부터 분명히 짚고 갈게요. <b>신용이 나빠지는 동안에는 공격·성장·경기민감·고부채 종목의 신규 진입을 권하지 않아요.</b> 아래 주목 종목도 1분기 실적과 신용 안정을 확인하기 전까지는 <b>관찰 대상</b>으로만 둬요. 또 같은 금리 하락이라도 신용이 진정될 때(C)는 주가 호재지만, 신용이 악화될 때(B·D)는 주가 악재로 작용한다는 점을 꼭 기억해야 해요.</p><figure class="fig v v-prob_strip"><figcaption class="sb-fig-title">2027년 1분기 네 가지 시나리오 무게<em>의견</em></figcaption><div class="v-pb"><i class="v-c1" style="flex:40">40</i><i class="v-c2" style="flex:30">30</i><i class="v-c3" style="flex:20">20</i><i class="v-c4" style="flex:10">10</i></div><div class="v-pl"><i class="v-c1"></i><span>고금리 속 선별 순환 (A)</span><b>40%</b><i class="v-c2"></i><span>스태그플레이션·신용 확산 (B)</span><b>30%</b><i class="v-c3"></i><span>물가 둔화·연준 동결 (C)</span><b>20%</b><i class="v-c4"></i><span>고용 급랭·신용경색 피벗 (D)</span><b>10%</b></div><p class="v-note">2026-12-18 기준, 우리 의견</p></figure><p>기본 경로는 <b>시나리오 A(40%, 고금리 속 선별 순환)</b>예요. 고금리가 이어지되 신용 마찰이 BB 선에서 멈추면, 확정 수주와 현금흐름이 확실한 실물·대형주로 자금이 좁혀져요. 반대로 <b>시나리오 B(30%, 스태그플레이션·신용 확산)</b>는 경기 둔화와 물가 잔존, 투자등급 신용 확산이 겹치는 가장 험난한 경로예요.</p><p><b>시나리오 C(20%, 물가 둔화·연준 동결)</b>가 열리면 1월 FOMC 비둘기 위원 4명 합류와 유가($81.30) 둔화가 맞물려 15~16%까지 비어 있던 헤지펀드 숏커버가 가장 강하게 터져요. 반면 <b>시나리오 D(10%, 고용 급랭·신용경색 피벗)</b>에서는 장기 국채와 금, 순현금 방어주만 버팀목 역할을 해내요.</p><div class="sb-heading"><div class="ch-kicker">04</div><h2>앞으로 봐야 할 종목: 1분기 3축 7종목 해부</h2></div><p>4분기 S&amp;P 493(+30.8%)이 Mag-7(+24.1%)을 앞지른 배경인 <b>실질 이익 상향, 공급 병목, 순현금 방어력</b>을 기준으로 앞으로 봐야 할 핵심 7종목을 세 축으로 추렸어요.</p><p>먼저 전력·반도체 쪽은 역대급 수주와 실적에도 고금리·규제 우려로 주가가 52주 고점 대비 크게 먼저 빠졌어요.</p><figure class="fig v v-rel_bars"><figcaption class="sb-fig-title">실적은 탄탄한데 주가는 먼저 25~43% 눌렸다</figcaption><div class="v-rows"><div class="v-row v-em"><span>엔비디아 (NVDA)</span><div class="v-trk"><u style="left:100.0%"></u><i class="v-bg4" style="left:0.0%;width:100.0%"></i></div><b>−43.0%</b></div><div class="v-row v-em"><span>GE버노바 (GEV)</span><div class="v-trk"><u style="left:100.0%"></u><i class="v-bg4" style="left:24.0%;width:76.0%"></i></div><b>−32.7%</b></div><div class="v-row "><span>엠코 (EME)</span><div class="v-trk"><u style="left:100.0%"></u><i class="v-bg4" style="left:34.0%;width:66.0%"></i></div><b>−28.4%</b></div><div class="v-row v-em"><span>비스트라 (VST)</span><div class="v-trk"><u style="left:100.0%"></u><i class="v-bg4" style="left:40.0%;width:60.0%"></i></div><b>−25.8%</b></div></div><p class="v-note">52주 고점 대비 하락폭 (2026-12-17 종가 기준)</p></figure><p>세 축의 핵심 주목 7종목을 한눈에 비교하면 아래 표처럼 역할이 뚜렷하게 갈려요.</p><figure class="fig v v-data_table"><figcaption class="sb-fig-title">2027년 1분기 핵심 주목 7종목 한눈에 보기</figcaption><table class="v-tbl"><tr><th>종목 · 시나리오 축</th><th>지금 수치 · 핵심 체력</th><th>확인할 변수 · 경계</th></tr><tr><td>VST · 실물 A</td><td>$135.55 · 2027년 발전량 98% 헤지 · PER 18.3배</td><td>전력 단가 · 계통 규제 지연</td></tr><tr><td>GEV · 실물 A</td><td>$805.20 · 수주잔고 $1,970억→$2,500억</td><td>2월 실적 수주 전환 속도</td></tr><tr><td>HWM · 실물 A</td><td>$240.92 · 매출 +29% · 마진 39.1%</td><td>베타 1.12 · 경기 급랭(D) 민감</td></tr><tr><td>AEM · 방어 B·D</td><td>$167.60 · 순현금 $3.4B · 베타 0.62</td><td>금값($3,675) · 신용 확산 방어</td></tr><tr><td>NVDA · 반등 C</td><td>$137.77 · 3Q 매출 $115.8B · 고점 -43%</td><td>AI 차입 우려 · 금리 동결 시 반등</td></tr><tr><td>AVGO · 반등 C</td><td>$380.39 · AI 매출 +245%</td><td>맞춤형 칩 수주 · 1월 FOMC</td></tr><tr><td>MU · 반등 C</td><td>매출총이익률 87% · HBM 병목</td><td>고금리 할인율 · 메모리 단가</td></tr></table><p class="v-note">모두 1분기 실적·신용 안정 확인 전까지 관찰 대상</p></figure><h3>1) 시나리오 A · 실물 병목과 확정 계약</h3><p>변압기 리드타임이 85~150주 이상 밀린 전력·인프라에서는 <b>비스트라(VST)</b>·<b>GE버노바(GEV)</b>·<b>엠코(EME, RPO $185.7억)</b>가 대표 관찰 축이에요. 냉각 업종의 <b>모덱서스(MOD)</b>는 삼성전자 $267.35 현금 인수 합의로 합병 차익거래 영역으로 분리해 봐요.</p><p>전력 바깥에서는 제트엔진 터빈 블레이드 병목의 <b>하메트(HWM)</b>, 철도 현대화의 <b>웹텍(WAB, PER 35.6배 부담)</b>, 16년 장기 계약의 <b>셰니에르(LNG, 부채비율 4.01배 경계)</b>가 눈에 띄고, 대형 금융(<b>JPM·V·MA</b>)·보험(<b>CB</b>)·제약(<b>LLY·VRTX·INSM</b>)·고소득 여행(<b>RCL·MAR·BKNG</b>)도 순환 관찰군이에요.</p><h3>2) 시나리오 B·D · 순현금 방어 축</h3><p>신용이 투자등급까지 번지거나(B) 고용이 급랭하면(D) 부채나 베타가 큰 실물주도 흔들려요. <b>애그니코이글(AEM)</b>은 순현금 $3.4B와 낮은 베타(0.62), 3분기 FCF $852M을 갖춘 유일한 순현금 방어 축이에요. 이미 PER 46배까지 과밀해진 WMT·COST 대신, 금광 ETF(<b>GDX</b>)와 함께 <b>AEM</b>을 최우선 방어 관찰 후보로 둬요.</p><h3>3) 시나리오 C · 선압축 멀티플 반등 축</h3><p>물가가 식고 1월 FOMC가 동결로 기울면, 이익은 역대급인데 밸류에이션이 먼저 깎인 <b>엔비디아(NVDA)</b>·<b>브로드컴(AVGO)</b>·<b>마이크론(MU)</b>·<b>TSMC(TSM)</b>가 헤지펀드 숏커버의 중심에 서요. 같은 흐름에서 선조정을 받은 <b>GEV·PWR·EME</b> 같은 전력·시공주도 강한 반등 후보예요.</p><figure class="fig v v-bet_cards"><figcaption class="sb-fig-title">이번 분기 우리가 거는 세 가지 검증<em>의견</em></figcaption><div class="v-bt"><div><strong>신용 마찰이 BB에 머무르며 실물·병목으로 순환</strong><p>시장은: 12/17 급등 후 연착륙 낙관(FMS 93%)</p><em>1/13 CPI · 1/28 FOMC</em></div><div><strong>전력·반도체 선조정과 역대급 수주잔고의 괴리 해소</strong><p>시장은: 고금리·규제 지연으로 25~58% 선조정</p><em>2월 실적 시즌 수주 전환</em></div><div><strong>신용 악화 중 공격 진입 보류 · 비과밀 AEM 우선 관찰</strong><p>시장은: 방어주 과밀(WMT·COST 46배)</p><em>BB·IG 가산금리 진정 · KRE 안정</em></div></div><p class="v-note">2026-12-18 기준</p></figure><div class="sb-heading"><div class="ch-kicker">05</div><h2>제일 센 반론과 우리가 틀리는 조건</h2></div><p>보수적 시각을 겨냥한 가장 날카로운 반론은 &quot;헤지펀드가 이미 바닥까지 몸을 사렸고 유가도 크게 내려왔는데, 연준 동결 시나리오를 너무 작게 본 것 아니냐&quot;는 지적이에요.</p><figure class="fig v v-rebuttal_box"><figcaption class="sb-fig-title">제일 센 반론과 우리 답</figcaption><div class="v-rb"><p><b>반대 의견</b>헤지펀드 순노출이 2009년 최저(15~16%)고 유가도 20% 내려왔는데, 물가 둔화·연준 동결(C)을 너무 낮게 본 것 아닌가?</p><p><b>우리 답</b>반론을 일부 받아들여 C 확률을 15%에서 20%로 올렸어요. 다만 12/9 연준 만장일치 인상과 12/18 일본은행 1.50% 인상, BB OAS 239bp가 동시에 확인된 만큼 추격보다 확인이 먼저예요.</p><p><b>이러면 우리가 틀린 거예요</b>국제유가(WTI) 추가 하락 + 1~2월 CPI 둔화 확인 + 1/28 FOMC 동결 시사 + BB·IG 가산금리 되돌림</p></div><p class="v-note">반박 검증 반영</p></figure><p>위 네 가지 틀리는 조건이 동시에 나타나면 보수적 전제는 틀린 것이 돼요. 그때는 주저하지 않고 시나리오 C로 무게를 옮겨 선압축된 반도체·전력 성장 축을 전면에 올려야 해요.</p><div class="sb-heading"><div class="ch-kicker">06</div><h2>2027년 1분기, 답이 나오는 날</h2></div><p>이번 분기의 승부는 연초 락업 물량 소화, 1월 물가와 FOMC, 그리고 2~3월 핵심 주목 기업의 실적과 정책 일정에서 판가름 나요.</p><figure class="fig v v-quarter_calendar"><figcaption class="sb-fig-title">2027년 1분기, 답이 나오는 날 (한국 시각)</figcaption><div class="v-qc"><div><b>1/5 · 1/19</b><span>앤트로픽 락업 해제(1.74억·2.03억 주)</span><em>AI·SW 수급 소화력</em></div><div><b>1/13</b><span>미국 12월 소비자물가(CPI)</span><em>A·B vs C 분기점</em></div><div><b>1/28</b><span>1월 FOMC · 인스메드(INSM) PDUFA</span><em>금리 인상 vs 동결</em></div><div><b>2/9~11</b><span>WAB · HWM 실적 · 미국 1월 CPI</span><em>실물 병목 마진·물가 재확인</em></div><div><b>2/11~28</b><span>AEM 실적 · 버텍스(VRTX) PDUFA</span><em>순현금 방어력·제약 일정</em></div><div><b>3/11 · 3/18~19</b><span>LNG 실적 · 3월 FOMC · 임시예산 만료</span><em>연간 점도표·셧다운 분기점</em></div></div><p class="v-note">한국 시각(KST) 기준 핵심 일정</p></figure><p>1월 중순 CPI와 FOMC로 거시 경로가 좁혀지고, 2~3월 실적에서 실물 병목과 순현금 방어 축의 숫자가 확인되면 2분기 전략도 선명해질 거예요. 그전까지는 급등장을 쫓지 말고 신용 가산금리의 방향과 주목 기업들의 핵심 실적을 차분하게 확인하며 대응하는 편이 가장 현명한 1분기 접근이에요.</p><section class="q-fields"><div class="sb-heading"><div class="ch-kicker">07</div><h2>전문가별 분기 리포트 (18개 분야)</h2></div><div class="q-group-title">매크로 (7)</div><div class="q-grid"><a class="q-card" href="fields/credit.html"><strong>신용</strong><span>2027-Q1 신용 전문가 리포트 — 균열은 CCC와 AI 차입에 쌓였지만, BB 경계선에서 2027년 1분기 물량 시험대에 오른다</span></a><a class="q-card" href="fields/fed.html"><strong>금리와 연준</strong><span>2027-Q1 연준은 1~2회 추가 인상을 끝으로 고점에 도달하되, 실질금리 2.8%대가 성장주 할인율 압박을 이어간다</span></a><a class="q-card" href="fields/economy.html"><strong>경기와 물가</strong><span>미국 경기는 식어가는 초입인데 물가가 아직 못 내려와, 2027년 상반기에는 '버팀+물가↑'에서 '식음+물가↑'로 기울 위험이 크다</span></a><a class="q-card" href="fields/money_fx.html"><strong>시중의 돈과 환율</strong><span>시중의 돈은 '완충 제거 뒤 3조 달러 경계선'에 서 있다. 역레포(RRP)가 195억 달러로 사실상 비었고 은행 지급준비금은 2.996조 달러로 내려와, 11월 말~12</span></a><a class="q-card" href="fields/us_politics.html"><strong>미국 정치</strong><span>2027년 1월 3일 민주당이 상원(56석)과 하원(260석)을 모두 장악하는 제120대 의회가 개원하면서, 입법은 교착으로 기울고 정책 변수는 백악관의 행정·통상 권한과</span></a><a class="q-card" href="fields/world.html"><strong>세계 정세</strong><span>2026년 2월 말 시작된 미국·이스라엘과 이란의 무력 충돌로 걸프 원유 수출이 전쟁 전 대비 28% 줄어든 상태가 이어지고 있으나, 2026년 글로벌 석유 수요가 하루 </span></a><a class="q-card" href="fields/flows_earnings.html"><strong>큰손과 지수 이익</strong><span>어제(12-17) S&P 500의 +3.19% 급등(7,196.84 마감) 가운데, 상무장관 청문회로 AI 반도체 수출 규제 최악 시나리오가 누그러진 생각 변화 몫은 약 </span></a></div><div class="q-group-title">기업 애널리스트 (9)</div><div class="q-grid"><a class="q-card" href="fields/bigtech_ai.html"><strong>빅테크와 AI 연구소</strong><span>자기 돈으로 짓던 시대의 종말 — 4대 클라우드 FCF 적자 전환과 1/5 ANT 락업의 시험대</span></a><a class="q-card" href="fields/semis.html"><strong>반도체</strong><span>사상 최대 이익과 10배대 멀티플의 정면충돌</span></a><a class="q-card" href="fields/power_build.html"><strong>전력과 데이터센터 공사</strong><span>수주잔고는 2028년까지 가득 찼는데 주가는 52주 고점 대비 25~58% 빠졌다 — 병목 실물과 자금·규제 마찰의 간극</span></a><a class="q-card" href="fields/software_security.html"><strong>소프트웨어와 보안</strong><span>2026년 12월 소프트웨어는 금리 부담과 AI 대체 공포로 극명히 갈렸다. IGV는 12/14 $96.00(YTD -9.17%)로 밀렸고, UBS는 최근 2개월 기술주 </span></a><a class="q-card" href="fields/ads_games.html"><strong>광고와 게임</strong><span>2026년 4분기 광고·게임 업종은 AI 퍼포먼스 광고 양강(APP·U)의 이익 급증과 고금리·소비 정체의 멀티플 압박이 정면 충돌하는 국면이다. U($47.37)는 상장</span></a><a class="q-card" href="fields/travel_consumer.html"><strong>여행과 소비</strong><span>2027년 1분기 여행과 소비 업종은 겉으로 보이는 매출 성장률과 내부 현금흐름·신용 체력 사이의 괴리가 가장 크게 벌어지는 구간에 진입했다. 기준선 환경은 기준금리 4.</span></a><a class="q-card" href="fields/finance_housing.html"><strong>금융과 주택</strong><span>12/9 FOMC의 25bp 인상(기준금리 4.00~4.25%, 2027 점도표 4.6%)과 미 10년물 국채금리 4.90%(실질 2.81%)는 금융과 주택 시장을 두 조</span></a><a class="q-card" href="fields/healthcare.html"><strong>헬스케어</strong><span>2027-Q1 헬스케어는 이익 가시성에 기반한 방어 순환과 워싱턴 정책·고금리 압박이 정면 충돌하는 구간이다. 최근 3개월간 XLV는 S&P 500 IT 섹터를 약 25%</span></a><a class="q-card" href="fields/defensive.html"><strong>방어주</strong><span>2026년 12월 현재 방어주 진영은 단일한 피난처가 아니라 실질금리 2.81%와 CPI +3.7%를 견디는 자산과 무너지는 자산으로 양분되어 있다. 필수소비재 지수(XL</span></a></div><div class="q-group-title">대중 · 발굴 (2)</div><div class="q-grid"><a class="q-card" href="fields/crowd.html"><strong>대중의 반응</strong><span>대중과 기관은 입으로 AI 거품과 하이퍼스케일러 신용 충격을 최대 위험으로 꼽으면서도, 정작 손으로는 글로벌 주식 순비중확대 50%·현금 비중 3.5%로 이미 자금을 거의</span></a><a class="q-card" href="fields/discovery.html"><strong>새 종목 발굴</strong><span>신용이 BB까지 악화된 시장에서 찾는 다섯째 덩어리 관찰 후보 4선</span></a></div></section><p class="usage-footer tnum">이번 호 사용량: 실행 기록(usage.tsv의 tokens 칸)에 남지 않았어요</p></article><p class="disclaimer">분기 전망은 3~12개월 시야의 채점받는 가설이며 매매 권유나 손절 보류 근거가 아니에요.</p>
+</main>
 <script>
 (function(){
   function setTheme(t){
@@ -453,6 +717,17 @@ code {
       setTheme(next);
     });
   }
+})();
+</script>
+
+<script>
+(function(){
+  try {
+    var fe = window.frameElement; if (!fe || !window.ResizeObserver) return;
+    var fit = function(){ var h = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight, 600); fe.style.height = (h + 24) + 'px'; };
+    new ResizeObserver(fit).observe(document.body);
+    document.addEventListener('toggle', fit, true);
+  } catch (_) {}
 })();
 </script>
 </body>

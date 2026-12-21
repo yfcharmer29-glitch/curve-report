@@ -63,6 +63,8 @@ margin:18px 0;color:var(--vi);font-size:15px;line-height:1.5;font-variant-numeri
 .v-tbl-wrap{overflow-x:auto;margin:16px 0;-webkit-overflow-scrolling:touch}.v-md-tbl{width:100%;border-collapse:collapse;font-size:14px}.v-md-tbl th,.v-md-tbl td{padding:8px 10px;border-bottom:1px solid var(--vl,rgba(128,128,128,.3));text-align:left;vertical-align:top}.v-md-tbl th{font-weight:600;opacity:.8}
 .v-md-list{margin:12px 0;padding-left:1.3em}.v-md-list li+li{margin-top:5px}
 .v-fold{margin:20px 0;border:1px solid rgba(128,128,128,.35);border-radius:10px;padding:10px 14px}.v-fold summary{cursor:pointer;font-weight:600;font-size:15px}.v-fold-body{margin-top:12px}
+/* 매크로 16칸을 작게 (12/21): 이름 한 줄, 값과 한 달 변화 한 줄, 흐름 선은 얇게 */
+.v-mb{gap:6px}.v-mb .v-mb-card{padding:8px 10px}.v-mb-card summary strong{font-size:12.5px;font-weight:600;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v-mb-card summary svg{width:72%;max-width:120px;margin:1px 0}.v-mb .v-sb{flex-wrap:wrap;justify-content:flex-start;gap:0 6px;margin-top:0}.v-mb .v-sb b{font-size:15px;white-space:nowrap}.v-mb .v-sb span{font-size:11.5px;white-space:nowrap}
 
 
 :root {
@@ -199,6 +201,7 @@ h4 {
 }
 p { margin: 0 0 15px; color: var(--text); line-height: 1.82; }
 b, strong { font-weight: 600; color: var(--text); }
+.v-lad .v-now b, .v-lad .v-now strong { color: inherit; } /* 12/21: 가격 사다리 '지금' 줄의 값이 배경에 묻히던 것 */
 a { color: var(--accent); text-underline-offset: 2px; }
 ul.v-md-list, ol.v-md-list {
   margin: 0 0 16px;
@@ -410,17 +413,278 @@ code {
 }
 .v3-toc a:hover { border-color: var(--accent); color: var(--accent); }
 
+/* 옛(v2) 앱 style.css에서 뽑은 리포트용 스타일. 직접 고치지 말고 extract_v2_css.py로 다시 만든다 */
+:root{--bg: #F9F9F7; --surface: #FFFFFF; --surface-hover: #FAF9F5; --border: #E6E5E0; --border-row: #EFECE6; --badge-bg: #F2F1EC; --badge-border: #E2E0D8; --badge-text: #3F3F3C; --text: #191918; --muted: #6B6B66; --caption: #9B9A94; --accent: #1E3A5F; --up: #1D6F42; --down: #B43B3B; --burgundy: #991B1B; --warn-dot: #9A6B2F; --track: #E5E5E0; --dot-off: #E2E0D8; --topbar-bg: rgba(255, 255, 255, 0.94); --active-row: #F0F3F7; --accent-text: #FFFFFF; --radius: 8px;}
+[data-theme="dark"]{--bg: #111214; --surface: #17181B; --surface-hover: #1D1E22; --border: #26272B; --border-row: #222328; --badge-bg: #202126; --badge-border: #2E3036; --badge-text: #C8C7C0; --text: #ECEBE6; --muted: #9A9993; --caption: #6E6D68; --accent: #6C92BF; --up: #3A9D68; --down: #D15A5A; --burgundy: #B84040; --warn-dot: #C28F47; --track: #2B2C32; --dot-off: #2E3036; --topbar-bg: rgba(17, 18, 20, 0.92); --active-row: #1D232B; --accent-text: #111214;}
+.tnum, table, td, th{font-variant-numeric: tabular-nums;}
+.muted{color: var(--muted);}
+.small{font-size: 12.5px; color: var(--muted);}
+.up{color: var(--up);}
+.down{color: var(--down);}
+.sdot{display: inline-block; width: 6px; height: 6px; border-radius: 50%; vertical-align: middle; margin-right: 6px; flex: none;}
+.sdot-up{background: var(--up);}
+.sdot-down{background: var(--down);}
+.sdot-warn{background: var(--warn-dot);}
+.sdot-hollow{background: transparent; border: 1.5px solid var(--caption);}
+.paper{width: 100%; max-width: 100%; min-width: 0; overflow-x: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 44px 52px 48px;}
+.paper-head{padding-bottom: 24px;}
+.paper-kicker{font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; color: var(--accent); text-transform: uppercase; margin-bottom: 12px;}
+.paper-title{margin: 0 0 18px; font-size: 25px; line-height: 1.38; font-weight: 700; letter-spacing: -0.025em; color: var(--text); word-break: keep-all;}
+.paper-lead p{margin: 0 0 12px; font-size: 15.5px; line-height: 1.82; color: var(--text); word-break: keep-all;}
+.paper-lead p:last-child{margin-bottom: 0;}
+.delta-box{margin-top: 20px; padding: 14px 18px; background: var(--bg); border: 1px solid var(--border); border-left: 2px solid var(--accent); border-radius: var(--radius);}
+.delta-title{font-size: 12px; font-weight: 700; color: var(--accent); letter-spacing: 0.01em; margin-bottom: 8px;}
+.delta-box ul{margin: 0; padding-left: 18px;}
+.delta-box li{font-size: 13.5px; line-height: 1.65; color: var(--text); margin: 4px 0; word-break: keep-all;}
+.ch-kicker{font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 4px; font-variant-numeric: tabular-nums;}
+.fig{width: 100%; max-width: 100%; min-width: 0; margin: 24px 0; padding: 18px 20px 14px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);}
+.fig figcaption{margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--border-row); font-size: 12px; color: var(--caption); line-height: 1.5;}
+.fig-sub{width: 100%; max-width: 100%; min-width: 0; margin-top: 16px;}
+.fig-sub:first-of-type{margin-top: 10px;}
+.fig-sub-head{display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; font-size: 13.5px;}
+.fig-stock{margin-top: 16px; padding: 14px 16px 12px;}
+.fig .posbar, .fig .minichart{background: var(--surface);}
+.ma-board{margin-top: 28px; padding-top: 26px; border-top: 1px solid var(--border); width: 100%; max-width: 100%; min-width: 0;}
+.ma-board-head{display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 10px 14px; margin-bottom: 16px;}
+.ma-board-head h2{margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em;}
+.ma-board-head h2 small{font-size: 12.5px; font-weight: 400; color: var(--caption);}
+.ma-board-ctrl{display: flex; align-items: center; flex-wrap: wrap; gap: 6px;}
+.ma-filters{display: inline-flex; flex-wrap: wrap; gap: 4px;}
+.ma-fbtn{background: var(--badge-bg); color: var(--badge-text); border: 1px solid var(--badge-border); border-radius: 5px; padding: 3px 9px; font: inherit; font-size: 12px; font-weight: 500; cursor: pointer;}
+.ma-fbtn:hover{border-color: var(--accent); color: var(--text);}
+.ma-fbtn.active{background: var(--accent); color: var(--accent-text); border-color: var(--accent);}
+.ma-board-body.is-collapsed{display: none;}
+.ma-top3{display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: 0 0 16px; padding: 10px 14px; background: var(--bg); border: 1px solid var(--border); border-left: 2px solid var(--accent); border-radius: var(--radius); width: 100%; max-width: 100%; min-width: 0;}
+.ma-top3-label{font-size: 11.5px; font-weight: 700; color: var(--accent); letter-spacing: 0.01em; white-space: nowrap; flex: none;}
+.ma-top3-items{display: flex; flex-wrap: wrap; gap: 6px 8px; flex: 1 1 auto; min-width: 0;}
+.ma-top3-item{display: inline-flex; align-items: center; gap: 5px; max-width: 100%; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; font: inherit; font-size: 12.5px; cursor: pointer; transition: border-color .12s, background .12s;}
+.ma-top3-item:hover{border-color: var(--accent); background: var(--surface-hover);}
+.ma-top3-item .sdot{margin-right: 0;}
+.ma-top3-rk{font-size: 10.5px; font-weight: 700; color: var(--muted); background: var(--badge-bg); border: 1px solid var(--badge-border); border-radius: 4px; padding: 0 4px; line-height: 1.45;}
+.ma-top3-name{font-weight: 600; color: var(--text);}
+.ma-top3-val{color: var(--muted); font-size: 12px;}
+.ma-top3-chg{font-weight: 700; font-size: 12px;}
+.ma-group{margin-bottom: 20px; width: 100%; max-width: 100%; min-width: 0;}
+.ma-group:last-child{margin-bottom: 0;}
+.ma-group-title{font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 8px; letter-spacing: 0.01em;}
+.ma-grid{display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 100%;}
+.mstrip-grid{display: grid; gap: 10px; width: 100%; max-width: 100%;}
+.mstrip-2{grid-template-columns: repeat(2, minmax(0, 1fr));}
+.mstrip-3{grid-template-columns: repeat(3, minmax(0, 1fr));}
+.mstrip-4{grid-template-columns: repeat(4, minmax(0, 1fr));}
+.ma-card{min-width: 0; max-width: 100%; overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 11px 9px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; transition: border-color .12s, background .12s;}
+.ma-card:hover{background: var(--surface-hover); border-color: #C7C6BE;}
+.ma-card.is-active{border: 1.5px solid var(--accent); background: var(--surface);}
+.ma-card-top{display: flex; justify-content: space-between; align-items: center; gap: 6px; min-width: 0;}
+.ma-name{font-size: 12px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+.ma-card-top .sdot{margin-right: 0;}
+.ma-spark-wrap{position: relative; width: 100%; height: 34px; color: var(--accent);}
+.ma-spark{display: block; width: 100%; height: 100%;}
+.ma-tip{display: none; position: absolute; top: 0; right: 0; font-size: 10px; font-weight: 600; padding: 1px 5px; border-radius: 4px; background: var(--text); color: var(--bg); pointer-events: none; white-space: nowrap;}
+.ma-tip.show{display: block;}
+.ma-nums{display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin-top: 2px;}
+.ma-nums b{font-size: 14.5px; font-weight: 700; color: var(--text);}
+.ma-nums span{font-size: 11.5px; font-weight: 600;}
+.ma-card-foot{display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 2px; padding-top: 4px; border-top: 1px solid var(--border-row);}
+.ma-kw{font-size: 11px; color: var(--caption); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;}
+.ma-more{font-size: 10.5px; color: var(--accent); font-weight: 600; white-space: nowrap; flex: none;}
+.ma-detail-slot:not(:empty){margin-top: 10px;}
+.ma-panel{width: 100%; max-width: 100%; min-width: 0; background: var(--bg); border: 1px solid var(--accent); border-radius: var(--radius); padding: 18px 20px;}
+.ma-panel-head{display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border);}
+.ma-panel-head b{font-size: 15.5px; color: var(--text);}
+.ma-sec{margin-bottom: 14px;}
+.ma-sec:last-child{margin-bottom: 0;}
+.ma-sec-label{font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 5px;}
+.ma-sec p{margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text);}
+.ma-diag{display: flex; flex-wrap: wrap; gap: 4px;}
+.ma-paths{display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;}
+.ma-path{min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px;}
+.ma-path-title{font-size: 12.5px; font-weight: 700; margin-bottom: 4px; color: var(--text);}
+.ma-sectors{display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;}
+.ma-sectors > div{min-width: 0;}
+.ma-panel-foot{margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end;}
+.sb-regime{width: 100%; max-width: 100%; min-width: 0;}
+.rb-tags{display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 16px;}
+.rb-badge{display: inline-flex; align-items: baseline; gap: 7px; max-width: 100%; background: var(--badge-bg); color: var(--badge-text); border: 1px solid var(--badge-border); border-radius: 6px; padding: 5px 12px; font-size: 13px;}
+.rb-badge small{font-size: 11px; color: var(--muted); font-weight: 500;}
+.rb-badge b{font-weight: 700; color: var(--text);}
+.rb-badge.rb-tone{border-color: var(--accent);}
+.rb-badge.rb-tone b{color: var(--accent);}
+.rb-lines{margin: 14px 0 18px; padding: 12px 14px; background: var(--bg); border: 1px solid var(--border); border-left: 2px solid var(--accent); border-radius: var(--radius);}
+.rb-lines-title{font-size: 11.5px; font-weight: 700; color: var(--accent); margin-bottom: 6px;}
+.rb-litem{display: flex; align-items: center; flex-wrap: wrap; gap: 5px 7px; padding: 4px 0; font-size: 13px;}
+.rb-litem + .rb-litem{border-top: 1px solid var(--border-row);}
+.rb-grid{display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 18px 0 16px; width: 100%; max-width: 100%;}
+.rb-col{min-width: 0; max-width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px;}
+.rb-caution{border-top: 2px solid var(--burgundy);}
+.rb-wait{border-top: 2px solid var(--accent);}
+.rb-col-title{font-size: 12.5px; font-weight: 700; margin-bottom: 8px; color: var(--text);}
+.rb-caution .rb-col-title{color: var(--burgundy);}
+.rb-wait .rb-col-title{color: var(--accent);}
+.rb-col ul{margin: 0; padding-left: 16px;}
+.rb-col li{font-size: 13.5px; line-height: 1.65; color: var(--text); margin: 4px 0;}
+.sb-heading{margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--border);}
+.sb-heading h2{margin: 0 0 16px; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); line-height: 1.38;}
+.sb-p{margin: 0 0 14px; font-size: 15px; line-height: 1.82; color: var(--text);}
+.sb-p.bridge{color: var(--muted); padding-left: 14px; border-left: 2px solid var(--border); margin: 18px 0 16px;}
+.sb-driver-sub{margin: -8px 0 14px; font-size: 13px; line-height: 1.6; color: var(--muted);}
+.sb-driver-sub.sb-driver-line{letter-spacing: 0.02em;}
+.sb-quote{margin: 18px 0; padding: 16px 20px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); max-width: 100%; min-width: 0;}
+.sb-quote.is-warn{border-left: 2px solid var(--warn-dot);}
+.sb-quote-meta{display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 8px;}
+.sb-quote-src{margin-left: auto;}
+.sb-quote-head{font-size: 15px; font-weight: 700; color: var(--text); line-height: 1.48; margin-bottom: 8px;}
+.sb-quote-list{margin: 0; padding-left: 18px;}
+.sb-quote-list li{font-size: 13.5px; line-height: 1.65; color: var(--muted); margin: 3px 0;}
+.sb-fig-title{font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 10px;}
+.ichart-head{display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 10px;}
+.ichart-head.compact{margin-bottom: 6px;}
+.ichart-id{display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; min-width: 0;}
+.ichart-meta{display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12.5px; min-width: 0;}
+.ichart-px{font-weight: 700; color: var(--text);}
+.ichart-mount{position: relative; width: 100%; max-width: 100%; min-width: 0; overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: 6px;}
+.ichart-mount canvas{max-width: 100% !important;}
+.ichart-ov{position: absolute; left: 0; top: 0; pointer-events: none; z-index: 5;}
+.ichart-tip{display: none; position: absolute; z-index: 12; pointer-events: none; max-width: min(300px, calc(100% - 16px)); padding: 9px 12px; border-radius: 8px; background: var(--surface); color: var(--text); border: 1px solid var(--border); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14); font-size: 12px; line-height: 1.5; word-break: keep-all;}
+.ichart-tip.show{display: block;}
+.ichart-tip-hd{display: flex; align-items: center; gap: 6px; margin-bottom: 4px;}
+.ichart-tip-hd i{width: 8px; height: 8px; border-radius: 50%; flex: none;}
+.ichart-tip-hd b{font-size: 12px; font-weight: 700;}
+.ichart-tip-desc{white-space: pre-wrap; color: var(--text);}
+.ichart-tip-rule{margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--border-row); font-size: 11px; color: var(--muted);}
+.role-badge.rb-long{background: #1E3A5F; color: #FFFFFF; border: 1px solid #1E3A5F;}
+.role-badge.rb-short{background: rgba(153, 27, 27, 0.06); color: #991B1B; border: 1px solid #991B1B;}
+.role-badge.rb-thermo{background: #ECEAE3; color: #57544D; border: 1px solid #D5D1C7;}
+.role-badge.rb-watch{background: var(--badge-bg); color: var(--muted); border: 1px solid var(--badge-border);}
+.role-badge.rb-prune{background: transparent; color: var(--caption); border: 1px dashed var(--border);}
+[data-theme="dark"] .role-badge.rb-long{background: #2D527F; color: #F2F4F7; border-color: #3D699E;}
+[data-theme="dark"] .role-badge.rb-short{background: rgba(209, 90, 90, 0.12); color: #E58080; border-color: #B44A4A;}
+[data-theme="dark"] .role-badge.rb-thermo{background: #2A2926; color: #C5C1B6; border-color: #3D3B36;}
+.cgrid{display: grid; gap: 18px; width: 100%; max-width: 100%; min-width: 0; grid-template-columns: minmax(0, 1fr);}
+.cgrid-2, .cgrid-3{grid-template-columns: minmax(0, 1fr);}
+.cgrid-cell{min-width: 0; max-width: 100%; overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 14px 10px; display: flex; flex-direction: column;}
+.cgrid-cell .ichart-mount{border: 1px solid var(--border); border-radius: 6px;}
+.cgrid-foot{display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-row);}
+.sb-cgrid-stack{width: 100%; max-width: 100%; min-width: 0;}
+.sb-cgrid-stack .sb-chart-fig{margin: 16px 0;}
+.sb-stack-cap{margin: -6px 0 22px; font-size: 12px; color: var(--caption); line-height: 1.55;}
+.counter-box{margin-top: 20px; padding: 16px 20px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);}
+.counter-box p{margin: 0; font-size: 14.5px; line-height: 1.75; color: var(--muted);}
+.headline-bullets{list-style: none; margin: 12px 0 18px; padding: 12px 16px; background: var(--bg); border: 1px solid var(--border); border-left: 2px solid var(--accent); border-radius: 6px; display: flex; flex-direction: column; gap: 6px; max-width: 100%; min-width: 0;}
+.headline-bullets li{position: relative; padding-left: 14px; font-size: 14px; font-weight: 500; line-height: 1.58; color: var(--text); overflow-wrap: anywhere; word-break: keep-all; min-width: 0;}
+.headline-bullets li::before{content: ""; position: absolute; left: 0; top: 9px; width: 5px; height: 5px; border-radius: 1px; background: var(--accent);}
+.disclaimer{text-align: center; color: var(--caption); font-size: 12px; margin-top: 28px;}
+.chip, .tag{display: inline-flex; align-items: center; max-width: 100%; min-width: 0; font-size: 12px; font-weight: 500; line-height: 1.45; padding: 2px 8px; border-radius: 5px; background: var(--badge-bg); color: var(--badge-text); border: 1px solid var(--badge-border); margin: 2px 4px 2px 0; white-space: normal; overflow-wrap: anywhere; word-break: keep-all;}
+.opinion{background: var(--surface); border: 1px solid var(--border); border-left: 2px solid var(--accent); border-radius: var(--radius); padding: 16px 20px; margin: 14px 0;}
+.opinion.red{border-left: 2px solid var(--burgundy);}
+.opinion-head{display: flex; align-items: center; gap: 8px; margin-bottom: 6px;}
+.opinion-label{font-weight: 700; font-size: 13px; color: var(--accent); letter-spacing: -0.01em;}
+.opinion.red .opinion-label{color: var(--burgundy);}
+.opinion p{margin: 4px 0; font-size: 14.5px; color: var(--text);}
+.opinion .invalid{margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-row); font-size: 13px; color: var(--muted);}
+.tk-link{cursor: pointer; border-bottom: 1px dotted var(--caption); color: var(--text);}
+.tk-link:hover{color: var(--accent); border-color: var(--accent);}
+.tv-wchg.up, .tv-wc.up{color: var(--up);}
+.tv-wchg.down, .tv-wc.down{color: var(--down);}
+.tv-mv-px .up{color: var(--up);}
+.tv-mv-px .down{color: var(--down);}
+.tv-ohlc b.up{color: var(--up);}
+.tv-ohlc b.down{color: var(--down);}
+.btn{background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 12px; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: border-color .12s, background .12s;}
+.btn:hover{border-color: #C7C6BE; background: var(--bg);}
+.btn.primary{background: var(--accent); color: var(--accent-text); border-color: var(--accent);}
+.btn.primary:hover{opacity: 0.9;}
+.btn.danger{color: var(--burgundy);}
+.btn.sm{padding: 4px 10px; font-size: 12.5px;}
+.btn.xs{padding: 2px 8px; font-size: 11.5px; border-radius: 5px;}
+@media (max-width: 768px){.cgrid-2, .cgrid-3, .rb-grid, .ma-paths, .ma-sectors{ grid-template-columns: 1fr; }.ma-grid, .mstrip-3, .mstrip-4{ grid-template-columns: repeat(2, minmax(0, 1fr)); }.sb-quote-src{ margin-left: 0; }}
+@media (max-width: 640px){.paper{ padding: 22px 16px 26px; }.paper-title{ font-size: 19.5px; line-height: 1.4; }.fig{ padding: 12px 12px 10px; }.ma-top3{ padding: 10px 11px; gap: 6px; }.ma-top3-item{ width: 100%; justify-content: flex-start; flex-wrap: wrap; font-size: 12px; }.ma-top3-chg{ margin-left: auto; }.headline-bullets{ padding: 10px 12px; gap: 5px; }.headline-bullets li{ font-size: 13.5px; line-height: 1.55; }}
+.sb-claim{margin: 26px 0 12px; font-size: 17.5px; line-height: 1.6; font-weight: 700; color: var(--text); letter-spacing: -0.2px; word-break: keep-all; padding-left: 12px; border-left: 3px solid var(--accent);}
+.sb-regime .sb-claim{margin-top: 10px;}
+.fig figcaption.claim-cap{font-size: 14px; line-height: 1.65; color: var(--text); font-weight: 500;}
+.rb-row{display: grid; grid-template-columns: 92px 1fr 64px; align-items: center; gap: 10px; font-size: 13px;}
+.rb-track{position: relative; height: 12px; background: var(--badge-bg); border-radius: 3px;}
+.rb-mid{position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--border);}
+.rb-fill{position: absolute; top: 0; bottom: 0; border-radius: 3px; background: var(--caption);}
+.rb-row.beat .rb-fill{background: var(--up);}
+.rb-row.lag .rb-fill{background: var(--down);}
+.rb-row.bench .rb-fill{background: var(--muted);}
+.rb-val{text-align: right;}
+.sb-missed-fig .ms-subtitle{margin: -2px 0 10px; font-size: 12.5px;}
+@media (max-width: 640px){.sb-missed-fig .table-scroll, #foldWeeklyTop15 .table-scroll{ max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }}
+.sb-subhead{font-size: 16.5px; font-weight: 700; margin: 22px 0 10px; color: var(--text);}
+.usage-footer{margin: 14px 0 0; padding-top: 10px; border-top: 1px dashed var(--border); font-size: 11.5px; line-height: 1.55; color: var(--muted);}
+.chip-m-green{border-color: rgba(29, 111, 66, 0.35); background: rgba(29, 111, 66, 0.08); color: #165934;}
+.chip-m-orange{border-color: rgba(194, 107, 31, 0.38); background: rgba(194, 107, 31, 0.09); color: #9A5212;}
+.chip-m-red{border-color: rgba(180, 59, 59, 0.42); background: rgba(180, 59, 59, 0.10); color: #962828;}
+.chip-m-blue{border-color: rgba(41, 98, 255, 0.35); background: rgba(41, 98, 255, 0.08); color: #1D4ED8;}
+.chip-m-gray{border-color: var(--border); background: var(--bg); color: var(--muted);}
+.chip-role{border-color: var(--border); background: var(--surface); color: var(--text);}
+.chip-range{font-size: 0.86em; padding-top: 1px; padding-bottom: 1px;}
+[data-theme="dark"] .chip-m-green{background: rgba(58, 157, 104, 0.16); color: #6ED19B; border-color: rgba(58, 157, 104, 0.38);}
+[data-theme="dark"] .chip-m-orange{background: rgba(217, 130, 43, 0.18); color: #F0B26A; border-color: rgba(217, 130, 43, 0.4);}
+[data-theme="dark"] .chip-m-red{background: rgba(209, 90, 90, 0.18); color: #F28B8B; border-color: rgba(209, 90, 90, 0.42);}
+[data-theme="dark"] .chip-m-blue{background: rgba(77, 130, 255, 0.18); color: #8FB4FF; border-color: rgba(77, 130, 255, 0.4);}
+.lines-today-box{margin: 18px 0 22px; padding: 16px 18px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);}
+.lt-head{display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px;}
+.lt-head h2{margin: 0; font-size: 16.5px; letter-spacing: -0.02em;}
+.lt-empty{margin: 2px 0 0; font-size: 13.5px; color: var(--muted);}
+.lt-list{display: flex; flex-direction: column; gap: 12px;}
+.lt-item{padding: 11px 13px; border: 1px solid var(--border); border-left: 3px solid #8A8A84; border-radius: 7px; background: var(--bg);}
+.lt-item.is-green{border-left-color: #1D6F42;}
+.lt-item.is-orange{border-left-color: #C26B1F;}
+.lt-item.is-red{border-left-color: #B43B3B;}
+.lt-item.is-blue{border-left-color: #2962FF;}
+.lt-item-top{display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px;}
+.lt-item-text{margin: 0; font-size: 14px; line-height: 1.65; color: var(--text);}
+.lt-item-sub{margin-top: 5px; font-size: 12px; color: var(--muted);}
+@media (max-width: 600px){.lines-today-box{ padding: 13px 14px; }.lt-item{ padding: 10px 11px; }}
+
+
+/* ===== V3 → 옛(v2) 리포트 모양 이음새 (12/21) ===== */
+html, body { background: var(--bg); font-size: 14.5px; line-height: 1.72; }
+.v3-wrap { max-width: 760px; margin: 0 auto; padding: 12px 10px 36px; background: transparent; border: 0; border-radius: 0; }
+body.in-embed .v3-wrap { max-width: 100%; margin: 0; padding: 0 0 12px; border: 0; }
+@media (max-width: 640px) { .v3-wrap { margin: 0; padding: 12px 10px 28px; border: 0; } body.in-embed .v3-wrap { padding: 0 0 12px; } }
+.paper-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.paper-top .v3-theme-btn { flex: 0 0 auto; white-space: nowrap; }
+body.in-embed .v3-theme-btn { display: none; }
+.paper .paper-kicker { margin-bottom: 12px; }
+.paper .paper-title { border: 0; padding: 0; }
+.paper > p, .paper .lt-item p { font-size: 15.5px; line-height: 1.82; margin: 0 0 12px; }
+.paper h2 { border-top: 0; padding-top: 0; margin: 0 0 16px; font-size: 20px; line-height: 1.38; letter-spacing: -.02em; }
+.paper .paper-head + .sb-heading, .paper .paper-head + .ma-board + .sb-heading { margin-top: 24px; }
+.paper h3 { font-size: 16px; font-weight: 700; color: var(--text); margin: 24px 0 8px; }
+.paper code { font-family: inherit; font-size: 1em; background: none; color: inherit; padding: 0; border-radius: 0; font-weight: 600; }
+.paper blockquote.v-quote { margin: 20px 0; padding: 14px 18px; background: var(--bg); border: 1px solid var(--border); border-left: 2px solid var(--accent); border-radius: 8px; font-size: 14.5px; line-height: 1.72; }
+.paper ul.v-md-list li, .paper ol.v-md-list li { font-size: 15px; line-height: 1.78; margin-bottom: 6px; }
+.paper figure.fig.v { margin: 24px 0; padding: 12px 12px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); }
+.paper figure.fig.v > figcaption.sb-fig-title { margin: 0 0 10px; padding: 0; border: 0; font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.45; }
+.paper figure.fig.v .v-note { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--border-row); font-size: 12px; color: var(--caption); line-height: 1.5; }
+.paper figure.fig .v-card { background: var(--surface); }
+.paper .v-vs { font-size: 18px; line-height: 1.35; }
+.paper .v-tbl-wrap { border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.paper details.v-fold { margin: 28px 0 0; padding: 0; border: 0; border-top: 1px solid var(--border); border-radius: 0; }
+.paper details.v-fold > summary { padding: 14px 0 6px; font-size: 13.5px; font-weight: 600; color: var(--muted); list-style: none; cursor: pointer; }
+.paper details.v-fold > summary::-webkit-details-marker { display: none; }
+.paper details.v-fold > summary::before { content: '▶'; font-size: 10px; margin-right: 6px; color: var(--caption); }
+.paper details.v-fold[open] > summary::before { content: '▼'; }
+.lt-item { margin: 14px 0; padding: 12px 13px 4px; }
+.lt-item .lt-item-top .tk-link { font-size: 15px; font-weight: 700; margin-right: 2px; }
+.lt-item .lt-name { font-size: 12.5px; color: var(--muted); margin-right: 4px; }
+.lt-item .fig { background: var(--surface) !important; }
+.paper .ma-board { margin: 6px 0 8px; }
+.ma-nums { flex-wrap: wrap; row-gap: 0; }
+.ma-nums b, .ma-nums span { white-space: nowrap; }
+.paper > p.usage-footer { margin: 26px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--muted); }
+
 
 </style>
 </head>
 <body>
-<div class="v3-wrap">
-  <div class="v3-topbar">
-    <span class="v3-kicker">QUARTERLY SPECIALIST · 2027-Q1 · 소프트웨어와 보안</span>
-    <button type="button" class="v3-theme-btn" id="v3ThemeBtn">다크</button>
-  </div>
-  <nav class="q-nav"><a href="../index.html">← 분기 메인으로</a><div><a href="power_build.html">← 전력과 데이터센터 공사</a><a href="ads_games.html">광고와 게임 →</a></div></nav><article><h1>곡선 리포트 V3 — 2027-Q1 소프트웨어·보안 (<code>software_security</code>)</h1><nav class="v3-toc" aria-label="바로가기"><span class="v3-toc-lbl">바로가기</span><a href="#sec-1">1장. 시장 스냅샷: 고금리와 AI 공포의 양극화</a><a href="#sec-2">2장. 레오폴드 서한 '소프트웨어 숏' 정면 답변</a><a href="#sec-3">3장. 겉숫자 벗기기 ① PANW: 인수 착시와 2027년 2~4월</a><a href="#sec-4">4장. 겉숫자 벗기기 ② PLTR: 148% 매출과 11% 신규 계약</a><a href="#sec-5">5장. 겉숫자 벗기기 ③ CRWD와 ZS 인수: Flex 소비율과 439억 달러 베팅</a><a href="#sec-6">6장. 비교군 지도: 버티는 인프라 vs 밀리는 좌석형 앱</a><a href="#sec-7">7장. 종목별 주가를 정할 숫자 하나와 2~3월 실적 차례</a><a href="#sec-8">8장. PANW–CRWD 동조화(~0.85)와 동반 붕괴 경로</a><a href="#sec-9">9장. 4개 시나리오별 수혜·피해</a><a href="#sec-10">10장. 우리 6종목 전체 연결</a><a href="#sec-11">11장. 네 물음 끝 문장과 출처</a></nav><ul class="v-md-list"><li><b>기준일</b>: 2026-12-18(미국 12/17 종가) | <b>담당</b>: PANW·CRWD·PLTR (비교: FTNT·OKTA·NET·SNOW·DDOG·NOW·CRM·WDAY·ACN·IGV / 별도: ZS)</li><li><b>전제</b>: 기준금리 4.00~4.25%(2027 점도표 4.6%), 10년물 4.90%(실질 2.81%), BBB/BB/HY OAS 129/239/389bp, 11월 CPI +3.7%, S&amp;P 500 7,196.84, 1/5 앤트로픽 최대 1.74억 주 락업 해제(12/15~2/2 단계적 약 10억 주).</li><li><b>모델 제작사 공개</b>: 본 글은 <b>구글(Gemini)</b>이 작성했다. 구글(Google Cloud·Mandiant·Wiz·Gemini), 앤트로픽(Claude Code), 오픈AI 등 AI 연구소가 보안·소프트웨어 경쟁자·협력사로 나올 때 동일한 잣대를 적용한다.</li></ul><h2 id="sec-1">1장. 시장 스냅샷: 고금리와 AI 공포의 양극화</h2><p>2026년 12월 소프트웨어는 금리 부담과 AI 대체 공포로 극명히 갈렸다. IGV는 12/14 $96.00(YTD -9.17%)로 밀렸고, UBS는 최근 2개월 기술주 조정이 2008년 이후 최대라고 평가했다. CRM(12/3 -10.5%)·WDAY·ADBE는 좌석 요금제 압박에 흔들린 반면, 보안 대형주(12/3 연방 양자내성암호 전환 촉구)와 PLTR은 고멀티플을 유지 중이다. 1/5 앤트로픽 최대 1.74억 주 락업 해제(12/15~2/2 단계적 약 10억 주)는 비상장 AI와 상장 소프트웨어 간 수급 재배분 변수다.</p><div class="v-tbl-wrap"><table class="v-md-tbl"><thead><tr><th>종목</th><th>12/17 종가</th><th>최근 분기 매출(YoY)</th><th>핵심 지표·가이던스</th><th>다음 실적</th></tr></thead><tbody><tr><td><b>PANW</b></td><td>$465.99</td><td>$3.445B (+39.2%)</td><td>NGS ARR $9.73B(+66%), FY27 $14.52~14.57B</td><td>2월 중하순</td></tr><tr><td><b>CRWD</b></td><td>$241.20</td><td>$1.58B (+28%)</td><td>ARR $6.26B(+27%), Q4 순신규 ARR $452~456M</td><td>3월 2일</td></tr><tr><td><b>PLTR</b></td><td>$194.80</td><td>$2.313B (+96%)</td><td>미국 상업 +148%, Q4 $2.649~2.653B</td><td>2월 초</td></tr><tr><td><b>FTNT</b></td><td>$178.27</td><td>$2.08B (+20%)</td><td>제품 +37%, 청구액 +29%, OPM 38%</td><td>2월 초</td></tr><tr><td><b>NOW</b></td><td>$75.55(12/14)</td><td>$4.11B (+20.5%)</td><td>AI ACV $1.7B, Q4 구독 +22.5~23%</td><td>1월 27일</td></tr></tbody></table></div><figure class="v v-rel_bars"><figcaption>소프트웨어·보안 핵심 5종목 최근 분기 매출 성장률(YoY)</figcaption><div class="v-rows"><div class="v-row v-em"><span>PLTR</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:100.0%"></i></div><b>+96.0%</b></div><div class="v-row "><span>PANW</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:40.8%"></i></div><b>+39.2%</b></div><div class="v-row v-em"><span>CRWD</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:29.2%"></i></div><b>+28.0%</b></div><div class="v-row "><span>NOW</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:21.4%"></i></div><b>+20.5%</b></div><div class="v-row "><span>FTNT</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:20.8%"></i></div><b>+20.0%</b></div></div><p class="v-note">PANW는 CyberArk·Chronosphere 인수 효과 포함(유기적 10%대 중후반).</p></figure><h2 id="sec-2">2장. 레오폴드 서한 '소프트웨어 숏' 정면 답변</h2><p>레오폴드 아센브레너의 Situational Awareness LP 3분기 서한(11/24)은 AI 코딩 자동화가 소프트웨어 무형가치 44조 달러를 잠식한다며 매도 논리를 폈다. 그러나 내부 Claude Code 성공률(91%)을 유료 고객의 완전 대체로 비약한 과장이 있다. 실제 승패는 요금 구조와 교체 비용으로 갈린다.</p><div class="v-tbl-wrap"><table class="v-md-tbl"><thead><tr><th>5문항</th><th><b>PANW</b></th><th><b>CRWD</b></th><th><b>PLTR</b></th><th><b>WDAY</b>(업무앱)</th><th><b>OKTA</b>(보안)</th></tr></thead><tbody><tr><td><b>요금 기준</b></td><td>플랫폼·자산 (<b>번다</b>)</td><td>모듈·Flex 소비 (<b>번다</b>)</td><td>성과·온톨로지 (<b>번다</b>)</td><td>임직원 좌석 (<b>잃는다</b>)</td><td>사용자 좌석 (<b>잃는다</b>)</td></tr><tr><td><b>직접 제작</b></td><td>극히 낮음 (<b>번다</b>)</td><td>커널 텔레메트리 (<b>번다</b>)</td><td>레거시 통합 (<b>번다</b>)</td><td>AI 내부 툴 대체 (<b>잃는다</b>)</td><td>클라우드 내장 인증 (<b>잃는다</b>)</td></tr><tr><td><b>AI 연구소 침투</b></td><td>구글(Wiz·Mandiant) 정면 충돌 (<b>아직 모른다</b>)</td><td>구글·오픈AI 협력·경쟁 병존 (<b>아직 모른다</b>)</td><td>멀티모델 탑재 허브 (<b>번다</b>)</td><td>오픈AI·앤트로픽 UI 잠식 (<b>잃는다</b>)</td><td>구글·MS 번들 협공 (<b>잃는다</b>)</td></tr><tr><td><b>AI 마진</b></td><td>추론 투자(&lt;$3B) 부담 (<b>아직 모른다</b>)</td><td>단일 에이전트·SafeMind (<b>번다</b>)</td><td>조정 OPM 62%·GPM 84.8% (<b>번다</b>)</td><td>단가 인상 저항 (<b>잃는다</b>)</td><td>방어 R&amp;D 증가 (<b>잃는다</b>)</td></tr><tr><td><b>공격자 강화</b></td><td>에이전트 공격 급증 (<b>번다</b>)</td><td>브라우저·신원 위협 증가 (<b>번다</b>)</td><td>국방·보안 AI 확대 (<b>번다</b>)</td><td>수혜 없음 (<b>아직 모른다</b>)</td><td>대형 플랫폼 흡수 (<b>아직 모른다</b>)</td></tr><tr><td><b>판정</b></td><td><b>번다</b></td><td><b>번다</b></td><td><b>번다</b></td><td><b>잃는다</b></td><td><b>잃는다</b></td></tr></tbody></table></div><p>구글·앤트로픽·오픈AI에 동일 잣대를 적용하면, 코드 자동화는 좌석형 앱(WDAY·CRM)과 단일 보안(OKTA)의 협상력을 깎지만 실시간 방어·데이터 통제를 쥔 3종목에는 수요를 키운다. 단, 구글(Wiz) 등 클라우드 번들 침투는 지속 점검 대상이다.</p><figure class="v v-versus"><figcaption>AI 시대 소프트웨어 양극화: 버는 쪽 vs 잃는 쪽</figcaption><div class="v-g2"><div class="v-card "><strong>플랫폼·성과 과금 (PANW·CRWD·PLTR)</strong><div class="v-vs">교체 비용 높음</div><ul><li>AI 공격 확대·온톨로지 통합 수요 증가</li><li>CRWD 5분기 연속 ARR 가속·PLTR OPM 62%</li><li>단, PANW 기저 종료·PLTR RPO 전환 점검</li></ul></div><div class="v-card "><strong>좌석형 앱·단일 보안 (WDAY·CRM·OKTA)</strong><div class="v-vs">AI 코딩·번들 압박</div><ul><li>임직원 좌석 감소로 과금 기반 축소</li><li>AI 내부 제작·클라우드 번들 협공</li><li>IGV 연초 대비 -9.17% 약세</li></ul></div></div><p class="v-p v-why">AI 자동화가 좌석 과금은 깎고 실시간 보안·데이터 통제는 키우는 구조</p><p class="v-note">2026-12-18 기준 5문항 판정 요약.</p></figure><h2 id="sec-3">3장. 겉숫자 벗기기 ① PANW: 인수 착시와 2027년 2~4월</h2><p>FY27 Q1 매출 $3.445B(+39.2%)와 NGS ARR $9.73B(+66%)에는 FY26 Q3(2026년 2~4월, 부분 분기 $388M)부터 편입된 CyberArk·Chronosphere 효과가 크게 섞여 있다. 이를 제외한 유기적 성장률은 10%대 중후반 수준이다. <b>2027년 2~4월(FY27 Q3)</b>부터 인수 기저 효과가 끝나며 외형 성장률이 10%대 후반~20% 초반으로 급락하는 착시 반전이 온다. 여기에 Applied Compute 45억 달러(주식) 추가 인수와 100MW AI 추론 투자(&lt;$3B)까지 겹쳐 선행 PER 74~106배 부담이 커진다.</p><ul class="v-md-list"><li><b>PANW-1</b>: 네트워크·아이덴티티·관측성·AI 모델 보안을 통합한 최대 플랫폼이며 12/3 양자내성암호 전환 촉구 수혜를 받는다.</li><li><b>PANW-2</b>: 2027년 2~4월 기저 종료와 연쇄 인수 통합 비용이 겹치면 피어 중간값 두 배 수준인 멀티플이 가장 먼저 압박받는다.</li></ul><h2 id="sec-4">4장. 겉숫자 벗기기 ② PLTR: 148% 매출과 11% 신규 계약</h2><p>Q3 2026 매출 $2.313B(+96%), 미국 상업 $984M(+148%, 미국 정부 $953M 첫 추월), 조정 OPM 62%, NDR 165%는 압도적이다. 그러나 전체 신규 계약(TCV)은 $2.918B(+6% YoY, Q2 +49%), 미국 상업 TCV는 $1.463B(+11% YoY, Q2 +153%)로 급감속했다. 남은 계약(RDV)은 전체 $13.4B(연환산 매출 대비 <b>1.45년 치</b>), 미국 상업 $6.517B(<b>1.66년 치</b>, QoQ +4%)다. 특히 취소 불가·1년 초과 확정 잔고인 <b>RPO는 $4.88B</b>(Q2 $4.90B 대비 정체, 연환산 매출 대비 <b>0.53년 치</b>)로 RDV의 36%에 불과하다. 단기 파일럿이 장기 확정 RPO로 전환되는지 검증이 필수다.</p><ul class="v-md-list"><li><b>PLTR-1</b>: AI 모델을 기업 온톨로지에 결합해 조정 OPM 62%·FCF 마진 53%로 바꾸는 실행력이 독보적이다.</li><li><b>PLTR-2</b>: 매출(+96%)과 신규 TCV(+6%)·확정 RPO($4.88B 정체) 간 괴리가 지속되면 고밸류에이션이 성장 둔화 공포에 노출된다.</li></ul><figure class="v v-rel_bars"><figcaption>PLTR 겉성장(매출) vs 신규 계약(TCV) 괴리 (Q3 2026 YoY)</figcaption><div class="v-rows"><div class="v-row v-em"><span>미국 상업 매출</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:100.0%"></i></div><b>+148.0%</b></div><div class="v-row "><span>전사 매출</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:64.9%"></i></div><b>+96.0%</b></div><div class="v-row v-em"><span>미국 상업 TCV</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:7.4%"></i></div><b>+11.0%</b></div><div class="v-row v-em"><span>전사 신규 TCV</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:4.1%"></i></div><b>+6.0%</b></div></div><p class="v-note">확정 RPO는 $4.88B(전분기 $4.90B)로 연환산 매출 대비 0.53년 치 수준.</p></figure><h2 id="sec-5">5장. 겉숫자 벗기기 ③ CRWD와 ZS 인수: Flex 소비율과 439억 달러 베팅</h2><p>FY27 Q3 매출 $1.58B(+28%), ARR $6.26B(+27%, 5분기 연속 가속), 순신규 ARR $419.2M(+58%)으로 FY27 순신규 ARR 성장 가이던스를 45%로 높였다. <b>Falcon Flex</b>는 4,000+ 고객사(Q3 순증 1,100+), 20% 이상이 평균 8개월 만에 재증액했다. 다만 약정 크레딧 선반영 구조상 실제 모듈 소비율(drawdown)과 미사용 잔액 조건이 향후 갱신율의 진짜 시험대다.</p><p><b>Zscaler(ZS) 별도 분석</b>: 11/23 발표된 <b>439억 달러 전액 주식교환(ZS 1주당 CRWD 1.135주, FY28 하반기 목표)</b> 인수는 양면성이 뚜렷하다. <b>성사 시</b> 엔드포인트+SASE 데이터 통합(SafeMind 고도화)과 연 $1B 매출·$500M 비용 시너지를 얻지만, 신주 희석(발표일 -8.9%)·반독점 심사·통합 피로가 따른다. <b>무산 시</b> 희석 해소와 단독 고마진(Non-GAAP 구독 총이익률 82%) 복귀가 가능하나 SASE 플랫폼 공백이 재부각된다.</p><ul class="v-md-list"><li><b>CRWD-1</b>: 5분기 연속 ARR 가속과 Flex 평균 8개월 재증액이 플랫폼 통합 수요를 입증한다.</li><li><b>CRWD-2</b>: 439억 달러 ZS 인수 심사·희석 부담과 FY27 P/S 40.9배 고평가가 겹쳐 변동성 위험이 크다.</li></ul><h2 id="sec-6">6장. 비교군 지도: 버티는 인프라 vs 밀리는 좌석형 앱</h2><p><b>FTNT</b>(매출 +20%, 제품 +37%, 청구액 +29%, OPM 38%)는 방화벽 교체와 AI 인프라 보안으로 가장 탄탄한 현금흐름을 낸다. <b>NOW</b>(매출 +20.5%, AI ACV $1.7B)는 바이브 코딩 공포로 2027E PER 15.7배(RSI 22)까지 과매도됐다. <b>NET</b>은 고성장이나 최상위 밸류에이션 부담이 크고, 소비형 <b>SNOW·DDOG</b>는 좌석 충격은 피했으나 PANW(Chronosphere)와 경쟁이 격화됐다. 반면 <b>CRM·WDAY</b>(좌석 축소), <b>OKTA</b>(단일 인증 협공), <b>ACN</b>(AI 코딩에 따른 시간당 컨설팅 압박)은 구조적 역풍 구간이다.</p><h2 id="sec-7">7장. 종목별 주가를 정할 숫자 하나와 2~3월 실적 차례</h2><p>실적 릴레이는 <b>NOW(1/27) → FTNT·PLTR(2월 초) → PANW(2월 중하순) → CRWD(3/2)</b> 순이다. NOW가 SaaS 투심을 1차 판정한 뒤, FTNT(보안 예산)와 PLTR(RPO 전환), PANW(기저 종료 후 유기적 성장), CRWD(순신규 ARR·ZS 심사)가 차례로 분기 방향을 결정한다.</p><div class="v-tbl-wrap"><table class="v-md-tbl"><thead><tr><th>종목</th><th>발표 차례</th><th>주가를 정할 숫자 하나</th><th>통과 기준선</th></tr></thead><tbody><tr><td><b>NOW</b></td><td>1번 (1/27)</td><td>Q4 cRPO·AI ACV</td><td>cRPO +18.5% 상회, AI ACV $1.7B 초과</td></tr><tr><td><b>FTNT</b></td><td>2번 (2월 초)</td><td>서비스 청구액 성장률</td><td>+25% 이상 유지</td></tr><tr><td><b>PLTR</b></td><td>2번 (2월 초)</td><td><b>미국 상업 TCV·확정 RPO</b></td><td>TCV 재가속 + RPO $5.3B 돌파</td></tr><tr><td><b>PANW</b></td><td>3번 (2월 중하순)</td><td><b>인수 제외 유기적 성장률</b></td><td>유기적 +15% 방어 + 마진 유지</td></tr><tr><td><b>CRWD</b></td><td>4번 (3/2)</td><td><b>Q4 순신규 ARR·FY28 가이던스</b></td><td>순신규 ARR $456M 상회 + FY28 ≥20%</td></tr></tbody></table></div><h2 id="sec-8">8장. PANW–CRWD 동조화(~0.85)와 동반 붕괴 경로</h2><p>PANW와 CRWD는 상관계수 약 0.85의 사실상 한 덩어리 위험이다. 같은 CISO 예산 풀, 같은 플랫폼 통합 서사, 같은 초고밸류(PANW EV/Sales 30배, CRWD P/S 40.9배)를 공유한다. <b>둘이 같이 무너지는 길 하나</b>는 10년물 5% 돌파·신용 스프레드 확대 속에서 CFO들이 보안 전환 예산을 동결하고, PANW의 기저 종료·연쇄 인수 마찰과 CRWD의 ZS 심사 지연·Flex 소비 둔화가 구글(Wiz)·MS의 클라우드 번들 저가 공세와 겹쳐 멀티플이 30~40% 동반 압축되는 경로다.</p><h2 id="sec-9">9장. 4개 시나리오별 수혜·피해</h2><ul class="v-md-list"><li><b>A(45%, 고금리 장기화·국지 신용 마찰)</b>: 선별 순환. 수혜: FTNT·CRWD(ARR 입증)·PLTR(고마진). 피해: CRM·WDAY·OKTA·PANW(기저 종료).</li><li><b>B(30%, 스태그플레이션·신용 확산 — 최악·신규 진입 보류)</b>: IT 예산 삭감+할인율 상승. 상대 방어: FTNT. 피해: PANW·CRWD·PLTR 전면 멀티플 압축.</li><li><b>C(15%, 물가 둔화·연준 동결)</b>: 듀레이션 반등. 수혜: NOW(과매도 반등)·CRWD·PANW·PLTR. 피해: 저성장 가치 소프트웨어 열위.</li><li><b>D(10%, 고용 급랭·신용 경색 피벗)</b>: 인력 감축 직격. 피해: WDAY·CRM·OKTA 급락. 상대 방어: 국방·필수 보안인 PLTR·PANW·CRWD(초기 변동성 후).</li></ul><h2 id="sec-10">10장. 우리 6종목 전체 연결</h2><p><b>PANW·CRWD·PLTR</b>은 필수 보안·AI 운영의 핵심 성장 축이나, PANW·CRWD 동조화(~0.85) 중복 노출을 2~3월 실적에서 우열로 점검해야 하며 PLTR은 RPO 전환이 핵심이다. 나머지 3종목과 연결하면 <b>U(Unity)</b>는 Strategic Grow +90%(4Q +105~107% 가이던스)로 Vector 광고가 가속 중이나 Create 둔화·금리 민감도가 남았고, <b>APP(AppLovin)</b>는 Axon 모델로 3분기 +55.5% 재가속·고마진을 증명했으나 고밸류 변동성을 공유한다. <b>ABNB(Airbnb)</b>는 소비·여행 경기 민감 플랫폼으로 시나리오 B·D에서 소프트웨어 3인방과 동반 압박을 받되, 시나리오 C에서는 소비 회복 수혜를 누린다.</p><h2 id="sec-11">11장. 네 물음 끝 문장과 출처</h2><ol class="v-md-list"><li><b>레오폴드 소프트웨어 숏은 맞는가?</b> — 좌석형 앱(WDAY·CRM)과 단일 보안(OKTA)엔 유효하지만, 공격 확대와 데이터 통제를 쥔 PANW·CRWD·PLTR엔 일괄 적용할 수 없다.</li><li><b>겉숫자 위험이 가장 큰 곳은?</b> — 148% 매출 뒤에 11% 신규 TCV·0.53년 치 확정 RPO가 숨은 PLTR과 2027년 2~4월 인수 기저가 끝나는 PANW다.</li><li><b>PANW·CRWD 동시 보유의 핵심 리스크는?</b> — 상관계수 0.85 한 덩어리 노출에서 예산 동결·M&amp;A 마찰·클라우드 번들 공세가 겹칠 때의 동반 멀티플 압축이다.</li><li><b>2027-Q1 실적 시즌의 분수령은?</b> — 1/27 NOW의 투심 확인 후, 2월 초 PLTR의 RPO 전환과 2~3월 PANW·CRWD의 유기적 성장·ZS 진척이 승부를 가른다.</li></ol><h3>출처</h3><ul class="v-md-list"><li>PANW: <a href="https://www.investing.com/equities/palo-alto-netwrk" target="_blank" rel="noopener noreferrer">Investing.com</a> · <a href="https://mobee.com/en/mobee-academy/blog/saham-palo-alto" target="_blank" rel="noopener noreferrer">Mobee</a> · <a href="https://www.tradingview.com/symbols/NASDAQ-PANW/news/" target="_blank" rel="noopener noreferrer">TradingView</a></li><li>CRWD·ZS: <a href="https://ir.crowdstrike.com/news-releases/news-release-details/crowdstrike-reports-third-quarter-fiscal-year-2027-financial/" target="_blank" rel="noopener noreferrer">CrowdStrike IR</a> · <a href="https://www.zacks.com/stock/news/3038635/crowdstrike-q3-earnings-call-details-439-billion-zscaler-deal" target="_blank" rel="noopener noreferrer">Zacks</a> · <a href="https://www.trefis.com/data/companies/CRWD" target="_blank" rel="noopener noreferrer">Trefis</a></li><li>PLTR: <a href="https://investors.palantir.com/news-details/2026/Palantir-Reports-Q3-2026-U-S--Comm-Revenue-Growth-of-148-YY-and-Revenue-Growth-of-96-YY-Raises-FY-2026-Revenue-Guidance-to-91-YY-Growth-and-U-S--Comm-Revenue-Guidance-to-143-YY-Crushing-Consensus-Expectations/" target="_blank" rel="noopener noreferrer">Palantir IR</a> · <a href="https://www.piranhaprofits.com/blog/palantir-q3-2026-earnings" target="_blank" rel="noopener noreferrer">Piranha Profits</a> · <a href="https://www.stocktitan.net/overview/PLTR/" target="_blank" rel="noopener noreferrer">StockTitan</a></li><li>비교군·서한·U/APP: <a href="https://www.stocktitan.net/news/NOW/service-now-reports-third-quarter-2026-financial-ss7e04gpuon3.html" target="_blank" rel="noopener noreferrer">StockTitan NOW</a> · <a href="https://seekingalpha.com/article/4977593-servicenow-still-bullish-at-15-7-times-2027-earnings-as-the-vibe-coding-fear-has-gone-too-far" target="_blank" rel="noopener noreferrer">Seeking Alpha NOW</a> · <a href="https://unusualwhales.com/stock/NOW/earnings" target="_blank" rel="noopener noreferrer">Unusual Whales NOW</a> · <a href="https://www.fortinet.com/corporate/about-us/newsroom/press-releases/2026/fortinet-reports-third-quarter-2026-financial-results" target="_blank" rel="noopener noreferrer">Fortinet IR</a> · <a href="https://247wallst.com/companies/ftnt/price-prediction/" target="_blank" rel="noopener noreferrer">24/7 Wall St FTNT</a> · <a href="https://www.investing.com/news/stock-market-news/can-us-software-stocks-shake-off-ai-volatility-for-a-steadier-2027-93CH-5087299" target="_blank" rel="noopener noreferrer">Investing.com IGV</a> · <a href="https://www.refine.ink/blog/situational-awareness-lp-q3-2026-letter" target="_blank" rel="noopener noreferrer">Refine SALP</a> · <a href="https://kr.seekingalpha.com/article/4965763-applovin-vs-unity-room-for-two-but-i-prefer-unity" target="_blank" rel="noopener noreferrer">Seeking Alpha U/APP</a></li></ul></article><nav class="q-nav q-nav-bottom"><a href="../index.html">← 분기 메인으로</a><div><a href="power_build.html">← 전력과 데이터센터 공사</a><a href="ads_games.html">광고와 게임 →</a></div></nav><p class="v-footer-meta">매매 권유가 아니에요</p>
-</div>
+<main class="v3-wrap">
+  <article class="paper"><header class="paper-head"><div class="paper-top"><div class="paper-kicker tnum">CURVE REPORT · 2027-Q1 · V3 분기 · 소프트웨어와 보안</div><button type="button" class="v3-theme-btn btn xs" id="v3ThemeBtn">다크</button></div><h1 class="paper-title">곡선 리포트 V3 — 2027-Q1 소프트웨어·보안 (<code>software_security</code>)</h1></header><nav class="q-nav"><a href="../index.html">← 분기 메인으로</a><div><a href="power_build.html">← 전력과 데이터센터 공사</a><a href="ads_games.html">광고와 게임 →</a></div></nav><ul class="v-md-list"><li><b>기준일</b>: 2026-12-18(미국 12/17 종가) | <b>담당</b>: PANW·CRWD·PLTR (비교: FTNT·OKTA·NET·SNOW·DDOG·NOW·CRM·WDAY·ACN·IGV / 별도: ZS)</li><li><b>전제</b>: 기준금리 4.00~4.25%(2027 점도표 4.6%), 10년물 4.90%(실질 2.81%), BBB/BB/HY OAS 129/239/389bp, 11월 CPI +3.7%, S&amp;P 500 7,196.84, 1/5 앤트로픽 최대 1.74억 주 락업 해제(12/15~2/2 단계적 약 10억 주).</li><li><b>모델 제작사 공개</b>: 본 글은 <b>구글(Gemini)</b>이 작성했다. 구글(Google Cloud·Mandiant·Wiz·Gemini), 앤트로픽(Claude Code), 오픈AI 등 AI 연구소가 보안·소프트웨어 경쟁자·협력사로 나올 때 동일한 잣대를 적용한다.</li></ul><div class="sb-heading"><div class="ch-kicker">01</div><h2>1장. 시장 스냅샷: 고금리와 AI 공포의 양극화</h2></div><p>2026년 12월 소프트웨어는 금리 부담과 AI 대체 공포로 극명히 갈렸다. IGV는 12/14 $96.00(YTD -9.17%)로 밀렸고, UBS는 최근 2개월 기술주 조정이 2008년 이후 최대라고 평가했다. CRM(12/3 -10.5%)·WDAY·ADBE는 좌석 요금제 압박에 흔들린 반면, 보안 대형주(12/3 연방 양자내성암호 전환 촉구)와 PLTR은 고멀티플을 유지 중이다. 1/5 앤트로픽 최대 1.74억 주 락업 해제(12/15~2/2 단계적 약 10억 주)는 비상장 AI와 상장 소프트웨어 간 수급 재배분 변수다.</p><div class="v-tbl-wrap"><table class="v-md-tbl"><thead><tr><th>종목</th><th>12/17 종가</th><th>최근 분기 매출(YoY)</th><th>핵심 지표·가이던스</th><th>다음 실적</th></tr></thead><tbody><tr><td><b>PANW</b></td><td>$465.99</td><td>$3.445B (+39.2%)</td><td>NGS ARR $9.73B(+66%), FY27 $14.52~14.57B</td><td>2월 중하순</td></tr><tr><td><b>CRWD</b></td><td>$241.20</td><td>$1.58B (+28%)</td><td>ARR $6.26B(+27%), Q4 순신규 ARR $452~456M</td><td>3월 2일</td></tr><tr><td><b>PLTR</b></td><td>$194.80</td><td>$2.313B (+96%)</td><td>미국 상업 +148%, Q4 $2.649~2.653B</td><td>2월 초</td></tr><tr><td><b>FTNT</b></td><td>$178.27</td><td>$2.08B (+20%)</td><td>제품 +37%, 청구액 +29%, OPM 38%</td><td>2월 초</td></tr><tr><td><b>NOW</b></td><td>$75.55(12/14)</td><td>$4.11B (+20.5%)</td><td>AI ACV $1.7B, Q4 구독 +22.5~23%</td><td>1월 27일</td></tr></tbody></table></div><figure class="fig v v-rel_bars"><figcaption class="sb-fig-title">소프트웨어·보안 핵심 5종목 최근 분기 매출 성장률(YoY)</figcaption><div class="v-rows"><div class="v-row v-em"><span>PLTR</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:100.0%"></i></div><b>+96.0%</b></div><div class="v-row "><span>PANW</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:40.8%"></i></div><b>+39.2%</b></div><div class="v-row v-em"><span>CRWD</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:29.2%"></i></div><b>+28.0%</b></div><div class="v-row "><span>NOW</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:21.4%"></i></div><b>+20.5%</b></div><div class="v-row "><span>FTNT</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:20.8%"></i></div><b>+20.0%</b></div></div><p class="v-note">PANW는 CyberArk·Chronosphere 인수 효과 포함(유기적 10%대 중후반).</p></figure><div class="sb-heading"><div class="ch-kicker">02</div><h2>2장. 레오폴드 서한 '소프트웨어 숏' 정면 답변</h2></div><p>레오폴드 아센브레너의 Situational Awareness LP 3분기 서한(11/24)은 AI 코딩 자동화가 소프트웨어 무형가치 44조 달러를 잠식한다며 매도 논리를 폈다. 그러나 내부 Claude Code 성공률(91%)을 유료 고객의 완전 대체로 비약한 과장이 있다. 실제 승패는 요금 구조와 교체 비용으로 갈린다.</p><div class="v-tbl-wrap"><table class="v-md-tbl"><thead><tr><th>5문항</th><th><b>PANW</b></th><th><b>CRWD</b></th><th><b>PLTR</b></th><th><b>WDAY</b>(업무앱)</th><th><b>OKTA</b>(보안)</th></tr></thead><tbody><tr><td><b>요금 기준</b></td><td>플랫폼·자산 (<b>번다</b>)</td><td>모듈·Flex 소비 (<b>번다</b>)</td><td>성과·온톨로지 (<b>번다</b>)</td><td>임직원 좌석 (<b>잃는다</b>)</td><td>사용자 좌석 (<b>잃는다</b>)</td></tr><tr><td><b>직접 제작</b></td><td>극히 낮음 (<b>번다</b>)</td><td>커널 텔레메트리 (<b>번다</b>)</td><td>레거시 통합 (<b>번다</b>)</td><td>AI 내부 툴 대체 (<b>잃는다</b>)</td><td>클라우드 내장 인증 (<b>잃는다</b>)</td></tr><tr><td><b>AI 연구소 침투</b></td><td>구글(Wiz·Mandiant) 정면 충돌 (<b>아직 모른다</b>)</td><td>구글·오픈AI 협력·경쟁 병존 (<b>아직 모른다</b>)</td><td>멀티모델 탑재 허브 (<b>번다</b>)</td><td>오픈AI·앤트로픽 UI 잠식 (<b>잃는다</b>)</td><td>구글·MS 번들 협공 (<b>잃는다</b>)</td></tr><tr><td><b>AI 마진</b></td><td>추론 투자(&lt;$3B) 부담 (<b>아직 모른다</b>)</td><td>단일 에이전트·SafeMind (<b>번다</b>)</td><td>조정 OPM 62%·GPM 84.8% (<b>번다</b>)</td><td>단가 인상 저항 (<b>잃는다</b>)</td><td>방어 R&amp;D 증가 (<b>잃는다</b>)</td></tr><tr><td><b>공격자 강화</b></td><td>에이전트 공격 급증 (<b>번다</b>)</td><td>브라우저·신원 위협 증가 (<b>번다</b>)</td><td>국방·보안 AI 확대 (<b>번다</b>)</td><td>수혜 없음 (<b>아직 모른다</b>)</td><td>대형 플랫폼 흡수 (<b>아직 모른다</b>)</td></tr><tr><td><b>판정</b></td><td><b>번다</b></td><td><b>번다</b></td><td><b>번다</b></td><td><b>잃는다</b></td><td><b>잃는다</b></td></tr></tbody></table></div><p>구글·앤트로픽·오픈AI에 동일 잣대를 적용하면, 코드 자동화는 좌석형 앱(WDAY·CRM)과 단일 보안(OKTA)의 협상력을 깎지만 실시간 방어·데이터 통제를 쥔 3종목에는 수요를 키운다. 단, 구글(Wiz) 등 클라우드 번들 침투는 지속 점검 대상이다.</p><figure class="fig v v-versus"><figcaption class="sb-fig-title">AI 시대 소프트웨어 양극화: 버는 쪽 vs 잃는 쪽</figcaption><div class="v-g2"><div class="v-card "><strong>플랫폼·성과 과금 (PANW·CRWD·PLTR)</strong><div class="v-vs">교체 비용 높음</div><ul><li>AI 공격 확대·온톨로지 통합 수요 증가</li><li>CRWD 5분기 연속 ARR 가속·PLTR OPM 62%</li><li>단, PANW 기저 종료·PLTR RPO 전환 점검</li></ul></div><div class="v-card "><strong>좌석형 앱·단일 보안 (WDAY·CRM·OKTA)</strong><div class="v-vs">AI 코딩·번들 압박</div><ul><li>임직원 좌석 감소로 과금 기반 축소</li><li>AI 내부 제작·클라우드 번들 협공</li><li>IGV 연초 대비 -9.17% 약세</li></ul></div></div><p class="v-p v-why">AI 자동화가 좌석 과금은 깎고 실시간 보안·데이터 통제는 키우는 구조</p><p class="v-note">2026-12-18 기준 5문항 판정 요약.</p></figure><div class="sb-heading"><div class="ch-kicker">03</div><h2>3장. 겉숫자 벗기기 ① PANW: 인수 착시와 2027년 2~4월</h2></div><p>FY27 Q1 매출 $3.445B(+39.2%)와 NGS ARR $9.73B(+66%)에는 FY26 Q3(2026년 2~4월, 부분 분기 $388M)부터 편입된 CyberArk·Chronosphere 효과가 크게 섞여 있다. 이를 제외한 유기적 성장률은 10%대 중후반 수준이다. <b>2027년 2~4월(FY27 Q3)</b>부터 인수 기저 효과가 끝나며 외형 성장률이 10%대 후반~20% 초반으로 급락하는 착시 반전이 온다. 여기에 Applied Compute 45억 달러(주식) 추가 인수와 100MW AI 추론 투자(&lt;$3B)까지 겹쳐 선행 PER 74~106배 부담이 커진다.</p><ul class="v-md-list"><li><b>PANW-1</b>: 네트워크·아이덴티티·관측성·AI 모델 보안을 통합한 최대 플랫폼이며 12/3 양자내성암호 전환 촉구 수혜를 받는다.</li><li><b>PANW-2</b>: 2027년 2~4월 기저 종료와 연쇄 인수 통합 비용이 겹치면 피어 중간값 두 배 수준인 멀티플이 가장 먼저 압박받는다.</li></ul><div class="sb-heading"><div class="ch-kicker">04</div><h2>4장. 겉숫자 벗기기 ② PLTR: 148% 매출과 11% 신규 계약</h2></div><p>Q3 2026 매출 $2.313B(+96%), 미국 상업 $984M(+148%, 미국 정부 $953M 첫 추월), 조정 OPM 62%, NDR 165%는 압도적이다. 그러나 전체 신규 계약(TCV)은 $2.918B(+6% YoY, Q2 +49%), 미국 상업 TCV는 $1.463B(+11% YoY, Q2 +153%)로 급감속했다. 남은 계약(RDV)은 전체 $13.4B(연환산 매출 대비 <b>1.45년 치</b>), 미국 상업 $6.517B(<b>1.66년 치</b>, QoQ +4%)다. 특히 취소 불가·1년 초과 확정 잔고인 <b>RPO는 $4.88B</b>(Q2 $4.90B 대비 정체, 연환산 매출 대비 <b>0.53년 치</b>)로 RDV의 36%에 불과하다. 단기 파일럿이 장기 확정 RPO로 전환되는지 검증이 필수다.</p><ul class="v-md-list"><li><b>PLTR-1</b>: AI 모델을 기업 온톨로지에 결합해 조정 OPM 62%·FCF 마진 53%로 바꾸는 실행력이 독보적이다.</li><li><b>PLTR-2</b>: 매출(+96%)과 신규 TCV(+6%)·확정 RPO($4.88B 정체) 간 괴리가 지속되면 고밸류에이션이 성장 둔화 공포에 노출된다.</li></ul><figure class="fig v v-rel_bars"><figcaption class="sb-fig-title">PLTR 겉성장(매출) vs 신규 계약(TCV) 괴리 (Q3 2026 YoY)</figcaption><div class="v-rows"><div class="v-row v-em"><span>미국 상업 매출</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:100.0%"></i></div><b>+148.0%</b></div><div class="v-row "><span>전사 매출</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:64.9%"></i></div><b>+96.0%</b></div><div class="v-row v-em"><span>미국 상업 TCV</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:7.4%"></i></div><b>+11.0%</b></div><div class="v-row v-em"><span>전사 신규 TCV</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:4.1%"></i></div><b>+6.0%</b></div></div><p class="v-note">확정 RPO는 $4.88B(전분기 $4.90B)로 연환산 매출 대비 0.53년 치 수준.</p></figure><div class="sb-heading"><div class="ch-kicker">05</div><h2>5장. 겉숫자 벗기기 ③ CRWD와 ZS 인수: Flex 소비율과 439억 달러 베팅</h2></div><p>FY27 Q3 매출 $1.58B(+28%), ARR $6.26B(+27%, 5분기 연속 가속), 순신규 ARR $419.2M(+58%)으로 FY27 순신규 ARR 성장 가이던스를 45%로 높였다. <b>Falcon Flex</b>는 4,000+ 고객사(Q3 순증 1,100+), 20% 이상이 평균 8개월 만에 재증액했다. 다만 약정 크레딧 선반영 구조상 실제 모듈 소비율(drawdown)과 미사용 잔액 조건이 향후 갱신율의 진짜 시험대다.</p><p><b>Zscaler(ZS) 별도 분석</b>: 11/23 발표된 <b>439억 달러 전액 주식교환(ZS 1주당 CRWD 1.135주, FY28 하반기 목표)</b> 인수는 양면성이 뚜렷하다. <b>성사 시</b> 엔드포인트+SASE 데이터 통합(SafeMind 고도화)과 연 $1B 매출·$500M 비용 시너지를 얻지만, 신주 희석(발표일 -8.9%)·반독점 심사·통합 피로가 따른다. <b>무산 시</b> 희석 해소와 단독 고마진(Non-GAAP 구독 총이익률 82%) 복귀가 가능하나 SASE 플랫폼 공백이 재부각된다.</p><ul class="v-md-list"><li><b>CRWD-1</b>: 5분기 연속 ARR 가속과 Flex 평균 8개월 재증액이 플랫폼 통합 수요를 입증한다.</li><li><b>CRWD-2</b>: 439억 달러 ZS 인수 심사·희석 부담과 FY27 P/S 40.9배 고평가가 겹쳐 변동성 위험이 크다.</li></ul><div class="sb-heading"><div class="ch-kicker">06</div><h2>6장. 비교군 지도: 버티는 인프라 vs 밀리는 좌석형 앱</h2></div><p><b>FTNT</b>(매출 +20%, 제품 +37%, 청구액 +29%, OPM 38%)는 방화벽 교체와 AI 인프라 보안으로 가장 탄탄한 현금흐름을 낸다. <b>NOW</b>(매출 +20.5%, AI ACV $1.7B)는 바이브 코딩 공포로 2027E PER 15.7배(RSI 22)까지 과매도됐다. <b>NET</b>은 고성장이나 최상위 밸류에이션 부담이 크고, 소비형 <b>SNOW·DDOG</b>는 좌석 충격은 피했으나 PANW(Chronosphere)와 경쟁이 격화됐다. 반면 <b>CRM·WDAY</b>(좌석 축소), <b>OKTA</b>(단일 인증 협공), <b>ACN</b>(AI 코딩에 따른 시간당 컨설팅 압박)은 구조적 역풍 구간이다.</p><div class="sb-heading"><div class="ch-kicker">07</div><h2>7장. 종목별 주가를 정할 숫자 하나와 2~3월 실적 차례</h2></div><p>실적 릴레이는 <b>NOW(1/27) → FTNT·PLTR(2월 초) → PANW(2월 중하순) → CRWD(3/2)</b> 순이다. NOW가 SaaS 투심을 1차 판정한 뒤, FTNT(보안 예산)와 PLTR(RPO 전환), PANW(기저 종료 후 유기적 성장), CRWD(순신규 ARR·ZS 심사)가 차례로 분기 방향을 결정한다.</p><div class="v-tbl-wrap"><table class="v-md-tbl"><thead><tr><th>종목</th><th>발표 차례</th><th>주가를 정할 숫자 하나</th><th>통과 기준선</th></tr></thead><tbody><tr><td><b>NOW</b></td><td>1번 (1/27)</td><td>Q4 cRPO·AI ACV</td><td>cRPO +18.5% 상회, AI ACV $1.7B 초과</td></tr><tr><td><b>FTNT</b></td><td>2번 (2월 초)</td><td>서비스 청구액 성장률</td><td>+25% 이상 유지</td></tr><tr><td><b>PLTR</b></td><td>2번 (2월 초)</td><td><b>미국 상업 TCV·확정 RPO</b></td><td>TCV 재가속 + RPO $5.3B 돌파</td></tr><tr><td><b>PANW</b></td><td>3번 (2월 중하순)</td><td><b>인수 제외 유기적 성장률</b></td><td>유기적 +15% 방어 + 마진 유지</td></tr><tr><td><b>CRWD</b></td><td>4번 (3/2)</td><td><b>Q4 순신규 ARR·FY28 가이던스</b></td><td>순신규 ARR $456M 상회 + FY28 ≥20%</td></tr></tbody></table></div><div class="sb-heading"><div class="ch-kicker">08</div><h2>8장. PANW–CRWD 동조화(~0.85)와 동반 붕괴 경로</h2></div><p>PANW와 CRWD는 상관계수 약 0.85의 사실상 한 덩어리 위험이다. 같은 CISO 예산 풀, 같은 플랫폼 통합 서사, 같은 초고밸류(PANW EV/Sales 30배, CRWD P/S 40.9배)를 공유한다. <b>둘이 같이 무너지는 길 하나</b>는 10년물 5% 돌파·신용 스프레드 확대 속에서 CFO들이 보안 전환 예산을 동결하고, PANW의 기저 종료·연쇄 인수 마찰과 CRWD의 ZS 심사 지연·Flex 소비 둔화가 구글(Wiz)·MS의 클라우드 번들 저가 공세와 겹쳐 멀티플이 30~40% 동반 압축되는 경로다.</p><div class="sb-heading"><div class="ch-kicker">09</div><h2>9장. 4개 시나리오별 수혜·피해</h2></div><ul class="v-md-list"><li><b>A(45%, 고금리 장기화·국지 신용 마찰)</b>: 선별 순환. 수혜: FTNT·CRWD(ARR 입증)·PLTR(고마진). 피해: CRM·WDAY·OKTA·PANW(기저 종료).</li><li><b>B(30%, 스태그플레이션·신용 확산 — 최악·신규 진입 보류)</b>: IT 예산 삭감+할인율 상승. 상대 방어: FTNT. 피해: PANW·CRWD·PLTR 전면 멀티플 압축.</li><li><b>C(15%, 물가 둔화·연준 동결)</b>: 듀레이션 반등. 수혜: NOW(과매도 반등)·CRWD·PANW·PLTR. 피해: 저성장 가치 소프트웨어 열위.</li><li><b>D(10%, 고용 급랭·신용 경색 피벗)</b>: 인력 감축 직격. 피해: WDAY·CRM·OKTA 급락. 상대 방어: 국방·필수 보안인 PLTR·PANW·CRWD(초기 변동성 후).</li></ul><div class="sb-heading"><div class="ch-kicker">10</div><h2>10장. 우리 6종목 전체 연결</h2></div><p><b>PANW·CRWD·PLTR</b>은 필수 보안·AI 운영의 핵심 성장 축이나, PANW·CRWD 동조화(~0.85) 중복 노출을 2~3월 실적에서 우열로 점검해야 하며 PLTR은 RPO 전환이 핵심이다. 나머지 3종목과 연결하면 <b>U(Unity)</b>는 Strategic Grow +90%(4Q +105~107% 가이던스)로 Vector 광고가 가속 중이나 Create 둔화·금리 민감도가 남았고, <b>APP(AppLovin)</b>는 Axon 모델로 3분기 +55.5% 재가속·고마진을 증명했으나 고밸류 변동성을 공유한다. <b>ABNB(Airbnb)</b>는 소비·여행 경기 민감 플랫폼으로 시나리오 B·D에서 소프트웨어 3인방과 동반 압박을 받되, 시나리오 C에서는 소비 회복 수혜를 누린다.</p><div class="sb-heading"><div class="ch-kicker">11</div><h2>11장. 네 물음 끝 문장과 출처</h2></div><ol class="v-md-list"><li><b>레오폴드 소프트웨어 숏은 맞는가?</b> — 좌석형 앱(WDAY·CRM)과 단일 보안(OKTA)엔 유효하지만, 공격 확대와 데이터 통제를 쥔 PANW·CRWD·PLTR엔 일괄 적용할 수 없다.</li><li><b>겉숫자 위험이 가장 큰 곳은?</b> — 148% 매출 뒤에 11% 신규 TCV·0.53년 치 확정 RPO가 숨은 PLTR과 2027년 2~4월 인수 기저가 끝나는 PANW다.</li><li><b>PANW·CRWD 동시 보유의 핵심 리스크는?</b> — 상관계수 0.85 한 덩어리 노출에서 예산 동결·M&amp;A 마찰·클라우드 번들 공세가 겹칠 때의 동반 멀티플 압축이다.</li><li><b>2027-Q1 실적 시즌의 분수령은?</b> — 1/27 NOW의 투심 확인 후, 2월 초 PLTR의 RPO 전환과 2~3월 PANW·CRWD의 유기적 성장·ZS 진척이 승부를 가른다.</li></ol><h3>출처</h3><ul class="v-md-list"><li>PANW: <a href="https://www.investing.com/equities/palo-alto-netwrk" target="_blank" rel="noopener noreferrer">Investing.com</a> · <a href="https://mobee.com/en/mobee-academy/blog/saham-palo-alto" target="_blank" rel="noopener noreferrer">Mobee</a> · <a href="https://www.tradingview.com/symbols/NASDAQ-PANW/news/" target="_blank" rel="noopener noreferrer">TradingView</a></li><li>CRWD·ZS: <a href="https://ir.crowdstrike.com/news-releases/news-release-details/crowdstrike-reports-third-quarter-fiscal-year-2027-financial/" target="_blank" rel="noopener noreferrer">CrowdStrike IR</a> · <a href="https://www.zacks.com/stock/news/3038635/crowdstrike-q3-earnings-call-details-439-billion-zscaler-deal" target="_blank" rel="noopener noreferrer">Zacks</a> · <a href="https://www.trefis.com/data/companies/CRWD" target="_blank" rel="noopener noreferrer">Trefis</a></li><li>PLTR: <a href="https://investors.palantir.com/news-details/2026/Palantir-Reports-Q3-2026-U-S--Comm-Revenue-Growth-of-148-YY-and-Revenue-Growth-of-96-YY-Raises-FY-2026-Revenue-Guidance-to-91-YY-Growth-and-U-S--Comm-Revenue-Guidance-to-143-YY-Crushing-Consensus-Expectations/" target="_blank" rel="noopener noreferrer">Palantir IR</a> · <a href="https://www.piranhaprofits.com/blog/palantir-q3-2026-earnings" target="_blank" rel="noopener noreferrer">Piranha Profits</a> · <a href="https://www.stocktitan.net/overview/PLTR/" target="_blank" rel="noopener noreferrer">StockTitan</a></li><li>비교군·서한·U/APP: <a href="https://www.stocktitan.net/news/NOW/service-now-reports-third-quarter-2026-financial-ss7e04gpuon3.html" target="_blank" rel="noopener noreferrer">StockTitan NOW</a> · <a href="https://seekingalpha.com/article/4977593-servicenow-still-bullish-at-15-7-times-2027-earnings-as-the-vibe-coding-fear-has-gone-too-far" target="_blank" rel="noopener noreferrer">Seeking Alpha NOW</a> · <a href="https://unusualwhales.com/stock/NOW/earnings" target="_blank" rel="noopener noreferrer">Unusual Whales NOW</a> · <a href="https://www.fortinet.com/corporate/about-us/newsroom/press-releases/2026/fortinet-reports-third-quarter-2026-financial-results" target="_blank" rel="noopener noreferrer">Fortinet IR</a> · <a href="https://247wallst.com/companies/ftnt/price-prediction/" target="_blank" rel="noopener noreferrer">24/7 Wall St FTNT</a> · <a href="https://www.investing.com/news/stock-market-news/can-us-software-stocks-shake-off-ai-volatility-for-a-steadier-2027-93CH-5087299" target="_blank" rel="noopener noreferrer">Investing.com IGV</a> · <a href="https://www.refine.ink/blog/situational-awareness-lp-q3-2026-letter" target="_blank" rel="noopener noreferrer">Refine SALP</a> · <a href="https://kr.seekingalpha.com/article/4965763-applovin-vs-unity-room-for-two-but-i-prefer-unity" target="_blank" rel="noopener noreferrer">Seeking Alpha U/APP</a></li></ul><nav class="q-nav q-nav-bottom"><a href="../index.html">← 분기 메인으로</a><div><a href="power_build.html">← 전력과 데이터센터 공사</a><a href="ads_games.html">광고와 게임 →</a></div></nav></article><p class="disclaimer">분기 전망은 3~12개월 시야의 채점받는 가설이며 매매 권유나 손절 보류 근거가 아니에요.</p>
+</main>
 <script>
 (function(){
   function setTheme(t){
@@ -453,6 +717,17 @@ code {
       setTheme(next);
     });
   }
+})();
+</script>
+
+<script>
+(function(){
+  try {
+    var fe = window.frameElement; if (!fe || !window.ResizeObserver) return;
+    var fit = function(){ var h = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight, 600); fe.style.height = (h + 24) + 'px'; };
+    new ResizeObserver(fit).observe(document.body);
+    document.addEventListener('toggle', fit, true);
+  } catch (_) {}
 })();
 </script>
 </body>

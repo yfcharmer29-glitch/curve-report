@@ -63,6 +63,8 @@ margin:18px 0;color:var(--vi);font-size:15px;line-height:1.5;font-variant-numeri
 .v-tbl-wrap{overflow-x:auto;margin:16px 0;-webkit-overflow-scrolling:touch}.v-md-tbl{width:100%;border-collapse:collapse;font-size:14px}.v-md-tbl th,.v-md-tbl td{padding:8px 10px;border-bottom:1px solid var(--vl,rgba(128,128,128,.3));text-align:left;vertical-align:top}.v-md-tbl th{font-weight:600;opacity:.8}
 .v-md-list{margin:12px 0;padding-left:1.3em}.v-md-list li+li{margin-top:5px}
 .v-fold{margin:20px 0;border:1px solid rgba(128,128,128,.35);border-radius:10px;padding:10px 14px}.v-fold summary{cursor:pointer;font-weight:600;font-size:15px}.v-fold-body{margin-top:12px}
+/* 매크로 16칸을 작게 (12/21): 이름 한 줄, 값과 한 달 변화 한 줄, 흐름 선은 얇게 */
+.v-mb{gap:6px}.v-mb .v-mb-card{padding:8px 10px}.v-mb-card summary strong{font-size:12.5px;font-weight:600;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v-mb-card summary svg{width:72%;max-width:120px;margin:1px 0}.v-mb .v-sb{flex-wrap:wrap;justify-content:flex-start;gap:0 6px;margin-top:0}.v-mb .v-sb b{font-size:15px;white-space:nowrap}.v-mb .v-sb span{font-size:11.5px;white-space:nowrap}
 
 
 :root {
@@ -199,6 +201,7 @@ h4 {
 }
 p { margin: 0 0 15px; color: var(--text); line-height: 1.82; }
 b, strong { font-weight: 600; color: var(--text); }
+.v-lad .v-now b, .v-lad .v-now strong { color: inherit; } /* 12/21: 가격 사다리 '지금' 줄의 값이 배경에 묻히던 것 */
 a { color: var(--accent); text-underline-offset: 2px; }
 ul.v-md-list, ol.v-md-list {
   margin: 0 0 16px;
@@ -410,17 +413,278 @@ code {
 }
 .v3-toc a:hover { border-color: var(--accent); color: var(--accent); }
 
+/* 옛(v2) 앱 style.css에서 뽑은 리포트용 스타일. 직접 고치지 말고 extract_v2_css.py로 다시 만든다 */
+:root{--bg: #F9F9F7; --surface: #FFFFFF; --surface-hover: #FAF9F5; --border: #E6E5E0; --border-row: #EFECE6; --badge-bg: #F2F1EC; --badge-border: #E2E0D8; --badge-text: #3F3F3C; --text: #191918; --muted: #6B6B66; --caption: #9B9A94; --accent: #1E3A5F; --up: #1D6F42; --down: #B43B3B; --burgundy: #991B1B; --warn-dot: #9A6B2F; --track: #E5E5E0; --dot-off: #E2E0D8; --topbar-bg: rgba(255, 255, 255, 0.94); --active-row: #F0F3F7; --accent-text: #FFFFFF; --radius: 8px;}
+[data-theme="dark"]{--bg: #111214; --surface: #17181B; --surface-hover: #1D1E22; --border: #26272B; --border-row: #222328; --badge-bg: #202126; --badge-border: #2E3036; --badge-text: #C8C7C0; --text: #ECEBE6; --muted: #9A9993; --caption: #6E6D68; --accent: #6C92BF; --up: #3A9D68; --down: #D15A5A; --burgundy: #B84040; --warn-dot: #C28F47; --track: #2B2C32; --dot-off: #2E3036; --topbar-bg: rgba(17, 18, 20, 0.92); --active-row: #1D232B; --accent-text: #111214;}
+.tnum, table, td, th{font-variant-numeric: tabular-nums;}
+.muted{color: var(--muted);}
+.small{font-size: 12.5px; color: var(--muted);}
+.up{color: var(--up);}
+.down{color: var(--down);}
+.sdot{display: inline-block; width: 6px; height: 6px; border-radius: 50%; vertical-align: middle; margin-right: 6px; flex: none;}
+.sdot-up{background: var(--up);}
+.sdot-down{background: var(--down);}
+.sdot-warn{background: var(--warn-dot);}
+.sdot-hollow{background: transparent; border: 1.5px solid var(--caption);}
+.paper{width: 100%; max-width: 100%; min-width: 0; overflow-x: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 44px 52px 48px;}
+.paper-head{padding-bottom: 24px;}
+.paper-kicker{font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; color: var(--accent); text-transform: uppercase; margin-bottom: 12px;}
+.paper-title{margin: 0 0 18px; font-size: 25px; line-height: 1.38; font-weight: 700; letter-spacing: -0.025em; color: var(--text); word-break: keep-all;}
+.paper-lead p{margin: 0 0 12px; font-size: 15.5px; line-height: 1.82; color: var(--text); word-break: keep-all;}
+.paper-lead p:last-child{margin-bottom: 0;}
+.delta-box{margin-top: 20px; padding: 14px 18px; background: var(--bg); border: 1px solid var(--border); border-left: 2px solid var(--accent); border-radius: var(--radius);}
+.delta-title{font-size: 12px; font-weight: 700; color: var(--accent); letter-spacing: 0.01em; margin-bottom: 8px;}
+.delta-box ul{margin: 0; padding-left: 18px;}
+.delta-box li{font-size: 13.5px; line-height: 1.65; color: var(--text); margin: 4px 0; word-break: keep-all;}
+.ch-kicker{font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 4px; font-variant-numeric: tabular-nums;}
+.fig{width: 100%; max-width: 100%; min-width: 0; margin: 24px 0; padding: 18px 20px 14px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);}
+.fig figcaption{margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--border-row); font-size: 12px; color: var(--caption); line-height: 1.5;}
+.fig-sub{width: 100%; max-width: 100%; min-width: 0; margin-top: 16px;}
+.fig-sub:first-of-type{margin-top: 10px;}
+.fig-sub-head{display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; font-size: 13.5px;}
+.fig-stock{margin-top: 16px; padding: 14px 16px 12px;}
+.fig .posbar, .fig .minichart{background: var(--surface);}
+.ma-board{margin-top: 28px; padding-top: 26px; border-top: 1px solid var(--border); width: 100%; max-width: 100%; min-width: 0;}
+.ma-board-head{display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 10px 14px; margin-bottom: 16px;}
+.ma-board-head h2{margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em;}
+.ma-board-head h2 small{font-size: 12.5px; font-weight: 400; color: var(--caption);}
+.ma-board-ctrl{display: flex; align-items: center; flex-wrap: wrap; gap: 6px;}
+.ma-filters{display: inline-flex; flex-wrap: wrap; gap: 4px;}
+.ma-fbtn{background: var(--badge-bg); color: var(--badge-text); border: 1px solid var(--badge-border); border-radius: 5px; padding: 3px 9px; font: inherit; font-size: 12px; font-weight: 500; cursor: pointer;}
+.ma-fbtn:hover{border-color: var(--accent); color: var(--text);}
+.ma-fbtn.active{background: var(--accent); color: var(--accent-text); border-color: var(--accent);}
+.ma-board-body.is-collapsed{display: none;}
+.ma-top3{display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: 0 0 16px; padding: 10px 14px; background: var(--bg); border: 1px solid var(--border); border-left: 2px solid var(--accent); border-radius: var(--radius); width: 100%; max-width: 100%; min-width: 0;}
+.ma-top3-label{font-size: 11.5px; font-weight: 700; color: var(--accent); letter-spacing: 0.01em; white-space: nowrap; flex: none;}
+.ma-top3-items{display: flex; flex-wrap: wrap; gap: 6px 8px; flex: 1 1 auto; min-width: 0;}
+.ma-top3-item{display: inline-flex; align-items: center; gap: 5px; max-width: 100%; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; font: inherit; font-size: 12.5px; cursor: pointer; transition: border-color .12s, background .12s;}
+.ma-top3-item:hover{border-color: var(--accent); background: var(--surface-hover);}
+.ma-top3-item .sdot{margin-right: 0;}
+.ma-top3-rk{font-size: 10.5px; font-weight: 700; color: var(--muted); background: var(--badge-bg); border: 1px solid var(--badge-border); border-radius: 4px; padding: 0 4px; line-height: 1.45;}
+.ma-top3-name{font-weight: 600; color: var(--text);}
+.ma-top3-val{color: var(--muted); font-size: 12px;}
+.ma-top3-chg{font-weight: 700; font-size: 12px;}
+.ma-group{margin-bottom: 20px; width: 100%; max-width: 100%; min-width: 0;}
+.ma-group:last-child{margin-bottom: 0;}
+.ma-group-title{font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 8px; letter-spacing: 0.01em;}
+.ma-grid{display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 100%;}
+.mstrip-grid{display: grid; gap: 10px; width: 100%; max-width: 100%;}
+.mstrip-2{grid-template-columns: repeat(2, minmax(0, 1fr));}
+.mstrip-3{grid-template-columns: repeat(3, minmax(0, 1fr));}
+.mstrip-4{grid-template-columns: repeat(4, minmax(0, 1fr));}
+.ma-card{min-width: 0; max-width: 100%; overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 11px 9px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; transition: border-color .12s, background .12s;}
+.ma-card:hover{background: var(--surface-hover); border-color: #C7C6BE;}
+.ma-card.is-active{border: 1.5px solid var(--accent); background: var(--surface);}
+.ma-card-top{display: flex; justify-content: space-between; align-items: center; gap: 6px; min-width: 0;}
+.ma-name{font-size: 12px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+.ma-card-top .sdot{margin-right: 0;}
+.ma-spark-wrap{position: relative; width: 100%; height: 34px; color: var(--accent);}
+.ma-spark{display: block; width: 100%; height: 100%;}
+.ma-tip{display: none; position: absolute; top: 0; right: 0; font-size: 10px; font-weight: 600; padding: 1px 5px; border-radius: 4px; background: var(--text); color: var(--bg); pointer-events: none; white-space: nowrap;}
+.ma-tip.show{display: block;}
+.ma-nums{display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin-top: 2px;}
+.ma-nums b{font-size: 14.5px; font-weight: 700; color: var(--text);}
+.ma-nums span{font-size: 11.5px; font-weight: 600;}
+.ma-card-foot{display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 2px; padding-top: 4px; border-top: 1px solid var(--border-row);}
+.ma-kw{font-size: 11px; color: var(--caption); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;}
+.ma-more{font-size: 10.5px; color: var(--accent); font-weight: 600; white-space: nowrap; flex: none;}
+.ma-detail-slot:not(:empty){margin-top: 10px;}
+.ma-panel{width: 100%; max-width: 100%; min-width: 0; background: var(--bg); border: 1px solid var(--accent); border-radius: var(--radius); padding: 18px 20px;}
+.ma-panel-head{display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border);}
+.ma-panel-head b{font-size: 15.5px; color: var(--text);}
+.ma-sec{margin-bottom: 14px;}
+.ma-sec:last-child{margin-bottom: 0;}
+.ma-sec-label{font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 5px;}
+.ma-sec p{margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text);}
+.ma-diag{display: flex; flex-wrap: wrap; gap: 4px;}
+.ma-paths{display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;}
+.ma-path{min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px;}
+.ma-path-title{font-size: 12.5px; font-weight: 700; margin-bottom: 4px; color: var(--text);}
+.ma-sectors{display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;}
+.ma-sectors > div{min-width: 0;}
+.ma-panel-foot{margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end;}
+.sb-regime{width: 100%; max-width: 100%; min-width: 0;}
+.rb-tags{display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 16px;}
+.rb-badge{display: inline-flex; align-items: baseline; gap: 7px; max-width: 100%; background: var(--badge-bg); color: var(--badge-text); border: 1px solid var(--badge-border); border-radius: 6px; padding: 5px 12px; font-size: 13px;}
+.rb-badge small{font-size: 11px; color: var(--muted); font-weight: 500;}
+.rb-badge b{font-weight: 700; color: var(--text);}
+.rb-badge.rb-tone{border-color: var(--accent);}
+.rb-badge.rb-tone b{color: var(--accent);}
+.rb-lines{margin: 14px 0 18px; padding: 12px 14px; background: var(--bg); border: 1px solid var(--border); border-left: 2px solid var(--accent); border-radius: var(--radius);}
+.rb-lines-title{font-size: 11.5px; font-weight: 700; color: var(--accent); margin-bottom: 6px;}
+.rb-litem{display: flex; align-items: center; flex-wrap: wrap; gap: 5px 7px; padding: 4px 0; font-size: 13px;}
+.rb-litem + .rb-litem{border-top: 1px solid var(--border-row);}
+.rb-grid{display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 18px 0 16px; width: 100%; max-width: 100%;}
+.rb-col{min-width: 0; max-width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px;}
+.rb-caution{border-top: 2px solid var(--burgundy);}
+.rb-wait{border-top: 2px solid var(--accent);}
+.rb-col-title{font-size: 12.5px; font-weight: 700; margin-bottom: 8px; color: var(--text);}
+.rb-caution .rb-col-title{color: var(--burgundy);}
+.rb-wait .rb-col-title{color: var(--accent);}
+.rb-col ul{margin: 0; padding-left: 16px;}
+.rb-col li{font-size: 13.5px; line-height: 1.65; color: var(--text); margin: 4px 0;}
+.sb-heading{margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--border);}
+.sb-heading h2{margin: 0 0 16px; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); line-height: 1.38;}
+.sb-p{margin: 0 0 14px; font-size: 15px; line-height: 1.82; color: var(--text);}
+.sb-p.bridge{color: var(--muted); padding-left: 14px; border-left: 2px solid var(--border); margin: 18px 0 16px;}
+.sb-driver-sub{margin: -8px 0 14px; font-size: 13px; line-height: 1.6; color: var(--muted);}
+.sb-driver-sub.sb-driver-line{letter-spacing: 0.02em;}
+.sb-quote{margin: 18px 0; padding: 16px 20px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); max-width: 100%; min-width: 0;}
+.sb-quote.is-warn{border-left: 2px solid var(--warn-dot);}
+.sb-quote-meta{display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 8px;}
+.sb-quote-src{margin-left: auto;}
+.sb-quote-head{font-size: 15px; font-weight: 700; color: var(--text); line-height: 1.48; margin-bottom: 8px;}
+.sb-quote-list{margin: 0; padding-left: 18px;}
+.sb-quote-list li{font-size: 13.5px; line-height: 1.65; color: var(--muted); margin: 3px 0;}
+.sb-fig-title{font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 10px;}
+.ichart-head{display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 10px;}
+.ichart-head.compact{margin-bottom: 6px;}
+.ichart-id{display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; min-width: 0;}
+.ichart-meta{display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12.5px; min-width: 0;}
+.ichart-px{font-weight: 700; color: var(--text);}
+.ichart-mount{position: relative; width: 100%; max-width: 100%; min-width: 0; overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: 6px;}
+.ichart-mount canvas{max-width: 100% !important;}
+.ichart-ov{position: absolute; left: 0; top: 0; pointer-events: none; z-index: 5;}
+.ichart-tip{display: none; position: absolute; z-index: 12; pointer-events: none; max-width: min(300px, calc(100% - 16px)); padding: 9px 12px; border-radius: 8px; background: var(--surface); color: var(--text); border: 1px solid var(--border); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14); font-size: 12px; line-height: 1.5; word-break: keep-all;}
+.ichart-tip.show{display: block;}
+.ichart-tip-hd{display: flex; align-items: center; gap: 6px; margin-bottom: 4px;}
+.ichart-tip-hd i{width: 8px; height: 8px; border-radius: 50%; flex: none;}
+.ichart-tip-hd b{font-size: 12px; font-weight: 700;}
+.ichart-tip-desc{white-space: pre-wrap; color: var(--text);}
+.ichart-tip-rule{margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--border-row); font-size: 11px; color: var(--muted);}
+.role-badge.rb-long{background: #1E3A5F; color: #FFFFFF; border: 1px solid #1E3A5F;}
+.role-badge.rb-short{background: rgba(153, 27, 27, 0.06); color: #991B1B; border: 1px solid #991B1B;}
+.role-badge.rb-thermo{background: #ECEAE3; color: #57544D; border: 1px solid #D5D1C7;}
+.role-badge.rb-watch{background: var(--badge-bg); color: var(--muted); border: 1px solid var(--badge-border);}
+.role-badge.rb-prune{background: transparent; color: var(--caption); border: 1px dashed var(--border);}
+[data-theme="dark"] .role-badge.rb-long{background: #2D527F; color: #F2F4F7; border-color: #3D699E;}
+[data-theme="dark"] .role-badge.rb-short{background: rgba(209, 90, 90, 0.12); color: #E58080; border-color: #B44A4A;}
+[data-theme="dark"] .role-badge.rb-thermo{background: #2A2926; color: #C5C1B6; border-color: #3D3B36;}
+.cgrid{display: grid; gap: 18px; width: 100%; max-width: 100%; min-width: 0; grid-template-columns: minmax(0, 1fr);}
+.cgrid-2, .cgrid-3{grid-template-columns: minmax(0, 1fr);}
+.cgrid-cell{min-width: 0; max-width: 100%; overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 14px 10px; display: flex; flex-direction: column;}
+.cgrid-cell .ichart-mount{border: 1px solid var(--border); border-radius: 6px;}
+.cgrid-foot{display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-row);}
+.sb-cgrid-stack{width: 100%; max-width: 100%; min-width: 0;}
+.sb-cgrid-stack .sb-chart-fig{margin: 16px 0;}
+.sb-stack-cap{margin: -6px 0 22px; font-size: 12px; color: var(--caption); line-height: 1.55;}
+.counter-box{margin-top: 20px; padding: 16px 20px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);}
+.counter-box p{margin: 0; font-size: 14.5px; line-height: 1.75; color: var(--muted);}
+.headline-bullets{list-style: none; margin: 12px 0 18px; padding: 12px 16px; background: var(--bg); border: 1px solid var(--border); border-left: 2px solid var(--accent); border-radius: 6px; display: flex; flex-direction: column; gap: 6px; max-width: 100%; min-width: 0;}
+.headline-bullets li{position: relative; padding-left: 14px; font-size: 14px; font-weight: 500; line-height: 1.58; color: var(--text); overflow-wrap: anywhere; word-break: keep-all; min-width: 0;}
+.headline-bullets li::before{content: ""; position: absolute; left: 0; top: 9px; width: 5px; height: 5px; border-radius: 1px; background: var(--accent);}
+.disclaimer{text-align: center; color: var(--caption); font-size: 12px; margin-top: 28px;}
+.chip, .tag{display: inline-flex; align-items: center; max-width: 100%; min-width: 0; font-size: 12px; font-weight: 500; line-height: 1.45; padding: 2px 8px; border-radius: 5px; background: var(--badge-bg); color: var(--badge-text); border: 1px solid var(--badge-border); margin: 2px 4px 2px 0; white-space: normal; overflow-wrap: anywhere; word-break: keep-all;}
+.opinion{background: var(--surface); border: 1px solid var(--border); border-left: 2px solid var(--accent); border-radius: var(--radius); padding: 16px 20px; margin: 14px 0;}
+.opinion.red{border-left: 2px solid var(--burgundy);}
+.opinion-head{display: flex; align-items: center; gap: 8px; margin-bottom: 6px;}
+.opinion-label{font-weight: 700; font-size: 13px; color: var(--accent); letter-spacing: -0.01em;}
+.opinion.red .opinion-label{color: var(--burgundy);}
+.opinion p{margin: 4px 0; font-size: 14.5px; color: var(--text);}
+.opinion .invalid{margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-row); font-size: 13px; color: var(--muted);}
+.tk-link{cursor: pointer; border-bottom: 1px dotted var(--caption); color: var(--text);}
+.tk-link:hover{color: var(--accent); border-color: var(--accent);}
+.tv-wchg.up, .tv-wc.up{color: var(--up);}
+.tv-wchg.down, .tv-wc.down{color: var(--down);}
+.tv-mv-px .up{color: var(--up);}
+.tv-mv-px .down{color: var(--down);}
+.tv-ohlc b.up{color: var(--up);}
+.tv-ohlc b.down{color: var(--down);}
+.btn{background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 12px; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: border-color .12s, background .12s;}
+.btn:hover{border-color: #C7C6BE; background: var(--bg);}
+.btn.primary{background: var(--accent); color: var(--accent-text); border-color: var(--accent);}
+.btn.primary:hover{opacity: 0.9;}
+.btn.danger{color: var(--burgundy);}
+.btn.sm{padding: 4px 10px; font-size: 12.5px;}
+.btn.xs{padding: 2px 8px; font-size: 11.5px; border-radius: 5px;}
+@media (max-width: 768px){.cgrid-2, .cgrid-3, .rb-grid, .ma-paths, .ma-sectors{ grid-template-columns: 1fr; }.ma-grid, .mstrip-3, .mstrip-4{ grid-template-columns: repeat(2, minmax(0, 1fr)); }.sb-quote-src{ margin-left: 0; }}
+@media (max-width: 640px){.paper{ padding: 22px 16px 26px; }.paper-title{ font-size: 19.5px; line-height: 1.4; }.fig{ padding: 12px 12px 10px; }.ma-top3{ padding: 10px 11px; gap: 6px; }.ma-top3-item{ width: 100%; justify-content: flex-start; flex-wrap: wrap; font-size: 12px; }.ma-top3-chg{ margin-left: auto; }.headline-bullets{ padding: 10px 12px; gap: 5px; }.headline-bullets li{ font-size: 13.5px; line-height: 1.55; }}
+.sb-claim{margin: 26px 0 12px; font-size: 17.5px; line-height: 1.6; font-weight: 700; color: var(--text); letter-spacing: -0.2px; word-break: keep-all; padding-left: 12px; border-left: 3px solid var(--accent);}
+.sb-regime .sb-claim{margin-top: 10px;}
+.fig figcaption.claim-cap{font-size: 14px; line-height: 1.65; color: var(--text); font-weight: 500;}
+.rb-row{display: grid; grid-template-columns: 92px 1fr 64px; align-items: center; gap: 10px; font-size: 13px;}
+.rb-track{position: relative; height: 12px; background: var(--badge-bg); border-radius: 3px;}
+.rb-mid{position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--border);}
+.rb-fill{position: absolute; top: 0; bottom: 0; border-radius: 3px; background: var(--caption);}
+.rb-row.beat .rb-fill{background: var(--up);}
+.rb-row.lag .rb-fill{background: var(--down);}
+.rb-row.bench .rb-fill{background: var(--muted);}
+.rb-val{text-align: right;}
+.sb-missed-fig .ms-subtitle{margin: -2px 0 10px; font-size: 12.5px;}
+@media (max-width: 640px){.sb-missed-fig .table-scroll, #foldWeeklyTop15 .table-scroll{ max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }}
+.sb-subhead{font-size: 16.5px; font-weight: 700; margin: 22px 0 10px; color: var(--text);}
+.usage-footer{margin: 14px 0 0; padding-top: 10px; border-top: 1px dashed var(--border); font-size: 11.5px; line-height: 1.55; color: var(--muted);}
+.chip-m-green{border-color: rgba(29, 111, 66, 0.35); background: rgba(29, 111, 66, 0.08); color: #165934;}
+.chip-m-orange{border-color: rgba(194, 107, 31, 0.38); background: rgba(194, 107, 31, 0.09); color: #9A5212;}
+.chip-m-red{border-color: rgba(180, 59, 59, 0.42); background: rgba(180, 59, 59, 0.10); color: #962828;}
+.chip-m-blue{border-color: rgba(41, 98, 255, 0.35); background: rgba(41, 98, 255, 0.08); color: #1D4ED8;}
+.chip-m-gray{border-color: var(--border); background: var(--bg); color: var(--muted);}
+.chip-role{border-color: var(--border); background: var(--surface); color: var(--text);}
+.chip-range{font-size: 0.86em; padding-top: 1px; padding-bottom: 1px;}
+[data-theme="dark"] .chip-m-green{background: rgba(58, 157, 104, 0.16); color: #6ED19B; border-color: rgba(58, 157, 104, 0.38);}
+[data-theme="dark"] .chip-m-orange{background: rgba(217, 130, 43, 0.18); color: #F0B26A; border-color: rgba(217, 130, 43, 0.4);}
+[data-theme="dark"] .chip-m-red{background: rgba(209, 90, 90, 0.18); color: #F28B8B; border-color: rgba(209, 90, 90, 0.42);}
+[data-theme="dark"] .chip-m-blue{background: rgba(77, 130, 255, 0.18); color: #8FB4FF; border-color: rgba(77, 130, 255, 0.4);}
+.lines-today-box{margin: 18px 0 22px; padding: 16px 18px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);}
+.lt-head{display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px;}
+.lt-head h2{margin: 0; font-size: 16.5px; letter-spacing: -0.02em;}
+.lt-empty{margin: 2px 0 0; font-size: 13.5px; color: var(--muted);}
+.lt-list{display: flex; flex-direction: column; gap: 12px;}
+.lt-item{padding: 11px 13px; border: 1px solid var(--border); border-left: 3px solid #8A8A84; border-radius: 7px; background: var(--bg);}
+.lt-item.is-green{border-left-color: #1D6F42;}
+.lt-item.is-orange{border-left-color: #C26B1F;}
+.lt-item.is-red{border-left-color: #B43B3B;}
+.lt-item.is-blue{border-left-color: #2962FF;}
+.lt-item-top{display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px;}
+.lt-item-text{margin: 0; font-size: 14px; line-height: 1.65; color: var(--text);}
+.lt-item-sub{margin-top: 5px; font-size: 12px; color: var(--muted);}
+@media (max-width: 600px){.lines-today-box{ padding: 13px 14px; }.lt-item{ padding: 10px 11px; }}
+
+
+/* ===== V3 → 옛(v2) 리포트 모양 이음새 (12/21) ===== */
+html, body { background: var(--bg); font-size: 14.5px; line-height: 1.72; }
+.v3-wrap { max-width: 760px; margin: 0 auto; padding: 12px 10px 36px; background: transparent; border: 0; border-radius: 0; }
+body.in-embed .v3-wrap { max-width: 100%; margin: 0; padding: 0 0 12px; border: 0; }
+@media (max-width: 640px) { .v3-wrap { margin: 0; padding: 12px 10px 28px; border: 0; } body.in-embed .v3-wrap { padding: 0 0 12px; } }
+.paper-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.paper-top .v3-theme-btn { flex: 0 0 auto; white-space: nowrap; }
+body.in-embed .v3-theme-btn { display: none; }
+.paper .paper-kicker { margin-bottom: 12px; }
+.paper .paper-title { border: 0; padding: 0; }
+.paper > p, .paper .lt-item p { font-size: 15.5px; line-height: 1.82; margin: 0 0 12px; }
+.paper h2 { border-top: 0; padding-top: 0; margin: 0 0 16px; font-size: 20px; line-height: 1.38; letter-spacing: -.02em; }
+.paper .paper-head + .sb-heading, .paper .paper-head + .ma-board + .sb-heading { margin-top: 24px; }
+.paper h3 { font-size: 16px; font-weight: 700; color: var(--text); margin: 24px 0 8px; }
+.paper code { font-family: inherit; font-size: 1em; background: none; color: inherit; padding: 0; border-radius: 0; font-weight: 600; }
+.paper blockquote.v-quote { margin: 20px 0; padding: 14px 18px; background: var(--bg); border: 1px solid var(--border); border-left: 2px solid var(--accent); border-radius: 8px; font-size: 14.5px; line-height: 1.72; }
+.paper ul.v-md-list li, .paper ol.v-md-list li { font-size: 15px; line-height: 1.78; margin-bottom: 6px; }
+.paper figure.fig.v { margin: 24px 0; padding: 12px 12px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); }
+.paper figure.fig.v > figcaption.sb-fig-title { margin: 0 0 10px; padding: 0; border: 0; font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.45; }
+.paper figure.fig.v .v-note { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--border-row); font-size: 12px; color: var(--caption); line-height: 1.5; }
+.paper figure.fig .v-card { background: var(--surface); }
+.paper .v-vs { font-size: 18px; line-height: 1.35; }
+.paper .v-tbl-wrap { border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.paper details.v-fold { margin: 28px 0 0; padding: 0; border: 0; border-top: 1px solid var(--border); border-radius: 0; }
+.paper details.v-fold > summary { padding: 14px 0 6px; font-size: 13.5px; font-weight: 600; color: var(--muted); list-style: none; cursor: pointer; }
+.paper details.v-fold > summary::-webkit-details-marker { display: none; }
+.paper details.v-fold > summary::before { content: '▶'; font-size: 10px; margin-right: 6px; color: var(--caption); }
+.paper details.v-fold[open] > summary::before { content: '▼'; }
+.lt-item { margin: 14px 0; padding: 12px 13px 4px; }
+.lt-item .lt-item-top .tk-link { font-size: 15px; font-weight: 700; margin-right: 2px; }
+.lt-item .lt-name { font-size: 12.5px; color: var(--muted); margin-right: 4px; }
+.lt-item .fig { background: var(--surface) !important; }
+.paper .ma-board { margin: 6px 0 8px; }
+.ma-nums { flex-wrap: wrap; row-gap: 0; }
+.ma-nums b, .ma-nums span { white-space: nowrap; }
+.paper > p.usage-footer { margin: 26px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--muted); }
+
 
 </style>
 </head>
 <body>
-<div class="v3-wrap">
-  <div class="v3-topbar">
-    <span class="v3-kicker">QUARTERLY SPECIALIST · 2027-Q1 · 여행과 소비</span>
-    <button type="button" class="v3-theme-btn" id="v3ThemeBtn">다크</button>
-  </div>
-  <nav class="q-nav"><a href="../index.html">← 분기 메인으로</a><div><a href="ads_games.html">← 광고와 게임</a><a href="finance_housing.html">금융과 주택 →</a></div></nav><article><h1>2027-Q1 여행과 소비 섹터 분기 리포트 (<code>travel_consumer.md</code>)</h1><nav class="v3-toc" aria-label="바로가기"><span class="v3-toc-lbl">바로가기</span><a href="#sec-1">1. 분기 핵심 요약과 기준선 점검</a><a href="#sec-2">2. 거시·여행·소비 고빈도 지표 진단</a><a href="#sec-3">3. ABNB(에어비앤비) 겉숫자 벗기기: RNPL·월드컵·취소율</a><a href="#sec-4">4. ABNB 자사주 매입의 진짜 크기와 주식보상(SBC) 상쇄</a><a href="#sec-5">5. 고금리 이자 방패와 신용 악화 취약성의 충돌 해소</a><a href="#sec-6">6. 소비 양극화: 고소득 선예약 vs 저소득·할부 의존</a><a href="#sec-7">7. 담당·비교 종목 밸류에이션 및 3분기 실적 대조표</a><a href="#sec-8">8. 2027-Q1 4개 시나리오별 수혜·피해 매핑</a><a href="#sec-9">9. 우리 보유 6종목 연결과 포트폴리오 시사점</a><a href="#sec-10">10. 종목별 번호 붙인 핵심 이유 (ABNB-1~3, 소비-1)</a><a href="#sec-11">11. 네 물음 끝 문장과 출처</a></nav><p><b>작성 기준일</b>: 2026-12-18 (미국 2026-12-17 종가 기준) | <b>담당</b>: 여행과 소비 애널리스트 (<code>travel_consumer</code>) | <b>직접 담당 보유 종목</b>: ABNB(에어비앤비) | <b>커버리지</b>: ABNB, RCL, CVNA, YUM (비교: BKNG, EXPE, CCL, MAR)</p><h2 id="sec-1">1. 분기 핵심 요약과 기준선 점검</h2><p>2027년 1분기 여행과 소비 업종은 겉으로 보이는 매출 성장률과 내부 현금흐름·신용 체력 사이의 괴리가 가장 크게 벌어지는 구간에 진입했다. 기준선 환경은 기준금리 4.00~4.25%(12월 9일 +25bp 인상), 미국 10년물 국채금리 4.90%, 뉴욕연은(NY Fed) 카드 90일 이상 연체율 12.9%, 11월 소매판매 전월 대비 0.0%, 비농업고용 -6천 명, WTI 배럴당 $81.30, S&amp;P 500 7,196.84로 요약된다. 고금리가 다시 한 단계 높아진 상황에서 고용과 소매판매가 정체되면서 소비 시장은 상위 소득층의 경험 소비와 중저소득층의 할부·외식 소비로 극명하게 갈리고 있다.</p><p>우리 보유 6종목 가운데 직접 담당하는 <b>ABNB(에어비앤비)</b>는 12월 17일 종가 $182.45(시가총액 $108.9B, PER 34.1배)를 기록 중이다. 2026년 3분기 실적은 매출 +19%, 숙박·좌석 예약 +16%로 3년 만에 가장 빠른 외형 반등을 보였으나, 일회성 요인과 결제 시점 이연 효과를 걷어낸 기저 성장률은 11~12% 수준으로 낮아진다. 2027년 1분기는 외형 성장의 착시를 경계하고 취소율·순주식수 감소율·고소득 수요 유지 여부를 냉정하게 점검해야 하는 분기다.</p><h2 id="sec-2">2. 거시·여행·소비 고빈도 지표 진단</h2><p>고빈도 이동 지표는 여행 수요가 아직 급랭하지 않았음을 보여주지만, 상승 탄력은 완만해졌다. 미국 교통안전청(TSA) 공항 보안검색 통과 인원은 추수감사절 직후인 11월 29일 304.4만 명으로 연말 정점을 찍은 뒤, 12월 1~16일 구간에서 일평균 약 220만 명 수준(12월 16일 220.1만 명)으로 계절적 정상화 흐름을 유지했다. 항공 이동량은 붕괴하지 않았으나 소비 여력의 내부 균열은 뚜렷하다.</p><p>11월 미국 소매판매가 0.0%로 멈춰 서고 비농업고용이 -6천 명으로 꺾인 가운데, 카드 90일 이상 연체율이 12.9%까지 올라온 점은 재량소비 전반에 경고등을 켠다. 소비자들은 필수 지출과 고가 경험 소비는 유지하되, 할부 금융 부담이 큰 내구재나 가격 인상에 민감한 저가 외식 지출을 먼저 줄이고 있다. 이에 따라 2027년 1분기 업종 내 성과는 단순한 여행 수요 총량보다 고객의 소득 계층과 결제 구조에 의해 결정될 가능성이 높다.</p><h2 id="sec-3">3. ABNB(에어비앤비) 겉숫자 벗기기: RNPL·월드컵·취소율</h2><p>에어비앤비의 2026년 3분기 실적은 매출 $4.87B(+19% YoY, 환율 제외 +16%), 총예약금액(GBV) $27.7B(+21%), 숙박·좌석 예약 1.55억 건(+16%), 조정 EBITDA $2.51B(마진 52%), 희석 EPS $3.16으로 시장 예상치를 크게 웃돌았다. 그러나 겉으로 드러난 숙박 일수 +16% 성장은 세 가지 층위를 벗겨내야 실체가 보인다.</p><p>첫째, <b>&quot;먼저 예약하고 나중에 내기(Reserve Now, Pay Later, RNPL)&quot; 효과</b>다. 3분기 초 에어비앤비는 RNPL 적용 대상을 기존 유연·보통 정책에서 제한(Limited)·엄격(Firm) 취소 정책까지 넓히며 전체 GBV의 40% 이상에 후불 예약 옵션을 열었다. 엘리 머츠 CFO는 RNPL이 취소분을 제외하고도 3분기 숙박 일수 성장에 약 3%p의 순기여를 했다고 밝혔다. 이를 차감하면 기저 숙박 일수 성장률은 약 13%로 내려온다.</p><p>둘째, <b>2026년 여름 북미 월드컵 효과</b>다. 3분기 북미 숙박 일수는 4년 만에 가장 빠른 성장세를 기록했고, 개최 도시 숙박 단가도 급등했다. 비교 기업인 메리어트(MAR)의 3분기 북미 RevPAR 성장률(+7.4%)에서 월드컵 기여분이 약 1.2%p로 확인된 점을 준용하면, 북미 비중이 큰 에어비앤비 역시 약 1~2%p의 일회성 행사 수혜를 입은 것으로 추정된다. RNPL(3%p)과 월드컵 효과(1~2%p)를 모두 벗겨낸 <b>실수요 기저 성장률은 약 11~12%</b> 수준이다.</p><p>셋째, <b>취소율 상승과 예약 리드타임·현금흐름 시차</b>다. RNPL 확대 직후 전체 취소율은 전년 동기 약 16%에서 3분기 약 19%로 3%p 뛰었다. RNPL 이용자는 무료 취소 마감 8일 전(엄격 정책 기준 체크인 약 38일 전)에 결제하기 때문에 예약 리드타임이 길어질수록 대금 회수가 늦어지고 무료 취소 옵션 행사가 쉬워진다. 실제로 3분기 선수수수료(unearned fees)는 $1.54B로 전년($1.82B) 대비 감소했고, 잉여현금흐름(FCF) 마진은 33%에서 29%로 4%p 하락했다. 경영진 역시 4분기 가이던스에서 매출 $3.22B~$3.28B(+16~18%, 환율 +2%p 순풍 포함)를 제시하면서도, RNPL 순기여 축소에 따라 4분기 숙박 일수 성장률이 최소 10%대 초반(low double-digit)으로 둔화될 것임을 예고했다.</p><figure class="v v-rel_bars"><figcaption>ABNB 3분기 숙박 성장률 겉숫자 벗기기(YoY)</figcaption><div class="v-rows"><div class="v-row "><span>3Q 겉 숙박 성장</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:100.0%"></i></div><b>+16.0%</b></div><div class="v-row "><span>RNPL 3%p 제외</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:81.3%"></i></div><b>+13.0%</b></div><div class="v-row v-em"><span>월드컵 제외 실수요</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:71.9%"></i></div><b>+11.5%</b></div></div><p class="v-note">RNPL 확대 후 취소율은 16%→19%로 상승. 4분기 가이던스는 10%대 초반 둔화 예고.</p></figure><h2 id="sec-4">4. ABNB 자사주 매입의 진짜 크기와 주식보상(SBC) 상쇄</h2><p>에어비앤비는 3분기 실적과 함께 신규 $12B 자사주 매입 한도를 발표했다. 9월 말 잔여 한도 $2.7B를 더하면 총 $14.7B로 12월 17일 시가총액($108.9B)의 약 13.5%에 달하는 대형 숫자다. 하지만 실제 주당 가치 제고 효과를 보려면 주식보상(SBC)을 반드시 차감해야 한다.</p><p>3분기 실제 자사주 매입 집행액은 $712M(440만 주)이었고, 같은 기간 GAAP 기준 SBC 비용은 $462M(전년 대비 +16%)이었다. 2026년 1~3분기 누적 기준으로는 매입액 $2.9B 대비 SBC가 $1.4B로 매입 규모의 48%를 차지했고, 최근 12개월(TTM) 기준 매입액 $3.9B 대비 SBC는 $1.8B(46%)에 이르렀다. 그 결과 3분기 희석 평균주식수는 5.97억 주로 전년 동기(6.21억 주) 대비 <b>순주식수 감소율은 -3.9%</b>(전분기 대비 0.0%)에 머물렀다. 총 $14.7B 한도는 매력적인 신호이나, 실제 집행 속도와 높은 SBC 비중을 감안하면 연간 순주식수 축소 효과는 3~4% 수준으로 보수적으로 할인해 평가하는 것이 타당하다.</p><h2 id="sec-5">5. 고금리 이자 방패와 신용 악화 취약성의 충돌 해소</h2><p>에어비앤비를 볼 때 투자자들이 가장 혼동하는 대목은 &quot;고금리 수혜주인데 왜 금리 인하 국면인 시나리오 D(고용 급랭·신용 경색형 피벗)에 취약한가&quot;라는 충돌이다. 이 모순은 재무제표의 자산 구조와 손익계산서의 수요 민감도를 분리하면 명확히 풀린다.</p><p>고금리 장기화 구간(시나리오 A)에서 에어비앤비는 현금·단기투자 $12.6B와 고객예탁금 $7.4B 등 총 $20B 규모의 유동성 풀을 보유한 반면 장기부채는 $2.37B에 불과하다. 기준금리 4.00~4.25% 환경에서는 이 유동성 풀에서 나오는 이자수익이 순이익과 마진을 든든하게 방어한다.</p><p>반면 시나리오 D처럼 고용이 급랭하고 신용 경색이 동반된 금리 인하 국면이 오면 두 가지 역풍이 동시에 닥친다. 첫째, 단기금리 하락으로 $20B 현금·예탁금 풀의 이자수익이 빠르게 줄어들고, RNPL 확산으로 고객 자금 예치 기간마저 짧아져 이자 방패가 이중으로 약해진다. 둘째, 고용 위축과 카드 연체율(12.9%) 상승이 결합되면 가장 먼저 줄이는 지출이 비필수 여행이며, 이미 19%까지 높아진 RNPL 기반 선예약 물량에서 대규모 취소가 발생해 매출과 FCF가 동시에 꺾인다. 즉 에어비앤비는 금리 수준 자체가 아니라 <b>고용과 소비 신용의 건전성</b>에 훨씬 민감한 사업 모델이다.</p><h2 id="sec-6">6. 소비 양극화: 고소득 선예약 vs 저소득·할부 의존</h2><p>2026년 3분기 실적과 4분기 가이던스는 미국 소비 시장의 상하층 분화를 숫자로 입증했다.</p><p><b>고소득·경험 소비 축</b>은 여전히 탄탄하다. <b>로열캐리비안(RCL)</b>은 3분기 매출 $5.6B(+9%), 탑승률 112%, 조정 EPS $6.57로 호실적을 내고 연간 조정 EPS 가이던스를 $17.85~$17.95로 높였으며, 4분기 순수익률(Net Yields)도 +4.4~4.9%로 가속될 전망이다. <b>메리어트(MAR)</b> 역시 3분기 북미 럭셔리 호텔 RevPAR가 +12% 급등한 반면 중저가 셀렉트서비스는 +6%에 그쳐 뚜렷한 격차를 보였다. <b>부킹홀딩스(BKNG)</b>는 3분기 숙박 일수 +7%, 조정 매출 +9%, 조정 EBITDA 마진 47.0%의 높은 수익성을 유지하며 분기 $2.1B 자사주를 매입했다. <b>익스피디아(EXPE)</b>도 B2B 매출(+23%)에 힘입어 전체 매출이 +12% 늘었다.</p><p><b>저소득·할부 의존 축</b>은 신용 비용과 트래픽 압박에 노출돼 있다. <b>카바나(CVNA)</b>는 3분기 소매 판매 21.7만 대(+39%), 매출 $8.04B(+42%), 조정 EBITDA $800M으로 외형 급성장을 이어갔으나, 기준금리 상승과 연료비 부담으로 대당 총이익(GPU)이 전년 대비 $365 줄어든 $6,997에 그쳤고(금리·연료 역풍 대당 약 $200), 앨라이뱅크(Ally Bank) 등 외부 매각에 의존하는 할부 채권 구조상 서브프라임 연체 확대 시 수익성이 급변할 위험을 안고 있다. <b>염브랜즈(YUM)</b>는 3분기 매출이 +3.8%($2.05B) 성장에 머물렀고, 핵심 이익원인 타코벨의 미국 동일매장매출이 식품안전 이슈와 저가 경쟁 속에 -4% 역성장하며 해외 시장(영국 +6%)이 겨우 방어하는 구도였다. <b>카니발(CCL)</b> 역시 PER 12.6배로 밸류에이션 부담은 낮으나 RCL 대비 중저가 승객 비중이 높아 경기 둔화 민감도가 크다.</p><figure class="v v-versus"><figcaption>미국 소비 K자 양극화: 고소득 경험 vs 저소득·할부</figcaption><div class="v-g2"><div class="v-card "><strong>고소득 경험 소비 (RCL·MAR·BKNG)</strong><div class="v-vs">견조한 마진·예약</div><ul><li>RCL 탑승률 112%·매출 +9%·가이던스 상향</li><li>MAR 북미 럭셔리 RevPAR +12%</li><li>BKNG 조정 EBITDA 마진 47% 유지</li></ul></div><div class="v-card "><strong>저소득·할부 의존 (CVNA·YUM)</strong><div class="v-vs">신용·가격 저항</div><ul><li>카드 90일 이상 연체율 12.9%·소매판매 0.0%</li><li>CVNA 대당 총이익(GPU) -$365 하락</li><li>YUM 타코벨 미국 동일매장 -4% 역성장</li></ul></div></div><p class="v-p v-why">고금리·고용 정체 속에 상위 소득층 경험 소비만 버티는 분화 구도</p><p class="v-note">2026 Q3 실적 및 최신 거시 지표 기준.</p></figure><h2 id="sec-7">7. 담당·비교 종목 밸류에이션 및 3분기 실적 대조표</h2><div class="v-tbl-wrap"><table class="v-md-tbl"><thead><tr><th>종목</th><th>12/17 종가</th><th>시가총액</th><th>PER(배)</th><th>2026 Q3 핵심 실적</th><th>2026 Q4/연간 핵심 체크포인트</th></tr></thead><tbody><tr><td><b>ABNB</b></td><td>$182.45</td><td>$108.9B</td><td>34.1</td><td>매출 +19%, 숙박 +16%</td><td>RNPL 3%p·월드컵 제거 시 실수요 11~12%, Q4 10%대 초반 둔화</td></tr><tr><td><b>RCL</b></td><td>$307.08</td><td>$82.1B</td><td>18.2</td><td>매출 +9%, 탑승률 112%</td><td>Q4 순수익률 +4.4~4.9%, 연료 58% 헤지, 고소득 선예약 견조</td></tr><tr><td><b>CVNA</b></td><td>$77.37</td><td>$85.4B</td><td>40.5</td><td>매출 +42%, 판매 +39%</td><td>GPU -$365 하락, 서브프라임 할부 채권 매각·신용 스프레드 민감</td></tr><tr><td><b>YUM</b></td><td>$163.96</td><td>$44.0B</td><td>13.2</td><td>매출 +3.8%, EPS $1.56</td><td>타코벨 미국 -4%, 저소득 외식 가격 저항 및 해외 성장 방어력</td></tr><tr><td>BKNG</td><td>$148.21</td><td>$110.2B</td><td>16.0</td><td>조정매출 +9%, 숙박 +7%</td><td>Q4 숙박 +1~3% 보수적 가이던스, EBITDA 마진 47%</td></tr><tr><td>EXPE</td><td>$233.66</td><td>$27.7B</td><td>13.6</td><td>매출 +12%, 숙박 +7%</td><td>B2B(+23%) 호조, Q4 매출 +4.0~5.7% 둔화 전망</td></tr><tr><td>CCL</td><td>$29.40</td><td>$39.5B</td><td>12.6</td><td>LTM 매출 +5.2%</td><td>저밸류·배당 2.0%, RCL 대비 중저가 객단가 민감도</td></tr><tr><td>MAR</td><td>$398.22</td><td>$102.5B</td><td>39.8</td><td>글로벌 RevPAR +6.5%</td><td>북미 럭셔리 +12% vs 셀렉트 +6%, 로열티·카드 수수료 견조</td></tr></tbody></table></div><figure class="v v-rel_bars"><figcaption>여행·소비 주요 8종목 PER 비교</figcaption><div class="v-rows"><div class="v-row v-em"><span>CVNA</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:100.0%"></i></div><b>+40.5배</b></div><div class="v-row "><span>MAR</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:98.3%"></i></div><b>+39.8배</b></div><div class="v-row v-em"><span>ABNB</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:84.2%"></i></div><b>+34.1배</b></div><div class="v-row "><span>RCL</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:44.9%"></i></div><b>+18.2배</b></div><div class="v-row "><span>BKNG</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:39.5%"></i></div><b>+16.0배</b></div><div class="v-row "><span>EXPE</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:33.6%"></i></div><b>+13.6배</b></div><div class="v-row "><span>YUM</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:32.6%"></i></div><b>+13.2배</b></div><div class="v-row "><span>CCL</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:31.1%"></i></div><b>+12.6배</b></div></div><p class="v-note">2026-12-17 종가 기준. ABNB(34.1배)는 11~12% 기저 성장 대비 프리미엄 구간.</p></figure><h2 id="sec-8">8. 2027-Q1 4개 시나리오별 수혜·피해 매핑</h2><ul class="v-md-list"><li><b>시나리오 A (확률 45%, 고금리 장기화·국지 신용 마찰 속 선별 순환)</b>: 가장 우세한 기본 경로다. 고소득 경험 소비와 현금 창출력이 높은 <b>RCL·BKNG·MAR</b>이 상대 강세를 보이며, <b>ABNB</b>는 이자수익 방어와 자사주 매입으로 하방을 지지하되 PER 34.1배 부담과 Q4 숙박 둔화로 박스권 등락이 유력하다. 반면 <b>CVNA</b>는 높은 할부 금리와 국지 연체 마찰로 멀티플 압축 압력을 받는다.</li><li><b>시나리오 B (확률 30%, 스태그플레이션과 BB·IG 신용 확산 — 최악 경로·신규 진입 보류)</b>: 유가($81.30 이상)와 금리가 동시에 높아지며 여행·외식 원가와 소비 여력이 함께 훼손된다. <b>CVNA·CCL</b>이 신용 스프레드 확대의 직격탄을 맞고, <b>ABNB</b>도 34배 멀티플 할인과 취소율 상승이 겹쳐 신규 진입을 보류해야 하는 구간이다. 업종 내에서는 저밸류·프랜차이즈 로열티 구조인 <b>YUM</b>과 높은 마진의 <b>BKNG</b>만 상대 방어가 가능하다.</li><li><b>시나리오 C (확률 15%, 물가 둔화·연준 동결 전환과 멀티플 회복)</b>: 10년물 금리가 4.90%에서 내려오며 성장주 밸류에이션이 회복된다. <b>ABNB</b>(신규 $12B 매입 모멘텀 결합)와 <b>CVNA</b>(금리 하락에 따른 대출 매각 차익 반등)가 가장 큰 탄력을 받고, <b>RCL</b>도 견조한 예약 흐름을 이어간다.</li><li><b>시나리오 D (확률 10%, 고용 급랭·물가 둔화와 신용 경색형 피벗)</b>: 경기 침체형 금리 인하로, <b>ABNB</b>는 이자수익 감소와 RNPL 취소율 급등의 이중 타격을 입는다. <b>CVNA</b>는 채권 매각 경로 위축 위험이 커지고, <b>RCL·MAR</b>도 신규 예약 둔화를 피하기 어렵다. <b>YUM</b> 같은 저단가 가치 메뉴 중심 프랜차이즈만 상대적 방어력을 발휘한다.</li></ul><h2 id="sec-9">9. 우리 보유 6종목 연결과 포트폴리오 시사점</h2><p>우리 보유 6종목 가운데 <b>ABNB</b>는 포트폴리오 내 순수 글로벌 소비·여행 플랫폼 노출을 대표한다. 현재 34.1배 PER은 11~12% 수준의 기저 숙박 성장률과 3.9% 순주식수 감소율을 감안하면 2027년 1분기 실적 확인 전까지 프리미엄이 넉넉한 가격대는 아니다. 특히 2월 발표될 2026년 4분기 실적에서 RNPL 제외 숙박 일수 성장률이 11% 이상을 지키는지, 취소율이 19%에서 추가 상승하지 않는지가 핵심 검증 관문이다.</p><p>나머지 5종목과의 포트폴리오 연결 관점에서 보면, ABNB는 고금리 장기화(시나리오 A)에서는 현금 풀 이자수익 덕분에 금리 민감도가 높은 성장·기술 축의 변동성을 일부 완충한다. 그러나 스태그플레이션(시나리오 B)이나 고용 급랭(시나리오 D) 국면에서는 소비 위축과 밸류에이션 축소가 동시에 나타나며 경기민감·성장 보유 축과 같은 방향으로 하락할 위험이 크다. 따라서 나머지 5종목의 현금흐름 방어력·신용 노출도와 합산해 볼 때, 2027년 1분기에는 ABNB의 비중을 성급히 늘리기보다 시나리오 B·D 전이 신호(카드 연체율 13% 돌파, TSA 일평균 200만 명 하회, ABNB 취소율 20% 상회)를 점검하며 균형을 유지하는 전략이 합리적이다.</p><h2 id="sec-10">10. 종목별 번호 붙인 핵심 이유 (<code>ABNB-1~3</code>, <code>소비-1</code>)</h2><ul class="v-md-list"><li><b><code>ABNB-1</code> (겉성장 착시와 4분기 둔화 확인 필요)</b>: 3분기 숙박 일수 +16%에서 RNPL 순기여(약 3%p)와 북미 월드컵 일회성 효과를 빼면 기저 실수요 성장률은 약 11~12%이며, 4분기 가이던스도 최소 10%대 초반 둔화를 예고하고 있어 34.1배 멀티플의 정당화 여부를 4분기 실적에서 재검증해야 한다.</li><li><b><code>ABNB-2</code> (자사주 매입의 실질 희석 상쇄 한계)</b>: 총 $14.7B 매입 여력은 크지만 최근 12개월 기준 SBC($1.8B)가 실제 매입($3.9B)의 46%를 흡수해 순주식수 감소율이 -3.9%에 그치므로, 발표 한도 전체를 주당가치 상승으로 직결해선 안 된다.</li><li><b><code>ABNB-3</code> (고금리 이자 방패와 신용 침체 취약성의 비대칭)</b>: $20B 유동성 풀은 고금리 장기화(시나리오 A)에서 이익을 방어하지만, 고용 급랭·신용 경색형 금리 인하(시나리오 D)에서는 이자수익 감소와 RNPL 취소율(19%) 급등이 겹쳐 방어력이 급격히 약해진다.</li><li><b><code>소비-1</code> (소득 계층별 소비 양극화 심화)</b>: 카드 90일 이상 연체율 12.9%와 소매판매 0.0% 환경에서 고소득 경험 소비(RCL 탑승률 112%, MAR 럭셔리 +12%)는 버티는 반면 저소득·할부 의존 소비(CVNA GPU 하락, YUM 타코벨 미국 -4%)는 압박이 커지고 있어 소비 업종 내 선별 대응이 필수다.</li></ul><h2 id="sec-11">11. 네 물음 끝 문장과 출처</h2><ol class="v-md-list"><li><b>지금 여행·소비 업종의 겉숫자 뒤에 숨은 실체는 무엇인가?</b> 여행 이동량은 버티고 있으나 카드 연체율 12.9%와 소매판매 0.0% 속에서 고소득 경험 소비와 저소득·할부 소비의 양극화가 실적과 마진을 가르고 있다.</li><li><b>ABNB의 3분기 고성장과 대형 자사주 매입을 액면 그대로 믿어도 되는가?</b> RNPL(3%p)과 월드컵 효과를 뺀 기저 숙박 성장률은 11~12%, SBC를 뺀 순주식수 감소율은 3.9%이므로 4분기 10%대 초반 둔화와 취소율 추이를 확인하기 전까지 과신은 금물이다.</li><li><b>고금리 이자수익 수혜주인 ABNB가 어떤 거시 경로에서 가장 취약한가?</b> 금리 자체보다 고용 급랭과 신용 경색이 동반된 피벗(시나리오 D) 및 스태그플레이션(시나리오 B)에서 이자 방패 약화와 취소율 급등이 겹치며 가장 크게 타격을 입는다.</li><li><b>2027년 1분기 여행·소비 섹터와 ABNB 대응의 기준점은 무엇인가?</b> 2월 ABNB 4분기 실적의 RNPL 제외 숙박 성장률(11% 방어 여부)과 취소율(20% 미만 유지 여부), 그리고 시나리오 B·D 전이 지표를 확인하기 전까지 보수적 관찰 기조를 유지한다.</li></ol><h3>출처</h3><ul class="v-md-list"><li><a href="https://news.airbnb.com/airbnb-q3-2026-financial-results" target="_blank" rel="noopener noreferrer">Airbnb Q3 2026 Financial Results (Airbnb Newsroom)</a></li><li><a href="https://mlq.ai/research/airbnb-q3-2026-revenue-up-19-to-4-87b-gbv-up-21-to-27-7b-new-12b-buyback/" target="_blank" rel="noopener noreferrer">Airbnb Q3 2026 Revenue, RNPL &amp; Q4 Guidance Analysis (MLQ.ai)</a></li><li><a href="https://weightedshares.com/companies/abnb" target="_blank" rel="noopener noreferrer">Airbnb Q3 2026 Buyback vs. SBC &amp; Diluted Shares (WeightedShares)</a></li><li><a href="https://www.rentalscaleup.com/airbnb-q3-2026-earnings/" target="_blank" rel="noopener noreferrer">Airbnb Q3 2026 Cancellations &amp; RNPL Breakdown (RentalScaleUp)</a></li><li><a href="https://s25.q4cdn.com/383369491/files/content_files/BKNG-Q3-2026-Earnings-Release.pdf" target="_blank" rel="noopener noreferrer">Booking Holdings Q3 2026 Financial Results (IR PDF)</a></li><li><a href="https://royalcaribbeangrouppresscenter.com/news/royal-caribbean-group-reports-third-quarter-results-above-expectations-and-raises-full-year-guidance" target="_blank" rel="noopener noreferrer">Royal Caribbean Group Q3 2026 Results &amp; Guidance (Press Center)</a></li><li><a href="https://investors.carvana.com/~/media/Files/C/Carvana-IR/documents/cvna-shareholder-letter-q3-2026.pdf" target="_blank" rel="noopener noreferrer">Carvana Q3 2026 Shareholder Letter (Carvana IR PDF)</a></li><li><a href="https://www.marketbeat.com/earnings/reports/2026-11-3-yum-brands-inc-stock/" target="_blank" rel="noopener noreferrer">Yum! Brands Q3 2026 Earnings Report (MarketBeat)</a></li><li><a href="https://ir.expediagroup.com/news-and-events/news/news-details/2026/Expedia-Group-Reports-Third-Quarter-2026-Results/default.aspx" target="_blank" rel="noopener noreferrer">Expedia Group Q3 2026 Results (Expedia IR)</a></li><li><a href="https://marriott.gcs-web.com/news-releases/news-release-details/marriott-international-reports-third-quarter-2026-results" target="_blank" rel="noopener noreferrer">Marriott International Q3 2026 Results &amp; RevPAR Highlights (Marriott IR / GuruFocus)</a></li><li><a href="https://www.tsa.gov/travel/passenger-volumes" target="_blank" rel="noopener noreferrer">TSA Checkpoint Travel Numbers (TSA.gov)</a></li></ul></article><nav class="q-nav q-nav-bottom"><a href="../index.html">← 분기 메인으로</a><div><a href="ads_games.html">← 광고와 게임</a><a href="finance_housing.html">금융과 주택 →</a></div></nav><p class="v-footer-meta">매매 권유가 아니에요</p>
-</div>
+<main class="v3-wrap">
+  <article class="paper"><header class="paper-head"><div class="paper-top"><div class="paper-kicker tnum">CURVE REPORT · 2027-Q1 · V3 분기 · 여행과 소비</div><button type="button" class="v3-theme-btn btn xs" id="v3ThemeBtn">다크</button></div><h1 class="paper-title">2027-Q1 여행과 소비 섹터 분기 리포트 (<code>travel_consumer.md</code>)</h1></header><nav class="q-nav"><a href="../index.html">← 분기 메인으로</a><div><a href="ads_games.html">← 광고와 게임</a><a href="finance_housing.html">금융과 주택 →</a></div></nav><p><b>작성 기준일</b>: 2026-12-18 (미국 2026-12-17 종가 기준) | <b>담당</b>: 여행과 소비 애널리스트 (<code>travel_consumer</code>) | <b>직접 담당 보유 종목</b>: ABNB(에어비앤비) | <b>커버리지</b>: ABNB, RCL, CVNA, YUM (비교: BKNG, EXPE, CCL, MAR)</p><div class="sb-heading"><div class="ch-kicker">01</div><h2>분기 핵심 요약과 기준선 점검</h2></div><p>2027년 1분기 여행과 소비 업종은 겉으로 보이는 매출 성장률과 내부 현금흐름·신용 체력 사이의 괴리가 가장 크게 벌어지는 구간에 진입했다. 기준선 환경은 기준금리 4.00~4.25%(12월 9일 +25bp 인상), 미국 10년물 국채금리 4.90%, 뉴욕연은(NY Fed) 카드 90일 이상 연체율 12.9%, 11월 소매판매 전월 대비 0.0%, 비농업고용 -6천 명, WTI 배럴당 $81.30, S&amp;P 500 7,196.84로 요약된다. 고금리가 다시 한 단계 높아진 상황에서 고용과 소매판매가 정체되면서 소비 시장은 상위 소득층의 경험 소비와 중저소득층의 할부·외식 소비로 극명하게 갈리고 있다.</p><p>우리 보유 6종목 가운데 직접 담당하는 <b>ABNB(에어비앤비)</b>는 12월 17일 종가 $182.45(시가총액 $108.9B, PER 34.1배)를 기록 중이다. 2026년 3분기 실적은 매출 +19%, 숙박·좌석 예약 +16%로 3년 만에 가장 빠른 외형 반등을 보였으나, 일회성 요인과 결제 시점 이연 효과를 걷어낸 기저 성장률은 11~12% 수준으로 낮아진다. 2027년 1분기는 외형 성장의 착시를 경계하고 취소율·순주식수 감소율·고소득 수요 유지 여부를 냉정하게 점검해야 하는 분기다.</p><div class="sb-heading"><div class="ch-kicker">02</div><h2>거시·여행·소비 고빈도 지표 진단</h2></div><p>고빈도 이동 지표는 여행 수요가 아직 급랭하지 않았음을 보여주지만, 상승 탄력은 완만해졌다. 미국 교통안전청(TSA) 공항 보안검색 통과 인원은 추수감사절 직후인 11월 29일 304.4만 명으로 연말 정점을 찍은 뒤, 12월 1~16일 구간에서 일평균 약 220만 명 수준(12월 16일 220.1만 명)으로 계절적 정상화 흐름을 유지했다. 항공 이동량은 붕괴하지 않았으나 소비 여력의 내부 균열은 뚜렷하다.</p><p>11월 미국 소매판매가 0.0%로 멈춰 서고 비농업고용이 -6천 명으로 꺾인 가운데, 카드 90일 이상 연체율이 12.9%까지 올라온 점은 재량소비 전반에 경고등을 켠다. 소비자들은 필수 지출과 고가 경험 소비는 유지하되, 할부 금융 부담이 큰 내구재나 가격 인상에 민감한 저가 외식 지출을 먼저 줄이고 있다. 이에 따라 2027년 1분기 업종 내 성과는 단순한 여행 수요 총량보다 고객의 소득 계층과 결제 구조에 의해 결정될 가능성이 높다.</p><div class="sb-heading"><div class="ch-kicker">03</div><h2>ABNB(에어비앤비) 겉숫자 벗기기: RNPL·월드컵·취소율</h2></div><p>에어비앤비의 2026년 3분기 실적은 매출 $4.87B(+19% YoY, 환율 제외 +16%), 총예약금액(GBV) $27.7B(+21%), 숙박·좌석 예약 1.55억 건(+16%), 조정 EBITDA $2.51B(마진 52%), 희석 EPS $3.16으로 시장 예상치를 크게 웃돌았다. 그러나 겉으로 드러난 숙박 일수 +16% 성장은 세 가지 층위를 벗겨내야 실체가 보인다.</p><p>첫째, <b>&quot;먼저 예약하고 나중에 내기(Reserve Now, Pay Later, RNPL)&quot; 효과</b>다. 3분기 초 에어비앤비는 RNPL 적용 대상을 기존 유연·보통 정책에서 제한(Limited)·엄격(Firm) 취소 정책까지 넓히며 전체 GBV의 40% 이상에 후불 예약 옵션을 열었다. 엘리 머츠 CFO는 RNPL이 취소분을 제외하고도 3분기 숙박 일수 성장에 약 3%p의 순기여를 했다고 밝혔다. 이를 차감하면 기저 숙박 일수 성장률은 약 13%로 내려온다.</p><p>둘째, <b>2026년 여름 북미 월드컵 효과</b>다. 3분기 북미 숙박 일수는 4년 만에 가장 빠른 성장세를 기록했고, 개최 도시 숙박 단가도 급등했다. 비교 기업인 메리어트(MAR)의 3분기 북미 RevPAR 성장률(+7.4%)에서 월드컵 기여분이 약 1.2%p로 확인된 점을 준용하면, 북미 비중이 큰 에어비앤비 역시 약 1~2%p의 일회성 행사 수혜를 입은 것으로 추정된다. RNPL(3%p)과 월드컵 효과(1~2%p)를 모두 벗겨낸 <b>실수요 기저 성장률은 약 11~12%</b> 수준이다.</p><p>셋째, <b>취소율 상승과 예약 리드타임·현금흐름 시차</b>다. RNPL 확대 직후 전체 취소율은 전년 동기 약 16%에서 3분기 약 19%로 3%p 뛰었다. RNPL 이용자는 무료 취소 마감 8일 전(엄격 정책 기준 체크인 약 38일 전)에 결제하기 때문에 예약 리드타임이 길어질수록 대금 회수가 늦어지고 무료 취소 옵션 행사가 쉬워진다. 실제로 3분기 선수수수료(unearned fees)는 $1.54B로 전년($1.82B) 대비 감소했고, 잉여현금흐름(FCF) 마진은 33%에서 29%로 4%p 하락했다. 경영진 역시 4분기 가이던스에서 매출 $3.22B~$3.28B(+16~18%, 환율 +2%p 순풍 포함)를 제시하면서도, RNPL 순기여 축소에 따라 4분기 숙박 일수 성장률이 최소 10%대 초반(low double-digit)으로 둔화될 것임을 예고했다.</p><figure class="fig v v-rel_bars"><figcaption class="sb-fig-title">ABNB 3분기 숙박 성장률 겉숫자 벗기기(YoY)</figcaption><div class="v-rows"><div class="v-row "><span>3Q 겉 숙박 성장</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:100.0%"></i></div><b>+16.0%</b></div><div class="v-row "><span>RNPL 3%p 제외</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:81.3%"></i></div><b>+13.0%</b></div><div class="v-row v-em"><span>월드컵 제외 실수요</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:71.9%"></i></div><b>+11.5%</b></div></div><p class="v-note">RNPL 확대 후 취소율은 16%→19%로 상승. 4분기 가이던스는 10%대 초반 둔화 예고.</p></figure><div class="sb-heading"><div class="ch-kicker">04</div><h2>ABNB 자사주 매입의 진짜 크기와 주식보상(SBC) 상쇄</h2></div><p>에어비앤비는 3분기 실적과 함께 신규 $12B 자사주 매입 한도를 발표했다. 9월 말 잔여 한도 $2.7B를 더하면 총 $14.7B로 12월 17일 시가총액($108.9B)의 약 13.5%에 달하는 대형 숫자다. 하지만 실제 주당 가치 제고 효과를 보려면 주식보상(SBC)을 반드시 차감해야 한다.</p><p>3분기 실제 자사주 매입 집행액은 $712M(440만 주)이었고, 같은 기간 GAAP 기준 SBC 비용은 $462M(전년 대비 +16%)이었다. 2026년 1~3분기 누적 기준으로는 매입액 $2.9B 대비 SBC가 $1.4B로 매입 규모의 48%를 차지했고, 최근 12개월(TTM) 기준 매입액 $3.9B 대비 SBC는 $1.8B(46%)에 이르렀다. 그 결과 3분기 희석 평균주식수는 5.97억 주로 전년 동기(6.21억 주) 대비 <b>순주식수 감소율은 -3.9%</b>(전분기 대비 0.0%)에 머물렀다. 총 $14.7B 한도는 매력적인 신호이나, 실제 집행 속도와 높은 SBC 비중을 감안하면 연간 순주식수 축소 효과는 3~4% 수준으로 보수적으로 할인해 평가하는 것이 타당하다.</p><div class="sb-heading"><div class="ch-kicker">05</div><h2>고금리 이자 방패와 신용 악화 취약성의 충돌 해소</h2></div><p>에어비앤비를 볼 때 투자자들이 가장 혼동하는 대목은 &quot;고금리 수혜주인데 왜 금리 인하 국면인 시나리오 D(고용 급랭·신용 경색형 피벗)에 취약한가&quot;라는 충돌이다. 이 모순은 재무제표의 자산 구조와 손익계산서의 수요 민감도를 분리하면 명확히 풀린다.</p><p>고금리 장기화 구간(시나리오 A)에서 에어비앤비는 현금·단기투자 $12.6B와 고객예탁금 $7.4B 등 총 $20B 규모의 유동성 풀을 보유한 반면 장기부채는 $2.37B에 불과하다. 기준금리 4.00~4.25% 환경에서는 이 유동성 풀에서 나오는 이자수익이 순이익과 마진을 든든하게 방어한다.</p><p>반면 시나리오 D처럼 고용이 급랭하고 신용 경색이 동반된 금리 인하 국면이 오면 두 가지 역풍이 동시에 닥친다. 첫째, 단기금리 하락으로 $20B 현금·예탁금 풀의 이자수익이 빠르게 줄어들고, RNPL 확산으로 고객 자금 예치 기간마저 짧아져 이자 방패가 이중으로 약해진다. 둘째, 고용 위축과 카드 연체율(12.9%) 상승이 결합되면 가장 먼저 줄이는 지출이 비필수 여행이며, 이미 19%까지 높아진 RNPL 기반 선예약 물량에서 대규모 취소가 발생해 매출과 FCF가 동시에 꺾인다. 즉 에어비앤비는 금리 수준 자체가 아니라 <b>고용과 소비 신용의 건전성</b>에 훨씬 민감한 사업 모델이다.</p><div class="sb-heading"><div class="ch-kicker">06</div><h2>소비 양극화: 고소득 선예약 vs 저소득·할부 의존</h2></div><p>2026년 3분기 실적과 4분기 가이던스는 미국 소비 시장의 상하층 분화를 숫자로 입증했다.</p><p><b>고소득·경험 소비 축</b>은 여전히 탄탄하다. <b>로열캐리비안(RCL)</b>은 3분기 매출 $5.6B(+9%), 탑승률 112%, 조정 EPS $6.57로 호실적을 내고 연간 조정 EPS 가이던스를 $17.85~$17.95로 높였으며, 4분기 순수익률(Net Yields)도 +4.4~4.9%로 가속될 전망이다. <b>메리어트(MAR)</b> 역시 3분기 북미 럭셔리 호텔 RevPAR가 +12% 급등한 반면 중저가 셀렉트서비스는 +6%에 그쳐 뚜렷한 격차를 보였다. <b>부킹홀딩스(BKNG)</b>는 3분기 숙박 일수 +7%, 조정 매출 +9%, 조정 EBITDA 마진 47.0%의 높은 수익성을 유지하며 분기 $2.1B 자사주를 매입했다. <b>익스피디아(EXPE)</b>도 B2B 매출(+23%)에 힘입어 전체 매출이 +12% 늘었다.</p><p><b>저소득·할부 의존 축</b>은 신용 비용과 트래픽 압박에 노출돼 있다. <b>카바나(CVNA)</b>는 3분기 소매 판매 21.7만 대(+39%), 매출 $8.04B(+42%), 조정 EBITDA $800M으로 외형 급성장을 이어갔으나, 기준금리 상승과 연료비 부담으로 대당 총이익(GPU)이 전년 대비 $365 줄어든 $6,997에 그쳤고(금리·연료 역풍 대당 약 $200), 앨라이뱅크(Ally Bank) 등 외부 매각에 의존하는 할부 채권 구조상 서브프라임 연체 확대 시 수익성이 급변할 위험을 안고 있다. <b>염브랜즈(YUM)</b>는 3분기 매출이 +3.8%($2.05B) 성장에 머물렀고, 핵심 이익원인 타코벨의 미국 동일매장매출이 식품안전 이슈와 저가 경쟁 속에 -4% 역성장하며 해외 시장(영국 +6%)이 겨우 방어하는 구도였다. <b>카니발(CCL)</b> 역시 PER 12.6배로 밸류에이션 부담은 낮으나 RCL 대비 중저가 승객 비중이 높아 경기 둔화 민감도가 크다.</p><figure class="fig v v-versus"><figcaption class="sb-fig-title">미국 소비 K자 양극화: 고소득 경험 vs 저소득·할부</figcaption><div class="v-g2"><div class="v-card "><strong>고소득 경험 소비 (RCL·MAR·BKNG)</strong><div class="v-vs">견조한 마진·예약</div><ul><li>RCL 탑승률 112%·매출 +9%·가이던스 상향</li><li>MAR 북미 럭셔리 RevPAR +12%</li><li>BKNG 조정 EBITDA 마진 47% 유지</li></ul></div><div class="v-card "><strong>저소득·할부 의존 (CVNA·YUM)</strong><div class="v-vs">신용·가격 저항</div><ul><li>카드 90일 이상 연체율 12.9%·소매판매 0.0%</li><li>CVNA 대당 총이익(GPU) -$365 하락</li><li>YUM 타코벨 미국 동일매장 -4% 역성장</li></ul></div></div><p class="v-p v-why">고금리·고용 정체 속에 상위 소득층 경험 소비만 버티는 분화 구도</p><p class="v-note">2026 Q3 실적 및 최신 거시 지표 기준.</p></figure><div class="sb-heading"><div class="ch-kicker">07</div><h2>담당·비교 종목 밸류에이션 및 3분기 실적 대조표</h2></div><div class="v-tbl-wrap"><table class="v-md-tbl"><thead><tr><th>종목</th><th>12/17 종가</th><th>시가총액</th><th>PER(배)</th><th>2026 Q3 핵심 실적</th><th>2026 Q4/연간 핵심 체크포인트</th></tr></thead><tbody><tr><td><b>ABNB</b></td><td>$182.45</td><td>$108.9B</td><td>34.1</td><td>매출 +19%, 숙박 +16%</td><td>RNPL 3%p·월드컵 제거 시 실수요 11~12%, Q4 10%대 초반 둔화</td></tr><tr><td><b>RCL</b></td><td>$307.08</td><td>$82.1B</td><td>18.2</td><td>매출 +9%, 탑승률 112%</td><td>Q4 순수익률 +4.4~4.9%, 연료 58% 헤지, 고소득 선예약 견조</td></tr><tr><td><b>CVNA</b></td><td>$77.37</td><td>$85.4B</td><td>40.5</td><td>매출 +42%, 판매 +39%</td><td>GPU -$365 하락, 서브프라임 할부 채권 매각·신용 스프레드 민감</td></tr><tr><td><b>YUM</b></td><td>$163.96</td><td>$44.0B</td><td>13.2</td><td>매출 +3.8%, EPS $1.56</td><td>타코벨 미국 -4%, 저소득 외식 가격 저항 및 해외 성장 방어력</td></tr><tr><td>BKNG</td><td>$148.21</td><td>$110.2B</td><td>16.0</td><td>조정매출 +9%, 숙박 +7%</td><td>Q4 숙박 +1~3% 보수적 가이던스, EBITDA 마진 47%</td></tr><tr><td>EXPE</td><td>$233.66</td><td>$27.7B</td><td>13.6</td><td>매출 +12%, 숙박 +7%</td><td>B2B(+23%) 호조, Q4 매출 +4.0~5.7% 둔화 전망</td></tr><tr><td>CCL</td><td>$29.40</td><td>$39.5B</td><td>12.6</td><td>LTM 매출 +5.2%</td><td>저밸류·배당 2.0%, RCL 대비 중저가 객단가 민감도</td></tr><tr><td>MAR</td><td>$398.22</td><td>$102.5B</td><td>39.8</td><td>글로벌 RevPAR +6.5%</td><td>북미 럭셔리 +12% vs 셀렉트 +6%, 로열티·카드 수수료 견조</td></tr></tbody></table></div><figure class="fig v v-rel_bars"><figcaption class="sb-fig-title">여행·소비 주요 8종목 PER 비교</figcaption><div class="v-rows"><div class="v-row v-em"><span>CVNA</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:100.0%"></i></div><b>+40.5배</b></div><div class="v-row "><span>MAR</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:98.3%"></i></div><b>+39.8배</b></div><div class="v-row v-em"><span>ABNB</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:84.2%"></i></div><b>+34.1배</b></div><div class="v-row "><span>RCL</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:44.9%"></i></div><b>+18.2배</b></div><div class="v-row "><span>BKNG</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:39.5%"></i></div><b>+16.0배</b></div><div class="v-row "><span>EXPE</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:33.6%"></i></div><b>+13.6배</b></div><div class="v-row "><span>YUM</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:32.6%"></i></div><b>+13.2배</b></div><div class="v-row "><span>CCL</span><div class="v-trk"><u style="left:0.0%"></u><i class="v-bg1" style="left:0.0%;width:31.1%"></i></div><b>+12.6배</b></div></div><p class="v-note">2026-12-17 종가 기준. ABNB(34.1배)는 11~12% 기저 성장 대비 프리미엄 구간.</p></figure><div class="sb-heading"><div class="ch-kicker">08</div><h2>2027-Q1 4개 시나리오별 수혜·피해 매핑</h2></div><ul class="v-md-list"><li><b>시나리오 A (확률 45%, 고금리 장기화·국지 신용 마찰 속 선별 순환)</b>: 가장 우세한 기본 경로다. 고소득 경험 소비와 현금 창출력이 높은 <b>RCL·BKNG·MAR</b>이 상대 강세를 보이며, <b>ABNB</b>는 이자수익 방어와 자사주 매입으로 하방을 지지하되 PER 34.1배 부담과 Q4 숙박 둔화로 박스권 등락이 유력하다. 반면 <b>CVNA</b>는 높은 할부 금리와 국지 연체 마찰로 멀티플 압축 압력을 받는다.</li><li><b>시나리오 B (확률 30%, 스태그플레이션과 BB·IG 신용 확산 — 최악 경로·신규 진입 보류)</b>: 유가($81.30 이상)와 금리가 동시에 높아지며 여행·외식 원가와 소비 여력이 함께 훼손된다. <b>CVNA·CCL</b>이 신용 스프레드 확대의 직격탄을 맞고, <b>ABNB</b>도 34배 멀티플 할인과 취소율 상승이 겹쳐 신규 진입을 보류해야 하는 구간이다. 업종 내에서는 저밸류·프랜차이즈 로열티 구조인 <b>YUM</b>과 높은 마진의 <b>BKNG</b>만 상대 방어가 가능하다.</li><li><b>시나리오 C (확률 15%, 물가 둔화·연준 동결 전환과 멀티플 회복)</b>: 10년물 금리가 4.90%에서 내려오며 성장주 밸류에이션이 회복된다. <b>ABNB</b>(신규 $12B 매입 모멘텀 결합)와 <b>CVNA</b>(금리 하락에 따른 대출 매각 차익 반등)가 가장 큰 탄력을 받고, <b>RCL</b>도 견조한 예약 흐름을 이어간다.</li><li><b>시나리오 D (확률 10%, 고용 급랭·물가 둔화와 신용 경색형 피벗)</b>: 경기 침체형 금리 인하로, <b>ABNB</b>는 이자수익 감소와 RNPL 취소율 급등의 이중 타격을 입는다. <b>CVNA</b>는 채권 매각 경로 위축 위험이 커지고, <b>RCL·MAR</b>도 신규 예약 둔화를 피하기 어렵다. <b>YUM</b> 같은 저단가 가치 메뉴 중심 프랜차이즈만 상대적 방어력을 발휘한다.</li></ul><div class="sb-heading"><div class="ch-kicker">09</div><h2>우리 보유 6종목 연결과 포트폴리오 시사점</h2></div><p>우리 보유 6종목 가운데 <b>ABNB</b>는 포트폴리오 내 순수 글로벌 소비·여행 플랫폼 노출을 대표한다. 현재 34.1배 PER은 11~12% 수준의 기저 숙박 성장률과 3.9% 순주식수 감소율을 감안하면 2027년 1분기 실적 확인 전까지 프리미엄이 넉넉한 가격대는 아니다. 특히 2월 발표될 2026년 4분기 실적에서 RNPL 제외 숙박 일수 성장률이 11% 이상을 지키는지, 취소율이 19%에서 추가 상승하지 않는지가 핵심 검증 관문이다.</p><p>나머지 5종목과의 포트폴리오 연결 관점에서 보면, ABNB는 고금리 장기화(시나리오 A)에서는 현금 풀 이자수익 덕분에 금리 민감도가 높은 성장·기술 축의 변동성을 일부 완충한다. 그러나 스태그플레이션(시나리오 B)이나 고용 급랭(시나리오 D) 국면에서는 소비 위축과 밸류에이션 축소가 동시에 나타나며 경기민감·성장 보유 축과 같은 방향으로 하락할 위험이 크다. 따라서 나머지 5종목의 현금흐름 방어력·신용 노출도와 합산해 볼 때, 2027년 1분기에는 ABNB의 비중을 성급히 늘리기보다 시나리오 B·D 전이 신호(카드 연체율 13% 돌파, TSA 일평균 200만 명 하회, ABNB 취소율 20% 상회)를 점검하며 균형을 유지하는 전략이 합리적이다.</p><div class="sb-heading"><div class="ch-kicker">10</div><h2>종목별 번호 붙인 핵심 이유 (<code>ABNB-1~3</code>, <code>소비-1</code>)</h2></div><ul class="v-md-list"><li><b><code>ABNB-1</code> (겉성장 착시와 4분기 둔화 확인 필요)</b>: 3분기 숙박 일수 +16%에서 RNPL 순기여(약 3%p)와 북미 월드컵 일회성 효과를 빼면 기저 실수요 성장률은 약 11~12%이며, 4분기 가이던스도 최소 10%대 초반 둔화를 예고하고 있어 34.1배 멀티플의 정당화 여부를 4분기 실적에서 재검증해야 한다.</li><li><b><code>ABNB-2</code> (자사주 매입의 실질 희석 상쇄 한계)</b>: 총 $14.7B 매입 여력은 크지만 최근 12개월 기준 SBC($1.8B)가 실제 매입($3.9B)의 46%를 흡수해 순주식수 감소율이 -3.9%에 그치므로, 발표 한도 전체를 주당가치 상승으로 직결해선 안 된다.</li><li><b><code>ABNB-3</code> (고금리 이자 방패와 신용 침체 취약성의 비대칭)</b>: $20B 유동성 풀은 고금리 장기화(시나리오 A)에서 이익을 방어하지만, 고용 급랭·신용 경색형 금리 인하(시나리오 D)에서는 이자수익 감소와 RNPL 취소율(19%) 급등이 겹쳐 방어력이 급격히 약해진다.</li><li><b><code>소비-1</code> (소득 계층별 소비 양극화 심화)</b>: 카드 90일 이상 연체율 12.9%와 소매판매 0.0% 환경에서 고소득 경험 소비(RCL 탑승률 112%, MAR 럭셔리 +12%)는 버티는 반면 저소득·할부 의존 소비(CVNA GPU 하락, YUM 타코벨 미국 -4%)는 압박이 커지고 있어 소비 업종 내 선별 대응이 필수다.</li></ul><div class="sb-heading"><div class="ch-kicker">11</div><h2>네 물음 끝 문장과 출처</h2></div><ol class="v-md-list"><li><b>지금 여행·소비 업종의 겉숫자 뒤에 숨은 실체는 무엇인가?</b> 여행 이동량은 버티고 있으나 카드 연체율 12.9%와 소매판매 0.0% 속에서 고소득 경험 소비와 저소득·할부 소비의 양극화가 실적과 마진을 가르고 있다.</li><li><b>ABNB의 3분기 고성장과 대형 자사주 매입을 액면 그대로 믿어도 되는가?</b> RNPL(3%p)과 월드컵 효과를 뺀 기저 숙박 성장률은 11~12%, SBC를 뺀 순주식수 감소율은 3.9%이므로 4분기 10%대 초반 둔화와 취소율 추이를 확인하기 전까지 과신은 금물이다.</li><li><b>고금리 이자수익 수혜주인 ABNB가 어떤 거시 경로에서 가장 취약한가?</b> 금리 자체보다 고용 급랭과 신용 경색이 동반된 피벗(시나리오 D) 및 스태그플레이션(시나리오 B)에서 이자 방패 약화와 취소율 급등이 겹치며 가장 크게 타격을 입는다.</li><li><b>2027년 1분기 여행·소비 섹터와 ABNB 대응의 기준점은 무엇인가?</b> 2월 ABNB 4분기 실적의 RNPL 제외 숙박 성장률(11% 방어 여부)과 취소율(20% 미만 유지 여부), 그리고 시나리오 B·D 전이 지표를 확인하기 전까지 보수적 관찰 기조를 유지한다.</li></ol><h3>출처</h3><ul class="v-md-list"><li><a href="https://news.airbnb.com/airbnb-q3-2026-financial-results" target="_blank" rel="noopener noreferrer">Airbnb Q3 2026 Financial Results (Airbnb Newsroom)</a></li><li><a href="https://mlq.ai/research/airbnb-q3-2026-revenue-up-19-to-4-87b-gbv-up-21-to-27-7b-new-12b-buyback/" target="_blank" rel="noopener noreferrer">Airbnb Q3 2026 Revenue, RNPL &amp; Q4 Guidance Analysis (MLQ.ai)</a></li><li><a href="https://weightedshares.com/companies/abnb" target="_blank" rel="noopener noreferrer">Airbnb Q3 2026 Buyback vs. SBC &amp; Diluted Shares (WeightedShares)</a></li><li><a href="https://www.rentalscaleup.com/airbnb-q3-2026-earnings/" target="_blank" rel="noopener noreferrer">Airbnb Q3 2026 Cancellations &amp; RNPL Breakdown (RentalScaleUp)</a></li><li><a href="https://s25.q4cdn.com/383369491/files/content_files/BKNG-Q3-2026-Earnings-Release.pdf" target="_blank" rel="noopener noreferrer">Booking Holdings Q3 2026 Financial Results (IR PDF)</a></li><li><a href="https://royalcaribbeangrouppresscenter.com/news/royal-caribbean-group-reports-third-quarter-results-above-expectations-and-raises-full-year-guidance" target="_blank" rel="noopener noreferrer">Royal Caribbean Group Q3 2026 Results &amp; Guidance (Press Center)</a></li><li><a href="https://investors.carvana.com/~/media/Files/C/Carvana-IR/documents/cvna-shareholder-letter-q3-2026.pdf" target="_blank" rel="noopener noreferrer">Carvana Q3 2026 Shareholder Letter (Carvana IR PDF)</a></li><li><a href="https://www.marketbeat.com/earnings/reports/2026-11-3-yum-brands-inc-stock/" target="_blank" rel="noopener noreferrer">Yum! Brands Q3 2026 Earnings Report (MarketBeat)</a></li><li><a href="https://ir.expediagroup.com/news-and-events/news/news-details/2026/Expedia-Group-Reports-Third-Quarter-2026-Results/default.aspx" target="_blank" rel="noopener noreferrer">Expedia Group Q3 2026 Results (Expedia IR)</a></li><li><a href="https://marriott.gcs-web.com/news-releases/news-release-details/marriott-international-reports-third-quarter-2026-results" target="_blank" rel="noopener noreferrer">Marriott International Q3 2026 Results &amp; RevPAR Highlights (Marriott IR / GuruFocus)</a></li><li><a href="https://www.tsa.gov/travel/passenger-volumes" target="_blank" rel="noopener noreferrer">TSA Checkpoint Travel Numbers (TSA.gov)</a></li></ul><nav class="q-nav q-nav-bottom"><a href="../index.html">← 분기 메인으로</a><div><a href="ads_games.html">← 광고와 게임</a><a href="finance_housing.html">금융과 주택 →</a></div></nav></article><p class="disclaimer">분기 전망은 3~12개월 시야의 채점받는 가설이며 매매 권유나 손절 보류 근거가 아니에요.</p>
+</main>
 <script>
 (function(){
   function setTheme(t){
@@ -453,6 +717,17 @@ code {
       setTheme(next);
     });
   }
+})();
+</script>
+
+<script>
+(function(){
+  try {
+    var fe = window.frameElement; if (!fe || !window.ResizeObserver) return;
+    var fit = function(){ var h = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight, 600); fe.style.height = (h + 24) + 'px'; };
+    new ResizeObserver(fit).observe(document.body);
+    document.addEventListener('toggle', fit, true);
+  } catch (_) {}
 })();
 </script>
 </body>

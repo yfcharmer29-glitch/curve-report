@@ -63,6 +63,8 @@ margin:18px 0;color:var(--vi);font-size:15px;line-height:1.5;font-variant-numeri
 .v-tbl-wrap{overflow-x:auto;margin:16px 0;-webkit-overflow-scrolling:touch}.v-md-tbl{width:100%;border-collapse:collapse;font-size:14px}.v-md-tbl th,.v-md-tbl td{padding:8px 10px;border-bottom:1px solid var(--vl,rgba(128,128,128,.3));text-align:left;vertical-align:top}.v-md-tbl th{font-weight:600;opacity:.8}
 .v-md-list{margin:12px 0;padding-left:1.3em}.v-md-list li+li{margin-top:5px}
 .v-fold{margin:20px 0;border:1px solid rgba(128,128,128,.35);border-radius:10px;padding:10px 14px}.v-fold summary{cursor:pointer;font-weight:600;font-size:15px}.v-fold-body{margin-top:12px}
+/* 매크로 16칸을 작게 (12/21): 이름 한 줄, 값과 한 달 변화 한 줄, 흐름 선은 얇게 */
+.v-mb{gap:6px}.v-mb .v-mb-card{padding:8px 10px}.v-mb-card summary strong{font-size:12.5px;font-weight:600;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v-mb-card summary svg{width:72%;max-width:120px;margin:1px 0}.v-mb .v-sb{flex-wrap:wrap;justify-content:flex-start;gap:0 6px;margin-top:0}.v-mb .v-sb b{font-size:15px;white-space:nowrap}.v-mb .v-sb span{font-size:11.5px;white-space:nowrap}
 
 
 :root {
@@ -199,6 +201,7 @@ h4 {
 }
 p { margin: 0 0 15px; color: var(--text); line-height: 1.82; }
 b, strong { font-weight: 600; color: var(--text); }
+.v-lad .v-now b, .v-lad .v-now strong { color: inherit; } /* 12/21: 가격 사다리 '지금' 줄의 값이 배경에 묻히던 것 */
 a { color: var(--accent); text-underline-offset: 2px; }
 ul.v-md-list, ol.v-md-list {
   margin: 0 0 16px;
@@ -410,17 +413,278 @@ code {
 }
 .v3-toc a:hover { border-color: var(--accent); color: var(--accent); }
 
+/* 옛(v2) 앱 style.css에서 뽑은 리포트용 스타일. 직접 고치지 말고 extract_v2_css.py로 다시 만든다 */
+:root{--bg: #F9F9F7; --surface: #FFFFFF; --surface-hover: #FAF9F5; --border: #E6E5E0; --border-row: #EFECE6; --badge-bg: #F2F1EC; --badge-border: #E2E0D8; --badge-text: #3F3F3C; --text: #191918; --muted: #6B6B66; --caption: #9B9A94; --accent: #1E3A5F; --up: #1D6F42; --down: #B43B3B; --burgundy: #991B1B; --warn-dot: #9A6B2F; --track: #E5E5E0; --dot-off: #E2E0D8; --topbar-bg: rgba(255, 255, 255, 0.94); --active-row: #F0F3F7; --accent-text: #FFFFFF; --radius: 8px;}
+[data-theme="dark"]{--bg: #111214; --surface: #17181B; --surface-hover: #1D1E22; --border: #26272B; --border-row: #222328; --badge-bg: #202126; --badge-border: #2E3036; --badge-text: #C8C7C0; --text: #ECEBE6; --muted: #9A9993; --caption: #6E6D68; --accent: #6C92BF; --up: #3A9D68; --down: #D15A5A; --burgundy: #B84040; --warn-dot: #C28F47; --track: #2B2C32; --dot-off: #2E3036; --topbar-bg: rgba(17, 18, 20, 0.92); --active-row: #1D232B; --accent-text: #111214;}
+.tnum, table, td, th{font-variant-numeric: tabular-nums;}
+.muted{color: var(--muted);}
+.small{font-size: 12.5px; color: var(--muted);}
+.up{color: var(--up);}
+.down{color: var(--down);}
+.sdot{display: inline-block; width: 6px; height: 6px; border-radius: 50%; vertical-align: middle; margin-right: 6px; flex: none;}
+.sdot-up{background: var(--up);}
+.sdot-down{background: var(--down);}
+.sdot-warn{background: var(--warn-dot);}
+.sdot-hollow{background: transparent; border: 1.5px solid var(--caption);}
+.paper{width: 100%; max-width: 100%; min-width: 0; overflow-x: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 44px 52px 48px;}
+.paper-head{padding-bottom: 24px;}
+.paper-kicker{font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; color: var(--accent); text-transform: uppercase; margin-bottom: 12px;}
+.paper-title{margin: 0 0 18px; font-size: 25px; line-height: 1.38; font-weight: 700; letter-spacing: -0.025em; color: var(--text); word-break: keep-all;}
+.paper-lead p{margin: 0 0 12px; font-size: 15.5px; line-height: 1.82; color: var(--text); word-break: keep-all;}
+.paper-lead p:last-child{margin-bottom: 0;}
+.delta-box{margin-top: 20px; padding: 14px 18px; background: var(--bg); border: 1px solid var(--border); border-left: 2px solid var(--accent); border-radius: var(--radius);}
+.delta-title{font-size: 12px; font-weight: 700; color: var(--accent); letter-spacing: 0.01em; margin-bottom: 8px;}
+.delta-box ul{margin: 0; padding-left: 18px;}
+.delta-box li{font-size: 13.5px; line-height: 1.65; color: var(--text); margin: 4px 0; word-break: keep-all;}
+.ch-kicker{font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 4px; font-variant-numeric: tabular-nums;}
+.fig{width: 100%; max-width: 100%; min-width: 0; margin: 24px 0; padding: 18px 20px 14px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);}
+.fig figcaption{margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--border-row); font-size: 12px; color: var(--caption); line-height: 1.5;}
+.fig-sub{width: 100%; max-width: 100%; min-width: 0; margin-top: 16px;}
+.fig-sub:first-of-type{margin-top: 10px;}
+.fig-sub-head{display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; font-size: 13.5px;}
+.fig-stock{margin-top: 16px; padding: 14px 16px 12px;}
+.fig .posbar, .fig .minichart{background: var(--surface);}
+.ma-board{margin-top: 28px; padding-top: 26px; border-top: 1px solid var(--border); width: 100%; max-width: 100%; min-width: 0;}
+.ma-board-head{display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 10px 14px; margin-bottom: 16px;}
+.ma-board-head h2{margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em;}
+.ma-board-head h2 small{font-size: 12.5px; font-weight: 400; color: var(--caption);}
+.ma-board-ctrl{display: flex; align-items: center; flex-wrap: wrap; gap: 6px;}
+.ma-filters{display: inline-flex; flex-wrap: wrap; gap: 4px;}
+.ma-fbtn{background: var(--badge-bg); color: var(--badge-text); border: 1px solid var(--badge-border); border-radius: 5px; padding: 3px 9px; font: inherit; font-size: 12px; font-weight: 500; cursor: pointer;}
+.ma-fbtn:hover{border-color: var(--accent); color: var(--text);}
+.ma-fbtn.active{background: var(--accent); color: var(--accent-text); border-color: var(--accent);}
+.ma-board-body.is-collapsed{display: none;}
+.ma-top3{display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: 0 0 16px; padding: 10px 14px; background: var(--bg); border: 1px solid var(--border); border-left: 2px solid var(--accent); border-radius: var(--radius); width: 100%; max-width: 100%; min-width: 0;}
+.ma-top3-label{font-size: 11.5px; font-weight: 700; color: var(--accent); letter-spacing: 0.01em; white-space: nowrap; flex: none;}
+.ma-top3-items{display: flex; flex-wrap: wrap; gap: 6px 8px; flex: 1 1 auto; min-width: 0;}
+.ma-top3-item{display: inline-flex; align-items: center; gap: 5px; max-width: 100%; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; font: inherit; font-size: 12.5px; cursor: pointer; transition: border-color .12s, background .12s;}
+.ma-top3-item:hover{border-color: var(--accent); background: var(--surface-hover);}
+.ma-top3-item .sdot{margin-right: 0;}
+.ma-top3-rk{font-size: 10.5px; font-weight: 700; color: var(--muted); background: var(--badge-bg); border: 1px solid var(--badge-border); border-radius: 4px; padding: 0 4px; line-height: 1.45;}
+.ma-top3-name{font-weight: 600; color: var(--text);}
+.ma-top3-val{color: var(--muted); font-size: 12px;}
+.ma-top3-chg{font-weight: 700; font-size: 12px;}
+.ma-group{margin-bottom: 20px; width: 100%; max-width: 100%; min-width: 0;}
+.ma-group:last-child{margin-bottom: 0;}
+.ma-group-title{font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 8px; letter-spacing: 0.01em;}
+.ma-grid{display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 100%;}
+.mstrip-grid{display: grid; gap: 10px; width: 100%; max-width: 100%;}
+.mstrip-2{grid-template-columns: repeat(2, minmax(0, 1fr));}
+.mstrip-3{grid-template-columns: repeat(3, minmax(0, 1fr));}
+.mstrip-4{grid-template-columns: repeat(4, minmax(0, 1fr));}
+.ma-card{min-width: 0; max-width: 100%; overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 11px 9px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; transition: border-color .12s, background .12s;}
+.ma-card:hover{background: var(--surface-hover); border-color: #C7C6BE;}
+.ma-card.is-active{border: 1.5px solid var(--accent); background: var(--surface);}
+.ma-card-top{display: flex; justify-content: space-between; align-items: center; gap: 6px; min-width: 0;}
+.ma-name{font-size: 12px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+.ma-card-top .sdot{margin-right: 0;}
+.ma-spark-wrap{position: relative; width: 100%; height: 34px; color: var(--accent);}
+.ma-spark{display: block; width: 100%; height: 100%;}
+.ma-tip{display: none; position: absolute; top: 0; right: 0; font-size: 10px; font-weight: 600; padding: 1px 5px; border-radius: 4px; background: var(--text); color: var(--bg); pointer-events: none; white-space: nowrap;}
+.ma-tip.show{display: block;}
+.ma-nums{display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin-top: 2px;}
+.ma-nums b{font-size: 14.5px; font-weight: 700; color: var(--text);}
+.ma-nums span{font-size: 11.5px; font-weight: 600;}
+.ma-card-foot{display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 2px; padding-top: 4px; border-top: 1px solid var(--border-row);}
+.ma-kw{font-size: 11px; color: var(--caption); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;}
+.ma-more{font-size: 10.5px; color: var(--accent); font-weight: 600; white-space: nowrap; flex: none;}
+.ma-detail-slot:not(:empty){margin-top: 10px;}
+.ma-panel{width: 100%; max-width: 100%; min-width: 0; background: var(--bg); border: 1px solid var(--accent); border-radius: var(--radius); padding: 18px 20px;}
+.ma-panel-head{display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border);}
+.ma-panel-head b{font-size: 15.5px; color: var(--text);}
+.ma-sec{margin-bottom: 14px;}
+.ma-sec:last-child{margin-bottom: 0;}
+.ma-sec-label{font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 5px;}
+.ma-sec p{margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text);}
+.ma-diag{display: flex; flex-wrap: wrap; gap: 4px;}
+.ma-paths{display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;}
+.ma-path{min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px;}
+.ma-path-title{font-size: 12.5px; font-weight: 700; margin-bottom: 4px; color: var(--text);}
+.ma-sectors{display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;}
+.ma-sectors > div{min-width: 0;}
+.ma-panel-foot{margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end;}
+.sb-regime{width: 100%; max-width: 100%; min-width: 0;}
+.rb-tags{display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 16px;}
+.rb-badge{display: inline-flex; align-items: baseline; gap: 7px; max-width: 100%; background: var(--badge-bg); color: var(--badge-text); border: 1px solid var(--badge-border); border-radius: 6px; padding: 5px 12px; font-size: 13px;}
+.rb-badge small{font-size: 11px; color: var(--muted); font-weight: 500;}
+.rb-badge b{font-weight: 700; color: var(--text);}
+.rb-badge.rb-tone{border-color: var(--accent);}
+.rb-badge.rb-tone b{color: var(--accent);}
+.rb-lines{margin: 14px 0 18px; padding: 12px 14px; background: var(--bg); border: 1px solid var(--border); border-left: 2px solid var(--accent); border-radius: var(--radius);}
+.rb-lines-title{font-size: 11.5px; font-weight: 700; color: var(--accent); margin-bottom: 6px;}
+.rb-litem{display: flex; align-items: center; flex-wrap: wrap; gap: 5px 7px; padding: 4px 0; font-size: 13px;}
+.rb-litem + .rb-litem{border-top: 1px solid var(--border-row);}
+.rb-grid{display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 18px 0 16px; width: 100%; max-width: 100%;}
+.rb-col{min-width: 0; max-width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px;}
+.rb-caution{border-top: 2px solid var(--burgundy);}
+.rb-wait{border-top: 2px solid var(--accent);}
+.rb-col-title{font-size: 12.5px; font-weight: 700; margin-bottom: 8px; color: var(--text);}
+.rb-caution .rb-col-title{color: var(--burgundy);}
+.rb-wait .rb-col-title{color: var(--accent);}
+.rb-col ul{margin: 0; padding-left: 16px;}
+.rb-col li{font-size: 13.5px; line-height: 1.65; color: var(--text); margin: 4px 0;}
+.sb-heading{margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--border);}
+.sb-heading h2{margin: 0 0 16px; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); line-height: 1.38;}
+.sb-p{margin: 0 0 14px; font-size: 15px; line-height: 1.82; color: var(--text);}
+.sb-p.bridge{color: var(--muted); padding-left: 14px; border-left: 2px solid var(--border); margin: 18px 0 16px;}
+.sb-driver-sub{margin: -8px 0 14px; font-size: 13px; line-height: 1.6; color: var(--muted);}
+.sb-driver-sub.sb-driver-line{letter-spacing: 0.02em;}
+.sb-quote{margin: 18px 0; padding: 16px 20px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); max-width: 100%; min-width: 0;}
+.sb-quote.is-warn{border-left: 2px solid var(--warn-dot);}
+.sb-quote-meta{display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 8px;}
+.sb-quote-src{margin-left: auto;}
+.sb-quote-head{font-size: 15px; font-weight: 700; color: var(--text); line-height: 1.48; margin-bottom: 8px;}
+.sb-quote-list{margin: 0; padding-left: 18px;}
+.sb-quote-list li{font-size: 13.5px; line-height: 1.65; color: var(--muted); margin: 3px 0;}
+.sb-fig-title{font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 10px;}
+.ichart-head{display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 10px;}
+.ichart-head.compact{margin-bottom: 6px;}
+.ichart-id{display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; min-width: 0;}
+.ichart-meta{display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12.5px; min-width: 0;}
+.ichart-px{font-weight: 700; color: var(--text);}
+.ichart-mount{position: relative; width: 100%; max-width: 100%; min-width: 0; overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: 6px;}
+.ichart-mount canvas{max-width: 100% !important;}
+.ichart-ov{position: absolute; left: 0; top: 0; pointer-events: none; z-index: 5;}
+.ichart-tip{display: none; position: absolute; z-index: 12; pointer-events: none; max-width: min(300px, calc(100% - 16px)); padding: 9px 12px; border-radius: 8px; background: var(--surface); color: var(--text); border: 1px solid var(--border); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14); font-size: 12px; line-height: 1.5; word-break: keep-all;}
+.ichart-tip.show{display: block;}
+.ichart-tip-hd{display: flex; align-items: center; gap: 6px; margin-bottom: 4px;}
+.ichart-tip-hd i{width: 8px; height: 8px; border-radius: 50%; flex: none;}
+.ichart-tip-hd b{font-size: 12px; font-weight: 700;}
+.ichart-tip-desc{white-space: pre-wrap; color: var(--text);}
+.ichart-tip-rule{margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--border-row); font-size: 11px; color: var(--muted);}
+.role-badge.rb-long{background: #1E3A5F; color: #FFFFFF; border: 1px solid #1E3A5F;}
+.role-badge.rb-short{background: rgba(153, 27, 27, 0.06); color: #991B1B; border: 1px solid #991B1B;}
+.role-badge.rb-thermo{background: #ECEAE3; color: #57544D; border: 1px solid #D5D1C7;}
+.role-badge.rb-watch{background: var(--badge-bg); color: var(--muted); border: 1px solid var(--badge-border);}
+.role-badge.rb-prune{background: transparent; color: var(--caption); border: 1px dashed var(--border);}
+[data-theme="dark"] .role-badge.rb-long{background: #2D527F; color: #F2F4F7; border-color: #3D699E;}
+[data-theme="dark"] .role-badge.rb-short{background: rgba(209, 90, 90, 0.12); color: #E58080; border-color: #B44A4A;}
+[data-theme="dark"] .role-badge.rb-thermo{background: #2A2926; color: #C5C1B6; border-color: #3D3B36;}
+.cgrid{display: grid; gap: 18px; width: 100%; max-width: 100%; min-width: 0; grid-template-columns: minmax(0, 1fr);}
+.cgrid-2, .cgrid-3{grid-template-columns: minmax(0, 1fr);}
+.cgrid-cell{min-width: 0; max-width: 100%; overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 14px 10px; display: flex; flex-direction: column;}
+.cgrid-cell .ichart-mount{border: 1px solid var(--border); border-radius: 6px;}
+.cgrid-foot{display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-row);}
+.sb-cgrid-stack{width: 100%; max-width: 100%; min-width: 0;}
+.sb-cgrid-stack .sb-chart-fig{margin: 16px 0;}
+.sb-stack-cap{margin: -6px 0 22px; font-size: 12px; color: var(--caption); line-height: 1.55;}
+.counter-box{margin-top: 20px; padding: 16px 20px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);}
+.counter-box p{margin: 0; font-size: 14.5px; line-height: 1.75; color: var(--muted);}
+.headline-bullets{list-style: none; margin: 12px 0 18px; padding: 12px 16px; background: var(--bg); border: 1px solid var(--border); border-left: 2px solid var(--accent); border-radius: 6px; display: flex; flex-direction: column; gap: 6px; max-width: 100%; min-width: 0;}
+.headline-bullets li{position: relative; padding-left: 14px; font-size: 14px; font-weight: 500; line-height: 1.58; color: var(--text); overflow-wrap: anywhere; word-break: keep-all; min-width: 0;}
+.headline-bullets li::before{content: ""; position: absolute; left: 0; top: 9px; width: 5px; height: 5px; border-radius: 1px; background: var(--accent);}
+.disclaimer{text-align: center; color: var(--caption); font-size: 12px; margin-top: 28px;}
+.chip, .tag{display: inline-flex; align-items: center; max-width: 100%; min-width: 0; font-size: 12px; font-weight: 500; line-height: 1.45; padding: 2px 8px; border-radius: 5px; background: var(--badge-bg); color: var(--badge-text); border: 1px solid var(--badge-border); margin: 2px 4px 2px 0; white-space: normal; overflow-wrap: anywhere; word-break: keep-all;}
+.opinion{background: var(--surface); border: 1px solid var(--border); border-left: 2px solid var(--accent); border-radius: var(--radius); padding: 16px 20px; margin: 14px 0;}
+.opinion.red{border-left: 2px solid var(--burgundy);}
+.opinion-head{display: flex; align-items: center; gap: 8px; margin-bottom: 6px;}
+.opinion-label{font-weight: 700; font-size: 13px; color: var(--accent); letter-spacing: -0.01em;}
+.opinion.red .opinion-label{color: var(--burgundy);}
+.opinion p{margin: 4px 0; font-size: 14.5px; color: var(--text);}
+.opinion .invalid{margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-row); font-size: 13px; color: var(--muted);}
+.tk-link{cursor: pointer; border-bottom: 1px dotted var(--caption); color: var(--text);}
+.tk-link:hover{color: var(--accent); border-color: var(--accent);}
+.tv-wchg.up, .tv-wc.up{color: var(--up);}
+.tv-wchg.down, .tv-wc.down{color: var(--down);}
+.tv-mv-px .up{color: var(--up);}
+.tv-mv-px .down{color: var(--down);}
+.tv-ohlc b.up{color: var(--up);}
+.tv-ohlc b.down{color: var(--down);}
+.btn{background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 12px; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: border-color .12s, background .12s;}
+.btn:hover{border-color: #C7C6BE; background: var(--bg);}
+.btn.primary{background: var(--accent); color: var(--accent-text); border-color: var(--accent);}
+.btn.primary:hover{opacity: 0.9;}
+.btn.danger{color: var(--burgundy);}
+.btn.sm{padding: 4px 10px; font-size: 12.5px;}
+.btn.xs{padding: 2px 8px; font-size: 11.5px; border-radius: 5px;}
+@media (max-width: 768px){.cgrid-2, .cgrid-3, .rb-grid, .ma-paths, .ma-sectors{ grid-template-columns: 1fr; }.ma-grid, .mstrip-3, .mstrip-4{ grid-template-columns: repeat(2, minmax(0, 1fr)); }.sb-quote-src{ margin-left: 0; }}
+@media (max-width: 640px){.paper{ padding: 22px 16px 26px; }.paper-title{ font-size: 19.5px; line-height: 1.4; }.fig{ padding: 12px 12px 10px; }.ma-top3{ padding: 10px 11px; gap: 6px; }.ma-top3-item{ width: 100%; justify-content: flex-start; flex-wrap: wrap; font-size: 12px; }.ma-top3-chg{ margin-left: auto; }.headline-bullets{ padding: 10px 12px; gap: 5px; }.headline-bullets li{ font-size: 13.5px; line-height: 1.55; }}
+.sb-claim{margin: 26px 0 12px; font-size: 17.5px; line-height: 1.6; font-weight: 700; color: var(--text); letter-spacing: -0.2px; word-break: keep-all; padding-left: 12px; border-left: 3px solid var(--accent);}
+.sb-regime .sb-claim{margin-top: 10px;}
+.fig figcaption.claim-cap{font-size: 14px; line-height: 1.65; color: var(--text); font-weight: 500;}
+.rb-row{display: grid; grid-template-columns: 92px 1fr 64px; align-items: center; gap: 10px; font-size: 13px;}
+.rb-track{position: relative; height: 12px; background: var(--badge-bg); border-radius: 3px;}
+.rb-mid{position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--border);}
+.rb-fill{position: absolute; top: 0; bottom: 0; border-radius: 3px; background: var(--caption);}
+.rb-row.beat .rb-fill{background: var(--up);}
+.rb-row.lag .rb-fill{background: var(--down);}
+.rb-row.bench .rb-fill{background: var(--muted);}
+.rb-val{text-align: right;}
+.sb-missed-fig .ms-subtitle{margin: -2px 0 10px; font-size: 12.5px;}
+@media (max-width: 640px){.sb-missed-fig .table-scroll, #foldWeeklyTop15 .table-scroll{ max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }}
+.sb-subhead{font-size: 16.5px; font-weight: 700; margin: 22px 0 10px; color: var(--text);}
+.usage-footer{margin: 14px 0 0; padding-top: 10px; border-top: 1px dashed var(--border); font-size: 11.5px; line-height: 1.55; color: var(--muted);}
+.chip-m-green{border-color: rgba(29, 111, 66, 0.35); background: rgba(29, 111, 66, 0.08); color: #165934;}
+.chip-m-orange{border-color: rgba(194, 107, 31, 0.38); background: rgba(194, 107, 31, 0.09); color: #9A5212;}
+.chip-m-red{border-color: rgba(180, 59, 59, 0.42); background: rgba(180, 59, 59, 0.10); color: #962828;}
+.chip-m-blue{border-color: rgba(41, 98, 255, 0.35); background: rgba(41, 98, 255, 0.08); color: #1D4ED8;}
+.chip-m-gray{border-color: var(--border); background: var(--bg); color: var(--muted);}
+.chip-role{border-color: var(--border); background: var(--surface); color: var(--text);}
+.chip-range{font-size: 0.86em; padding-top: 1px; padding-bottom: 1px;}
+[data-theme="dark"] .chip-m-green{background: rgba(58, 157, 104, 0.16); color: #6ED19B; border-color: rgba(58, 157, 104, 0.38);}
+[data-theme="dark"] .chip-m-orange{background: rgba(217, 130, 43, 0.18); color: #F0B26A; border-color: rgba(217, 130, 43, 0.4);}
+[data-theme="dark"] .chip-m-red{background: rgba(209, 90, 90, 0.18); color: #F28B8B; border-color: rgba(209, 90, 90, 0.42);}
+[data-theme="dark"] .chip-m-blue{background: rgba(77, 130, 255, 0.18); color: #8FB4FF; border-color: rgba(77, 130, 255, 0.4);}
+.lines-today-box{margin: 18px 0 22px; padding: 16px 18px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);}
+.lt-head{display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px;}
+.lt-head h2{margin: 0; font-size: 16.5px; letter-spacing: -0.02em;}
+.lt-empty{margin: 2px 0 0; font-size: 13.5px; color: var(--muted);}
+.lt-list{display: flex; flex-direction: column; gap: 12px;}
+.lt-item{padding: 11px 13px; border: 1px solid var(--border); border-left: 3px solid #8A8A84; border-radius: 7px; background: var(--bg);}
+.lt-item.is-green{border-left-color: #1D6F42;}
+.lt-item.is-orange{border-left-color: #C26B1F;}
+.lt-item.is-red{border-left-color: #B43B3B;}
+.lt-item.is-blue{border-left-color: #2962FF;}
+.lt-item-top{display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px;}
+.lt-item-text{margin: 0; font-size: 14px; line-height: 1.65; color: var(--text);}
+.lt-item-sub{margin-top: 5px; font-size: 12px; color: var(--muted);}
+@media (max-width: 600px){.lines-today-box{ padding: 13px 14px; }.lt-item{ padding: 10px 11px; }}
+
+
+/* ===== V3 → 옛(v2) 리포트 모양 이음새 (12/21) ===== */
+html, body { background: var(--bg); font-size: 14.5px; line-height: 1.72; }
+.v3-wrap { max-width: 760px; margin: 0 auto; padding: 12px 10px 36px; background: transparent; border: 0; border-radius: 0; }
+body.in-embed .v3-wrap { max-width: 100%; margin: 0; padding: 0 0 12px; border: 0; }
+@media (max-width: 640px) { .v3-wrap { margin: 0; padding: 12px 10px 28px; border: 0; } body.in-embed .v3-wrap { padding: 0 0 12px; } }
+.paper-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.paper-top .v3-theme-btn { flex: 0 0 auto; white-space: nowrap; }
+body.in-embed .v3-theme-btn { display: none; }
+.paper .paper-kicker { margin-bottom: 12px; }
+.paper .paper-title { border: 0; padding: 0; }
+.paper > p, .paper .lt-item p { font-size: 15.5px; line-height: 1.82; margin: 0 0 12px; }
+.paper h2 { border-top: 0; padding-top: 0; margin: 0 0 16px; font-size: 20px; line-height: 1.38; letter-spacing: -.02em; }
+.paper .paper-head + .sb-heading, .paper .paper-head + .ma-board + .sb-heading { margin-top: 24px; }
+.paper h3 { font-size: 16px; font-weight: 700; color: var(--text); margin: 24px 0 8px; }
+.paper code { font-family: inherit; font-size: 1em; background: none; color: inherit; padding: 0; border-radius: 0; font-weight: 600; }
+.paper blockquote.v-quote { margin: 20px 0; padding: 14px 18px; background: var(--bg); border: 1px solid var(--border); border-left: 2px solid var(--accent); border-radius: 8px; font-size: 14.5px; line-height: 1.72; }
+.paper ul.v-md-list li, .paper ol.v-md-list li { font-size: 15px; line-height: 1.78; margin-bottom: 6px; }
+.paper figure.fig.v { margin: 24px 0; padding: 12px 12px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); }
+.paper figure.fig.v > figcaption.sb-fig-title { margin: 0 0 10px; padding: 0; border: 0; font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.45; }
+.paper figure.fig.v .v-note { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--border-row); font-size: 12px; color: var(--caption); line-height: 1.5; }
+.paper figure.fig .v-card { background: var(--surface); }
+.paper .v-vs { font-size: 18px; line-height: 1.35; }
+.paper .v-tbl-wrap { border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.paper details.v-fold { margin: 28px 0 0; padding: 0; border: 0; border-top: 1px solid var(--border); border-radius: 0; }
+.paper details.v-fold > summary { padding: 14px 0 6px; font-size: 13.5px; font-weight: 600; color: var(--muted); list-style: none; cursor: pointer; }
+.paper details.v-fold > summary::-webkit-details-marker { display: none; }
+.paper details.v-fold > summary::before { content: '▶'; font-size: 10px; margin-right: 6px; color: var(--caption); }
+.paper details.v-fold[open] > summary::before { content: '▼'; }
+.lt-item { margin: 14px 0; padding: 12px 13px 4px; }
+.lt-item .lt-item-top .tk-link { font-size: 15px; font-weight: 700; margin-right: 2px; }
+.lt-item .lt-name { font-size: 12.5px; color: var(--muted); margin-right: 4px; }
+.lt-item .fig { background: var(--surface) !important; }
+.paper .ma-board { margin: 6px 0 8px; }
+.ma-nums { flex-wrap: wrap; row-gap: 0; }
+.ma-nums b, .ma-nums span { white-space: nowrap; }
+.paper > p.usage-footer { margin: 26px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--muted); }
+
 
 </style>
 </head>
 <body>
-<div class="v3-wrap">
-  <div class="v3-topbar">
-    <span class="v3-kicker">QUARTERLY SPECIALIST · 2027-Q1 · 새 종목 발굴</span>
-    <button type="button" class="v3-theme-btn" id="v3ThemeBtn">다크</button>
-  </div>
-  <nav class="q-nav"><a href="../index.html">← 분기 메인으로</a><div><a href="crowd.html">← 대중의 반응</a></div></nav><article><h1>[2027-Q1 새 종목 발굴] 신용이 BB까지 악화된 시장에서 찾는 다섯째 덩어리 관찰 후보 4선</h1><nav class="v3-toc" aria-label="바로가기"><span class="v3-toc-lbl">바로가기</span><a href="#sec-1">1. 결론 세 줄과 논리의 계단</a><a href="#sec-2">2. 지난 리포트</a><a href="#sec-3">3. 지금 어디까지 왔나</a><a href="#sec-4">4. 왜 여기까지 왔나</a><a href="#sec-5">5. 누가 무엇을 하려 하나</a><a href="#sec-6">6. 시장은 어디까지 알고 있나</a><a href="#sec-7">7. 앞으로의 길 (합 100%)</a><a href="#sec-8">8. 답이 나오는 날 (KST)</a><a href="#sec-9">9. 번호 붙인 이유 (발굴-근거1~4)</a><a href="#sec-10">10. 반대 리포트</a><a href="#sec-11">11. 못 구한 것과 출처 + 웹 조회 횟수 + 쓴 모델</a></nav><h2 id="sec-1">1. 결론 세 줄과 논리의 계단</h2><ul class="v-md-list"><li><b>결론 1</b>: 2026년 4분기 S&amp;P 493(+30.8%)이 Mag-7(+24.1%)을 앞지른 배경은 단순 순환이 아니라 에너지(EPS 상향 1위)와 항공·방산, 철도·전력 인프라의 실질 이익 상향이다.</li><li><b>결론 2</b>: 현재 신용 스프레드가 BB(239bp)까지 벌어진 국면이므로 아래 4개 종목(LNG·HWM·AEM·WAB)은 모두 <b>볼 만한 종목(관찰 후보)</b>으로만 올리며 신규 매수를 권하지 않는다.</li><li><b>결론 3</b>: 우리 보유 6종목(보안·광고 AI·AI 플랫폼·여행)에 없는 시나리오 B(스태그플레이션 30%)와 D(경기 둔화 10%) 빈칸을 채울 다섯째 덩어리는 장기 계약 에너지(LNG)·순현금 금광(AEM)·엔진 병목(HWM)·철도 수주잔고(WAB)에서 나온다.</li></ul><p><b>논리의 계단</b>: ① 1년 앞선 업종 추격(승률 53%)과 뒤처진 업종 저가매수(승률 42%)는 모두 통계적 우위가 없다(발굴-긴1~3) → ② 따라서 주가 흐름이 아니라 2026년 4분기 EPS 상향, 공급 병목, 계약 현금흐름만으로 주인 없는 업종을 거른다 → ③ 누가 더 오를지는 과거로 알 수 없으나 급락일 손실 폭은 베타·변동성 기록으로 가늠할 수 있다(발굴-1) → ④ 시총 $50억·일 거래대금 $5천만 이상에서 한 걸음 내려간 4개 관찰 후보를 추려 2027-Q1 실적 확인 전까지 대기한다.</p><h2 id="sec-2">2. 지난 리포트</h2><p>첫 리포트이므로 이전 분기 추적 대상은 없으며, 본 문서를 2027년 기준선으로 삼는다.</p><h2 id="sec-3">3. 지금 어디까지 왔나</h2><p>FactSet(12/11) 기준 S&amp;P 500 4분기 EPS 성장률 전망은 +29.4%, 선행 P/E는 16.6배로 5년 평균(19.7배) 아래다. 9월 말 이후 이익 전망이 가장 크게 상향된 업종은 <b>에너지</b>이며, 4분기 순이익률도 14.4%로 5년 평균(10.1%)을 크게 웃돈다. 뒤이어 IT, 그리고 산업재 내 <b>항공·방산</b>(2027년 12개 하위 업종 중 10곳이 10% 이상 성장 전망)이 이익 상향을 이끌었다. 반면 일반 산업재 전체 순이익률은 전년 대비 소폭 둔화(10.6% vs 12.1%)됐고, 소재는 고금리 부담으로 중립 하향됐으나 순현금 금광주는 높은 실현 금가($4,264/oz)로 현금을 쌓았다. 운송은 철도 부품·애프터마켓만 수주잔고가 20% 이상 늘었고, 자동차 부품은 고금리·소비 압박으로 뚜렷한 상향 근거가 부족해 후보에서 제외했다.</p><p>지금 시장은 기술주 일변도에서 벗어나 에너지·방산·인프라의 현금흐름이 확인되는 실물 업종으로 무게중심을 옮기는 구간이다.</p><h2 id="sec-4">4. 왜 여기까지 왔나</h2><p>기준금리 4.00~4.25%(12/9 +25bp), 10년물 4.90%(실질 2.81%), 11월 CPI +3.7%, WTI $81.30 환경이 고멀티플 성장주의 할인율을 높이는 동시에 실물·에너지 기업의 가격 전가력을 키웠다. BBB OAS 129bp·BB OAS 239bp·HY OAS 389bp로 신용 경계가 올라오면서, 시장은 미래 기대치보다 장기 계약(Take-or-Pay), 순현금 재무구조, 납기 병목이 있는 기업에만 프리미엄을 허락한다.</p><p>여기까지 온 핵심 이유는 고금리와 신용 마찰이 겹치며 현금 회수가 확실한 실물 병목 업종으로 자금이 재배치됐기 때문이다.</p><h2 id="sec-5">5. 누가 무엇을 하려 하나</h2><p>기관 자금은 Mag-7 편중을 줄이고 S&amp;P 493 내 실질 이익 상향 업종으로 분산하려 한다. 에너지·LNG 사업자는 신규 트레인 조기 완공과 16년 이상 장기 계약으로 유가·금리 변동성을 차단하려 하고, 항공·철도 부품사는 교체 주기·방산 예산·가스터빈 수요를 바탕으로 단가 인상과 자사주 매입을 밀어붙인다. 금광사는 부채 축소 대신 순현금 $34억을 쌓아 배당·자사주로 주주를 붙잡으려 한다.</p><p>결국 각 주체는 신용 경계 속에서 가격을 올릴 수 있는 병목 자산과 장기 현금흐름을 선점하려 한다.</p><h2 id="sec-6">6. 시장은 어디까지 알고 있나</h2><p><b>관찰 후보 4선 (모두 시총 $50억+·일 거래대금 $5천만+, 신용 BB 악화 국면이므로 관찰 전용)</b></p><p>1) <b>Cheniere Energy (LNG · 에너지/LNG 인프라, 시총 $660억·일 거래대금 $6.6억+)</b></p><ul class="v-md-list"><li>① 차트·방어력(발굴-1): 선 없음, 12월 중순 $314~$325(52주 $186.20~$330.73 상단), LTM 베타 <b>-0.31</b>로 급락장 방어력 최상위.</li><li>② 사업: 미국산 액화천연가스(LNG)를 액화·수출하며, 유럽·아시아 전력사 및 글로벌 에너지 기업이 장기 계약으로 구매한다.</li><li>③ 실적: Q3 매출 $6.17B·순이익 $1.17B, 2026년 조정 EBITDA 가이던스를 $8.75~9.25B로 상향하고 배당을 12% 이상 인상했으며, 8월 CCL Stage 3 7호 트레인 조기 완공으로 생산능력을 20% 이상 키웠다.</li><li>④ 덜 알려진 이유: 정유·시추주(XOM·CVX)에 가려져 수수료 기반 장기 계약(평균 잔존 16년+, 거래처 평균 신용등급 A-)의 안정성이 덜 부각된다.</li><li>⑤ 시나리오: B(스태그플레이션·에너지 강세)·A(고금리) 수혜, C(에너지 급락) 시 상대 소외.</li><li>⑥ 다섯째 덩어리: 보안·광고·AI 소프트웨어·여행과 매출 동인이 완전히 분리된 실물 에너지 수출 인프라다.</li><li>⑦ 반대론자: 부채비율(D/E 4.01x)이 높아 신용 경색 심화 시 차환 비용과 글로벌 LNG 공급 과잉 우려가 있다.</li><li>⑧ 확인일: 2027-03-11 Q4 실적.</li></ul><p>2) <b>Howmet Aerospace (HWM · 항공/방산 엔진 병목, 시총 $973억·일 거래대금 $9.9억+)</b></p><ul class="v-md-list"><li>① 차트·방어력(발굴-1): 선 없음, 12/17 종가 $240.92(52주 $183.52~$310.00 중간), 12개월 베타 <b>1.12</b>, 최근 고점 대비 낙폭 -19.9%(12/11 기준)로 방어력은 중립.</li><li>② 사업: 항공기 제트엔진용 고온 터빈 블레이드·패스너·가스터빈 부품을 독과점 수준으로 제조하며, GE·RTX·보잉·에어버스와 방산 계약사가 구매한다.</li><li>③ 실적: Q3 매출 $2.70B(+29% YoY, 유기적 +25%), 엔진부품 EBITDA 마진 39.1%(+580bp YoY), 조정 EPS $1.46(+54% YoY), 자사주 $5B 추가 승인 및 2027년 매출 $11.5B(+12%) 제시.</li><li>④ 덜 알려진 이유: 완제기(보잉·LMT) 뉴스에 비해 엔진 내부 단조·주조 병목의 가격 결정력이 덜 알려져 있다.</li><li>⑤ 시나리오: A(선별 순환)·B(방산·전력 가스터빈 수요) 수혜, D(민항기 운항 급감) 시 일부 타격.</li><li>⑥ 다섯째 덩어리: 소프트웨어·소비 플랫폼과 무관한 국방·항공 물리적 교체 주기 자산이다.</li><li>⑦ 반대론자: 베타 1.12로 급락장 변동성이 작지 않고 민항기 인도 지연이 재발하면 마진 확장이 둔화된다.</li><li>⑧ 확인일: 2027-02-11(추정) Q4 실적.</li></ul><p>3) <b>Agnico Eagle Mines (AEM · 소재/안전지역 금광, 시총 $847억·일 거래대금 $2.9억+)</b></p><ul class="v-md-list"><li>① 차트·방어력(발굴-1): 선 없음, 12/17 종가 $167.60(52주 $134.38~$255.24 중하단), 베타 <b>0.62</b>·일일 ATR 4.21%로 지수 급락 시 역행·완충력이 높다.</li><li>② 사업: 캐나다·호주·핀란드 등 저위험 지역에서 금을 채굴·정련하며, 중앙은행과 글로벌 귀금속 시장이 수요처다.</li><li>③ 실적: Q3 매출 $3.54~3.58B(+17.1% YoY), 조정 EPS $2.62(최근 8분기 중 7회 상회), FCF $852M, <b>순현금 $3.4B</b> 확보.</li><li>④ 덜 알려진 이유: 금 현물 ETF나 대형주(NEM) 대비 저비용·순현금 구조의 현금 환원력(FCF 50% 이상 환원)이 덜 주목받는다.</li><li>⑤ 시나리오: B(스태그플레이션)·D(신용 경색형 금리 인하) 동시 수혜, A(실질금리 2.8%대 지속) 시 상단 제한.</li><li>⑥ 다섯째 덩어리: 우리 6종목이 모두 취약한 통화가치 하락·신용 경색 국면에서 반대로 작동하는 핵심 방어축이다.</li><li>⑦ 반대론자: 디젤 단가 상승($80/oz)과 관세로 채굴 원가(AISC)가 오르고 있으며, 12/17 금 현물($3,675/oz)이 Q3 평균($4,264/oz)보다 낮아졌다.</li><li>⑧ 확인일: 2027-02-11~18(추정) Q4 실적.</li></ul><p>4) <b>Wabtec (WAB · 운송/철도 기관차·부품, 시총 $480억·일 거래대금 $2.7억+)</b></p><ul class="v-md-list"><li>① 차트·방어력(발굴-1): 선 없음, 최근가 $277.84(52주 $210.56~$307.96 중상단), 장기 유지보수·부품 비중이 높아 일반 운송주 대비 실적 진폭이 낮다.</li><li>② 사업: 화물·여객 철도 기관차와 제동·디지털 제어 부품 및 정비 서비스를 공급하며, 북미·글로벌 철도 운영사와 광산·물류 기업이 구매한다.</li><li>③ 실적: Q3 매출 $3.12B, 조정 영업이익률 22.9%(+190bp YoY), 조정 EPS $2.83(+22.0% YoY), 다년 수주잔고 전년 대비 +$5.86B(+21.4% 고정환율) 확대 및 연간 EPS 가이던스 $10.85~11.05 상향.</li><li>④ 덜 알려진 이유: 철도 운영사(UNP 등)와 달리 노후 기관차 현대화·부품 교체의 반복 매출 성격이 덜 부각된다.</li><li>⑤ 시나리오: A(인프라 순환)·B(인플레 비용 전가) 수혜, D(글로벌 화물 물동량 급감) 시 신규 발주 둔화.</li><li>⑥ 다섯째 덩어리: 디지털 광고·클라우드·여행 소비와 겹치지 않는 물리적 철도 인프라 교체 주기다.</li><li>⑦ 반대론자: 선행 P/E 35.6배로 밸류에이션이 싸지 않고 북미 신규 기관차 발주가 꺾이면 멀티플 압박이 크다.</li><li>⑧ 확인일: 2027-02-09~10(추정) Q4 실적.</li></ul><p>시장은 에너지·방산·철도의 실적 상향은 이미 상당 부분 가격에 넣었고, 신용 경색 국면에서 순현금 금광(AEM)과 음의 베타 LNG 계약 가치의 방어 프리미엄은 아직 덜 넣었다.</p><figure class="v v-data_table"><figcaption>다섯째 덩어리 관찰 후보 4선 핵심 비교 (관찰 전용)</figcaption><table class="v-tbl"><tr><th>종목 (업종)</th><th>베타 / 방어력</th><th>핵심 실적·병목 포인트</th></tr><tr><td>LNG (에너지·LNG)</td><td>베타 -0.31 (최상)</td><td>평균 16년+ 장기 계약·EBITDA $8.75~9.25B 상향</td></tr><tr><td>AEM (순현금 금광)</td><td>베타 0.62 (우수)</td><td>순현금 $3.4B·FCF $852M·B/D 시나리오 동시 방어</td></tr><tr><td>HWM (항공·방산)</td><td>베타 1.12 (중립)</td><td>엔진부품 EBITDA 마진 39.1%·매출 +29% YoY</td></tr><tr><td>WAB (철도 부품)</td><td>반복 정비 매출</td><td>조정 OPM 22.9%·다년 수주잔고 +21.4% 확대</td></tr></table><p class="v-note">신용 BB 239bp 악화 국면이므로 신규 진입 없이 2~3월 실적 확인 전까지 관찰 전용.</p></figure><h2 id="sec-7">7. 앞으로의 길 (합 100%)</h2><ul class="v-md-list"><li><b>시나리오 A (45%, 고금리 장기화·선별 순환)</b>: HWM·LNG·WAB의 실적·수주 우위 지속, AEM은 실질금리 부담으로 박스권.</li><li><b>시나리오 B (30%, 스태그플레이션·신용 확산)</b>: <b>신규 진입 보류</b>. 기존 6종목이 모두 흔들릴 때 AEM(순현금·금)·LNG(음의 베타 -0.31·장기 계약)가 포트폴리오 빈칸을 방어.</li><li><b>시나리오 C (15%, 물가 둔화·연준 동결)</b>: 기술주·여행(ABNB) 반등으로 다섯째 덩어리 후보들은 상대 소외.</li><li><b>시나리오 D (10%, 고용 급랭·신용 경색형 피벗)</b>: 경기 민감 운송·민항(WAB·HWM) 둔화, 금리 인하 수혜와 순현금을 갖춘 AEM이 최선 방어 후보.</li></ul><figure class="v v-versus"><figcaption>기존 보유 6종목 vs 다섯째 덩어리 관찰 후보 4선</figcaption><div class="v-g2"><div class="v-card "><strong>기존 보유 6종목 (성장·소프트웨어·소비)</strong><div class="v-vs">보안·광고 AI·플랫폼·여행</div><ul><li>고금리·신용 확산(B)과 경기 침체(D)에 동반 민감</li><li>할인율·멀티플 압축 노출이 겹치는 구조</li><li>시나리오 C(금리 동결)에서 가장 강한 탄력</li></ul></div><div class="v-card "><strong>관찰 후보 4선 (LNG·AEM·HWM·WAB)</strong><div class="v-vs">실물 계약·순현금·납기 병목</div><ul><li>S&amp;P 493 이익 상향(에너지·방산·철도) 중심</li><li>LNG(-0.31)·AEM(순현금 $3.4B)으로 B·D 빈칸 보완</li><li>신용 BB 239bp 구간이므로 신규 진입 보류·관찰 전용</li></ul></div></div><p class="v-p v-why">성장·소비 편중 포트폴리오의 스태그플레이션·침체 빈칸을 실물 병목 자산으로 보완</p><p class="v-note">2026-12-18 기준.</p></figure><h2 id="sec-8">8. 답이 나오는 날 (KST)</h2><ul class="v-md-list"><li><b>2027-02-09~10</b>: WAB Q4 실적(컨센서스 EPS $2.67 및 수주잔고 증가율 유지 확인).</li><li><b>2027-02-11</b>: HWM Q4 실적(엔진부품 마진 39%대 유지 및 2027년 $11.5B 가이던스 확인).</li><li><b>2027-02-11~18</b>: AEM Q4 실적(컨센서스 EPS $2.54·AISC 원가 통제 및 순현금 환원 정책 확인).</li><li><b>2027-03-11</b>: LNG Q4 실적(2027년 신규 EBITDA·DCF 가이던스 및 신용 스프레드 영향 확인).</li></ul><h2 id="sec-9">9. 번호 붙인 이유 (<code>발굴-근거1~4</code>)</h2><ul class="v-md-list"><li><b>발굴-근거1 (이익 상향 필터)</b>: 추격·역발상 전략의 승률이 각각 53%·42%로 우위가 없으므로(발굴-긴1~3), 4분기 EPS 상향 1위 에너지와 방산·철도·순현금 금광으로만 범위를 좁혔다.</li><li><b>발굴-근거2 (하락장 손실 통제)</b>: 급락일 방어력은 과거 베타로 확인되므로(발굴-1), 음의 베타 LNG(-0.31)와 저베타 AEM(0.62)을 B·D 시나리오 핵심 관찰 축에 배치했다.</li><li><b>발굴-근거3 (다섯째 덩어리 비상관성)</b>: 우리 6종목(보안·광고 AI·AI 플랫폼·여행)이 모두 고성장 소프트웨어·소비에 묶여 있어, 실물 계약·원자재·물리적 병목 자산으로 상관관계를 낮췄다.</li><li><b>발굴-근거4 (신용 BB 규칙 준수)</b>: BB OAS 239bp 악화 국면에서는 어떤 후보도 즉시 매수하지 않고 2~3월 실적과 신용 스프레드 안정 여부를 확인하는 관찰 리스트로만 유지한다.</li></ul><h2 id="sec-10">10. 반대 리포트</h2><p>첫째, <b>유가·금가 동반 반락 리스크</b>다. 지정학 긴장이 완화돼 WTI가 $60대로 내려오고 금 현물이 $3,500 아래로 밀리면 에너지(LNG)와 금광(AEM)의 이익 상향 논리가 빠르게 식는다. 둘째, <b>고밸류 산업재의 멀티플 압축</b>이다. WAB(P/E 35.6배)와 HWM(베타 1.12)은 신용 경색이 심화(시나리오 B)될 때 기술주와 함께 동반 조정을 피하기 어렵다. 셋째, <b>시나리오 C 전환 시 기회비용</b>이다. 물가가 꺾여 연준이 동결로 돌아서면 S&amp;P 493 방어주보다 기존 보유 6종목의 반등 탄력이 훨씬 크다.</p><h2 id="sec-11">11. 못 구한 것과 출처 + 웹 조회 횟수 + 쓴 모델</h2><ul class="v-md-list"><li><b>못 구한 것</b>: LNG·WAB의 12/17 단일 종가(12월 중순 최근가 사용), WAB의 최신 12개월 롤링 베타 수치, 4개 종목의 최근 40일 저가/고가 단일 표(52주 범위로 대체).</li><li><b>출처</b>:</li><li class="v-sub-li"><a href="https://www.factset.com/earningsinsight" target="_blank" rel="noopener noreferrer">FactSet Q4 2026 Earnings Insight (12/11)</a> / <a href="https://www.ssga.com/au/en_gb/institutional/insights/sector-market-perspectives-q4-2026" target="_blank" rel="noopener noreferrer">State Street Q4 2026 Sector Perspectives</a></li><li class="v-sub-li"><a href="https://lngir.cheniere.com/news-events/press-releases/detail/349/cheniere-reports-third-quarter-2026-results-raises-full" target="_blank" rel="noopener noreferrer">Cheniere Energy Q3 2026 보도자료</a> / <a href="https://lngir.cheniere.com/_assets/_ec7adb5c7994290eff222f11d5848750/cheniere/db/778/7578/pdf/10_29_2026_3Q_2026_Earnings_Presentation_vF.pdf" target="_blank" rel="noopener noreferrer">Cheniere Q3 발표자료</a> / <a href="https://public.com/stocks/lng" target="_blank" rel="noopener noreferrer">Public LNG 시총·베타·일정</a> / <a href="https://seekingalpha.com/symbol/LNG" target="_blank" rel="noopener noreferrer">Seeking Alpha LNG</a></li><li class="v-sub-li"><a href="https://www.howmet.com/financial-release/2026-10-29/howmet-aerospace-reports-third-quarter-2026-results" target="_blank" rel="noopener noreferrer">Howmet Aerospace Q3 2026 보도자료</a> / <a href="https://stockinvest.us/stock/HWM" target="_blank" rel="noopener noreferrer">StockInvest HWM 12/17 종가</a> / <a href="https://www.macrosights.com/stocks/hwm/risk-profile" target="_blank" rel="noopener noreferrer">Macrosights HWM 베타·낙폭</a> / <a href="https://www.heygotrade.com/en/us-stock/hwm/" target="_blank" rel="noopener noreferrer">HeyGoTrade HWM 실적일</a> / <a href="https://tradingeconomics.com/hwm:us:market-capitalization" target="_blank" rel="noopener noreferrer">TradingEconomics HWM 시총</a></li><li class="v-sub-li"><a href="https://www.agnicoeagle.com/English/news-and-media/news-releases/news-details/2026/AGNICO-EAGLE-REPORTS-THIRD-QUARTER-2026-RESULTS---STRONG-FREE-CASH-FLOW-GENERATION-DRIVEN-BY-SOLID-OPERATIONAL-PERFORMANCE-ON-TRACK-TO-ACHIEVE-2026-PRODUCTION-AND-COST-GUIDANCE/default.aspx" target="_blank" rel="noopener noreferrer">Agnico Eagle Q3 2026 보도자료</a> / <a href="https://www.marketbeat.com/earnings/reports/2026-10-28-agnico-eagle-mines-limited-stock/" target="_blank" rel="noopener noreferrer">MarketBeat AEM Q3 요약</a> / <a href="https://stockinvest.us/stock/AEM" target="_blank" rel="noopener noreferrer">StockInvest AEM 12/17 종가·베타</a> / <a href="https://www.investing.com/equities/agnico-eagle-mines-earnings" target="_blank" rel="noopener noreferrer">Investing.com AEM 일정</a></li><li class="v-sub-li"><a href="https://www.wabteccorp.com/newsroom/press-releases/wabtec-reports-strong-third-quarter-2026-results" target="_blank" rel="noopener noreferrer">Wabtec Q3 2026 보도자료</a> / <a href="https://seekingalpha.com/symbol/WAB" target="_blank" rel="noopener noreferrer">Seeking Alpha WAB</a> / <a href="https://investbamboo.com/stocks/nyse/wab" target="_blank" rel="noopener noreferrer">Invest Bamboo WAB 시총·거래량</a> / <a href="https://www.zacks.com/stock/research/WAB/earnings-calendar" target="_blank" rel="noopener noreferrer">Zacks WAB 실적일</a></li><li><b>웹 조회 횟수</b>: 15회 (3회 배치, 쿼리 15건)</li><li><b>쓴 모델</b>: Gemini</li></ul></article><nav class="q-nav q-nav-bottom"><a href="../index.html">← 분기 메인으로</a><div><a href="crowd.html">← 대중의 반응</a></div></nav><p class="v-footer-meta">매매 권유가 아니에요</p>
-</div>
+<main class="v3-wrap">
+  <article class="paper"><header class="paper-head"><div class="paper-top"><div class="paper-kicker tnum">CURVE REPORT · 2027-Q1 · V3 분기 · 새 종목 발굴</div><button type="button" class="v3-theme-btn btn xs" id="v3ThemeBtn">다크</button></div><h1 class="paper-title">[2027-Q1 새 종목 발굴] 신용이 BB까지 악화된 시장에서 찾는 다섯째 덩어리 관찰 후보 4선</h1></header><nav class="q-nav"><a href="../index.html">← 분기 메인으로</a><div><a href="crowd.html">← 대중의 반응</a></div></nav><div class="sb-heading"><div class="ch-kicker">01</div><h2>결론 세 줄과 논리의 계단</h2></div><ul class="v-md-list"><li><b>결론 1</b>: 2026년 4분기 S&amp;P 493(+30.8%)이 Mag-7(+24.1%)을 앞지른 배경은 단순 순환이 아니라 에너지(EPS 상향 1위)와 항공·방산, 철도·전력 인프라의 실질 이익 상향이다.</li><li><b>결론 2</b>: 현재 신용 스프레드가 BB(239bp)까지 벌어진 국면이므로 아래 4개 종목(LNG·HWM·AEM·WAB)은 모두 <b>볼 만한 종목(관찰 후보)</b>으로만 올리며 신규 매수를 권하지 않는다.</li><li><b>결론 3</b>: 우리 보유 6종목(보안·광고 AI·AI 플랫폼·여행)에 없는 시나리오 B(스태그플레이션 30%)와 D(경기 둔화 10%) 빈칸을 채울 다섯째 덩어리는 장기 계약 에너지(LNG)·순현금 금광(AEM)·엔진 병목(HWM)·철도 수주잔고(WAB)에서 나온다.</li></ul><p><b>논리의 계단</b>: ① 1년 앞선 업종 추격(승률 53%)과 뒤처진 업종 저가매수(승률 42%)는 모두 통계적 우위가 없다(발굴-긴1~3) → ② 따라서 주가 흐름이 아니라 2026년 4분기 EPS 상향, 공급 병목, 계약 현금흐름만으로 주인 없는 업종을 거른다 → ③ 누가 더 오를지는 과거로 알 수 없으나 급락일 손실 폭은 베타·변동성 기록으로 가늠할 수 있다(발굴-1) → ④ 시총 $50억·일 거래대금 $5천만 이상에서 한 걸음 내려간 4개 관찰 후보를 추려 2027-Q1 실적 확인 전까지 대기한다.</p><div class="sb-heading"><div class="ch-kicker">02</div><h2>지난 리포트</h2></div><p>첫 리포트이므로 이전 분기 추적 대상은 없으며, 본 문서를 2027년 기준선으로 삼는다.</p><div class="sb-heading"><div class="ch-kicker">03</div><h2>지금 어디까지 왔나</h2></div><p>FactSet(12/11) 기준 S&amp;P 500 4분기 EPS 성장률 전망은 +29.4%, 선행 P/E는 16.6배로 5년 평균(19.7배) 아래다. 9월 말 이후 이익 전망이 가장 크게 상향된 업종은 <b>에너지</b>이며, 4분기 순이익률도 14.4%로 5년 평균(10.1%)을 크게 웃돈다. 뒤이어 IT, 그리고 산업재 내 <b>항공·방산</b>(2027년 12개 하위 업종 중 10곳이 10% 이상 성장 전망)이 이익 상향을 이끌었다. 반면 일반 산업재 전체 순이익률은 전년 대비 소폭 둔화(10.6% vs 12.1%)됐고, 소재는 고금리 부담으로 중립 하향됐으나 순현금 금광주는 높은 실현 금가($4,264/oz)로 현금을 쌓았다. 운송은 철도 부품·애프터마켓만 수주잔고가 20% 이상 늘었고, 자동차 부품은 고금리·소비 압박으로 뚜렷한 상향 근거가 부족해 후보에서 제외했다.</p><p>지금 시장은 기술주 일변도에서 벗어나 에너지·방산·인프라의 현금흐름이 확인되는 실물 업종으로 무게중심을 옮기는 구간이다.</p><div class="sb-heading"><div class="ch-kicker">04</div><h2>왜 여기까지 왔나</h2></div><p>기준금리 4.00~4.25%(12/9 +25bp), 10년물 4.90%(실질 2.81%), 11월 CPI +3.7%, WTI $81.30 환경이 고멀티플 성장주의 할인율을 높이는 동시에 실물·에너지 기업의 가격 전가력을 키웠다. BBB OAS 129bp·BB OAS 239bp·HY OAS 389bp로 신용 경계가 올라오면서, 시장은 미래 기대치보다 장기 계약(Take-or-Pay), 순현금 재무구조, 납기 병목이 있는 기업에만 프리미엄을 허락한다.</p><p>여기까지 온 핵심 이유는 고금리와 신용 마찰이 겹치며 현금 회수가 확실한 실물 병목 업종으로 자금이 재배치됐기 때문이다.</p><div class="sb-heading"><div class="ch-kicker">05</div><h2>누가 무엇을 하려 하나</h2></div><p>기관 자금은 Mag-7 편중을 줄이고 S&amp;P 493 내 실질 이익 상향 업종으로 분산하려 한다. 에너지·LNG 사업자는 신규 트레인 조기 완공과 16년 이상 장기 계약으로 유가·금리 변동성을 차단하려 하고, 항공·철도 부품사는 교체 주기·방산 예산·가스터빈 수요를 바탕으로 단가 인상과 자사주 매입을 밀어붙인다. 금광사는 부채 축소 대신 순현금 $34억을 쌓아 배당·자사주로 주주를 붙잡으려 한다.</p><p>결국 각 주체는 신용 경계 속에서 가격을 올릴 수 있는 병목 자산과 장기 현금흐름을 선점하려 한다.</p><div class="sb-heading"><div class="ch-kicker">06</div><h2>시장은 어디까지 알고 있나</h2></div><p><b>관찰 후보 4선 (모두 시총 $50억+·일 거래대금 $5천만+, 신용 BB 악화 국면이므로 관찰 전용)</b></p><p>1) <b>Cheniere Energy (LNG · 에너지/LNG 인프라, 시총 $660억·일 거래대금 $6.6억+)</b></p><ul class="v-md-list"><li>① 차트·방어력(발굴-1): 선 없음, 12월 중순 $314~$325(52주 $186.20~$330.73 상단), LTM 베타 <b>-0.31</b>로 급락장 방어력 최상위.</li><li>② 사업: 미국산 액화천연가스(LNG)를 액화·수출하며, 유럽·아시아 전력사 및 글로벌 에너지 기업이 장기 계약으로 구매한다.</li><li>③ 실적: Q3 매출 $6.17B·순이익 $1.17B, 2026년 조정 EBITDA 가이던스를 $8.75~9.25B로 상향하고 배당을 12% 이상 인상했으며, 8월 CCL Stage 3 7호 트레인 조기 완공으로 생산능력을 20% 이상 키웠다.</li><li>④ 덜 알려진 이유: 정유·시추주(XOM·CVX)에 가려져 수수료 기반 장기 계약(평균 잔존 16년+, 거래처 평균 신용등급 A-)의 안정성이 덜 부각된다.</li><li>⑤ 시나리오: B(스태그플레이션·에너지 강세)·A(고금리) 수혜, C(에너지 급락) 시 상대 소외.</li><li>⑥ 다섯째 덩어리: 보안·광고·AI 소프트웨어·여행과 매출 동인이 완전히 분리된 실물 에너지 수출 인프라다.</li><li>⑦ 반대론자: 부채비율(D/E 4.01x)이 높아 신용 경색 심화 시 차환 비용과 글로벌 LNG 공급 과잉 우려가 있다.</li><li>⑧ 확인일: 2027-03-11 Q4 실적.</li></ul><p>2) <b>Howmet Aerospace (HWM · 항공/방산 엔진 병목, 시총 $973억·일 거래대금 $9.9억+)</b></p><ul class="v-md-list"><li>① 차트·방어력(발굴-1): 선 없음, 12/17 종가 $240.92(52주 $183.52~$310.00 중간), 12개월 베타 <b>1.12</b>, 최근 고점 대비 낙폭 -19.9%(12/11 기준)로 방어력은 중립.</li><li>② 사업: 항공기 제트엔진용 고온 터빈 블레이드·패스너·가스터빈 부품을 독과점 수준으로 제조하며, GE·RTX·보잉·에어버스와 방산 계약사가 구매한다.</li><li>③ 실적: Q3 매출 $2.70B(+29% YoY, 유기적 +25%), 엔진부품 EBITDA 마진 39.1%(+580bp YoY), 조정 EPS $1.46(+54% YoY), 자사주 $5B 추가 승인 및 2027년 매출 $11.5B(+12%) 제시.</li><li>④ 덜 알려진 이유: 완제기(보잉·LMT) 뉴스에 비해 엔진 내부 단조·주조 병목의 가격 결정력이 덜 알려져 있다.</li><li>⑤ 시나리오: A(선별 순환)·B(방산·전력 가스터빈 수요) 수혜, D(민항기 운항 급감) 시 일부 타격.</li><li>⑥ 다섯째 덩어리: 소프트웨어·소비 플랫폼과 무관한 국방·항공 물리적 교체 주기 자산이다.</li><li>⑦ 반대론자: 베타 1.12로 급락장 변동성이 작지 않고 민항기 인도 지연이 재발하면 마진 확장이 둔화된다.</li><li>⑧ 확인일: 2027-02-11(추정) Q4 실적.</li></ul><p>3) <b>Agnico Eagle Mines (AEM · 소재/안전지역 금광, 시총 $847억·일 거래대금 $2.9억+)</b></p><ul class="v-md-list"><li>① 차트·방어력(발굴-1): 선 없음, 12/17 종가 $167.60(52주 $134.38~$255.24 중하단), 베타 <b>0.62</b>·일일 ATR 4.21%로 지수 급락 시 역행·완충력이 높다.</li><li>② 사업: 캐나다·호주·핀란드 등 저위험 지역에서 금을 채굴·정련하며, 중앙은행과 글로벌 귀금속 시장이 수요처다.</li><li>③ 실적: Q3 매출 $3.54~3.58B(+17.1% YoY), 조정 EPS $2.62(최근 8분기 중 7회 상회), FCF $852M, <b>순현금 $3.4B</b> 확보.</li><li>④ 덜 알려진 이유: 금 현물 ETF나 대형주(NEM) 대비 저비용·순현금 구조의 현금 환원력(FCF 50% 이상 환원)이 덜 주목받는다.</li><li>⑤ 시나리오: B(스태그플레이션)·D(신용 경색형 금리 인하) 동시 수혜, A(실질금리 2.8%대 지속) 시 상단 제한.</li><li>⑥ 다섯째 덩어리: 우리 6종목이 모두 취약한 통화가치 하락·신용 경색 국면에서 반대로 작동하는 핵심 방어축이다.</li><li>⑦ 반대론자: 디젤 단가 상승($80/oz)과 관세로 채굴 원가(AISC)가 오르고 있으며, 12/17 금 현물($3,675/oz)이 Q3 평균($4,264/oz)보다 낮아졌다.</li><li>⑧ 확인일: 2027-02-11~18(추정) Q4 실적.</li></ul><p>4) <b>Wabtec (WAB · 운송/철도 기관차·부품, 시총 $480억·일 거래대금 $2.7억+)</b></p><ul class="v-md-list"><li>① 차트·방어력(발굴-1): 선 없음, 최근가 $277.84(52주 $210.56~$307.96 중상단), 장기 유지보수·부품 비중이 높아 일반 운송주 대비 실적 진폭이 낮다.</li><li>② 사업: 화물·여객 철도 기관차와 제동·디지털 제어 부품 및 정비 서비스를 공급하며, 북미·글로벌 철도 운영사와 광산·물류 기업이 구매한다.</li><li>③ 실적: Q3 매출 $3.12B, 조정 영업이익률 22.9%(+190bp YoY), 조정 EPS $2.83(+22.0% YoY), 다년 수주잔고 전년 대비 +$5.86B(+21.4% 고정환율) 확대 및 연간 EPS 가이던스 $10.85~11.05 상향.</li><li>④ 덜 알려진 이유: 철도 운영사(UNP 등)와 달리 노후 기관차 현대화·부품 교체의 반복 매출 성격이 덜 부각된다.</li><li>⑤ 시나리오: A(인프라 순환)·B(인플레 비용 전가) 수혜, D(글로벌 화물 물동량 급감) 시 신규 발주 둔화.</li><li>⑥ 다섯째 덩어리: 디지털 광고·클라우드·여행 소비와 겹치지 않는 물리적 철도 인프라 교체 주기다.</li><li>⑦ 반대론자: 선행 P/E 35.6배로 밸류에이션이 싸지 않고 북미 신규 기관차 발주가 꺾이면 멀티플 압박이 크다.</li><li>⑧ 확인일: 2027-02-09~10(추정) Q4 실적.</li></ul><p>시장은 에너지·방산·철도의 실적 상향은 이미 상당 부분 가격에 넣었고, 신용 경색 국면에서 순현금 금광(AEM)과 음의 베타 LNG 계약 가치의 방어 프리미엄은 아직 덜 넣었다.</p><figure class="fig v v-data_table"><figcaption class="sb-fig-title">다섯째 덩어리 관찰 후보 4선 핵심 비교 (관찰 전용)</figcaption><table class="v-tbl"><tr><th>종목 (업종)</th><th>베타 / 방어력</th><th>핵심 실적·병목 포인트</th></tr><tr><td>LNG (에너지·LNG)</td><td>베타 -0.31 (최상)</td><td>평균 16년+ 장기 계약·EBITDA $8.75~9.25B 상향</td></tr><tr><td>AEM (순현금 금광)</td><td>베타 0.62 (우수)</td><td>순현금 $3.4B·FCF $852M·B/D 시나리오 동시 방어</td></tr><tr><td>HWM (항공·방산)</td><td>베타 1.12 (중립)</td><td>엔진부품 EBITDA 마진 39.1%·매출 +29% YoY</td></tr><tr><td>WAB (철도 부품)</td><td>반복 정비 매출</td><td>조정 OPM 22.9%·다년 수주잔고 +21.4% 확대</td></tr></table><p class="v-note">신용 BB 239bp 악화 국면이므로 신규 진입 없이 2~3월 실적 확인 전까지 관찰 전용.</p></figure><div class="sb-heading"><div class="ch-kicker">07</div><h2>앞으로의 길 (합 100%)</h2></div><ul class="v-md-list"><li><b>시나리오 A (45%, 고금리 장기화·선별 순환)</b>: HWM·LNG·WAB의 실적·수주 우위 지속, AEM은 실질금리 부담으로 박스권.</li><li><b>시나리오 B (30%, 스태그플레이션·신용 확산)</b>: <b>신규 진입 보류</b>. 기존 6종목이 모두 흔들릴 때 AEM(순현금·금)·LNG(음의 베타 -0.31·장기 계약)가 포트폴리오 빈칸을 방어.</li><li><b>시나리오 C (15%, 물가 둔화·연준 동결)</b>: 기술주·여행(ABNB) 반등으로 다섯째 덩어리 후보들은 상대 소외.</li><li><b>시나리오 D (10%, 고용 급랭·신용 경색형 피벗)</b>: 경기 민감 운송·민항(WAB·HWM) 둔화, 금리 인하 수혜와 순현금을 갖춘 AEM이 최선 방어 후보.</li></ul><figure class="fig v v-versus"><figcaption class="sb-fig-title">기존 보유 6종목 vs 다섯째 덩어리 관찰 후보 4선</figcaption><div class="v-g2"><div class="v-card "><strong>기존 보유 6종목 (성장·소프트웨어·소비)</strong><div class="v-vs">보안·광고 AI·플랫폼·여행</div><ul><li>고금리·신용 확산(B)과 경기 침체(D)에 동반 민감</li><li>할인율·멀티플 압축 노출이 겹치는 구조</li><li>시나리오 C(금리 동결)에서 가장 강한 탄력</li></ul></div><div class="v-card "><strong>관찰 후보 4선 (LNG·AEM·HWM·WAB)</strong><div class="v-vs">실물 계약·순현금·납기 병목</div><ul><li>S&amp;P 493 이익 상향(에너지·방산·철도) 중심</li><li>LNG(-0.31)·AEM(순현금 $3.4B)으로 B·D 빈칸 보완</li><li>신용 BB 239bp 구간이므로 신규 진입 보류·관찰 전용</li></ul></div></div><p class="v-p v-why">성장·소비 편중 포트폴리오의 스태그플레이션·침체 빈칸을 실물 병목 자산으로 보완</p><p class="v-note">2026-12-18 기준.</p></figure><div class="sb-heading"><div class="ch-kicker">08</div><h2>답이 나오는 날 (KST)</h2></div><ul class="v-md-list"><li><b>2027-02-09~10</b>: WAB Q4 실적(컨센서스 EPS $2.67 및 수주잔고 증가율 유지 확인).</li><li><b>2027-02-11</b>: HWM Q4 실적(엔진부품 마진 39%대 유지 및 2027년 $11.5B 가이던스 확인).</li><li><b>2027-02-11~18</b>: AEM Q4 실적(컨센서스 EPS $2.54·AISC 원가 통제 및 순현금 환원 정책 확인).</li><li><b>2027-03-11</b>: LNG Q4 실적(2027년 신규 EBITDA·DCF 가이던스 및 신용 스프레드 영향 확인).</li></ul><div class="sb-heading"><div class="ch-kicker">09</div><h2>번호 붙인 이유 (<code>발굴-근거1~4</code>)</h2></div><ul class="v-md-list"><li><b>발굴-근거1 (이익 상향 필터)</b>: 추격·역발상 전략의 승률이 각각 53%·42%로 우위가 없으므로(발굴-긴1~3), 4분기 EPS 상향 1위 에너지와 방산·철도·순현금 금광으로만 범위를 좁혔다.</li><li><b>발굴-근거2 (하락장 손실 통제)</b>: 급락일 방어력은 과거 베타로 확인되므로(발굴-1), 음의 베타 LNG(-0.31)와 저베타 AEM(0.62)을 B·D 시나리오 핵심 관찰 축에 배치했다.</li><li><b>발굴-근거3 (다섯째 덩어리 비상관성)</b>: 우리 6종목(보안·광고 AI·AI 플랫폼·여행)이 모두 고성장 소프트웨어·소비에 묶여 있어, 실물 계약·원자재·물리적 병목 자산으로 상관관계를 낮췄다.</li><li><b>발굴-근거4 (신용 BB 규칙 준수)</b>: BB OAS 239bp 악화 국면에서는 어떤 후보도 즉시 매수하지 않고 2~3월 실적과 신용 스프레드 안정 여부를 확인하는 관찰 리스트로만 유지한다.</li></ul><div class="sb-heading"><div class="ch-kicker">10</div><h2>반대 리포트</h2></div><p>첫째, <b>유가·금가 동반 반락 리스크</b>다. 지정학 긴장이 완화돼 WTI가 $60대로 내려오고 금 현물이 $3,500 아래로 밀리면 에너지(LNG)와 금광(AEM)의 이익 상향 논리가 빠르게 식는다. 둘째, <b>고밸류 산업재의 멀티플 압축</b>이다. WAB(P/E 35.6배)와 HWM(베타 1.12)은 신용 경색이 심화(시나리오 B)될 때 기술주와 함께 동반 조정을 피하기 어렵다. 셋째, <b>시나리오 C 전환 시 기회비용</b>이다. 물가가 꺾여 연준이 동결로 돌아서면 S&amp;P 493 방어주보다 기존 보유 6종목의 반등 탄력이 훨씬 크다.</p><div class="sb-heading"><div class="ch-kicker">11</div><h2>못 구한 것과 출처 + 웹 조회 횟수 + 쓴 모델</h2></div><ul class="v-md-list"><li><b>못 구한 것</b>: LNG·WAB의 12/17 단일 종가(12월 중순 최근가 사용), WAB의 최신 12개월 롤링 베타 수치, 4개 종목의 최근 40일 저가/고가 단일 표(52주 범위로 대체).</li><li><b>출처</b>:</li><li class="v-sub-li"><a href="https://www.factset.com/earningsinsight" target="_blank" rel="noopener noreferrer">FactSet Q4 2026 Earnings Insight (12/11)</a> / <a href="https://www.ssga.com/au/en_gb/institutional/insights/sector-market-perspectives-q4-2026" target="_blank" rel="noopener noreferrer">State Street Q4 2026 Sector Perspectives</a></li><li class="v-sub-li"><a href="https://lngir.cheniere.com/news-events/press-releases/detail/349/cheniere-reports-third-quarter-2026-results-raises-full" target="_blank" rel="noopener noreferrer">Cheniere Energy Q3 2026 보도자료</a> / <a href="https://lngir.cheniere.com/_assets/_ec7adb5c7994290eff222f11d5848750/cheniere/db/778/7578/pdf/10_29_2026_3Q_2026_Earnings_Presentation_vF.pdf" target="_blank" rel="noopener noreferrer">Cheniere Q3 발표자료</a> / <a href="https://public.com/stocks/lng" target="_blank" rel="noopener noreferrer">Public LNG 시총·베타·일정</a> / <a href="https://seekingalpha.com/symbol/LNG" target="_blank" rel="noopener noreferrer">Seeking Alpha LNG</a></li><li class="v-sub-li"><a href="https://www.howmet.com/financial-release/2026-10-29/howmet-aerospace-reports-third-quarter-2026-results" target="_blank" rel="noopener noreferrer">Howmet Aerospace Q3 2026 보도자료</a> / <a href="https://stockinvest.us/stock/HWM" target="_blank" rel="noopener noreferrer">StockInvest HWM 12/17 종가</a> / <a href="https://www.macrosights.com/stocks/hwm/risk-profile" target="_blank" rel="noopener noreferrer">Macrosights HWM 베타·낙폭</a> / <a href="https://www.heygotrade.com/en/us-stock/hwm/" target="_blank" rel="noopener noreferrer">HeyGoTrade HWM 실적일</a> / <a href="https://tradingeconomics.com/hwm:us:market-capitalization" target="_blank" rel="noopener noreferrer">TradingEconomics HWM 시총</a></li><li class="v-sub-li"><a href="https://www.agnicoeagle.com/English/news-and-media/news-releases/news-details/2026/AGNICO-EAGLE-REPORTS-THIRD-QUARTER-2026-RESULTS---STRONG-FREE-CASH-FLOW-GENERATION-DRIVEN-BY-SOLID-OPERATIONAL-PERFORMANCE-ON-TRACK-TO-ACHIEVE-2026-PRODUCTION-AND-COST-GUIDANCE/default.aspx" target="_blank" rel="noopener noreferrer">Agnico Eagle Q3 2026 보도자료</a> / <a href="https://www.marketbeat.com/earnings/reports/2026-10-28-agnico-eagle-mines-limited-stock/" target="_blank" rel="noopener noreferrer">MarketBeat AEM Q3 요약</a> / <a href="https://stockinvest.us/stock/AEM" target="_blank" rel="noopener noreferrer">StockInvest AEM 12/17 종가·베타</a> / <a href="https://www.investing.com/equities/agnico-eagle-mines-earnings" target="_blank" rel="noopener noreferrer">Investing.com AEM 일정</a></li><li class="v-sub-li"><a href="https://www.wabteccorp.com/newsroom/press-releases/wabtec-reports-strong-third-quarter-2026-results" target="_blank" rel="noopener noreferrer">Wabtec Q3 2026 보도자료</a> / <a href="https://seekingalpha.com/symbol/WAB" target="_blank" rel="noopener noreferrer">Seeking Alpha WAB</a> / <a href="https://investbamboo.com/stocks/nyse/wab" target="_blank" rel="noopener noreferrer">Invest Bamboo WAB 시총·거래량</a> / <a href="https://www.zacks.com/stock/research/WAB/earnings-calendar" target="_blank" rel="noopener noreferrer">Zacks WAB 실적일</a></li><li><b>웹 조회 횟수</b>: 15회 (3회 배치, 쿼리 15건)</li><li><b>쓴 모델</b>: Gemini</li></ul><nav class="q-nav q-nav-bottom"><a href="../index.html">← 분기 메인으로</a><div><a href="crowd.html">← 대중의 반응</a></div></nav></article><p class="disclaimer">분기 전망은 3~12개월 시야의 채점받는 가설이며 매매 권유나 손절 보류 근거가 아니에요.</p>
+</main>
 <script>
 (function(){
   function setTheme(t){
@@ -453,6 +717,17 @@ code {
       setTheme(next);
     });
   }
+})();
+</script>
+
+<script>
+(function(){
+  try {
+    var fe = window.frameElement; if (!fe || !window.ResizeObserver) return;
+    var fit = function(){ var h = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight, 600); fe.style.height = (h + 24) + 'px'; };
+    new ResizeObserver(fit).observe(document.body);
+    document.addEventListener('toggle', fit, true);
+  } catch (_) {}
 })();
 </script>
 </body>
