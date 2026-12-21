@@ -102,32 +102,40 @@
           : '내 포트폴리오 · 지금은 이 기기(브라우저)에만 저장돼요 · 위의 [동기화]를 켜면 다른 기기와 아침 리포트에도 반영돼요';
       })()}</div>
       <div class="pf-sum">
-        <div class="mcard"><small>${hasKrw ? '총 평가 금액' : '평가 금액'}</small><b class="tnum">${hasKrw ? fmtKrw(costKrw + plKrw) : '$' + valUsd.toLocaleString('en-US', { maximumFractionDigits: 0 })}</b></div>
+        <div class="mcard"><small>${hasKrw ? '총 평가 금액' : '평가 금액'}</small><b class="tnum">${hasKrw ? fmtKrw(costKrw + plKrw) : '$' + valUsd.toLocaleString('en-US', { maximumFractionDigits: 0 })}</b><small class="muted tnum" style="display:block;margin-top:2px">보유 ${rows.length}종목 · 보호선 ${rows.filter(x => x.r.protectOn).length}종목</small></div>
         <div class="mcard"><small>투자 원금</small><b class="tnum">${hasKrw ? fmtKrw(costKrw) : '$' + costUsd.toLocaleString('en-US', { maximumFractionDigits: 0 })}</b></div>
         <div class="mcard"><small>${hasKrw ? '평가 손익 · 수익률' : '전체 수익률'}</small><b class="tnum ${totPnl >= 0 ? 'up' : 'down'}">${hasKrw ? (plKrw >= 0 ? '+' : '') + fmtKrw(plKrw) + ' (' + E.fmtPct(totPnl) + ')' : E.fmtPct(totPnl)}</b></div>
         <div class="mcard"><small>시장 대비 (vs S&amp;P 500${hasAnyDate ? '' : ' · 20일'})</small><b class="tnum">${fmtAlpha(alphaSpx)}</b><small class="muted tnum" style="display:block;margin-top:2px">S&amp;P ${portSpx !== null ? E.fmtPct(portSpx) : '-'} · 나스닥 ${alphaNdx !== null ? (alphaNdx >= 0 ? '+' : '') + alphaNdx.toFixed(1) + '%p' : '-'}</small></div>
-        <div class="mcard"><small>보호선 점검 대상</small><b class="tnum">${rows.filter(x => x.r.protectOn).length}종목</b></div>
       </div>
 
       <section class="card">
         <h2>보유 종목</h2>
         <div class="table-scroll"><table class="simple pf">
-          <thead><tr><th>종목</th><th>투자금 / 수량</th><th>평단가</th><th>현재가</th><th>손절선</th><th>수익률</th><th>시장 대비 (S&amp;P)</th><th>수익 보호선 (+10% 이상)</th><th>경고</th><th>내 선</th><th></th></tr></thead>
-          <tbody>${rows.map(({ i, r, bDate, vsSpx }) => r.noData ? `
-            <tr><td><b>${esc(r.ticker)}</b></td><td class="tnum">${r.amt_krw ? fmtKrw(r.amt_krw) : r.shares}</td><td class="tnum">$${r.avg_price}</td><td colspan="7" class="muted">시세 없음</td><td><button class="btn xs danger" data-pdel="${i}">삭제</button></td></tr>` : `
+          <thead><tr><th>종목</th><th>투자금 / 수량</th><th>평단가</th><th>현재가</th><th>손절선</th><th>수익률 · 시장대비</th><th>보호선 (+10%)</th><th>경고</th><th>내 선</th><th></th></tr></thead>
+          <tbody>${rows.map(({ i, r, bDate, vsSpx }) => {
+            const amtTxt = r.amt_krw ? fmtKrw(r.amt_krw) : (r.shares ? r.shares + '주' : '<span class="muted">-</span>');
+            if (r.noData) return `
             <tr>
-              <td><b class="tk-link" data-chart="${r.ticker}">${r.ticker}</b>${bDate ? `<small class="muted tnum" style="margin-left:5px">${esc(bDate.slice(5).replace('-', '/'))}</small>` : ''}<small class="muted" style="display:block;max-width:190px;white-space:normal">${esc((r.memo || '').slice(0, 60))}${(r.memo || '').length > 60 ? '…' : ''}</small></td>
-              <td class="tnum">${r.amt_krw ? fmtKrw(r.amt_krw) : r.shares + '주'}</td>
-              <td class="tnum">${E.fmtPrice(r.ticker, r.avg_price)}</td>
-              <td class="tnum">${E.fmtPrice(r.ticker, r.st.close)}</td>
-              <td class="tnum">${r.stop_loss ? E.fmtPrice(r.ticker, r.stop_loss) : '<span class="muted">-</span>'}</td>
-              <td class="tnum ${r.pnl >= 0 ? 'up' : 'down'}"><b>${E.fmtPct(r.pnl)}</b></td>
-              <td class="tnum">${fmtAlpha(vsSpx)}</td>
-              <td>${r.protectOn ? r.checks.map(c => U.toneChip(c.text, c.ok ? 'up' : 'down')).join(' ') : '<span class="muted">대상 아님</span>'}</td>
-              <td>${r.warns.length ? r.warns.map(w => U.toneChip(w.text, 'warn')).join(' ') : '<span class="muted">없음</span>'}</td>
-              <td>${r.lineCount ? `<button class="btn xs" data-chart="${r.ticker}">${r.lineCount}개 보기</button>` : `<button class="btn xs" data-chart="${r.ticker}">선 긋기</button>`}</td>
-              <td class="pf-act"><button class="btn xs" data-pedit="${i}">수정</button> <button class="btn xs" data-pclose="${i}" title="매매 기록에 남기고 보유 목록에서 청산">청산</button> <button class="btn xs danger" data-pdel="${i}">삭제</button></td>
-            </tr>`).join('')}
+              <td><b>${esc(r.ticker)}</b>${bDate ? `<small class="muted tnum" style="margin-left:5px">${esc(bDate.slice(5).replace('-', '/'))}</small>` : ''}<small class="muted" style="display:block;max-width:170px;white-space:normal">${esc((r.memo || '').slice(0, 60))}</small></td>
+              <td class="tnum" style="white-space:nowrap">${amtTxt}</td>
+              <td class="tnum" style="white-space:nowrap">$${r.avg_price}</td>
+              <td colspan="6" class="muted">시세 동기화 대기 중</td>
+              <td class="pf-act" style="white-space:nowrap"><button class="btn xs" data-pedit="${i}">수정</button> <button class="btn xs danger" data-pdel="${i}">삭제</button></td>
+            </tr>`;
+            return `
+            <tr>
+              <td><b class="tk-link" data-chart="${r.ticker}">${r.ticker}</b>${bDate ? `<small class="muted tnum" style="margin-left:5px">${esc(bDate.slice(5).replace('-', '/'))}</small>` : ''}<small class="muted" style="display:block;max-width:170px;white-space:normal">${esc((r.memo || '').slice(0, 60))}${(r.memo || '').length > 60 ? '…' : ''}</small></td>
+              <td class="tnum" style="white-space:nowrap">${amtTxt}</td>
+              <td class="tnum" style="white-space:nowrap">${E.fmtPrice(r.ticker, r.avg_price)}</td>
+              <td class="tnum" style="white-space:nowrap">${E.fmtPrice(r.ticker, r.st.close)}</td>
+              <td class="tnum" style="white-space:nowrap">${r.stop_loss ? E.fmtPrice(r.ticker, r.stop_loss) : '<span class="muted">-</span>'}</td>
+              <td class="tnum" style="white-space:nowrap"><b class="${r.pnl >= 0 ? 'up' : 'down'}">${E.fmtPct(r.pnl)}</b><small style="display:block;margin-top:2px">S&amp;P ${fmtAlpha(vsSpx)}</small></td>
+              <td style="white-space:nowrap">${r.protectOn ? r.checks.map(c => U.toneChip(c.text, c.ok ? 'up' : 'down')).join(' ') : '<span class="muted">대상 아님</span>'}</td>
+              <td style="white-space:nowrap">${r.warns.length ? r.warns.map(w => U.toneChip(w.text, 'warn')).join(' ') : '<span class="muted">없음</span>'}</td>
+              <td style="white-space:nowrap">${r.lineCount ? `<button class="btn xs" data-chart="${r.ticker}">${r.lineCount}개 보기</button>` : `<button class="btn xs" data-chart="${r.ticker}">선 긋기</button>`}</td>
+              <td class="pf-act" style="white-space:nowrap"><button class="btn xs" data-pedit="${i}">수정</button> <button class="btn xs" data-pclose="${i}" title="매매 기록에 남기고 보유 목록에서 청산">청산</button> <button class="btn xs danger" data-pdel="${i}">삭제</button></td>
+            </tr>`;
+          }).join('')}
           </tbody></table></div>
       </section>
 
