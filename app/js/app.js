@@ -216,6 +216,7 @@
       state.portfolio = {
         holdings: Array.isArray(data?.holdings) ? data.holdings : [],
         trades: Array.isArray(data?.trades) ? data.trades : [],
+        auto_rules: Array.isArray(data?.auto_rules) ? data.auto_rules : [],
       };
       try { localStorage.setItem(KEY_PF, JSON.stringify(state.portfolio)); } catch (_) {}
     }

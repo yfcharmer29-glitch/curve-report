@@ -38,8 +38,9 @@
   function render(root, state, api) {
     const holdings = Array.isArray(state.portfolio?.holdings) ? state.portfolio.holdings : [];
     const trades = Array.isArray(state.portfolio?.trades) ? state.portfolio.trades : [];
-    const saveAll = (nextHoldings, nextTrades) => {
-      api.savePortfolio({ holdings: nextHoldings, trades: nextTrades });
+    const autoRules = Array.isArray(state.portfolio?.auto_rules) ? state.portfolio.auto_rules : [];
+    const saveAll = (nextHoldings, nextTrades, nextRules = autoRules) => {
+      api.savePortfolio({ holdings: nextHoldings, trades: nextTrades, auto_rules: nextRules });
     };
 
     const rows = holdings.map((h, i) => {
@@ -175,6 +176,40 @@
           <label class="wide">사유 · 복기 메모<input name="memo" maxlength="160" placeholder="예: 손절 기준 종가 이탈 / 목표가 분할 익절"></label>
           <div class="pf-btns"><button class="btn primary" type="submit">매매 기록 추가</button></div>
         </form>
+      </section>
+
+      <section class="card">
+        <h2>자동 매매 규칙 <small class="muted" style="font-weight:400;margin-left:6px">토스증권 · 일봉 종가 확정 후 시가/종가 분할 실행</small></h2>
+        ${autoRules.length ? `
+        <div class="table-scroll"><table class="simple pf">
+          <thead><tr><th>상태</th><th>구분</th><th>종목</th><th>일봉 기준가</th><th>분할 · 금액</th><th>메모</th><th></th></tr></thead>
+          <tbody>${autoRules.map((ar, ri) => {
+            const splitLbl = ar.split === 'open' ? '시가 100%' : (ar.split === 'close' ? '종가 100%' : '시가 50% + 종가 50%');
+            const condLbl = ar.side === 'BUY'
+              ? `종가 &gt; ${E.fmtPrice(ar.ticker, ar.trigger_close_above)}`
+              : `종가 &lt; ${E.fmtPrice(ar.ticker, ar.trigger_close_below)}`;
+            const amtLbl = ar.side === 'BUY' ? `$${Number(ar.total_amount_usd || 0).toLocaleString('en-US')}` : '보유분';
+            return `
+            <tr>
+              <td><button class="btn xs ${ar.enabled ? 'primary' : ''}" data-artoggle="${ri}">${ar.enabled ? 'ON' : 'OFF'}</button></td>
+              <td>${ar.side === 'BUY' ? U.toneChip('자동 매수', 'up') : U.toneChip('자동 손절', 'down')}</td>
+              <td><b class="tk-link" data-chart="${esc(ar.ticker)}">${esc(ar.ticker)}</b></td>
+              <td class="tnum">${condLbl}</td>
+              <td class="tnum">${splitLbl} · ${amtLbl}</td>
+              <td><small class="muted">${esc(ar.memo || '')}</small></td>
+              <td><button class="btn xs danger" data-ardel="${ri}">삭제</button></td>
+            </tr>`;
+          }).join('')}</tbody></table></div>` : `<p class="muted small" style="margin:6px 0 12px">등록된 자동 매매 규칙이 없어요. 아래에서 추가해 두면 비공개 저장소로 동기화돼 내 PC 토스증권 실행기가 미국장 시가·종가에 자동으로 확인해요.</p>`}
+        <form id="autoRuleForm" class="pf-form" style="margin-top:14px">
+          <label>구분<select name="side"><option value="BUY">자동 매수 (일봉 종가 돌파)</option><option value="SELL">자동 손절 (일봉 종가 이탈)</option></select></label>
+          <label>종목<input name="ticker" type="text" required placeholder="예: PANW" style="text-transform:uppercase"></label>
+          <label>일봉 기준가($)<input name="trigger_price" type="number" step="any" min="0" required placeholder="예: 468.78"></label>
+          <label>총 매수 금액($, 매수 시)<input name="total_amount_usd" type="number" step="any" min="0" placeholder="예: 400 (소수점 가능)"></label>
+          <label>분할 방식<select name="split"><option value="half">시가 50% + 종가 50%</option><option value="open">시가 100%</option><option value="close">종가 100%</option></select></label>
+          <label class="wide">메모<input name="memo" maxlength="120" placeholder="예: 목표선 돌파 확정 시 소수점 분할 매수"></label>
+          <div class="pf-btns"><button class="btn primary" type="submit">자동 규칙 추가</button></div>
+        </form>
+        <p class="muted small" style="margin-top:10px">여기서 ON/OFF나 기준가를 바꾸면 비공개 저장소로 바로 동기화돼요. 실주문은 내 PC에서 실거래 모드를 켠 경우에만 나가고, 기본은 모의(DRY_RUN)로 안전하게 동작해요.</p>
       </section>`;
 
     const form = root.querySelector('#pfForm');
@@ -214,7 +249,7 @@
     });
     root.querySelector('#pfCancel').addEventListener('click', resetForm);
     root.querySelector('#pfExport').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify({ holdings, trades }, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({ holdings, trades, auto_rules: autoRules }, null, 2)], { type: 'application/json' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'portfolio.json'; a.click();
     });
     root.querySelector('#pfImport').addEventListener('change', (e) => {
@@ -224,7 +259,7 @@
         try {
           const j = JSON.parse(rd.result);
           if (!Array.isArray(j.holdings)) throw new Error('holdings 배열이 없어요');
-          saveAll(j.holdings, Array.isArray(j.trades) ? j.trades : trades);
+          saveAll(j.holdings, Array.isArray(j.trades) ? j.trades : trades, Array.isArray(j.auto_rules) ? j.auto_rules : autoRules);
         } catch (err) { alert('파일을 읽지 못했어요: ' + err.message); }
         e.target.value = '';
       };
@@ -296,6 +331,44 @@
     root.querySelectorAll('[data-tdel]').forEach(b => b.addEventListener('click', () => {
       if (!confirm('이 매매 기록을 지울까요?')) return;
       saveAll(holdings, trades.filter((_, i) => i !== +b.dataset.tdel));
+    }));
+
+    const autoForm = root.querySelector('#autoRuleForm');
+    autoForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const tk = autoForm.ticker.value.trim().toUpperCase();
+      const side = autoForm.side.value;
+      const trig = parseFloat(autoForm.trigger_price.value);
+      const amtUsd = autoForm.total_amount_usd.value ? parseFloat(autoForm.total_amount_usd.value) : 0;
+      if (!tk || isNaN(trig) || trig <= 0) return;
+      if (side === 'BUY' && (!amtUsd || amtUsd <= 0)) {
+        alert('자동 매수는 총 매수 금액($)을 입력해 주세요.');
+        return;
+      }
+      const rule = {
+        enabled: true,
+        ticker: tk,
+        side,
+        split: autoForm.split.value || 'half',
+        order_type: 'MARKET',
+        memo: autoForm.memo.value.trim(),
+      };
+      if (side === 'BUY') {
+        rule.trigger_close_above = trig;
+        rule.total_amount_usd = amtUsd;
+      } else {
+        rule.trigger_close_below = trig;
+      }
+      saveAll(holdings, trades, [rule, ...autoRules]);
+    });
+    root.querySelectorAll('[data-artoggle]').forEach(b => b.addEventListener('click', () => {
+      const idx = +b.dataset.artoggle;
+      const next = autoRules.map((r, i) => i === idx ? { ...r, enabled: !r.enabled } : r);
+      saveAll(holdings, trades, next);
+    }));
+    root.querySelectorAll('[data-ardel]').forEach(b => b.addEventListener('click', () => {
+      if (!confirm('이 자동 매매 규칙을 지울까요?')) return;
+      saveAll(holdings, trades, autoRules.filter((_, i) => i !== +b.dataset.ardel));
     }));
   }
 
