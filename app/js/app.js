@@ -213,7 +213,10 @@
       state.lines = next;
       try { localStorage.setItem(KEY_LINES, JSON.stringify({ version: 2, updated_at: new Date().toISOString(), lines: next })); } catch (_) {}
     } else {
-      state.portfolio = { holdings: Array.isArray(data?.holdings) ? data.holdings : [] };
+      state.portfolio = {
+        holdings: Array.isArray(data?.holdings) ? data.holdings : [],
+        trades: Array.isArray(data?.trades) ? data.trades : [],
+      };
       try { localStorage.setItem(KEY_PF, JSON.stringify(state.portfolio)); } catch (_) {}
     }
     renderAll();
