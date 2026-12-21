@@ -2196,10 +2196,17 @@
       sections.push({ id: 'sec_portfolio', title: '보유 포트폴리오', items: pfTks });
     }
 
-    // 1-A) V3 리포트 본문 자동 연동 (선물·거시 / 종목) + 재료 소멸 자동 제외
+    // 1-A) V3 리포트 본문 자동 연동 (선물·거시 / 종목) + 재료 소멸·논리 변경 자동 제외
     const RW = S.REPORT_WATCH || null;
+    const isMacroProtected = (t) => {
+      const sym = E.resolveSymbol(t);
+      if (!sym) return false;
+      if (E.INDICATOR_TICKERS && E.INDICATOR_TICKERS.has(sym)) return true;
+      if (['NQ=F', 'ES=F', 'RTY=F', 'YM=F', 'NG', 'USDJPY', 'MOVE', 'VIX3M', 'BKLN', 'BIZD', 'KRE', 'RSP'].includes(sym)) return true;
+      return S.UNIVERSE[sym]?.group === '해외선물 · 거시 기준';
+    };
     const prunedByReport = new Set(
-      ((RW && RW.pruned_tickers) || []).map(t => E.resolveSymbol(t)).filter(Boolean)
+      ((RW && RW.pruned_tickers) || []).map(t => E.resolveSymbol(t)).filter(t => t && !isMacroProtected(t))
     );
     if (RW) {
       const addRwSection = (id, title, list) => {
