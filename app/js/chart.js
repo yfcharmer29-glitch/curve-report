@@ -2196,8 +2196,32 @@
       sections.push({ id: 'sec_portfolio', title: '보유 포트폴리오', items: pfTks });
     }
 
-    // 1-B) 주간 후보 (2026-12-14 · 주간 → 데일리 넘김): 작업대에서는 아무것도 빼지 않고 상태별로 모아요.
-    //      다른 묶음에서 빼지 않아요(placedInPrimary에 넣지 않음). 상태는 Python이 정한 값 그대로. 닫힌 종목은 '지난 후보'로만.
+    // 1-A) V3 리포트 본문 자동 연동 (선물·거시 / 종목) + 재료 소멸 자동 제외
+    const RW = S.REPORT_WATCH || null;
+    const prunedByReport = new Set(
+      ((RW && RW.pruned_tickers) || []).map(t => E.resolveSymbol(t)).filter(Boolean)
+    );
+    if (RW) {
+      const addRwSection = (id, title, list) => {
+        if (!Array.isArray(list) || !list.length) return;
+        const items = [];
+        const notes = {};
+        for (const it of list) {
+          const t = E.resolveSymbol(typeof it === 'string' ? it : it.ticker);
+          if (!t || items.includes(t)) continue;
+          items.push(t);
+          if (typeof it === 'object' && it.note) notes[t] = it.note;
+        }
+        if (items.length) {
+          sections.push({ id, title, items, allowNoData: true, notes });
+          items.forEach(t => placedInPrimary.add(t));
+        }
+      };
+      addRwSection('sec_report_futures', '본문 등장 · 선물 / 거시', RW.futures);
+      addRwSection('sec_report_stocks', '본문 등장 · 종목', RW.stocks);
+    }
+
+    // 1-B) 주간 후보 (2026-12-14 · 주간 → 데일리 넘김): 만료된 예측은 숨기고 살아 있는 항목만 표시
     const HO = S.HANDOFF || null;
     if (HO && HO.rows) {
       const noteOf = t => {
@@ -2205,10 +2229,11 @@
         return [r.label, ...(r.notes || [])].filter(Boolean).join(' · ');
       };
       const mk = (id, title, arr) => {
-        const items = [...new Set((arr || []).map(t => E.resolveSymbol(t) || t))];
+        const items = [...new Set((arr || []).map(t => E.resolveSymbol(t) || t))].filter(t => !prunedByReport.has(t));
         if (items.length) sections.push({ id, title, items, allowNoData: true, notes: Object.fromEntries(items.map(t => [t, noteOf(t)])) });
       };
-      const preds = (HO.predictions || []).filter(p => p && p.ticker);
+      const todayRef = S.END || '';
+      const preds = (HO.predictions || []).filter(p => p && p.ticker && (!todayRef || !p.deadline || String(p.deadline) > todayRef));
       if (preds.length) {
         const items = [...new Set(preds.map(p => E.resolveSymbol(p.ticker) || p.ticker))];
         const notes = {};
@@ -2228,12 +2253,12 @@
       const tks = [];
       for (const st of (th.target_stocks || [])) {
         const sym = E.resolveSymbol(st.ticker);
-        if (sym && S.UNIVERSE[sym] && !tks.includes(sym)) tks.push(sym);
+        if (sym && S.UNIVERSE[sym] && !prunedByReport.has(sym) && !placedInPrimary.has(sym) && !tks.includes(sym)) tks.push(sym);
       }
       for (const j of judgments) {
         if (j.linked_thesis_id === th.id && (j.role_verdict === 'LONG_ACTIONABLE' || j.role_verdict === 'SHORT_ACTIONABLE')) {
           const sym = E.resolveSymbol(j.symbol);
-          if (sym && S.UNIVERSE[sym] && !tks.includes(sym)) tks.push(sym);
+          if (sym && S.UNIVERSE[sym] && !prunedByReport.has(sym) && !placedInPrimary.has(sym) && !tks.includes(sym)) tks.push(sym);
         }
       }
       if (tks.length) {
@@ -2246,7 +2271,7 @@
 
     // 3) 온도계 (stock_role_judgments 기반 동적 수집)
     const thermoTks = judgments
-      .filter(j => j.role_verdict === 'THERMOMETER' && S.UNIVERSE[j.symbol] && !placedInPrimary.has(j.symbol))
+      .filter(j => j.role_verdict === 'THERMOMETER' && S.UNIVERSE[j.symbol] && !prunedByReport.has(j.symbol) && !placedInPrimary.has(j.symbol))
       .map(j => j.symbol);
     if (thermoTks.length) {
       sections.push({ id: 'sec_thermometer', title: '온도계', items: thermoTks });
@@ -2255,7 +2280,7 @@
 
     // 4) 보류 (돌파·눌림 대기)
     const watchTks = judgments
-      .filter(j => j.role_verdict === 'WATCH_ONLY' && S.UNIVERSE[j.symbol] && !placedInPrimary.has(j.symbol))
+      .filter(j => j.role_verdict === 'WATCH_ONLY' && S.UNIVERSE[j.symbol] && !prunedByReport.has(j.symbol) && !placedInPrimary.has(j.symbol))
       .map(j => j.symbol);
     if (watchTks.length) {
       sections.push({ id: 'sec_watch_only', title: '보류 (돌파·눌림 대기)', items: watchTks });
@@ -2266,13 +2291,29 @@
     const restByGroup = {};
     for (const [t, u] of Object.entries(S.UNIVERSE)) {
       if (placedInPrimary.has(t)) continue;
-      if (jBySym[t]?.role_verdict === 'PRUNE') continue;
+      if (prunedByReport.has(t) || jBySym[t]?.role_verdict === 'PRUNE') continue;
       const g = u.group || '기타';
       (restByGroup[g] = restByGroup[g] || []).push(t);
     }
     for (const [g, ts] of Object.entries(restByGroup)) {
       sections.push({ id: `sec_u_${g}`, title: g, items: ts });
     }
+
+    // 5-B) 재료 소멸 · 자동 제외 (기본 접힘 · 최근 14일 제외 이력)
+    if (RW && Array.isArray(RW.dropped) && RW.dropped.length) {
+      const items = [];
+      const notes = {};
+      for (const d of RW.dropped) {
+        const t = E.resolveSymbol(d.ticker);
+        if (!t || items.includes(t)) continue;
+        items.push(t);
+        notes[t] = [d.reason || '자동 제외', d.dropped_at ? d.dropped_at.slice(5).replace('-', '/') : ''].filter(Boolean).join(' · ');
+      }
+      if (items.length) {
+        sections.push({ id: 'sec_report_dropped', title: '재료 소멸 · 자동 제외', items, allowNoData: true, notes, defaultCollapsed: true });
+      }
+    }
+
     // 6) 검색할 때는 위 묶음에 없는 종목(관찰 대상 아님 등)도 모두 찾는다
     if (searchQuery) {
       const shown = new Set(sections.flatMap(s => s.items));
@@ -2299,7 +2340,7 @@
         return t.toLowerCase().includes(searchQuery) || ((u && u.name) || '').toLowerCase().includes(searchQuery);
       });
       if (!ts.length) return '';
-      const isCol = !searchQuery && !!wlCollapsed[sec.id];
+      const isCol = !searchQuery && (wlCollapsed[sec.id] !== undefined ? !!wlCollapsed[sec.id] : !!sec.defaultCollapsed);
       if (!isCol) {
         for (const t of ts) {
           if (!navSeen.has(t)) { navSeen.add(t); navOrder.push(t); }
