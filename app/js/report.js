@@ -3122,6 +3122,7 @@
     const v3Hit = V3_QUARTERS.find(v => v.quarter === state.selectedQuarter);
     if (v3Hit) {
       window.CR_QUARTERLY_SNAP = null;
+      const bustSrc = `${v3Hit.src}${v3Hit.src.includes('?') ? '&' : '?'}v=${Date.now()}`;
       const allOptions = [
         ...V3_QUARTERS.map(v => ({ key: v.quarter, label: v.label })),
         ...qDates.map(d => {
@@ -3136,7 +3137,7 @@
             <div class="weekly-bar-left">
               <span class="ch-kicker" style="margin:0">QUARTERLY OUTLOOK · V3</span>
               <span class="chip">V3 공식 발행 · 분야 18편</span>
-              <a class="chip" href="${esc(v3Hit.src)}" target="_blank" rel="noopener" style="text-decoration:none;cursor:pointer">새 창으로 보기 ↗</a>
+              <a class="chip" href="${esc(bustSrc)}" target="_blank" rel="noopener" style="text-decoration:none;cursor:pointer">새 창으로 보기 ↗</a>
             </div>
             <label class="weekly-pick-wrap">
               <span class="muted small">분기 선택</span>
@@ -3146,7 +3147,7 @@
             </label>
           </div>
           <div class="paper" style="padding:0;overflow:hidden">
-            <iframe id="v3QuarterlyFrame" src="${esc(v3Hit.src)}" title="${esc(v3Hit.label)}" style="width:100%;min-height:82vh;border:0;display:block;background:transparent"></iframe>
+            <iframe id="v3QuarterlyFrame" src="${esc(bustSrc)}" title="${esc(v3Hit.label)}" style="width:100%;min-height:82vh;border:0;display:block;background:transparent"></iframe>
           </div>
         </div>`;
 
