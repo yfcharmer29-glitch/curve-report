@@ -2003,6 +2003,138 @@
     { key: '2026-12-19-v3', label: '2026-12-19 (V3 데일리 · 12/18 미국 마감)', src: 'v3/daily/2026-12-19/index.html' }
   ];
 
+  const V3_TK_SKIP_TAGS = new Set([
+    'SCRIPT', 'STYLE', 'NOSCRIPT', 'A', 'BUTTON', 'SUMMARY', 'CODE', 'PRE',
+    'SVG', 'TEXTAREA', 'INPUT', 'SELECT', 'OPTION', 'TEMPLATE'
+  ]);
+  const V3_TK_RE = /HYG\/IEF|[A-Z][A-Z0-9.=^-]{0,9}/g;
+
+  function resolveV3ChartSym(tok) {
+    if (!tok) return null;
+    const sym = E.resolveSymbol(tok);
+    return (sym && S.UNIVERSE && S.UNIVERSE[sym]) ? sym : null;
+  }
+
+  function enhanceV3FrameLinks(doc) {
+    if (!doc || !doc.body || !doc.documentElement) return;
+    if (doc.documentElement.dataset.crTkLinked === '1') return;
+    doc.documentElement.dataset.crTkLinked = '1';
+
+    if (!doc.getElementById('cr-v3-tk-style') && doc.head) {
+      const st = doc.createElement('style');
+      st.id = 'cr-v3-tk-style';
+      st.textContent =
+        '.v3-tk-link{cursor:pointer;border-bottom:1px dotted var(--accent,#1E3A5F);transition:color .12s,border-color .12s}' +
+        '.v3-tk-link:hover{color:var(--accent,#1E3A5F);border-bottom-style:solid}' +
+        'code[data-cr-chart]{cursor:pointer;border-bottom:1px dotted var(--accent,#1E3A5F);transition:color .12s,background-color .12s,border-color .12s}' +
+        'code[data-cr-chart]:hover{color:var(--accent,#1E3A5F);border-bottom-style:solid}' +
+        '.tk-link[data-cr-chart]{cursor:pointer}';
+      doc.head.appendChild(st);
+    }
+
+    const markClickable = (el, sym) => {
+      el.setAttribute('data-cr-chart', sym);
+      if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
+      if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+      if (!el.title) el.title = `차트 작업대에서 보기 (${sym})`;
+    };
+
+    // 1) 기존 .tk-link 중 클릭 미연결 요소 보강
+    doc.querySelectorAll('.tk-link').forEach((el) => {
+      if (el.hasAttribute('data-v2-chart') || el.hasAttribute('data-cr-chart')) return;
+      const sym = resolveV3ChartSym((el.textContent || '').trim());
+      if (sym) markClickable(el, sym);
+    });
+
+    // 2) <code> 안의 종목 코드 연결 (예: <code>NVDA</code>, <code>U</code>, <code>ANT +12.78%</code>)
+    doc.querySelectorAll('code').forEach((el) => {
+      if (el.closest('a,button,summary,[data-cr-chart],[data-v2-chart],[data-chart]')) return;
+      const txt = (el.textContent || '').trim();
+      let sym = resolveV3ChartSym(txt);
+      if (!sym) {
+        const m = txt.match(/^(HYG\/IEF|[A-Z][A-Z0-9.=^-]{0,9})(?=\s+[+\-$0-9])/);
+        if (m) sym = resolveV3ChartSym(m[1]);
+      }
+      if (sym) markClickable(el, sym);
+    });
+
+    // 3) 본문 텍스트 노드 안의 차트 지원 종목 연결
+    const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    let cur;
+    while ((cur = walker.nextNode())) {
+      const p = cur.parentElement;
+      if (!p || !cur.nodeValue || !/[A-Z]/.test(cur.nodeValue)) continue;
+      let skip = false;
+      for (let anc = p; anc && anc !== doc.body; anc = anc.parentElement) {
+        if (V3_TK_SKIP_TAGS.has(anc.tagName) || anc.hasAttribute('data-cr-chart') || anc.hasAttribute('data-v2-chart') || anc.hasAttribute('data-chart') || anc.classList?.contains('tk-link')) {
+          skip = true;
+          break;
+        }
+      }
+      if (!skip) nodes.push(cur);
+    }
+
+    for (const node of nodes) {
+      const text = node.nodeValue;
+      const parentTag = node.parentElement ? node.parentElement.tagName : '';
+      V3_TK_RE.lastIndex = 0;
+      let m, lastIdx = 0;
+      let frag = null;
+      while ((m = V3_TK_RE.exec(text))) {
+        const tok = m[0];
+        const start = m.index;
+        const end = start + tok.length;
+        const prevCh = start > 0 ? text[start - 1] : '';
+        const nextCh = end < text.length ? text[end] : '';
+        if (prevCh && /[A-Za-z0-9&$%._-]/.test(prevCh)) continue;
+        if (nextCh && /[A-Za-z0-9&%._-]/.test(nextCh)) continue;
+        const sym = resolveV3ChartSym(tok);
+        if (!sym) continue;
+        if (tok.length === 1) {
+          const rest = text.slice(end);
+          const okSingle =
+            (prevCh === '(' && (nextCh === ')' || nextCh === ',' || nextCh === ' ')) ||
+            prevCh === '·' || nextCh === '·' || nextCh === '(' ||
+            /^\s*\(\$?[\d.]/.test(rest) ||
+            (text.trim() === tok && /^(TD|TH|B|STRONG)$/.test(parentTag));
+          if (!okSingle) continue;
+        }
+        if (!frag) frag = doc.createDocumentFragment();
+        if (start > lastIdx) frag.appendChild(doc.createTextNode(text.slice(lastIdx, start)));
+        const sp = doc.createElement('span');
+        sp.className = 'v3-tk-link';
+        sp.textContent = tok;
+        markClickable(sp, sym);
+        frag.appendChild(sp);
+        lastIdx = end;
+      }
+      if (frag) {
+        if (lastIdx < text.length) frag.appendChild(doc.createTextNode(text.slice(lastIdx)));
+        node.parentNode.replaceChild(frag, node);
+      }
+    }
+
+    const triggerOpen = (el, e) => {
+      const sym = el.getAttribute('data-cr-chart');
+      if (!sym) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (window.CR_APP && typeof window.CR_APP.openChart === 'function') {
+        window.CR_APP.openChart(sym);
+      }
+    };
+    doc.addEventListener('click', (e) => {
+      const el = e.target && e.target.closest ? e.target.closest('[data-cr-chart]') : null;
+      if (el) triggerOpen(el, e);
+    });
+    doc.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const el = e.target && e.target.closest ? e.target.closest('[data-cr-chart]') : null;
+      if (el) triggerOpen(el, e);
+    });
+  }
+
   function mountV3Embed(root, { kicker, badge, pickerId, pickerLabel, frameId, hit, options, selectedKey, onSelect }) {
     root.innerHTML = `
       <div class="report-shell">
@@ -2037,6 +2169,7 @@
           doc.documentElement.dataset.theme = theme;
           doc.documentElement.style.colorScheme = theme;
           if (doc.body) doc.body.classList.add('in-embed');
+          enhanceV3FrameLinks(doc);
           const h = Math.max(doc.documentElement.scrollHeight, doc.body ? doc.body.scrollHeight : 0, 600);
           frame.style.height = (h + 24) + 'px';
         } catch (_) {}
@@ -3036,6 +3169,7 @@
             doc.documentElement.dataset.theme = theme;
             doc.documentElement.style.colorScheme = theme;
             if (doc.body) doc.body.classList.add('in-embed');
+            enhanceV3FrameLinks(doc);
             const h = Math.max(doc.documentElement.scrollHeight, doc.body ? doc.body.scrollHeight : 0, 600);
             frame.style.height = (h + 24) + 'px';
           } catch (_) {}

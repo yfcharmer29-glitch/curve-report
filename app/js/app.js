@@ -311,7 +311,7 @@
       fromReport = true;
     }
     showTab('chart', { fromReportLink: fromReport, skipSave: fromReport });
-    window.CR_CHART.setTicker(E.resolveSymbol(ticker));
+    window.CR_CHART.setTicker(E.resolveSymbol(ticker), { scrollRow: true });
   }
 
   let toastTimer;
