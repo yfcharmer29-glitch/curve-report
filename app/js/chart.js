@@ -2602,20 +2602,27 @@
       } else if (l.type === 'channel' || l.type === 'channel2') {
         const g = channelGeom(l, Xd, Y, paneW, canLog);
         if (!g) continue;
+        const drawBandDivs = (ya1, yae, yb1, ybe, alphaScale = 1) => {
+          // 4등분 점선: 2/4(중심선)은 뚜렷한 점선, 1/4·3/4는 잔점선
+          c2d.setLineDash([5, 4]); c2d.globalAlpha = (active ? 0.58 : 0.38) * alphaScale;
+          c2d.beginPath(); c2d.moveTo(g.x1, (ya1 + yb1) / 2); c2d.lineTo(g.xe, (yae + ybe) / 2); c2d.stroke();
+          c2d.setLineDash([2, 4]); c2d.globalAlpha = (active ? 0.4 : 0.24) * alphaScale;
+          c2d.beginPath();
+          c2d.moveTo(g.x1, ya1 + (yb1 - ya1) * 0.25); c2d.lineTo(g.xe, yae + (ybe - yae) * 0.25);
+          c2d.moveTo(g.x1, ya1 + (yb1 - ya1) * 0.75); c2d.lineTo(g.xe, yae + (ybe - yae) * 0.75);
+          c2d.stroke();
+          c2d.setLineDash([]); c2d.globalAlpha = 1;
+        };
         c2d.fillStyle = hexA(col, fillAlpha);
         c2d.beginPath(); c2d.moveTo(g.x1, g.y1); c2d.lineTo(g.xe, g.ye); c2d.lineTo(g.xe, g.yeb); c2d.lineTo(g.x1, g.y1b); c2d.closePath(); c2d.fill();
         c2d.beginPath(); c2d.moveTo(g.x1, g.y1); c2d.lineTo(g.xe, g.ye); c2d.moveTo(g.x1, g.y1b); c2d.lineTo(g.xe, g.yeb); c2d.stroke();
-        c2d.setLineDash([4, 4]); c2d.globalAlpha = active ? 0.55 : 0.35;
-        c2d.beginPath(); c2d.moveTo(g.x1, (g.y1 + g.y1b) / 2); c2d.lineTo(g.xe, (g.ye + g.yeb) / 2); c2d.stroke();
-        c2d.setLineDash([]); c2d.globalAlpha = 1;
+        drawBandDivs(g.y1, g.ye, g.y1b, g.yeb, 1);
 
         if (l.type === 'channel2' && g.y1c !== undefined) {
           c2d.fillStyle = hexA(col, active ? 0.09 : 0.04);
           c2d.beginPath(); c2d.moveTo(g.x1, g.y1b); c2d.lineTo(g.xe, g.yeb); c2d.lineTo(g.xe, g.yec); c2d.lineTo(g.x1, g.y1c); c2d.closePath(); c2d.fill();
           c2d.beginPath(); c2d.moveTo(g.x1, g.y1c); c2d.lineTo(g.xe, g.yec); c2d.stroke();
-          c2d.setLineDash([4, 4]); c2d.globalAlpha = active ? 0.5 : 0.3;
-          c2d.beginPath(); c2d.moveTo(g.x1, (g.y1b + g.y1c) / 2); c2d.lineTo(g.xe, (g.yeb + g.yec) / 2); c2d.stroke();
-          c2d.setLineDash([]); c2d.globalAlpha = 1;
+          drawBandDivs(g.y1b, g.yeb, g.y1c, g.yec, 0.9);
         }
         const topLblY = l.type === 'channel2' && g.y2c !== undefined ? Math.min(g.y2, g.y2b, g.y2c) : Math.min(g.y2, g.y2b);
         if (lblOn && lblTxt) drawLbl(shortSummary, Math.max(8, g.x2 + 6), topLblY - 6, col, active);
@@ -2843,14 +2850,27 @@
               const baseYAtH = bx === ax ? by : ay + (by - ay) * (hx - ax) / (bx - ax);
               const dy = hy - baseYAtH;
               const ay2 = ay + dy, by2 = by + dy;
+              const drawPrevDivs = (y1a, y1b, y2a, y2b) => {
+                ctx.save();
+                ctx.setLineDash([4, 4]); ctx.globalAlpha = 0.55;
+                ctx.beginPath(); ctx.moveTo(ax, (y1a + y2a) / 2); ctx.lineTo(bx, (y1b + y2b) / 2); ctx.stroke();
+                ctx.setLineDash([2, 4]); ctx.globalAlpha = 0.35;
+                ctx.beginPath();
+                ctx.moveTo(ax, y1a + (y2a - y1a) * 0.25); ctx.lineTo(bx, y1b + (y2b - y1b) * 0.25);
+                ctx.moveTo(ax, y1a + (y2a - y1a) * 0.75); ctx.lineTo(bx, y1b + (y2b - y1b) * 0.75);
+                ctx.stroke();
+                ctx.restore();
+              };
               ctx.fillStyle = hexA(TV_BLUE, 0.12);
               ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.lineTo(bx, by2); ctx.lineTo(ax, ay2); ctx.closePath(); ctx.fill();
               ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.moveTo(ax, ay2); ctx.lineTo(bx, by2); ctx.stroke();
+              drawPrevDivs(ay, by, ay2, by2);
               if (tool === 'channel2') {
                 const ay3 = ay + dy * 2, by3 = by + dy * 2;
                 ctx.fillStyle = hexA(TV_BLUE, 0.06);
                 ctx.beginPath(); ctx.moveTo(ax, ay2); ctx.lineTo(bx, by2); ctx.lineTo(bx, by3); ctx.lineTo(ax, ay3); ctx.closePath(); ctx.fill();
                 ctx.beginPath(); ctx.moveTo(ax, ay3); ctx.lineTo(bx, by3); ctx.stroke();
+                drawPrevDivs(ay2, by2, ay3, by3);
               }
             }
           }
