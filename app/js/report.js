@@ -2000,6 +2000,7 @@
   }
 
   const V3_DAILIES = [
+    { key: '2026-12-22-v3', label: '2026-12-22 (V3 데일리)', src: 'v3/daily/2026-12-22/index.html' },
     { key: '2026-12-19-v3', label: '2026-12-19 (V3 데일리 · 12/18 미국 마감)', src: 'v3/daily/2026-12-19/index.html' }
   ];
 
