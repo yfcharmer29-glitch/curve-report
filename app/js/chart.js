@@ -16,7 +16,8 @@
   let logMode = true, showMA = true, showSwing = true, magnet = true;
   let curBars = [], curDates = [], maMaps = { 20: {}, 50: {}, 100: {}, 200: {} };
   let pending = [], hover = null, measureBox = null;
-  let selectedId = null, highlightId = null, hoverShapeId = null;
+  let selectedId = null, selectedIds = new Set(), highlightId = null, hoverShapeId = null;
+  let ctxToastTimer = null;
   let drag = null, dragDraft = null, lastTap = { id: null, t: 0 };
   let priceLines = [], rafId = null, running = false, dlgState = null, pairDlgState = null;
   let undoStack = [], searchQuery = '', drawerTab = 'all';
@@ -593,7 +594,7 @@
     for (const l of tickerLines()) {
       if (l.type !== 'hline') continue;
       const col = shapeColor(l);
-      const isAct = l.id === selectedId || l.id === highlightId || l.id === hoverShapeId;
+      const isAct = selectedIds.has(l.id) || l.id === selectedId || l.id === highlightId || l.id === hoverShapeId;
       priceLines.push(candle.createPriceLine({
         price: Number(l.price),
         color: isAct ? col : hexA(col, 0.6),
@@ -1110,6 +1111,12 @@
 
     // 트레이딩뷰 방식: 포인터 캡처로 도형 선택·핸들 드래그·몸통 이동 처리
     wrap.addEventListener('pointerdown', onPointerDown, true);
+    wrap.addEventListener('contextmenu', onCanvasContextMenu);
+    document.addEventListener('pointerdown', (ev) => {
+      const menu = document.getElementById('tvCtxMenu');
+      if (menu && menu.classList.contains('show') && !menu.contains(ev.target)) hideCtxMenu();
+    });
+    window.addEventListener('resize', hideCtxMenu);
     wrap.addEventListener('pointerleave', () => {
       hoverShapeId = null;
       hideShapeTip();
@@ -1244,10 +1251,12 @@
       if (document.getElementById('lineDlg').open) return;
       const inInput = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
       if (e.key === 'Escape') {
+        const menu = document.getElementById('tvCtxMenu');
+        if (menu && menu.classList.contains('show')) { hideCtxMenu(); return; }
         if (inInput) document.activeElement.blur();
         pending = []; measureBox = null; drag = null; dragDraft = null;
         if (tool !== 'none') setTool('none');
-        else if (selectedId) selectShape(null);
+        else if (selectedId || selectedIds.size) selectShape(null);
         else if (document.body.classList.contains('tv-focus')) {
           document.body.classList.remove('tv-focus');
           const b = document.getElementById('btnMaximize');
@@ -1259,9 +1268,16 @@
       if (inInput) return;
       const onChart = document.getElementById('tab-chart').classList.contains('active');
       if (!onChart) return;
-      if ((e.key === 'Delete' || e.key === 'Backspace') && selectedId) {
+      if ((e.key === 'Delete' || e.key === 'Backspace') && (selectedIds.size || selectedId)) {
         e.preventDefault();
-        deleteShape(selectedId);
+        const ids = getSelectedIds();
+        if (ids.length) deleteShapes(ids);
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'g') {
+        e.preventDefault();
+        if (e.shiftKey) ungroupSelectedLines();
+        else groupSelectedLines();
         return;
       }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
@@ -1307,7 +1323,9 @@
   function undo() {
     if (!undoStack.length) return;
     const prev = undoStack.pop();
-    if (selectedId && !prev.some(l => l.id === selectedId)) selectShape(null);
+    const prevIds = new Set(prev.map(l => l.id));
+    for (const sid of [...selectedIds]) { if (!prevIds.has(sid)) selectedIds.delete(sid); }
+    if (selectedId && !prevIds.has(selectedId)) selectedId = [...selectedIds].pop() || null;
     api.saveLines(prev);
   }
   function updateShape(id, patch, recordUndo = true) {
@@ -1337,12 +1355,254 @@
     api.saveLines(lines);
     syncFloatBar();
   }
+  function updateShapes(ids, patch, recordUndo = true) {
+    const idSet = new Set((ids || []).filter(Boolean));
+    if (!idSet.size) return;
+    if (recordUndo) pushUndo();
+    const all = api.getLines();
+    const geomOrMetaChanged = Object.keys(patch || {}).some(k =>
+      ['price', 'p1', 'p2', 'p3', 't1', 't2', 'top', 'bottom', 'points', 'offset', 'ratio', 'extend', 'shape', 'view', 'exit', 'confirm_days', 'group_id', 'group_kind', 'group_view'].includes(k)
+    );
+    const stamp = geomOrMetaChanged ? { local_modified_at: new Date().toISOString(), _dirty_local: true } : {};
+    const lines = all.map(l => {
+      if (!idSet.has(l.id)) return l;
+      const next = { ...l, ...patch, ...stamp };
+      if (patch && 'view' in patch && !E.viewHasExit(patch.view)) next.exit = false;
+      return next;
+    });
+    api.saveLines(lines);
+    syncFloatBar();
+  }
+  function shiftLinesPosition(ids, { dPct = 0, dBars = 0 } = {}) {
+    const idSet = new Set((ids || []).filter(Boolean));
+    if (!idSet.size || (!dPct && !dBars)) return;
+    pushUndo();
+    const mult = 1 + dPct;
+    const shiftP = (p) => roundP(ticker, p * mult);
+    const shiftT = (t) => (dBars && t ? dateForCurIdx(idxForCurDate(t) + dBars) : t);
+    const stamp = { local_modified_at: new Date().toISOString(), _dirty_local: true };
+    const lines = api.getLines().map(l => {
+      if (!idSet.has(l.id)) return l;
+      const d = clone(l);
+      if (d.type === 'hline' && dPct) {
+        d.price = shiftP(d.price);
+      } else if (['trend', 'ray', 'channel', 'channel2', 'fib', 'fibext'].includes(d.type)) {
+        if (d.p1) d.p1 = { time: shiftT(d.p1.time), price: dPct ? shiftP(d.p1.price) : d.p1.price };
+        if (d.p2) d.p2 = { time: shiftT(d.p2.time), price: dPct ? shiftP(d.p2.price) : d.p2.price };
+        if (d.type === 'fibext' && d.p3) d.p3 = { time: shiftT(d.p3.time), price: dPct ? shiftP(d.p3.price) : d.p3.price };
+        if ((d.type === 'channel' || d.type === 'channel2') && dPct && d.offset !== undefined) {
+          d.offset = roundP(ticker, d.offset * mult);
+        }
+      } else if (d.type === 'zone') {
+        if (dBars) { d.t1 = shiftT(d.t1); d.t2 = shiftT(d.t2); }
+        if (dPct) { d.top = shiftP(d.top); d.bottom = shiftP(d.bottom); }
+      } else if (d.type === 'triangle' && Array.isArray(d.points)) {
+        d.points = d.points.map(pt => ({ time: shiftT(pt.time), price: dPct ? shiftP(pt.price) : pt.price }));
+      }
+      return { ...d, ...stamp };
+    });
+    api.saveLines(lines);
+    syncFloatBar();
+  }
+  function showCtxToast(msg) {
+    const el = document.getElementById('tvCtxToast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(ctxToastTimer);
+    ctxToastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+  function hideCtxMenu() {
+    const menu = document.getElementById('tvCtxMenu');
+    if (menu) menu.classList.remove('show');
+  }
+  function groupSelectedLines() {
+    const ids = getSelectedIds();
+    if (ids.length < 2) {
+      showCtxToast('Ctrl+클릭으로 선을 2개 이상 선택한 뒤 Ctrl+G를 눌러 주세요.');
+      return false;
+    }
+    const picked = ids.map(id => findLine(id)).filter(Boolean);
+    if (picked.length < 2) return false;
+    const isPairRays = picked.length === 2 && picked.every(l => l.type === 'ray' || l.type === 'trend');
+    const geo = isPairRays ? E.detectPairGeometry(picked) : null;
+    const kind = geo?.ok ? (geo.detected_kind || 'converge') : 'custom';
+    const defView = E.INDICATOR_TICKERS.has(E.resolveSymbol(ticker)) ? 'neutral' : (kind === 'converge' ? 'any' : 'long');
+    applyPairGroup(ids, { group_kind: kind, group_view: defView, group_name: '' });
+    const kindLabel = kind === 'converge' ? '삼각수렴·발산' : (kind === 'parallel' ? '채널 묶음' : '선 그룹');
+    showCtxToast(`${kindLabel}으로 ${picked.length}개 선을 그룹화했어요 (Ctrl+Z 되돌리기)`);
+    return true;
+  }
+  function ungroupSelectedLines() {
+    const ids = getSelectedIds();
+    const gids = [...new Set(ids.map(id => findLine(id)?.group_id).filter(Boolean))];
+    if (!gids.length) {
+      showCtxToast('그룹으로 묶인 선이 선택되어 있지 않아요.');
+      return false;
+    }
+    pushUndo();
+    const gidSet = new Set(gids);
+    const next = api.getLines().map(l => {
+      if (!l.group_id || !gidSet.has(l.group_id)) return l;
+      const copy = { ...l, local_modified_at: new Date().toISOString(), _dirty_local: true };
+      delete copy.group_id;
+      delete copy.group_kind;
+      delete copy.group_view;
+      delete copy.group_name;
+      return copy;
+    });
+    api.saveLines(next);
+    showCtxToast('그룹을 해제했어요. 선 자체는 그대로 남아 있어요.');
+    return true;
+  }
+  function openCtxMenu(clientX, clientY) {
+    const menu = document.getElementById('tvCtxMenu');
+    if (!menu) return;
+    const ids = getSelectedIds();
+    const picked = ids.map(id => findLine(id)).filter(Boolean);
+    if (!picked.length) { hideCtxMenu(); return; }
+    const primary = picked[picked.length - 1];
+    const isMulti = picked.length >= 2;
+    const hasGroup = picked.some(l => !!l.group_id);
+    const canPairDlg = picked.length === 2 && picked.every(l => l.type === 'ray' || l.type === 'trend');
+    const curCol = shapeColor(primary).toLowerCase();
+    const curView = E.normView(primary);
+    const curShape = E.normShape(primary);
+    const hasTime = picked.some(l => l.type !== 'hline');
+    const canExtend = picked.some(l => ['trend', 'ray', 'zone', 'channel', 'channel2', 'fib', 'fibext'].includes(l.type));
+    const isExtended = primary.type === 'ray' || primary.extend === true;
+    const headTitle = isMulti
+      ? `<b>${picked.length}개 선 선택됨</b>`
+      : `<b>${esc(U.TYPE_LABEL[primary.type] || primary.type)}</b> · ${esc(E.lineTagShort(primary))}`;
+    const grpBadge = hasGroup ? `<span>${esc(primary.group_name || '그룹 묶임')}</span>` : '';
+    const viewOpts = (E.VIEW_DEFS || [
+      { id: 'long', label: '롱' }, { id: 'short', label: '숏' }, { id: 'any', label: '수렴→발산' }, { id: 'range', label: '횡보' }, { id: 'neutral', label: '지표' }
+    ]);
+    const shapeOpts = (E.SHAPE_DEFS || [
+      { id: 'line', label: '선' }, { id: 'channel', label: '채널' }, { id: 'box', label: '박스' }, { id: 'converge', label: '수렴' }, { id: 'fib', label: '피보' }
+    ]);
+
+    menu.innerHTML = `
+      <div class="tv-ctx-head"><span>${headTitle}</span>${grpBadge}</div>
+      <button type="button" class="tv-ctx-item" data-ctx="group" ${isMulti ? '' : 'disabled'}>
+        <span>${isMulti ? `그룹화 (${picked.length}개)` : '그룹화 (Ctrl+클릭 2개 이상)'}</span><span class="kbd">Ctrl+G</span>
+      </button>
+      ${hasGroup ? `<button type="button" class="tv-ctx-item" data-ctx="ungroup"><span>그룹 해제</span><span class="kbd">Ctrl+Shift+G</span></button>` : ''}
+      ${canPairDlg ? `<button type="button" class="tv-ctx-item" data-ctx="pairdlg"><span>수렴 그룹 이름·관점 설정...</span></button>` : ''}
+      <div class="tv-ctx-sep"></div>
+      <div class="tv-ctx-sec">
+        <div class="tv-ctx-lbl"><span>선 색깔</span></div>
+        <div class="tv-ctx-colors">
+          ${COLORS.map(c => `<button type="button" class="tv-ctx-col ${c.toLowerCase() === curCol ? 'active' : ''}" data-ctx-col="${c}" style="background:${c}" title="${c}"></button>`).join('')}
+        </div>
+      </div>
+      <div class="tv-ctx-sep"></div>
+      <div class="tv-ctx-sec">
+        <div class="tv-ctx-lbl"><span>카테고리 · 관점</span>${E.viewHasExit(curView) ? `<label style="display:inline-flex;align-items:center;gap:3px;cursor:pointer"><input type="checkbox" data-ctx-exit ${primary.exit ? 'checked' : ''}><span>철회선</span></label>` : ''}</div>
+        <div class="tv-ctx-chips">
+          ${viewOpts.map(v => `<button type="button" class="tv-ctx-chip ${v.id === curView ? 'active' : ''}" data-ctx-view="${esc(v.id)}">${esc(v.label)}</button>`).join('')}
+        </div>
+      </div>
+      <div class="tv-ctx-sec">
+        <div class="tv-ctx-lbl"><span>카테고리 · 모양</span></div>
+        <div class="tv-ctx-chips">
+          ${shapeOpts.map(s => `<button type="button" class="tv-ctx-chip ${s.id === curShape ? 'active' : ''}" data-ctx-shape="${esc(s.id)}">${esc(s.label)}</button>`).join('')}
+        </div>
+      </div>
+      <div class="tv-ctx-sep"></div>
+      <div class="tv-ctx-sec">
+        <div class="tv-ctx-lbl"><span>위치 조절</span></div>
+        <div class="tv-ctx-nudges">
+          <button type="button" class="tv-ctx-nudge" data-ctx-nudge="up" title="가격 +0.5% 올리기">▲ +0.5%</button>
+          <button type="button" class="tv-ctx-nudge" data-ctx-nudge="down" title="가격 -0.5% 내리기">▼ -0.5%</button>
+          <button type="button" class="tv-ctx-nudge" data-ctx-nudge="left" ${hasTime ? '' : 'disabled'} title="왼쪽으로 1봉 이동">◀ -1봉</button>
+          <button type="button" class="tv-ctx-nudge" data-ctx-nudge="right" ${hasTime ? '' : 'disabled'} title="오른쪽으로 1봉 이동">▶ +1봉</button>
+        </div>
+      </div>
+      ${canExtend ? `<button type="button" class="tv-ctx-item" data-ctx="extend"><span>오른쪽 끝까지 연장</span><span class="kbd">${isExtended ? 'ON' : 'OFF'}</span></button>` : ''}
+      ${!isMulti ? `<button type="button" class="tv-ctx-item" data-ctx="edit"><span>좌표·메모 상세 편집...</span><span class="kbd">더블클릭</span></button>` : ''}
+      <div class="tv-ctx-sep"></div>
+      <button type="button" class="tv-ctx-item danger" data-ctx="delete">
+        <span>${isMulti ? `선택한 선 ${picked.length}개 삭제` : '선 삭제'}</span><span class="kbd">Delete</span>
+      </button>
+    `;
+
+    menu.querySelector('[data-ctx="group"]')?.addEventListener('click', () => { groupSelectedLines(); hideCtxMenu(); });
+    menu.querySelector('[data-ctx="ungroup"]')?.addEventListener('click', () => { ungroupSelectedLines(); hideCtxMenu(); });
+    menu.querySelector('[data-ctx="pairdlg"]')?.addEventListener('click', () => { hideCtxMenu(); openPairDialog(ids); });
+    menu.querySelectorAll('[data-ctx-col]').forEach(b => b.addEventListener('click', () => {
+      updateShapes(ids, { color: b.dataset.ctxCol });
+      hideCtxMenu();
+    }));
+    menu.querySelectorAll('[data-ctx-view]').forEach(b => b.addEventListener('click', () => {
+      updateShapes(ids, { view: b.dataset.ctxView });
+      openCtxMenu(clientX, clientY);
+    }));
+    menu.querySelector('[data-ctx-exit]')?.addEventListener('change', (ev) => {
+      updateShapes(ids, { exit: !!ev.target.checked });
+    });
+    menu.querySelectorAll('[data-ctx-shape]').forEach(b => b.addEventListener('click', () => {
+      updateShapes(ids, { shape: b.dataset.ctxShape });
+      openCtxMenu(clientX, clientY);
+    }));
+    menu.querySelectorAll('[data-ctx-nudge]').forEach(b => b.addEventListener('click', () => {
+      const dir = b.dataset.ctxNudge;
+      if (dir === 'up') shiftLinesPosition(ids, { dPct: 0.005 });
+      else if (dir === 'down') shiftLinesPosition(ids, { dPct: -0.005 });
+      else if (dir === 'left') shiftLinesPosition(ids, { dBars: -1 });
+      else if (dir === 'right') shiftLinesPosition(ids, { dBars: 1 });
+    }));
+    menu.querySelector('[data-ctx="extend"]')?.addEventListener('click', () => {
+      const next = !isExtended;
+      const all = api.getLines();
+      const idSet = new Set(ids);
+      pushUndo();
+      const updated = all.map(l => {
+        if (!idSet.has(l.id)) return l;
+        const patch = { extend: next, local_modified_at: new Date().toISOString(), _dirty_local: true };
+        if (l.type === 'trend' && next) patch.type = 'ray';
+        if (l.type === 'ray' && !next) patch.type = 'trend';
+        return { ...l, ...patch };
+      });
+      api.saveLines(updated);
+      syncFloatBar();
+      hideCtxMenu();
+    });
+    menu.querySelector('[data-ctx="edit"]')?.addEventListener('click', () => {
+      hideCtxMenu();
+      openDialog({ editId: primary.id, draft: clone(primary) });
+    });
+    menu.querySelector('[data-ctx="delete"]')?.addEventListener('click', () => {
+      hideCtxMenu();
+      deleteShapes(ids);
+    });
+
+    menu.classList.add('show');
+    const rect = menu.getBoundingClientRect();
+    const left = Math.max(8, Math.min(window.innerWidth - rect.width - 8, clientX));
+    const top = Math.max(8, Math.min(window.innerHeight - rect.height - 8, clientY));
+    menu.style.left = `${left}px`;
+    menu.style.top = `${top}px`;
+  }
+  function onCanvasContextMenu(e) {
+    if (tool !== 'none') return;
+    const pt = localPt(e);
+    if (!inPane(pt)) { hideCtxMenu(); return; }
+    const hit = hitTest(pt.x, pt.y, 12);
+    if (!hit) { hideCtxMenu(); return; }
+    e.preventDefault();
+    e.stopPropagation();
+    hideShapeTip();
+    if (!selectedIds.has(hit.id)) selectShape(hit.id);
+    openCtxMenu(e.clientX, e.clientY);
+  }
   function deleteShapes(ids) {
     const idSet = new Set((ids || []).filter(Boolean));
     if (!idSet.size) return;
     pushUndo();
     markDeletedIds([...idSet]);
-    if (selectedId && idSet.has(selectedId)) selectShape(null);
+    for (const sid of idSet) selectedIds.delete(sid);
+    if (selectedId && idSet.has(selectedId)) selectedId = [...selectedIds].pop() || null;
     const before = api.getLines();
     const affectedGroups = new Set();
     before.forEach(l => { if (idSet.has(l.id) && l.group_id) affectedGroups.add(l.group_id); });
@@ -1502,32 +1762,34 @@
     document.getElementById('fbColors').innerHTML = COLORS.map(c =>
       `<button type="button" class="fb-col" data-fbc="${c}" style="background:${c}" title="${c}"></button>`).join('');
     document.getElementById('fbColors').addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-fbc]'); if (!btn || !selectedId) return;
-      updateShape(selectedId, { color: btn.dataset.fbc });
+      const btn = e.target.closest('[data-fbc]');
+      const ids = getSelectedIds();
+      if (!btn || !ids.length) return;
+      updateShapes(ids, { color: btn.dataset.fbc });
     });
     const fbView = document.getElementById('fbView');
     const fbExit = document.getElementById('fbExit');
     if (fbView) {
       fbView.addEventListener('change', (e) => {
-        if (!selectedId) return;
+        const ids = getSelectedIds(); if (!ids.length) return;
         const v = e.target.value;
         const patch = { view: v };
         if (!E.viewHasExit(v)) patch.exit = false;
-        updateShape(selectedId, patch);
+        updateShapes(ids, patch);
       });
     }
     if (fbExit) {
       fbExit.addEventListener('change', (e) => {
-        if (!selectedId) return;
-        updateShape(selectedId, { exit: !!e.target.checked });
+        const ids = getSelectedIds(); if (!ids.length) return;
+        updateShapes(ids, { exit: !!e.target.checked });
       });
     }
     const fbThesis = document.getElementById('fbThesis');
     if (fbThesis) {
       populateThesisSelect(fbThesis, '시나리오 미연결');
       fbThesis.addEventListener('change', (e) => {
-        if (!selectedId) return;
-        updateShape(selectedId, { thesis_id: e.target.value || '' });
+        const ids = getSelectedIds(); if (!ids.length) return;
+        updateShapes(ids, { thesis_id: e.target.value || '' });
       });
     }
     document.getElementById('fbExtend').addEventListener('click', () => {
@@ -1550,14 +1812,47 @@
     noteEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); commitNote(); noteEl.blur(); } });
     noteEl.addEventListener('blur', commitNote);
     document.getElementById('fbEdit').addEventListener('click', () => {
+      const ids = getSelectedIds();
+      if (ids.length >= 2) { groupSelectedLines(); return; }
       const l = findLine(selectedId); if (l) openDialog({ editId: l.id, draft: clone(l) });
     });
-    document.getElementById('fbDel').addEventListener('click', () => { if (selectedId) deleteShape(selectedId); });
+    document.getElementById('fbDel').addEventListener('click', () => {
+      const ids = getSelectedIds();
+      if (ids.length) deleteShapes(ids);
+    });
     document.getElementById('fbClose')?.addEventListener('click', () => selectShape(null));
   }
 
-  function selectShape(id) {
-    selectedId = id;
+  function getSelectedIds() {
+    const ids = [...selectedIds].filter(id => findLine(id)?.ticker === ticker);
+    if (!ids.length && selectedId && findLine(selectedId)?.ticker === ticker) return [selectedId];
+    return ids;
+  }
+  function syncDrawerSelection() {
+    const box = document.getElementById('wbLines');
+    if (!box) return;
+    box.querySelectorAll('.wl[data-id]').forEach(el => {
+      el.classList.toggle('is-sel', selectedIds.has(el.dataset.id));
+    });
+  }
+  function selectShape(id, opts = {}) {
+    if (!id) {
+      selectedIds.clear();
+      selectedId = null;
+    } else if (opts.toggle) {
+      if (selectedIds.has(id)) {
+        selectedIds.delete(id);
+        selectedId = [...selectedIds].pop() || null;
+      } else {
+        selectedIds.add(id);
+        selectedId = id;
+      }
+    } else {
+      selectedIds = new Set([id]);
+      selectedId = id;
+    }
+    rebuildPriceLines();
+    syncDrawerSelection();
     syncFloatBar();
   }
   function populateThesisSelect(sel, emptyLabel) {
@@ -1570,7 +1865,8 @@
   function syncFloatBar() {
     const bar = document.getElementById('tvFloatBar');
     const bottomBar = document.getElementById('tvBottomBar');
-    const l = selectedId ? findLine(selectedId) : null;
+    const ids = getSelectedIds();
+    const l = selectedId ? findLine(selectedId) : (ids.length ? findLine(ids[ids.length - 1]) : null);
     if (!l || l.ticker !== ticker) {
       bar.classList.remove('show');
       bottomBar?.classList.remove('editing');
@@ -1578,7 +1874,10 @@
     }
     bar.classList.add('show');
     bottomBar?.classList.add('editing');
-    document.getElementById('fbType').textContent = U.TYPE_LABEL[l.type] || l.type;
+    const isMulti = ids.length >= 2;
+    document.getElementById('fbType').textContent = isMulti ? `${ids.length}개 선택` : (U.TYPE_LABEL[l.type] || l.type);
+    const editBtn = document.getElementById('fbEdit');
+    if (editBtn) editBtn.textContent = isMulti ? '그룹화 (Ctrl+G)' : '상세';
     const vw = E.normView(l);
     const fbView = document.getElementById('fbView');
     if (fbView) {
@@ -1852,14 +2151,29 @@
     });
   }
 
-  // ---------- 포인터 드래그 (선택 · 끝점 수정 · 몸통 이동) ----------
+  // ---------- 포인터 드래그 (선택 · Ctrl 다중선택 · 끝점 수정 · 몸통 이동) ----------
   function onPointerDown(e) {
     if (e.button !== 0 || tool !== 'none') return;
+    hideCtxMenu();
     const pt = localPt(e);
     if (!inPane(pt)) return;
 
-    // 1) 선택된 도형의 조절점(핸들) 먼저 검사 (터치 화면은 반경 22px로 넉넉하게)
     const isTouch = e.pointerType === 'touch';
+    const isMultiMod = e.ctrlKey || e.metaKey;
+
+    // Ctrl/Cmd + 클릭: 도형 다중 선택 토글 (드래그 방해 없이 깔끔하게 선택)
+    if (isMultiMod) {
+      const hitMulti = hitTest(pt.x, pt.y, isTouch ? 18 : 11);
+      if (hitMulti) {
+        e.stopPropagation(); e.preventDefault();
+        selectShape(hitMulti.id, { toggle: true });
+        const cnt = getSelectedIds().length;
+        if (cnt >= 2) showCtxToast(`${cnt}개 선 선택됨 · Ctrl+G로 그룹화하거나 우클릭해 편집하세요`);
+      }
+      return;
+    }
+
+    // 1) 선택된 도형의 조절점(핸들) 먼저 검사 (터치 화면은 반경 22px로 넉넉하게)
     const hh = hitHandle(pt.x, pt.y, isTouch ? 22 : 11);
     if (hh) {
       e.stopPropagation(); e.preventDefault();
@@ -1885,7 +2199,7 @@
     }
 
     // 3) 빈 공간 클릭 → 선택 해제 (차트 팬은 그대로 허용!)
-    if (selectedId) selectShape(null);
+    if (selectedId || selectedIds.size) selectShape(null);
   }
 
   function hideShapeTip() {
@@ -2515,7 +2829,7 @@
     const {
       lines = [], ticker: sym = '', dates = [], isWeekly = false,
       ts, candle: candleS, paneW = 0, paneH = 0, canLog = true,
-      selectedId: selId = null, highlightId: hiId = null, hoverId: hovId = null,
+      selectedId: selId = null, selectedIds: selIds = null, highlightId: hiId = null, hoverId: hovId = null,
       dragDraft: draftObj = null, showLabels: lblOn = false,
       isDark: darkFlag = isDark(), themeColors: tc = themeColors(),
       getHandlesFn = null,
@@ -2551,7 +2865,7 @@
       const yaS = ay1 + ma * (xStart - ax1), ybS = by1 + mb * (xStart - bx1);
       const yaE = ay1 + ma * (xEnd - ax1), ybE = by1 + mb * (xEnd - bx1);
       const col = shapeColor(a);
-      const act = pair.some(m => m.id === selId || m.id === hiId || m.id === hovId);
+      const act = pair.some(m => m.id === selId || (selIds && selIds.has(m.id)) || m.id === hiId || m.id === hovId);
       c2d.save();
       c2d.fillStyle = hexA(col, act ? 0.13 : 0.065);
       c2d.beginPath();
@@ -2572,7 +2886,8 @@
 
     for (const l of lines) {
       const col = shapeColor(l);
-      const active = l.id === selId || l.id === hiId || l.id === hovId;
+      const isSel = l.id === selId || (selIds && selIds.has(l.id));
+      const active = isSel || l.id === hiId || l.id === hovId;
       const strokeCol = active ? col : hexA(col, 0.6);
       const fillAlpha = active ? 0.14 : 0.06;
       c2d.lineWidth = active ? 2 : 1.5;
@@ -2707,7 +3022,7 @@
         c2d.restore();
       }
 
-      if (selId && l.id === selId && typeof getHandlesFn === 'function') {
+      if (isSel && typeof getHandlesFn === 'function') {
         for (const hd of getHandlesFn(l)) {
           c2d.beginPath();
           c2d.arc(hd.x, hd.y, 5, 0, Math.PI * 2);
@@ -2777,6 +3092,7 @@
       paneH,
       canLog: logMode,
       selectedId,
+      selectedIds,
       highlightId,
       hoverId: hoverShapeId,
       dragDraft,
@@ -3218,7 +3534,7 @@
       const desc = E.shapeDescription(l);
       const tag = `[${E.lineTagShort(l)}]`;
       const asofTxt = sig ? formatAsofShort(asof) : '';
-      return `<div class="wl ${l.id === selectedId ? 'is-sel' : ''}" data-id="${esc(l.id)}">
+      return `<div class="wl ${(selectedIds.has(l.id) || l.id === selectedId) ? 'is-sel' : ''}" data-id="${esc(l.id)}">
         ${l.ungroup_notice ? `<div class="wl-warn-banner">${esc(l.ungroup_notice)} <button type="button" class="btn xs" data-dismiss-notice="${esc(l.id)}">확인</button></div>` : ''}
         <div class="wl-top">
           <input type="checkbox" class="wl-chk" data-chk="${esc(l.id)}" aria-label="선택">
@@ -3278,7 +3594,15 @@
     btnDelAll?.addEventListener('click', clearCurrentTickerLines);
 
     box.querySelectorAll('.wl[data-id]').forEach(el => {
-      el.addEventListener('click', (e) => { if (!e.target.closest('button, input, label, summary')) selectShape(el.dataset.id); });
+      el.addEventListener('click', (e) => {
+        if (e.target.closest('button, input, label, summary')) return;
+        selectShape(el.dataset.id, { toggle: !!(e.ctrlKey || e.metaKey) });
+      });
+      el.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        if (!selectedIds.has(el.dataset.id)) selectShape(el.dataset.id);
+        openCtxMenu(e.clientX, e.clientY);
+      });
       el.addEventListener('mouseenter', () => highlightId = el.dataset.id);
       el.addEventListener('mouseleave', () => highlightId = null);
     });
