@@ -49,7 +49,7 @@
   }
 
   // ---------- 4년치 지연 로딩 캐시 (작업대 전용 · 최초 1회 fetch) ----------
-  const WB_4Y_URL = 'data/workbench_bars_4y.json?v=20261207';
+  const WB_4Y_URL = 'data/workbench_bars_4y.json?v=' + Date.now();
   const wb4yCache = {};
   const wb4yDatesCache = {};
   let wb4yState = 'idle'; // 'idle' | 'loading' | 'ready' | 'failed'
