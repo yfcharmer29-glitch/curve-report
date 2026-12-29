@@ -113,7 +113,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 #side>header h2{flex:1}#side>header button{min-height:30px;height:30px}#side>header .i{width:18px;height:18px}
 /* 창 폭을 바꾸는 왼쪽 경계 */
 #grip{position:absolute;left:0;top:0;bottom:0;width:7px;z-index:4;cursor:col-resize;touch-action:none}#grip::after{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--buy);opacity:0}#grip:hover::after,#grip.on::after,#grip:focus-visible::after{opacity:1}#grip:focus-visible{outline:0}@media(pointer:coarse){#grip{width:14px}}
-/* 관심종목: 묶음(.wg) 안에 업종이나 이야기(.sc), 그 안에 한 줄짜리 종목(.wl). 주황 깃발은 주도주 묶음 밖에 나온 주도주 */
+/* 관심종목: 묶음(.wg) 안에 업종이나 시나리오(.sc), 그 안에 한 줄짜리 종목(.wl). 주황 깃발은 주도주 묶음 밖에 나온 주도주 */
 #watch{padding:0 0 14px;position:relative}#watch,#res{container-type:inline-size;--h:27px;--lo:18px}
 .wg{border-top:1px solid var(--line)}.wg:first-child{border-top:0}.hd{display:flex;align-items:center;background:var(--pn)}.wg>.hd{position:sticky;top:0;z-index:2;background:color-mix(in srgb,var(--fg) 5%,var(--pn))}
 .wh,.sh{display:flex;align-items:center;gap:10px;flex:1;height:27px;min-height:27px;padding:0 10px 0 12px;border-radius:0;font-size:13px;font-weight:650;text-align:left;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.wh .ct,.sh .ct{margin:0}.wh span,.sh span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wh[aria-expanded=false] .ct,.sh[aria-expanded=false] .ct{transform:rotate(-45deg)}
@@ -178,12 +178,12 @@ dialog{border:0;border-radius:12px;background:var(--pn);color:var(--fg);padding:
 
 <dialog id="memo" aria-labelledby="mh"><form class="dl" id="mf"><header><h2 id="mh">선 메모</h2><button type="button" data-x aria-label="닫기">✕</button></header><textarea id="mt" rows="4" maxlength="400" aria-labelledby="mh" placeholder="왜 여기에 그었는지 적어 두세요."></textarea><button class="big" type="submit">저장</button></form></dialog>
 
-<script src="lib/lightweight-charts.js?v=202612295"></script>
-<script src="app/engine.js?v=202612295"></script>
-<script src="app/chart.js?v=202612295"></script>
-<script src="app/book.js?v=202612295"></script>
-<script src="logo/list.js?v=202612295"></script>
-<script src="app/list.js?v=202612295"></script>
-<script src="app/desk.js?v=202612295"></script>
+<script src="lib/lightweight-charts.js?v=202612296"></script>
+<script src="app/engine.js?v=202612296"></script>
+<script src="app/chart.js?v=202612296"></script>
+<script src="app/book.js?v=202612296"></script>
+<script src="logo/list.js?v=202612296"></script>
+<script src="app/list.js?v=202612296"></script>
+<script src="app/desk.js?v=202612296"></script>
 </body>
 </html>

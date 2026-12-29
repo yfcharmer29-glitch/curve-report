@@ -1,7 +1,7 @@
 // 관심종목 목록의 재료: 섹션 나누기, 티커 앞의 로고, 섹션 옮기기, 창 폭 조절. 시세와 계획은 desk.js가 넣는다.
 const LIST = (() => {
-  // 위에서부터 놓이는 묶음. 주도주는 업종으로, 이야기 종목은 이야기로 한 번 더 나눈다
-  const TOP = '해외선물', MINE = '보유·계획', DEEP = '깊이 볼 종목', LEAD = '주도주', STORY = '이야기 종목', LINE = '선 그은 종목', ETC = '지수·환율', REST = '그 밖의 종목', REP = '업종 대표', GONE = '최근에 뺀 종목', GROUPS = [TOP, MINE, DEEP, LEAD, STORY, LINE, ETC];
+  // 위에서부터 놓이는 묶음. 주도주는 업종으로, 시나리오는 시나리오마다 한 번 더 나눈다. OLD: 이름을 바꾸기 전에 저장해 둔 차례와 접기 표시를 읽을 때 쓴다
+  const TOP = '해외선물', MINE = '보유·계획', DEEP = '집중 관찰', LEAD = '주도주', STORY = '시나리오', LINE = '선 그은 종목', ETC = '지수·환율', REST = '기타', REP = '업종 대장주', GONE = '최근 제외', GROUPS = [TOP, MINE, DEEP, LEAD, STORY, LINE, ETC], OLD = { '깊이 볼 종목': DEEP, '이야기 종목': STORY, '그 밖의 종목': REST, '업종 대표': REP, '최근에 뺀 종목': GONE }, renew = k => k.split('/').map(x => OLD[x] || x).join('/');
   // 해외선물에 보이는 차례. 여기 없는 지수, 환율, 원자재는 맨 아래 '지수·환율'에 들어간다
   const FUT = 'WTICOUSD BCOUSD VIX NQ=F ES=F RTY=F YM=F US02Y US10Y US30Y US03MY BTCUSDT XAUUSD XCUUSD'.split(' ');
   // 화면에 보이는 티커. 저장은 원래 이름으로 한다. ALSO는 검색에서 같은 것으로 치는 이름
@@ -41,8 +41,8 @@ const LIST = (() => {
   // ── 무엇을 어디에 보일지. leads: 티커 → lead.json의 한 줄, track: track.json, now: 지금 보는 종목, 나머지는 티커 목록.
   // 한 종목은 위쪽 묶음에 한 번만 나온다. 주도주 묶음만은 위에 나온 종목도 빼지 않고 오늘의 주도주를 모두 담는다
   const FULL = t => ({ deep: [], stories: [], also: [], reps: [], gone: [], ...t }), ids = a => a.map(x => x[0]);
-  // 저장해 둔 접기 표시를 손본다: 예전의 업종 이름표는 주도주 안으로 옮기고, 이제 없는 이야기의 것은 버린다
-  const tidy = (o, track) => { const live = [REST, REP, GONE, ...FULL(track).stories.map(q => q.name)]; return Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [IND.includes(k) ? `${LEAD}/${k}` : k, v]).filter(([k]) => !k.startsWith(STORY + '/') || live.includes(k.slice(STORY.length + 1)))); };
+  // 저장해 둔 접기 표시를 손본다: 예전 이름은 새 이름으로, 업종은 주도주 안으로 옮기고, 이제 없는 시나리오의 것은 버린다
+  const tidy = (o, track) => { const live = [REST, REP, GONE, ...FULL(track).stories.map(q => q.name)]; return Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [IND.includes(k = renew(k)) ? `${LEAD}/${k}` : k, v]).filter(([k]) => !k.startsWith(STORY + '/') || live.includes(k.slice(STORY.length + 1)))); };
   function build({ by, leads, track, mine, lined, macro, now, gord, ord }) {
     const T = FULL(track), seen = new Set(), take = a => a.filter(t => by[t] && !seen.has(t) && seen.add(t)), sec = new Map();
     const G = { [TOP]: { rows: take(FUT) }, [MINE]: { rows: take(mine) }, [DEEP]: { rows: take(ids(T.deep)) } }, keep = new Set([...mine, ...ids(T.deep), now]);
@@ -53,17 +53,17 @@ const LIST = (() => {
       const q = [top, ...a.filter(t => t !== top && show(t)), ...a.filter(t => !show(t))], n = q.filter(show).length, all = q.length - n < 2;
       return { id: s, top, rows: all ? q : q.slice(0, n), more: all ? [] : q.slice(n) };
     }) };
-    const st = T.stories.map(q => ({ id: q.name, tip: [q.title, q.fold && q.fold + '하면 접어요'].filter(Boolean).join('\n'), rows: take(q.tks) }));
+    const st = T.stories.map(q => ({ id: q.name, tip: [q.title, q.fold && `${q.fold} 시 제외`].filter(Boolean).join('\n'), rows: take(q.tks) }));
     st.push({ id: REST, rows: take(ids(T.also)) }, { id: REP, tip: '리포트에 나온 업종마다 하나씩', rows: take(ids(T.reps)) });
     G[LINE] = { rows: take(lined) }; G[ETC] = { rows: take(macro) };
     G[STORY] = { fix: true, secs: [...st, { id: GONE, rows: take(ids(T.gone)) }].filter(q => q.rows.length) };
     return arrange(GROUPS, gord).map(id => ({ id, ...G[id] })).filter(g => (g.rows || g.secs).length);
   }
-  // 리포트가 이 종목을 왜 보고 있고 언제 접는지 한 줄로. brief: 폰에서는 까닭과 가격만
+  // 리포트가 이 종목을 왜 보고 있고 언제 빼는지 한 줄로. brief: 폰에서는 까닭과 가격만
   function why(track, t, num, brief) {
     const T = FULL(track), hit = a => a.find(x => x[0] === t), a = hit(T.deep) || hit(T.also), s = T.stories.filter(q => q.tks.includes(t)), r = hit(T.reps), g = hit(T.gone), p = (a || r || [])[2];
-    if (!a && !s.length && !r) return g ? `목록에서 뺐어요 · ${+g[2].slice(5, 7)}/${+g[2].slice(8)} ${g[1]}` : '';
-    return [!brief && (hit(T.deep) ? DEEP : STORY), a && a[1], ...(brief && a ? [] : s.map(q => q.name)), !a && !s.length && `${r[1]} 업종 대표`, p ? `${num(p)} 아래로 마감하면 접어요` : s.length === 1 && s[0].fold && `${s[0].fold}하면 접어요`].filter(Boolean).join(' · ');
+    if (!a && !s.length && !r) return g ? `${+g[2].slice(5, 7)}/${+g[2].slice(8)} 제외 · ${g[1]}` : '';
+    return [!brief && (hit(T.deep) ? DEEP : STORY), a && a[1], ...(brief && a ? [] : s.map(q => q.name)), !a && !s.length && `${r[1]} 대장주`, p ? `${num(p)} 종가 이탈 시 제외` : s.length === 1 && s[0].fold && `${s[0].fold} 시 제외`].filter(Boolean).join(' · ');
   }
   // 어떤 선의 오늘 값들. 지금 가격 now가 선 가까이 왔는지 볼 때 쓴다
   function levels(L, i, now) {
@@ -182,5 +182,5 @@ const LIST = (() => {
     bar.addEventListener('keydown', e => { const s = { ArrowLeft: 16, ArrowRight: -16 }[e.key]; if (s) { e.preventDefault(); e.stopPropagation(); set(get() + s, true); } });
   }
 
-  return { TOP, MINE, DEEP, LEAD, STORY, GONE, GROUPS, IND, FUT, NAME, ALSO, SEC, sector, arrange, moved, build, tidy, why, levels, mark, sortable, resizer, get busy() { return busy; } };
+  return { TOP, MINE, DEEP, LEAD, STORY, GONE, GROUPS, IND, FUT, NAME, ALSO, SEC, sector, arrange, moved, build, tidy, renew, why, levels, mark, sortable, resizer, get busy() { return busy; } };
 })();

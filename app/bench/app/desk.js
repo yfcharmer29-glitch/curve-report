@@ -433,12 +433,12 @@ if (BOOK.HOST) {
   // 목록의 한 줄: 로고, 티커, 가격, 변동, 변동률. 이름은 검색에서만 보이고, 관심종목에서는 마우스를 올리면 나온다. in: 들어 있는 묶음
   function line(t, o = {}) {
     const q = Q[t], g = q ? q[0] / q[1] - 1 : 0, c = Math.abs(g) < 5e-5 ? '' : g < 0 ? 'dn' : 'up', w = o.sign && word(t), up = leads.get(t), own = o.in === LIST.LEAD, note = own && !w && up[6];
-    return h('button', { type: 'button', class: `wl${t === tk ? ' on' : ''}${up && !own ? ' ld' : ''}`, 'data-t': t, 'data-in': o.in, title: [[name(t), by[t].g].join(' · '), up && `주도주 (6개월 +${up[1]}%)${o.top ? ', 업종에서 거래대금이 가장 커요' : ''}`, up && { '고점 넘음': '최근 사흘 안에 한 달 고점을 종가로 넘었어요', '급등': '일주일 동안 같은 업종보다 훨씬 많이 올랐어요', '급락': '일주일 동안 같은 업종보다 훨씬 많이 빠졌어요' }[up[6]], LIST.why(track, t, x => num(x, t)), w && w[0]].filter(Boolean).join('\n'), onclick: () => { if ($('find').open) $('find').close(); open(t); } },
+    return h('button', { type: 'button', class: `wl${t === tk ? ' on' : ''}${up && !own ? ' ld' : ''}`, 'data-t': t, 'data-in': o.in, title: [[name(t), by[t].g].join(' · '), up && `주도주 (6개월 +${up[1]}%)${o.top ? ', 업종에서 거래대금이 가장 커요' : ''}`, up && { '고점 돌파': '최근 사흘 안에 한 달 고점을 종가로 넘었어요', '급등': '일주일 동안 같은 업종보다 훨씬 많이 올랐어요', '급락': '일주일 동안 같은 업종보다 훨씬 많이 빠졌어요' }[up[6]], LIST.why(track, t, x => num(x, t)), w && w[0]].filter(Boolean).join('\n'), onclick: () => { if ($('find').open) $('find').close(); open(t); } },
       LIST.mark(t), h('span', { class: 'tt' }, h('b', 0, lab(t)), o.name && h('span', { class: 'mu' }, name(t)), w && h('em', { class: w[1] }, w[2]), note && h('em', { class: 'nt' }, note)),
       h('span', { class: 'r' }, q && num(q[0], t)), h('span', { class: 'r ch1 ' + c }, q && cut(q[0] - q[1], dec(t))), h('span', { class: 'r ' + c }, q && cut(100 * g, 2) + '%'));
   }
   function groups() { const sec = {}; for (const s of stocks) ((sec[s.s] = sec[s.s] || {})[s.g] = sec[s.s][s.g] || []).push(s.t); const ko = (a, b) => (a === KIND) - (b === KIND) || a.localeCompare(b, 'ko'); return Object.keys(sec).sort(ko).map(s => h('details', 0, h('summary', 0, s), Object.keys(sec[s]).sort(ko).map(g => h('details', 0, h('summary', 0, g), sec[s][g].map(t => line(t, { name: true })))))); }
-  // 접은 것과 펼친 것. 최근에 뺀 종목만 처음에 접혀 있다
+  // 접은 것과 펼친 것. 최근 제외만 처음에 접혀 있다
   const shy = k => k.endsWith(LIST.GONE), folded = k => k in UI.shut ? UI.shut[k] : shy(k), tuck = (o, k, v, none) => { o = { ...o }; if (v === none) delete o[k]; else o[k] = v; return o; };
   let had = '';                                                    // 선을 긋거나 계획을 세워 목록에 들어올 종목이 달라졌을 때만 다시 그린다
   const relist = () => { if (sheet === 'watch' && mine() + '|' + lined() !== had) watch(); };
@@ -538,7 +538,7 @@ if (BOOK.HOST) {
     const u = BOOK.get('cr_bench_ui_v1');
     if (u) for (const k in UI) if (u[k] != null && typeof u[k] === typeof (UI[k] === null ? '' : UI[k])) UI[k] = u[k];
     if (!SPAN.some(x => x[0] === UI.range)) UI.range = 252;
-    for (const k of ['ord', 'gord']) if (!Array.isArray(UI[k])) UI[k] = [];
+    for (const k of ['ord', 'gord']) UI[k] = Array.isArray(UI[k]) ? UI[k].map(x => LIST.renew(String(x))) : [];
     UI.shut = LIST.tidy(UI.shut, track);
     sheet = home(); paintKr(); build();
     CHART.init($('chart'), $('over'), {

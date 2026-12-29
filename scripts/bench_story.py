@@ -4,11 +4,11 @@
 쓰는 법: python3 scripts/bench_story.py report.json --made 2026-12-28 --basis 2026-12-24
   made는 리포트를 낸 날, basis는 그 리포트가 쓴 마지막 종가의 날이에요.
 
-- deep     깊이 볼 종목: 맨 앞에 세운 카드(picks)를 리포트의 차례대로
-- stories  이야기: 글 속의 이야기마다 제목과 종목, 이야기를 접을 조건(check의 down). short가 있으면 그 짧은 이름을 써요
-- also     그 밖: 카드는 있지만 앞에 세우지 않은 종목(rest)과, 얼마 전까지 앞에 있던 종목
-- inds     업종: 리포트가 고른 업종 대표(inds의 rep)와, 돈의 흐름을 볼 때 쓴 묶음(groups). 묶음의 대표는 시세를 받을 때 거래대금으로 골라요
-카드의 dn은 이야기를 접을 가격이에요. 다만 dn에 이름(name)이 있으면 더 내려올 때 살펴볼 가격대라서 접을 가격으로 치지 않아요.
+- deep     집중 관찰: 맨 앞에 세운 카드(picks)를 리포트의 차례대로
+- stories  시나리오: 글 속의 이야기마다 제목과 종목, 접을 조건(check의 down). short('반도체 반등'처럼 짧은 주식 용어)가 있으면 그 이름을 써요
+- also     기타: 카드는 있지만 앞에 세우지 않은 종목(rest)과, 얼마 전까지 앞에 있던 종목
+- inds     업종 대장주: 리포트가 고른 업종 대표(inds의 rep)와, 돈의 흐름을 볼 때 쓴 묶음(groups). 묶음의 대표는 시세를 받을 때 거래대금으로 골라요
+카드의 dn은 시나리오를 접을 가격이에요. 다만 dn에 이름(name)이 있으면 더 내려올 때 살펴볼 가격대라서 접을 가격으로 치지 않아요.
 언제 빠지는지는 scripts/bench_update.py의 track()이 날마다 종가로 정해요. 보유 종목이나 금액은 적지 않아요.
 """
 import argparse
@@ -45,7 +45,7 @@ def build(R, made, basis, old):
     for g in R.get("groups") or []:
         if not g.get("hide") and g["name"] not in inds and g["name"] not in g["tks"]:
             inds[g["name"]] = dict(name=g["name"], tks=g["tks"], **now)
-    # 오늘 안 나온 것은 얼마 동안 그대로 두어요. 앞에 세웠던 종목은 '그 밖'으로 내려와요
+    # 오늘 안 나온 것은 얼마 동안 그대로 두어요. 앞에 세웠던 종목은 '기타'로 내려와요
     front = {q["t"] for q in deep} | set(also)
     if not again:
         for q in old.get("deep", []):
@@ -73,7 +73,7 @@ def main():
     row = lambda v: json.dumps(v, ensure_ascii=False)
     with open(a.out, "w", encoding="utf-8", newline="\n") as f:
         f.write("{\n" + ",\n".join(f' "{k}": ' + ("[\n  " + ",\n  ".join(map(row, v)) + "\n ]" if isinstance(v, list) and v else row(v)) for k, v in o.items()) + "\n}\n")
-    print(f"깊이 볼 종목 {len(o['deep'])}개, 이야기 {len(o['stories'])}개, 그 밖 {len(o['also'])}개, 업종 {len(o['inds'])}개")
+    print(f"집중 관찰 {len(o['deep'])}개, 시나리오 {len(o['stories'])}개, 기타 {len(o['also'])}개, 업종 {len(o['inds'])}개")
 
 
 if __name__ == "__main__":
