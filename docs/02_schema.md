@@ -808,3 +808,38 @@
 - 주간 넘김 `check.series`: 지도 마디 id도 받음(예: `L3_SEC_NETWORK/SPY 20일` = 마디 중앙값 20일 수익률 − SPY).
 - 단기 수급 기록 `picks[].split`: `{layer, path, tag_flags}` · 지도 밖이면 null.
 - 매일 업종 흐름 표(600종 · TradingView 산업 분류)는 관찰 기간 동안 그대로 둬요.
+
+---
+
+## 차트 작업대 (`app/bench`, 2026-12-29)
+
+[차트 작업대] 탭은 `app/bench/index.html`을 안쪽 화면(iframe)으로 띄워요. 예전 작업대(`app/js/chart.js`)는 리포트 안 차트가 같이 쓰고, 새 화면의 ⋯ 메뉴에서 열 수 있어요.
+
+**시세 (`app/bench/data/`)** — `scripts/bench_update.py`만 만들어요. 배포할 때마다(`.github/workflows/deploy-pages.yml`) 마지막 종가까지 이어 붙여요. 파일 모양은 그 스크립트 맨 위에 적혀 있어요. 종목을 더하려면 `stocks.json`에 한 줄, 시세 파일(`pNN.json`)에 봉을 넣어요.
+
+**선 (`lines.json`)** — 형식은 위 1장과 같아요. 새 작업대가 더 쓰는 칸만 적어요.
+
+| 칸 | 뜻 |
+|---|---|
+| `extend_left` | `true`면 왼쪽으로도 끝까지 이어요(연장선) |
+| `locked` | `true`면 끌어도 움직이지 않아요 |
+| `logScale` (`fib`) | `true`면 되돌림을 비율로 나눠요. 없으면 예전처럼 차이로 나눠요 |
+| `ticker`가 `QQQ.US`·`SPY.US`·`IWM.US` | ETF 차트에 그은 선이에요. 예전 코드가 `QQQ`를 `NQ=F`로 바꿔 읽어서 이름을 달리해요 |
+
+**주문 계획 (`plans.json`)** — 이 저장소에는 없어요. 사용자 브라우저(`cr_plans_v1`)와 비공개 동기화 저장소에만 있어요. 화면은 주문을 내지 않고 계획만 남겨요.
+
+```json
+{ "version": 1, "plans": [
+  { "id": "a1", "ticker": "NVDA", "kind": "buy", "on": true, "risk": 1, "market": false, "seq": 1,
+    "p1": {"time": "2026-11-20", "price": 171.2}, "p2": {"time": "2026-12-15", "price": 150.4},
+    "link": "ln_x", "q": 0, "memo": "", "since": "2026-12-28", "updated_at": "…" },
+  { "id": "a2", "ticker": "NVDA", "kind": "stop", "touch": false, "p1": {"time": "2026-12-21", "price": 133.1}, "p2": null, "since": "2026-12-28" }
+] }
+```
+
+- `kind`: `buy`(사는 선) · `stop`(손절) · `take`(익절) · `rr`(손익비 상자, `p3`가 손절가)
+- 그날 값: `p2`가 없으면 `p1.price`, 있으면 두 점을 **거래일 순번과 로그 가격**으로 이은 값
+- `on`: 저장한 계획만 `true`. `risk`: 하드 스탑에서 잘릴 때 계좌에서 잃는 몫(1 또는 2 %). 직접 정했으면 `null`이고 `pct`(계좌 비중)를 써요
+- `touch`: `false`면 종가로 확인하고 다음 시가에, `true`면 장중에 닿을 때 바로. `since`: 이 날 뒤의 봉부터 닿았는지 봐요
+- 규칙(하드 스탑 = 하루 폭 네 배, 5~15% 안)은 `app/bench/app/engine.js`가 기준이에요
+- 계좌 크기, 수량, 금액은 어디에도 적지 않아요

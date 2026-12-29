@@ -1,0 +1,361 @@
+"""
+차트 작업대 시세 갱신 — 장이 끝난 뒤 일봉을 새로 받아 app/bench/data 를 최신으로 만들어요.
+
+  python scripts/bench_update.py                         # 저장소 안의 자료를 그 자리에서 고침
+  python scripts/bench_update.py --live <지금 떠 있는 자료 주소>   # 배포할 때: 어제 올린 자료에 이어 붙임
+
+- 어디서: 시세는 Yahoo 차트 자료, 2년물 금리와 신용 신호는 FRED 공개 표예요. 둘 다 열쇠가 필요 없어요.
+- 어떻게: 가진 자료 끝에 그 뒤 봉만 이어 붙여요. 겹치는 날로 값을 견주고, 주식 분할이 있었으면 옛 가격도 같이 맞춰요.
+- 못 받으면: 그 종목은 가진 값을 그대로 둬요. 절반 넘게 실패하면 아무것도 고치지 않아요(사이트는 전과 같이 떠요).
+- 장중에 돌리면 아직 끝나지 않은 오늘 봉은 버려요.
+- 개인정보는 읽지도 쓰지도 않아요. 숫자는 여기서만 계산하고, 화면은 보여 주기만 해요.
+
+자료 모양 (app/bench/data)
+  stocks.json  종목 목록 {t 티커, n 이름, e 영어 이름, g 업종, s 부문, f 시세 파일 번호, m 소수 자릿수, y Yahoo 이름, x 살 수 없는 지표, c 거래일이 다른 종목, l 주도주 후보}
+  days.json    뉴욕 거래일 {d 날짜, p S&P 500 종가, g 장(0 하락 1 횡보 2 상승), x 위험 신호 셋(장·반도체·신용), r 새로 살 수 있는 한도 %}
+  pNN.json     일봉 {t, s 첫 거래일 번호 또는 d 날짜(앞날과의 차이), u 거래량 단위(만 주), q 시가·고가·저가·종가(앞 값과의 차이)와 거래량}
+  quotes.json  {티커: [마지막 종가, 그 전 종가]}   lead.json  마지막 날의 주도주   meta.json  기준일과 만든 때
+"""
+import argparse
+import bisect
+import datetime as dt
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from zoneinfo import ZoneInfo
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.path.join(ROOT, "app", "bench", "data")
+FMT = 1
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36", "Accept": "application/json,text/csv,*/*"}
+DAY0 = dt.date(1970, 1, 1)
+OVER = 16            # 이만큼 앞에서부터 다시 받아 겹치는 날을 견줘요(달력 날수)
+CAP = (100, 100, 50, 0)      # 켜진 위험 신호 수 → 새로 살 수 있는 한도. 하락장이면 25를 넘지 않아요
+
+iso = lambda n: (DAY0 + dt.timedelta(int(n))).isoformat()
+num = lambda s: (dt.date.fromisoformat(s) - DAY0).days
+
+
+def say(*a):
+    print(*a, flush=True)
+
+
+# ---------- 받아 오기
+def get(url, timeout=25):
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r:
+        return r.read().decode("utf-8")
+
+
+def chart(y, start, until=None):
+    """Yahoo 일봉. {날짜: [시, 고, 저, 종, 거래량, 배당 반영 종가]}와 못 받은 까닭"""
+    p2 = int(until or time.time())
+    err = ""
+    for k in range(6):
+        u = f"https://query{k % 2 + 1}.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(y)}?period1={num(start) * 86400}&period2={p2}&interval=1d&events=split"
+        try:
+            return parse(json.loads(get(u))), ""
+        except urllib.error.HTTPError as e:
+            err = f"http {e.code}"
+            if e.code in (400, 404, 422):
+                break
+            time.sleep(2 * (k + 1))
+        except Exception as e:  # 끊김, 빈 답
+            err = str(e)[:80]
+            time.sleep(1 + k)
+    return None, err
+
+
+def parse(j):
+    r = j["chart"]["result"][0]
+    q, T = r["indicators"]["quote"][0], r.get("timestamp") or []
+    adj = ((r["indicators"].get("adjclose") or [{}])[0] or {}).get("adjclose") or q.get("close") or []
+    out = {}
+    for i, s in enumerate(T):
+        o, h, l, c = (q[k][i] for k in ("open", "high", "low", "close"))
+        if o is None or c is None:
+            continue
+        # 환율은 런던 자정 기준이라 여름에는 전날 23시로 찍혀요. 한 시간을 더해도 다른 종목의 날짜는 바뀌지 않아요
+        out[iso((s + 3600) // 86400)] = [o, max(x for x in (o, h, l, c) if x is not None), min(x for x in (o, h, l, c) if x is not None), c, (q.get("volume") or [0] * len(T))[i] or 0, adj[i] if i < len(adj) and adj[i] else c]
+    return out
+
+
+def fred(sid, start):
+    err = ""
+    for k in range(4):
+        try:
+            L = get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd={start}", 30).strip().splitlines()
+            if not L or "," not in L[0] or L[0].lstrip().startswith("<"):
+                raise RuntimeError("표가 아니에요")
+            v = [(a, float(b)) for a, b in (x.split(",")[:2] for x in L[1:] if "," in x) if b.strip() not in ("", ".")]
+            if v:
+                return v, ""
+        except Exception as e:
+            err = str(e)[:80]
+        time.sleep(2 + 3 * k)
+    return None, err
+
+
+def closed(d, now=None):
+    """그날 뉴욕 정규장이 끝났나"""
+    n = now or dt.datetime.now(dt.timezone.utc)
+    ny = n.astimezone(ZoneInfo("America/New_York"))
+    return d < ny.date().isoformat() or (d == ny.date().isoformat() and (ny.hour, ny.minute) >= (16, 15))
+
+
+# ---------- 시세 줄 풀기와 묶기. 값은 모두 정수(가격은 10^m배, 거래량은 u만 주 단위)
+def unpack(r, days):
+    q, d, p, i = r["q"], [], 0, 0
+    n = len(q) // 5
+    if "d" in r:
+        a = 0
+        for x in r["d"]:
+            a += x
+            d.append(iso(a))
+    else:
+        d = days[r["s"]:r["s"] + n]
+    rows = {}
+    for k in range(n):
+        b = []
+        for _ in range(4):
+            p += q[i]
+            b.append(p)
+            i += 1
+        b.append(q[i])
+        i += 1
+        rows[d[k]] = b
+    return rows
+
+
+def pack(t, rows, u, days, own):
+    """rows: {날짜: [시, 고, 저, 종, 거래량]}. own이면 자기 거래일을 함께 적고, 아니면 뉴욕 거래일의 빈 날을 앞 종가로 메워요"""
+    ds = sorted(rows)
+    q, p = [], 0
+    if own:
+        dd, a = [], 0
+        for d in ds:
+            dd.append(num(d) - a)
+            a = num(d)
+    else:
+        s, e = bisect.bisect_left(days, ds[0]), bisect.bisect_right(days, ds[-1])
+        ds = days[s:e]
+    last = None
+    for d in ds:
+        b = rows.get(d) or [last] * 4 + [0]
+        for x in b[:4]:
+            q.append(x - p)
+            p = x
+        q.append(b[4])
+        last = b[3]
+    return dict(t=t, d=dd, u=u, q=q) if own else dict(t=t, s=s, u=u, q=q)
+
+
+def ints(b, m, u):
+    """받은 봉을 정수로"""
+    k = 10 ** m
+    o, h, l, c = (int(round(x * k)) for x in b[:4])
+    return [o, max(o, h, l, c), min(o, h, l, c), c, int(round(b[4] / 1e4 / u))]
+
+
+def ratio(a, b):
+    k = 10000
+    return [int(round(x * k)) for x in (a[0] / b[0], a[1] / b[2], a[2] / b[1], a[3] / b[3])] + [0]
+
+
+def merge(rows, new, m, u):
+    """가진 봉 rows에 새로 받은 봉을 잇는다. 분할이 있었으면 (배율)을 돌려준다"""
+    both = [d for d in rows if d in new]
+    k = 10 ** m
+    f = 1.0
+    if both:
+        R = sorted(new[d][3] * k / rows[d][3] for d in both if rows[d][3])
+        mid = R[len(R) // 2] if R else 1.0
+        near = [x for x in R if abs(x / mid - 1) < .004]
+        if abs(mid - 1) > .004 and len(near) >= max(2, .7 * len(R)):
+            f = mid
+            for d, b in rows.items():
+                rows[d] = [int(round(x * f)) for x in b[:4]] + [int(round(b[4] / f))]
+    for d, b in new.items():
+        rows[d] = ints(b, m, u)
+    return f
+
+
+# ---------- 장과 위험 신호. 매일 리포트와 같은 기준이에요
+def ma(P, i, w):
+    return sum(P[i - w + 1:i + 1]) / w if i - w + 1 >= 0 else None
+
+
+def regime(P, i):
+    m, m2 = ma(P, i, 200), ma(P, i - 20, 200) if i >= 219 else None
+    if not (m and m2):
+        return 1
+    return 0 if P[i] < m and m < m2 else 2 if P[i] > m and P[i] / P[i - 126] - 1 > .05 else 1
+
+
+def known(series, d, lag):
+    """그날 실제로 알 수 있던 마지막 값(lag일 뒤 공개)"""
+    k = bisect.bisect_right([num(a) + lag for a, _ in series], num(d)) - 1
+    return series[k][1] if k >= 0 else None
+
+
+def signals(days, i, spy, smh, baa, nfci, prev):
+    """[반도체, 신용]. 자료가 없으면 전날 값을 이어 써요"""
+    d, d0 = days[i], days[i - 63]
+    out = list(prev)
+    if all(x and a in x for x in (spy, smh) for a in (d, d0)):
+        out[0] = int((smh[d][5] / spy[d][5]) / (smh[d0][5] / spy[d0][5]) - 1 <= -.08)
+    if baa and nfci:
+        b, b0, n, n0 = known(baa, d, 1), known(baa, d0, 1), known(nfci, d, 5), known(nfci, d0, 5)
+        out[1] = int((b is not None and b0 is not None and round(b - b0, 4) >= .25) or (n is not None and n0 is not None and round(n - n0, 4) >= .1))
+    return out
+
+
+def leaders(S, B, days):
+    """마지막 날의 주도주: 반년 상승률 위 20% 가운데 1년 고점에서 8% 안에 있는 종목"""
+    d, d1, d0, y = days[-1], days[-2], days[-127], days[-252:]
+    r = [(B[s["t"]][d][3] / B[s["t"]][d0][3] - 1, s["t"]) for s in S if s.get("l") and d in B[s["t"]] and d0 in B[s["t"]] and d1 in B[s["t"]]]
+    r.sort()
+    top = r[int(-(-(len(r) - 1) * .8 // 1)):]
+    out = []
+    for v, t in reversed(top):
+        b = B[t]
+        far = b[d][3] / max(b[a][1] for a in y if a in b) - 1
+        if far >= -.08:
+            out.append([t, round(100 * v), round(100 * far, 1), b[d][3] / 100, round(100 * (b[d][3] / b[d1][3] - 1), 1)])
+    return out[:25]
+
+
+# ---------- 파일
+def read(where, name):
+    if where.startswith("http"):
+        return json.loads(get(f"{where}/{name}?t={int(time.time())}", 40))
+    with open(os.path.join(where, name), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def lines(path, rows):
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write("[\n" + ",\n".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) for r in rows) + "\n]\n")
+
+
+def load(where, files):
+    with ThreadPoolExecutor(8) as ex:
+        parts = list(ex.map(lambda k: read(where, f"p{k:02d}.json"), range(files)))
+    return read(where, "days.json"), {r["t"]: r for p in parts for r in p}
+
+
+def save(out, S, D, R, B, asof, miss):
+    os.makedirs(out, exist_ok=True)
+    days = [r["d"] for r in D]
+    for k in range(max(s["f"] for s in S) + 1):
+        lines(os.path.join(out, f"p{k:02d}.json"), [pack(s["t"], B[s["t"]], R[s["t"]]["u"], days, bool(s.get("c"))) for s in S if s["f"] == k and B.get(s["t"])])
+    lines(os.path.join(out, "days.json"), D)
+    Q = {}
+    for s in S:
+        b = B.get(s["t"])
+        if b:
+            z = sorted(b)[-2:]
+            Q[s["t"]] = [b[z[-1]][3] / 10 ** s.get("m", 2), b[z[0]][3] / 10 ** s.get("m", 2)]
+    dump = lambda name, o: open(os.path.join(out, name), "w", encoding="utf-8", newline="\n").write(json.dumps(o, ensure_ascii=False, separators=(",", ":")) + "\n")
+    dump("quotes.json", Q)
+    dump("lead.json", dict(d=asof, L=leaders(S, B, days)))
+    now = dt.datetime.now(dt.timezone.utc)
+    dump("meta.json", dict(fmt=FMT, asof=asof, built=now.isoformat(timespec="seconds"), v=now.strftime("%Y%m%d%H%M%S"), n=len(Q), miss=miss))
+
+
+def update(src, out, live="", fetch=chart, fred=fred, now=None):
+    S = read(src, "stocks.json")
+    files = max(s["f"] for s in S) + 1
+    asof = read(src, "meta.json")["asof"]
+    D, R = load(src, files)
+    if live:                       # 어제 올린 자료가 저장소 자료보다 새것이면 거기에 이어요
+        try:
+            m = read(live, "meta.json")
+            if m.get("fmt") == FMT and m["asof"] > asof:
+                D2, R2 = load(live, files)
+                if len(R2) > .95 * len(R) and D2[0]["d"] == D[0]["d"]:
+                    D, R, asof = D2, {**R, **R2}, m["asof"]
+        except Exception as e:
+            say("지금 떠 있는 자료를 읽지 못해 저장소 자료에서 시작해요:", str(e)[:80])
+    days = [r["d"] for r in D]
+    B = {s["t"]: unpack(R[s["t"]], days) for s in S if s["t"] in R}
+    start = iso(num(asof) - OVER)
+    base, err = fetch("^GSPC", start)
+    if not base:
+        say("지수 시세를 받지 못했어요. 자료를 그대로 둬요:", err)
+        return False
+    fresh = [d for d in sorted(base) if d > days[-1] and closed(d, now)]
+    asof2 = fresh[-1] if fresh else days[-1]
+    P = [r["p"] for r in D] + [round(base[d][3], 2) for d in fresh]
+    for i, r in enumerate(D):                          # 겹치는 날은 고쳐진 종가로
+        if r["d"] in base:
+            r["p"] = P[i] = round(base[r["d"]][3], 2)
+    days += fresh
+
+    # 시세
+    todo = [s for s in S if s["t"] in B and s["t"] not in ("HYG/IEF", "US02Y")]
+    G, miss = {}, []
+    with ThreadPoolExecutor(8) as ex:
+        for s, (v, e) in zip(todo, ex.map(lambda s: (base, "") if s.get("y") == "^GSPC" else fetch(s.get("y") or s["t"].replace(".", "-"), start), todo)):
+            if v:
+                G[s["t"]] = {d: b for d, b in v.items() if d <= asof2 and (s.get("c") or d in days)}
+            if not v or max(G[s["t"]] or [""]) < asof2:
+                miss.append(s["t"])
+    if len(G) < .5 * len(todo):
+        say(f"{len(todo)}종목 가운데 {len(G)}종목만 받았어요. 자료를 그대로 둬요.")
+        return False
+    for s in todo:
+        if G.get(s["t"]):
+            f = merge(B[s["t"]], G[s["t"]], s.get("m", 2), R[s["t"]]["u"])
+            if f != 1:
+                say(f"{s['t']}: 겹치는 날의 가격이 {f:.4f}배라 옛 가격을 같이 맞췄어요(주식 분할)")
+    if "HYG/IEF" in B:             # 하이일드 채권 ÷ 국채. 예전 작업대와 같은 셈법이라 전에 그은 선이 봉에 그대로 맞아요
+        a, b = B["HYG"], B["IEF"]
+        for d in a:
+            if d >= start and d in b:
+                B["HYG/IEF"][d] = ratio(a[d], b[d])
+    y2, e2 = fred("DGS2", start)
+    if y2 and "US02Y" in B:
+        b, k = B["US02Y"], 1000
+        for d, v in y2:
+            if d <= asof2:
+                p = b[max(x for x in b if x < d)][3]
+                c = int(round(v * k))
+                b[d] = [p, max(p, c), min(p, c), c, 0]
+    elif not y2:
+        say("2년물 금리를 받지 못했어요:", e2)
+
+    # 장과 위험 신호. 새 날만 계산해요
+    if fresh:
+        far = days[max(0, len(days) - len(fresh) - 70)]
+        (spy, _), (smh, _) = fetch("SPY", far), fetch("SMH", far)
+        (baa, e3), (nf, e4) = fred("BAA10Y", iso(num(far) - 30)), fred("NFCI", iso(num(far) - 30))
+        if e3 or e4:
+            say("신용 신호 자료를 받지 못해 전날 값을 이어 써요:", e3 or e4)
+        for d in fresh:
+            i = len(D)
+            g, x = regime(P, i), [int(c) for c in D[-1]["x"][1:]]
+            x = signals(days, i, spy, smh, baa, nf, x)
+            z = [int(g != 2)] + x
+            D.append(dict(d=d, p=P[i], g=g, x="".join(map(str, z)), r=min(CAP[sum(z)], 25) if g == 0 else CAP[sum(z)]))
+    save(out, S, D, R, B, asof2, miss)
+    say(f"{asof} → {asof2}. 새 거래일 {len(fresh)}일, 받은 종목 {len(G)}/{len(todo)}" + (f", 마지막 날 봉이 없는 종목 {len(miss)}개: {' '.join(miss[:15])}" if miss else ""))
+    return True
+
+
+def main():
+    ap = argparse.ArgumentParser(description="차트 작업대 시세를 최신으로")
+    ap.add_argument("--src", default=DATA)
+    ap.add_argument("--out", default="")
+    ap.add_argument("--live", default="", help="지금 떠 있는 자료 주소(…/bench/data)")
+    a = ap.parse_args()
+    ok = update(a.src, a.out or a.src, a.live.rstrip("/"))
+    sys.exit(0 if ok else 2)
+
+
+if __name__ == "__main__":
+    main()

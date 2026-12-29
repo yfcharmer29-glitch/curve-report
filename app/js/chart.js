@@ -1664,6 +1664,9 @@
     setTimeout(() => el.classList.remove('flash'), 900);
   }
 
+  // 새 작업대(bench)가 열릴 때: 기본 선을 한 번 합쳐 둔다(예전 작업대를 열지 않아도 같은 선이 보이게)
+  function mergeDefaults(_api) { if (!api) api = _api; mergeDefaultLinesSafely(); }
+
   function setTicker(t, opts = {}) {
     t = E.resolveSymbol(t);
     if (!S.UNIVERSE[t]) return;
@@ -2971,7 +2974,8 @@
         if (x1 === null || x2 === null || !isFinite(x1) || !isFinite(x2)) continue;
         const lx = Math.min(x1, x2), rx = l.extend ? paneW : Math.max(x1, x2);
         for (const lv of FIB_LEVELS) {
-          const pr = l.p2.price + (l.p1.price - l.p2.price) * lv;
+          // 새 작업대에서 그은 되돌림(logScale)은 로그 눈금에서 비율로 나눠요
+          const pr = l.logScale && canLog && l.p1.price > 0 && l.p2.price > 0 ? l.p2.price * Math.pow(l.p1.price / l.p2.price, lv) : l.p2.price + (l.p1.price - l.p2.price) * lv;
           const y = Y(pr); if (y === null || !isFinite(y)) continue;
           const baseCol = lv === 0.618 || lv === 0.382 ? '#9A6B2F' : col;
           c2d.strokeStyle = active ? baseCol : hexA(baseCol, 0.6);
@@ -3818,6 +3822,7 @@
 
   window.CR_CHART = {
     init, setTicker, refresh, applyTheme, start, stop,
+    mergeDefaults, markDeletedIds,
     openDialog, openPairDialog, setDrawerTab, ungroupPair,
     get ready() { return !!chart; },
     // Single Source of Truth 공용 작도 API (본문 chart_single과 100% 동일 엔진)

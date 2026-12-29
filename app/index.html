@@ -12,7 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="icon.svg">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-  <link rel="stylesheet" href="css/style.css?v=202612221305">
+  <link rel="stylesheet" href="css/style.css?v=202612292100">
 </head>
 <body>
   <header class="topbar">
@@ -40,7 +40,7 @@
     <section id="tab-weekly" class="tab"><div id="weeklyRoot"></div></section>
     <section id="tab-quarterly" class="tab"><div id="quarterlyRoot"></div></section>
 
-    <!-- 트레이딩뷰 스타일 차트 작업대 (에디토리얼 라이트 테마) -->
+    <!-- 차트 작업대: 새 화면은 bench 폴더(js/app.js가 이 안에 띄워요). 아래는 예전 작업대이고, 새 화면의 ⋯ 메뉴에서 열어요 -->
     <section id="tab-chart" class="tab tab-chart-full">
       <div class="tv-shell">
         <div class="tv-main">
@@ -59,6 +59,7 @@
             </div>
             <div class="tv-header-top">
               <div class="tv-title">
+                <button type="button" class="tv-pill" id="btnNewBench" title="새 차트 작업대로 돌아가기">← 새 작업대</button>
                 <button type="button" class="tv-pill tv-back-btn" id="btnBackToReport" style="display:none" title="방금 읽던 리포트 위치로 돌아가기">← 읽던 리포트로</button>
                 <b id="tvTicker">PANW</b>
                 <span id="tvName" class="muted">팔로알토 네트웍스</span>
@@ -337,11 +338,11 @@
   <script src="js/engine.js?v=202612151030"></script>
   <script src="js/components.js?v=202612141000"></script>
   <script src="js/report.js?v=202612212330"></script>
-  <script src="js/sync.js?v=202612140655"></script>
+  <script src="js/sync.js?v=202612292100"></script>
   <div class="tv-ctx-menu" id="tvCtxMenu" role="menu"></div>
   <div class="tv-ctx-toast" id="tvCtxToast"></div>
-  <script src="js/chart.js?v=202612221305"></script>
+  <script src="js/chart.js?v=202612292100"></script>
   <script src="js/portfolio.js?v=202612051535"></script>
-  <script src="js/app.js?v=202612212245"></script>
+  <script src="js/app.js?v=202612292100"></script>
 </body>
 </html>

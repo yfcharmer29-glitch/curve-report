@@ -1,7 +1,7 @@
 /* =========================================================
- * sync.js — 차트 선·포트폴리오를 모든 기기(폰·아이패드·PC)와 아침 리포트가 함께 쓰게 맞춰요
+ * sync.js — 차트 선·주문 계획·포트폴리오를 모든 기기(폰·아이패드·PC)와 아침 리포트가 함께 쓰게 맞춰요
  *
- *  - 저장 위치: 사용자의 '비공개' 깃허브 저장소(기본 이름 curve-sync)의 lines.json · portfolio.json
+ *  - 저장 위치: 사용자의 '비공개' 깃허브 저장소(기본 이름 curve-sync)의 lines.json · portfolio.json · plans.json(주문 계획)
  *  - 기기마다 열쇠(깃허브 토큰)를 한 번 붙여 넣어 연결해요. 열쇠는 그 기기 브라우저에만 저장돼요.
  *  - 바꾸면 1.5초 뒤 저장소에 올리고, 페이지를 열거나 다시 볼 때·90초마다 받아 와요.
  *  - 두 기기가 동시에 바꾸면 선(id)·종목(ticker) 단위로 합쳐요. 같은 항목을 둘 다 바꿨으면 나중에 올린 쪽이 남아요.
@@ -13,8 +13,10 @@
   const KEY_BASE = 'cr_sync_base_v1';
   const KEY_DIRTY = 'cr_sync_dirty_v1';
   const API = 'https://api.github.com';
-  const FILES = { lines: 'lines.json', portfolio: 'portfolio.json' };
-  const KINDS = ['lines', 'portfolio'];
+  const FILES = { lines: 'lines.json', portfolio: 'portfolio.json', plans: 'plans.json' };
+  const KINDS = ['lines', 'portfolio', 'plans'];
+  const NAME = { lines: '차트 선', portfolio: '포트폴리오', plans: '주문 계획' };
+  const each = (f) => Object.fromEntries(KINDS.map(k => [k, f(k)]));
   const PUSH_DELAY_MS = 1500;
   const PULL_MIN_GAP_MS = 15000;
   const PULL_INTERVAL_MS = 90000;
@@ -27,10 +29,10 @@
   };
 
   let hooks = null; // { getLocal(kind), applyRemote(kind, data, why), onStatus(st), onEvent(type, info) }
-  const ver = { lines: 0, portfolio: 0 };
+  const ver = each(() => 0);
   const timers = {};
-  const queues = { lines: Promise.resolve(), portfolio: Promise.resolve() };
-  const kindState = { lines: 'off', portfolio: 'off' };
+  const queues = each(() => Promise.resolve());
+  const kindState = each(() => 'off');
   let lastError = '';
   let lastOkAt = null;
   let lastPullAt = 0;
@@ -122,12 +124,14 @@
 
   function wrap(kind, data) {
     const head = { version: 2, updated_at: new Date().toISOString(), updated_by: deviceLabel() };
+    if (kind === 'plans') return Object.assign(head, { version: 1, plans: Array.isArray(data) ? data : [] });
     return kind === 'lines'
       ? Object.assign(head, { lines: Array.isArray(data) ? data : [] })
       : Object.assign(head, { holdings: (data && Array.isArray(data.holdings)) ? data.holdings : [] });
   }
   function unwrap(kind, j) {
     if (kind === 'lines') return Array.isArray(j?.lines) ? j.lines : [];
+    if (kind === 'plans') return Array.isArray(j?.plans) ? j.plans : [];
     return { holdings: Array.isArray(j?.holdings) ? j.holdings : [] };
   }
 
@@ -144,7 +148,7 @@
   async function putFile(kind, data, sha, c) {
     c = c || cfg();
     const body = {
-      message: `sync: ${kind === 'lines' ? '차트 선' : '포트폴리오'} · ${deviceLabel()}`,
+      message: `sync: ${NAME[kind]} · ${deviceLabel()}`,
       content: b64encode(JSON.stringify(wrap(kind, data), null, 2) + '\n'),
     };
     if (sha) body.sha = sha;
@@ -184,7 +188,7 @@
   const lineKey = (l) => (l && l.id) ? String(l.id) : stable(l);
   const holdKey = (h) => String(h?.ticker || stable(h));
   function mergeKind(kind, base, local, remote) {
-    if (kind === 'lines') return mergeList(base, local, remote, lineKey);
+    if (kind === 'lines' || kind === 'plans') return mergeList(base, local, remote, lineKey);
     return { holdings: mergeList(base?.holdings, local?.holdings, remote?.holdings, holdKey) };
   }
 
@@ -205,6 +209,7 @@
     const v = ver[kind];
 
     if (!remote.exists) {                                   // 저장소에 아직 없음 → 이 기기 것을 처음으로 올림
+      if (kind === 'plans' && !loc.length && !base) { if (ver[kind] === v) setDirty(kind, false); return 'same'; } // 세운 계획이 없으면 빈 파일을 만들지 않아요
       const sha = await putFile(kind, loc, null);
       setBase(kind, sha, loc);
       if (ver[kind] === v) setDirty(kind, false);
@@ -299,9 +304,9 @@
   /** 1단계: 열쇠·저장소 확인 + 저장소에 이미 있는지 살펴봄 */
   async function inspect(c) {
     await testRepo(c);
-    const [rl, rp] = await Promise.all([getFile('lines', c), getFile('portfolio', c)]);
+    const [rl, rp, rn] = await Promise.all([getFile('lines', c), getFile('portfolio', c), getFile('plans', c)]);
     return {
-      remote: { lines: rl, portfolio: rp },
+      remote: { lines: rl, portfolio: rp, plans: rn },
       cloudLines: rl.exists ? rl.data.length : null,
       cloudHoldings: rp.exists ? rp.data.holdings.length : null,
       localLines: (hooks.getLocal('lines') || []).length,
@@ -324,7 +329,7 @@
       //  → 새 기기에 자동으로 들어간 기본 선이 다른 기기에서 지운 걸 되살리지 않아요.
       if (r.exists && mode === 'merge') {
         const def = hooks.getDefaults ? hooks.getDefaults(kind) : null;
-        setBase(kind, r.sha, def || (kind === 'lines' ? [] : { holdings: [] }));
+        setBase(kind, r.sha, def || (kind === 'portfolio' ? { holdings: [] } : []));
         setDirty(kind, true);
       }
     }
@@ -383,8 +388,8 @@
     const body = isEnabled() ? `
       <h3>기기 간 동기화 · 켜짐</h3>
       <p class="muted small">저장소 <b>${esc(c.owner)}/${esc(c.repo)}</b> (비공개) · 이 기기: ${esc(deviceLabel())}</p>
-      <p class="small">${st.state === 'error' ? `<span class="down">오류: ${esc(st.error)}</span>` : `마지막 동기화 ${fmtTime(st.lastOkAt) || '-'}`}${st.dirty.length ? ` · 아직 못 올린 것: ${st.dirty.map(k => k === 'lines' ? '선' : '포트폴리오').join(', ')}` : ''}</p>
-      <p class="muted small">선을 긋거나 옮기거나 지우면, 포트폴리오를 고치면 1.5초 뒤 저장소에 올라가요. 다른 기기는 페이지를 다시 볼 때·90초마다 받아 와요. 아침 리포트도 이 저장소를 읽어요.</p>
+      <p class="small">${st.state === 'error' ? `<span class="down">오류: ${esc(st.error)}</span>` : `마지막 동기화 ${fmtTime(st.lastOkAt) || '-'}`}${st.dirty.length ? ` · 아직 못 올린 것: ${st.dirty.map(k => NAME[k]).join(', ')}` : ''}</p>
+      <p class="muted small">선을 긋거나 옮기거나 지우면, 주문 계획이나 포트폴리오를 고치면 1.5초 뒤 저장소에 올라가요. 다른 기기는 페이지를 다시 볼 때·90초마다 받아 와요. 아침 리포트도 이 저장소를 읽어요.</p>
       <div class="dlg-btns">
         <button type="button" class="btn danger" id="syncOff" style="margin-right:auto">이 기기 연결 끊기</button>
         <button type="button" class="btn" id="syncClose">닫기</button>

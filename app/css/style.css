@@ -2499,3 +2499,14 @@ table.top15-table th, table.top15-table td { vertical-align: top; padding: 8px 1
 .handoff-fals { font-size: 13.5px; color: var(--muted); }
 .handoff-notes { margin: 6px 0 0; padding-left: 18px; font-size: 12.5px; color: var(--muted); }
 .tv-wnote { display: block; font-size: 10px; line-height: 1.25; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- 새 차트 작업대 (bench 폴더를 탭 안에 꽉 채워 띄움 · 예전 작업대는 .old일 때만) ---------- */
+#tab-chart:not(.old) .tv-shell { display: none; }
+#benchFrame { display: block; width: 100%; height: calc(100dvh - var(--bar, 55px) - env(safe-area-inset-bottom, 0px)); border: 0; background: var(--surface); }
+#tab-chart.old #benchFrame { display: none; }
+@media (max-width: 640px) {
+  /* 폰에서는 차트가 넓게 보이게 이름 줄을 접고 탭만 남겨요 */
+  body.mode-chart:not(.old-wb) .topbar .brand,
+  body.mode-chart:not(.old-wb) .topbar .theme-btn { display: none; }
+  body.mode-chart:not(.old-wb) .topbar-inner { padding: 0 6px; }
+}

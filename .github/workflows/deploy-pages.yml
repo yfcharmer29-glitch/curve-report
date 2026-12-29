@@ -21,6 +21,13 @@ jobs:
       - name: 코드 내려받기
         uses: actions/checkout@v4
 
+      # 차트 작업대(app/bench)의 일봉을 마지막 종가까지 이어 붙여요. 저장소에는 다시 올리지 않고 배포본에만 담아요.
+      # 시세를 못 받아도 배포는 그대로 진행돼요(전에 올린 자료나 저장소 자료를 그대로 씀).
+      - name: 차트 작업대 시세 갱신
+        continue-on-error: true
+        timeout-minutes: 15
+        run: python3 scripts/bench_update.py --live "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/bench/data"
+
       - name: GitHub Pages 준비
         uses: actions/configure-pages@v5
 
