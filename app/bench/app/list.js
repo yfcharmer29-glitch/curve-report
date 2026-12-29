@@ -64,7 +64,7 @@ const LIST = (() => {
     let d = null, eat = false;
     const secs = () => [...box.querySelectorAll('.sc')], ids = () => secs().map(s => s.dataset.sec);
     function begin() {
-      const H = d.head.offsetHeight, b = box.getBoundingClientRect(), g = d.head.cloneNode(true), at = d.y - b.top - H / 2;
+      const H = d.head.offsetHeight, b = box.getBoundingClientRect(), g = d.head.cloneNode(true), at = d.y0 - b.top - H / 2;
       d.on = busy = true; d.was = ids().join(); d.H = H;
       box.classList.add('fold'); d.sec.classList.add('held');
       box.style.paddingTop = '0px'; box.style.paddingBottom = box.clientHeight + 'px';
@@ -99,13 +99,13 @@ const LIST = (() => {
     box.addEventListener('pointerdown', e => {
       const head = e.target.closest('.sh');
       if (!head || e.button > 0 || d) return;
-      d = { head, sec: head.parentNode, x: e.clientX, y: e.clientY, id: e.pointerId, mouse: e.pointerType === 'mouse' };
+      d = { head, sec: head.parentNode, x: e.clientX, y: e.clientY, y0: e.clientY, id: e.pointerId, mouse: e.pointerType === 'mouse' };
       if (!d.mouse) d.t = setTimeout(() => { if (d && !d.on) begin(); }, 330);
     });
     addEventListener('pointermove', e => {
       if (!d || e.pointerId !== d.id) return;
       if (!d.on) {
-        const far = Math.hypot(e.clientX - d.x, e.clientY - d.y);
+        const far = Math.hypot(e.clientX - d.x, e.clientY - d.y0);
         if (d.mouse ? far < 5 : far < 9) return;
         if (!d.mouse) { clearTimeout(d.t); d = null; return; }      // 손가락으로 목록을 넘기는 중
         d.y = e.clientY; begin(); return;
