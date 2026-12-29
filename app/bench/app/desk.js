@@ -27,9 +27,9 @@ if (BOOK.HOST) {
   const GROUP = [['line', '선', [['trend', '추세선', 'Alt+T'], ['ext', '연장선'], ['line', '수평선', 'Alt+H'], ['chan', '평행 채널', 'Alt+C'], ['chan2', '2단 평행 채널']]], ['fib', '피보나치', [['fib', '피보나치 되돌림', 'Alt+F'], ['fibx', '추세 기반 피보나치']]], ['rr', '손익비', [['rr', '손익비']]], ['box', '박스와 측정', [['rect', '박스', 'Alt+B'], ['rule', '측정', 'Alt+M']]]];
   const TOOL = GROUP.flatMap(g => g[2]), SPAN = [[63, '3개월'], [126, '6개월'], [252, '1년'], [504, '2년'], [1008, '4년']], KIND = '지수·금리·원자재';
 
-  let days = [], stocks = [], by = {}, Q = {}, lead = { L: [] }, ver = '', credit = '', B = {}, raw = {}, files = {}, tk = null, sel = null, tp = null, base = '', hist = [], fore = [], sheet = '', auto = false, late = false, asked = 0;      // sheet: 열린 창. 넓은 화면은 order, watch, 폰은 dock까지. auto면 할 일이 끝나면 저절로 닫힌다
+  let days = [], stocks = [], by = {}, Q = {}, lead = { L: [] }, track = null, ver = '', credit = '', B = {}, raw = {}, files = {}, tk = null, sel = null, tp = null, base = '', hist = [], fore = [], sheet = '', auto = false, late = false, asked = 0;      // sheet: 열린 창. 넓은 화면은 order, watch, 폰은 dock까지. auto면 할 일이 끝나면 저절로 닫힌다
   const S = { lines: {}, pos: {} };
-  const UI = { range: 252, week: false, log: true, ma: { 20: true, 50: true, 200: true }, vol: true, rs: false, kr: false, magnet: true, dock: false, tab: 'pos', tk: null, last: {}, adv: false, ord: [], shut: {}, sw: { watch: 300, order: 296 }, wl: false, acct: 0, told: false };
+  const UI = { range: 252, week: false, log: true, ma: { 20: true, 50: true, 200: true }, vol: true, rs: false, kr: false, magnet: true, dock: false, tab: 'pos', tk: null, last: {}, adv: false, gord: [], ord: [], shut: {}, all: {}, sw: { watch: 300, order: 296 }, wl: false, acct: 0, told: false };
   const keepUI = () => BOOK.put('cr_bench_ui_v1', UI);
 
   // ── 시세
@@ -75,7 +75,7 @@ if (BOOK.HOST) {
   function commit() { const a = L0(); BOOK.keep(tk, a.filter(l => !KEEP[l.k]), cal(), dec()); BOOK.keepPlans(tk, a.filter(l => KEEP[l.k] && !l.from), cal(), dec()); base = pack(); }
   function remember(fresh) { const now = pack(); if (fresh) hist = fore = []; else if (base && now !== base) { hist = [...hist, base].slice(-60); fore = []; } base = now; steps(); }
   const steps = () => { $('undo').disabled = !hist.length; $('redo').disabled = !fore.length; };
-  function turn(a, z) { if (!a.length) return; z.push(base); S.lines[tk] = JSON.parse(a.pop()); if (!cur()) sel = null; steps(); commit(); lay(true); ticket(); dock(); ctx(); }
+  function turn(a, z) { if (!a.length) return; z.push(base); S.lines[tk] = JSON.parse(a.pop()); if (!cur()) sel = null; steps(); commit(); lay(true); ticket(); dock(); ctx(); relist(); }
   const undo = () => turn(hist, fore = [...fore]), redo = () => turn(fore, hist = [...hist]);
 
   // ── 자리 찾기: 전고점, 전저점
@@ -176,7 +176,7 @@ if (BOOK.HOST) {
     let loose = false;
     if (c) for (const x of buys()) if (x.on && tmr(c) >= tmr(x)) { x.on = false; loose = true; soft = false; }
     if (A) fit(A);
-    remember(); commit(); lay(true); if (soft) patch(); else ticket(); dock(); ctx();
+    remember(); commit(); lay(true); if (soft) patch(); else ticket(); dock(); ctx(); relist();
     if (loose) hint('손절가가 매수가보다 위로 가서 계획을 풀었어요. 고친 뒤 다시 저장해 주세요.');
   }
 
@@ -248,10 +248,10 @@ if (BOOK.HOST) {
     legend(null);
   }
   const vol = v => v >= 1e5 ? (v / 1e5).toFixed(2) + 'B' : v >= 100 ? (v / 100).toFixed(1) + 'M' : Math.round(v) + '0K';
-  // 평소에는 비워 두고, 봉 위에 십자선을 올렸을 때만 그 봉의 값을 보여 준다
+  // 평소에는 리포트가 이 종목을 보는 까닭만 한 줄 두고, 봉 위에 십자선을 올렸을 때 그 봉의 값을 보여 준다
   function legend(o) {
     $('over').classList.toggle('dim', !!o && CHART.box[0] < 640);           // 좁은 화면에서는 봉의 값과 꼬리표가 겹치니 하나만 보인다
-    if (!o) { $('lg').replaceChildren(PH.matches ? h('p', { class: 'mu' }, `${md(today())} 종가`) : ''); return; }
+    if (!o) { const y = LIST.why(track, tk, num, PH.matches); $('lg').replaceChildren(PH.matches ? h('p', { class: 'mu' }, `${md(today())} 종가`) : '', y && h('p', { class: 'mu wy' }, y)); return; }
     const g = o.c / o.y - 1, t = tone(g), c = (k, v) => h('span', 0, k + ' ', h('span', { class: t }, num(v))), m = MAS.filter(n => UI.ma[n]).map(n => { const v = CHART.avg(n, o.i); return v && h('span', 0, h('i', { class: 'sw', style: `background:var(--m${n})` }), `${n} `, h('span', { class: 'mu' }, num(v))); }), f = CHART.opts.fills.filter(e => e.i >= o.i0 && e.i <= o.i);
     $('lg').replaceChildren(h('p', 0, h('b', 0, date(o.i)), c('시', o.o), c('고', o.h), c('저', o.l), c('종', o.c), h('span', { class: t }, pct(g))), h('p', 0, m, UI.vol && B[tk].vol && h('span', { class: 'mu' }, '거래량 ' + vol(o.v)), UI.rs && h('span', 0, 'RS ', h('span', { class: 'mu' }, CHART.strength(o.i).toFixed(1)))), ...f.map(e => h('p', 0, `${e.w === 'buy' ? '매수' : '매도'} 체결 @ ${num(e.p)}`)));
   }
@@ -416,38 +416,51 @@ if (BOOK.HOST) {
     if (t.length) need(t).then(() => { t.forEach(limits); dock(); watch(); }).catch(() => {});
   }
   const mine = () => [...new Set([...Object.keys(S.pos), ...BOOK.planned()])].filter(t => by[t]);
-  const drawn = () => [...new Set(HOST.lines().map(l => BOOK.into(l.ticker)))].filter(t => by[t]).sort();
-  const cut = (x, d) => (x < 0 ? '−' : '') + CHART.num(Math.abs(x), d), leads = new Map();                                // 주도주: 티커 → 6개월 상승률
-  // 목록의 한 줄: 로고, 티커, 가격, 변동, 변동률. 이름은 검색에서만 보이고, 관심종목에서는 마우스를 올리면 나온다
+  // 선을 그어 둔 종목은 선을 손본 지 두 주가 안 됐거나 가격이 선 가까이(하루 폭의 두 배 안) 와 있을 때만 목록에 둔다. 선은 지우지 않고, 검색하면 언제든 나온다
+  let drew = null, near = [];
+  function lined() {
+    const A = HOST.lines(), from = new Date(Date.now() - 14 * 864e5).toISOString(), ok = new Set();
+    if (drew === A) return near;
+    for (const o of A) {
+      const t = BOOK.into(o.ticker), q = Q[t];
+      if (!by[t] || !trade(t) || !q || ok.has(t)) continue;
+      const L = String(o.local_modified_at || o.created_at || '') < from && BOOK.read(o, days);
+      if (L === false || (L && LIST.levels(L, days.length - 1, q[0]).some(p => Math.abs(p - q[0]) <= 2 * q[2]))) ok.add(t);
+    }
+    drew = A; return near = [...ok].sort();
+  }
+  const cut = (x, d) => (x < 0 ? '−' : '') + CHART.num(Math.abs(x), d), leads = new Map();                                // 주도주: 티커 → lead.json의 한 줄
+  // 목록의 한 줄: 로고, 티커, 가격, 변동, 변동률. 이름은 검색에서만 보이고, 관심종목에서는 마우스를 올리면 나온다. in: 들어 있는 묶음
   function line(t, o = {}) {
-    const q = Q[t], g = q ? q[0] / q[1] - 1 : 0, c = Math.abs(g) < 5e-5 ? '' : g < 0 ? 'dn' : 'up', w = o.sign && word(t), up = leads.get(t);
-    return h('button', { type: 'button', class: `wl${t === tk ? ' on' : ''}${up == null ? '' : ' ld'}`, 'data-t': t, title: [name(t), by[t].g, up != null && `주도주 (6개월 +${up}%)`, w && w[0]].filter(Boolean).join(' · '), onclick: () => { if ($('find').open) $('find').close(); open(t); } },
-      LIST.mark(t), h('span', { class: 'tt' }, h('b', 0, lab(t)), o.name && h('span', { class: 'mu' }, name(t)), w && h('em', { class: w[1] }, w[2])),
+    const q = Q[t], g = q ? q[0] / q[1] - 1 : 0, c = Math.abs(g) < 5e-5 ? '' : g < 0 ? 'dn' : 'up', w = o.sign && word(t), up = leads.get(t), own = o.in === LIST.LEAD, note = own && !w && up[6];
+    return h('button', { type: 'button', class: `wl${t === tk ? ' on' : ''}${up && !own ? ' ld' : ''}`, 'data-t': t, 'data-in': o.in, title: [[name(t), by[t].g].join(' · '), up && `주도주 (6개월 +${up[1]}%)${o.top ? ', 업종에서 거래대금이 가장 커요' : ''}`, up && { '고점 넘음': '최근 사흘 안에 한 달 고점을 종가로 넘었어요', '급등': '일주일 동안 같은 업종보다 훨씬 많이 올랐어요', '급락': '일주일 동안 같은 업종보다 훨씬 많이 빠졌어요' }[up[6]], LIST.why(track, t, x => num(x, t)), w && w[0]].filter(Boolean).join('\n'), onclick: () => { if ($('find').open) $('find').close(); open(t); } },
+      LIST.mark(t), h('span', { class: 'tt' }, h('b', 0, lab(t)), o.name && h('span', { class: 'mu' }, name(t)), w && h('em', { class: w[1] }, w[2]), note && h('em', { class: 'nt' }, note)),
       h('span', { class: 'r' }, q && num(q[0], t)), h('span', { class: 'r ch1 ' + c }, q && cut(q[0] - q[1], dec(t))), h('span', { class: 'r ' + c }, q && cut(100 * g, 2) + '%'));
   }
   function groups() { const sec = {}; for (const s of stocks) ((sec[s.s] = sec[s.s] || {})[s.g] = sec[s.s][s.g] || []).push(s.t); const ko = (a, b) => (a === KIND) - (b === KIND) || a.localeCompare(b, 'ko'); return Object.keys(sec).sort(ko).map(s => h('details', 0, h('summary', 0, s), Object.keys(sec[s]).sort(ko).map(g => h('details', 0, h('summary', 0, g), sec[s][g].map(t => line(t, { name: true })))))); }
-  // 섹션마다 들어갈 종목: 해외선물, 보유와 계획, 업종별(주도주를 강한 차례로, 그 뒤에 선을 그은 종목), 지수와 환율. 한 종목은 한 번만 나온다
-  function sections() {
-    const put = new Map(), seen = new Set(), add = (s, t) => { if (!by[t] || seen.has(t)) return; seen.add(t); if (!put.has(s)) put.set(s, []); put.get(s).push(t); };
-    for (const t of LIST.FUT) add(LIST.TOP, t);
-    for (const t of mine()) add(LIST.MINE, t);
-    for (const s of stocks) if (s.s === KIND) add(LIST.ETC, s.t);
-    for (const t of [...leads.keys(), ...drawn()]) if (by[t]) add(LIST.sector(by[t]), t);
-    return LIST.arrange(LIST.ALL, UI.ord).filter(s => put.has(s)).map(s => [s, put.get(s)]);
-  }
+  // 접은 것과 펼친 것. 최근에 뺀 종목만 처음에 접혀 있다
+  const shy = k => k.endsWith(LIST.GONE), folded = k => k in UI.shut ? UI.shut[k] : shy(k), tuck = (o, k, v, none) => { o = { ...o }; if (v === none) delete o[k]; else o[k] = v; return o; };
+  let had = '';                                                    // 선을 긋거나 계획을 세워 목록에 들어올 종목이 달라졌을 때만 다시 그린다
+  const relist = () => { if (sheet === 'watch' && mine() + '|' + lined() !== had) watch(); };
   function watch() {
     if (sheet !== 'watch' || !tk || LIST.busy) return;
-    const w = $('watch'), my = new Set(mine()), was = w.contains(document.activeElement) && document.activeElement.dataset.t;
-    w.replaceChildren(PH.matches ? btn([ic('find'), '종목 검색'], () => find(), 'sq') : '', ...sections().map(([s, T]) => {
-      const box = h('div', { class: 'sl', hidden: !!UI.shut[s] }, T.map(t => line(t, { sign: my.has(t) })));
-      return h('section', { class: 'sc', 'data-sec': s }, h('button', { type: 'button', class: 'sh', 'aria-expanded': String(!UI.shut[s]), 'aria-keyshortcuts': 'Alt+ArrowUp Alt+ArrowDown', title: '누르면 접히고, 누른 채 끌면 옮겨져요', onclick: e => { const on = box.hidden; box.hidden = !on; e.currentTarget.setAttribute('aria-expanded', String(on)); UI.shut = { ...UI.shut }; if (on) delete UI.shut[s]; else UI.shut[s] = true; keepUI(); } }, h('i', { class: 'ct' }), s), box);
-    }));
-    if (was) { const e = [...w.querySelectorAll('.wl')].find(x => x.dataset.t === was); if (e) e.focus({ preventScroll: true }); }
+    const w = $('watch'), my = new Set(mine()), at = w.contains(document.activeElement) && document.activeElement.dataset, was = at && at.t && [at.t, at.in];
+    const rows = (T, g, top) => T.map(t => line(t, { in: g, top: t === top, sign: my.has(t) }));
+    const block = (c, id, k, box, o) => {
+      box.hidden = folded(k);
+      return h('section', { class: c, 'data-id': id, 'data-fix': o.fix }, h('div', { class: 'hd' }, h('button', { type: 'button', class: c === 'wg' ? 'wh' : 'sh', 'aria-expanded': String(!box.hidden), 'aria-keyshortcuts': o.fix ? null : 'Alt+ArrowUp Alt+ArrowDown', title: o.tip || (o.fix ? '누르면 접혀요' : '누르면 접히고, 누른 채 끌면 옮겨져요'), onclick: e => { box.hidden = !box.hidden; e.currentTarget.setAttribute('aria-expanded', String(!box.hidden)); UI.shut = tuck(UI.shut, k, box.hidden, shy(k)); keepUI(); } }, h('i', { class: 'ct' }), h('span', 0, id)), o.more), box);
+    };
+    w.replaceChildren(PH.matches ? btn([ic('find'), '종목 검색'], () => find(), 'sq') : '', ...LIST.build({ by, leads, track, mine: [...my], lined: lined(), macro: stocks.filter(s => s.s === KIND).map(s => s.t), now: tk, gord: UI.gord, ord: UI.ord }).map(g => block('wg', g.id, g.id, h('div', { class: 'gl' }, g.rows ? rows(g.rows, g.id) : g.secs.map(s => {
+      const k = `${g.id}/${s.id}`, n = (s.more || []).length, full = n && UI.all[k];
+      return block('sc', s.id, k, h('div', { class: 'sl' }, rows(full ? [...s.rows, ...s.more] : s.rows, g.id, s.top)), { fix: g.fix, tip: s.tip, more: n > 0 && btn(full ? '줄이기' : `${n}개 더`, () => { UI.all = tuck(UI.all, k, !full, false); keepUI(); watch(); }, 'mo') });
+    })), {})));
+    had = mine() + '|' + lined();
+    if (was) { const e = [...w.querySelectorAll('.wl')].find(x => x.dataset.t === was[0] && x.dataset.in === was[1]); if (e) e.focus({ preventScroll: true }); }
   }
   function find(first) { if (!tk) return; $('q').value = typeof first === 'string' ? first : ''; $('find').showModal(); $('q').focus(); results(); }
   function results() {
     const q = $('q').value.trim().toLowerCase(), w = $('res'), full = t => line(t, { name: true, sign: true });
-    if (!q) { w.replaceChildren(...mine().map(full), h('h3', { class: 'sec' }, `주도주 ${lead.d ? md(lead.d) : ''}`), ...[...leads.keys()].filter(t => by[t]).map(t => line(t, { name: true })), h('h3', { class: 'sec' }, '업종'), ...groups()); return; }
+    if (!q) { const my = mine(), deep = ((track || {}).deep || []).map(x => x[0]).filter(t => by[t] && !my.includes(t)); w.replaceChildren(...my.map(full), deep.length ? h('h3', { class: 'sec' }, LIST.DEEP) : '', ...deep.map(t => line(t, { name: true })), h('h3', { class: 'sec' }, '업종'), ...groups()); return; }
     const k = s => { const a = [s.t, lab(s.t)].map(x => x.toLowerCase()); return (a.includes(q) ? 8 : 0) + (a.some(x => x.startsWith(q)) ? 4 : 0) + (s.n.toLowerCase().startsWith(q) ? 2 : 0); }, m = stocks.filter(s => [s.n, s.t, s.e, s.g, s.s, LIST.NAME[s.t], LIST.ALSO[s.t]].some(x => x && x.toLowerCase().includes(q))).sort((a, b) => k(b) - k(a)).slice(0, 60);
     w.replaceChildren(...(m.length ? m.map(s => line(s.t, { name: true })) : [h('p', { class: 'em' }, '찾는 종목이 없어요. S&P 500과 나스닥 100 종목, 업종 ETF, 지수·금리·원자재와 전에 보던 종목이 들어 있어요.')]));
   }
@@ -519,13 +532,14 @@ if (BOOK.HOST) {
     try {
       const m = await meta();
       ver = m.v; credit = m.credit || '';
-      [stocks, days, Q, lead] = await Promise.all(['stocks', 'days', 'quotes', 'lead'].map(data));
+      [stocks, days, Q, lead, track] = await Promise.all([...['stocks', 'days', 'quotes', 'lead'].map(data), data('track').catch(() => null)]);
     } catch { $('wait').replaceChildren(h('p', 0, '시세를 불러오지 못했어요.'), btn('다시 불러오기', () => location.reload())); return; }
-    by = Object.fromEntries(stocks.map(s => [s.t, s])); for (const [t, up] of lead.L) leads.set(t, up);
+    by = Object.fromEntries(stocks.map(s => [s.t, s])); for (const x of lead.L) leads.set(x[0], x);
     const u = BOOK.get('cr_bench_ui_v1');
     if (u) for (const k in UI) if (u[k] != null && typeof u[k] === typeof (UI[k] === null ? '' : UI[k])) UI[k] = u[k];
     if (!SPAN.some(x => x[0] === UI.range)) UI.range = 252;
-    if (!Array.isArray(UI.ord)) UI.ord = [];
+    for (const k of ['ord', 'gord']) if (!Array.isArray(UI[k])) UI[k] = [];
+    UI.shut = LIST.tidy(UI.shut, track);
     sheet = home(); paintKr(); build();
     CHART.init($('chart'), $('over'), {
       pick, edit, hover: o => tk && legend(o), tag: () => side(sheet === 'order' ? '' : 'order', true), make: L => { L.id = KEEP[L.k] ? id() : 'ln_' + id(); if (KEEP[L.k]) L.since = today(); L0().push(L); sel = L.id; after(); if (late) refresh(); },
@@ -557,7 +571,7 @@ if (BOOK.HOST) {
   on('ind', e => under(e.currentTarget, menuInd())); on('per', e => under(e.currentTarget, menuPer())); on('undo', undo); on('redo', redo); on('more', e => under(e.currentTarget, menuMore()));
   on('bo', () => side(sheet === 'order' ? '' : 'order')); on('bw', () => side(sheet === 'watch' ? '' : 'watch')); on('bd', () => { UI.dock = !UI.dock; keepUI(); dock(); }); on('sx', () => side('')); on('plus', e => { const r = e.currentTarget.getBoundingClientRect(); pop(spot(+$('plus').dataset.p), r.left - 220, r.top - 20); });
   on('sf', () => find()); $('sf').replaceChildren(ic('find'));
-  LIST.sortable($('watch'), (now, id) => { if (now) { UI.ord = LIST.moved(UI.ord, now, id); keepUI(); } watch(); });
+  LIST.sortable($('watch'), (now, id, group) => { if (now) { const k = group ? 'gord' : 'ord'; UI[k] = LIST.moved(group ? LIST.GROUPS : LIST.IND, UI[k], now, id); keepUI(); } watch(); });
   LIST.resizer($('grip'), wide, sizeSide, () => sizeSide(sheet === 'watch' ? 300 : 296, true)); addEventListener('resize', fitSide);
   $('watch').addEventListener('keydown', e => {                     // 위아래 화살표로 다음 종목을 넘겨 본다
     const v = { ArrowUp: -1, ArrowDown: 1 }[e.key], w = e.target.closest('.wl');

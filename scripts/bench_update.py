@@ -14,7 +14,7 @@
   stocks.json  종목 목록 {t 티커, n 이름, e 영어 이름, g 업종, s 부문, f 시세 파일 번호, m 소수 자릿수, y Yahoo 이름, x 살 수 없는 지표, c 거래일이 다른 종목, l 주도주 후보}
   days.json    뉴욕 거래일 {d 날짜, p S&P 500 종가, g 장(0 하락 1 횡보 2 상승), x 위험 신호 셋(장·반도체·신용), r 새로 살 수 있는 한도 %}
   pNN.json     일봉 {t, s 첫 거래일 번호 또는 d 날짜(앞날과의 차이), u 거래량 단위(만 주), q 시가·고가·저가·종가(앞 값과의 차이)와 거래량}
-  quotes.json  {티커: [마지막 종가, 그 전 종가]}   lead.json  마지막 날의 주도주   meta.json  기준일, 만든 때, 신용 신호 자료의 마지막 날(credit)
+  quotes.json  {티커: [마지막 종가, 그 전 종가, 하루 폭]}   lead.json  마지막 날의 주도주   track.json  이야기 종목(app/bench/story.json을 종가와 맞춰 본 것)   meta.json  기준일, 만든 때, 신용 신호 자료의 마지막 날(credit)
 """
 import argparse
 import bisect
@@ -240,19 +240,104 @@ def signals(days, i, spy, smh, baa, nfci, prev):
     return out
 
 
-def leaders(S, B, days):
-    """마지막 날의 주도주: 반년 상승률 위 20% 가운데 1년 고점에서 8% 안에 있는 종목"""
+def crossed(b, days):
+    """최근 사흘 안에 한 달 고점을 종가로 새로 넘었고 지금도 그 위에 있나"""
+    top = lambda e: max((b[a][1] for a in days[e - 20:e] if a in b), default=0)
+    n = len(days)
+    for e in range(n - 1, n - 4, -1):
+        d, y = days[e], days[e - 1]
+        if d in b and y in b and b[d][3] > top(e) and b[y][3] <= top(e - 1):
+            return b[days[-1]][3] > top(e)
+    return False
+
+
+def leaders(S, B, R, days):
+    """마지막 날의 주도주: 반년 상승률 위 20% 가운데 1년 고점에서 8% 안에 있는 종목. 수로 자르지 않고 모두 적어요.
+    [티커, 반년 상승률 %, 1년 고점까지 %, 종가, 하루 등락 %, 20일 평균 거래대금(백만 달러), 특이점]
+    특이점은 '고점 넘음'(crossed), 또는 일주일 등락이 같은 업종 평균과 10%p 넘게 벌어진 '급등'과 '급락'"""
     d, d1, d0, y = days[-1], days[-2], days[-127], days[-252:]
-    r = [(B[s["t"]][d][3] / B[s["t"]][d0][3] - 1, s["t"]) for s in S if s.get("l") and d in B[s["t"]] and d0 in B[s["t"]] and d1 in B[s["t"]]]
-    r.sort()
+    C = [s for s in S if s.get("l") and all(a in B[s["t"]] for a in (d, d1, d0, days[-6]))]
+    r = sorted((B[s["t"]][d][3] / B[s["t"]][d0][3] - 1, s["t"]) for s in C)
     top = r[int(-(-(len(r) - 1) * .8 // 1)):]
+    week = {s["t"]: B[s["t"]][d][3] / B[s["t"]][days[-6]][3] - 1 for s in C}
+    ind, sec, of = {}, {}, {s["t"]: s for s in S}
+    for s in C:
+        ind.setdefault(s["g"], []).append(s["t"])
+        sec.setdefault(s["s"], []).append(s["t"])
     out = []
     for v, t in reversed(top):
         b = B[t]
         far = b[d][3] / max(b[a][1] for a in y if a in b) - 1
-        if far >= -.08:
-            out.append([t, round(100 * v), round(100 * far, 1), b[d][3] / 100, round(100 * (b[d][3] / b[d1][3] - 1), 1)])
-    return out[:25]
+        if far < -.08:
+            continue
+        home = ind[of[t]["g"]] if len(ind[of[t]["g"]]) >= 3 else sec[of[t]["s"]]      # 업종에 세 종목이 안 되면 부문과 견줘요
+        q = [week[x] for x in home if x != t]
+        gap = week[t] - sum(q) / len(q) if q else 0
+        val = sum(b[a][3] / 100 * b[a][4] * R[t]["u"] for a in days[-20:] if a in b) / 20 / 100
+        out.append([t, round(100 * v), round(100 * far, 1), b[d][3] / 100, round(100 * (b[d][3] / b[d1][3] - 1), 1), round(val), "고점 넘음" if crossed(b, days) else "급등" if gap >= .1 else "급락" if gap <= -.1 else ""])
+    return out
+
+
+def atr(b, m):
+    """하루 폭: 최근 20일 동안 하루에 움직인 폭의 평균(가격)"""
+    z = sorted(b)[-21:]
+    w = [max(b[a][1] - b[a][2], abs(b[a][1] - b[y][3]), abs(b[a][2] - b[y][3])) for y, a in zip(z, z[1:])]
+    return float(f"{sum(w) / len(w) / 10 ** m:.4g}") if w else 0
+
+
+# ---------- 이야기 종목: 리포트가 다룬 것(app/bench/story.json)을 날마다 종가와 맞춰 보고, 이야기와 멀어지면 빼요
+KEEP = 10       # 새 리포트가 이만큼(거래일) 없으면 모두 비워요. 임시로 정한 값
+WEEK = 5        # 빠진 종목과 그 까닭을 보여 주는 거래일
+
+
+def track(T, old, S, B, R, days):
+    """T: story.json, old: 지난번 track.json. 빼는 때는 셋이에요.
+    ① 카드에 적은 '접을 가격' 아래로 마감했을 때. 이야기 하나를 접을 조건이 모두 맞으면 그 이야기 종목이 함께 빠져요
+    ② 리포트에 다섯 번 이어서 안 나왔을 때(scripts/bench_story.py가 story.json에서 빼요)
+    ③ 새 리포트가 두 주 동안 없을 때"""
+    T, old, m = T or {}, old or {}, {s["t"]: 10 ** s.get("m", 2) for s in S}
+    shut = lambda t, d: B[t][d][3] / m[t] if t in B and d in B[t] else None
+    age = lambda d: len(days) - bisect.bisect_right(days, d)                 # 그날 뒤로 지난 거래일
+    stale = lambda d: days[bisect.bisect_right(days, d) + KEEP] if age(d) > KEEP else ""
+    broke = lambda t, p, basis: next((d for d in days if p and d > basis and (shut(t, d) or p) < p), "")
+    size = lambda t: sum(B[t][a][3] * B[t][a][4] for a in days[-20:] if a in B[t]) * R[t]["u"] / m[t]
+    LATE = "두 주 동안 새 리포트가 없었어요"
+    own, by, stories, reps = {}, {}, [], []                                  # own: 제 카드 때문에, by: 이야기가 접혀서 빠진 종목
+    deep = [dict(q, basis=T["basis"], last=T["made"]) for q in T.get("deep", [])]
+    for q in deep + T.get("also", []):
+        d, z = broke(q["t"], q.get("fold"), q["basis"]), stale(q["last"])
+        if d or z:
+            own[q["t"]] = [q["t"], f"{q['fold']:,.2f} 아래로 마감했어요" if d else LATE, d or z]
+    live = lambda t: t in B and t not in own
+    for q in T.get("stories", []):
+        C = [c for c in q.get("fold", []) if c[0] in B]
+        side = "위로" if C and C[0][1] == ">" else "아래로"
+        text = " · ".join(f"{t} {p:,.2f}" for t, _, p in C) + f" {side} {'모두 ' if len(C) > 1 else ''}마감"
+        d, z = next((d for d in days if C and d > q["basis"] and all(shut(t, d) is not None and (shut(t, d) > p if k == ">" else shut(t, d) < p) for t, k, p in C)), ""), stale(q["last"])
+        if d or z:
+            by.update({t: [t, f"'{q['name']}' 이야기를 접었어요({text})" if d else LATE, d or z] for t in q["tks"]})
+        elif any(map(live, q["tks"])):
+            stories.append(dict(name=q["name"], title=q["title"], tks=[t for t in q["tks"] if live(t)], fold=text if C else ""))
+    for q in T.get("inds", []):
+        c = [t for t in q["tks"] if live(t)]
+        if not c or stale(q["last"]):
+            continue
+        t = max(c, key=size)
+        t = next((x[0] for x in old.get("reps", []) if x[1] == q["name"] and x[0] in c and size(x[0]) > .7 * size(t)), t)      # 거래대금이 엇비슷하면 어제 대표를 그대로
+        d = broke(t, q.get("fold"), q["basis"])
+        if d:
+            own[t] = [t, f"{q['fold']:,.2f} 아래로 마감했어요", d]
+        elif t not in {x[0] for x in reps}:
+            reps.append([t, q["name"], q.get("fold") or 0])
+    row = lambda Q: [[q["t"], q["why"], q.get("fold") or 0] for q in Q if live(q["t"])]
+    deep, also, reps = row(deep), row(T.get("also", [])), [x for x in reps if live(x[0])]
+    now = {x[0] for x in deep + also} | {t for q in stories for t in q["tks"]}
+    was = {x[0] for x in old.get("deep", []) + old.get("also", [])} | {t for q in old.get("stories", []) for t in q["tks"]}
+    left = {x[0]: x for x in [*old.get("gone", []), *by.values(), *own.values()]}
+    for t in was - now - set(left):
+        left[t] = [t, "리포트에 다섯 번 이어서 안 나왔어요", days[-1]]
+    gone = sorted((x for t, x in left.items() if t in B and t not in now | {y[0] for y in reps} and age(x[2]) < WEEK), key=lambda x: (x[2], x[0]), reverse=True)
+    return dict(fmt=1, made=T.get("made", ""), deep=deep, stories=stories, also=also, reps=reps, gone=gone)
 
 
 # ---------- 파일
@@ -261,6 +346,13 @@ def read(where, name):
         return json.loads(get(f"{where}/{name}?t={int(time.time())}", 40))
     with open(os.path.join(where, name), encoding="utf-8") as f:
         return json.load(f)
+
+
+def maybe(where, name):
+    try:
+        return read(where, name)
+    except Exception:
+        return None
 
 
 def lines(path, rows):
@@ -274,7 +366,7 @@ def load(where, files):
     return read(where, "days.json"), {r["t"]: r for p in parts for r in p}
 
 
-def save(out, S, D, R, B, asof, miss, credit=""):
+def save(out, S, D, R, B, asof, miss, credit="", story=None, old=None):
     os.makedirs(out, exist_ok=True)
     days = [r["d"] for r in D]
     for k in range(max(s["f"] for s in S) + 1):
@@ -285,10 +377,11 @@ def save(out, S, D, R, B, asof, miss, credit=""):
         b = B.get(s["t"])
         if b:
             z = sorted(b)[-2:]
-            Q[s["t"]] = [b[z[-1]][3] / 10 ** s.get("m", 2), b[z[0]][3] / 10 ** s.get("m", 2)]
+            Q[s["t"]] = [b[z[-1]][3] / 10 ** s.get("m", 2), b[z[0]][3] / 10 ** s.get("m", 2), atr(b, s.get("m", 2))]
     dump = lambda name, o: open(os.path.join(out, name), "w", encoding="utf-8", newline="\n").write(json.dumps(o, ensure_ascii=False, separators=(",", ":")) + "\n")
     dump("quotes.json", Q)
-    dump("lead.json", dict(d=asof, L=leaders(S, B, days)))
+    dump("lead.json", dict(d=asof, L=leaders(S, B, R, days)))
+    dump("track.json", track(story, old, S, B, R, days))
     now = dt.datetime.now(dt.timezone.utc)
     dump("meta.json", dict(fmt=FMT, asof=asof, built=now.isoformat(timespec="seconds"), v=now.strftime("%Y%m%d%H%M%S"), n=len(Q), miss=miss, credit=credit))
 
@@ -370,7 +463,7 @@ def update(src, out, live="", fetch=chart, fred=fred, two=two_year, now=None):
         g, x = regime(P, i), signals(days, i, spy, smh, baa, nf, was)
         z = [int(g != 2)] + x
         D[i].update(g=g, x="".join(map(str, z)), r=min(CAP[sum(z)], 25) if g == 0 else CAP[sum(z)])
-    save(out, S, D, R, B, asof2, miss, credit)
+    save(out, S, D, R, B, asof2, miss, credit, maybe(os.path.join(src, ".."), "story.json"), maybe(live or src, "track.json"))
     say(f"{asof} → {asof2}. 새 거래일 {len(fresh)}일, 받은 종목 {len(G)}/{len(todo)}" + (f", 마지막 날 봉이 없는 종목 {len(miss)}개: {' '.join(miss[:15])}" if miss else ""))
     return True
 
