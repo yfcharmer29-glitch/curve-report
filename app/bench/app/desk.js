@@ -26,7 +26,7 @@ if (BOOK.HOST) {
   const GROUP = [['line', '선', [['trend', '추세선', 'Alt+T'], ['ext', '연장선'], ['line', '수평선', 'Alt+H'], ['chan', '평행 채널', 'Alt+C']]], ['fib', '피보나치', [['fib', '피보나치 되돌림', 'Alt+F'], ['fibx', '추세 기반 피보나치']]], ['rr', '손익비', [['rr', '손익비']]], ['box', '박스와 측정', [['rect', '박스', 'Alt+B'], ['rule', '측정', 'Alt+M']]]];
   const TOOL = GROUP.flatMap(g => g[2]), SPAN = [[63, '3개월'], [126, '6개월'], [252, '1년'], [504, '2년'], [1008, '4년']], KIND = '지수·금리·원자재';
 
-  let days = [], stocks = [], by = {}, Q = {}, lead = { L: [] }, ver = '', B = {}, raw = {}, files = {}, tk = null, sel = null, tp = null, base = '', hist = [], fore = [], sheet = '', auto = false, late = false, asked = 0;      // sheet: 열린 창. 넓은 화면은 order, watch, 폰은 dock까지. auto면 할 일이 끝나면 저절로 닫힌다
+  let days = [], stocks = [], by = {}, Q = {}, lead = { L: [] }, ver = '', credit = '', B = {}, raw = {}, files = {}, tk = null, sel = null, tp = null, base = '', hist = [], fore = [], sheet = '', auto = false, late = false, asked = 0;      // sheet: 열린 창. 넓은 화면은 order, watch, 폰은 dock까지. auto면 할 일이 끝나면 저절로 닫힌다
   const S = { lines: {}, pos: {} };
   const UI = { range: 252, week: false, log: true, ma: { 20: true, 50: true, 200: true }, vol: true, rs: false, kr: false, magnet: true, dock: false, tab: 'pos', tk: null, last: {}, adv: false, sec: { mine: true, lead: true }, acct: 0, told: false };
   const keepUI = () => BOOK.put('cr_bench_ui_v1', UI);
@@ -378,7 +378,7 @@ if (BOOK.HOST) {
     if (!on) return;
     if (!TAB.some(([k]) => k === UI.tab)) UI.tab = 'pos';
     const hold = Object.entries(S.pos).filter(([t]) => by[t]), ords = Object.keys(S.lines).filter(t => by[t]).flatMap(t => buys(t).filter(l => l.on).map(L => [t, L])), n = { pos: hold.length, ord: ords.length }, w = $('dkb'), R = room();
-    const info = h('span', { title: '장세, 반도체, 신용 신호 가운데 켜진 수에 따라 새로 살 수 있는 한도가 정해져요' }, `위험 신호 ${COUNT(R)}개, 새로 살 때 주식 비중 한도 `, h('b', 0, R.r + '%'));
+    const info = h('span', { title: '장세, 반도체, 신용 신호 가운데 켜진 수에 따라 새로 살 수 있는 한도가 정해져요' }, `위험 신호 ${COUNT(R)}개, 새로 살 때 주식 비중 한도 `, h('b', 0, R.r + '%'), credit && BOOK.idx(credit, days) < days.length - 13 ? ` (신용 신호는 ${md(credit)} 자료)` : '');      // 신용 자료는 한 주에 한 번 나와서 열흘쯤 늦는 것은 정상이다
     $('dkt').replaceChildren(...TAB.map(([k, t]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(UI.tab === k), onclick: () => { UI.tab = k; keepUI(); dock(); } }, t + (n[k] ? ` ${n[k]}` : ''))), h('div', { id: 'acc' }, info), btn('✕', () => { UI.dock = false; keepUI(); dock(); }, 'w', { 'aria-label': '아래 창 닫기' }));
     if (UI.tab === 'pos') w.replaceChildren(table([['종목'], ['평단가'], ['현재가'], ['수익률'], ['손절가'], ['상태', 't']], hold.map(([t, P]) => { const c = close(t), k = stopOf(t), g = c / P.avg - 1; return { t, c: [name(t), num(P.avg, t), num(c, t), col(pct(g), g), k ? num(tmr(k, t), t) : '없음', state(t, '보유 중')] }; }), '보유 종목이 없어요. 종목을 열고 주문에서 포지션을 넣거나, 내 포트폴리오 탭에 적으면 여기에 나와요.'));
     else w.replaceChildren(table([['종목'], ['구분', 't'], ['주문가'], ['현재가 대비'], ['손절가'], ['비중'], ['상태', 't'], ['', '', 'w2']], ords.map(([t, L]) => { const p = tmr(L, t), k = stopOf(t), i = B[t] ? ENG.bought(B[t], L, BOOK.idx(L.since, cal(t)), end(t)) : null; return { t, c: [name(t), typ(L, t) + (L.src ? ' (선 연동)' : ''), L.mkt ? '다음 시가' : num(p, t), L.mkt ? '' : pct(p / close(t) - 1), k ? num(tmr(k, t), t) : '없음', B[t] ? (fit(L, t), size(L.pct)) : '', i == null ? h('span', { class: 'mu' }, '기다리는 중') : h('b', { class: 'bu' }, `${date(i, t)} 닿음`), btn('취소', () => cancel(t, L.id))] }; }), '저장한 매수 계획이 없어요.'));
@@ -496,7 +496,8 @@ if (BOOK.HOST) {
   const meta = () => json('data/meta.json', { cache: 'no-cache' });
   async function boot(want) {
     try {
-      ver = (await meta()).v;
+      const m = await meta();
+      ver = m.v; credit = m.credit || '';
       [stocks, days, Q, lead] = await Promise.all(['stocks', 'days', 'quotes', 'lead'].map(data));
     } catch { $('wait').replaceChildren(h('p', 0, '시세를 불러오지 못했어요.'), btn('다시 불러오기', () => location.reload())); return; }
     by = Object.fromEntries(stocks.map(s => [s.t, s]));

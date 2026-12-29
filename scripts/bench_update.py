@@ -4,7 +4,7 @@
   python scripts/bench_update.py                         # 저장소 안의 자료를 그 자리에서 고침
   python scripts/bench_update.py --live <지금 떠 있는 자료 주소>   # 배포할 때: 어제 올린 자료에 이어 붙임
 
-- 어디서: 시세는 Yahoo 차트 자료, 2년물 금리와 신용 신호는 FRED 공개 표예요. 둘 다 열쇠가 필요 없어요.
+- 어디서: 시세는 Yahoo 차트 자료, 2년물 금리는 미국 재무부 표, 신용 신호는 FRED 공개 표예요. 모두 열쇠가 필요 없어요.
 - 어떻게: 가진 자료 끝에 그 뒤 봉만 이어 붙여요. 겹치는 날로 값을 견주고, 주식 분할이 있었으면 옛 가격도 같이 맞춰요.
 - 못 받으면: 그 종목은 가진 값을 그대로 둬요. 절반 넘게 실패하면 아무것도 고치지 않아요(사이트는 전과 같이 떠요).
 - 장중에 돌리면 아직 끝나지 않은 오늘 봉은 버려요.
@@ -14,13 +14,16 @@
   stocks.json  종목 목록 {t 티커, n 이름, e 영어 이름, g 업종, s 부문, f 시세 파일 번호, m 소수 자릿수, y Yahoo 이름, x 살 수 없는 지표, c 거래일이 다른 종목, l 주도주 후보}
   days.json    뉴욕 거래일 {d 날짜, p S&P 500 종가, g 장(0 하락 1 횡보 2 상승), x 위험 신호 셋(장·반도체·신용), r 새로 살 수 있는 한도 %}
   pNN.json     일봉 {t, s 첫 거래일 번호 또는 d 날짜(앞날과의 차이), u 거래량 단위(만 주), q 시가·고가·저가·종가(앞 값과의 차이)와 거래량}
-  quotes.json  {티커: [마지막 종가, 그 전 종가]}   lead.json  마지막 날의 주도주   meta.json  기준일과 만든 때
+  quotes.json  {티커: [마지막 종가, 그 전 종가]}   lead.json  마지막 날의 주도주   meta.json  기준일, 만든 때, 신용 신호 자료의 마지막 날(credit)
 """
 import argparse
 import bisect
+import csv
 import datetime as dt
+import io
 import json
 import os
+import subprocess
 import sys
 import time
 import urllib.error
@@ -46,8 +49,8 @@ def say(*a):
 
 
 # ---------- 받아 오기
-def get(url, timeout=25):
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r:
+def get(url, timeout=25, who=""):
+    with urllib.request.urlopen(urllib.request.Request(url, headers={**UA, "User-Agent": who} if who else UA), timeout=timeout) as r:
         return r.read().decode("utf-8")
 
 
@@ -84,20 +87,43 @@ def parse(j):
     return out
 
 
+def curl(url, timeout=15):
+    return subprocess.run(["curl", "-fsSL", "--max-time", str(timeout), url], capture_output=True, text=True, timeout=timeout + 5, check=True).stdout
+
+
 def fred(sid, start):
-    err = ""
-    for k in range(4):
+    """FRED 공개 표. 부르는 이름(User-Agent)에 따라 답을 안 주는 때가 있어 몇 가지로 불러 봐요"""
+    u, err = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd={start}", ""
+    for name, way in (("기본", lambda: get(u, 12, "CurveReport/3.0")), ("curl", lambda: curl(u)), ("파이썬", lambda: get(u, 12, "Python-urllib/3")), ("브라우저", lambda: get(u, 12))):
         try:
-            L = get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd={start}", 30).strip().splitlines()
+            L = way().strip().splitlines()
             if not L or "," not in L[0] or L[0].lstrip().startswith("<"):
                 raise RuntimeError("표가 아니에요")
             v = [(a, float(b)) for a, b in (x.split(",")[:2] for x in L[1:] if "," in x) if b.strip() not in ("", ".")]
             if v:
-                return v, ""
+                return v, name
         except Exception as e:
             err = str(e)[:80]
-        time.sleep(2 + 3 * k)
     return None, err
+
+
+def two_year(start):
+    """2년물 금리: 재무부 표(그날 값이 그날 올라와요). 안 되면 FRED"""
+    out, now = {}, dt.date.today().year
+    try:
+        for y in range(int(start[:4]), now + 1):
+            u = f"https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/{y}/all?type=daily_treasury_yield_curve&field_tdr_date_value={y}&page&_format=csv"
+            R = list(csv.reader(io.StringIO(get(u, 25))))
+            k = [h.strip().lower() for h in R[0]].index("2 yr")
+            for r in R[1:]:
+                m, d, yy = r[0].split("/")
+                if r[k].strip():
+                    out[f"{yy}-{m}-{d}"] = float(r[k])
+    except Exception as e:
+        say("재무부 표를 읽지 못했어요:", str(e)[:80])
+    if out:
+        return [(d, out[d]) for d in sorted(out) if d >= start], "재무부"
+    return fred("DGS2", start)
 
 
 def closed(d, now=None):
@@ -248,7 +274,7 @@ def load(where, files):
     return read(where, "days.json"), {r["t"]: r for p in parts for r in p}
 
 
-def save(out, S, D, R, B, asof, miss):
+def save(out, S, D, R, B, asof, miss, credit=""):
     os.makedirs(out, exist_ok=True)
     days = [r["d"] for r in D]
     for k in range(max(s["f"] for s in S) + 1):
@@ -264,13 +290,14 @@ def save(out, S, D, R, B, asof, miss):
     dump("quotes.json", Q)
     dump("lead.json", dict(d=asof, L=leaders(S, B, days)))
     now = dt.datetime.now(dt.timezone.utc)
-    dump("meta.json", dict(fmt=FMT, asof=asof, built=now.isoformat(timespec="seconds"), v=now.strftime("%Y%m%d%H%M%S"), n=len(Q), miss=miss))
+    dump("meta.json", dict(fmt=FMT, asof=asof, built=now.isoformat(timespec="seconds"), v=now.strftime("%Y%m%d%H%M%S"), n=len(Q), miss=miss, credit=credit))
 
 
-def update(src, out, live="", fetch=chart, fred=fred, now=None):
+def update(src, out, live="", fetch=chart, fred=fred, two=two_year, now=None):
     S = read(src, "stocks.json")
     files = max(s["f"] for s in S) + 1
-    asof = read(src, "meta.json")["asof"]
+    M = read(src, "meta.json")
+    asof = M["asof"]
     D, R = load(src, files)
     if live:                       # 어제 올린 자료가 저장소 자료보다 새것이면 거기에 이어요
         try:
@@ -278,7 +305,7 @@ def update(src, out, live="", fetch=chart, fred=fred, now=None):
             if m.get("fmt") == FMT and m["asof"] > asof:
                 D2, R2 = load(live, files)
                 if len(R2) > .95 * len(R) and D2[0]["d"] == D[0]["d"]:
-                    D, R, asof = D2, {**R, **R2}, m["asof"]
+                    D, R, asof, M = D2, {**R, **R2}, m["asof"], m
         except Exception as e:
             say("지금 떠 있는 자료를 읽지 못해 저장소 자료에서 시작해요:", str(e)[:80])
     days = [r["d"] for r in D]
@@ -318,31 +345,32 @@ def update(src, out, live="", fetch=chart, fred=fred, now=None):
         for d in a:
             if d >= start and d in b:
                 B["HYG/IEF"][d] = ratio(a[d], b[d])
-    y2, e2 = fred("DGS2", start)
-    if y2 and "US02Y" in B:
+    if "US02Y" in B:
         b, k = B["US02Y"], 1000
-        for d, v in y2:
-            if d <= asof2:
-                p = b[max(x for x in b if x < d)][3]
-                c = int(round(v * k))
+        y2, e2 = two(min(start, iso(num(max(b)) - 3)))
+        for d, v in y2 or []:
+            old = [x for x in b if x < d]
+            if d <= asof2 and old:
+                p, c = b[max(old)][3], int(round(v * k))
                 b[d] = [p, max(p, c), min(p, c), c, 0]
-    elif not y2:
-        say("2년물 금리를 받지 못했어요:", e2)
+        say(f"2년물 금리 {max(b)}까지 ({e2})" if y2 else f"2년물 금리를 받지 못했어요: {e2}")
 
-    # 장과 위험 신호. 새 날만 계산해요
-    if fresh:
-        far = days[max(0, len(days) - len(fresh) - 70)]
-        (spy, _), (smh, _) = fetch("SPY", far), fetch("SMH", far)
-        (baa, e3), (nf, e4) = fred("BAA10Y", iso(num(far) - 30)), fred("NFCI", iso(num(far) - 30))
-        if e3 or e4:
-            say("신용 신호 자료를 받지 못해 전날 값을 이어 써요:", e3 or e4)
-        for d in fresh:
-            i = len(D)
-            g, x = regime(P, i), [int(c) for c in D[-1]["x"][1:]]
-            x = signals(days, i, spy, smh, baa, nf, x)
-            z = [int(g != 2)] + x
-            D.append(dict(d=d, p=P[i], g=g, x="".join(map(str, z)), r=min(CAP[sum(z)], 25) if g == 0 else CAP[sum(z)]))
-    save(out, S, D, R, B, asof2, miss)
+    # 장과 위험 신호. 새 날을 더하고, 최근 며칠은 늦게 나온 자료로 다시 재요
+    for d in fresh:
+        D.append(dict(d=d, p=P[len(D)], g=1, x="000", r=0))
+    first = max(63, len(D) - len(fresh) - 5)
+    far = days[first - 63]
+    (spy, _), (smh, _) = fetch("SPY", far), fetch("SMH", far)
+    with ThreadPoolExecutor(2) as ex:
+        (baa, e3), (nf, e4) = ex.map(lambda k: fred(k, iso(num(far) - 30)), ("BAA10Y", "NFCI"))
+    credit = min(baa[-1][0], nf[-1][0]) if baa and nf else M.get("credit", "")
+    say(f"신용 신호 자료 BAA10Y {baa[-1][0]} ({e3}), NFCI {nf[-1][0]} ({e4})" if baa and nf else f"신용 신호 자료를 받지 못해 전날 값을 이어 써요: {e3} / {e4}")
+    for i in range(first, len(D)):
+        was = [int(c) for c in D[i - 1 if i >= len(D) - len(fresh) else i]["x"][1:]]      # 자료가 없으면 새 날은 전날 값을, 있던 날은 제 값을 지켜요
+        g, x = regime(P, i), signals(days, i, spy, smh, baa, nf, was)
+        z = [int(g != 2)] + x
+        D[i].update(g=g, x="".join(map(str, z)), r=min(CAP[sum(z)], 25) if g == 0 else CAP[sum(z)])
+    save(out, S, D, R, B, asof2, miss, credit)
     say(f"{asof} → {asof2}. 새 거래일 {len(fresh)}일, 받은 종목 {len(G)}/{len(todo)}" + (f", 마지막 날 봉이 없는 종목 {len(miss)}개: {' '.join(miss[:15])}" if miss else ""))
     return True
 
