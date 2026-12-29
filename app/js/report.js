@@ -2012,12 +2012,13 @@
   ]);
   const V3_TK_RE = /HYG\/IEF|[A-Z][A-Z0-9.=^-]{0,9}/g;
 
-  const V3_TK_WORDS = new Set(['IT', 'ON', 'MS', 'PM', 'ALL', 'KEY', 'ES', 'DD', 'A']); // 종목 코드이기도 하지만 글에서는 거의 다른 뜻인 낱말
-  function resolveV3ChartSym(tok) {
+  // 종목 코드이기도 하지만 글에서는 다른 뜻으로 쓰는 낱말. 한 글자(시나리오 C, D)도 마찬가지라 잇지 않아요
+  const V3_TK_WORDS = new Set(['IT', 'ON', 'MS', 'PM', 'ALL', 'KEY', 'ES', 'DD', 'SW', 'IR', 'IP', 'CB', 'CL', 'COO', 'DOW', 'PEG']);
+  function resolveV3ChartSym(tok, sure) { // sure: 종목 이름표 자리에 홀로 적힌 코드
     if (!tok) return null;
     const sym = E.resolveSymbol(tok);
     if (sym && S.UNIVERSE && S.UNIVERSE[sym]) return sym;
-    return window.CR_FRESH?.has(tok) && !V3_TK_WORDS.has(tok) ? tok : null; // 새 작업대에 있는 종목
+    return window.CR_FRESH?.has(tok) && (sure || (tok.length > 1 && !V3_TK_WORDS.has(tok))) ? tok : null; // 새 작업대에 있는 종목
   }
 
   function enhanceV3FrameLinks(doc) {
@@ -2099,9 +2100,10 @@
         const nextCh = end < text.length ? text[end] : '';
         if (prevCh && /[A-Za-z0-9&$%._-]/.test(prevCh)) continue;
         if (nextCh && /[A-Za-z0-9&%._-]/.test(nextCh)) continue;
-        const sym = resolveV3ChartSym(tok);
+        const sure = text.trim() === tok && /(^|\s)(tk|rp-sub)(\s|$)/.test(node.parentElement?.className || '');
+        const sym = tok === 'GE' && /^\s?버노바/.test(text.slice(end)) ? 'GEV' : resolveV3ChartSym(tok, sure);
         if (!sym) continue;
-        if (tok.length === 1) {
+        if (tok.length === 1 && !sure) {
           const rest = text.slice(end);
           const okSingle =
             (prevCh === '(' && (nextCh === ')' || nextCh === ',' || nextCh === ' ')) ||
