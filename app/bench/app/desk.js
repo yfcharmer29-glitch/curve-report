@@ -176,7 +176,7 @@ if (BOOK.HOST) {
     const w = wrong(L), pc = DEAL.on(), x = DEAL.st(), t0 = tk;
     if (w) { sel = L.id; lay(); hint(w); show(); return; }
     if (pc && !can()) return;
-    if (pc && x.live && !await sure(`${name(tk)} ${typ(L)} ${L.mkt ? '' : num(tmr(L))}`, `계좌의 ${size(L.pct)}를 진짜로 사요. 하드 스탑에서 잘리면 계좌의 −${size(L.pct * advice(L).cap)}예요. PC에서 정한 한 번 최대 금액을 넘으면 그만큼만 사요. ${L.mkt ? DEAL.soon(true) : ''}`, '주문하기')) return;
+    if (pc && x.live && !await sure(`${name(tk)} ${typ(L)} ${L.mkt ? '' : num(tmr(L))}`, `계좌의 ${size(L.pct)}를 진짜로 사요. 하드 스탑에서 잘리면 계좌의 −${size(L.pct * advice(L).cap)}예요. PC에서 정한 한 번 최대 금액을 넘으면 그만큼만 사요. ${whole() ? '체결되면 이미 가진 것까지 이 종목 전체에 자동 손절이 걸려요. ' : ''}${L.mkt ? DEAL.soon(true) : ''}`, '주문하기')) return;
     if (tk !== t0 || !L0().includes(L)) return;
     if (DEAL.order(L.id)) L.id = id();                             // 끝난 주문의 번호는 다시 쓰지 않는다
     L.way = way(L); L.on = true; L.since = today(); L.ord = new Date().toISOString(); L.cap = room().r; L.n = 1 + Math.max(0, ...HOST.plans().map(o => o.seq || 0)); sel = null; if (auto) side('');
@@ -185,6 +185,7 @@ if (BOOK.HOST) {
     toast('buy', '계획 저장', `${name(tk)} ${typ(L)} ${L.mkt ? '다음 시가' : num(tmr(L))}, 계좌의 ${size(L.pct)}.${UI.told ? '' : ' PC와 연결하기 전이라 실제 주문은 나가지 않아요.'}`, UI.told ? 2600 : 9000);
     if (!UI.told) { UI.told = true; keepUI(); }
   }
+  const whole = () => { const h = S.pos[tk] && S.pos[tk].pc; return !!h && !h.sim && DEAL.st().live && !DEAL.armed(tk); };          // 손절 없이 갖고 있던 종목을 더 사는 경우
   // ── PC로 보내기. 한 종목의 매수, 손절, 익절을 한 장으로 묶어 서명한다
   function can() { const x = DEAL.st(); if (x.live && !x.ready) { DEAL.T.pull(true); hint('PC의 토스 매매 창에서 한 번에 살 최대 금액을 먼저 정해 주세요.'); return false; } if (x.rule && x.rule !== ENG.V) { hint('PC 프로그램이 옛 판이에요. 토스 매매 창을 한 번 열어 새 판으로 바꿔 주세요.'); return false; } return true; }
   async function post(t, p) {
@@ -194,8 +195,8 @@ if (BOOK.HOST) {
   async function place(t, o = {}) {                                // 지금 그어 둔 대로 보낸다
     for (const L of buys(t)) if (L.on && !L.way) L.way = way(L, t);
     if (t === tk) commit();
-    const p = DEAL.parts(t), d = DEAL.sent(t), guard = o.guard != null ? o.guard : p.buys.length > 0 || !!(d && d.guard);
-    await post(t, { ...p, guard, ...(guard ? {} : { stop: null, take: null }), sell: d ? d.sell : null });
+    const p = DEAL.parts(t), d = DEAL.sent(t), guard = o.guard != null ? o.guard : DEAL.armed(t) || (!DEAL.held(t) && p.buys.length > 0);
+    await post(t, { ...p, guard, ...(guard || p.buys.length ? {} : { stop: null, take: null }), sell: d ? d.sell : null });      // 이미 가진 종목을 더 사는 주문은 체결된 뒤에 손절이 켜진다
   }
   // 취소와 매도는 마지막으로 보낸 주문에서 그 부분만 바꾼다. 아직 정정하지 않은 선이 함께 나가지 않게
   const empty = { guard: false, buys: [], stop: null, take: null, sell: null };
@@ -413,7 +414,7 @@ if (BOOK.HOST) {
       k.push(h('div', { class: 'l' }, h('h2', 0, `${pc && !X.live ? '모의 ' : ''}${P ? '추가 매수' : '매수'}${pc ? '' : ' 계획'}`), h('span', { class: pc ? (on ? q[1] : 'mu') : L.on ? 'bu' : 'mu' }, pc ? (on ? q[0] : '작성 중') : L.on ? '저장됨' : '작성 중')), pc && on && q[2] && h('p', { class: 'wn' }, q[2]),
         L.mkt ? h('p', { class: 's' }, pc ? (L.on ? '시장가 주문이에요.' : DEAL.soon(true)) : '다음 거래일 시가에 시장가로 사요.') : [h('div', 0, price('buy', '주문가', () => tmr(L), v => { put(L, v); after(true); }), tp.typ = h('p', { class: 's ty' })), L.src && linked(L)], sl(), pt(),
         seg('리스크', [['small', '리스크 1%'], ['big', '리스크 2%'], ...(L.mode === 'own' ? [['own', '직접 입력']] : [])], L.mode, v => { L.mode = v; after(); }), tp.sum = h('dl', { class: 'sumr' }), tp.warn = h('p', { class: 'wn', role: 'alert' }),
-        pc ? [L.on ? [re(), btn('주문 취소', () => drop(L), 'big no', { id: 'cx' })] : btn(`${X.live ? '' : '모의 '}매수 주문`, () => send(L), 'big', { id: 'go' }), h('p', { class: 's' }, X.live ? 'PC가 정규장에서 가격을 보다가 닿으면 소수점 시장가로 사요.' : '모의라서 진짜 주문은 나가지 않아요. 가격은 진짜예요.')]
+        pc ? [L.on ? [re(), btn('주문 취소', () => drop(L), 'big no', { id: 'cx' })] : btn(`${X.live ? '' : '모의 '}매수 주문`, () => send(L), 'big', { id: 'go' }), h('p', { class: 's' }, X.live ? 'PC가 정규장에서 가격을 보다가 닿으면 소수점 시장가로 사요.' + (whole() ? ' 체결되면 이미 가진 것까지 이 종목 전체에 자동 손절이 걸려요.' : '') : '모의라서 진짜 주문은 나가지 않아요. 가격은 진짜예요.')]
           : [L.on ? [btn('샀으면 체결 기록하기', () => record('buy', L), 'big', { id: 'rc' }), btn('계획 취소', () => drop(L), 'big no', { id: 'cx' })] : btn('계획 저장', () => send(L), 'big', { id: 'go' }), DEAL.T && h('p', { class: 's' }, 'PC와 연결하면 여기서 바로 주문할 수 있어요. ', btn('주문 연결', () => box(true)))],
         adv(h('div', { class: 'gp' }, h('span', { class: 'mu' }, '주문 유형'), seg('주문 유형', [[false, '스탑·지정가'], [true, '시장가']], !!L.mkt, v => { if (v) { L.mkt = true; delete L.src; L.b = null; mark(L); } else { delete L.mkt; const s = swing('h'); put(L, s.p, [s.i, 'h']); } after(); }), !L.mkt && chips(['전고점에', () => { const s = swing('h'); put(L, s.p, [s.i, 'h']); after(true); }], ['전저점에', () => { const s = swing('l'); put(L, s.p, [s.i, 'l']); after(true); }], ['현재가에', () => { put(L, nowp()); after(true); }])),
           how(), h('label', { class: 'pr' }, h('span', { class: 'mu' }, '비중 %'), own, h('output')), h('label', { class: 'pr' }, h('span', { class: 'mu' }, '계좌 $'), acc, h('output')), h('p', { class: 's' }, '계좌 크기를 적으면 금액과 수량도 보여요. 이 브라우저에만 남아요.'), tp.det = h('dl', { class: 'sumr' }), h('label', { class: 'gp' }, h('span', { class: 'mu' }, '진입 근거'), M)));

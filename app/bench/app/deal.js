@@ -16,9 +16,10 @@ const DEAL = (() => {
   function sent(t) {
     const d = T && T.doc(t);
     if (!d || d.mode !== st().mode) return null;
-    const ok = T.acked(t), alive = id => { const o = order(id); return o ? !!LIVE[o.s] : !ok; }, buys = (d.buys || []).filter(L => alive(L.id)), sell = d.sell && alive(d.sell.id) ? d.sell : null, guard = !!d.guard || (d.buys || []).length > 0;
-    if (ok && !buys.length && !sell && !held(t)) return null;
-    return { guard, buys, stop: d.stop || null, take: d.take || null, sell };
+    const ok = T.acked(t), alive = id => { const o = order(id); return o ? !!LIVE[o.s] : !ok; }, buys = (d.buys || []).filter(L => alive(L.id)), sell = d.sell && alive(d.sell.id) ? d.sell : null, h = held(t);
+    if (ok && !buys.length && !sell && !h) return null;
+    // 손절이 켜져 있는지는 PC가 알려 준 것이 앞선다(사면 PC가 켠다). 이미 가진 종목을 더 사려고 걸어 둔 것만으로는 켜지지 않는다
+    return { guard: h && ok ? !!h.guard : !!d.guard || (!h && buys.length > 0), buys, stop: d.stop || null, take: d.take || null, sell };
   }
   const bare = p => JSON.stringify([p.buys.map(({ at, ...L }) => L), p.stop, p.take]);
   // 고친 뒤 아직 보내지 않은 것이 있는지
