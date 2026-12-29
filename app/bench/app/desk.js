@@ -13,6 +13,7 @@ if (BOOK.HOST) {
   const G = {
     trend: '<path d="M6.6 17.4L17.4 6.6"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/>', line: '<path d="M3 12h6.4M14.6 12H21"/><circle cx="12" cy="12" r="2.4"/>',
     chan: '<path d="M4 13.5L16 4.5M8 20l12-9"/><path d="M6 16.8l12-9" stroke-dasharray="2 2.6"/>', fib: '<path d="M4 5h16M4 10h16M4 14h16M4 19h16"/><path d="M6 19L18 5" stroke-dasharray="1.5 2.6"/>',
+    chan2: '<path d="M3.5 11.6L13 4.5M5.6 17.3L18.4 7.7M11 20.4L20.5 13.3"/>', find: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/>',
     ext: '<path d="M3 21L21 3"/><circle cx="8.6" cy="15.4" r="2" fill="var(--pn)"/><circle cx="15.4" cy="8.6" r="2" fill="var(--pn)"/>', fibx: '<path d="M11 4h9.5M11 8.5h9.5M11 13h9.5"/><path d="M3.5 20.5l5-11 4 7.5"/>', rr: '<path d="M5 4.5h14v9H5z" fill="currentColor" fill-opacity=".22"/><path d="M5 13.5h14v6H5z"/>',
     rect: '<rect x="4.5" y="6.5" width="15" height="11" rx="1"/>', rule: '<path d="M4 15.5L15.5 4 20 8.5 8.5 20z"/><path d="M7.6 11.9l2 2M11 8.5l2 2"/>', bin: '<path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/>',
     undo: '<path d="M8 5L4 9l4 4"/><path d="M4 9h10a5.5 5.5 0 0 1 0 11h-3"/>', redo: '<path d="M16 5l4 4-4 4"/><path d="M20 9H10a5.5 5.5 0 0 0 0 11h3"/>', list: '<path d="M8.5 6H20M8.5 12H20M8.5 18H20M4 6h.01M4 12h.01M4 18h.01"/>',
@@ -23,12 +24,12 @@ if (BOOK.HOST) {
   const size = x => { const a = Math.abs(x * 100); return (a < 9.95 ? a.toFixed(1) : Math.round(a).toLocaleString('en-US')) + '%'; }, flat = x => Math.abs(x) < 5e-4, pct = x => (flat(x) ? '' : x < 0 ? '−' : '+') + size(x), tone = x => flat(x) ? '' : x < 0 ? 'dn' : 'up';
   const usd = x => '$' + Math.round(x).toLocaleString('en-US'), shr = q => (q >= 100 ? q.toFixed(1) : q.toFixed(2)) + '주', md = d => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
   // 왼쪽 도구는 묶음마다 하나만 보인다. 마지막에 쓴 것이 나오고, 옆의 작은 화살표로 다른 것을 고른다
-  const GROUP = [['line', '선', [['trend', '추세선', 'Alt+T'], ['ext', '연장선'], ['line', '수평선', 'Alt+H'], ['chan', '평행 채널', 'Alt+C']]], ['fib', '피보나치', [['fib', '피보나치 되돌림', 'Alt+F'], ['fibx', '추세 기반 피보나치']]], ['rr', '손익비', [['rr', '손익비']]], ['box', '박스와 측정', [['rect', '박스', 'Alt+B'], ['rule', '측정', 'Alt+M']]]];
+  const GROUP = [['line', '선', [['trend', '추세선', 'Alt+T'], ['ext', '연장선'], ['line', '수평선', 'Alt+H'], ['chan', '평행 채널', 'Alt+C'], ['chan2', '2단 평행 채널']]], ['fib', '피보나치', [['fib', '피보나치 되돌림', 'Alt+F'], ['fibx', '추세 기반 피보나치']]], ['rr', '손익비', [['rr', '손익비']]], ['box', '박스와 측정', [['rect', '박스', 'Alt+B'], ['rule', '측정', 'Alt+M']]]];
   const TOOL = GROUP.flatMap(g => g[2]), SPAN = [[63, '3개월'], [126, '6개월'], [252, '1년'], [504, '2년'], [1008, '4년']], KIND = '지수·금리·원자재';
 
   let days = [], stocks = [], by = {}, Q = {}, lead = { L: [] }, ver = '', credit = '', B = {}, raw = {}, files = {}, tk = null, sel = null, tp = null, base = '', hist = [], fore = [], sheet = '', auto = false, late = false, asked = 0;      // sheet: 열린 창. 넓은 화면은 order, watch, 폰은 dock까지. auto면 할 일이 끝나면 저절로 닫힌다
   const S = { lines: {}, pos: {} };
-  const UI = { range: 252, week: false, log: true, ma: { 20: true, 50: true, 200: true }, vol: true, rs: false, kr: false, magnet: true, dock: false, tab: 'pos', tk: null, last: {}, adv: false, sec: { mine: true, lead: true }, acct: 0, told: false };
+  const UI = { range: 252, week: false, log: true, ma: { 20: true, 50: true, 200: true }, vol: true, rs: false, kr: false, magnet: true, dock: false, tab: 'pos', tk: null, last: {}, adv: false, ord: [], shut: {}, sw: { watch: 300, order: 296 }, wl: false, acct: 0, told: false };
   const keepUI = () => BOOK.put('cr_bench_ui_v1', UI);
 
   // ── 시세
@@ -46,7 +47,7 @@ if (BOOK.HOST) {
     await Promise.all([...new Set(ts.filter(t => !raw[t]).map(t => by[t].f))].map(async k => { files[k] = files[k] || data('p' + String(k).padStart(2, '0')); try { for (const r of await files[k]) raw[r.t] = r; } catch (e) { delete files[k]; throw e; } }));
     for (const t of ts) if (!B[t] && raw[t]) B[t] = unpack(t);
   }
-  const cal = (t = tk) => B[t] ? B[t].cal : days, end = (t = tk) => Math.min(cal(t).length - 1, B[t] ? B[t].s + B[t].c.length - 1 : 1e9), name = t => by[t] ? by[t].n : t, trade = (t = tk) => !by[t].x;       // trade: 살 수 있는 종목
+  const cal = (t = tk) => B[t] ? B[t].cal : days, end = (t = tk) => Math.min(cal(t).length - 1, B[t] ? B[t].s + B[t].c.length - 1 : 1e9), name = t => by[t] ? by[t].n : t, lab = t => LIST.NAME[t] || t, trade = (t = tk) => !by[t].x;       // trade: 살 수 있는 종목
   const today = (t = tk) => cal(t)[end(t)].d, date = (i, t = tk) => { const d = BOOK.day(i, cal(t)); return (d.slice(0, 4) === days[days.length - 1].d.slice(0, 4) ? '' : d.slice(2, 4) + '/') + md(d); };
   const close = (t = tk) => B[t] ? lastClose(B[t], end(t)) : (Q[t] || [])[0], L0 = () => S.lines[tk] || (S.lines[tk] = []), cur = () => L0().find(l => l.id === sel), tmr = (L, t = tk) => L.mkt ? close(t) : val(L, end(t) + 1);
   const stopOf = (t = tk) => (S.lines[t] || []).find(l => l.k === 'stop'), takeOf = (t = tk) => (S.lines[t] || []).find(l => l.k === 'take'), buys = (t = tk) => (S.lines[t] || []).filter(l => l.k === 'buy'), draft = () => buys().find(l => !l.on), aim = () => { const c = cur(); return c && c.k === 'buy' ? c : draft() || buys()[0]; };
@@ -194,10 +195,10 @@ if (BOOK.HOST) {
   }
   function word(t) {                                               // 한 종목의 가장 급한 신호 하나
     const o = signs(t), d = i => date(i, t);
-    if (o.hard != null) return ['하드 스탑 이탈 ' + d(o.hard), 'dn'];
-    if (o.stop != null) return ['손절 신호 ' + d(o.stop), 'dn'];
-    if (o.take != null) return ['익절가 도달 ' + d(o.take), 'up'];
-    if (o.buy) return ['매수가 닿음 ' + d(Math.min(...Object.values(o.buy))), 'bu'];
+    if (o.hard != null) return ['하드 스탑 이탈 ' + d(o.hard), 'dn', '하드 스탑'];
+    if (o.stop != null) return ['손절 신호 ' + d(o.stop), 'dn', '손절'];
+    if (o.take != null) return ['익절가 도달 ' + d(o.take), 'up', '익절'];
+    if (o.buy) return ['매수가 닿음 ' + d(Math.min(...Object.values(o.buy))), 'bu', '매수가'];
     return null;
   }
 
@@ -240,7 +241,7 @@ if (BOOK.HOST) {
   // ── 맨 위와 왼쪽 위 글
   function head() {
     const c = close(), p = lastClose(B[tk], end() - 1), g = p ? c / p - 1 : 0, n = Object.keys(S.pos).filter(t => by[t]).length;
-    $('nm').textContent = name(tk); $('sub').textContent = tk;
+    $('nm').textContent = name(tk); $('sub').textContent = lab(tk);
     $('sum').replaceChildren(h('b', 0, num(c)), h('span', { class: tone(g) }, pct(g)), h('span', { class: 'mu w', title: '이 날 종가까지 들어 있어요' }, `${md(today())} 종가`));
     $('bd').textContent = '포지션' + (n ? ` ${n}` : '');
     const b = HOST.back(); $('back').hidden = !b; $('back').replaceChildren('←', h('span', { class: 'w' }, b || '')); $('back').title = b || '';
@@ -262,7 +263,7 @@ if (BOOK.HOST) {
     const buy = o => () => orderAt(o), out = (k, o) => () => exitAt(k, o), F = f => { const [, p0] = L.a, [, p1] = L.b; return L.k === 'fib' ? CHART.lev(p1, p1, p0, f, L.lin) : CHART.lev(L.c[1], p0, p1, f); }, wide = [];
     if (L.k === 'ref' && L.b) { if (!L.seg) wide.push([L.ext ? '왼쪽 연장 끄기' : '왼쪽으로도 연장', () => { L.ext = !L.ext; after(); }]); if (!L.ext) wide.push([L.seg ? '오른쪽으로 연장' : '두 점 사이만', () => { if (L.seg) delete L.seg; else L.seg = true; after(); }]); }
     if (!trade() || L.k === 'tri') return [[], wide];
-    if (L.k === 'chan') { const n = L.two ? 2 : 1, u = CHART.wide(L) > 0 ? n : 0; return [[['하단 매수', buy({ D: L, q: n - u }), 'buy'], ['상단 돌파 매수', buy({ D: L, q: u }), 'buy']], [['하단 이탈 손절', out('stop', { D: L, q: n - u }), 'sl'], ['상단 익절', out('take', { D: L, q: u }), 'tp']]]; }
+    if (L.k === 'chan') { const n = L.two ? 2 : 1, u = CHART.wide(L) > 0 ? n : 0; return [[['하단 매수', buy({ D: L, q: n - u }), 'buy'], ['상단 돌파 매수', buy({ D: L, q: u }), 'buy']], [L.two && ['가운데 선 매수', buy({ D: L, q: 1 }), 'buy'], ['하단 이탈 손절', out('stop', { D: L, q: n - u }), 'sl'], ['상단 익절', out('take', { D: L, q: u }), 'tp']].filter(Boolean)]; }
     if (L.k === 'fib') return [[.5, .618].map(f => [`${f}에 매수`, buy({ p: F(f) }), 'buy']), [['0.382에 매수', buy({ p: F(.382) }), 'buy'], ['0.786에 매수', buy({ p: F(.786) }), 'buy']]];
     if (L.k === 'fibx') return L.b[1] > L.a[1] ? [[1, 1.618].map(f => [`${f}에 익절`, out('take', { p: F(f) }), 'tp']), [...[1.272, 2.618].map(f => [`${f}에 익절`, out('take', { p: F(f) }), 'tp']), ['셋째 점 아래 손절', out('stop', { p: L.c[1] * .998 }), 'sl']]] : [[1, 1.618].map(f => [`${f}에 매수`, buy({ p: F(f) }), 'buy']), []];
     if (L.k === 'rr') return [[['이대로 주문', () => planned(L), 'buy']], []];
@@ -398,7 +399,7 @@ if (BOOK.HOST) {
     if (n !== asked) return;                                       // 그사이 다른 종목을 눌렀다
     $('wait').hidden = true;
     const same = tk === t;
-    if (!same && tk) { CHART.tool(null); hint(); if (auto) { sheet = ''; auto = false; } }
+    if (!same && tk) { CHART.tool(null); hint(); if (auto) { sheet = home(); auto = false; } }
     tk = t; if (!same) { sel = null; pull(t); others(); }
     UI.tk = t; keepUI(); remember(!same);
     draw(same); render();
@@ -415,36 +416,56 @@ if (BOOK.HOST) {
     if (t.length) need(t).then(() => { t.forEach(limits); dock(); watch(); }).catch(() => {});
   }
   const mine = () => [...new Set([...Object.keys(S.pos), ...BOOK.planned()])].filter(t => by[t]);
-  const drawn = () => { const m = new Set(mine()), o = {}; for (const l of HOST.lines()) { const t = BOOK.into(l.ticker); if (by[t] && !m.has(t)) o[t] = (o[t] || 0) + 1; } return Object.entries(o).sort((a, b) => a[0] < b[0] ? -1 : 1); };
-  const quote = t => { const q = Q[t]; return q ? [num(q[0], t), col(pct(q[0] / q[1] - 1), q[0] / q[1] - 1)] : ['', '']; };
-  const wl = (t, a, z, note, c) => h('button', { type: 'button', class: 'wl' + (t === tk ? ' on' : ''), onclick: () => { if ($('find').open) $('find').close(); open(t); } }, h('span', 0, h('b', 0, t), h('small', { class: c && 'sg ' + c }, c ? note : name(t) + (note ? ' · ' + note : ''))), h('span', { class: 'r' }, a), h('span', { class: 'r' }, z));
-  const row = t => { const w = word(t); return wl(t, ...quote(t), w ? w[0] : S.pos[t] ? '보유' : buys(t).some(l => l.on) ? '계획' : '작성 중', w ? w[1] : ''); };
-  const leads = n => lead.L.filter(([t]) => by[t]).slice(0, n).map(([t, r, g, c, d]) => wl(t, h('span', 0, num(c, t), h('small', { class: tone(d / 100) }, pct(d / 100))), h('span', { class: 'up' }, '+' + r + '%')));
-  const part = (k, t, sub, body) => h('details', { class: 'pt', open: !!UI.sec[k], ontoggle: e => { if (!!UI.sec[k] !== e.currentTarget.open) { UI.sec = { ...UI.sec, [k]: e.currentTarget.open }; keepUI(); } } }, h('summary', 0, h('span', 0, t), h('span', { class: 'mu' }, sub)), body());
-  function groups() { const sec = {}; for (const s of stocks) ((sec[s.s] = sec[s.s] || {})[s.g] = sec[s.s][s.g] || []).push(s.t); const ko = (a, b) => (a === KIND) - (b === KIND) || a.localeCompare(b, 'ko'); return Object.keys(sec).sort(ko).map(s => h('details', 0, h('summary', 0, s), Object.keys(sec[s]).sort(ko).map(g => h('details', 0, h('summary', 0, g), sec[s][g].map(t => wl(t, ...quote(t))))))); }
+  const drawn = () => [...new Set(HOST.lines().map(l => BOOK.into(l.ticker)))].filter(t => by[t]).sort();
+  const cut = (x, d) => (x < 0 ? '−' : '') + CHART.num(Math.abs(x), d), leads = new Map();                                // 주도주: 티커 → 6개월 상승률
+  // 목록의 한 줄: 로고, 티커, 가격, 변동, 변동률. 이름은 검색에서만 보이고, 관심종목에서는 마우스를 올리면 나온다
+  function line(t, o = {}) {
+    const q = Q[t], g = q ? q[0] / q[1] - 1 : 0, c = Math.abs(g) < 5e-5 ? '' : g < 0 ? 'dn' : 'up', w = o.sign && word(t), up = leads.get(t);
+    return h('button', { type: 'button', class: `wl${t === tk ? ' on' : ''}${up == null ? '' : ' ld'}`, 'data-t': t, title: [name(t), by[t].g, up != null && `주도주 (6개월 +${up}%)`, w && w[0]].filter(Boolean).join(' · '), onclick: () => { if ($('find').open) $('find').close(); open(t); } },
+      LIST.mark(t), h('span', { class: 'tt' }, h('b', 0, lab(t)), o.name && h('span', { class: 'mu' }, name(t)), w && h('em', { class: w[1] }, w[2])),
+      h('span', { class: 'r' }, q && num(q[0], t)), h('span', { class: 'r ch1 ' + c }, q && cut(q[0] - q[1], dec(t))), h('span', { class: 'r ' + c }, q && cut(100 * g, 2) + '%'));
+  }
+  function groups() { const sec = {}; for (const s of stocks) ((sec[s.s] = sec[s.s] || {})[s.g] = sec[s.s][s.g] || []).push(s.t); const ko = (a, b) => (a === KIND) - (b === KIND) || a.localeCompare(b, 'ko'); return Object.keys(sec).sort(ko).map(s => h('details', 0, h('summary', 0, s), Object.keys(sec[s]).sort(ko).map(g => h('details', 0, h('summary', 0, g), sec[s][g].map(t => line(t, { name: true })))))); }
+  // 섹션마다 들어갈 종목: 해외선물, 보유와 계획, 업종별(주도주를 강한 차례로, 그 뒤에 선을 그은 종목), 지수와 환율. 한 종목은 한 번만 나온다
+  function sections() {
+    const put = new Map(), seen = new Set(), add = (s, t) => { if (!by[t] || seen.has(t)) return; seen.add(t); if (!put.has(s)) put.set(s, []); put.get(s).push(t); };
+    for (const t of LIST.FUT) add(LIST.TOP, t);
+    for (const t of mine()) add(LIST.MINE, t);
+    for (const s of stocks) if (s.s === KIND) add(LIST.ETC, s.t);
+    for (const t of [...leads.keys(), ...drawn()]) if (by[t]) add(LIST.sector(by[t]), t);
+    return LIST.arrange(LIST.ALL, UI.ord).filter(s => put.has(s)).map(s => [s, put.get(s)]);
+  }
   function watch() {
-    if (sheet !== 'watch' || !tk) return;
-    const my = mine(), dr = drawn();
-    $('watch').replaceChildren(btn([ic('list'), ' 종목 검색'], () => find(), '', { style: 'display:flex;gap:8px;align-items:center;width:100%' }),
-      my.length ? part('mine', '보유와 계획', my.length, () => my.map(row)) : '',
-      part('lead', `주도주 ${lead.d ? md(lead.d) : ''}`, '6개월', () => leads(25)),
-      dr.length ? part('drawn', '선 그은 종목', dr.length, () => dr.map(([t, n]) => wl(t, ...quote(t), `선 ${n}개`))) : '',
-      part('macro', '지수·금리·원자재', '', () => stocks.filter(s => s.s === KIND).map(s => wl(s.t, ...quote(s.t)))));
+    if (sheet !== 'watch' || !tk || LIST.busy) return;
+    const w = $('watch'), my = new Set(mine()), was = w.contains(document.activeElement) && document.activeElement.dataset.t;
+    w.replaceChildren(PH.matches ? btn([ic('find'), '종목 검색'], () => find(), 'sq') : '', ...sections().map(([s, T]) => {
+      const box = h('div', { class: 'sl', hidden: !!UI.shut[s] }, T.map(t => line(t, { sign: my.has(t) })));
+      return h('section', { class: 'sc', 'data-sec': s }, h('button', { type: 'button', class: 'sh', 'aria-expanded': String(!UI.shut[s]), 'aria-keyshortcuts': 'Alt+ArrowUp Alt+ArrowDown', title: '누르면 접히고, 누른 채 끌면 옮겨져요', onclick: e => { const on = box.hidden; box.hidden = !on; e.currentTarget.setAttribute('aria-expanded', String(on)); UI.shut = { ...UI.shut }; if (on) delete UI.shut[s]; else UI.shut[s] = true; keepUI(); } }, h('i', { class: 'ct' }), s), box);
+    }));
+    if (was) { const e = [...w.querySelectorAll('.wl')].find(x => x.dataset.t === was); if (e) e.focus({ preventScroll: true }); }
   }
   function find(first) { if (!tk) return; $('q').value = typeof first === 'string' ? first : ''; $('find').showModal(); $('q').focus(); results(); }
   function results() {
-    const q = $('q').value.trim().toLowerCase(), w = $('res'), title = (a, b) => h('div', { class: 'sec' }, h('h3', 0, a), h('h3', 0, b));
-    if (!q) { w.replaceChildren(...mine().map(row), title(`주도주 ${lead.d ? md(lead.d) : ''}`, '6개월'), ...leads(25), title('업종', ''), ...groups()); return; }
-    const k = s => (s.t.toLowerCase() === q ? 8 : 0) + (s.t.toLowerCase().startsWith(q) ? 4 : 0) + (s.n.toLowerCase().startsWith(q) ? 2 : 0), m = stocks.filter(s => [s.n, s.t, s.e, s.g, s.s].some(x => x && x.toLowerCase().includes(q))).sort((a, b) => k(b) - k(a)).slice(0, 60);
-    w.replaceChildren(...(m.length ? m.map(s => wl(s.t, ...quote(s.t), s.g)) : [h('p', { class: 'em' }, '찾는 종목이 없어요. S&P 500과 나스닥 100 종목, 업종 ETF, 지수·금리·원자재와 전에 보던 종목이 들어 있어요.')]));
+    const q = $('q').value.trim().toLowerCase(), w = $('res'), full = t => line(t, { name: true, sign: true });
+    if (!q) { w.replaceChildren(...mine().map(full), h('h3', { class: 'sec' }, `주도주 ${lead.d ? md(lead.d) : ''}`), ...[...leads.keys()].filter(t => by[t]).map(t => line(t, { name: true })), h('h3', { class: 'sec' }, '업종'), ...groups()); return; }
+    const k = s => { const a = [s.t, lab(s.t)].map(x => x.toLowerCase()); return (a.includes(q) ? 8 : 0) + (a.some(x => x.startsWith(q)) ? 4 : 0) + (s.n.toLowerCase().startsWith(q) ? 2 : 0); }, m = stocks.filter(s => [s.n, s.t, s.e, s.g, s.s, LIST.NAME[s.t], LIST.ALSO[s.t]].some(x => x && x.toLowerCase().includes(q))).sort((a, b) => k(b) - k(a)).slice(0, 60);
+    w.replaceChildren(...(m.length ? m.map(s => line(s.t, { name: true })) : [h('p', { class: 'em' }, '찾는 종목이 없어요. S&P 500과 나스닥 100 종목, 업종 ETF, 지수·금리·원자재와 전에 보던 종목이 들어 있어요.')]));
   }
 
   // ── 창과 메뉴
-  function side(k, a) { CHART.clear(); sheet = k; auto = !!a; panes(); if (tk) lay(); }
+  const home = () => UI.wl && !MID.matches ? 'watch' : '';
+  function side(k, a) {
+    CHART.clear();
+    if (k === 'watch' || (!k && sheet === 'watch')) { UI.wl = k === 'watch'; keepUI(); }
+    sheet = !k && sheet === 'order' ? home() : k; auto = !!a; panes(); if (tk) lay();
+  }
+  const LOW = { watch: 220, order: 272 }, wide = () => Math.max(LOW[sheet] || 220, Math.min(UI.sw[sheet] || 300, 640, innerWidth - (MID.matches ? 56 : 390)));      // 창 폭. 차트가 너무 좁아지지 않는 데까지만
+  function fitSide() { if (LOW[sheet]) { $('side').style.setProperty('--sw', wide() + 'px'); $('grip').setAttribute('aria-valuenow', Math.round(wide())); } }
+  function sizeSide(w, done) { if (!LOW[sheet]) return; UI.sw = { ...UI.sw, [sheet]: Math.round(Math.max(LOW[sheet], Math.min(w, 640))) }; fitSide(); if (done) { UI.sw[sheet] = Math.round(wide()); keepUI(); } }
   function panes() {
     if (!PH.matches && sheet === 'dock') sheet = '';
     const s = sheet;
-    $('side').hidden = s !== 'order' && s !== 'watch'; $('order').hidden = s !== 'order'; $('watch').hidden = s !== 'watch'; $('st').textContent = s === 'watch' ? '관심종목' : `주문  ${tk || ''}`;
+    $('side').hidden = s !== 'order' && s !== 'watch'; $('order').hidden = s !== 'order'; $('watch').hidden = s !== 'watch'; $('sf').hidden = s !== 'watch'; fitSide(); $('st').textContent = s === 'watch' ? '관심종목' : `주문  ${tk ? lab(tk) : ''}`;
     for (const b of document.querySelectorAll('[data-s]')) b.setAttribute('aria-pressed', String(b.dataset.s === s));
     if (tk) { ticket(); dock(); watch(); }
   }
@@ -500,11 +521,12 @@ if (BOOK.HOST) {
       ver = m.v; credit = m.credit || '';
       [stocks, days, Q, lead] = await Promise.all(['stocks', 'days', 'quotes', 'lead'].map(data));
     } catch { $('wait').replaceChildren(h('p', 0, '시세를 불러오지 못했어요.'), btn('다시 불러오기', () => location.reload())); return; }
-    by = Object.fromEntries(stocks.map(s => [s.t, s]));
+    by = Object.fromEntries(stocks.map(s => [s.t, s])); for (const [t, up] of lead.L) leads.set(t, up);
     const u = BOOK.get('cr_bench_ui_v1');
     if (u) for (const k in UI) if (u[k] != null && typeof u[k] === typeof (UI[k] === null ? '' : UI[k])) UI[k] = u[k];
     if (!SPAN.some(x => x[0] === UI.range)) UI.range = 252;
-    paintKr(); build();
+    if (!Array.isArray(UI.ord)) UI.ord = [];
+    sheet = home(); paintKr(); build();
     CHART.init($('chart'), $('over'), {
       pick, edit, hover: o => tk && legend(o), tag: () => side(sheet === 'order' ? '' : 'order', true), make: L => { L.id = KEEP[L.k] ? id() : 'ln_' + id(); if (KEEP[L.k]) L.since = today(); L0().push(L); sel = L.id; after(); if (late) refresh(); },
       cross: (c, t) => { const p = $('plus'); if (!c) { if (t || !p.matches(':hover')) p.hidden = true; return; } p.hidden = false; p.dataset.p = c.p; p.style.transform = `translate(${CHART.box[0] - 27}px,${c.y - 12}px)`; },
@@ -514,7 +536,7 @@ if (BOOK.HOST) {
         if (g && UI.last[g[0]] !== k) { UI.last = { ...UI.last, [g[0]]: k }; keepUI(); }
         rail();
         if (!k) { if ($('hint').textContent.includes('취소')) hint(); if (late) setTimeout(refresh); return; }
-        const [s, z] = k === 'line' ? ['수평선을 그을 가격', '을'] : k === 'rr' ? ['진입가', '를'] : k === 'fibx' ? [['상승이 시작된 저점', '을'], ['그다음 고점', '을'], ['눌림 저점', '을']][n] : [['첫 점', '을'], ['둘째 점', '을'], ['채널의 반대쪽', '을']][n];
+        const [s, z] = k === 'line' ? ['수평선을 그을 가격', '을'] : k === 'rr' ? ['진입가', '를'] : k === 'fibx' ? [['상승이 시작된 저점', '을'], ['그다음 고점', '을'], ['눌림 저점', '을']][n] : [['첫 점', '을'], ['둘째 점', '을'], [k === 'chan2' ? '가운데 선이 지날 곳' : '채널의 반대쪽', '을']][n];
         hint(PH.matches || mq('(pointer:coarse)').matches ? `화면을 끌어 십자를 ${s}에 맞추고 톡 누르세요.` : `${s}${z} 클릭하세요.`, ['취소', () => CHART.tool(null)]);
       },
     });
@@ -534,6 +556,15 @@ if (BOOK.HOST) {
   on('who', () => find()); on('day1', () => { UI.week = false; keepUI(); draw(false); head(); keys(); }); on('wk1', () => { UI.week = true; keepUI(); draw(false); head(); keys(); }); on('back', () => HOST.goBack());
   on('ind', e => under(e.currentTarget, menuInd())); on('per', e => under(e.currentTarget, menuPer())); on('undo', undo); on('redo', redo); on('more', e => under(e.currentTarget, menuMore()));
   on('bo', () => side(sheet === 'order' ? '' : 'order')); on('bw', () => side(sheet === 'watch' ? '' : 'watch')); on('bd', () => { UI.dock = !UI.dock; keepUI(); dock(); }); on('sx', () => side('')); on('plus', e => { const r = e.currentTarget.getBoundingClientRect(); pop(spot(+$('plus').dataset.p), r.left - 220, r.top - 20); });
+  on('sf', () => find()); $('sf').replaceChildren(ic('find'));
+  LIST.sortable($('watch'), (now, id) => { if (now) { UI.ord = LIST.moved(UI.ord, now, id); keepUI(); } watch(); });
+  LIST.resizer($('grip'), wide, sizeSide, () => sizeSide(sheet === 'watch' ? 300 : 296, true)); addEventListener('resize', fitSide);
+  $('watch').addEventListener('keydown', e => {                     // 위아래 화살표로 다음 종목을 넘겨 본다
+    const v = { ArrowUp: -1, ArrowDown: 1 }[e.key], w = e.target.closest('.wl');
+    if (!v || !w || e.altKey) return;
+    e.preventDefault(); const a = [...$('watch').querySelectorAll('.wl')].filter(x => x.offsetParent), n = a[a.indexOf(w) + v];
+    if (n) { n.focus(); n.scrollIntoView({ block: 'nearest' }); open(n.dataset.t); }
+  });
   $('q').addEventListener('input', results); $('q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const b = $('res').querySelector('.wl'); if (b) b.click(); } });
   for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-x]')) d.close(); });
   addEventListener('pointerdown', e => { if (!$('pop').hidden && !$('pop').contains(e.target)) shut(); }, true);
@@ -551,7 +582,7 @@ if (BOOK.HOST) {
     if (/^[a-zA-Z]$/.test(k)) { e.preventDefault(); find(k); }
   });
   let was = PH.matches, seen = Date.now();
-  new ResizeObserver(() => { if (tk && was !== PH.matches) { was = PH.matches; sheet = ''; draw(false); render(); } }).observe($('stage'));
+  new ResizeObserver(() => { if (tk && was !== PH.matches) { was = PH.matches; sheet = home(); draw(false); render(); } }).observe($('stage'));
   // 오래 켜 둔 화면으로 돌아오면 새 시세가 올라왔는지 본다
   document.addEventListener('visibilitychange', async () => {
     if (document.hidden || Date.now() - seen < 18e5 || !ver) return;

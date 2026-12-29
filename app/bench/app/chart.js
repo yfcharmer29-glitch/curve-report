@@ -4,8 +4,9 @@ const CHART = (() => {
   const LC = window.LightweightCharts, css = k => getComputedStyle(document.documentElement).getPropertyValue(k).trim();
   const ORDER = { buy: 1, stop: 1, take: 1 };                       // 주문선. 나머지(ref, chan, fib, fibx, rr, rect)는 작도
   const FIB = [0, .236, .382, .5, .618, .786, 1], FIBX = [0, .382, .618, 1, 1.272, 1.618, 2, 2.618], MAS = [5, 10, 20, 50, 100, 200, 400];
-  const KIND = { trend: 'ref', ext: 'ref', chan: 'chan', fib: 'fib', fibx: 'fibx', rect: 'rect' }, THREE = { chan: 1, fibx: 1 };   // 점을 세 번 찍는 도구
-  // 예전 작업대에서 온 모양: seg 두 점 사이만, two 채널 두 겹, xr 박스를 오른쪽 끝까지, lin 되돌림을 차이로 잼, tri 삼각형, gid 한 쌍으로 묶은 선, col 따로 정한 색
+  const KIND = { trend: 'ref', ext: 'ref', chan: 'chan', chan2: 'chan', fib: 'fib', fibx: 'fibx', rect: 'rect' }, THREE = { chan: 1, chan2: 1, fibx: 1 };   // 점을 세 번 찍는 도구
+  // two 2단 평행 채널: 셋째 점은 가운데 선이고, 같은 폭으로 한 칸이 더 이어진다
+  // 예전 작업대에서 온 모양: seg 두 점 사이만, xr 박스를 오른쪽 끝까지, lin 되돌림을 차이로 잼, tri 삼각형, gid 한 쌍으로 묶은 선, col 따로 정한 색
   let chart, cs, vs, rs = null, ma = {}, host, over, on = {}, W = 0, H = 0, req = () => {}, C = {}, extra = null;
   let b = null, days = [], cols = [], upto = 0, range = 252;
   const st = { week: false, log: true, ma: {}, vol: true, rs: false, magnet: true, hide: false, lock: false, dec: 2, lines: [], sel: null, tags: [], fills: [], piv: [], narrow: false };
@@ -288,12 +289,12 @@ const CHART = (() => {
     if (pen.k === 'rule') { if (!ruler) ruler = { a: p, z: p }; else { ruler.z = p; ruler.done = true; pen = null; host.classList.remove('pen'); on.tool(null); } req(); return; }
     if (pen.k === 'line') { done({ k: 'ref', a: p, b: null }); return; }
     if (pen.k === 'rr') { done(plan(p)); return; }
-    if (!pen.n) { pen.L = { id: '_', k: KIND[pen.k], ...(pen.k === 'ext' ? { ext: true } : {}), a: p, b: [p[0] < upto ? p[0] + 1 : p[0] - 1, p[1]] }; pen.n = 1; on.tool(pen.k, 1); req(); return; }
+    if (!pen.n) { pen.L = { id: '_', k: KIND[pen.k], ...(pen.k === 'ext' ? { ext: true } : pen.k === 'chan2' ? { two: true } : {}), a: p, b: [p[0] < upto ? p[0] + 1 : p[0] - 1, p[1]] }; pen.n = 1; on.tool(pen.k, 1); req(); return; }
     if (pen.n === 1) {
       if (p[0] === pen.L.a[0]) return;
       pen.L.b = p;
       if (!THREE[pen.k]) { done(pen.L); return; }
-      if (touched) { pen.L.c = pen.k === 'chan' ? opposite(pen.L) : back(pen.L); done(pen.L); return; }   // 손가락으로는 셋째 점을 알아서 찍고, 끌어서 고친다
+      if (touched) { pen.L.c = pen.L.k === 'chan' ? opposite(pen.L) : back(pen.L); done(pen.L); return; }   // 손가락으로는 셋째 점을 알아서 찍고, 끌어서 고친다
       pen.n = 2; on.tool(pen.k, 2); return;
     }
     pen.L.c = p; done(pen.L);
@@ -302,6 +303,7 @@ const CHART = (() => {
   function opposite(L) {                                            // 채널 반대쪽: 두 점을 이은 선에서 가장 먼 고점이나 저점
     let c = null, g = 0;
     for (let i = Math.min(L.a[0], L.b[0]); i <= upto; i++) { const d = ENG.bar(b, i); if (!d) continue; const v = val(L, i); for (const p of [d.h, d.l]) { const u = Math.abs(Math.log(p / v)); if (u > g) { g = u; c = [i, p]; } } }
+    if (c && L.two) { const v = val(L, c[0]); c[1] = r2(v * Math.sqrt(c[1] / v)); }      // 2단이면 가장 먼 점이 바깥 선에 오게, 가운데 선은 그 절반에
     return c || [L.b[0], r2(L.b[1] * 1.05)];
   }
 

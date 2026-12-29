@@ -68,7 +68,7 @@ const BOOK = (() => {
   function write(L, t, cal, dec) {
     const was = L.raw && read(L.raw, cal);
     if (was && shape(was) === shape(L) && rest(was) === rest(L)) return L.raw;
-    const type = L.raw ? (L.raw.type === 'ray' && L.seg ? 'trend' : L.raw.type) : L.k === 'ref' ? (!L.b ? 'hline' : L.ext ? 'ray' : 'trend') : TYPE[L.k], tk = out(t), rd = x => +x.toFixed(dec);
+    const type = L.raw ? (L.raw.type === 'ray' && L.seg ? 'trend' : L.raw.type) : L.k === 'ref' ? (!L.b ? 'hline' : L.ext ? 'ray' : 'trend') : L.two ? 'channel2' : TYPE[L.k], tk = out(t), rd = x => +x.toFixed(dec);
     const o = L.raw ? { ...L.raw } : { id: L.id, ticker: tk, type, created_at: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), ...HOST.defaults(tk, type), exit: false, confirm_days: 2, color: type === 'fibext' ? GRAY : BLUE, thesis_id: '', description: '', note: '' };
     if (!was || shape(was) !== shape(L)) {
       o.type = type;

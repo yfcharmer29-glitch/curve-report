@@ -817,6 +817,10 @@
 
 **시세 (`app/bench/data/`)** — `scripts/bench_update.py`만 만들어요. 배포할 때마다(`.github/workflows/deploy-pages.yml`) 마지막 종가까지 이어 붙여요. 파일 모양은 그 스크립트 맨 위에 적혀 있어요. 종목을 더하려면 `stocks.json`에 한 줄, 시세 파일(`pNN.json`)에 봉을 넣어요.
 
+**관심종목 (`app/bench/app/list.js`)** — 섹션과 그 안에 들어갈 업종(`stocks.json`의 `g`)을 이 파일에서 정해요. 해외선물 다음에 보유·계획, 그 뒤로 업종별(그날의 주도주와 선을 그은 종목)이 놓여요. 섹션 차례, 접은 섹션, 창 폭은 브라우저(`cr_bench_ui_v1`)에만 남아요. 지수 선물은 저장은 `NQ=F` 그대로 하고 화면에는 `NQ1!`로 보여요.
+
+**로고 (`app/bench/logo/`)** — npm의 `us-stock-logos`(MIT)를 `scripts/bench_logos.py`로 한 장에 모은 거예요. 종목이 새로 들어왔을 때만 다시 만들어요. 로고와 상표의 권리는 각 회사에 있어요.
+
 **선 (`lines.json`)** — 형식은 위 1장과 같아요. 새 작업대가 더 쓰는 칸만 적어요.
 
 | 칸 | 뜻 |
