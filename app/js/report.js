@@ -2012,16 +2012,23 @@
   ]);
   const V3_TK_RE = /HYG\/IEF|[A-Z][A-Z0-9.=^-]{0,9}/g;
 
+  const V3_TK_WORDS = new Set(['IT', 'ON', 'MS', 'PM', 'ALL', 'KEY', 'ES', 'DD', 'A']); // 종목 코드이기도 하지만 글에서는 거의 다른 뜻인 낱말
   function resolveV3ChartSym(tok) {
     if (!tok) return null;
     const sym = E.resolveSymbol(tok);
-    return (sym && S.UNIVERSE && S.UNIVERSE[sym]) ? sym : null;
+    if (sym && S.UNIVERSE && S.UNIVERSE[sym]) return sym;
+    return window.CR_FRESH?.has(tok) && !V3_TK_WORDS.has(tok) ? tok : null; // 새 작업대에 있는 종목
   }
 
   function enhanceV3FrameLinks(doc) {
     if (!doc || !doc.body || !doc.documentElement) return;
-    if (doc.documentElement.dataset.crTkLinked === '1') return;
+    if (doc.documentElement.dataset.crTkLinked) return;
     doc.documentElement.dataset.crTkLinked = '1';
+    Promise.resolve(window.CR_FRESH?.ready).then(() => linkV3Frame(doc)); // 종목 목록을 받은 뒤에 이어요
+  }
+
+  function linkV3Frame(doc) {
+    if (!doc.body || !doc.defaultView) return; // 그사이 다른 날짜로 넘어갔을 때
 
     if (!doc.getElementById('cr-v3-tk-style') && doc.head) {
       const st = doc.createElement('style');
@@ -2067,7 +2074,7 @@
     let cur;
     while ((cur = walker.nextNode())) {
       const p = cur.parentElement;
-      if (!p || !cur.nodeValue || !/[A-Z]/.test(cur.nodeValue)) continue;
+      if (!p || !cur.nodeValue || !/[A-Z]/.test(cur.nodeValue) || p.closest('svg')) continue; // 그림 속 글자는 그대로 둬요. 바꾸면 안 보여요
       let skip = false;
       for (let anc = p; anc && anc !== doc.body; anc = anc.parentElement) {
         if (V3_TK_SKIP_TAGS.has(anc.tagName) || anc.hasAttribute('data-cr-chart') || anc.hasAttribute('data-v2-chart') || anc.hasAttribute('data-chart') || anc.classList?.contains('tk-link')) {

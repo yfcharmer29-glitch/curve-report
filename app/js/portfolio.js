@@ -29,6 +29,13 @@
     return (endBar.close / startBar.close - 1) * 100;
   }
 
+  // 고를 수 있는 종목: 예전부터 있던 것과 새 작업대에 있는 것
+  function choices() {
+    const o = Object.entries(S.UNIVERSE).filter(([, u]) => u.group !== '해외선물' && u.group !== '기준 지표').map(([t, u]) => [t, u.name]);
+    const have = new Set(o.map(q => q[0]));
+    return [...o, ...(window.CR_FRESH?.stocks() || []).filter(q => !have.has(q.t)).map(q => [q.t, q.n])].sort((a, b) => (a[0] < b[0] ? -1 : 1));
+  }
+
   function fmtAlpha(v) {
     if (v === null || v === undefined || isNaN(v)) return '<span class="muted">-</span>';
     const cls = v >= 0 ? 'up' : 'down';
@@ -37,6 +44,9 @@
 
   function render(root, state, api) {
     const holdings = Array.isArray(state.portfolio?.holdings) ? state.portfolio.holdings : [];
+    // 현재가와 시장 수익률은 차트 작업대가 매일 아침 받는 시세로 맞춰요. 받는 동안에는 있던 값으로 먼저 그려요
+    const F = window.CR_FRESH, want = ['ES=F', 'NQ=F', ...holdings.map(h => E.resolveSymbol(h.ticker))];
+    if (F && !F.have(want)) F.need(want).then(ok => { if (ok && root.isConnected && !root.contains(document.activeElement)) render(root, state, api); });
     const trades = Array.isArray(state.portfolio?.trades) ? state.portfolio.trades : [];
     const autoRules = Array.isArray(state.portfolio?.auto_rules) ? state.portfolio.auto_rules : [];
     const saveAll = (nextHoldings, nextTrades, nextRules = autoRules) => {
@@ -92,14 +102,14 @@
       ? closedWithAlpha.reduce((a, t) => a + Number(t.vs_spx || 0), 0) / closedWithAlpha.length
       : null;
 
-    const todayIso = S.END || new Date().toISOString().slice(0, 10);
+    const todayIso = F?.asof || S.END || new Date().toISOString().slice(0, 10);
 
     root.innerHTML = `
       <div class="report-meta">${(() => {
         const sc = window.CR_SYNC && window.CR_SYNC.isEnabled() ? window.CR_SYNC.config() : null;
         return sc
-          ? `내 포트폴리오 · 비공개 저장소(${esc(sc.owner)}/${esc(sc.repo)})에 저장돼 폰·아이패드·PC와 아침 리포트가 같은 내용을 써요`
-          : '내 포트폴리오 · 지금은 이 기기(브라우저)에만 저장돼요 · 위의 [동기화]를 켜면 다른 기기와 아침 리포트에도 반영돼요';
+          ? `내 포트폴리오 · 비공개 저장소(${esc(sc.owner)}/${esc(sc.repo)})에 저장돼 폰·아이패드·PC가 같은 내용을 써요`
+          : '내 포트폴리오 · 지금은 이 기기(브라우저)에만 저장돼요 · 위의 [동기화]를 켜면 다른 기기에도 반영돼요';
       })()}</div>
       <div class="pf-sum">
         <div class="mcard"><small>${hasKrw ? '총 평가 금액' : '평가 금액'}</small><b class="tnum">${hasKrw ? fmtKrw(costKrw + plKrw) : '$' + valUsd.toLocaleString('en-US', { maximumFractionDigits: 0 })}</b><small class="muted tnum" style="display:block;margin-top:2px">보유 ${rows.length}종목 · 보호선 ${rows.filter(x => x.r.protectOn).length}종목</small></div>
@@ -109,7 +119,7 @@
       </div>
 
       <section class="card">
-        <h2>보유 종목</h2>
+        <h2>보유 종목 <small class="muted tnum" style="font-weight:400;margin-left:6px">${+todayIso.slice(5, 7)}월 ${+todayIso.slice(8, 10)}일 종가</small></h2>
         <div class="table-scroll"><table class="simple pf">
           <thead><tr><th>종목</th><th>투자금 / 수량</th><th>평단가</th><th>현재가</th><th>손절선</th><th>수익률 · 시장대비</th><th>보호선 (+10%)</th><th>경고</th><th>내 선</th><th></th></tr></thead>
           <tbody>${rows.map(({ i, h, r, bDate, vsSpx }) => {
@@ -145,7 +155,7 @@
       <section class="card">
         <h2 id="pfFormTitle">종목 추가</h2>
         <form id="pfForm" class="pf-form">
-          <label>종목<select name="ticker">${Object.entries(S.UNIVERSE).filter(([, u]) => u.group !== '해외선물' && u.group !== '기준 지표').map(([t, u]) => `<option value="${t}">${t} · ${u.name}</option>`).join('')}</select></label>
+          <label>종목<select name="ticker">${choices().map(([t, n]) => `<option value="${t}">${t} · ${esc(n)}</option>`).join('')}</select></label>
           <label>투자 원금(원)<input name="amt_krw" type="number" step="any" min="0" required placeholder="예: 900000"></label>
           <label>평단가($)<input name="avg_price" type="number" step="any" min="0" required placeholder="예: 171.83"></label>
           <label>손절선($, 선택)<input name="stop_loss" type="number" step="any" min="0" placeholder="예: 164"></label>

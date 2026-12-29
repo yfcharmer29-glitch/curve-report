@@ -209,6 +209,9 @@
     return out;
   }
 
+  // 새로 받은 봉으로 바꾸고, 앞서 계산해 둔 값을 지운다(fresh.js)
+  function putBars(t, bars) { S.BARS[t] = bars; delete statsCache[t]; delete weeklyCache[t]; }
+
   function maSeriesFromBars(bars, n) {
     const c = bars.map(b => b.close);
     const out = [];
@@ -573,7 +576,7 @@
     defaultShapeForType, defaultViewForLine, normShape, normView,
     lineTagShort, lineChartLabel, meaningColor, meaningPriority, formatSince,
     roleLabel, roleShort, shapeDescription, triangleBoundsAt,
-    fmtNum, fmtPrice, fmtPct, pct, stockStats, weeklyBars, maSeries, maSeriesFromBars, swingMarkers,
+    fmtNum, fmtPrice, fmtPct, pct, stockStats, putBars, weeklyBars, maSeries, maSeriesFromBars, swingMarkers,
     idxForDate, dateForIdx, lineLevelAt, todayLevel, livePosition, detectPairGeometry,
     getSignalMap, getSignalForLine,
     runFunnel, macro, checkHolding,
