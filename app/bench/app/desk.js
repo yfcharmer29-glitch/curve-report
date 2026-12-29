@@ -460,7 +460,7 @@ if (BOOK.HOST) {
     if (!T) return;
     if (d.open && w.contains(document.activeElement) && document.activeElement.id === 'tc' && !open) return;                        // 코드를 치는 중이다
     const near = h('dl', { class: 'sumr' });
-    if (x.seen) rows(near, [['PC 프로그램', x.alive ? '켜져 있어요' : `꺼져 있어요 (마지막 ${DEAL.md(x.at)} ${DEAL.hm(x.at)})`, x.alive ? 'up' : 'dn'], ['모드', x.live ? '실전' : '모의'], x.ses && ['정규장', `${DEAL.hm(x.ses.open)}~${DEAL.hm(x.ses.close)}, 매수는 ${DEAL.hm(x.ses.last)}까지`], x.stock != null && x.paired && ['주식 비중', size(x.stock)], x.pause && ['자동 주문', '모두 멈춤', 'dn']]);
+    if (x.seen) rows(near, [['PC 프로그램', x.alive ? '켜져 있어요' : `꺼져 있어요 (마지막 ${DEAL.md(x.at)} ${DEAL.hm(x.at)})`, x.alive ? 'up' : 'dn'], ['모드', x.live ? '실전' : '모의'], x.ses && ['정규장', `${DEAL.hm(x.ses.open)}~${DEAL.hm(x.ses.close)}, 매수는 ${DEAL.hm(x.ses.last)}까지`], x.stock != null && x.paired && [x.live ? '주식 비중' : '모의 주식 비중', size(x.stock)], x.pause && ['자동 주문', '모두 멈춤', 'dn']]);
     const pairing = () => {
       const c = h('input', { type: 'text', id: 'tc', maxlength: '12', placeholder: '예: 7K4Q-M9TX', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', 'aria-label': '연결 코드' }), m = h('p', { class: 'wn', role: 'alert' }), b = h('button', { type: 'submit', class: 'big' }, '이 기기 연결하기');
       return h('form', { class: 'gp', onsubmit: async e => { e.preventDefault(); b.disabled = true; m.textContent = ''; try { await T.pair(c.value); c.blur(); box(); } catch (z) { m.textContent = z.message; } b.disabled = false; } }, c, b, m);
@@ -472,7 +472,7 @@ if (BOOK.HOST) {
           btn(x.pause ? '자동 주문 다시 켜기' : '자동 주문 모두 멈추기', async () => { if (await sure(x.pause ? '자동 주문을 다시 켤까요?' : '자동 주문을 모두 멈출까요?', x.pause ? '걸어 둔 매수와 손절을 다시 지켜봐요.' : '매수도 손절도 나가지 않아요. 토스 앱에서 직접 낸 주문은 그대로예요.', x.pause ? '다시 켜기' : '모두 멈추기')) { try { await T.halt(!x.pause); hint('PC에 알렸어요. 10초쯤 뒤에 바뀌어요.'); } catch (e) { hint(e.message); } d.close(); } }, 'big' + (x.pause ? '' : ' no')),
           P('모의와 실전은 PC의 토스 매매 창에서만 바꿀 수 있어요.'), btn('이 기기 연결 끊기', async () => { if (await sure('이 기기의 연결을 끊을까요?', '이 기기에서는 주문을 낼 수 없게 돼요. 걸어 둔 주문은 그대로예요.', '연결 끊기')) { await T.forget(); box(); } }, 'ln')]
         : x.waiting ? P('PC의 답을 기다리고 있어요. 20초쯤 걸려요. 그대로면 코드를 다시 확인해 주세요.')
-        : [P(x.seen ? 'PC의 토스 매매 창에서 1번을 눌러 코드를 받은 뒤 여기에 넣어 주세요.' : 'PC에서 토스 매매 프로그램을 켜면 여덟 글자 코드가 떠요. 그 코드를 여기에 넣으면 이 페이지에서 주문할 수 있어요.'), pairing(), P('토스 키는 PC에만 있고 이 페이지는 알지 못해요.')],
+        : [P(x.seen ? 'PC의 토스 매매 폴더에서 [연결 코드 받기]를 열면 코드가 떠요. 그 코드를 여기에 넣어 주세요.' : 'PC에서 토스 매매 프로그램을 켜면 여덟 글자 코드가 떠요. 그 코드를 여기에 넣으면 이 페이지에서 주문할 수 있어요.'), pairing(), P('토스 키는 PC에만 있고 이 페이지는 알지 못해요.')],
     ].flat(3).filter(Boolean));
     if (open && !d.open) { d.showModal(); T.pull(true); }
   }
