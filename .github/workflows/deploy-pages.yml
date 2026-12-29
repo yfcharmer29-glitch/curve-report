@@ -4,6 +4,11 @@ on:
   push:
     branches: ["main"]
   workflow_dispatch:
+  # 미국장이 끝난 뒤 차트 작업대의 시세를 새로 받아요. 한국 시간으로 화요일부터 토요일 아침 6시 37분과 8시 17분이에요.
+  # 깃허브 예약은 늦게 시작하거나 빠질 때가 있어서 두 번 걸어 뒀어요. 두 번째는 못 받은 종목과 늦게 확정된 거래량도 채워요.
+  schedule:
+    - cron: "37 21 * * 1-5"
+    - cron: "17 23 * * 1-5"
 
 permissions:
   contents: read
@@ -22,9 +27,11 @@ jobs:
         uses: actions/checkout@v4
 
       # 차트 작업대(app/bench)의 일봉을 마지막 종가까지 이어 붙여요. 저장소에는 다시 올리지 않고 배포본에만 담아요.
-      # 시세를 못 받아도 배포는 그대로 진행돼요(전에 올린 자료나 저장소 자료를 그대로 씀).
+      # 새 봉이 들어온 만큼 가장 오래된 봉은 지워요.
+      # 저장소에 올렸을 때는 시세를 못 받아도 배포가 그대로 진행돼요(지금 떠 있는 자료를 옮겨 담음).
+      # 예약으로 돌았을 때는 여기서 멈춰요. 바뀐 게 없으니 떠 있는 화면을 그대로 두는 거예요.
       - name: 차트 작업대 시세 갱신
-        continue-on-error: true
+        continue-on-error: ${{ github.event_name != 'schedule' }}
         timeout-minutes: 15
         run: python3 scripts/bench_update.py --live "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/bench/data"
 

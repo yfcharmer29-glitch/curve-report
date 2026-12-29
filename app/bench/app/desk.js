@@ -27,7 +27,7 @@ if (BOOK.HOST) {
   const GROUP = [['line', '선', [['trend', '추세선', 'Alt+T'], ['ext', '연장선'], ['line', '수평선', 'Alt+H'], ['chan', '평행 채널', 'Alt+C'], ['chan2', '2단 평행 채널']]], ['fib', '피보나치', [['fib', '피보나치 되돌림', 'Alt+F'], ['fibx', '추세 기반 피보나치']]], ['rr', '손익비', [['rr', '손익비']]], ['box', '박스와 측정', [['rect', '박스', 'Alt+B'], ['rule', '측정', 'Alt+M']]]];
   const TOOL = GROUP.flatMap(g => g[2]), SPAN = [[63, '3개월'], [126, '6개월'], [252, '1년'], [504, '2년'], [1008, '4년']], KIND = '지수·금리·원자재';
 
-  let days = [], stocks = [], by = {}, Q = {}, lead = { L: [] }, track = null, ver = '', credit = '', B = {}, raw = {}, files = {}, tk = null, sel = null, tp = null, base = '', hist = [], fore = [], sheet = '', auto = false, late = false, asked = 0;      // sheet: 열린 창. 넓은 화면은 order, watch, 폰은 dock까지. auto면 할 일이 끝나면 저절로 닫힌다
+  let days = [], stocks = [], by = {}, Q = {}, lead = { L: [] }, track = null, ver = '', credit = '', B = {}, raw = {}, files = {}, tk = null, sel = null, tp = null, base = '', hist = [], fore = [], sheet = '', auto = false, late = false, asked = 0, slow = false;      // sheet: 열린 창. 넓은 화면은 order, watch, 폰은 dock까지. auto면 할 일이 끝나면 저절로 닫힌다
   const S = { lines: {}, pos: {} };
   const UI = { range: 252, week: false, log: true, ma: { 20: true, 50: true, 200: true }, vol: true, rs: false, kr: false, magnet: true, dock: false, tab: 'pos', tk: null, last: {}, adv: false, gord: [], ord: [], shut: {}, all: {}, sw: { watch: 300, order: 296 }, wl: false, acct: 0, told: false };
   const keepUI = () => BOOK.put('cr_bench_ui_v1', UI);
@@ -52,6 +52,15 @@ if (BOOK.HOST) {
   const close = (t = tk) => B[t] ? lastClose(B[t], end(t)) : (Q[t] || [])[0], L0 = () => S.lines[tk] || (S.lines[tk] = []), cur = () => L0().find(l => l.id === sel), tmr = (L, t = tk) => L.mkt ? close(t) : val(L, end(t) + 1);
   const stopOf = (t = tk) => (S.lines[t] || []).find(l => l.k === 'stop'), takeOf = (t = tk) => (S.lines[t] || []).find(l => l.k === 'take'), buys = (t = tk) => (S.lines[t] || []).filter(l => l.k === 'buy'), draft = () => buys().find(l => !l.on), aim = () => { const c = cur(); return c && c.k === 'buy' ? c : draft() || buys()[0]; };
   const typ = (L, t = tk) => L.mkt ? '시장가 매수' : tmr(L, t) > close(t) ? '매수 스탑' : '매수 지정가', id = () => BOOK.uid();
+
+  // 뉴욕 장이 끝나고 여덟 시간이 지나도록 평일 이틀 치 종가가 비어 있으면 아침 갱신이 멈춘 것으로 본다(휴장일 하루는 봐준다)
+  function stuck() {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit' }).formatToParts(new Date(Date.now() - 8 * 36e5)).map(x => [x.type, x.value]));
+    let t = Date.parse(`${p.year}-${p.month}-${p.day}T00:00:00Z`) - (+p.hour < 16 ? 864e5 : 0), n = 0;
+    for (const last = Date.parse(days[days.length - 1].d + 'T00:00:00Z'); t > last; t -= 864e5) if (new Date(t).getUTCDay() % 6) n++;
+    return n > 1;
+  }
+  const upto = c => h('span', { class: slow ? c.replace('mu', 'dn') : c, title: slow ? '아침 시세 갱신이 늦어지고 있어요' : '이 날 종가까지 들어 있어요' }, `${md(today())} 종가${slow ? ' · 갱신 지연' : ''}`);
 
   // ── 저장한 것 읽어 오기
   function pos() {                                                 // 내 포트폴리오 탭의 보유 종목. 하드 스탑은 산 날의 하루 폭으로 잰다
@@ -242,7 +251,7 @@ if (BOOK.HOST) {
   function head() {
     const c = close(), p = lastClose(B[tk], end() - 1), g = p ? c / p - 1 : 0, n = Object.keys(S.pos).filter(t => by[t]).length;
     $('nm').textContent = name(tk); $('sub').textContent = lab(tk);
-    $('sum').replaceChildren(h('b', 0, num(c)), h('span', { class: tone(g) }, pct(g)), h('span', { class: 'mu w', title: '이 날 종가까지 들어 있어요' }, `${md(today())} 종가`));
+    $('sum').replaceChildren(h('b', 0, num(c)), h('span', { class: tone(g) }, pct(g)), upto('mu w'));
     $('bd').textContent = '포지션' + (n ? ` ${n}` : '');
     const b = HOST.back(); $('back').hidden = !b; $('back').replaceChildren('←', h('span', { class: 'w' }, b || '')); $('back').title = b || '';
     legend(null);
@@ -251,7 +260,7 @@ if (BOOK.HOST) {
   // 평소에는 리포트가 이 종목을 보는 까닭만 한 줄 두고, 봉 위에 십자선을 올렸을 때 그 봉의 값을 보여 준다
   function legend(o) {
     $('over').classList.toggle('dim', !!o && CHART.box[0] < 640);           // 좁은 화면에서는 봉의 값과 꼬리표가 겹치니 하나만 보인다
-    if (!o) { const y = LIST.why(track, tk, num, PH.matches); $('lg').replaceChildren(PH.matches ? h('p', { class: 'mu' }, `${md(today())} 종가`) : '', y && h('p', { class: 'mu wy' }, y)); return; }
+    if (!o) { const y = LIST.why(track, tk, num, PH.matches); $('lg').replaceChildren(PH.matches ? h('p', 0, upto('mu')) : '', y && h('p', { class: 'mu wy' }, y)); return; }
     const g = o.c / o.y - 1, t = tone(g), c = (k, v) => h('span', 0, k + ' ', h('span', { class: t }, num(v))), m = MAS.filter(n => UI.ma[n]).map(n => { const v = CHART.avg(n, o.i); return v && h('span', 0, h('i', { class: 'sw', style: `background:var(--m${n})` }), `${n} `, h('span', { class: 'mu' }, num(v))); }), f = CHART.opts.fills.filter(e => e.i >= o.i0 && e.i <= o.i);
     $('lg').replaceChildren(h('p', 0, h('b', 0, date(o.i)), c('시', o.o), c('고', o.h), c('저', o.l), c('종', o.c), h('span', { class: t }, pct(g))), h('p', 0, m, UI.vol && B[tk].vol && h('span', { class: 'mu' }, '거래량 ' + vol(o.v)), UI.rs && h('span', 0, 'RS ', h('span', { class: 'mu' }, CHART.strength(o.i).toFixed(1)))), ...f.map(e => h('p', 0, `${e.w === 'buy' ? '매수' : '매도'} 체결 @ ${num(e.p)}`)));
   }
@@ -540,7 +549,7 @@ if (BOOK.HOST) {
     if (!SPAN.some(x => x[0] === UI.range)) UI.range = 252;
     for (const k of ['ord', 'gord']) UI[k] = Array.isArray(UI[k]) ? UI[k].map(x => LIST.renew(String(x))) : [];
     UI.shut = LIST.tidy(UI.shut, track);
-    sheet = home(); paintKr(); build();
+    sheet = home(); slow = stuck(); paintKr(); build();
     CHART.init($('chart'), $('over'), {
       pick, edit, hover: o => tk && legend(o), tag: () => side(sheet === 'order' ? '' : 'order', true), make: L => { L.id = KEEP[L.k] ? id() : 'ln_' + id(); if (KEEP[L.k]) L.since = today(); L0().push(L); sel = L.id; after(); if (late) refresh(); },
       cross: (c, t) => { const p = $('plus'); if (!c) { if (t || !p.matches(':hover')) p.hidden = true; return; } p.hidden = false; p.dataset.p = c.p; p.style.transform = `translate(${CHART.box[0] - 27}px,${c.y - 12}px)`; },
@@ -558,7 +567,8 @@ if (BOOK.HOST) {
     pos();
     const first = [want, UI.tk, ...Object.keys(S.pos), ...BOOK.planned(), 'NVDA'].find(t => by[t]);
     await open(first);
-    if (want && !by[want]) hint(`${want}는 아직 시세가 들어 있지 않은 종목이에요.`);
+    if (slow) hint(`시세가 ${md(days[days.length - 1].d)} 종가에서 멈춰 있어요. 아침 갱신이 늦어지고 있어요.`);
+    else if (want && !by[want]) hint(`${want}는 아직 시세가 들어 있지 않은 종목이에요.`);
     else if (!HOST.lines().length && !BOOK.planned().length) hint(HOW);
     const t = mine().filter(x => !B[x]);                           // 보유와 계획의 신호는 봉을 받아 온 뒤에 센다
     if (t.length) need(t).then(() => { t.forEach(limits); others(); dock(); watch(); }).catch(() => {});

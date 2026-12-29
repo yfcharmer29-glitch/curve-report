@@ -5,8 +5,10 @@
   python scripts/bench_update.py --live <지금 떠 있는 자료 주소>   # 배포할 때: 어제 올린 자료에 이어 붙임
 
 - 어디서: 시세는 Yahoo 차트 자료, 2년물 금리는 미국 재무부 표, 신용 신호는 FRED 공개 표예요. 모두 열쇠가 필요 없어요.
+- 언제: 평일 미국장이 끝난 뒤 하루 두 번, 그리고 저장소에 올릴 때마다(.github/workflows/deploy-pages.yml)
 - 어떻게: 가진 자료 끝에 그 뒤 봉만 이어 붙여요. 겹치는 날로 값을 견주고, 주식 분할이 있었으면 옛 가격도 같이 맞춰요.
-- 못 받으면: 그 종목은 가진 값을 그대로 둬요. 절반 넘게 실패하면 아무것도 고치지 않아요(사이트는 전과 같이 떠요).
+- 지우기: 새 봉이 들어온 만큼 가장 오래된 봉을 지워서 봉 수(BARS)와 용량이 늘지 않아요.
+- 못 받으면: 그 종목은 가진 값을 그대로 둬요. 절반 넘게 실패하면 아무것도 고치지 않고 지금 떠 있는 자료를 그대로 써요.
 - 장중에 돌리면 아직 끝나지 않은 오늘 봉은 버려요.
 - 개인정보는 읽지도 쓰지도 않아요. 숫자는 여기서만 계산하고, 화면은 보여 주기만 해요.
 
@@ -23,9 +25,11 @@ import datetime as dt
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
+import traceback
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -38,6 +42,7 @@ FMT = 1
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36", "Accept": "application/json,text/csv,*/*"}
 DAY0 = dt.date(1970, 1, 1)
 OVER = 16            # 이만큼 앞에서부터 다시 받아 겹치는 날을 견줘요(달력 날수)
+BARS = 1251          # 종목마다 남기는 봉 수(4년 치와, 이동평균을 셀 1년 치)
 CAP = (100, 100, 50, 0)      # 켜진 위험 신호 수 → 새로 살 수 있는 한도. 하락장이면 25를 넘지 않아요
 
 iso = lambda n: (DAY0 + dt.timedelta(int(n))).isoformat()
@@ -340,6 +345,18 @@ def track(T, old, S, B, R, days):
 
 
 # ---------- 파일
+def trim(B, days):
+    """가장 오래된 봉을 지워 봉 수를 BARS로 맞춰요. 거래일 표(days.json)는 줄이지 않아서, 봉이 지워져도 그어 둔 선은 제자리에 있어요"""
+    if len(days) <= BARS:
+        return 0
+    first, n = days[-BARS], 0
+    for b in B.values():
+        for d in [d for d in b if d < first]:
+            del b[d]
+            n += 1
+    return n
+
+
 def read(where, name):
     if where.startswith("http"):
         return json.loads(get(f"{where}/{name}?t={int(time.time())}", 40))
@@ -366,8 +383,13 @@ def load(where, files):
 
 
 def save(out, S, D, R, B, asof, miss, credit="", story=None, old=None):
-    os.makedirs(out, exist_ok=True)
+    end, out = out, out.rstrip("/\\") + ".new"                    # 옆 폴더에 다 쓴 다음 한꺼번에 바꿔 놓아요. 쓰다가 멈춰도 반쯤 고친 자료가 남지 않게
+    shutil.rmtree(out, ignore_errors=True)
+    os.makedirs(out)
     days = [r["d"] for r in D]
+    gone = trim(B, days)
+    if gone:
+        say(f"가장 오래된 봉 {gone}개를 지웠어요. 이제 {days[-BARS]}부터 {BARS}거래일 치예요")
     for k in range(max(s["f"] for s in S) + 1):
         lines(os.path.join(out, f"p{k:02d}.json"), [pack(s["t"], B[s["t"]], R[s["t"]]["u"], days, bool(s.get("c"))) for s in S if s["f"] == k and B.get(s["t"])])
     lines(os.path.join(out, "days.json"), D)
@@ -383,6 +405,27 @@ def save(out, S, D, R, B, asof, miss, credit="", story=None, old=None):
     dump("track.json", track(story, old, S, B, R, days))
     now = dt.datetime.now(dt.timezone.utc)
     dump("meta.json", dict(fmt=FMT, asof=asof, built=now.isoformat(timespec="seconds"), v=now.strftime("%Y%m%d%H%M%S"), n=len(Q), miss=miss, credit=credit))
+    os.makedirs(end, exist_ok=True)
+    for name in os.listdir(out):
+        os.replace(os.path.join(out, name), os.path.join(end, name))
+    os.rmdir(out)
+
+
+def mirror(live, src, out):
+    """새 시세를 못 받았을 때: 지금 떠 있는 자료가 저장소 것보다 새것이면 그대로 옮겨 담아, 화면이 옛날로 돌아가지 않게 해요"""
+    try:
+        if read(live, "meta.json")["asof"] <= read(src, "meta.json")["asof"]:
+            return say("저장소 자료가 가장 새것이라 그대로 둬요")
+        names = [f"p{k:02d}.json" for k in range(max(s["f"] for s in read(src, "stocks.json")) + 1)] + ["days.json", "quotes.json", "lead.json", "track.json", "meta.json"]
+        with ThreadPoolExecutor(8) as ex:
+            texts = list(ex.map(lambda name: json.dumps(read(live, name), ensure_ascii=False, separators=(",", ":")) + "\n", names))
+        os.makedirs(out, exist_ok=True)
+        for name, text in zip(names, texts):
+            with open(os.path.join(out, name), "w", encoding="utf-8", newline="\n") as f:
+                f.write(text)
+        say("지금 떠 있는 자료를 그대로 옮겨 담았어요")
+    except Exception as e:
+        say("지금 떠 있는 자료를 읽지 못했어요:", str(e)[:80])
 
 
 def update(src, out, live="", fetch=chart, fred=fred, two=two_year, now=None):
@@ -473,7 +516,14 @@ def main():
     ap.add_argument("--out", default="")
     ap.add_argument("--live", default="", help="지금 떠 있는 자료 주소(…/bench/data)")
     a = ap.parse_args()
-    ok = update(a.src, a.out or a.src, a.live.rstrip("/"))
+    out, live = a.out or a.src, a.live.rstrip("/")
+    try:
+        ok = update(a.src, out, live)
+    except Exception:
+        traceback.print_exc()
+        ok = False
+    if not ok and live:
+        mirror(live, a.src, out)
     sys.exit(0 if ok else 2)
 
 
