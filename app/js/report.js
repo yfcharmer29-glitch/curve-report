@@ -2000,6 +2000,7 @@
   }
 
   const V3_DAILIES = [
+    { key: '2026-12-28-v4', label: '2026-12-28 (견본, 대조용)', src: 'v4/daily/2026-12-28/index.html', badge: '견본' },
     { key: '2026-12-24-v3', label: '2026-12-24 (V3 데일리)', src: 'v3/daily/2026-12-24/index.html' },
     { key: '2026-12-23-v3', label: '2026-12-23 (V3 데일리)', src: 'v3/daily/2026-12-23/index.html' },
     { key: '2026-12-22-v3', label: '2026-12-22 (V3 데일리)', src: 'v3/daily/2026-12-22/index.html' },
@@ -2217,8 +2218,8 @@
         })
       ];
       mountV3Embed(root, {
-        kicker: 'DAILY REPORT · V3',
-        badge: 'V3 공식 발행 · 18명 점검',
+        kicker: v3DailyHit.badge ? 'DAILY REPORT' : 'DAILY REPORT · V3',
+        badge: v3DailyHit.badge || 'V3 공식 발행 · 18명 점검',
         pickerId: 'dailyPicker',
         pickerLabel: '날짜 선택',
         frameId: 'v3DailyFrame',
@@ -2584,8 +2585,8 @@
         })
       ];
       mountV3Embed(root, {
-        kicker: 'WEEKLY OUTLOOK · V3',
-        badge: 'V3 공식 발행 · 일요일 주간',
+        kicker: v3WeeklyHit.badge ? 'WEEKLY OUTLOOK' : 'WEEKLY OUTLOOK · V3',
+        badge: v3WeeklyHit.badge || 'V3 공식 발행 · 일요일 주간',
         pickerId: 'weeklyPicker',
         pickerLabel: '주차 선택',
         frameId: 'v3WeeklyFrame',
