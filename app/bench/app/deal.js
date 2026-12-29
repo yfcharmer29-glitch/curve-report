@@ -10,7 +10,7 @@ const DEAL = (() => {
   const ln = o => ({ a: [o.p1.time, r4(o.p1.price)], b: o.p2 && !o.market ? [o.p2.time, r4(o.p2.price)] : null });
   function parts(t) {
     const P = H.plans().filter(o => o.ticker === t), s = P.find(o => o.kind === 'stop'), k = P.find(o => o.kind === 'take');
-    return { buys: P.filter(o => o.kind === 'buy' && o.on).map(o => ({ id: o.id, way: o.market ? 'now' : o.way || 'limit', ...ln(o), risk: o.risk || null, ...(o.risk ? {} : { pct: r4(o.pct || 0) }), cap: o.cap == null ? 100 : o.cap, at: o.ordered_at || o.updated_at })), stop: s ? { touch: !!s.touch, ...ln(s) } : null, take: k ? ln(k) : null };
+    return { buys: P.filter(o => o.kind === 'buy' && o.on).map(o => ({ id: o.id, way: o.split ? 'oc' : o.market ? 'now' : o.way || 'limit', ...ln(o), risk: o.risk || null, ...(o.risk ? {} : { pct: r4(o.pct || 0) }), cap: o.cap == null ? 100 : o.cap, at: o.ordered_at || o.updated_at })), stop: s ? { touch: !!s.touch, ...ln(s) } : null, take: k ? ln(k) : null };
   }
   // ── 지금 PC에 걸려 있는 것. 체결됐거나 끝난 주문은 뺀다. 없으면 null
   function sent(t) {
@@ -38,5 +38,12 @@ const DEAL = (() => {
   function market() { const s = st().ses; if (!s) return ''; const o = st().open; return o ? `정규장 열림 (${hm(s.close)}까지)` : `다음 정규장 ${new Date(s.open).toDateString() === new Date().toDateString() ? '오늘' : md(s.open)} ${hm(s.open)}`; }
   // 바로 사거나 팔 때 언제 나가는지
   function soon(buy) { const s = st(); if (!s.ses) return ''; if (s.open && !(buy && s.late)) return '지금 바로 들어가요.'; return s.open ? '정규장 마지막 한 시간에는 소수점으로 살 수 없어서 다음 정규장이 열리면 들어가요.' : `${market()}이 열리면 들어가요.`; }
-  return { T, st, on, order, orders: () => (T ? T.orders() : []), holds, held, parts, sent, dirty, armed, word, hm, md, market, soon, send: (t, p) => T.send(t, p), fills: () => (T ? T.fills() : []) };
+  // 시가·종가 분할이 언제 나가는지. 주문한 때(t, 없으면 지금) 뒤로 처음 오는 시가와 종가다. PC 프로그램(core.js의 legs)과 같은 규칙
+  function halves(t) {
+    const s = st().ses, n = t ? Date.parse(t) : Date.now();
+    if (!s) return '다음에 오는 시가와 종가에 절반씩 사요.';
+    const o = Date.parse(s.open);
+    return n < o + 3e5 ? `${Date.now() < o ? (new Date(o).toDateString() === new Date().toDateString() ? '오늘 ' : md(o) + ' ') : ''}${hm(o)} 시가에 절반, ${hm(s.close)} 종가에 절반 사요.` : n < Date.parse(s.last) - 1e4 ? `${hm(s.close)} 종가에 절반, 다음 거래일 시가에 절반 사요.` : '다음 거래일 시가와 종가에 절반씩 사요.';
+  }
+  return { T, st, on, order, orders: () => (T ? T.orders() : []), holds, held, parts, sent, dirty, armed, word, hm, md, market, soon, halves, send: (t, p) => T.send(t, p), fills: () => (T ? T.fills() : []) };
 })();

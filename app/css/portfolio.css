@@ -1,0 +1,82 @@
+/* [내 포트폴리오] 화면. js/portfolio.js가 그려요. 색은 style.css의 것을 그대로 써요 */
+.pf { --me: var(--accent); --ix: #8a8a84; --warn: #9a5b13; display: block; container-type: inline-size; font-variant-numeric: tabular-nums; }
+[data-theme="dark"] .pf { --me: #7fa8d9; --ix: #85847f; --warn: #d9a04e; }
+.pf p, .pf h2, .pf ul { margin: 0; padding: 0; }
+.pf button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; padding: 0; }
+.pf .warn { color: var(--warn); } .pf .mu { color: var(--caption); }
+.pf :focus-visible { outline: 2px solid var(--me); outline-offset: 2px; border-radius: 6px; }
+body[data-tab="portfolio"] .foot { display: none; }
+
+/* 맨 위 한 줄 */
+.pf-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 32px; margin-bottom: 18px; font-size: 13px; color: var(--muted); }
+.pf-bar p { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .pf-bar p > i { width: 7px; height: 7px; border-radius: 50%; background: var(--dot-off); flex: none; }
+.pf-bar .ok > i { background: var(--up); } .pf-bar .bad > i { background: var(--down); } .pf-bar .bad { color: var(--down); }
+.pf-bar p button { color: var(--me); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.pf-seg { display: inline-flex; background: var(--badge-bg); border-radius: 8px; padding: 3px; flex: none; }
+.pf-seg button { padding: 0 12px; height: 28px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+.pf-seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+[data-theme="dark"] .pf-seg button[aria-pressed="true"] { background: #33353c; }
+
+/* 수익률 */
+.pf-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.pf-k { font-size: 14px; color: var(--muted); }
+.pf-big { font-size: 54px; line-height: 1.12; font-weight: 700; letter-spacing: -.035em; margin: 2px 0 6px -2px !important; }
+.pf-say { font-size: 15px; line-height: 1.5; color: var(--muted); } .pf-say b { font-weight: 650; }
+.pf-dv { display: inline-block; width: 1px; height: 11px; background: var(--border); margin: 0 11px; }
+.pf-chart { position: relative; margin-top: 14px; touch-action: pan-y; } .pf-chart svg, .pf-bars svg { display: block; max-width: none; }
+.pf-gl { stroke: var(--border-row); stroke-width: 1; } .pf-gl.z { stroke: var(--caption); stroke-opacity: .55; }
+.pf-gt { font-size: 11.5px; fill: var(--caption); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
+.pf-ln { fill: none; stroke-linejoin: round; stroke-linecap: round; } .pf-ln.me { stroke: var(--me); stroke-width: 2.6; } .pf-ln.sp { stroke: var(--ix); stroke-width: 1.7; } .pf-ln.nd { stroke: var(--ix); stroke-width: 1.5; stroke-dasharray: 2 4; }
+.pf-end { fill: var(--ix); stroke: var(--bg); stroke-width: 2; } .pf-end.me { fill: var(--me); } .pf-end.nd { fill: var(--bg); stroke: var(--ix); stroke-width: 1.5; }
+.pf-et { font-size: 12px; fill: var(--muted); } .pf-ev { font-size: 14px; font-weight: 650; fill: var(--muted); } .pf-et.me { fill: var(--me); font-weight: 600; } .pf-ev.me { fill: var(--me); }
+.pf-hv[hidden] { display: none; } .pf-hv line { stroke: var(--caption); stroke-width: 1; }
+.pf-tip { position: absolute; top: 4px; z-index: 5; pointer-events: none; display: grid; gap: 3px; padding: 8px 11px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); box-shadow: 0 6px 20px rgba(0, 0, 0, .14); font-size: 12.5px; line-height: 1.45; white-space: nowrap; }
+.pf-tip[hidden] { display: none; } .pf-tip span { display: flex; align-items: center; gap: 7px; color: var(--muted); } .pf-tip em { font-style: normal; font-weight: 600; margin-left: auto; padding-left: 14px; color: var(--text); } .pf-tip em.up { color: var(--up); } .pf-tip em.down { color: var(--down); }
+.pf-tip i, .pf-lg i { width: 11px; height: 3px; border-radius: 2px; background: var(--ix); flex: none; } .pf-tip i.me, .pf-lg i.me { background: var(--me); } .pf-tip i.nd, .pf-lg i.nd { background: repeating-linear-gradient(90deg, var(--ix) 0 3px, transparent 3px 5px); }
+.pf-lg { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px !important; font-size: 13px; color: var(--muted); } .pf-lg span { display: inline-flex; align-items: center; gap: 6px; } .pf-lg b { color: var(--text); }
+.pf-nt { margin-top: 10px !important; font-size: 12.5px; color: var(--caption); }
+
+/* 들고 있는 종목 */
+.pf-sec { margin-top: 44px; } .pf-sec h2 { color: var(--text); font-size: 20px; font-weight: 700; letter-spacing: -.02em; line-height: 1.4; } .pf-sec h2 span { color: var(--caption); font-weight: 600; margin-left: 3px; }
+.pf-h { display: flex; justify-content: space-between; align-items: baseline; gap: 2px 16px; flex-wrap: wrap; margin-bottom: 14px; font-size: 14px; color: var(--muted); } .pf-h p { display: flex; flex-wrap: wrap; gap: 0 18px; } .pf-h p span { white-space: nowrap; }
+.pf-em { margin-top: 10px !important; padding: 26px 20px !important; border: 1px dashed var(--border); border-radius: 12px; color: var(--muted); text-align: center; }
+.pf-map { position: relative; display: flex; gap: 3px; height: 56px; margin-bottom: 18px; } .pf-map:has(.pf-room) { margin-bottom: 36px; }
+.pf-map > span { min-width: 3px; border-radius: 7px; overflow: hidden; display: flex; flex-direction: column; justify-content: center; padding: 0 10px; line-height: 1.3; white-space: nowrap; }
+.pf-map b { font-size: 14px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; } .pf-map em { font-style: normal; font-size: 12.5px; color: var(--muted); } .pf-map > span:not(.cash) em { color: var(--text); opacity: .78; }
+.pf-map .cash { background: repeating-linear-gradient(135deg, var(--badge-bg) 0 6px, transparent 6px 12px), var(--surface); box-shadow: inset 0 0 0 1px var(--border); } .pf-map .cash b { color: var(--muted); }
+/* 신규 매수 한도: 막대 아래의 세모가 가리키는 자리까지가 한도예요 */
+.pf-room { position: absolute; top: 100%; width: 0; } .pf-room::before { content: ""; position: absolute; left: -5px; top: 4px; border: 5px solid transparent; border-top: 0; border-bottom: 7px solid var(--text); } .pf-room u { position: absolute; left: 10px; top: 1px; font-style: normal; text-decoration: none; font-size: 12.5px; font-weight: 600; color: var(--text); white-space: nowrap; } .pf-room u.l { left: auto; right: 10px; }
+.pf-cards { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 14px; }
+.pf-card { position: relative; display: flex; flex-direction: column; padding: 16px 17px 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.pf-card[data-chart] { cursor: pointer; transition: border-color .15s, transform .15s, box-shadow .15s; }
+@media (hover: hover) { .pf-card[data-chart]:hover { border-color: var(--caption); box-shadow: 0 6px 20px rgba(0, 0, 0, .07); transform: translateY(-1px); } .pf-list li[data-chart]:hover { background: var(--surface-hover); } }
+.pf-card header { display: flex; align-items: center; gap: 10px; }
+.pf-lo { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--badge-bg); color: var(--muted); font: 650 14px/1 inherit; font-style: normal; box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 9%, transparent); overflow: hidden; } .pf-lo.sp { background: #fff url(../bench/logo/logos.webp?v=1) 0 0 no-repeat; }
+.pf-id { flex: 1; min-width: 0; line-height: 1.35; } .pf-id b, .pf-id span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pf-id b { font-size: 15.5px; font-weight: 650; } .pf-id span { font-size: 12.5px; color: var(--caption); }
+.pf-gain { text-align: right; line-height: 1.3; flex: none; } .pf-gain b { display: block; font-size: 21px; font-weight: 700; letter-spacing: -.02em; } .pf-gain span { font-size: 12.5px; color: var(--muted); }
+.pf-sp { display: block; width: 100%; margin: 14px 0 10px; overflow: visible; } .pf-sp.none { height: 92px; display: grid; place-items: center; font-size: 13px; color: var(--caption); background: var(--surface-hover); border-radius: 8px; }
+.pf-sl { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; } .pf-sl.pre { stroke: var(--caption); stroke-width: 1.5; stroke-opacity: .7; } .pf-sl.up { stroke: var(--up); } .pf-sl.down { stroke: var(--down); }
+.pf-ar { opacity: .16; } .pf-ar.up { fill: var(--up); } .pf-ar.down { fill: var(--down); }
+.pf-av { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; } .pf-cut { stroke: var(--down); stroke-width: 1.2; }
+.pf-st { font-size: 11px; font-weight: 550; fill: var(--muted); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; } .pf-st.cut { fill: var(--down); }
+.pf-now { stroke: var(--surface); stroke-width: 2; fill: var(--muted); } .pf-now.up { fill: var(--up); } .pf-now.down { fill: var(--down); }
+.pf-card footer { display: flex; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; font-size: 13px; color: var(--muted); } .pf-card footer b { font-weight: 650; color: var(--text); } .pf-card footer b.warn { color: var(--warn); } .pf-card footer b.down { color: var(--down); }
+.pf-memo { margin-top: 9px !important; padding-top: 9px !important; border-top: 1px solid var(--border-row); font-size: 13px; line-height: 1.5; color: var(--muted); cursor: text; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } .pf-pen { width: 22px; height: 20px; margin: 0 -4px 0 -6px; color: var(--caption) !important; } .pf-pen svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; display: block; margin: auto; } .pf-pen:hover { color: var(--text) !important; }
+.pf-in { width: 100%; margin-top: 7px; padding: 6px 9px; border: 1px solid var(--me); border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-size: 14px; } .pf-in:focus { outline: 0; }
+.pf-x { padding: 0 9px !important; font-size: 12px; color: var(--muted) !important; border: 1px solid var(--border) !important; border-radius: 6px; }
+
+/* 끝난 매매 */
+.pf-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); } .pf-stats > div { padding: 13px 0 12px 18px; border-left: 1px solid var(--border-row); line-height: 1.35; } .pf-stats > div:first-child { border: 0; padding-left: 0; }
+.pf-stats span { display: block; font-size: 13px; color: var(--muted); } .pf-stats b { font-size: 25px; font-weight: 700; letter-spacing: -.025em; } .pf-stats em { font-style: normal; font-size: 13px; color: var(--caption); margin-left: 7px; white-space: nowrap; }
+.pf-bars { position: relative; margin: 16px 0 8px; } .pf-bars rect.up { fill: var(--up); } .pf-bars rect.down { fill: var(--down); } @media (hover: hover) { .pf-bars svg:hover rect { opacity: .45; } .pf-bars rect:hover { opacity: 1 !important; } }
+.pf-bt { font-size: 12px; font-weight: 650; } .pf-bt.up { fill: var(--up); } .pf-bt.down { fill: var(--down); }
+.pf-list { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0 36px; } .pf-list li { display: flex; gap: 12px; align-items: center; padding: 11px 4px; border-top: 1px solid var(--border-row); min-width: 0; } .pf-list li[data-chart] { cursor: pointer; } .pf-list li > b { font-size: 16px; font-weight: 650; flex: none; }
+.pf-more { display: block; width: 100%; padding: 12px 0 !important; border-top: 1px solid var(--border-row) !important; font-size: 14px; font-weight: 550; color: var(--muted) !important; } .pf-more:hover { color: var(--text) !important; }
+
+@container (max-width: 640px) {
+  .pf-top { flex-direction: column; gap: 10px; } .pf-top .pf-seg { width: 100%; } .pf-top .pf-seg button { flex: 1; padding: 0; height: 32px; }
+  .pf-big { font-size: 46px; } .pf-sec { margin-top: 36px; }
+  .pf-map { height: 50px; } .pf-map > span { padding: 0 6px; } .pf-map b { font-size: 13px; } .pf-map em { font-size: 12px; }
+  .pf-stats { grid-template-columns: 1fr 1fr; } .pf-stats > div { padding: 11px 0 10px 14px; } .pf-stats > div:nth-child(odd) { border-left: 0; padding-left: 0; } .pf-stats > div:nth-child(n+3) { border-top: 1px solid var(--border-row); } .pf-stats b { font-size: 22px; }
+  .pf-list { grid-template-columns: minmax(0, 1fr); }
+}

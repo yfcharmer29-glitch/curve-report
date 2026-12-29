@@ -4,14 +4,14 @@
  *  - 이 페이지는 토스 키를 모르고, 토스에 직접 주문하지 않아요. 비공개 저장소에 서명한 주문을 넣으면 PC 프로그램이 읽어 가요.
  *  - 기기마다 자기 열쇠(ECDSA)를 만들어 써요. 개인 열쇠는 브라우저 밖으로 꺼낼 수 없게 만들고, PC에는 공개 열쇠만 한 번 등록해요(연결 코드).
  *  - 주문은 종목마다 한 장이에요. 고치면 그 종목의 주문 전체를 새로 써서 서명해요. PC는 서명이 맞고 더 새로운 것만 받아요.
- *  - PC가 올리는 것: pc.json(상태, 보유 종목, 주문, 체결), px.json(지금 가격). 수량과 금액은 들어 있지 않아요.
+ *  - PC가 올리는 것: pc.json(상태, 보유 종목, 주문, 체결), px.json(지금 가격), log.json(지난 수익률과 끝난 매매). 수량과 금액은 들어 있지 않아요.
  * ========================================================= */
 (function () {
   'use strict';
-  const KEY_DEV = 'cr_trade_dev_v1', KEY_PC = 'cr_trade_pc_v1', MIN = 6e4, SALT = 'curve-trade/1', TURNS = 200000;
+  const KEY_DEV = 'cr_trade_dev_v1', KEY_PC = 'cr_trade_pc_v1', KEY_LOG = 'cr_trade_log_v1', MIN = 6e4, SALT = 'curve-trade/1', TURNS = 200000;
   const get = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, put = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch { /* 막힌 곳 */ } };
   const te = new TextEncoder(), b64u = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  let host = null, pc = get(KEY_PC), px = null, dev = get(KEY_DEV), key = null, subs = [], seenAt = 0, pxAt = 0, busy = false, fails = 0, sentAt = 0, timer = null;
+  let host = null, pc = get(KEY_PC), log = get(KEY_LOG), px = null, dev = get(KEY_DEV), key = null, subs = [], seenAt = 0, pxAt = 0, busy = false, fails = 0, sentAt = 0, timer = null;
   const sync = () => window.CR_SYNC, on = () => !!sync()?.isEnabled();
 
   // ── 이 기기의 열쇠. IndexedDB에 꺼낼 수 없는 모양으로 넣어 둬요
@@ -82,6 +82,7 @@
       let ch = false;
       if (a && a.v === 1) { pc = a; ch = true; put(KEY_PC, { ...a, fills: (a.fills || []).slice(-20) }); if (dev && !dev.ok && (a.devs || []).some(d => d.id === dev.id)) { dev = { id: dev.id, ok: true }; put(KEY_DEV, dev); host.saveOrders(host.getOrders().filter(o => o.id !== dev.id)); } }
       if (b && b.p) { px = b; ch = true; }
+      if (pc && pc.log && (!log || log.at !== pc.log)) { const c = await sync().readFile('log.json', 'pc'); if (c && c.v === 1) { log = c; ch = true; put(KEY_LOG, c); } }      // 하루에 한두 번만 바뀌어요
       fails = 0; seenAt = Date.now();
       if (ch) tell();
     } catch { fails++; } finally { busy = false; }
@@ -98,8 +99,8 @@
   window.CR_TRADE = {
     init(h) { host = h; myKey(); soon(300); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - seenAt > 5000) soon(100); }); },
     st, doc, acked, send, halt, pair, forget, pull, on: (f) => { subs.push(f); },
-    item, holds: () => (pc && pc.hold) || [], orders: () => (pc && pc.orders) || [], order: (id) => ((pc && pc.orders) || []).find(o => o.id === id) || null, fills: () => (pc && pc.fills) || [],
+    item, holds: () => (pc && pc.hold) || [], orders: () => (pc && pc.orders) || [], order: (id) => ((pc && pc.orders) || []).find(o => o.id === id) || null, fills: () => (pc && pc.fills) || [], log: () => (pc && log) || null,
     // 지금 가격. last보다 뒤의 거래일 것만 돌려줘요(아침에 종가가 들어온 뒤에는 그 종가가 앞서요)
-    px: (t, last) => { const p = px && px.p && px.d > (last || '') ? px.p[t] : null; return p > 0 ? { p, at: px.at, s: px.s } : null; },
+    px: (t, last) => { const p = px && px.p && px.d > (last || '') ? px.p[t] : null; return p > 0 ? { p, at: px.at, s: px.s, d: px.d } : null; },
   };
 })();

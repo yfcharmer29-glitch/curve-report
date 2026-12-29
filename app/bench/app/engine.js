@@ -99,6 +99,6 @@
   }
 
   // V: 규칙의 판 번호. 이 파일을 고치면 올린다. 화면과 PC 프로그램의 번호가 다르면 화면이 다시 설치하라고 알린다
-  const api = { V: 1, R, bar, lastClose, atr, cap, limit, val, bought, cut, goal, hard, size, pivots, stopFor, idx, day };
+  const api = { V: 2, R, bar, lastClose, atr, cap, limit, val, bought, cut, goal, hard, size, pivots, stopFor, idx, day };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.ENG = api;
 })(typeof self !== 'undefined' ? self : this);

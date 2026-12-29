@@ -2393,7 +2393,7 @@
     const holdings = state.portfolio.holdings.map(h => E.checkHolding(h, lines));
     const pfHtml = holdings.length
       ? holdings.map(h => holdingRow(h, lines)).join('')
-      : '<p class="muted small">개인정보 보호를 위해 공개 배포판에는 보유 계좌가 비어 있어요. [내 포트폴리오] 탭에서 내 종목을 직접 등록하거나 <code>portfolio.json</code>을 불러오면 이 기기에서만 비공개로 대조해 드려요.</p>';
+      : '<p class="muted small">개인정보 보호를 위해 공개 페이지에는 보유 계좌가 비어 있어요. 내 종목은 [내 포트폴리오] 탭에서 볼 수 있어요.</p>';
 
     const ch4Html = `
       <section class="chapter ch4-reply">

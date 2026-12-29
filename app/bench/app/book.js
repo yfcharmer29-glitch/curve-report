@@ -104,7 +104,7 @@ const BOOK = (() => {
     if (o.kind === 'rr') { L.c = P(o.p3); if (!L.b || !L.c) return null; if (o.locked) L.lock = true; }
     if (o.link) { L.src = o.link; L.q = o.q || 0; }
     if (o.mark) L.at = [idx(o.mark.time, cal), o.mark.w];
-    if (o.kind === 'buy') { L.on = !!o.on; L.mode = o.risk === 2 ? 'big' : o.risk === 1 ? 'small' : 'own'; if (L.mode === 'own') L.pct = +o.pct || 0; if (o.market) L.mkt = true; if (o.seq) L.n = o.seq; if (o.way) L.way = o.way; if (o.cap != null) L.cap = o.cap; if (o.ordered_at) L.ord = o.ordered_at; }
+    if (o.kind === 'buy') { L.on = !!o.on; L.mode = o.risk === 2 ? 'big' : o.risk === 1 ? 'small' : 'own'; if (L.mode === 'own') L.pct = +o.pct || 0; if (o.market) L.mkt = true; if (o.split) L.oc = true; if (o.seq) L.n = o.seq; if (o.way) L.way = o.way; if (o.cap != null) L.cap = o.cap; if (o.ordered_at) L.ord = o.ordered_at; }
     if (o.kind === 'stop') L.touch = !!o.touch;
     if (o.memo) L.memo = o.memo;
     L.since = o.since;
@@ -112,10 +112,10 @@ const BOOK = (() => {
   }
   function item(L, t, cal, dec, o) {
     const p = q => q ? { time: day(q[0], cal), price: +q[1].toFixed(L.src ? 4 : dec) } : null;
-    return { id: L.id, ticker: t, kind: L.k, ...(L.k === 'buy' ? { on: !!L.on, risk: RISK[L.mode] || null, ...(L.mode === 'own' ? { pct: +(L.pct || 0).toFixed(4) } : {}), market: !!L.mkt, ...(L.n ? { seq: L.n } : {}), ...(L.way ? { way: L.way } : {}), ...(L.cap != null ? { cap: L.cap } : {}), ...(L.ord ? { ordered_at: L.ord } : {}) } : L.k === 'stop' ? { touch: !!L.touch } : {}),
+    return { id: L.id, ticker: t, kind: L.k, ...(L.k === 'buy' ? { on: !!L.on, risk: RISK[L.mode] || null, ...(L.mode === 'own' ? { pct: +(L.pct || 0).toFixed(4) } : {}), market: !!L.mkt, ...(L.oc ? { split: true } : {}), ...(L.n ? { seq: L.n } : {}), ...(L.way ? { way: L.way } : {}), ...(L.cap != null ? { cap: L.cap } : {}), ...(L.ord ? { ordered_at: L.ord } : {}) } : L.k === 'stop' ? { touch: !!L.touch } : {}),
       p1: p(L.a), p2: p(L.b), ...(L.c ? { p3: p(L.c) } : {}), ...(L.src ? { link: L.src, q: L.q || 0 } : {}), ...(L.at ? { mark: { time: day(L.at[0], cal), w: L.at[1] } } : {}), ...(L.lock ? { locked: true } : {}), memo: L.memo || '', since: L.since || cal[cal.length - 1].d, updated_at: (o && o.updated_at) || now() };
   }
-  const planned = () => [...new Set(HOST.plans().map(o => o.ticker))], bare = o => str({ ...o, updated_at: 0 });
+  const planned = () => [...new Set(HOST.plans().filter(o => KIND[o.kind]).map(o => o.ticker))], bare = o => str({ ...o, updated_at: 0 });      // 체결된 뒤 남긴 진입 근거(note)는 계획이 아니다
   const plans = (t, cal) => HOST.plans().filter(o => o.ticker === t).map(o => { const L = plan(o, cal); if (L) known.set(o.id, bare(o)); return L; }).filter(Boolean);
   function keepPlans(t, Ls, cal, dec) {
     const mine = new Map(Ls.map(L => [L.id, L])), next = [];
