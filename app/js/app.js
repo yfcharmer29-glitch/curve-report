@@ -4,8 +4,8 @@
 (function () {
   'use strict';
   const S = window.CR_SAMPLE, E = window.CR_ENGINE;
-  const KEY_LINES = 'cr_lines_v2_mig', KEY_PF = 'cr_portfolio_v2_mig', KEY_TAB = 'cr_tab', KEY_THEME = 'cr_theme', KEY_SCROLL = 'cr_tab_scroll_v1', KEY_PLANS = 'cr_plans_v1';
-  const BENCH_V = '202612297'; // bench 폴더를 고치면 같이 올려요(옛 화면이 남지 않게)
+  const KEY_LINES = 'cr_lines_v2_mig', KEY_PF = 'cr_portfolio_v2_mig', KEY_TAB = 'cr_tab', KEY_THEME = 'cr_theme', KEY_SCROLL = 'cr_tab_scroll_v1', KEY_PLANS = 'cr_plans_v1', KEY_ORDERS = 'cr_orders_v1';
+  const BENCH_V = '202612301'; // bench 폴더를 고치면 같이 올려요(옛 화면이 남지 않게)
   const clone = (o) => JSON.parse(JSON.stringify(o));
   const load = (k, def) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : clone(def); } catch { return clone(def); } };
   const loadSession = (k, def) => { try { const v = sessionStorage.getItem(k); return v ? JSON.parse(v) : clone(def); } catch { return clone(def); } };
@@ -43,6 +43,7 @@
     lines: loadedLines,
     portfolio: load(KEY_PF, S.DEFAULT_PORTFOLIO),
     plans: (() => { const p = load(KEY_PLANS, { plans: [] }).plans; return Array.isArray(p) ? p : []; })(), // 차트 작업대의 주문 계획
+    orders: (() => { const p = load(KEY_ORDERS, { orders: [] }).orders; return Array.isArray(p) ? p : []; })(), // PC 프로그램에 보낸 서명한 주문(js/trade.js)
     demoCalm: false,
     tab: localStorage.getItem(KEY_TAB) || 'daily',
     theme: localStorage.getItem(KEY_THEME) || 'light',
@@ -136,6 +137,7 @@
     old: () => showOld(true),
     sync: () => window.CR_SYNC?.openDialog(),
     synced: () => !!window.CR_SYNC?.isEnabled(),
+    trade: window.CR_TRADE || null,
   };
 
   function restoreScrollExact(targetY) {
@@ -246,6 +248,12 @@
       localStorage.setItem(KEY_PLANS, JSON.stringify({ version: 1, updated_at: new Date().toISOString(), plans: state.plans }));
       if (window.CR_SYNC?.isEnabled()) window.CR_SYNC.notifyLocalChange('plans');
     },
+    getOrders: () => state.orders,
+    saveOrders(orders) {
+      state.orders = Array.isArray(orders) ? orders : [];
+      try { localStorage.setItem(KEY_ORDERS, JSON.stringify({ version: 1, updated_at: new Date().toISOString(), orders: state.orders })); } catch (_) {}
+      if (window.CR_SYNC?.isEnabled()) window.CR_SYNC.notifyLocalChange('orders', 150); // 주문은 기다리지 않고 바로 올려요
+    },
     savePortfolio(pf, { quiet = false } = {}) {
       state.portfolio = pf;
       localStorage.setItem(KEY_PF, JSON.stringify(pf));
@@ -271,7 +279,7 @@
   };
 
   // 기기 간 동기화: 다른 기기에서 바뀐 선·포트폴리오를 받아 이 기기 화면에 반영 (다시 올리지 않음)
-  const pendingSaveToast = { lines: false, portfolio: false, plans: false };
+  const pendingSaveToast = { lines: false, portfolio: false, plans: false, orders: false };
   let lastErrToastAt = 0;
   function applyRemote(kind, data) {
     if (kind === 'lines') {
@@ -282,6 +290,11 @@
     } else if (kind === 'plans') {
       state.plans = Array.isArray(data) ? data : [];
       try { localStorage.setItem(KEY_PLANS, JSON.stringify({ version: 1, updated_at: new Date().toISOString(), plans: state.plans })); } catch (_) {}
+    } else if (kind === 'orders') {
+      state.orders = Array.isArray(data) ? data : [];
+      try { localStorage.setItem(KEY_ORDERS, JSON.stringify({ version: 1, updated_at: new Date().toISOString(), orders: state.orders })); } catch (_) {}
+      bench.api?.refresh();
+      return;
     } else {
       // 저장소에는 보유 종목만 있어요. 이 기기에 적어 둔 매매 기록과 자동 규칙은 지우지 않아요(2026-12-29 고침)
       state.portfolio = {
@@ -294,6 +307,7 @@
     renderAll();
   }
   function onSyncEvent(type, info) {
+    if (info.kind === 'orders' && type !== 'error') return;
     if (type === 'received') {
       toast({ lines: '다른 기기에서 바꾼 선을 받아왔어요', plans: '다른 기기에서 바꾼 주문 계획을 받아왔어요' }[info.kind] || '다른 기기에서 바꾼 포트폴리오를 받아왔어요');
     } else if (type === 'sent' && pendingSaveToast[info.kind]) {
@@ -433,13 +447,17 @@
     } else {
       showTab(state.tab, { skipSave: true });
     }
+    if (window.CR_TRADE) {
+      window.CR_TRADE.init({ getOrders: api.getOrders, saveOrders: api.saveOrders });
+      window.CR_TRADE.on(() => { dirtyTabs.portfolio = true; if (state.tab === 'portfolio' && !document.getElementById('pfRoot')?.contains(document.activeElement)) { const y = window.scrollY; renderTabNow('portfolio'); restoreScrollExact(y); } });
+    }
     if (window.CR_SYNC) {
       window.CR_SYNC.init({
-        getLocal: (kind) => kind === 'lines' ? state.lines : kind === 'plans' ? state.plans : { holdings: state.portfolio.holdings || [] },
+        getLocal: (kind) => kind === 'lines' ? state.lines : kind === 'plans' ? state.plans : kind === 'orders' ? state.orders : { holdings: state.portfolio.holdings || [] },
         applyRemote,
         onEvent: onSyncEvent,
         getDefaults: (kind) => {
-          if (kind === 'plans') return [];
+          if (kind === 'plans' || kind === 'orders') return [];
           if (kind !== 'lines') return { holdings: [] };
           const norm = window.CR_CHART?.normalizeLine;
           const defs = (S.DEFAULT_LINES && Array.isArray(S.DEFAULT_LINES.lines)) ? JSON.parse(JSON.stringify(S.DEFAULT_LINES.lines)) : [];

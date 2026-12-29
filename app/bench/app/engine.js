@@ -1,4 +1,4 @@
-// 선과 주문 계획의 규칙. 화면과 떨어져 있어서 이 파일만 따로 시험할 수 있다. 나중에 PC에서 도는 주문 프로그램도 같은 규칙을 쓴다.
+// 선과 주문 계획의 규칙. 화면과 떨어져 있어서 이 파일만 따로 시험할 수 있다. PC에서 도는 주문 프로그램도 이 파일을 그대로 쓴다.
 (function (root) {
   // LIMIT 하드 스탑은 하루 폭의 네 배(5~15% 안), LOSS 하드 스탑에서 잘려도 계좌의 2%까지, SMALL 리스크 1%는 그 절반
   const R = { LIMIT: 4, LMIN: .05, LMAX: .15, LOSS: .02, SMALL: .5, TUCK: .1, NEAR: 2, AIM: 3 };
@@ -70,6 +70,35 @@
     return s.length ? put(s[0]) : { i, w: '', p: lim };
   }
 
-  const api = { R, bar, lastClose, atr, cap, limit, val, bought, cut, goal, hard, size, pivots, stopFor };
+  // ── 날짜와 거래일 번호. 앞날과 첫 봉 앞은 평일로 센다. 거래일이 아닌 날은 앞뒤 봉 사이 비율로 놓는다. cal: [{d: '2026-12-29'}, …]
+  const DAY = 864e5, ms = d => Date.parse(d + 'T00:00:00Z'), iso = t => new Date(t).toISOString().slice(0, 10), wd = t => new Date(t).getUTCDay(), off = t => wd(t) === 0 || wd(t) === 6;
+  function weekdays(a, z) {
+    const n = Math.round((ms(z) - ms(a)) / DAY);
+    let k = Math.floor(n / 7) * 5;
+    for (let i = 1, s = wd(ms(a)); i <= n % 7; i++) { const w = (s + i) % 7; if (w && w !== 6) k++; }
+    return k;
+  }
+  const gap = (a, z, all) => all ? Math.round((ms(z) - ms(a)) / DAY) : weekdays(a, z);        // all: 주말에도 봉이 있는 종목
+  function idx(d, cal) {
+    const n = cal.length, all = cal.all;
+    if (!d || !n) return n - 1;
+    if (d > cal[n - 1].d) return n - 1 + gap(cal[n - 1].d, d, all);
+    if (d < cal[0].d) { const k = gap(d, cal[0].d, all); return -(k <= 15 || all ? k : k * 252 / 261); }
+    let lo = 0, hi = n - 1;
+    while (lo < hi) { const m = lo + hi >> 1; if (cal[m].d < d) lo = m + 1; else hi = m; }
+    return cal[lo].d === d ? lo : lo - 1 + (ms(d) - ms(cal[lo - 1].d)) / (ms(cal[lo].d) - ms(cal[lo - 1].d));
+  }
+  function day(i, cal) {
+    i = Math.round(i);
+    const n = cal.length, all = cal.all;
+    if (i >= 0 && i < n) return cal[i].d;
+    let t = ms(cal[i < 0 ? 0 : n - 1].d), k = i < 0 ? -i : i - n + 1;
+    if (i < 0 && k > 15 && !all) k = Math.round(k * 261 / 252);
+    while (k > 0) { t += i < 0 ? -DAY : DAY; if (all || !off(t)) k--; }
+    return iso(t);
+  }
+
+  // V: 규칙의 판 번호. 이 파일을 고치면 올린다. 화면과 PC 프로그램의 번호가 다르면 화면이 다시 설치하라고 알린다
+  const api = { V: 1, R, bar, lastClose, atr, cap, limit, val, bought, cut, goal, hard, size, pivots, stopFor, idx, day };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.ENG = api;
 })(typeof self !== 'undefined' ? self : this);

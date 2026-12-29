@@ -37,6 +37,9 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .up{color:var(--up)}.dn{color:var(--dn)}.mu{color:var(--mu)}.s{font-size:13px;color:var(--mu)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(pointer:coarse){button{min-height:40px}input{min-height:42px;font-size:16px}textarea{font-size:16px}}
+#tr{display:flex;align-items:center;gap:6px;border:1px solid var(--line);padding:0 10px;height:28px!important;min-height:28px!important;margin-right:4px;font-size:13px}#tr .dot{width:7px;height:7px;border-radius:50%;background:var(--up)}#tr[data-s=live]{border-color:var(--sl);color:var(--sl);font-weight:650}#tr[data-s=bad]{border-color:var(--sl);color:var(--sl)}#tr[data-s=bad] .dot{background:var(--sl)}#tr[data-s=off]{color:var(--buy)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#trade,#sure{width:min(400px,calc(100vw - 24px))}#sure .dl{gap:10px;padding:18px 16px 16px}#sure .no{color:var(--fg)!important}#tb .s b{color:var(--fg);font-weight:600}#tb input{text-align:center;font-size:18px;letter-spacing:.08em;min-height:46px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 #app{position:relative;height:100%;display:grid;grid-template:"top top top" auto "rail stage side" minmax(0,1fr) "rail dock side" auto/50px minmax(0,1fr) auto}
@@ -84,7 +87,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stro
   <i class="v w"></i><button type="button" id="ind" class="w" aria-haspopup="menu"></button>
   <button type="button" id="undo" class="w" title="되돌리기 (Ctrl+Z)" aria-label="되돌리기"></button><button type="button" id="redo" class="w" title="다시 하기 (Ctrl+Y)" aria-label="다시 하기"></button>
   <span class="gap"></span>
-  <button type="button" id="bw" data-s="watch" class="w">관심종목</button><button type="button" id="bo" data-s="order" class="w">주문</button><button type="button" id="bd" class="w" title="포지션과 주문 계획">포지션</button><button type="button" id="more" title="더 보기" aria-label="더 보기" aria-haspopup="menu"></button>
+  <button type="button" id="tr" title="PC 주문 프로그램과의 연결" hidden></button><button type="button" id="bw" data-s="watch" class="w">관심종목</button><button type="button" id="bo" data-s="order" class="w">주문</button><button type="button" id="bd" class="w" title="포지션과 주문 계획">포지션</button><button type="button" id="more" title="더 보기" aria-label="더 보기" aria-haspopup="menu"></button>
 </header>
 <nav id="rail" aria-label="작도 도구"></nav>
 <section id="stage" aria-label="차트">
@@ -176,14 +179,19 @@ dialog{border:0;border-radius:12px;background:var(--pn);color:var(--fg);padding:
 <label class="f" for="rn">메모 (선택)<input id="rn" type="text" maxlength="160" autocomplete="off"></label>
 <p class="s" id="rs"></p><button class="big" type="submit">기록하기</button></form></dialog>
 
+<dialog id="trade" aria-labelledby="th"><div class="dl"><header><h2 id="th">주문 연결</h2><button type="button" data-x aria-label="닫기">✕</button></header><div class="tk" id="tb"></div></div></dialog>
+
+<dialog id="sure" aria-labelledby="su"><div class="dl"><h2 id="su"></h2><p id="sm" class="s"></p><div class="two"><button type="button" class="big no" data-x>그만두기</button><button type="button" class="big" id="sy"></button></div></div></dialog>
+
 <dialog id="memo" aria-labelledby="mh"><form class="dl" id="mf"><header><h2 id="mh">선 메모</h2><button type="button" data-x aria-label="닫기">✕</button></header><textarea id="mt" rows="4" maxlength="400" aria-labelledby="mh" placeholder="왜 여기에 그었는지 적어 두세요."></textarea><button class="big" type="submit">저장</button></form></dialog>
 
-<script src="lib/lightweight-charts.js?v=202612297"></script>
-<script src="app/engine.js?v=202612297"></script>
-<script src="app/chart.js?v=202612297"></script>
-<script src="app/book.js?v=202612297"></script>
-<script src="logo/list.js?v=202612297"></script>
-<script src="app/list.js?v=202612297"></script>
-<script src="app/desk.js?v=202612297"></script>
+<script src="lib/lightweight-charts.js?v=202612301"></script>
+<script src="app/engine.js?v=202612301"></script>
+<script src="app/chart.js?v=202612301"></script>
+<script src="app/book.js?v=202612301"></script>
+<script src="logo/list.js?v=202612301"></script>
+<script src="app/list.js?v=202612301"></script>
+<script src="app/deal.js?v=202612301"></script>
+<script src="app/desk.js?v=202612301"></script>
 </body>
 </html>

@@ -2,36 +2,10 @@
 // 화면 안에서는 날짜를 그 종목의 거래일 번호로 바꿔 쓴다. 손대지 않은 선은 저장된 그대로 돌려주어 한 글자도 바뀌지 않는다.
 const BOOK = (() => {
   const HOST = (() => { try { return window.parent !== window ? window.parent.CR_BENCH_HOST : null; } catch { return null; } })();
-  const DAY = 864e5, ms = d => Date.parse(d + 'T00:00:00Z'), iso = t => new Date(t).toISOString().slice(0, 10), wd = t => new Date(t).getUTCDay(), off = t => wd(t) === 0 || wd(t) === 6;
   const BLUE = '#2962FF', GRAY = '#9B9A94', PLAIN = [BLUE, GRAY, '#2f7de1'], copy = o => JSON.parse(JSON.stringify(o));
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6), now = () => new Date().toISOString();
 
-  // ── 날짜와 거래일 번호. 앞날과 첫 봉 앞은 평일로 센다. 거래일이 아닌 날은 앞뒤 봉 사이 비율로 놓는다
-  function weekdays(a, z) {
-    const n = Math.round((ms(z) - ms(a)) / DAY);
-    let k = Math.floor(n / 7) * 5;
-    for (let i = 1, s = wd(ms(a)); i <= n % 7; i++) { const w = (s + i) % 7; if (w && w !== 6) k++; }
-    return k;
-  }
-  const gap = (a, z, all) => all ? Math.round((ms(z) - ms(a)) / DAY) : weekdays(a, z);        // all: 주말에도 봉이 있는 종목
-  function idx(d, cal) {
-    const n = cal.length, all = cal.all;
-    if (!d || !n) return n - 1;
-    if (d > cal[n - 1].d) return n - 1 + gap(cal[n - 1].d, d, all);
-    if (d < cal[0].d) { const k = gap(d, cal[0].d, all); return -(k <= 15 || all ? k : k * 252 / 261); }
-    let lo = 0, hi = n - 1;
-    while (lo < hi) { const m = lo + hi >> 1; if (cal[m].d < d) lo = m + 1; else hi = m; }
-    return cal[lo].d === d ? lo : lo - 1 + (ms(d) - ms(cal[lo - 1].d)) / (ms(cal[lo].d) - ms(cal[lo - 1].d));
-  }
-  function day(i, cal) {
-    i = Math.round(i);
-    const n = cal.length, all = cal.all;
-    if (i >= 0 && i < n) return cal[i].d;
-    let t = ms(cal[i < 0 ? 0 : n - 1].d), k = i < 0 ? -i : i - n + 1;
-    if (i < 0 && k > 15 && !all) k = Math.round(k * 261 / 252);
-    while (k > 0) { t += i < 0 ? -DAY : DAY; if (all || !off(t)) k--; }
-    return iso(t);
-  }
+  const { idx, day } = ENG;                                        // 날짜 ↔ 거래일 번호. PC 주문 프로그램과 같은 셈을 쓰려고 engine.js에 있다
 
   // ── 예전 작업대는 QQQ, SPY, IWM을 선물 차트로 보냈다. 그 종목에 새로 긋는 선은 이름을 달리해 섞이지 않게 한다
   const alias = t => HOST.alias(t), out = t => alias(t) !== t ? t + '.US' : t, into = t => String(t || '').replace(/\.US$/, '');
@@ -130,7 +104,7 @@ const BOOK = (() => {
     if (o.kind === 'rr') { L.c = P(o.p3); if (!L.b || !L.c) return null; if (o.locked) L.lock = true; }
     if (o.link) { L.src = o.link; L.q = o.q || 0; }
     if (o.mark) L.at = [idx(o.mark.time, cal), o.mark.w];
-    if (o.kind === 'buy') { L.on = !!o.on; L.mode = o.risk === 2 ? 'big' : o.risk === 1 ? 'small' : 'own'; if (L.mode === 'own') L.pct = +o.pct || 0; if (o.market) L.mkt = true; if (o.seq) L.n = o.seq; }
+    if (o.kind === 'buy') { L.on = !!o.on; L.mode = o.risk === 2 ? 'big' : o.risk === 1 ? 'small' : 'own'; if (L.mode === 'own') L.pct = +o.pct || 0; if (o.market) L.mkt = true; if (o.seq) L.n = o.seq; if (o.way) L.way = o.way; if (o.cap != null) L.cap = o.cap; if (o.ordered_at) L.ord = o.ordered_at; }
     if (o.kind === 'stop') L.touch = !!o.touch;
     if (o.memo) L.memo = o.memo;
     L.since = o.since;
@@ -138,7 +112,7 @@ const BOOK = (() => {
   }
   function item(L, t, cal, dec, o) {
     const p = q => q ? { time: day(q[0], cal), price: +q[1].toFixed(L.src ? 4 : dec) } : null;
-    return { id: L.id, ticker: t, kind: L.k, ...(L.k === 'buy' ? { on: !!L.on, risk: RISK[L.mode] || null, ...(L.mode === 'own' ? { pct: +(L.pct || 0).toFixed(4) } : {}), market: !!L.mkt, ...(L.n ? { seq: L.n } : {}) } : L.k === 'stop' ? { touch: !!L.touch } : {}),
+    return { id: L.id, ticker: t, kind: L.k, ...(L.k === 'buy' ? { on: !!L.on, risk: RISK[L.mode] || null, ...(L.mode === 'own' ? { pct: +(L.pct || 0).toFixed(4) } : {}), market: !!L.mkt, ...(L.n ? { seq: L.n } : {}), ...(L.way ? { way: L.way } : {}), ...(L.cap != null ? { cap: L.cap } : {}), ...(L.ord ? { ordered_at: L.ord } : {}) } : L.k === 'stop' ? { touch: !!L.touch } : {}),
       p1: p(L.a), p2: p(L.b), ...(L.c ? { p3: p(L.c) } : {}), ...(L.src ? { link: L.src, q: L.q || 0 } : {}), ...(L.at ? { mark: { time: day(L.at[0], cal), w: L.at[1] } } : {}), ...(L.lock ? { locked: true } : {}), memo: L.memo || '', since: L.since || cal[cal.length - 1].d, updated_at: (o && o.updated_at) || now() };
   }
   const planned = () => [...new Set(HOST.plans().map(o => o.ticker))], bare = o => str({ ...o, updated_at: 0 });

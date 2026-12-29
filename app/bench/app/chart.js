@@ -9,7 +9,7 @@ const CHART = (() => {
   // 예전 작업대에서 온 모양: seg 두 점 사이만, xr 박스를 오른쪽 끝까지, lin 되돌림을 차이로 잼, tri 삼각형, gid 한 쌍으로 묶은 선, col 따로 정한 색
   let chart, cs, vs, rs = null, ma = {}, host, over, on = {}, W = 0, H = 0, req = () => {}, C = {}, extra = null;
   let b = null, days = [], cols = [], upto = 0, range = 252;
-  const st = { week: false, log: true, ma: {}, vol: true, rs: false, magnet: true, hide: false, lock: false, dec: 2, lines: [], sel: null, tags: [], fills: [], piv: [], narrow: false };
+  const st = { week: false, log: true, ma: {}, vol: true, rs: false, magnet: true, hide: false, lock: false, dec: 2, lines: [], sel: null, tags: [], fills: [], piv: [], narrow: false, live: null };          // live: 지금 가격 {p, up}. PC 프로그램이 알려 줄 때만 있다
   const geo = new Map(), nodes = new Map();
   let axis = [], act = null, busy = false, rest = 0, pen = null, ruler = null, touched = matchMedia('(pointer:coarse)').matches;
 
@@ -142,6 +142,7 @@ const CHART = (() => {
     if (!st.hide) pairs(g, iR);
     if (!st.hide) for (const L of st.lines.filter(L => !ORDER[L.k]).sort((x, y) => (x.id === st.sel) - (y.id === st.sel))) shape(g, L, iL, iR);
     if (pen && pen.L && pen.L.b) shape(g, pen.L, iL, iR);
+    if (st.live) { const y = Y(st.live.p); if (y != null) { g.strokeStyle = st.live.up ? C.up : C.dn; g.lineWidth = 1; g.globalAlpha = .7; g.setLineDash([1, 3]); run(g, [[0, y], [W, y]]); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; } }
     for (const t of st.tags) if (t.p > 0) level(g, t, iL, iR);
     fills(g);
     if (ruler && ruler.z) measure(g);
@@ -158,7 +159,7 @@ const CHART = (() => {
     for (const t of st.tags) if (t.p > 0) t.k === 'pos' ? put(t.p, C.soft, 0, C.mu) : put(t.p, C[t.k] || C.mu, 1);
     if (!st.hide) for (const L of st.lines) if (!ORDER[L.k] && L.k === 'ref' && (!L.b || L.id === st.sel)) put(L.b ? val(L, upto + 1) : L.a[1], L.col || C.draw);
     if (pen && pen.cur) put(P(pen.cur.y), C.fg, 3);
-    put(z.c, z.c >= z.o ? C.up : C.dn, 2);
+    if (st.live) put(st.live.p, st.live.up ? C.up : C.dn, 2); else put(z.c, z.c >= z.o ? C.up : C.dn, 2);
     axis.sort((x, y) => x.y - y.y);
     for (let n = 0; n < 6; n++) for (let k = 1; k < axis.length; k++) { const d = 19 - (axis[k].y - axis[k - 1].y); if (d > 0) { const w = axis[k].top === axis[k - 1].top ? .5 : axis[k].top > axis[k - 1].top ? 1 : 0; axis[k - 1].y -= d * w; axis[k].y += d * (1 - w); } }
     fitIn(axis, 19, 10);
@@ -363,7 +364,7 @@ const CHART = (() => {
   const monday = s => Math.floor((new Date(s + 'T00:00:00Z') / 864e5 + 3) / 7);
   function stretch() {                                              // 주문선과 평단가가 화면 밖으로 나가지 않게
     if (!b) return;
-    const c = ENG.lastClose(b, upto), v = [...st.tags.map(t => t.p).filter(x => x > c * .82 && x < c * 1.14), ...(st.hide ? [] : st.lines.filter(L => L.k === 'rr').flatMap(L => [L.b[1] * 1.02, L.c[1] * .98]).filter(x => x > c * .6 && x < c * 1.6))];
+    const c = ENG.lastClose(b, upto), v = [...st.tags.map(t => t.p).filter(x => x > c * .82 && x < c * 1.14), ...(st.live ? [st.live.p] : []), ...(st.hide ? [] : st.lines.filter(L => L.k === 'rr').flatMap(L => [L.b[1] * 1.02, L.c[1] * .98]).filter(x => x > c * .6 && x < c * 1.6))];
     extra = v.length ? [Math.min(...v), Math.max(...v)] : null;
     if (cs) cs.applyOptions({});
   }

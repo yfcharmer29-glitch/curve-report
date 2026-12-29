@@ -1,7 +1,7 @@
 /* =========================================================
  * sync.js — 차트 선·주문 계획·포트폴리오를 모든 기기(폰·아이패드·PC)와 아침 리포트가 함께 쓰게 맞춰요
  *
- *  - 저장 위치: 사용자의 '비공개' 깃허브 저장소(기본 이름 curve-sync)의 lines.json · portfolio.json · plans.json(주문 계획)
+ *  - 저장 위치: 사용자의 '비공개' 깃허브 저장소(기본 이름 curve-sync)의 lines.json · portfolio.json · plans.json(주문 계획) · orders.json(서명한 주문, js/trade.js)
  *  - 기기마다 열쇠(깃허브 토큰)를 한 번 붙여 넣어 연결해요. 열쇠는 그 기기 브라우저에만 저장돼요.
  *  - 바꾸면 1.5초 뒤 저장소에 올리고, 페이지를 열거나 다시 볼 때·90초마다 받아 와요.
  *  - 두 기기가 동시에 바꾸면 선(id)·종목(ticker) 단위로 합쳐요. 같은 항목을 둘 다 바꿨으면 나중에 올린 쪽이 남아요.
@@ -13,9 +13,9 @@
   const KEY_BASE = 'cr_sync_base_v1';
   const KEY_DIRTY = 'cr_sync_dirty_v1';
   const API = 'https://api.github.com';
-  const FILES = { lines: 'lines.json', portfolio: 'portfolio.json', plans: 'plans.json' };
-  const KINDS = ['lines', 'portfolio', 'plans'];
-  const NAME = { lines: '차트 선', portfolio: '포트폴리오', plans: '주문 계획' };
+  const FILES = { lines: 'lines.json', portfolio: 'portfolio.json', plans: 'plans.json', orders: 'orders.json' };
+  const KINDS = ['lines', 'portfolio', 'plans', 'orders'];
+  const NAME = { lines: '차트 선', portfolio: '포트폴리오', plans: '주문 계획', orders: '주문' };
   const each = (f) => Object.fromEntries(KINDS.map(k => [k, f(k)]));
   const PUSH_DELAY_MS = 1500;
   const PULL_MIN_GAP_MS = 15000;
@@ -124,14 +124,14 @@
 
   function wrap(kind, data) {
     const head = { version: 2, updated_at: new Date().toISOString(), updated_by: deviceLabel() };
-    if (kind === 'plans') return Object.assign(head, { version: 1, plans: Array.isArray(data) ? data : [] });
+    if (kind === 'plans' || kind === 'orders') return Object.assign(head, { version: 1, [kind]: Array.isArray(data) ? data : [] });
     return kind === 'lines'
       ? Object.assign(head, { lines: Array.isArray(data) ? data : [] })
       : Object.assign(head, { holdings: (data && Array.isArray(data.holdings)) ? data.holdings : [] });
   }
   function unwrap(kind, j) {
     if (kind === 'lines') return Array.isArray(j?.lines) ? j.lines : [];
-    if (kind === 'plans') return Array.isArray(j?.plans) ? j.plans : [];
+    if (kind === 'plans' || kind === 'orders') return Array.isArray(j?.[kind]) ? j[kind] : [];
     return { holdings: Array.isArray(j?.holdings) ? j.holdings : [] };
   }
 
@@ -188,6 +188,8 @@
   const lineKey = (l) => (l && l.id) ? String(l.id) : stable(l);
   const holdKey = (h) => String(h?.ticker || stable(h));
   function mergeKind(kind, base, local, remote) {
+    // 주문은 종목마다 한 장이라, 두 기기가 같은 종목을 고쳤으면 나중에 서명한 쪽을 남겨요
+    if (kind === 'orders') { const rm = keyed(remote, lineKey), lm = keyed(local, lineKey); return mergeList(base, local, remote, lineKey).map(x => { const k = lineKey(x), a = lm.get(k), b = rm.get(k); return a && b ? (String(b.at) > String(a.at) ? b : a) : x; }); }
     if (kind === 'lines' || kind === 'plans') return mergeList(base, local, remote, lineKey);
     return { holdings: mergeList(base?.holdings, local?.holdings, remote?.holdings, holdKey) };
   }
@@ -209,7 +211,7 @@
     const v = ver[kind];
 
     if (!remote.exists) {                                   // 저장소에 아직 없음 → 이 기기 것을 처음으로 올림
-      if (kind === 'plans' && !loc.length && !base) { if (ver[kind] === v) setDirty(kind, false); return 'same'; } // 세운 계획이 없으면 빈 파일을 만들지 않아요
+      if ((kind === 'plans' || kind === 'orders') && !loc.length && !base) { if (ver[kind] === v) setDirty(kind, false); return 'same'; } // 세운 계획이 없으면 빈 파일을 만들지 않아요
       const sha = await putFile(kind, loc, null);
       setBase(kind, sha, loc);
       if (ver[kind] === v) setDirty(kind, false);
@@ -272,12 +274,28 @@
   }
 
   /** 이 기기에서 선·포트폴리오를 저장할 때마다 부름 */
-  function notifyLocalChange(kind) {
+  function notifyLocalChange(kind, delay) {
     if (!isEnabled()) return;
     ver[kind]++;
     setDirty(kind, true);
     setKind(kind, 'pending');
-    schedulePush(kind);
+    schedulePush(kind, delay);
+  }
+
+  // 저장소의 다른 가지에 있는 파일 읽기(PC 주문 프로그램이 올린 결과). 바뀌지 않았으면 undefined, 없으면 null
+  const tags = {};
+  async function readFile(name, ref) {
+    const c = cfg(), k = `${c.owner}/${c.repo}/${ref}/${name}`;
+    let res;
+    try {
+      res = await fetch(`${API}${repoPath(c)}/contents/${name}?ref=${encodeURIComponent(ref)}`, { cache: 'no-store', headers: Object.assign({ Accept: 'application/vnd.github.raw+json', Authorization: `Bearer ${c.token}`, 'X-GitHub-Api-Version': '2022-11-28' }, tags[k] ? { 'If-None-Match': tags[k] } : {}) });
+    } catch (_) { throw new SyncError('network', '인터넷에 연결되지 않았어요', 0); }
+    if (res.status === 304) return undefined;
+    if (res.status === 404) return null;
+    if (!res.ok) throw new SyncError('http', `깃허브 응답 오류(${res.status})`, res.status);
+    const j = JSON.parse(await res.text()), t = res.headers.get('etag');
+    if (t) tags[k] = t;
+    return j;
   }
 
   function flushPending() {
@@ -304,9 +322,9 @@
   /** 1단계: 열쇠·저장소 확인 + 저장소에 이미 있는지 살펴봄 */
   async function inspect(c) {
     await testRepo(c);
-    const [rl, rp, rn] = await Promise.all([getFile('lines', c), getFile('portfolio', c), getFile('plans', c)]);
+    const [rl, rp, rn, ro] = await Promise.all(KINDS.map(k => getFile(k, c)));
     return {
-      remote: { lines: rl, portfolio: rp, plans: rn },
+      remote: { lines: rl, portfolio: rp, plans: rn, orders: ro },
       cloudLines: rl.exists ? rl.data.length : null,
       cloudHoldings: rp.exists ? rp.data.holdings.length : null,
       localLines: (hooks.getLocal('lines') || []).length,
@@ -454,7 +472,7 @@
   });
 
   window.CR_SYNC = {
-    init, isEnabled, notifyLocalChange, syncAll, connect, inspect, disconnect, openDialog,
+    init, isEnabled, notifyLocalChange, syncAll, connect, inspect, disconnect, openDialog, readFile, deviceLabel,
     status: emitStatus, config: () => { const c = cfg(); return c ? { owner: c.owner, repo: c.repo } : null; },
     _test: { mergeKind, mergeList, same, b64encode, b64decode },
   };
