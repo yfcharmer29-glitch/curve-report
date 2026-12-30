@@ -450,7 +450,7 @@
     }
     if (window.CR_TRADE) {
       window.CR_TRADE.init({ getOrders: api.getOrders, saveOrders: api.saveOrders });
-      window.CR_TRADE.on(() => { const gone = window.CR_PORTFOLIO.settle(state, api); if (gone.length) toast(`토스에서 이미 판 ${gone.length}종목을 직접 적은 목록에서 뺐어요`, 6000); dirtyTabs.portfolio = true; if (state.tab === 'portfolio' && !document.getElementById('pfRoot')?.contains(document.activeElement)) { const y = window.scrollY; renderTabNow('portfolio'); restoreScrollExact(y); } });
+      window.CR_TRADE.on(() => { const gone = window.CR_PORTFOLIO.settle(state, api); if (gone.length) toast(`토스에서 이미 판 ${gone.length}종목을 직접 적은 목록에서 뺐어요`, 6000); dirtyTabs.portfolio = true; try { document.getElementById('v3DailyFrame')?.contentWindow?.postMessage({ type: 'cr-mine' }, location.origin); } catch (_) {} if (state.tab === 'portfolio' && !document.getElementById('pfRoot')?.contains(document.activeElement)) { const y = window.scrollY; renderTabNow('portfolio'); restoreScrollExact(y); } });
     }
     if (window.CR_SYNC) {
       window.CR_SYNC.init({

@@ -2186,12 +2186,17 @@
           doc.documentElement.style.colorScheme = theme;
           if (doc.body) doc.body.classList.add('in-embed');
           enhanceV3FrameLinks(doc);
-          const h = Math.max(doc.documentElement.scrollHeight, doc.body ? doc.body.scrollHeight : 0, 600);
-          frame.style.height = (h + 24) + 'px';
+          fit(doc);
         } catch (_) {}
+      };
+      // 글 길이에 맞춰 창 높이를 맞춰요. 접힌 칸을 펴거나 그림이 늦게 그려져도 안에서 따로 스크롤하지 않게요
+      const fit = (doc) => {
+        const rp = doc.getElementById('rp'), h = rp ? Math.ceil(rp.getBoundingClientRect().bottom + (doc.defaultView.scrollY || 0)) + 40 : Math.max(doc.documentElement.scrollHeight, doc.body ? doc.body.scrollHeight : 0) + 24;
+        if (rp || h > frame.clientHeight + 24 || !frame.style.height) frame.style.height = Math.max(h, 624) + 'px';
       };
       frame.addEventListener('load', () => {
         syncFrame();
+        try { const w = frame.contentWindow, doc = frame.contentDocument, at = doc.getElementById('rp') || doc.body; if (w.ResizeObserver) new w.ResizeObserver(() => fit(doc)).observe(at); } catch (_) {}
         setTimeout(syncFrame, 180);
         setTimeout(syncFrame, 500);
         if (!firstLoad) window.scrollTo({ top: 0, behavior: 'smooth' });

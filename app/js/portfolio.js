@@ -22,10 +22,10 @@
 
   // ── 자료 모으기 ─────────────────────────────────────────
   const line = (o, cal) => { const q = (p) => (p ? [ENG.idx(p.time, cal), +p.price] : null), a = q(o.p1); return a && a[1] > 0 ? ENG.val({ a, b: q(o.p2) }, cal.length) : null; };
-  function gather(state) {
+  function gather(state, own) {                                    // own: 모의 계좌를 보고 있어도 토스 계좌로
     const T = window.CR_TRADE, F = window.CR_FRESH, X = T ? T.st() : { sync: false, seen: false }, H = T ? T.holds() : [], fills = T ? T.fills() : [], L = T ? T.log() : null, cal = (F && F.days()) || [], asof = (F && F.asof) || '';
     const plans = state.plans || [], hand = (state.portfolio && Array.isArray(state.portfolio.holdings) ? state.portfolio.holdings : []).map((h, i) => ({ ...h, i })), byHand = new Map(hand.map(h => [String(h.ticker).replace(/\.US$/, ''), h]));
-    const canSim = X.mode === 'sim' && (H.some(h => h.sim) || fills.some(f => f.sim)), sim = canSim && V.sim, real = H.filter(h => !h.sim), have = new Set(real.map(h => h.t));
+    const canSim = X.mode === 'sim' && (H.some(h => h.sim) || fills.some(f => f.sim)), sim = !own && canSim && V.sim, real = H.filter(h => !h.sim), have = new Set(real.map(h => h.t));
     const over = (o, from) => !!(L && L.trips && o.since) && L.trips.some(x => x.t === o.ticker && o.since >= x.a && o.since <= x.z && (!from || x.a >= from));      // 이미 끝난 매매의 메모
     const note = (t, from) => { const n = plans.filter(o => o.kind === 'note' && o.ticker === t && (!from || !o.since || o.since >= from) && !over(o, from)).sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1))[0]; return n ? n.memo : null; };
     function row(t, h, m) {
@@ -229,5 +229,7 @@
   }
   // 창 크기가 바뀌면 그림을 새로 그려요
   let wide = 0; window.addEventListener('resize', () => { const r = document.getElementById('pfRoot'); if (!r || !r.offsetParent || r.clientWidth === wide) return; wide = r.clientWidth; clearTimeout(render.t); render.t = setTimeout(() => { was = ''; const A = window.CR_APP; if (A) render(r, A.state, A.api); }, 120); });
-  window.CR_PORTFOLIO = { render, settle };
+  // 데일리 리포트의 '내 종목' 칸이 물어보면 답해요. 같은 기기의 화면끼리만 주고받고, 종목과 산 까닭과 손절선만 넘겨요(비중, 평단가, 수익률은 안 넘겨요)
+  const mine = () => { const A = window.CR_APP; return A ? gather(A.state, true).rows.filter(r => !r.sim).map(r => ({ t: r.t, n: r.n, kr: r.kr, memo: r.memo || '', since: r.since || '', stop: r.stop || null })) : null; };
+  window.CR_PORTFOLIO = { render, settle, mine };
 })();
