@@ -488,7 +488,7 @@ if (BOOK.HOST) {
     $('rl').textContent = w === 'sell' ? '판 가격' : more ? '새 평단가 (토스 앱에 보이는 값)' : '산 가격 (평단가)';
     p.value = (w === 'sell' ? close() : more ? P.avg : L ? tmr(L) : close()).toFixed(dec()); p.step = 'any';
     a.value = today(); a.max = new Date(Date.now() + 864e5).toISOString().slice(0, 10); $('rn').value = w === 'buy' && L ? L.memo || '' : '';
-    $('rs').textContent = w === 'sell' ? '보유 종목에서 빼고 매매 기록에 남겨요.' : '내 포트폴리오 탭에 들어가고, 차트에 평단이 그려져요.';
+    $('rs').textContent = w === 'sell' ? '보유 종목에서 빼고 매매 기록에 남겨요.' : 'PORTFOLIO 탭에 들어가고, 차트에 평단이 그려져요.';
     d.showModal(); p.select();
     $('rf').onsubmit = e => {
       e.preventDefault();

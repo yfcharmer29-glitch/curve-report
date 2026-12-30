@@ -5,7 +5,7 @@
   'use strict';
   const S = window.CR_SAMPLE, E = window.CR_ENGINE;
   const KEY_LINES = 'cr_lines_v2_mig', KEY_PF = 'cr_portfolio_v2_mig', KEY_TAB = 'cr_tab', KEY_THEME = 'cr_theme', KEY_SCROLL = 'cr_tab_scroll_v1', KEY_PLANS = 'cr_plans_v1', KEY_ORDERS = 'cr_orders_v1';
-  const BENCH_V = '202612308'; // bench 폴더를 고치면 같이 올려요(옛 화면이 남지 않게)
+  const BENCH_V = '202612309'; // bench 폴더를 고치면 같이 올려요(옛 화면이 남지 않게)
   const clone = (o) => JSON.parse(JSON.stringify(o));
   const load = (k, def) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : clone(def); } catch { return clone(def); } };
   const loadSession = (k, def) => { try { const v = sessionStorage.getItem(k); return v ? JSON.parse(v) : clone(def); } catch { return clone(def); } };
@@ -82,7 +82,7 @@
   }
   function backLabel() {
     if (state.tab !== 'chart' || !returnContext) return '';
-    return { daily: '읽던 리포트로', weekly: '읽던 주간판으로', quarterly: '읽던 분기 전망으로' }[returnContext.tab] || '';
+    return { daily: '읽던 리포트로', weekly: '읽던 위클리로', quarterly: '읽던 분기 전망으로' }[returnContext.tab] || '';
   }
   function goBack() {
     if (!returnContext) return;

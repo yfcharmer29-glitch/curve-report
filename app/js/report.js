@@ -2371,7 +2371,7 @@
       lineHtml = previewLines.length
         ? previewLines.map(l => lineRowLegacy(l, fbMap[l.id] || defaultFb, lines, archivedHits)).join('') +
           (restLines.length ? `<details class="fold" style="margin-top:10px"><summary>나머지 내 차트 선 ${restLines.length}개 더 보기</summary>${restLines.map(l => lineRowLegacy(l, fbMap[l.id] || defaultFb, lines, archivedHits)).join('')}</details>` : '')
-        : '<p class="muted">아직 그은 선이 없어요. [차트 작업대]에서 선을 그어 보세요.</p>';
+        : '<p class="muted">아직 그은 선이 없어요. [CHART]에서 선을 그어 보세요.</p>';
       ch4SummaryHtml = N.line_summary ? `<p>${richText(N.line_summary, lines)}</p>` : '';
     } else {
       // 새 판: 오늘 일어난 일 → 뜻 우선순위 → 나머지 순 정렬, line_feedback/line_summary 미사용
@@ -2388,13 +2388,13 @@
       lineHtml = previewLines.length
         ? previewLines.map(l => lineRowNew(l, sigById[l.id] || null, lines)).join('') +
           (restLines.length ? `<details class="fold" style="margin-top:10px"><summary>나머지 내 차트 선 ${restLines.length}개 더 보기</summary>${restLines.map(l => lineRowNew(l, sigById[l.id] || null, lines)).join('')}</details>` : '')
-        : '<p class="muted">아직 그은 선이 없어요. [차트 작업대]에서 선을 그어 보세요.</p>';
+        : '<p class="muted">아직 그은 선이 없어요. [CHART]에서 선을 그어 보세요.</p>';
     }
 
     const holdings = state.portfolio.holdings.map(h => E.checkHolding(h, lines));
     const pfHtml = holdings.length
       ? holdings.map(h => holdingRow(h, lines)).join('')
-      : '<p class="muted small">개인정보 보호를 위해 공개 페이지에는 보유 계좌가 비어 있어요. 내 종목은 [내 포트폴리오] 탭에서 볼 수 있어요.</p>';
+      : '<p class="muted small">개인정보 보호를 위해 공개 페이지에는 보유 계좌가 비어 있어요. 내 종목은 [PORTFOLIO] 탭에서 볼 수 있어요.</p>';
 
     const ch4Html = `
       <section class="chapter ch4-reply">
@@ -2558,7 +2558,7 @@
   }
 
   const V3_WEEKLIES = [
-    { key: '2026-12-20-v3', label: '2026-12-20 (V3 주간 · 크리스마스 주간 전망)', src: 'v3/weekly/2026-12-20/index.html' }
+    { key: '2026-12-20-v3', label: '2026-12-20 (V3 위클리 · 크리스마스 주간 전망)', src: 'v3/weekly/2026-12-20/index.html' }
   ];
 
   // ================= 주간 리포트 (V3 iframe + 구 v2.2 폴백) =================
@@ -2583,12 +2583,12 @@
         ...V3_WEEKLIES.map((v, idx) => ({ key: v.key, label: v.label + (idx === 0 ? ' (최신)' : '') })),
         ...dates.map(d => {
           const asof = d.asof || d;
-          return { key: asof, label: (d.label || `${asof} 주간판`) + ' (구 v2)' };
+          return { key: asof, label: (d.label || `${asof} 위클리`) + ' (구 v2)' };
         })
       ];
       mountV3Embed(root, {
         kicker: v3WeeklyHit.badge ? 'WEEKLY OUTLOOK' : 'WEEKLY OUTLOOK · V3',
-        badge: v3WeeklyHit.badge || 'V3 공식 발행 · 일요일 주간',
+        badge: v3WeeklyHit.badge || 'V3 공식 발행 · 일요일 위클리',
         pickerId: 'weeklyPicker',
         pickerLabel: '주차 선택',
         frameId: 'v3WeeklyFrame',
@@ -2611,7 +2611,7 @@
       <div class="weekly-bar">
         <div class="weekly-bar-left">
           <span class="ch-kicker" style="margin:0">WEEKLY ARCHIVE</span>
-          <span class="muted small">발행된 주간판 (${V3_WEEKLIES.length + dates.length}건)</span>
+          <span class="muted small">발행된 위클리 리포트 (${V3_WEEKLIES.length + dates.length}건)</span>
         </div>
         <label class="weekly-pick-wrap">
           <span class="muted small">주차 선택</span>
@@ -2619,7 +2619,7 @@
             ${V3_WEEKLIES.map((v, idx) => `<option value="${esc(v.key)}">${esc(v.label + (idx === 0 ? ' (최신)' : ''))}</option>`).join('')}
             ${dates.map(d => {
               const asof = d.asof || d;
-              const lbl = (d.label || `${asof} 주간판`) + (V3_WEEKLIES.length ? ' (구 v2)' : '');
+              const lbl = (d.label || `${asof} 위클리`) + (V3_WEEKLIES.length ? ' (구 v2)' : '');
               return `<option value="${esc(asof)}" ${asof === state.selectedWeek ? 'selected' : ''}>${esc(lbl)}</option>`;
             }).join('')}
           </select>
