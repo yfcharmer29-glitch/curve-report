@@ -3,7 +3,7 @@
 const CHART = (() => {
   const LC = window.LightweightCharts, css = k => getComputedStyle(document.documentElement).getPropertyValue(k).trim();
   const ORDER = { buy: 1, stop: 1, take: 1 };                       // 주문선. 나머지(ref, chan, fib, fibx, rr, rect)는 작도
-  const FIB = [0, .236, .382, .5, .618, .786, 1], FIBX = [0, .382, .618, 1, 1.272, 1.618, 2, 2.618], MAS = [5, 10, 20, 50, 100, 200, 400];
+  const FIB = [0, .236, .382, .5, .618, .786, 1], FIBX = [0, .236, .382, .5, .618, 1, 1.272, 1.618, 2, 2.618], MAS = [5, 10, 20, 50, 100, 200, 400];
   const KIND = { trend: 'ref', ext: 'ref', chan: 'chan', chan2: 'chan', fib: 'fib', fibx: 'fibx', rect: 'rect' }, THREE = { chan: 1, chan2: 1, fibx: 1 };   // 점을 세 번 찍는 도구
   // two 2단 평행 채널: 셋째 점은 가운데 선이고, 같은 폭으로 한 칸이 더 이어진다
   // 예전 작업대에서 온 모양: seg 두 점 사이만, xr 박스를 오른쪽 끝까지, lin 되돌림을 차이로 잼, tri 삼각형, gid 한 쌍으로 묶은 선, col 따로 정한 색
@@ -66,14 +66,20 @@ const CHART = (() => {
     } else if (L.k === 'fib' || L.k === 'fibx') {
       const at = [L.a, L.b, L.c].filter(Boolean).map(q => [X(q[0]), Y(q[1])]), x0 = L.c ? at[2][0] : Math.min(at[0][0], at[1][0]), x1 = !L.seg ? W : L.c ? Math.max(x0 + 120, ...at.map(q => q[0])) : Math.max(at[0][0], at[1][0]);
       g.globalAlpha = .55; g.lineWidth = 1; g.setLineDash([3, 4]); run(g, at); g.stroke(); g.setLineDash([]); paths.push(at);
+      const nm = [];
       if (L.k === 'fib' || L.c) for (const [f, p] of fibs(L)) {
-        const y = Y(p), key = f === .5 || f === .618 || f === .382 || f === 1.618 || (L.c && f === 1);
+        const y = Y(p), key = f === .5 || f === .618 || f === .382 || f === 1.618 || (L.c && (f === 1 || f === .236));
         if (y == null || y < -20 || y > H + 20) continue;
         g.globalAlpha = me || key ? 1 : .6; g.strokeStyle = key ? col : C.mu; g.lineWidth = me ? 1.6 : 1;
-        const q = [[x0, y], [x1, y]], s = `${f} (${num(p)})`; run(g, q); g.stroke(); paths.push(q);
-        if (me || !st.narrow) { g.font = `500 13px ${C.font}`; text(g, s, Math.max(6, Math.min(x0 + 4, W - 6 - g.measureText(s).width)), y - 4, C.mu); }      // 폰에서는 골랐을 때만 숫자를 적는다. 봉을 가리지 않게
+        const q = [[x0, y], [x1, y]]; run(g, q); g.stroke(); paths.push(q); nm.push([!key ? 2 : f === .382 ? 1 : 0, y, `${f} (${num(p)})`]);
       }
-      g.globalAlpha = 1;
+      g.globalAlpha = 1; g.font = `500 13px ${C.font}`;
+      // 이름은 선이 시작하는 곳의 왼쪽 바깥에 적어 봉을 가리지 않는다. 자리가 없으면 선 위에. 선이 촘촘해 이름이 겹치면 앞선 것만 적고, 폰에서는 골랐을 때만 적는다
+      if (me || !st.narrow) nm.sort((a, b) => a[0] - b[0]).forEach((v, i) => {
+        if (nm.slice(0, i).some(u => u[3] && Math.abs(u[1] - v[1]) < 12)) return;
+        const w = g.measureText(v[2]).width, out = x0 - 7 - w >= 6; v[3] = 1;
+        text(g, v[2], out ? x0 - 7 - w : Math.max(6, Math.min(x0 + 4, W - 6 - w)), v[1] + (out ? 4.5 : -4), C.mu);
+      });
     } else if (L.k === 'rr') {
       const x0 = X(L.a[0]), x1 = X(L.b[0]), [e, t, z] = [L.a[1], L.b[1], L.c[1]], [ye, yt, yz] = [Y(e), Y(t), Y(z)], side = (y, y2, c, w) => { g.strokeStyle = c; g.lineWidth = w; const q = [[x0, y], [x1, y2]]; run(g, q); g.stroke(); paths.push(q); };
       g.globalAlpha = me ? .2 : .13; g.fillStyle = C.take; g.fillRect(x0, yt, x1 - x0, ye - yt); g.fillStyle = C.stop; g.fillRect(x0, ye, x1 - x0, yz - ye); g.globalAlpha = 1;

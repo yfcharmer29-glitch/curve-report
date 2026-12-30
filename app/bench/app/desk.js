@@ -707,7 +707,7 @@ if (BOOK.HOST) {
         if (g && UI.last[g[0]] !== k) { UI.last = { ...UI.last, [g[0]]: k }; keepUI(); }
         rail();
         if (!k) { if ($('hint').textContent.includes('취소')) hint(); if (late) setTimeout(refresh); return; }
-        const [s, z] = k === 'line' ? ['수평선을 그을 가격', '을'] : k === 'rr' ? ['진입가', '를'] : k === 'fibx' ? [['상승이 시작된 저점', '을'], ['그다음 고점', '을'], ['눌림 저점', '을']][n] : [['첫 점', '을'], ['둘째 점', '을'], [k === 'chan2' ? '가운데 선이 지날 곳' : '채널의 반대쪽', '을']][n];
+        const [s, z] = k === 'line' ? ['수평선을 그을 가격', '을'] : k === 'rr' ? ['진입가', '를'] : k === 'fibx' ? [['상승이 시작된 저점', '을'], ['그다음 고점', '을'], ['눌림 저점이나 돌파한 자리', '를']][n] : [['첫 점', '을'], ['둘째 점', '을'], [k === 'chan2' ? '가운데 선이 지날 곳' : '채널의 반대쪽', '을']][n];
         hint(PH.matches || mq('(pointer:coarse)').matches ? `화면을 끌어 십자를 ${s}에 맞추고 톡 누르세요.` : `${s}${z} 클릭하세요.`, ['취소', () => CHART.tool(null)]);
       },
     });

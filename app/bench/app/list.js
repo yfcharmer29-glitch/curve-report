@@ -73,7 +73,7 @@ const LIST = (() => {
     if (L.k === 'chan') return L.c ? (L.two ? [0, 1, 2] : [0, 1]).map(q => CHART.val(L, i, q)) : [];
     if (L.k === 'rect') return [Math.max(L.b[1], Math.min(L.a[1], now))];
     if (L.k === 'fib') return [0, .382, .5, .618, 1].map(f => L.lin ? L.b[1] + f * (L.a[1] - L.b[1]) : pow(L.b[1], L.a[1], L.b[1], f));
-    if (L.k === 'fibx' && L.c) return [0, 1, 1.272, 1.618].map(f => pow(L.a[1], L.b[1], L.c[1], f));
+    if (L.k === 'fibx' && L.c) return [0, .236, .382, .5, .618, 1, 1.272, 1.618].map(f => pow(L.a[1], L.b[1], L.c[1], f));
     return [];
   }
 
