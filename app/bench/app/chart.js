@@ -68,17 +68,18 @@ const CHART = (() => {
       g.globalAlpha = .55; g.lineWidth = 1; g.setLineDash([3, 4]); run(g, at); g.stroke(); g.setLineDash([]); paths.push(at);
       const nm = [];
       if (L.k === 'fib' || L.c) for (const [f, p] of fibs(L)) {
-        const y = Y(p), key = f === .5 || f === .618 || f === .382 || f === 1.618 || (L.c && (f === 1 || f === .236));
+        // 추세 기반은 0.236(돌파 확인)과 1(목표가)만 굵게, 그 사이는 쉬어 가는 길목이라 옅게
+        const y = Y(p), key = L.c ? f === .236 || f === 1 : f === .5 || f === .618 || f === .382 || f === 1.618, way = L.c && f > .236 && f < 1;
         if (y == null || y < -20 || y > H + 20) continue;
-        g.globalAlpha = me || key ? 1 : .6; g.strokeStyle = key ? col : C.mu; g.lineWidth = me ? 1.6 : 1;
-        const q = [[x0, y], [x1, y]]; run(g, q); g.stroke(); paths.push(q); nm.push([!key ? 2 : f === .382 ? 1 : 0, y, `${f} (${num(p)})`]);
+        g.globalAlpha = me || key ? 1 : way ? .4 : .6; g.strokeStyle = key ? col : C.mu; g.lineWidth = L.c ? key ? me ? 2.2 : 1.6 : 1 : me ? 1.6 : 1;
+        const q = [[x0, y], [x1, y]]; run(g, q); g.stroke(); paths.push(q); nm.push([way ? 3 : !key ? 2 : f === .382 ? 1 : 0, y, `${f} (${num(p)})`, 0, L.c && key ? C.fg : C.mu, way && !me ? .6 : 1]);
       }
       g.globalAlpha = 1; g.font = `500 13px ${C.font}`;
       // 이름은 선이 시작하는 곳의 왼쪽 바깥에 적어 봉을 가리지 않는다. 자리가 없으면 선 위에. 선이 촘촘해 이름이 겹치면 앞선 것만 적고, 폰에서는 골랐을 때만 적는다
       if (me || !st.narrow) nm.sort((a, b) => a[0] - b[0]).forEach((v, i) => {
         if (nm.slice(0, i).some(u => u[3] && Math.abs(u[1] - v[1]) < 12)) return;
-        const w = g.measureText(v[2]).width, out = x0 - 7 - w >= 6; v[3] = 1;
-        text(g, v[2], out ? x0 - 7 - w : Math.max(6, Math.min(x0 + 4, W - 6 - w)), v[1] + (out ? 4.5 : -4), C.mu);
+        const w = g.measureText(v[2]).width, out = x0 - 7 - w >= 6; v[3] = 1; g.globalAlpha = v[5];
+        text(g, v[2], out ? x0 - 7 - w : Math.max(6, Math.min(x0 + 4, W - 6 - w)), v[1] + (out ? 4.5 : -4), v[4]); g.globalAlpha = 1;
       });
     } else if (L.k === 'rr') {
       const x0 = X(L.a[0]), x1 = X(L.b[0]), [e, t, z] = [L.a[1], L.b[1], L.c[1]], [ye, yt, yz] = [Y(e), Y(t), Y(z)], side = (y, y2, c, w) => { g.strokeStyle = c; g.lineWidth = w; const q = [[x0, y], [x1, y2]]; run(g, q); g.stroke(); paths.push(q); };
