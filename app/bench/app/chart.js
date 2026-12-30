@@ -108,6 +108,29 @@ const CHART = (() => {
       g.globalAlpha = .06; g.fillStyle = A.col || C.draw; run(g, [...curve(A, i0, i1), ...curve(B, i0, i1).reverse()]); g.fill(); g.globalAlpha = 1;
     }
   }
+  // 신고가 선과 그 위의 0.236, 목표가. 내가 그은 추세 기반 피보나치의 0.236이나 목표가와 겹치면 그 자리를 칠한다
+  // 선과 칠은 작도 밑에 깔고, 이름은 돌려주어 작도까지 다 그린 뒤에 적는다
+  function rise(g) {
+    const q = st.rise && st.high, N = [], T = []; if (!q) return T;
+    const M = HIGH.meet(b, upto, q, st.hide ? [] : st.lines.filter(L => L.k === 'fibx')), out = y => y == null || y < -10 || y > H + 10, slim = W < 640, top = slim ? 54 : 34;   // top: 왼쪽 위 글이 있는 자리
+    for (const m of M) {
+      const y0 = Y(m.z), y1 = Y(m.a); if (out(y0) && out(y1)) continue;
+      const h = Math.max(8, y1 - y0), y = (y0 + y1) / 2, x = Math.max(0, X(m.i)); g.globalAlpha = .22; g.fillStyle = C.draw; g.fillRect(x, y - h / 2, W - x, h); g.globalAlpha = 1;
+      N.push([1, `겹친 자리 ${num(m.a)}~${num(m.z)}`, m.i, slim ? [y + 4.5, y + h / 2 + 14] : [y - h / 2 - 4, y + h / 2 + 14], C.fg]);
+    }
+    for (const [n, p, i, old] of [...(q.lines || []).map(([n, p], k) => ['신고가 ' + n, p, q.i, !k && q.ok]), ['신고가 선', q.hi, q.j]]) {
+      const y = Y(p), line = n === '신고가 선'; if (out(y)) continue;
+      g.strokeStyle = C.fg; g.globalAlpha = old ? .25 : .5; g.lineWidth = 1; g.setLineDash(line ? [] : [6, 4]); run(g, [[Math.max(0, X(i)), y], [W, y]]); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+      N.push([M.some(m => m.n === n) ? 3 : line ? 2 : 0, `${n} ${num(p)}`, i, line ? (slim ? [y + 4.5, y + 15] : [y + 15, y - 5]) : [y - 5, y + 15, y + 20], C.mu]);
+    }
+    // 이름은 봉이 없는 곳에: 넓으면 오른쪽 빈 곳, 좁으면 선이 시작하는 날의 왼쪽(신고가라 그 왼쪽은 비어 있다). 겹치면 다음 높이로, 다 겹치면 적지 않는다
+    g.font = `500 13px ${C.font}`;
+    for (const [, s, i, ys, col] of N.sort((x, y) => x[0] - y[0])) {
+      const w = g.measureText(s).width, x0 = slim ? X(i) - 6 : 0, x = x0 - w > 3 && x0 < W ? x0 : W - (slim ? 4 : 8);
+      const y = ys.find(y => y > top && y < H - 4 && !T.some(v => Math.abs(v[2] - y) < 16 && v[1] - v[4] < x + 6 && x - w < v[1] + 6)); if (y) T.push([s, x, y, col, w]);
+    }
+    return T;
+  }
   // 주문선과 포지션선
   function level(g, t, iL, iR) {
     const col = C[t.k] || C.mu, q = t.L && t.L.b && !t.L.mkt ? curve(t.L, Math.max(iL, Math.min(t.L.a[0], t.L.b[0])), iR) : [[t.from == null || W < 640 ? 0 : Math.max(0, X(t.from)), Y(t.p)], [W, Y(t.p)]];
@@ -146,9 +169,11 @@ const CHART = (() => {
     geo.clear();
     const iL = dayOf(Math.max(-.5, v.from)) - 1, iR = dayOf(v.to) + 2;
     g.save(); g.lineJoin = 'round';
+    const names = rise(g);
     if (!st.hide) pairs(g, iR);
     if (!st.hide) for (const L of st.lines.filter(L => !ORDER[L.k]).sort((x, y) => (x.id === st.sel) - (y.id === st.sel))) shape(g, L, iL, iR);
     if (pen && pen.L && pen.L.b) shape(g, pen.L, iL, iR);
+    for (const [s, x, y, col] of names) text(g, s, x, y, col, 'right');
     if (st.live) { const y = Y(st.live.p); if (y != null) { g.strokeStyle = st.live.up ? C.up : C.dn; g.lineWidth = 1; g.globalAlpha = .7; g.setLineDash([1, 3]); run(g, [[0, y], [W, y]]); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; } }
     for (const t of st.tags) if (t.p > 0) level(g, t, iL, iR);
     fills(g);
@@ -454,7 +479,7 @@ const CHART = (() => {
     b = data; upto = i; days = data.cal;
     Object.assign(st, o);
     cs.applyOptions({ priceFormat: { type: 'price', precision: st.dec, minMove: 10 ** -st.dec } });
-    st.piv = ENG.pivots(b, upto, 260);
+    st.piv = ENG.pivots(b, upto, 260); st.high = o.rise ? HIGH.find(b, upto) : null;
     chart.priceScale('right').applyOptions({ mode: st.log ? 1 : 0, scaleMargins: { top: st.narrow ? .12 : .13, bottom: st.vol && b.vol ? .2 : .08 } });
     tags(); stretch(); fill();
     if (was && w0 === st.week) { const d = cols.length - n0; chart.timeScale().setVisibleLogicalRange({ from: was.from + d, to: was.to + d }); } else view();

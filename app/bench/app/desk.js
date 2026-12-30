@@ -29,7 +29,7 @@ if (BOOK.HOST) {
 
   let days = [], stocks = [], by = {}, Q = {}, lead = { L: [] }, track = null, ver = '', credit = '', B = {}, raw = {}, files = {}, tk = null, sel = null, tp = null, base = '', hist = [], fore = [], sheet = '', auto = false, late = false, asked = 0, slow = false;      // sheet: 열린 창. 넓은 화면은 order, watch, 폰은 dock까지. auto면 할 일이 끝나면 저절로 닫힌다
   const S = { lines: {}, pos: {} };
-  const UI = { range: 252, week: false, log: true, ma: { 20: true, 50: true, 200: true }, vol: true, rs: false, kr: false, magnet: true, dock: false, tab: 'pos', tk: null, last: {}, adv: false, gord: [], ord: [], shut: {}, all: {}, sw: { watch: 300, order: 296 }, wl: false, acct: 0, told: false, fill: '' };
+  const UI = { range: 252, week: false, log: true, ma: { 20: true, 50: true, 200: true }, vol: true, rs: false, rise: true, kr: false, magnet: true, dock: false, tab: 'pos', tk: null, last: {}, adv: false, gord: [], ord: [], shut: {}, all: {}, sw: { watch: 300, order: 296 }, wl: false, acct: 0, told: false, fill: '' };
   const keepUI = () => BOOK.put('cr_bench_ui_v1', UI);
 
   // ── 시세
@@ -328,7 +328,7 @@ if (BOOK.HOST) {
     if (P && P.i != null && !a.some(x => x.w === 'buy')) a.push({ d: P.d, w: 'buy', p: P.avg });
     return a.map(x => ({ i: Math.floor(BOOK.idx(x.d, cal())), p: x.p, w: x.w })).filter(x => x.i >= B[tk].s && x.i <= z);
   }
-  const look = () => ({ week: UI.week, log: UI.log, ma: UI.ma, vol: UI.vol, rs: UI.rs, magnet: UI.magnet, dec: dec(), narrow: PH.matches, lines: L0(), sel, tags: tags(), fills: fills(), live: bid() });
+  const look = () => ({ week: UI.week, log: UI.log, ma: UI.ma, vol: UI.vol, rs: UI.rs, rise: UI.rise !== false && trade() && tk !== 'SPY' && tk !== 'QQQ', magnet: UI.magnet, dec: dec(), narrow: PH.matches, lines: L0(), sel, tags: tags(), fills: fills(), live: bid() });
   const bid = () => { const q = live(); return q && { p: q.p, up: q.p >= close() }; };
   const draw = keep => CHART.show(B[tk], end(), look(), keep);
   const lay = grow => CHART.sync({ lines: L0(), sel, tags: tags(), fills: fills(), live: bid() }, grow);
@@ -650,7 +650,7 @@ if (BOOK.HOST) {
   const into = (t, now, f) => h('button', { type: 'button', role: 'menuitem', 'aria-haspopup': 'menu', onclick: () => pop(f(), ...at0) }, h('span', 0, t), h('span', { class: 'mu' }, now, h('i', { class: 'ct r' })));
   const back = (t, f) => h('button', { type: 'button', class: 'bk', onclick: () => pop(f(), ...at0) }, h('span', 0, h('i', { class: 'ct l' }), t));
   const menuMa = () => [back('이동평균선', menuInd), '-', ...MAS.map(n => tick(`${n}일`, !!UI.ma[n], v => { UI.ma = { ...UI.ma, [n]: v }; }, `--m${n}`))];
-  const menuInd = () => [into('이동평균선', MAS.filter(n => UI.ma[n]).join(' '), menuMa), tick('거래량', UI.vol, v => { UI.vol = v; }), tick('상대강도 (S&P 500 대비)', UI.rs, v => { UI.rs = v; })];
+  const menuInd = () => [into('이동평균선', MAS.filter(n => UI.ma[n]).join(' '), menuMa), tick('거래량', UI.vol, v => { UI.vol = v; }), tick('상대강도 (S&P 500 대비)', UI.rs, v => { UI.rs = v; }), tick('신고가 선 (0.236, 목표가)', UI.rise !== false, v => { UI.rise = v; })];
   const menuPer = () => SPAN.map(([n, t]) => [t, () => view(n), n === UI.range ? '✓' : '']);
   const paintKr = () => { document.documentElement.toggleAttribute('data-kr', UI.kr); };
   const spot = p => { const up = p > nowp(), P = S.pos[tk], line = ['수평선 긋기', () => { L0().push({ id: sel = 'ln_' + id(), k: 'ref', a: [end(), p], b: null }); after(); }]; return trade() ? [[`${num(p)}  ${up ? '매수 스탑' : '매수 지정가'}`, () => orderAt({ p }), '', 'buy'], (P || aim()) && ['손절가로 지정', () => exitAt('stop', { p }), '', 'sl'], (P || aim()) && ['익절가로 지정', () => exitAt('take', { p }), '', 'tp'], '-', line] : [line]; };
