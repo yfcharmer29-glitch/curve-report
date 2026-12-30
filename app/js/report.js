@@ -2001,8 +2001,8 @@
 
   const V3_DAILIES = [
     { key: '2026-12-30-new', label: '2026-12-30 (새 양식)', src: 'v4/daily/2026-12-30-new/index.html', badge: '새 양식' },
-    { key: '2026-12-30-v4', label: '2026-12-30 (이전 양식)', src: 'v4/daily/2026-12-30/index.html', badge: '매일 리포트' },
-    { key: '2026-12-29-v4', label: '2026-12-29 (데일리 리포트)', src: 'v4/daily/2026-12-29/index.html', badge: '매일 리포트' },
+    { key: '2026-12-30-v4', label: '2026-12-30 (이전 양식)', src: 'v4/daily/2026-12-30/index.html', badge: '데일리 리포트' },
+    { key: '2026-12-29-v4', label: '2026-12-29 (데일리 리포트)', src: 'v4/daily/2026-12-29/index.html', badge: '데일리 리포트' },
     { key: '2026-12-28-v4', label: '2026-12-28 (견본, 대조용)', src: 'v4/daily/2026-12-28/index.html', badge: '견본' },
     { key: '2026-12-24-v3', label: '2026-12-24 (V3 데일리)', src: 'v3/daily/2026-12-24/index.html' },
     { key: '2026-12-23-v3', label: '2026-12-23 (V3 데일리)', src: 'v3/daily/2026-12-23/index.html' },
@@ -2559,6 +2559,7 @@
   }
 
   const V3_WEEKLIES = [
+    { key: '2026-12-27-sample', label: '2026-12-27 (위클리 견본)', src: 'v4/weekly/2026-12-27/index.html', badge: '견본' },
     { key: '2026-12-20-v3', label: '2026-12-20 (V3 위클리 · 크리스마스 주간 전망)', src: 'v3/weekly/2026-12-20/index.html' }
   ];
 
@@ -3328,7 +3329,7 @@
       </div>`;
 
     const holdBannerHtml = noActive
-      ? `<div class="q-hold-banner"><span class="q-state-badge qs-hold">방향 재점검</span> <span>기존 길이 틀렸다는 신호가 켜졌어요. 이번 주간 리포트에서 다음 길을 다시 정해요.</span></div>`
+      ? `<div class="q-hold-banner"><span class="q-state-badge qs-hold">방향 재점검</span> <span>기존 길이 틀렸다는 신호가 켜졌어요. 이번 위클리 리포트에서 다음 길을 다시 정해요.</span></div>`
       : '';
 
     const trendHtml = isCurrentQ ? buildProbTrendSvg(ap.probability_history, ap.events, pbs.map(p => p.id)) : '';
