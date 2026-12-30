@@ -108,26 +108,27 @@ const CHART = (() => {
       g.globalAlpha = .06; g.fillStyle = A.col || C.draw; run(g, [...curve(A, i0, i1), ...curve(B, i0, i1).reverse()]); g.fill(); g.globalAlpha = 1;
     }
   }
-  // 신고가 선과 그 위의 0.236, 목표가. 내가 그은 추세 기반 피보나치의 0.236이나 목표가와 겹치면 그 자리를 칠한다
+  // 신고가 선과 그 위의 0.236, 목표가. 내가 그은 추세 기반 피보나치의 0.236이나 목표가와 겹치면 그 자리를 칠하고 이름에 ‘겹침’을 붙인다
   // 선과 칠은 작도 밑에 깔고, 이름은 돌려주어 작도까지 다 그린 뒤에 적는다
   function rise(g) {
     const q = st.rise && st.high, N = [], T = []; if (!q) return T;
-    const M = HIGH.meet(b, upto, q, st.hide ? [] : st.lines.filter(L => L.k === 'fibx')), out = y => y == null || y < -10 || y > H + 10, slim = W < 640, top = slim ? 54 : 34;   // top: 왼쪽 위 글이 있는 자리
+    const M = HIGH.meet(b, upto, q, st.hide ? [] : st.lines.filter(L => L.k === 'fibx')), out = y => y == null || y < -10 || y > H + 10, top = st.narrow ? 54 : 34, room = W - X(upto) - 20;   // top: 왼쪽 위 글이 있는 자리, room: 마지막 봉 오른쪽의 빈 폭
     for (const m of M) {
       const y0 = Y(m.z), y1 = Y(m.a); if (out(y0) && out(y1)) continue;
       const h = Math.max(8, y1 - y0), y = (y0 + y1) / 2, x = Math.max(0, X(m.i)); g.globalAlpha = .22; g.fillStyle = C.draw; g.fillRect(x, y - h / 2, W - x, h); g.globalAlpha = 1;
-      N.push([1, `겹친 자리 ${num(m.a)}~${num(m.z)}`, m.i, slim ? [y + 4.5, y + h / 2 + 14] : [y - h / 2 - 4, y + h / 2 + 14], C.fg]);
+      if (st.narrow) N.push([1, [`겹친 자리 ${num(m.a)}~${num(m.z)}`], m.i, [], [y + 4.5, y + h / 2 + 14], C.fg]);      // 폰에는 피보나치 이름이 안 나와서 두 가격을 같이 적는다
     }
     for (const [n, p, i, old] of [...(q.lines || []).map(([n, p], k) => ['신고가 ' + n, p, q.i, !k && q.ok]), ['신고가 선', q.hi, q.j]]) {
-      const y = Y(p), line = n === '신고가 선'; if (out(y)) continue;
+      const y = Y(p), line = n === '신고가 선', hit = M.some(m => m.n === n); if (out(y)) continue;
       g.strokeStyle = C.fg; g.globalAlpha = old ? .25 : .5; g.lineWidth = 1; g.setLineDash(line ? [] : [6, 4]); run(g, [[Math.max(0, X(i)), y], [W, y]]); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
-      N.push([M.some(m => m.n === n) ? 3 : line ? 2 : 0, `${n} ${num(p)}`, i, line ? (slim ? [y + 4.5, y + 15] : [y + 15, y - 5]) : [y - 5, y + 15, y + 20], C.mu]);
+      const s = num(p) + (hit && !st.narrow ? ' 겹침' : '');
+      N.push([st.narrow && hit ? 3 : line ? 2 : 0, [`${n} ${s}`, `${line ? '신고가' : n.slice(4)} ${s}`], i, line ? [y + 15, y - 5] : [y - 5, y + 15], line ? [y + 4.5, y + 15] : [y - 5, y + 15, y + 20], hit ? C.fg : C.mu]);
     }
-    // 이름은 봉이 없는 곳에: 넓으면 오른쪽 빈 곳, 좁으면 선이 시작하는 날의 왼쪽(신고가라 그 왼쪽은 비어 있다). 겹치면 다음 높이로, 다 겹치면 적지 않는다
+    // 이름은 봉이 없는 곳에: 마지막 봉 오른쪽이 넉넉하면 거기(모자라면 줄인 이름), 좁으면 선이 시작하는 날의 왼쪽(신고가라 그 왼쪽은 비어 있다). 겹치면 다음 높이로, 다 겹치면 적지 않는다
     g.font = `500 13px ${C.font}`;
-    for (const [, s, i, ys, col] of N.sort((x, y) => x[0] - y[0])) {
-      const w = g.measureText(s).width, x0 = slim ? X(i) - 6 : 0, x = x0 - w > 3 && x0 < W ? x0 : W - (slim ? 4 : 8);
-      const y = ys.find(y => y > top && y < H - 4 && !T.some(v => Math.abs(v[2] - y) < 16 && v[1] - v[4] < x + 6 && x - w < v[1] + 6)); if (y) T.push([s, x, y, col, w]);
+    for (const [, names, i, right, left, col] of N.sort((x, y) => x[0] - y[0])) {
+      const s = names.find(s => g.measureText(s).width <= room) || names[0], w = g.measureText(s).width, x0 = X(i) - 6, at = w > room && x0 - w > 3 && x0 < W, x = at ? x0 : W - 8;
+      const y = (at ? left : right).find(y => y > top && y < H - 4 && !T.some(v => Math.abs(v[2] - y) < 16 && v[1] - v[4] < x + 6 && x - w < v[1] + 6)); if (y) T.push([s, x, y, col, w]);
     }
     return T;
   }
