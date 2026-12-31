@@ -45,6 +45,7 @@ const MIN = (() => {
     vs = chart.addSeries(LC.HistogramSeries, { priceScaleId: 'vol', priceFormat: { type: 'volume' }, lastValueVisible: false, priceLineVisible: false }); chart.priceScale('vol').applyOptions({ scaleMargins: { top: .86, bottom: 0 } });
     cs = chart.addSeries(LC.CandlestickSeries, { priceLineVisible: true, lastValueVisible: true, priceLineStyle: 1, autoscaleInfoProvider: f => { const q = f(), c = R.length && R[R.length - 1].c, v = c ? tags.map(x => x.p).filter(p => Math.abs(p / c - 1) < .02) : []; if (q && q.priceRange && v.length) { q.priceRange.minValue = Math.min(q.priceRange.minValue, ...v); q.priceRange.maxValue = Math.max(q.priceRange.maxValue, ...v); } return q; } }); cs.attachPrimitive({ updateAllViews() {}, paneViews: () => bg });      // 2% 안에 있는 주문선은 늘 보이게 한다
     chart.subscribeCrosshairMove(p => say(p.point && p.logical != null ? R[p.logical] : null)); new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-kr'] }); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', paint);
+    for (const e of ['pointerdown', 'wheel']) ow.addEventListener(e, () => { fresh = 0; }, { capture: true, passive: true });
   }
   function paint() {
     if (!chart) return; const c = { mu: css('--mu'), line: css('--line'), up: css('--up'), dn: css('--dn'), grid: css('--grid'), cross: css('--cross') };
@@ -54,11 +55,13 @@ const MIN = (() => {
   const bar = r => ({ time: r.k * 60, open: r.o, high: r.h, low: r.l, close: r.c }), vol = r => ({ time: r.k * 60, value: r.v, color: css(r.c >= r.o ? '--vu' : '--vd') });
   // 받아 둔 1분봉을 화면의 봉으로 묶는다. k에는 한국 시간을 더해 둔다(차트가 시각을 그대로 적게)
   function fold(n, from) { const o = []; for (const k of [...B.keys()].filter(k => k >= from).sort((a, b) => a - b)) { const [a, h, l, c, v] = B.get(k), g = Math.floor(k / n) * n + KST, z = o[o.length - 1]; if (z && z.k === g) { z.h = Math.max(z.h, h); z.l = Math.min(z.l, l); z.c = c; z.v += v; } else o.push({ k: g, o: a, h, l, c, v, s: ses(k) }); } return o; }
+  // 처음 보는 자리: 가격은 봉에 맞추고 시간은 마지막 봉까지. 종목이나 봉을 바꾸면 언제나 여기서 시작한다. 가격 축을 손으로 늘려 둔 채 넘어가면 앞 종목의 가격대에 머물러 봉이 화면 밖에 있다
+  function view() { if (!chart || !now || !now.own) return; const n = R.length, w = Math.max(30, Math.min(n, Math.round(ow.clientWidth / 8))); chart.priceScale('right').applyOptions({ autoScale: true }); if (n) chart.timeScale().setVisibleLogicalRange({ from: n - w, to: n + Math.max(4, w * .06) }); }
   function put(all) {
     const n = now.n, old = R.length ? R[0].k : 0, last = R.length ? R[R.length - 1].k : 0;
     if (all) {
       const ts = chart.timeScale(), v = R.length && !fresh ? ts.getVisibleLogicalRange() : null; R = fold(n, 0); cs.setData(R.map(bar)); vs.setData(R.map(vol));
-      if (v) { const d = R.findIndex(r => r.k === old); if (d > 0) ts.setVisibleLogicalRange({ from: v.from + d, to: v.to + d }); } else { const w = Math.max(30, Math.min(R.length, Math.round(ow.clientWidth / 8))); ts.setVisibleLogicalRange({ from: R.length - w, to: R.length + Math.max(4, w * .06) }); }
+      if (v) { const d = R.findIndex(r => r.k === old); if (d > 0) ts.setVisibleLogicalRange({ from: v.from + d, to: v.to + d }); } else view();
     } else { const a = fold(n, last - KST - n).filter(r => r.k >= last - n); for (const r of a) { const i = R.findIndex(x => x.k === r.k); if (i >= 0) R[i] = r; else R.push(r); cs.update(bar(r), r.k < last); vs.update(vol(r), r.k < last); } }
     say(null);
   }
@@ -73,13 +76,13 @@ const MIN = (() => {
     if (m.none) { msg.textContent = '토스에서 분봉을 주지 않는 종목이에요'; msg.hidden = false; return; }
     if (m.S) S = m.S; if (!m.b) { if (m.S && R.length) put(true); return; }
     const top = R.length ? R[R.length - 1].k - KST - now.n : Infinity; let deep = !R.length; for (const [k, ...v] of m.b) { B.set(k, v); if (k < top) deep = true; }
-    msg.hidden = true; if (m.S) deep = true; put(deep); if (tell) tell();
+    msg.hidden = true; if (m.S) deep = true; put(deep); if (!deep) fresh = 0; if (tell) tell();
   }
   function rest() { if (stop) stop(); stop = null; clearTimeout(sleep); for (const e of [ow, lg, msg]) if (e) e.hidden = true; }
   function run(t, n, o) {
     if (!chart) make(); for (const e of [ow, lg]) e.hidden = false; dec = o.dec; cs.applyOptions({ priceFormat: { type: 'price', precision: dec, minMove: 10 ** -dec } });
     if (stop && now && now.t === t && now.n === n) { mark(o.tags); return; }
-    if (stop) stop(); B = new Map(); R = []; cs.setData([]); vs.setData([]); say(null); msg.textContent = '분봉을 불러오고 있어요'; msg.hidden = false; now = { t, n, own: true }; was = ''; tags = o.tags; paint(); fresh = 1; setTimeout(() => { fresh = 0; }, 2500);
+    if (stop) stop(); B = new Map(); R = []; cs.setData([]); vs.setData([]); say(null); msg.textContent = '분봉을 불러오고 있어요'; msg.hidden = false; now = { t, n, own: true }; was = ''; tags = o.tags; paint(); fresh = 1; view();      // fresh: 지난 봉을 다 받을 때까지, 또는 화면을 만질 때까지는 새로 받을 때마다 처음 자리로 맞춘다
     stop = T().mins(t, n === 5 ? 1200 : 600, heard);
   }
   // 손절가, 주문가, 평단가. 여기서는 보기만 하고 옮기는 것은 일봉에서 한다
@@ -90,7 +93,7 @@ const MIN = (() => {
   }
   // 창을 오래 가려 두면 받기를 멈추고, 돌아오면 다시 받는다
   document.addEventListener('visibilitychange', () => { clearTimeout(sleep); if (!now || !now.own) return; const { t, n } = now; if (document.hidden) sleep = setTimeout(() => { if (stop) stop(); stop = null; }, 6e4); else if (!stop) stop = T().mins(t, n === 5 ? 1200 : 600, heard); });
-  // 지금 가격: 분봉으로 보고 있는 주식의 마지막 체결. s는 어느 장인지
-  const last = () => { if (!now || !now.own || !R.length) return null; const z = R[R.length - 1], k = Math.max(...B.keys()); return { p: z.c, at: new Date(k * 6e4).toISOString(), s: ses(k) || 'reg', now: true }; };
-  return { can, may, stock, from: t => SRC[t][1], show, hide, mark, last, on: f => { tell = f; }, W };
+  // 지금 가격: 분봉으로 보고 있는 주식 t의 마지막 체결. s는 어느 장인지. 종목을 막 바꿨으면 아직 앞 종목의 것이라 주지 않는다
+  const last = t => { if (!now || !now.own || now.t !== t || !R.length) return null; const z = R[R.length - 1], k = Math.max(...B.keys()); return { p: z.c, at: new Date(k * 6e4).toISOString(), s: ses(k) || 'reg', now: true }; };
+  return { can, may, stock, from: t => SRC[t][1], show, hide, mark, view, last, on: f => { tell = f; }, W, get at() { const z = now && now.own && R[R.length - 1]; return z ? { t: now.t, n: now.n, x: chart.timeScale().logicalToCoordinate(R.length - 1), y: cs.priceToCoordinate(z.c), w: chart.timeScale().width(), h: ow.clientHeight - chart.timeScale().height(), bars: R.length } : null; } };      // at: 마지막 봉이 있는 자리(시험에서 본다)
 })();

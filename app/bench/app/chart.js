@@ -420,7 +420,7 @@ const CHART = (() => {
     host = h; over = layer; on = handlers;
     chart = LC.createChart(host, {
       autoSize: true, layout: { attributionLogo: true }, rightPriceScale: { mode: 1, scaleMargins: { top: .1, bottom: .2 } },
-      timeScale: { minBarSpacing: .15, tickMarkFormatter: tick }, crosshair: { mode: 0 },
+      timeScale: { minBarSpacing: .15, lockVisibleTimeRangeOnResize: true, tickMarkFormatter: tick }, crosshair: { mode: 0 },
       localization: { priceFormatter: p => num(p), timeFormatter: t => say(str(t)) },
     });
     cs = chart.addSeries(LC.CandlestickSeries, { priceLineVisible: false, lastValueVisible: false, autoscaleInfoProvider: f => { const r = f(); if (r && extra && r.priceRange) { r.priceRange.minValue = Math.min(r.priceRange.minValue, extra[0]); r.priceRange.maxValue = Math.max(r.priceRange.maxValue, extra[1]); } return r; } });
@@ -491,7 +491,7 @@ const CHART = (() => {
   function show(data, i, o, keep) {
     const was = keep && b === data ? chart.timeScale().getVisibleLogicalRange() : null, n0 = cols.length, w0 = st.week;
     b = data; upto = i; days = data.cal;
-    Object.assign(st, o);
+    Object.assign(st, o); build();                                 // 봉 묶음부터 새 종목의 것으로. 아래에서 차트가 부르는 십자선 함수가 앞 종목의 봉을 새 달력으로 읽지 않게(선물과 주식은 달력이 다르다)
     cs.applyOptions({ priceFormat: { type: 'price', precision: st.dec, minMove: 10 ** -st.dec } });
     st.piv = ENG.pivots(b, upto, 260); st.high = o.rise ? HIGH.find(b, upto) : null;
     chart.priceScale('right').applyOptions({ mode: st.log ? 1 : 0, scaleMargins: { top: st.narrow ? .12 : .13, bottom: st.vol && b.vol ? .2 : .08 } });

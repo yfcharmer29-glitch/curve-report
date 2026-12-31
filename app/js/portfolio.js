@@ -38,6 +38,7 @@
       if (h && h.guard) { const p = Math.max(h.stop || 0, h.hard || 0); r.stop = p || null; r.auto = true; r.hard = !!p && p === h.hard && !(h.stop > h.hard); } else if (drawn) r.stop = drawn; else if (m && +m.stop_loss > 0 && !sim) r.stop = +m.stop_loss;
       r.state = h && h.exit ? (h.half ? '절반 팔림, 나머지는 종가에' : '파는 중') : h && h.lock ? '분할 확인 필요' : h && h.off ? '자동 손절 안 걸림' : '';
       if (r.stop && now && r.stop >= now) r.state = r.state || '손절선 아래';
+      r.off = !!h && !kr && !h.guard && !h.exit && (!!h.sim || !!X.live) && !(!T.acked(t) && (T.doc(t) || {}).guard);                              // 자동 손절이 꺼진 종목: 손절선이 있어도 PC가 팔지 않아요
       return r;
     }
     const rows = sim ? H.filter(h => h.sim).map(h => row(h.t, h, null)) : [...real.map(h => row(h.t, h, byHand.get(h.t))), ...hand.filter(h => !have.has(String(h.ticker).replace(/\.US$/, ''))).map(h => row(String(h.ticker).replace(/\.US$/, ''), null, h))];
@@ -138,7 +139,7 @@
   }
   function card(r, W, D) {
     const g = r.g, days = r.since ? gapDays(r.since, today()) : null, away = r.stop && r.now ? r.stop / r.now - 1 : null;
-    const stop = r.state ? `<b class="down">${r.state}</b>` : away == null ? '<b class="warn">손절 미설정</b>' : `<span>${r.auto ? (r.hard ? '하드 스탑' : '자동 손절') : '손절'}까지</span> <b>${pct(away)}</b>`;
+    const stop = r.state || (r.off && r.stop) ? `<b class="down" ${r.off ? 'title="손절가 아래로 마감해도, 하드 스탑에 닿아도 팔지 않아요. CHART의 주문 창에서 켤 수 있어요."' : ''}>${[r.state, r.off && '자동 손절 꺼짐'].filter(Boolean).join(', ')}</b>` : away == null ? '<b class="warn">손절 미설정</b>' : `<span>${r.auto ? (r.hard ? '하드 스탑' : '자동 손절') : '손절'}까지</span> <b>${pct(away)}</b>`;
     return `<article class="pf-card" ${r.known ? `data-chart="${esc(r.t)}" tabindex="0" role="link" aria-label="${esc(r.n)} 차트 열기"` : ''}>
       <header>${mark(r.t, r.n)}<div class="pf-id"><b>${esc(r.n)}</b><span>${r.kr ? '국내 주식' : esc(r.t)}${r.mine >= 0 ? ' · 직접 적음' : ''}</span></div><div class="pf-gain"><b class="${g == null ? '' : tone(g)}">${g == null ? '' : pct(g)}</b><span>${r.day == null ? '' : `${r.live ? '오늘' : md(D.asof || today())} ${pct(r.day)}`}</span></div></header>
       ${spark(r, W, W > 330 ? 92 : 108)}
@@ -149,9 +150,9 @@
     const n = D.rows.length, lone = D.rows.filter(r => r.mine >= 0), cash = Math.max(0, 1 - D.stock), cols = W >= 900 ? 3 : W >= 600 ? 2 : 1, cw = Math.floor((W - (cols - 1) * 14) / cols) - 34;
     if (!n) return `<section class="pf-sec"><h2>보유 종목</h2><p class="pf-em">${D.sim ? '모의로 산 종목이 없어요.' : D.X.seen ? '보유 종목이 없어요. CHART에서 매수하면 여기에 나와요.' : 'PC의 토스 매매 프로그램이 켜지면 토스 보유 종목이 저절로 들어와요.'}</p></section>`;
     const heat = (g) => { const a = Math.abs(g || 0); return `background:color-mix(in srgb,var(--${g >= 0 ? 'up' : 'down'}) ${a < .005 ? 10 : a < .03 ? 22 : a < .08 ? 34 : a < .15 ? 46 : 58}%,var(--surface))`; };
-    const cut = D.rows.filter(r => r.w && r.stop && r.now), risk = cut.reduce((a, r) => a + r.w * (Math.min(r.stop, r.now) / r.now - 1), 0), bare = D.rows.filter(r => !r.stop).length, room = D.room != null && D.some ? D.room / 100 : null;
+    const cut = D.rows.filter(r => r.w && r.stop && r.now), risk = cut.reduce((a, r) => a + r.w * (Math.min(r.stop, r.now) / r.now - 1), 0), bare = D.rows.filter(r => !r.stop).length, off = D.rows.filter(r => r.off && r.stop).length, room = D.room != null && D.some ? D.room / 100 : null;
     const bar = D.some ? `<div class="pf-map" role="img" aria-label="계좌에서 차지하는 비중">${D.rows.filter(r => r.w).map(r => `<span style="flex:${r.w.toFixed(4)} 0 0;${heat(r.g)}" title="${esc(r.n)} ${share(r.w)}, ${r.g == null ? '' : pct(r.g)}">${W * r.w > (W < 560 ? 12 : 24) + 8.6 * Math.max(2.9, r.kr ? 1.6 * r.n.length : r.t.length) ? `<b>${esc(r.kr ? r.n : r.t)}</b><em>${share(r.w)}</em>` : ''}</span>`).join('')}${cash > .004 ? `<span class="cash" style="flex:${cash.toFixed(4)} 0 0" title="현금 ${share(cash)}">${W * cash > 44 ? `<b>현금</b><em>${share(cash)}</em>` : ''}</span>` : ''}${room != null && room < 1 ? `<i class="pf-room" style="left:${100 * room}%" title="위험 신호에 따라 신규 매수 때 지키는 주식 비중 한도예요"><u class="${room > .7 ? 'l' : ''}">신규 매수 한도 ${share(room)}</u></i>` : ''}</div>` : '';
-    const say = [cut.length ? `<span>전부 손절되면 계좌 <b class="down">${pct(risk)}</b></span>` : '', bare ? `<span class="warn">손절 미설정 <b>${bare}종목</b></span>` : ''].join('');
+    const say = [cut.length ? `<span>전부 손절되면 계좌 <b class="down">${pct(risk)}</b></span>` : '', bare ? `<span class="warn">손절 미설정 <b>${bare}종목</b></span>` : '', off ? `<span class="down">자동 손절 꺼짐 <b>${off}종목</b></span>` : ''].join('');
     return `<section class="pf-sec"><div class="pf-h"><h2>보유 종목 <span>${n}</span></h2>${say ? `<p>${say}</p>` : ''}</div>${bar}
       <div class="pf-cards" style="--cols:${cols}">${D.rows.map(r => card(r, cw, D)).join('')}</div>
       ${lone.length && D.X.seen && !D.sim ? `<p class="pf-nt">‘직접 적음’은 토스에 없는 종목이에요. 이미 판 것이면 지워 주세요.</p>` : ''}</section>`;

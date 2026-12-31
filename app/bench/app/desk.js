@@ -193,6 +193,8 @@ if (BOOK.HOST) {
     toast('buy', '계획 저장', `${name(tk)} ${typ(L)} ${L.mkt ? '절반씩' : num(tmr(L))}, 계좌의 ${size(L.pct)}.${UI.told ? '' : ' PC와 연결하기 전이라 실제 주문은 나가지 않아요.'}`, UI.told ? 2600 : 9000);
     if (!UI.told) { UI.told = true; keepUI(); }
   }
+  // 토스에 있는데 자동 손절이 꺼진 종목. 손절선을 그어 두었어도 PC가 팔지 않는다
+  const idle = (t = tk) => { const q = S.pos[t] && S.pos[t].pc; return !!q && (DEAL.st().live || !!q.sim) && !q.exit && !(DEAL.on() ? DEAL.armed(t) : q.guard); };
   const whole = () => { const h = S.pos[tk] && S.pos[tk].pc; return !!h && !h.sim && DEAL.st().live && !DEAL.armed(tk); };          // 손절 없이 갖고 있던 종목을 더 사는 경우
   // ── PC로 보내기. 한 종목의 매수, 손절, 익절을 한 장으로 묶어 서명한다
   const unlike = x => (!x.rule || x.rule === ENG.V ? '' : x.rule < ENG.V ? 'PC 프로그램이 옛 판이에요. 토스 매매 창을 한 번 열어 새 판으로 바꿔 주세요.' : '열어 둔 이 페이지가 옛 판이에요. 새로고침하면 새 판으로 바뀌어요.');      // 페이지와 PC의 매매 규칙이 다르면 주문을 보내지 않는다
@@ -323,12 +325,12 @@ if (BOOK.HOST) {
   // ── 차트에 얹는 주문선
   function tags() {
     if (!trade()) return [];
-    const P = S.pos[tk], o = [], c = nowp(), e = entry(), stop = stopOf(), g0 = signs(tk), pc = DEAL.on(), more = sheet === 'order' || (P && (!stop || tmr(stop) < P.lim)), hit = i => i == null || pc ? '' : ` · ${date(i)} 닿음`, fix = L => (pc && moved(L) ? [[DEAL.sent(tk) ? '정정' : '주문', amend, 'go', 'PC에 다시 알리기']] : []);      // 하드 스탑은 주문창을 볼 때와 손절선보다 먼저 닿을 때만 그린다
+    const P = S.pos[tk], o = [], c = nowp(), e = entry(), stop = stopOf(), g0 = signs(tk), pc = DEAL.on(), off = idle(), more = sheet === 'order' || (P && (!stop || tmr(stop) < P.lim)), hit = i => i == null || pc ? '' : ` · ${date(i)} 닿음`, fix = L => (pc && moved(L) ? [[DEAL.sent(tk) ? '정정' : '주문', amend, 'go', 'PC에 다시 알리기']] : []);      // 하드 스탑은 주문창을 볼 때와 손절선보다 먼저 닿을 때만 그린다
     for (const L of L0()) {
       if (!ORDER[L.k]) continue;
       const p = tmr(L), g = p / e - 1;
       if (L.k === 'buy') { fit(L); o.push({ id: L.id, L, k: 'buy', p, ghost: !L.on, drag: !L.src && !L.mkt && !(pc && DEAL.halfway(L.id)), text: pc && DEAL.halfway(L.id) ? other(L) : `${typ(L)} (${UI.acct ? shr(L.pct * UI.acct / p) : '비중 ' + size(L.pct)})${pc && L.on ? ' · ' + DEAL.word(tk, L.id)[0] : hit(g0.buy && g0.buy[L.id])}`, btn: [...(L.on ? fix(L) : [[pc ? '주문' : '저장', () => send(L), 'go', pc ? '매수 주문' : '계획 저장']]), ['✕', () => drop(L), 'x', L.on ? (pc ? '주문 취소' : '계획 취소') : '지우기']] }); }
-      else o.push({ id: L.id, L, k: L.k, p, ghost: !P && !buys().some(x => x.on), drag: !L.src, text: `${L.k === 'stop' ? '손절' : '익절'} ${pct(g)}${hit(L.k === 'stop' ? g0.stop : g0.take)}`, btn: [...fix(L), ['✕', () => drop(L), 'x', L.k === 'stop' ? '손절 지우기' : '익절 지우기']] });
+      else o.push({ id: L.id, L, k: L.k, p, ghost: off || (!P && !buys().some(x => x.on)), drag: !L.src, text: `${L.k === 'stop' ? '손절' : '익절'} ${pct(g)}${off ? ' · 꺼짐' : hit(L.k === 'stop' ? g0.stop : g0.take)}`, btn: [...fix(L), ...(off && pc && L.k === 'stop' ? [['켜기', () => arm(true), 'go', '자동 손절 켜기']] : []), ['✕', () => drop(L), 'x', L.k === 'stop' ? '손절 지우기' : '익절 지우기']] });
     }
     const from = P && P.i != null ? P.i : null;
     if (P) {
@@ -370,7 +372,7 @@ if (BOOK.HOST) {
   const when = s => (s && s !== 'reg' && MIN.W[s] ? ' ' + MIN.W[s] : '');
   function sum() {
     if (mini() && !trade()) { $('sum').replaceChildren(h('span', { class: 'mu w' }, `${MIN.from(tk)} 실시간`)); return; }
-    const q = (mini() && MIN.last()) || live(), c = q ? q.p : nowp(), p = q ? close() : lastClose(B[tk], end() - 1), g = p ? c / p - 1 : 0;
+    const q = (mini() && MIN.last(tk)) || live(), c = q ? q.p : nowp(), p = q ? close() : lastClose(B[tk], end() - 1), g = p ? c / p - 1 : 0;
     $('sum').replaceChildren(h('b', 0, num(c)), h('span', { class: tone(g) }, pct(g)), q ? h('span', { class: 'mu w', title: q.now ? '이 PC의 토스 매매 프로그램이 1초마다 보내 주는 가격이에요' : 'PC가 1분마다 토스에서 받아 오는 가격이에요' }, `${q.now ? '실시간' : DEAL.hm(q.at)}${when(q.s)}`) : upto('mu w'));
   }
   // PC 프로그램과 이어졌는지, 모의인지 실전인지
@@ -450,7 +452,7 @@ if (BOOK.HOST) {
     const own = P && P.pc && pc, still = own && !X.live && !P.pc.sim, sell = own && D && D.sell && DEAL.word(tk, D.sell.id);     // still: 모의에서는 토스에 진짜로 있는 종목을 건드리지 않는다
     if (P) k.push(h('div', { class: 'tk' + (L ? ' box' : '') }, h('div', { class: 'l' }, h('h2', 0, P.pc && P.pc.sim ? '포지션 (모의)' : '포지션'), tp.sig = h('span')), tp.pos = h('dl', { class: 'sumr' }), !L && !still && [sl(), pt()], !L && !still && (tp.low = h('p', { class: 'wn' })),
       still ? h('p', { class: 's' }, '토스에 진짜로 있는 종목이에요. 모의에서는 팔거나 손절을 걸 수 없고, 실전으로 바꾸면 쓸 수 있어요.')
-        : own ? [!L && re(), h('div', { class: 'gp' }, h('span', { class: 'mu' }, '자동 손절'), seg('자동 손절', [[true, '켜짐'], [false, '꺼짐']], DEAL.armed(tk), v => { if (v !== DEAL.armed(tk)) arm(v); }), !DEAL.armed(tk) && h('p', { class: 's' }, '켜면 손절가에서는 반씩, 하드 스탑에서는 한 번에 PC가 팔아요.')),
+        : own ? [!L && re(), h('div', { class: 'gp' }, h('span', { class: 'mu' }, '자동 손절'), seg('자동 손절', [[true, '켜짐'], [false, '꺼짐']], DEAL.armed(tk), v => { if (v !== DEAL.armed(tk)) arm(v); }), !DEAL.armed(tk) && h('p', { class: 's' }, idle() && h('b', { class: 'dn' }, '지금은 손절가 아래로 마감해도, 하드 스탑에 닿아도 팔지 않아요. '), '켜면 손절가에서는 반씩, 하드 스탑에서는 한 번에 PC가 팔아요.')),
           sell ? [h('p', { class: 's' }, `${D.sell.part < 1 ? '절반' : '전량'} 매도: ${sell[2] || sell[0]}`), btn(P.pc.half ? '나머지 팔지 않기' : '매도 취소', unsell, 'ln')] : h('div', { class: 'two' }, btn('전량 매도', () => sellNow(1), 'big no'), btn('절반 매도', () => sellNow(.5), 'big no'))]
         : P.pc ? h('p', { class: 's' }, '토스에 있는 종목이에요. 이 기기를 PC와 연결하면 여기서 팔거나 손절을 걸 수 있어요. ', btn('주문 연결', () => box(true))) : btn('팔았으면 청산 기록하기', () => record('sell'), 'big no'), !L && btn('추가 매수', () => { const s = swing('h'); orderAt({ p: s.p, at: [s.i, 'h'] }); }, 'ln', { id: 'mk' }), !L && !still && adv(how())));
     if (!L && !P) k.push(btn(pc ? '매수 주문 만들기' : '매수 계획 만들기', () => { const s = swing('h'); orderAt({ p: s.p, at: [s.i, 'h'] }); }, 'big', { id: 'mk' }), h('p', { class: 's' }, mq('(pointer:coarse)').matches ? '차트에 그은 선을 눌러도 돼요.' : '차트에 그은 선을 누르거나, 원하는 가격을 오른쪽 클릭해도 돼요.'), !pc && btn('이미 가진 종목이면 포지션 넣기', () => record('buy'), 'ln', { id: 'rc' }), c && sl(), t && pt());
@@ -557,6 +559,8 @@ if (BOOK.HOST) {
     return h('table', { class: 'tb' }, h('thead', 0, h('tr', 0, H.map(([t, c]) => h('th', { class: c }, t)))), h('tbody', 0, R.map(r => h('tr', { 'data-t': r.t, onclick: e => { if (!e.target.closest('button,input')) open(r.t); } }, r.c.map((x, k) => h('td', { class: (H[k][1] || '') + (H[k][2] ? ' ' + H[k][2] : ''), 'data-l': H[k][0] }, x))))));
   }
   const col = (x, v) => h('span', { class: tone(v) }, x), state = (t, none) => { const w = word(t); return w ? h('b', { class: w[1] }, w[0]) : h('span', { class: 'mu' }, none); };
+  // 자동 손절이 꺼진 종목은 신호가 떠도 팔리지 않으니 붉게 알리고, 그 자리에서 켜게 한다. 켜기 전에 손절가와 하드 스탑을 한 번 보여 준다
+  const guard = (t, P) => { if (!idle(t)) return state(t, DEAL.armed(t) || (P.pc && P.pc.guard) ? '자동 손절 켜짐' : P.pc ? '토스 보유' : '직접 적음'); const w = word(t); return h('span', { class: 'off' }, h('b', { class: 'dn', title: '손절가 아래로 마감해도, 하드 스탑에 닿아도 팔지 않아요' }, (w ? w[0] + ', ' : '') + '자동 손절 꺼짐'), DEAL.on() && btn('켜기', async () => { await open(t); if (tk !== t) return; if (sheet !== 'order') side('order'); arm(true); }, '', { 'aria-label': `${name(t)} 자동 손절 켜기` })); };
   function dock() {
     const nar = PH.matches, on = nar ? sheet === 'dock' : UI.dock;
     $('dock').hidden = !on; $('bd').setAttribute('aria-pressed', String(on));
@@ -568,7 +572,7 @@ if (BOOK.HOST) {
     $('dkt').replaceChildren(...TAB.filter(([k]) => k !== 'fil' || fil.length).map(([k, t]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(UI.tab === k), onclick: () => { UI.tab = k; keepUI(); dock(); } }, t + (n[k] ? ` ${n[k]}` : ''))), h('div', { id: 'acc' }, info), btn('✕', () => { UI.dock = false; keepUI(); dock(); }, 'w', { 'aria-label': '아래 창 닫기' }));
     if (UI.tab === 'pos') {
       const W = DEAL.holds().length > 0, row = (t, c) => ({ t, c: W ? c : c.filter((_, i) => i !== 4) });
-      w.replaceChildren(table([['종목'], ['평단가'], ['현재가'], ['수익률'], ...(W ? [['비중']] : []), ['손절가'], ['상태', 't']], [...hold.map(([t, P]) => { const c = nowp(t), k = stopOf(t), g = c / P.avg - 1, on = DEAL.armed(t); return row(t, [[name(t), P.pc && P.pc.sim ? h('span', { class: 'mu' }, ' 모의') : ''], num(P.avg, t), num(c, t), col(pct(g), g), P.pc && P.pc.w ? size(P.pc.w) : '', k ? num(tmr(k, t), t) : '없음', state(t, on ? '자동 손절 켜짐' : P.pc && pc && (x.live || P.pc.sim) ? '자동 손절 꺼짐' : P.pc ? '토스 보유' : '직접 적음')]); }),
+      w.replaceChildren(table([['종목'], ['평단가'], ['현재가'], ['수익률'], ...(W ? [['비중']] : []), ['손절가'], ['상태', 't']], [...hold.map(([t, P]) => { const c = nowp(t), k = stopOf(t), g = c / P.avg - 1; return row(t, [[name(t), P.pc && P.pc.sim ? h('span', { class: 'mu' }, ' 모의') : ''], num(P.avg, t), num(c, t), col(pct(g), g), P.pc && P.pc.w ? size(P.pc.w) : '', k ? num(tmr(k, t), t) : '없음', guard(t, P)]); }),
         ...rest.map(q => { const c = q.kr ? q.last : (HOST.trade.px(q.t, '') || {}).p || 0, g = c && q.avg ? c / q.avg - 1 : 0, f = v => (v ? (q.kr ? Math.round(v).toLocaleString('ko-KR') + '원' : CHART.num(v, 2)) : ''); return row(q.t, [q.n || q.t, f(q.avg), f(c), c ? col(pct(g), g) : '', q.w ? size(q.w) : '', '', h('span', { class: 'mu' }, q.kr ? '국내 주식' : '작업대에 없는 종목')]); })], pc ? '보유 종목이 없어요.' : '보유 종목이 없어요. PC의 토스 매매 프로그램과 이어지면 토스에 있는 종목이 여기에 나와요.'));
     } else if (UI.tab === 'fil') w.replaceChildren(table([['종목'], ['날짜'], ['구분', 't'], ['체결가'], ['수익률'], ['비중']], fil.map(f => ({ t: f.t, c: [[name(f.t), f.sim ? h('span', { class: 'mu' }, ' 모의') : ''], `${DEAL.md(f.at)} ${DEAL.hm(f.at)}`, (f.k === 'buy' ? '매수' : EXIT[f.why] || '매도') + (LEG(f) || (f.part ? ' 일부' : '')), num(f.p, f.t), f.g != null ? col(pct(f.g), f.g) : '', f.w ? size(f.w) + (f.small ? ' (소액 한도)' : '') : ''] })), ''));
     else w.replaceChildren(table([['종목'], ['구분', 't'], ['주문가'], ['현재가 대비'], ['손절가'], ['비중'], ['상태', 't'], ['', '', 'w2']], [...ords.map(([t, L]) => { const p = tmr(L, t), k = stopOf(t), i = B[t] ? ENG.bought(B[t], L, BOOK.idx(L.since, cal(t)), end(t)) : null, q = pc ? DEAL.word(t, L.id) : null; return { t, c: [name(t), pc && DEAL.halfway(L.id) ? other(L) : typ(L, t) + (L.src ? ' (선 연동)' : ''), L.mkt ? '절반씩' : num(p, t), L.mkt ? '' : pct(p / nowp(t) - 1), k ? num(tmr(k, t), t) : '없음', B[t] ? (fit(L, t), size(L.pct)) : '', q ? h('span', { class: q[1], title: q[2] }, q[0]) : i == null ? h('span', { class: 'mu' }, '기다리는 중') : h('b', { class: 'bu' }, `${date(i, t)} 닿음`), btn('취소', () => cancel(t, L.id))] }; }),
@@ -724,6 +728,8 @@ if (BOOK.HOST) {
     if (n) MIN.show($('mini'), tk, n, { dark: document.documentElement.dataset.theme === 'dark', dec: dec(), tags: slim(tags()) }); else MIN.hide();
   }
   const turned = () => { if (!!mini() !== $('stage').classList.contains('mm') || MIN.may(tk) === $('min1').hidden) { head(); keys(); face(); } };      // 분봉을 받을 수 있게 됐거나 없게 됐을 때
+  const reset = () => (mini() ? MIN.view() : CHART.view());
+  $('mini').addEventListener('contextmenu', e => { if (e.target.closest('.ow')) { e.preventDefault(); pop([['차트 초기화', reset, 'Alt+R']], e.clientX, e.clientY); } });
   const pen = t => { if (t && mini()) hint('선은 일봉에서 그어요.', ['일봉 보기', () => { hint(); $('day1').click(); }]); else CHART.tool(t); };
   function render() { head(); panes(); ctx(); keys(); face(); stream1(); }
   let wait1 = null; const stream1 = () => { clearTimeout(wait1); wait1 = setTimeout(stream, 400); };
@@ -797,7 +803,7 @@ if (BOOK.HOST) {
     if (mod && e.code === 'KeyZ') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
     if (mod && e.code === 'KeyY') { e.preventDefault(); redo(); return; }
     if (mod) return;
-    if (e.altKey) { const t = { KeyT: 'trend', KeyH: 'line', KeyC: 'chan', KeyF: 'fib', KeyB: 'rect', KeyM: 'rule' }[e.code]; if (t) { e.preventDefault(); pen(t); } else if (e.code === 'KeyR') { e.preventDefault(); CHART.view(); } return; }
+    if (e.altKey) { const t = { KeyT: 'trend', KeyH: 'line', KeyC: 'chan', KeyF: 'fib', KeyB: 'rect', KeyM: 'rule' }[e.code]; if (t) { e.preventDefault(); pen(t); } else if (e.code === 'KeyR') { e.preventDefault(); reset(); } return; }
     if ((k === 'Delete' || k === 'Backspace') && L) { e.preventDefault(); drop(L); return; }
     if (L && !L.src && !L.lock && /^Arrow/.test(k) && !e.target.closest('button,[role=tab]')) { e.preventDefault(); CHART.nudge(L, { ArrowRight: 1, ArrowLeft: -1 }[k] || 0, { ArrowUp: 1, ArrowDown: -1 }[k] || 0, e.shiftKey); return; }
     if (/^[a-zA-Z]$/.test(k)) { e.preventDefault(); find(k); }
