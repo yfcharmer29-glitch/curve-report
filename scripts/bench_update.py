@@ -85,7 +85,7 @@ def parse(j):
     out = {}
     for i, s in enumerate(T):
         o, h, l, c = (q[k][i] for k in ("open", "high", "low", "close"))
-        if o is None or c is None:
+        if not o or not c or h == 0 or l == 0:       # 선물은 아침에 시가·고가·저가가 0인 임시 줄이 와요. 봉으로 쓰면 0까지 내려가는 봉이 생겨요
             continue
         # 환율은 런던 자정 기준이라 여름에는 전날 23시로 찍혀요. 한 시간을 더해도 다른 종목의 날짜는 바뀌지 않아요
         out[iso((s + 3600) // 86400)] = [o, max(x for x in (o, h, l, c) if x is not None), min(x for x in (o, h, l, c) if x is not None), c, (q.get("volume") or [0] * len(T))[i] or 0, adj[i] if i < len(adj) and adj[i] else c]
@@ -445,6 +445,9 @@ def update(src, out, live="", fetch=chart, fred=fred, two=two_year, now=None):
             say("지금 떠 있는 자료를 읽지 못해 저장소 자료에서 시작해요:", str(e)[:80])
     days = [r["d"] for r in D]
     B = {s["t"]: unpack(R[s["t"]], days) for s in S if s["t"] in R}
+    for b in B.values():           # 0이 섞인 봉이 이미 들어 있으면 지우고 새로 받은 봉으로 채워요
+        for d in [d for d, v in b.items() if min(v[:4]) <= 0]:
+            del b[d]
     start = iso(num(asof) - OVER)
     base, err = fetch("^GSPC", start)
     if not base:

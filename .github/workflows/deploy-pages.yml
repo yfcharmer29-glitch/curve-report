@@ -9,6 +9,8 @@ on:
   schedule:
     - cron: "37 21 * * 1-5"
     - cron: "17 23 * * 1-5"
+    # 해외선물의 그날 봉은 뉴욕 자정이 지나야 확정돼서, 한국 시간 낮 2시 23분에 한 번 더 받아요.
+    - cron: "23 5 * * 2-6"
 
 permissions:
   contents: read
