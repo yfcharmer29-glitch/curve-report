@@ -270,12 +270,13 @@ if (BOOK.HOST) {
   // 주문창을 새로 그려야 할 만큼 달라졌는지 보는 요약. 가격만 바뀌었으면 숫자만 고쳐 쓴다(누르려던 단추가 사라지지 않게)
   const gist = () => { const x = DEAL.st(), h = S.pos[tk] && S.pos[tk].pc; return JSON.stringify([x.paired, x.mode, x.ready, x.alive, x.late, x.open, DEAL.sent(tk), h && { ...h, w: 0 }, !!live(), buys().map(L => DEAL.word(tk, L.id)), S.pos[tk] && S.pos[tk].avg]); };
   // PC에서 새 소식이 왔을 때. 적고 있던 칸은 건드리지 않는다
-  let press = 0; const hands = () => CHART.busy || Date.now() - press < 3000;      // 누르는 사이에 새로 그리면 누른 것이 사라진다. 손을 뗄 때까지(길어야 3초) 미룬다
+  let press = 0, owed = false; const hands = () => CHART.busy || Date.now() - press < 3000;      // 누르는 사이에 새로 그리면 누른 것이 사라진다. 손을 뗄 때까지(길어야 3초) 미룬다
   addEventListener('pointerdown', () => { press = Date.now(); }, true);
-  for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => { press = 0; setTimeout(() => { if (late && !hands()) refresh(); }, 60); }, true);
+  for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => { press = 0; setTimeout(() => { if (hands()) return; if (late) refresh(); if (owed) { owed = false; deals(); } }, 60); }, true);
   function deals() {
     if (!tk) return;
-    if (hands()) { late = true; return; }
+    if (CHART.busy) { late = true; return; }
+    if (hands()) { owed = true; return; }
     if (absorb()) { refresh(); return; }
     pos(); others();
     const e = document.activeElement, typing = e && $('order').contains(e) && /INPUT/.test(e.tagName);
