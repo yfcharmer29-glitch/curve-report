@@ -29,8 +29,9 @@ if (BOOK.HOST) {
 
   let days = [], stocks = [], by = {}, Q = {}, lead = { L: [] }, track = null, ver = '', credit = '', B = {}, raw = {}, files = {}, tk = null, sel = null, tp = null, base = '', hist = [], fore = [], sheet = '', auto = false, late = false, asked = 0, slow = false;      // sheet: 열린 창. 넓은 화면은 order, watch, 폰은 dock까지. auto면 할 일이 끝나면 저절로 닫힌다
   const S = { lines: {}, pos: {} };
-  const UI = { range: 252, week: false, log: true, ma: { 20: true, 50: true, 200: true }, vol: true, rs: false, rise: true, kr: false, magnet: true, dock: false, tab: 'pos', tk: null, last: {}, adv: false, gord: [], ord: [], shut: {}, all: {}, sw: { watch: 300, order: 296 }, wl: false, acct: 0, told: false, fill: '' };
+  const UI = { range: 252, week: false, log: true, ma: { 20: true, 50: true, 200: true }, vol: true, rs: false, rise: true, kr: false, magnet: true, dock: false, tab: 'pos', tk: null, last: {}, adv: false, gord: [], ord: [], shut: {}, all: {}, sw: { watch: 300, order: 296 }, wl: false, acct: 0, told: false, fill: '', min: 0 };
   const keepUI = () => BOOK.put('cr_bench_ui_v1', UI);
+  const mini = () => UI.min && tk && MIN.can(tk) ? UI.min : 0;                                          // 지금 분봉으로 보고 있으면 1이나 5. 분봉이 없는 종목으로 넘어가면 일봉이 나오고, 돌아오면 다시 분봉이다
 
   // ── 시세
   const json = async (u, o) => { const r = await fetch(u, o); if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); }, data = n => json(`data/${n}.json?v=${ver}`);
@@ -359,8 +360,9 @@ if (BOOK.HOST) {
   // ── 맨 위와 왼쪽 위 글
   function head() {
     const q = live(), c = nowp(), p = q ? close() : lastClose(B[tk], end() - 1), g = p ? c / p - 1 : 0, n = Object.keys(S.pos).length;
-    $('nm').textContent = name(tk); $('sub').textContent = lab(tk);
-    $('sum').replaceChildren(h('b', 0, num(c)), h('span', { class: tone(g) }, pct(g)), q ? h('span', { class: 'mu w', title: q.now ? '이 PC의 토스 매매 프로그램이 1초마다 보내 주는 가격이에요' : 'PC가 1분마다 토스에서 받아 오는 가격이에요' }, `${q.now ? '실시간' : DEAL.hm(q.at)}${q.s === 'pre' ? ' 개장 전' : ''}`) : upto('mu w'));
+    const thin = PH.matches && by[tk].x; $('nm').textContent = thin ? lab(tk) : name(tk); $('sub').textContent = thin ? '' : lab(tk);          // 폰에서는 선물과 지수의 이름이 길어 단추를 밀어낸다
+    if (mini()) $('sum').replaceChildren(h('span', { class: 'mu w' }, `${MIN.from(tk)} 실시간`));
+    else $('sum').replaceChildren(h('b', 0, num(c)), h('span', { class: tone(g) }, pct(g)), q ? h('span', { class: 'mu w', title: q.now ? '이 PC의 토스 매매 프로그램이 1초마다 보내 주는 가격이에요' : 'PC가 1분마다 토스에서 받아 오는 가격이에요' }, `${q.now ? '실시간' : DEAL.hm(q.at)}${q.s === 'pre' ? ' 개장 전' : ''}`) : upto('mu w'));
     $('bd').textContent = '포지션' + (n ? ` ${n}` : '');
     const b = HOST.back(); $('back').hidden = !b; $('back').replaceChildren('←', h('span', { class: 'w' }, b || '')); $('back').title = b || '';
     legend(null); pill();
@@ -368,7 +370,7 @@ if (BOOK.HOST) {
   // PC 프로그램과 이어졌는지, 모의인지 실전인지
   function pill() {
     const x = DEAL.st(), e = $('tr'), bad = x.paired && (!x.alive || x.err || x.pause);
-    e.hidden = !DEAL.T; e.dataset.s = !x.paired ? 'off' : bad ? 'bad' : x.live ? 'live' : 'sim';
+    e.hidden = !DEAL.T || (PH.matches && !!by[tk].x); e.dataset.s = !x.paired ? 'off' : bad ? 'bad' : x.live ? 'live' : 'sim';
     e.replaceChildren(...(x.paired ? [h('i', { class: 'dot' })] : []), !x.paired ? (x.waiting ? '연결 중' : '주문 연결') : !x.alive ? 'PC 꺼짐' : x.err ? '확인 필요' : x.pause ? '멈춤' : x.live ? '실전' : '모의');
   }
   const vol = v => v >= 1e5 ? (v / 1e5).toFixed(2) + 'B' : v >= 100 ? (v / 100).toFixed(1) + 'M' : Math.round(v) + '0K';
@@ -688,7 +690,8 @@ if (BOOK.HOST) {
   function wipe() { const a = L0().filter(l => !ORDER[l.k]); if (!a.length) return; S.lines[tk] = L0().filter(l => ORDER[l.k]); sel = null; after(); hint(`${name(tk)}에 그은 선 ${a.length}개를 지웠어요.`, ['되돌리기', () => { hint(); undo(); }]); }
   const under = (b, items) => { const r = b.getBoundingClientRect(); pop(items, r.left, r.bottom + 4); }, caret = () => h('i', { class: 'ct' });
   function keys() {
-    $('day1').setAttribute('aria-pressed', String(!UI.week)); $('wk1').setAttribute('aria-pressed', String(UI.week)); $('per').replaceChildren((SPAN.find(x => x[0] === UI.range) || SPAN[2])[1], caret()); $('ind').replaceChildren('지표', caret());
+    const n = mini(); for (const [i, v] of [['min1', 1], ['min5', 5]]) { $(i).hidden = !MIN.can(tk); $(i).setAttribute('aria-pressed', String(n === v)); }
+    $('day1').setAttribute('aria-pressed', String(!n && !UI.week)); $('wk1').setAttribute('aria-pressed', String(!n && UI.week)); $('per').disabled = $('ind').disabled = !!n; $('per').replaceChildren((SPAN.find(x => x[0] === UI.range) || SPAN[2])[1], caret()); $('ind').replaceChildren('지표', caret());
     rail();
   }
   function rail() {
@@ -702,16 +705,24 @@ if (BOOK.HOST) {
       return w;
     }));
     $('tabs').replaceChildren(...[['draw', 'pen', '작도'], ['order', 'ord', '주문'], ['dock', 'pos', '포지션'], ['watch', 'list', '종목']].map(([s, i, l]) => h('button', { type: 'button', 'data-s': s, onclick: () => {
-      if (s === 'draw') { pop([h('div', { class: 'gr' }, TOOL.map(([k, n]) => h('button', { type: 'button', onclick: () => { shut(); CHART.tool(k); } }, ic(k), n)))], 8, innerHeight); return; }
+      if (s === 'draw') { pop([h('div', { class: 'gr' }, TOOL.map(([k, n]) => h('button', { type: 'button', onclick: () => { shut(); pen(k); } }, ic(k), n)))], 8, innerHeight); return; }
       side(sheet === s ? '' : s);
     } }, ic(i), l)));
     $('undo').replaceChildren(ic('undo')); $('redo').replaceChildren(ic('redo')); $('more').replaceChildren(ic('more'));
   }
-  function render() { head(); panes(); ctx(); keys(); stream1(); }
+  // 분봉은 일봉 위에 덮는다. 일봉은 그 밑에 그대로 있어서 돌아오면 보던 자리다
+  function face() {
+    const n = mini(), was = $('stage').classList.contains('mm');
+    if (n && !was) { CHART.tool(null); CHART.clear(); hint(); if (sel) pick(null); }
+    $('stage').classList.toggle('mm', !!n); for (const i of ['rail', 'chart']) $(i).inert = !!n;
+    if (n) MIN.show($('mini'), tk, n, document.documentElement.dataset.theme === 'dark'); else MIN.hide();
+  }
+  const pen = t => { if (t && mini()) hint('선은 일봉에서 그어요.', ['일봉 보기', () => { hint(); $('day1').click(); }]); else CHART.tool(t); };
+  function render() { head(); panes(); ctx(); keys(); face(); stream1(); }
   let wait1 = null; const stream1 = () => { clearTimeout(wait1); wait1 = setTimeout(stream, 400); };
 
   // ── 켜기
-  const HOW = '왼쪽 도구로 선을 긋고, 그 선을 누르면 바로 주문 계획을 세울 수 있어요.', theme = v => { document.documentElement.dataset.theme = v === 'dark' ? 'dark' : 'light'; };
+  const HOW = '왼쪽 도구로 선을 긋고, 그 선을 누르면 바로 주문 계획을 세울 수 있어요.', theme = v => { document.documentElement.dataset.theme = v === 'dark' ? 'dark' : 'light'; if (tk) face(); };
   const meta = () => json('data/meta.json', { cache: 'no-cache' });
   async function boot(want) {
     try {
@@ -754,7 +765,8 @@ if (BOOK.HOST) {
 
   // ── 단추와 단축키
   const on = (i, f) => $(i).addEventListener('click', e => { if (tk) f(e); });
-  on('who', () => find()); on('day1', () => { UI.week = false; keepUI(); draw(false); head(); keys(); }); on('wk1', () => { UI.week = true; keepUI(); draw(false); head(); keys(); }); on('back', () => HOST.goBack());
+  const span = (n, w = UI.week) => { const same = UI.week === w; UI.min = n; UI.week = w; keepUI(); if (!n) draw(same); head(); keys(); face(); };
+  on('who', () => find()); on('min1', () => span(1)); on('min5', () => span(5)); on('day1', () => span(0, false)); on('wk1', () => span(0, true)); on('back', () => HOST.goBack());
   on('ind', e => under(e.currentTarget, menuInd())); on('per', e => under(e.currentTarget, menuPer())); on('undo', undo); on('redo', redo); on('more', e => under(e.currentTarget, menuMore()));
   on('tr', () => box(true)); on('bo', () => side(sheet === 'order' ? '' : 'order')); on('bw', () => side(sheet === 'watch' ? '' : 'watch')); on('bd', () => { UI.dock = !UI.dock; keepUI(); dock(); }); on('sx', () => side('')); on('plus', e => { const r = e.currentTarget.getBoundingClientRect(); pop(spot(+$('plus').dataset.p), r.left - 220, r.top - 20); });
   on('sf', () => find()); $('sf').replaceChildren(ic('find'));
@@ -777,7 +789,7 @@ if (BOOK.HOST) {
     if (mod && e.code === 'KeyZ') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
     if (mod && e.code === 'KeyY') { e.preventDefault(); redo(); return; }
     if (mod) return;
-    if (e.altKey) { const t = { KeyT: 'trend', KeyH: 'line', KeyC: 'chan', KeyF: 'fib', KeyB: 'rect', KeyM: 'rule' }[e.code]; if (t) { e.preventDefault(); CHART.tool(t); } else if (e.code === 'KeyR') { e.preventDefault(); CHART.view(); } return; }
+    if (e.altKey) { const t = { KeyT: 'trend', KeyH: 'line', KeyC: 'chan', KeyF: 'fib', KeyB: 'rect', KeyM: 'rule' }[e.code]; if (t) { e.preventDefault(); pen(t); } else if (e.code === 'KeyR') { e.preventDefault(); CHART.view(); } return; }
     if ((k === 'Delete' || k === 'Backspace') && L) { e.preventDefault(); drop(L); return; }
     if (L && !L.src && !L.lock && /^Arrow/.test(k) && !e.target.closest('button,[role=tab]')) { e.preventDefault(); CHART.nudge(L, { ArrowRight: 1, ArrowLeft: -1 }[k] || 0, { ArrowUp: 1, ArrowDown: -1 }[k] || 0, e.shiftKey); return; }
     if (/^[a-zA-Z]$/.test(k)) { e.preventDefault(); find(k); }

@@ -77,13 +77,17 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .to{pointer-events:auto;background:var(--pn);border:1px solid var(--line);border-left:4px solid var(--k,var(--mu));border-radius:7px;box-shadow:0 6px 22px rgba(0,0,0,.18);padding:9px 34px 10px 12px;position:relative;font-size:14px}
 .to b{display:block;font-weight:650}.to .x{position:absolute;right:3px;top:3px;width:28px;height:28px;min-height:28px;padding:0}.to .act{margin:6px 0 0;padding:0 10px;border:1px solid var(--line)}
 [data-k=buy]{--k:var(--buy)}[data-k=stop]{--k:var(--sl)}[data-k=take]{--k:var(--tp)}
+/* 분봉: 일봉을 덮는 창. 밑줄 한 칸에 어디 시세인지 적는다 */
+#mini{position:absolute;inset:0;z-index:6;display:grid;grid-template-rows:minmax(0,1fr) 27px;background:var(--bg)}#mini .fr{position:relative}#mini iframe{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden}#mini iframe.on{visibility:visible}#mini .fr p{position:absolute;inset:0;display:grid;place-content:center;color:var(--mu)}
+#mini footer{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 12px;border-top:1px solid var(--line);font-size:13px;color:var(--mu);white-space:nowrap}#mini footer span{overflow:hidden;text-overflow:ellipsis}#mini footer a{color:inherit;flex:none;text-underline-offset:3px}
+.mm #chart,.mm #over,.mm #lg{visibility:hidden}.mm #ctx,.mm #plus{display:none!important}#rail[inert]{opacity:.35}
 #wait{position:absolute;inset:0;z-index:8;display:grid;place-content:center;justify-items:center;gap:8px;background:var(--bg)}
 </style>
 <div id="app">
 <header id="top">
   <button type="button" id="back" hidden></button><i class="v"></i>
   <button id="who" type="button" aria-haspopup="dialog" title="종목 검색"><svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px;flex:none"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><b id="nm">불러오는 중</b><span id="sub"></span></button><div id="sum"></div>
-  <i class="v w"></i><button type="button" id="day1">일</button><button type="button" id="wk1">주</button><button type="button" id="per" class="w" aria-haspopup="menu" title="보이는 기간"></button>
+  <i class="v w"></i><button type="button" id="min1" title="지금 움직이는 1분봉" hidden>1분</button><button type="button" id="min5" class="w" title="지금 움직이는 5분봉" hidden>5분</button><button type="button" id="day1">일</button><button type="button" id="wk1">주</button><button type="button" id="per" class="w" aria-haspopup="menu" title="보이는 기간"></button>
   <i class="v w"></i><button type="button" id="ind" class="w" aria-haspopup="menu"></button>
   <button type="button" id="undo" class="w" title="되돌리기 (Ctrl+Z)" aria-label="되돌리기"></button><button type="button" id="redo" class="w" title="다시 하기 (Ctrl+Y)" aria-label="다시 하기"></button>
   <span class="gap"></span>
@@ -93,7 +97,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 <section id="stage" aria-label="차트">
   <div id="chart"></div><div id="over"></div><div id="lg"></div>
   <div id="ctx" role="toolbar" aria-label="고른 선" hidden></div><button type="button" id="plus" aria-label="이 가격에 주문하거나 선 긋기" hidden>+</button>
-  <div id="hint" role="status" hidden></div><div id="toast" aria-live="polite"></div>
+  <div id="mini" hidden></div><div id="hint" role="status" hidden></div><div id="toast" aria-live="polite"></div>
   <div id="wait"><p>시세를 불러오고 있어요</p></div>
 </section>
 
@@ -154,7 +158,7 @@ dialog{border:0;border-radius:12px;background:var(--pn);color:var(--fg);padding:
 /* 폰: 위에 종목과 가격, 가운데 차트, 아래에 네 가지 창 */
 @media(max-width:639px){
 #app{grid-template:"top" auto "stage" minmax(0,1fr) "sheet" auto "tabs" auto/minmax(0,1fr)}
-#rail,#top .w,#side>header,#grip{display:none}.tk{gap:10px}.body{padding:10px 14px 14px}#pop{max-height:82dvh}#top{height:46px;padding:0 2px}#who{font-size:16px;max-width:44vw}#who svg{display:none}#top button{height:40px}#sum{gap:6px;font-size:14px;margin-right:auto}#top .gap{display:none}
+#rail,#top .w,#side>header,#grip{display:none}.tk{gap:10px}.body{padding:10px 14px 14px}#pop{max-height:82dvh}#top{height:46px;padding:0 2px}#top #who{flex:0 1 auto;min-width:64px}#who b{overflow:hidden;text-overflow:ellipsis}#who span{flex:0 99 auto}#who{font-size:16px;max-width:44vw}#who svg{display:none}#top button{height:40px}#sum{gap:6px;font-size:14px;margin-right:auto}#top .gap{display:none}
 #side,#dock{grid-area:sheet;position:static;width:auto;height:min(46dvh,400px);border:0;border-top:1px solid var(--line);box-shadow:none}
 #dkb{height:auto;flex:1}#acc,#dock .w{display:none}.ac{display:flex;gap:4px 14px;flex-wrap:wrap;padding:10px 14px;font-size:13px;color:var(--mu);border-bottom:1px solid var(--line)}.ac b{color:var(--fg);font-weight:600}
 #tabs{grid-area:tabs;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--pn);}
@@ -185,14 +189,15 @@ dialog{border:0;border-radius:12px;background:var(--pn);color:var(--fg);padding:
 
 <dialog id="memo" aria-labelledby="mh"><form class="dl" id="mf"><header><h2 id="mh">선 메모</h2><button type="button" data-x aria-label="닫기">✕</button></header><textarea id="mt" rows="4" maxlength="400" aria-labelledby="mh" placeholder="왜 여기에 그었는지 적어 두세요."></textarea><button class="big" type="submit">저장</button></form></dialog>
 
-<script src="lib/lightweight-charts.js?v=202701011"></script>
-<script src="app/engine.js?v=202701011"></script>
-<script src="app/high.js?v=202701011"></script>
-<script src="app/chart.js?v=202701011"></script>
-<script src="app/book.js?v=202701011"></script>
-<script src="logo/list.js?v=202701011"></script>
-<script src="app/list.js?v=202701011"></script>
-<script src="app/deal.js?v=202701011"></script>
-<script src="app/desk.js?v=202701011"></script>
+<script src="lib/lightweight-charts.js?v=202701013"></script>
+<script src="app/engine.js?v=202701013"></script>
+<script src="app/high.js?v=202701013"></script>
+<script src="app/chart.js?v=202701013"></script>
+<script src="app/book.js?v=202701013"></script>
+<script src="logo/list.js?v=202701013"></script>
+<script src="app/list.js?v=202701013"></script>
+<script src="app/deal.js?v=202701013"></script>
+<script src="app/min.js?v=202701013"></script>
+<script src="app/desk.js?v=202701013"></script>
 </body>
 </html>
