@@ -40,7 +40,7 @@
     for (let i = Math.max(b.s + 1, Math.floor(i0) + 1); i <= end; i++) { const d = bar(b, i), y = bar(b, i - 1); if (d && y && hit(d, y, i)) return i; }
     return null;
   }
-  const bought = (b, L, i0, end) => first(b, i0, end, (d, y, i) => L.mkt || (val(L, i - 1) > y.c ? d.h >= val(L, i) : d.l <= val(L, i)));    // 위에 건 것은 넘어설 때, 아래에 건 것은 내려올 때
+  const bought = (b, L, i0, end) => first(b, i0, end, (d, y, i) => L.mkt || (val(L, i - 1) > y.c ? (L.way === 'stop' ? d.h >= val(L, i) : d.c > val(L, i)) : d.l <= val(L, i)));    // 위에 건 것은 종가로 넘어설 때(예전 매수 스탑은 장중에), 아래에 건 것은 내려올 때
   const cut = (b, L, i0, end) => first(b, i0, end, (d, y, i) => (L.touch ? d.l : d.c) <= val(L, i));                                      // 손절: 장중에 닿거나, 종가가 아래거나
   const goal = (b, L, i0, end) => first(b, i0, end, (d, y, i) => d.h >= val(L, i));
   const hard = (b, lim, i0, end) => first(b, i0, end, d => d.l <= lim);
@@ -99,6 +99,6 @@
   }
 
   // V: 규칙의 판 번호. 이 파일을 고치면 올린다. 화면과 PC 프로그램의 번호가 다르면 화면이 다시 설치하라고 알린다
-  const api = { V: 2, R, bar, lastClose, atr, cap, limit, val, bought, cut, goal, hard, size, pivots, stopFor, idx, day };
+  const api = { V: 3, R, bar, lastClose, atr, cap, limit, val, bought, cut, goal, hard, size, pivots, stopFor, idx, day };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.ENG = api;
 })(typeof self !== 'undefined' ? self : this);

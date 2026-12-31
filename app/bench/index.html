@@ -103,7 +103,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .body,#res,#dkb{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--mu) 38%,transparent) transparent}
 .body{overflow-y:auto;overscroll-behavior:contain;flex:1;padding:12px 14px 18px}
 .tk{display:grid;gap:13px}
-.tk .l{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.tk .l{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;align-items:center}.tk .l h2{white-space:nowrap}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--hv);border-radius:7px;padding:2px}.seg button{min-height:30px;padding:0 6px;border-radius:5px}.seg button[aria-pressed=true]{background:var(--bg);color:var(--fg);font-weight:650;box-shadow:0 1px 3px rgba(0,0,0,.14)}
 :root[data-theme=dark] .seg button[aria-pressed=true]{background:#3a4252}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .seg button[aria-pressed=true]{background:#3a4252}}
 .pr{display:grid;grid-template-columns:54px minmax(0,1fr) 58px;gap:8px;align-items:center}.pr input{font-weight:650;font-size:16px;text-align:right}.pr output{text-align:right;font-weight:600}.ty{padding:5px 0 0 62px}.gp{display:grid;gap:7px}.bu{color:var(--buy);font-weight:650}.tk>.big+.big{margin-top:-4px}.ln{border:1px solid var(--line);min-height:38px}
@@ -181,18 +181,18 @@ dialog{border:0;border-radius:12px;background:var(--pn);color:var(--fg);padding:
 
 <dialog id="trade" aria-labelledby="th"><div class="dl"><header><h2 id="th">주문 연결</h2><button type="button" data-x aria-label="닫기">✕</button></header><div class="tk" id="tb"></div></div></dialog>
 
-<dialog id="sure" aria-labelledby="su"><div class="dl"><h2 id="su"></h2><p id="sm" class="s"></p><div class="two"><button type="button" class="big no" data-x>그만두기</button><button type="button" class="big" id="sy"></button></div></div></dialog>
+<dialog id="sure" aria-labelledby="su"><div class="dl"><h2 id="su"></h2><p id="sm" class="s"></p><div id="sx1" hidden></div><div class="two"><button type="button" class="big no" data-x>그만두기</button><button type="button" class="big" id="sy"></button></div></div></dialog>
 
 <dialog id="memo" aria-labelledby="mh"><form class="dl" id="mf"><header><h2 id="mh">선 메모</h2><button type="button" data-x aria-label="닫기">✕</button></header><textarea id="mt" rows="4" maxlength="400" aria-labelledby="mh" placeholder="왜 여기에 그었는지 적어 두세요."></textarea><button class="big" type="submit">저장</button></form></dialog>
 
-<script src="lib/lightweight-charts.js?v=202612309"></script>
-<script src="app/engine.js?v=202612309"></script>
-<script src="app/high.js?v=202612309"></script>
-<script src="app/chart.js?v=202612309"></script>
-<script src="app/book.js?v=202612309"></script>
-<script src="logo/list.js?v=202612309"></script>
-<script src="app/list.js?v=202612309"></script>
-<script src="app/deal.js?v=202612309"></script>
-<script src="app/desk.js?v=202612309"></script>
+<script src="lib/lightweight-charts.js?v=202701011"></script>
+<script src="app/engine.js?v=202701011"></script>
+<script src="app/high.js?v=202701011"></script>
+<script src="app/chart.js?v=202701011"></script>
+<script src="app/book.js?v=202701011"></script>
+<script src="logo/list.js?v=202701011"></script>
+<script src="app/list.js?v=202701011"></script>
+<script src="app/deal.js?v=202701011"></script>
+<script src="app/desk.js?v=202701011"></script>
 </body>
 </html>

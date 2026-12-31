@@ -36,7 +36,7 @@
       const n0 = note(t, since); r.memo = n0 != null ? n0 : (m && m.memo && !/^토스증권 자동/.test(m.memo) ? m.memo : '');
       const o = plans.find(p => p.kind === 'stop' && p.ticker === t), drawn = o && cal.length ? line(o, cal) : null;
       if (h && h.guard) { const p = Math.max(h.stop || 0, h.hard || 0); r.stop = p || null; r.auto = true; r.hard = !!p && p === h.hard && !(h.stop > h.hard); } else if (drawn) r.stop = drawn; else if (m && +m.stop_loss > 0 && !sim) r.stop = +m.stop_loss;
-      r.state = h && h.exit ? '파는 중' : h && h.lock ? '분할 확인 필요' : h && h.off ? '자동 손절 안 걸림' : '';
+      r.state = h && h.exit ? (h.half ? '절반 팔림, 나머지는 종가에' : '파는 중') : h && h.lock ? '분할 확인 필요' : h && h.off ? '자동 손절 안 걸림' : '';
       if (r.stop && now && r.stop >= now) r.state = r.state || '손절선 아래';
       return r;
     }

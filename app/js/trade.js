@@ -4,7 +4,8 @@
  *  - 이 페이지는 토스 키를 모르고, 토스에 직접 주문하지 않아요. 비공개 저장소에 서명한 주문을 넣으면 PC 프로그램이 읽어 가요.
  *  - 기기마다 자기 열쇠(ECDSA)를 만들어 써요. 개인 열쇠는 브라우저 밖으로 꺼낼 수 없게 만들고, PC에는 공개 열쇠만 한 번 등록해요(연결 코드).
  *  - 주문은 종목마다 한 장이에요. 고치면 그 종목의 주문 전체를 새로 써서 서명해요. PC는 서명이 맞고 더 새로운 것만 받아요.
- *  - PC가 올리는 것: pc.json(상태, 보유 종목, 주문, 체결), px.json(지금 가격), log.json(지난 수익률과 끝난 매매). 수량과 금액은 들어 있지 않아요.
+ *  - PC가 올리는 것: pc.json(상태, 보유 종목, 주문, 체결), px.json(지금 가격과 오늘 봉), log.json(지난 수익률과 끝난 매매). 수량과 금액은 들어 있지 않아요.
+ *  - PC 프로그램이 도는 바로 그 PC에서 열었으면, 저장소를 거치지 않고 127.0.0.1에서 1초마다 시세를 바로 받아요. 시세만 오가고, 다른 기기에서는 이 길을 쓰지 않아요.
  * ========================================================= */
 (function () {
   'use strict';
@@ -36,7 +37,7 @@
     const s = pc && pc.ses, n = Date.now(), age = pc ? n - Date.parse(pc.at) : Infinity, mine = !!(pc && dev && dev.ok && (pc.devs || []).some(d => d.id === dev.id));
     return {
       sync: on(), seen: !!pc, alive: age < (near() ? 4 : 25) * MIN, at: pc ? pc.at : '', paired: mine, waiting: !!(dev && !mine && dev.asked && n - dev.asked < 10 * MIN), mode: pc ? pc.mode : 'sim', live: !!(pc && pc.mode === 'live'), ready: !pc || pc.ready !== false, pause: !!(pc && pc.pause), err: (pc && pc.err) || '',
-      ses: s || null, open: !!s && n >= Date.parse(s.open) && n < Date.parse(s.close), late: !!s && n >= Date.parse(s.last) && n < Date.parse(s.close), rule: pc ? pc.rule : 0, stock: pc ? pc.stock : null, room: pc ? pc.room : null, notes: (pc && pc.notes) || [], devs: (pc && pc.devs) || [],
+      ses: s || null, open: !!s && n >= Date.parse(s.open) && n < Date.parse(s.close), late: !!s && n >= Date.parse(s.last) && n < Date.parse(s.close), rule: pc ? pc.rule : 0, stock: pc ? pc.stock : null, cash: pc && pc.cash != null ? pc.cash : null, fast: loc.on && Date.now() - loc.got < 12e3 && loc.n > 0, room: pc ? pc.room : null, notes: (pc && pc.notes) || [], devs: (pc && pc.devs) || [],
     };
   }
   const item = (t) => (host ? host.getOrders() : []).find(o => o.id === t) || null;
@@ -72,6 +73,30 @@
   }
   async function forget() { const id = dev && dev.id; dev = null; key = null; put(KEY_DEV, null); if (id) { try { await db('readwrite', s => s.delete(id)); } catch { /* 없다 */ } } tell(); }
 
+  // ── 초 단위 시세. 이 PC의 프로그램이 1초마다 바뀐 종목만 보내요. 이어지지 않으면 1분마다 저장소로 오는 값을 그대로 써요
+  const KEY_LOC = 'cr_trade_local_v1', WIN = /^Win/.test(navigator.platform || '') && !/Mobile/.test(navigator.userAgent), loc = { on: false, n: 0, got: 0, d: '', s: '', p: {}, b: {}, t: {} };
+  let want = '', ctl = null, ticks = [], again = 0, lost = 0;
+  const local = () => { const k = pc && pc.link; return k && k.port > 1023 && k.port < 65536 && /^[\w-]{16,64}$/.test(k.key || '') ? k : null; };
+  function hang() { if (ctl) ctl.abort(); ctl = null; loc.on = false; }
+  async function listen() {                                         // 끊기면 다시 이어요. 한 번도 이어진 적이 없는 기기(다른 PC)는 여섯 시간에 한 번만 해 봐요
+    const k = local(), m = get(KEY_LOC) || {}; if (ctl || !WIN || !k || !want || document.visibilityState !== 'visible' || !st().alive || Date.now() < again || (!m.ok && m.no && Date.now() - m.no < 6 * 60 * MIN)) return;
+    const c = ctl = new AbortController(); let ok = false, dog = null; const bark = () => { clearTimeout(dog); dog = setTimeout(() => c.abort(), 14e3); };
+    try {
+      const r = await fetch(`http://127.0.0.1:${k.port}/live?k=${encodeURIComponent(k.key)}&t=${encodeURIComponent(want)}`, { signal: c.signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' });
+      if (!r.ok || !r.body) throw new Error('local ' + r.status);
+      ok = loc.on = true; lost = 0; loc.got = Date.now(); if (!m.ok) put(KEY_LOC, { ok: Date.now() }); bark();
+      const rd = r.body.getReader(), td = new TextDecoder(); let b = '';
+      for (;;) { const { value, done } = await rd.read(); if (done) break; bark(); loc.got = Date.now(); b += td.decode(value, { stream: true }); let i; while ((i = b.indexOf('\n')) >= 0) { const x = b.slice(0, i); b = b.slice(i + 1); try { heard(JSON.parse(x)); } catch { /* 깨진 줄은 버려요 */ } } if (b.length > 1e6) b = ''; }
+    } catch { if (!ok && !c.signal.aborted && !m.ok) put(KEY_LOC, { no: Date.now() }); } finally { clearTimeout(dog); if (ctl === c) { ctl = null; loc.on = false; lost++; again = Date.now() + Math.min(MIN, 2000 * 2 ** Math.min(lost, 5)); if (ok) tell(); } }
+  }
+  function heard(m) {
+    if (!m || !m.p) return; if (m.d !== loc.d) Object.assign(loc, { p: {}, b: {}, t: {} }); Object.assign(loc, { n: m.n, d: m.d, s: m.s });
+    const K = Object.keys(m.p); for (const t of K) { loc.p[t] = +m.p[t]; loc.t[t] = m.n; if (m.b && m.b[t]) loc.b[t] = m.b[t]; } for (const f of ticks) try { f(K); } catch (e) { console.error(e); }
+  }
+  let turn = null;
+  function follow(T) { const w = [...new Set(T)].filter(t => /^[A-Z][A-Z.]{0,7}$/.test(t)).slice(0, 110).join(','); if (w === want) return; want = w; clearTimeout(turn); turn = setTimeout(() => { hang(); again = 0; listen(); }, 350); }
+  const newer = (t) => loc.p[t] > 0 && (!px || loc.d > px.d || (loc.d === px.d && loc.t[t] >= Date.parse(px.at) - 3000));      // 저장소로 온 값보다 새로운지
+
   // ── 받기
   async function pull(all) {
     if (busy || !on()) return;
@@ -93,14 +118,17 @@
     return w && Date.now() - sentAt < 3 * MIN ? 3000 : near() ? 20e3 : 90e3;
   };
   function soon(ms) { clearTimeout(timer); timer = setTimeout(async () => { if (document.visibilityState === 'visible') await pull(); soon(wait()); }, ms); }
+  setInterval(listen, 3000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { again = 0; listen(); } else setTimeout(() => { if (document.visibilityState !== 'visible') hang(); }, 60e3); });
   let was = '';
   setInterval(() => { const s = st(), k = [s.alive, s.open, s.late, s.waiting].join(); if (was && k !== was) tell(); was = k; }, 5000);      // 시간이 흘러 바뀌는 것(장이 열림, PC가 꺼짐)
 
   window.CR_TRADE = {
     init(h) { host = h; myKey(); soon(300); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - seenAt > 5000) soon(100); }); },
-    st, doc, acked, send, halt, pair, forget, pull, on: (f) => { subs.push(f); },
+    st, doc, acked, send, halt, pair, forget, pull, follow, on: (f) => { subs.push(f); }, tick: (f) => { ticks.push(f); },
     item, holds: () => (pc && pc.hold) || [], orders: () => (pc && pc.orders) || [], order: (id) => ((pc && pc.orders) || []).find(o => o.id === id) || null, fills: () => (pc && pc.fills) || [], log: () => (pc && log) || null,
     // 지금 가격. last보다 뒤의 거래일 것만 돌려줘요(아침에 종가가 들어온 뒤에는 그 종가가 앞서요)
-    px: (t, last) => { const p = px && px.p && px.d > (last || '') ? px.p[t] : null; return p > 0 ? { p, at: px.at, s: px.s, d: px.d } : null; },
+    px: (t, last) => { if (newer(t) && loc.d > (last || '')) return { p: loc.p[t], at: new Date(loc.t[t]).toISOString(), s: loc.s, d: loc.d, now: loc.on }; const p = px && px.p && px.d > (last || '') ? px.p[t] : null; return p > 0 ? { p, at: px.at, s: px.s, d: px.d } : null; },
+    // 아직 끝나지 않은 오늘 봉 [시가, 고가, 저가]. 종가 자리는 지금 가격이에요. 장이 열리기 전에는 없어요
+    bar: (t, last) => { const f = (o) => o && o.b && o.b[t] && o.s !== 'pre' && o.d > (last || '') ? o.b[t] : null; return (newer(t) && f(loc)) || f(px); },
   };
 })();

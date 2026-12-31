@@ -9,7 +9,8 @@ const CHART = (() => {
   // 예전 작업대에서 온 모양: seg 두 점 사이만, xr 박스를 오른쪽 끝까지, lin 되돌림을 차이로 잼, tri 삼각형, gid 한 쌍으로 묶은 선, col 따로 정한 색
   let chart, cs, vs, rs = null, ma = {}, host, over, on = {}, W = 0, H = 0, req = () => {}, C = {}, extra = null;
   let b = null, days = [], cols = [], upto = 0, range = 252;
-  const st = { week: false, log: true, ma: {}, vol: true, rs: false, magnet: true, hide: false, lock: false, dec: 2, lines: [], sel: null, tags: [], fills: [], piv: [], narrow: false, live: null };          // live: 지금 가격 {p, up}. PC 프로그램이 알려 줄 때만 있다
+  const st = { week: false, log: true, ma: {}, vol: true, rs: false, magnet: true, hide: false, lock: false, dec: 2, lines: [], sel: null, tags: [], fills: [], piv: [], narrow: false, live: null };          // live: 지금 가격 {p, up, d, bar: [시, 고, 저]}. PC 프로그램이 알려 줄 때만 있다. bar는 아직 끝나지 않은 오늘 봉이고, 그리기만 한다(이동평균, 신호, 하루 폭에는 넣지 않는다)
+  let drawn = '';                                                   // 지금 그려 둔 오늘 봉
   const geo = new Map(), nodes = new Map();
   let axis = [], act = null, busy = false, rest = 0, pen = null, ruler = null, touched = matchMedia('(pointer:coarse)').matches;
 
@@ -397,7 +398,7 @@ const CHART = (() => {
   const monday = s => Math.floor((new Date(s + 'T00:00:00Z') / 864e5 + 3) / 7);
   function stretch() {                                              // 주문선과 평단가가 화면 밖으로 나가지 않게
     if (!b) return;
-    const c = ENG.lastClose(b, upto), v = [...st.tags.map(t => t.p).filter(x => x > c * .82 && x < c * 1.14), ...(st.live ? [st.live.p] : []), ...(st.hide ? [] : st.lines.filter(L => L.k === 'rr').flatMap(L => [L.b[1] * 1.02, L.c[1] * .98]).filter(x => x > c * .6 && x < c * 1.6))];
+    const c = ENG.lastClose(b, upto), v = [...st.tags.map(t => t.p).filter(x => x > c * .82 && x < c * 1.14), ...(st.live ? [st.live.p, ...(st.live.bar ? [st.live.bar[1], st.live.bar[2]] : [])] : []), ...(st.hide ? [] : st.lines.filter(L => L.k === 'rr').flatMap(L => [L.b[1] * 1.02, L.c[1] * .98]).filter(x => x > c * .6 && x < c * 1.6))];
     extra = v.length ? [Math.min(...v), Math.max(...v)] : null;
     if (cs) cs.applyOptions({});
   }
@@ -434,8 +435,8 @@ const CHART = (() => {
     });
     chart.subscribeCrosshairMove(p => {
       if (!b) return;
-      const c = p.logical == null || !p.point ? null : cols[p.logical];
-      on.hover(c ? { i: c.i1, i0: c.i0, o: c.o, h: c.h, l: c.l, c: c.c, v: c.v, y: p.logical ? cols[p.logical - 1].c : c.o } : null);
+      const n = now(), k = p.logical, live = n && k === (n.same ? cols.length - 1 : cols.length), c = k == null || !p.point ? null : live ? n : cols[k];
+      on.hover(c ? { i: c.i1, i0: c.i0, o: c.o, h: c.h, l: c.l, c: c.c, v: c.v, y: k ? cols[k - 1].c : c.o, d: live ? c.d : '' } : null);
       on.cross(p.point && p.point.y <= H && p.point.x <= W && !pen && !act && !(p.point.x > W - 44 && seek(p.point.x, p.point.y, 7)) ? { y: p.point.y, p: r2(P(p.point.y)), x: p.point.x } : null, touched);
     });
     chart.subscribeClick(p => { if (!p.point || !b || pen) return; const h = seek(p.point.x, p.point.y, touched ? 16 : 7); if (!h) on.pick(null); else if (h.L) on.pick(h.L); else on.tag(h.tag); });
@@ -465,7 +466,19 @@ const CHART = (() => {
     for (const n in ma) ma[n].setData(st.ma[n] ? cols.filter(c => c.i1 - b.s + 1 >= n).map(c => { const k = c.i1 - b.s + 1; return { time: T(c), value: (S[k] - S[k - n]) / n }; }) : []);
     if (st.rs && !rs) { rs = chart.addSeries(LC.LineSeries, { lineWidth: 2, priceLineVisible: false, lastValueVisible: true, color: C.draw, priceFormat: { type: 'custom', minMove: .01, formatter: x => x.toFixed(1) } }, 1); try { chart.panes()[1].setHeight(90); } catch { /* 옛 판은 높이를 못 정한다 */ } }
     if (!st.rs && rs) { chart.removeSeries(rs); rs = null; }
+    drawn = ''; { const q = now(); if (q) { drawn = [q.t, q.o, q.h, q.l, q.c].join(); cs.update({ time: q.t, open: q.o, high: q.h, low: q.l, close: q.c }); } }
     if (rs) { const z = cols[Math.max(0, cols.length - (st.week ? 52 : 252))], k0 = z.c / days[z.i1].p; rs.setData(cols.map(c => ({ time: T(c), value: 100 * c.c / days[c.i1].p / k0 }))); }
+  }
+  // 오늘 봉을 마지막 봉 오른쪽에 그린다. 주봉이고 같은 주면 그 주 봉에 합쳐 보인다
+  function now() {
+    const v = st.live, q = v && v.bar, z = cols[cols.length - 1]; if (!q || !z) return null;
+    const o = { o: q[0], h: Math.max(q[1], v.p), l: Math.min(q[2], v.p), c: v.p }, same = st.week && monday(v.d) === monday(days[z.i1].d);
+    return same ? { t: days[z.i0].d, i0: z.i0, i1: z.i1, o: z.o, h: Math.max(z.h, o.h), l: Math.min(z.l, o.l), c: o.c, v: z.v, d: v.d, same } : { t: v.d, i0: upto + 1, i1: upto + 1, ...o, v: 0, d: v.d };
+  }
+  function pulse() {
+    const q = now(), k = q ? [q.t, q.o, q.h, q.l, q.c].join() : ''; if (k === drawn) return;
+    if (!q || (drawn && drawn.split(',')[0] !== q.t)) { drawn = ''; if (!q) { fill(); return; } fill(); return; }
+    drawn = k; cs.update({ time: q.t, open: q.o, high: q.h, low: q.l, close: q.c });
   }
   function view(n) {
     if (n) range = n;
@@ -486,7 +499,7 @@ const CHART = (() => {
     if (was && w0 === st.week) { const d = cols.length - n0; chart.timeScale().setVisibleLogicalRange({ from: was.from + d, to: was.to + d }); } else view();
   }
   const clear = () => { if (b) { chart.clearCrosshairPosition(); on.hover(null); on.cross(null, true); } };      // 십자선과 그에 딸린 글을 거둔다
-  function sync(o, grow) { Object.assign(st, o); tags(); if (grow) stretch(); req(); }
+  function sync(o, grow) { Object.assign(st, o); if (b && 'live' in o) pulse(); tags(); if (grow) stretch(); req(); }
   function focus(i0, i1) { const a = colOf(i0), z = colOf(i1), p = Math.max(12, (z - a) * .6); chart.timeScale().setVisibleLogicalRange({ from: a - p, to: Math.min(cols.length + 6, z + p) }); }
   function last() { const c = cols[cols.length - 1], p = cols[cols.length - 2]; return c && { i: c.i1, i0: c.i0, o: c.o, h: c.h, l: c.l, c: c.c, v: c.v, y: p ? p.c : c.o }; }
   const strength = i => { const z = cols[Math.max(0, cols.length - (st.week ? 52 : 252))]; return 100 * ENG.lastClose(b, i) / days[i].p / (z.c / days[z.i1].p); };
