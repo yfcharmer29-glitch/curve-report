@@ -281,7 +281,7 @@ if (BOOK.HOST) {
     if (absorb()) { refresh(); return; }
     pos(); others();
     const e = document.activeElement, typing = e && $('order').contains(e) && /INPUT/.test(e.tagName);
-    lay(true); head(); if (typing || (tp && tp.sum0 === gist())) patch(); else ticket(); dock(); prices(); stream1(); if ($('trade').open) box();
+    lay(true); head(); turned(); if (typing || (tp && tp.sum0 === gist())) patch(); else ticket(); dock(); prices(); stream1(); if ($('trade').open) box();
   }
   // 고친 뒤 할 일을 한곳에 모은다. soft는 입력칸을 새로 만들지 않는다
   function after(soft) {
@@ -345,7 +345,7 @@ if (BOOK.HOST) {
   const look = () => ({ week: UI.week, log: UI.log, ma: UI.ma, vol: UI.vol, rs: UI.rs, rise: UI.rise !== false && trade() && tk !== 'SPY' && tk !== 'QQQ', magnet: UI.magnet, dec: dec(), narrow: PH.matches, lines: L0(), sel, tags: tags(), fills: fills(), live: bid() });
   const bid = () => { const q = live(), b = q && HOST.trade.bar && HOST.trade.bar(tk, days[days.length - 1].d); return q && { p: q.p, up: q.p >= close(), d: q.d, bar: b && b.length === 3 && b.every(x => x > 0) ? b : null }; };
   const draw = keep => CHART.show(B[tk], end(), look(), keep);
-  const lay = grow => CHART.sync({ lines: L0(), sel, tags: tags(), fills: fills(), live: bid() }, grow);
+  const lay = grow => { const g = tags(); CHART.sync({ lines: L0(), sel, tags: g, fills: fills(), live: bid() }, grow); if (mini() && trade()) MIN.mark(slim(g)); }, slim = g => g.map(x => ({ k: x.k, p: x.p, ghost: x.ghost, text: x.text.replace(/ \(.*?\)/, '').replace(/ · .*/, '') }));      // slim: 분봉에는 짧은 이름만 붙인다
   function pick(L) {
     const n = L ? L.id : null;
     if (n === sel) { if (L && ORDER[L.k]) show(); return; }
@@ -359,13 +359,19 @@ if (BOOK.HOST) {
 
   // ── 맨 위와 왼쪽 위 글
   function head() {
-    const q = live(), c = nowp(), p = q ? close() : lastClose(B[tk], end() - 1), g = p ? c / p - 1 : 0, n = Object.keys(S.pos).length;
+    const n = Object.keys(S.pos).length;
     const thin = PH.matches && by[tk].x; $('nm').textContent = thin ? lab(tk) : name(tk); $('sub').textContent = thin ? '' : lab(tk);          // 폰에서는 선물과 지수의 이름이 길어 단추를 밀어낸다
-    if (mini()) $('sum').replaceChildren(h('span', { class: 'mu w' }, `${MIN.from(tk)} 실시간`));
-    else $('sum').replaceChildren(h('b', 0, num(c)), h('span', { class: tone(g) }, pct(g)), q ? h('span', { class: 'mu w', title: q.now ? '이 PC의 토스 매매 프로그램이 1초마다 보내 주는 가격이에요' : 'PC가 1분마다 토스에서 받아 오는 가격이에요' }, `${q.now ? '실시간' : DEAL.hm(q.at)}${q.s === 'pre' ? ' 개장 전' : ''}`) : upto('mu w'));
+    sum();
     $('bd').textContent = '포지션' + (n ? ` ${n}` : '');
     const b = HOST.back(); $('back').hidden = !b; $('back').replaceChildren('←', h('span', { class: 'w' }, b || '')); $('back').title = b || '';
     legend(null); pill();
+  }
+  // 맨 위의 지금 가격. 분봉으로 볼 때는 그 마지막 체결을 쓴다(데이마켓이나 애프터마켓의 것일 수 있다). 트레이딩뷰의 창은 제 가격을 보여 주니 어제 종가를 숨긴다
+  const when = s => (s && s !== 'reg' && MIN.W[s] ? ' ' + MIN.W[s] : '');
+  function sum() {
+    if (mini() && !trade()) { $('sum').replaceChildren(h('span', { class: 'mu w' }, `${MIN.from(tk)} 실시간`)); return; }
+    const q = (mini() && MIN.last()) || live(), c = q ? q.p : nowp(), p = q ? close() : lastClose(B[tk], end() - 1), g = p ? c / p - 1 : 0;
+    $('sum').replaceChildren(h('b', 0, num(c)), h('span', { class: tone(g) }, pct(g)), q ? h('span', { class: 'mu w', title: q.now ? '이 PC의 토스 매매 프로그램이 1초마다 보내 주는 가격이에요' : 'PC가 1분마다 토스에서 받아 오는 가격이에요' }, `${q.now ? '실시간' : DEAL.hm(q.at)}${when(q.s)}`) : upto('mu w'));
   }
   // PC 프로그램과 이어졌는지, 모의인지 실전인지
   function pill() {
@@ -502,8 +508,8 @@ if (BOOK.HOST) {
   // 이 PC의 프로그램이 1초마다 보내 주는 가격: 누르거나 적던 것이 끊기지 않게 숫자만 바꿔 쓴다
   function quick(K) {
     if (!tk || document.hidden) return;
-    const me = K.includes(tk);
-    if (me && !CHART.busy) { lay(); const c = nowp(), g = close() ? c / close() - 1 : 0, s = $('sum').children; if (s.length > 1) { s[0].textContent = num(c); s[1].textContent = pct(g); s[1].className = tone(g); if (s[2] && live()) s[2].textContent = `실시간${live().s === 'pre' ? ' 개장 전' : ''}`; } if (sheet === 'order') patch(); }
+    turned(); const me = K.includes(tk);
+    if (me && !CHART.busy) { lay(); sum(); if (sheet === 'order') patch(); }
     if (sheet === 'watch') prices();
     if (!$('dock').hidden) for (const r of $('dkb').querySelectorAll('tr[data-t]')) { const t = r.dataset.t, P = S.pos[t]; if (UI.tab !== 'pos' || !K.includes(t) || !P || !by[t]) continue; const a = r.querySelector('[data-l="현재가"]'), b = r.querySelector('[data-l="수익률"]'), g = nowp(t) / P.avg - 1; if (a) a.textContent = num(nowp(t), t); if (b) b.replaceChildren(col(pct(g), g)); }
   }
@@ -690,7 +696,7 @@ if (BOOK.HOST) {
   function wipe() { const a = L0().filter(l => !ORDER[l.k]); if (!a.length) return; S.lines[tk] = L0().filter(l => ORDER[l.k]); sel = null; after(); hint(`${name(tk)}에 그은 선 ${a.length}개를 지웠어요.`, ['되돌리기', () => { hint(); undo(); }]); }
   const under = (b, items) => { const r = b.getBoundingClientRect(); pop(items, r.left, r.bottom + 4); }, caret = () => h('i', { class: 'ct' });
   function keys() {
-    const n = mini(); for (const [i, v] of [['min1', 1], ['min5', 5]]) { $(i).hidden = !MIN.can(tk); $(i).setAttribute('aria-pressed', String(n === v)); }
+    const n = mini(); for (const [i, v] of [['min1', 1], ['min5', 5]]) { $(i).hidden = !MIN.may(tk); $(i).setAttribute('aria-pressed', String(n === v)); }
     $('day1').setAttribute('aria-pressed', String(!n && !UI.week)); $('wk1').setAttribute('aria-pressed', String(!n && UI.week)); $('per').disabled = $('ind').disabled = !!n; $('per').replaceChildren((SPAN.find(x => x[0] === UI.range) || SPAN[2])[1], caret()); $('ind').replaceChildren('지표', caret());
     rail();
   }
@@ -715,8 +721,9 @@ if (BOOK.HOST) {
     const n = mini(), was = $('stage').classList.contains('mm');
     if (n && !was) { CHART.tool(null); CHART.clear(); hint(); if (sel) pick(null); }
     $('stage').classList.toggle('mm', !!n); for (const i of ['rail', 'chart']) $(i).inert = !!n;
-    if (n) MIN.show($('mini'), tk, n, document.documentElement.dataset.theme === 'dark'); else MIN.hide();
+    if (n) MIN.show($('mini'), tk, n, { dark: document.documentElement.dataset.theme === 'dark', dec: dec(), tags: slim(tags()) }); else MIN.hide();
   }
+  const turned = () => { if (!!mini() !== $('stage').classList.contains('mm') || MIN.may(tk) === $('min1').hidden) { head(); keys(); face(); } };      // 분봉을 받을 수 있게 됐거나 없게 됐을 때
   const pen = t => { if (t && mini()) hint('선은 일봉에서 그어요.', ['일봉 보기', () => { hint(); $('day1').click(); }]); else CHART.tool(t); };
   function render() { head(); panes(); ctx(); keys(); face(); stream1(); }
   let wait1 = null; const stream1 = () => { clearTimeout(wait1); wait1 = setTimeout(stream, 400); };
@@ -759,13 +766,14 @@ if (BOOK.HOST) {
     else if (!HOST.lines().length && !BOOK.planned().length) hint(HOW);
     const t = mine().filter(x => !B[x]);                           // 보유와 계획의 신호는 봉을 받아 온 뒤에 센다
     if (t.length) need(t).then(() => { t.forEach(limits); others(); dock(); watch(); }).catch(() => {});
+    MIN.on(() => { if (tk && mini()) sum(); });
     if (DEAL.T) { DEAL.T.on(deals); if (DEAL.T.tick) DEAL.T.tick(quick); if (absorb()) refresh(); }
     HOST.hook({ open, refresh, theme, back: () => { if (tk) head(); }, focus: () => CHART.view() });
   }
 
   // ── 단추와 단축키
   const on = (i, f) => $(i).addEventListener('click', e => { if (tk) f(e); });
-  const span = (n, w = UI.week) => { const same = UI.week === w; UI.min = n; UI.week = w; keepUI(); if (!n) draw(same); head(); keys(); face(); };
+  const span = (n, w = UI.week) => { if (n && !MIN.can(tk)) { UI.min = n; keepUI(); DEAL.T.knock(); hint(DEAL.st().alive ? '이 PC의 토스 매매 프로그램과 잇고 있어요. 브라우저가 로컬 네트워크에 연결해도 되는지 물으면 허용해 주세요.' : 'PC의 토스 매매 프로그램이 꺼져 있어서 분봉을 받을 수 없어요.'); return; } const same = UI.week === w; UI.min = n; UI.week = w; keepUI(); if (!n) draw(same); head(); keys(); face(); };
   on('who', () => find()); on('min1', () => span(1)); on('min5', () => span(5)); on('day1', () => span(0, false)); on('wk1', () => span(0, true)); on('back', () => HOST.goBack());
   on('ind', e => under(e.currentTarget, menuInd())); on('per', e => under(e.currentTarget, menuPer())); on('undo', undo); on('redo', redo); on('more', e => under(e.currentTarget, menuMore()));
   on('tr', () => box(true)); on('bo', () => side(sheet === 'order' ? '' : 'order')); on('bw', () => side(sheet === 'watch' ? '' : 'watch')); on('bd', () => { UI.dock = !UI.dock; keepUI(); dock(); }); on('sx', () => side('')); on('plus', e => { const r = e.currentTarget.getBoundingClientRect(); pop(spot(+$('plus').dataset.p), r.left - 220, r.top - 20); });

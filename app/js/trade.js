@@ -5,7 +5,7 @@
  *  - 기기마다 자기 열쇠(ECDSA)를 만들어 써요. 개인 열쇠는 브라우저 밖으로 꺼낼 수 없게 만들고, PC에는 공개 열쇠만 한 번 등록해요(연결 코드).
  *  - 주문은 종목마다 한 장이에요. 고치면 그 종목의 주문 전체를 새로 써서 서명해요. PC는 서명이 맞고 더 새로운 것만 받아요.
  *  - PC가 올리는 것: pc.json(상태, 보유 종목, 주문, 체결), px.json(지금 가격과 오늘 봉), log.json(지난 수익률과 끝난 매매). 수량과 금액은 들어 있지 않아요.
- *  - PC 프로그램이 도는 바로 그 PC에서 열었으면, 저장소를 거치지 않고 127.0.0.1에서 1초마다 시세를 바로 받아요. 시세만 오가고, 다른 기기에서는 이 길을 쓰지 않아요.
+ *  - PC 프로그램이 도는 바로 그 PC에서 열었으면, 저장소를 거치지 않고 127.0.0.1에서 1초마다 시세와 분봉을 바로 받아요. 시세만 오가고, 다른 기기에서는 이 길을 쓰지 않아요.
  * ========================================================= */
 (function () {
   'use strict';
@@ -89,6 +89,21 @@
       for (;;) { const { value, done } = await rd.read(); if (done) break; bark(); loc.got = Date.now(); b += td.decode(value, { stream: true }); let i; while ((i = b.indexOf('\n')) >= 0) { const x = b.slice(0, i); b = b.slice(i + 1); try { heard(JSON.parse(x)); } catch { /* 깨진 줄은 버려요 */ } } if (b.length > 1e6) b = ''; }
     } catch { if (!ok && !c.signal.aborted && !m.ok) put(KEY_LOC, { no: Date.now() }); } finally { clearTimeout(dog); if (ctl === c) { ctl = null; loc.on = false; lost++; again = Date.now() + Math.min(MIN, 2000 * 2 ** Math.min(lost, 5)); if (ok) tell(); } }
   }
+  // ── 분봉. 보고 있는 종목 하나를 보는 동안만 받아요. 끊기면 3초 뒤에 다시 잇고, 그때는 지난 봉부터 다시 와요. 받은 것은 저장하지 않아요
+  const canMin = () => WIN && !!(local() && local().m) && st().alive && !!(get(KEY_LOC) || {}).ok;
+  function mins(t, n, f) {
+    let off = false, c = null, tm = null;
+    async function go() {
+      const k = local(); if (off) return; if (!canMin()) { f({ lost: 1 }); tm = setTimeout(go, 3000); return; }
+      const a = c = new AbortController(); let dog = null; const bark = () => { clearTimeout(dog); dog = setTimeout(() => a.abort(), 14e3); };
+      try {
+        bark(); const r = await fetch(`http://127.0.0.1:${k.port}/mins?k=${encodeURIComponent(k.key)}&t=${encodeURIComponent(t)}&n=${n}`, { signal: a.signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }); if (!r.ok || !r.body) throw new Error('mins ' + r.status);
+        const rd = r.body.getReader(), td = new TextDecoder(); let b = '';
+        for (;;) { const { value, done } = await rd.read(); if (done || off) break; bark(); b += td.decode(value, { stream: true }); let i; while ((i = b.indexOf('\n')) >= 0) { const x = b.slice(0, i); b = b.slice(i + 1); let m = null; try { m = JSON.parse(x); } catch { /* 깨진 줄은 버려요 */ } if (m && !off) f(m); } }
+      } catch { /* 아래에서 다시 이어요 */ } finally { clearTimeout(dog); if (!off) { f({ lost: 1 }); tm = setTimeout(go, 3000); } }
+    }
+    go(); return () => { off = true; clearTimeout(tm); if (c) c.abort(); };
+  }
   function heard(m) {
     if (!m || !m.p) return; if (m.d !== loc.d) Object.assign(loc, { p: {}, b: {}, t: {} }); Object.assign(loc, { n: m.n, d: m.d, s: m.s });
     const K = Object.keys(m.p); for (const t of K) { loc.p[t] = +m.p[t]; loc.t[t] = m.n; if (m.b && m.b[t]) loc.b[t] = m.b[t]; } for (const f of ticks) try { f(K); } catch (e) { console.error(e); }
@@ -124,7 +139,7 @@
 
   window.CR_TRADE = {
     init(h) { host = h; myKey(); soon(300); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - seenAt > 5000) soon(100); }); },
-    st, doc, acked, send, halt, pair, forget, pull, follow, on: (f) => { subs.push(f); }, tick: (f) => { ticks.push(f); },
+    st, doc, acked, send, halt, pair, forget, pull, follow, mins, canMin, mayMin: () => WIN && !!(pc && pc.link && pc.link.m), knock: () => { if (!(get(KEY_LOC) || {}).ok) put(KEY_LOC, null); again = 0; listen(); }, on: (f) => { subs.push(f); }, tick: (f) => { ticks.push(f); },
     item, holds: () => (pc && pc.hold) || [], orders: () => (pc && pc.orders) || [], order: (id) => ((pc && pc.orders) || []).find(o => o.id === id) || null, fills: () => (pc && pc.fills) || [], log: () => (pc && log) || null,
     // 지금 가격. last보다 뒤의 거래일 것만 돌려줘요(아침에 종가가 들어온 뒤에는 그 종가가 앞서요)
     px: (t, last) => { if (newer(t) && loc.d > (last || '')) return { p: loc.p[t], at: new Date(loc.t[t]).toISOString(), s: loc.s, d: loc.d, now: loc.on }; const p = px && px.p && px.d > (last || '') ? px.p[t] : null; return p > 0 ? { p, at: px.at, s: px.s, d: px.d } : null; },

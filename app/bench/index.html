@@ -12,10 +12,10 @@ if (window.parent === window) location.replace('../index.html' + (location.hash 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 /* 파랑은 매수 주문, 빨강은 손절, 초록은 익절, 보라는 작도, 회색은 이미 체결된 것 */
-:root{color-scheme:light;--bg:#fff;--pn:#fff;--hv:#f0f2f6;--line:#e1e4ea;--grid:#f1f3f6;--fg:#14181f;--mu:#626a78;--cross:#434b5a;--on:#fff;--up:#0a8765;--dn:#d63a4e;--vu:#0a876544;--vd:#d63a4e44;--buy:#2560dd;--sl:#d63a4e;--tp:#0a8765;--draw:#7450f0;--m5:#c65b87;--m10:#536c00;--m20:#e48f01;--m50:#32a6c8;--m100:#884079;--m200:#b87237;--m400:#5469af;
+:root{color-scheme:light;--bg:#fff;--pn:#fff;--hv:#f0f2f6;--line:#e1e4ea;--grid:#f1f3f6;--shade:#626a7812;--fg:#14181f;--mu:#626a78;--cross:#434b5a;--on:#fff;--up:#0a8765;--dn:#d63a4e;--vu:#0a876544;--vd:#d63a4e44;--buy:#2560dd;--sl:#d63a4e;--tp:#0a8765;--draw:#7450f0;--m5:#c65b87;--m10:#536c00;--m20:#e48f01;--m50:#32a6c8;--m100:#884079;--m200:#b87237;--m400:#5469af;
 --font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#10131a;--pn:#161a22;--hv:#232936;--line:#2b313d;--grid:#1a1e27;--fg:#dfe3eb;--mu:#949cac;--cross:#566074;--on:#0b0e14;--up:#25bb96;--dn:#f3606f;--vu:#25bb9644;--vd:#f3606f44;--buy:#5b91ff;--sl:#f3606f;--tp:#25bb96;--draw:#a48cff;--m5:#cf5f8e;--m10:#7b8616;--m20:#d78828;--m50:#228eb4;--m100:#a63f87;--m200:#bb784c;--m400:#6d98e6}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#10131a;--pn:#161a22;--hv:#232936;--line:#2b313d;--grid:#1a1e27;--fg:#dfe3eb;--mu:#949cac;--cross:#566074;--on:#0b0e14;--up:#25bb96;--dn:#f3606f;--vu:#25bb9644;--vd:#f3606f44;--buy:#5b91ff;--sl:#f3606f;--tp:#25bb96;--draw:#a48cff;--m5:#cf5f8e;--m10:#7b8616;--m20:#d78828;--m50:#228eb4;--m100:#a63f87;--m200:#bb784c;--m400:#6d98e6}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#10131a;--pn:#161a22;--hv:#232936;--line:#2b313d;--grid:#1a1e27;--shade:#949cac14;--fg:#dfe3eb;--mu:#949cac;--cross:#566074;--on:#0b0e14;--up:#25bb96;--dn:#f3606f;--vu:#25bb9644;--vd:#f3606f44;--buy:#5b91ff;--sl:#f3606f;--tp:#25bb96;--draw:#a48cff;--m5:#cf5f8e;--m10:#7b8616;--m20:#d78828;--m50:#228eb4;--m100:#a63f87;--m200:#bb784c;--m400:#6d98e6}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#10131a;--pn:#161a22;--hv:#232936;--line:#2b313d;--grid:#1a1e27;--shade:#949cac14;--fg:#dfe3eb;--mu:#949cac;--cross:#566074;--on:#0b0e14;--up:#25bb96;--dn:#f3606f;--vu:#25bb9644;--vd:#f3606f44;--buy:#5b91ff;--sl:#f3606f;--tp:#25bb96;--draw:#a48cff;--m5:#cf5f8e;--m10:#7b8616;--m20:#d78828;--m50:#228eb4;--m100:#a63f87;--m200:#bb784c;--m400:#6d98e6}
 :root[data-kr]{--up:#d63a4e;--dn:#2560dd;--vu:#d63a4e44;--vd:#2560dd44}
 @media(prefers-color-scheme:dark){:root[data-kr]:not([data-theme=light]){--up:#f3606f;--dn:#5b91ff;--vu:#f3606f44;--vd:#5b91ff44}}
 :root[data-kr][data-theme=dark]{--up:#f3606f;--dn:#5b91ff;--vu:#f3606f44;--vd:#5b91ff44}
@@ -79,6 +79,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 [data-k=buy]{--k:var(--buy)}[data-k=stop]{--k:var(--sl)}[data-k=take]{--k:var(--tp)}
 /* 분봉: 일봉을 덮는 창. 밑줄 한 칸에 어디 시세인지 적는다 */
 #mini{position:absolute;inset:0;z-index:6;display:grid;grid-template-rows:minmax(0,1fr) 27px;background:var(--bg)}#mini .fr{position:relative}#mini iframe{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden}#mini iframe.on{visibility:visible}#mini .fr p{position:absolute;inset:0;display:grid;place-content:center;color:var(--mu)}
+#mini .ow{position:absolute;inset:0}#mini .lg{position:absolute;left:12px;top:8px;z-index:3;display:flex;flex-wrap:wrap;gap:0 10px;font-size:13px;pointer-events:none;border-radius:4px;background:color-mix(in srgb,var(--bg) 78%,transparent)}#mini .lg b{font-weight:650}#mini .fr p.ms{inset:auto 0 46px;z-index:3;justify-self:center;pointer-events:none}
 #mini footer{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 12px;border-top:1px solid var(--line);font-size:13px;color:var(--mu);white-space:nowrap}#mini footer span{overflow:hidden;text-overflow:ellipsis}#mini footer a{color:inherit;flex:none;text-underline-offset:3px}
 .mm #chart,.mm #over,.mm #lg{visibility:hidden}.mm #ctx,.mm #plus{display:none!important}#rail[inert]{opacity:.35}
 #wait{position:absolute;inset:0;z-index:8;display:grid;place-content:center;justify-items:center;gap:8px;background:var(--bg)}
@@ -189,15 +190,15 @@ dialog{border:0;border-radius:12px;background:var(--pn);color:var(--fg);padding:
 
 <dialog id="memo" aria-labelledby="mh"><form class="dl" id="mf"><header><h2 id="mh">선 메모</h2><button type="button" data-x aria-label="닫기">✕</button></header><textarea id="mt" rows="4" maxlength="400" aria-labelledby="mh" placeholder="왜 여기에 그었는지 적어 두세요."></textarea><button class="big" type="submit">저장</button></form></dialog>
 
-<script src="lib/lightweight-charts.js?v=202701013"></script>
-<script src="app/engine.js?v=202701013"></script>
-<script src="app/high.js?v=202701013"></script>
-<script src="app/chart.js?v=202701013"></script>
-<script src="app/book.js?v=202701013"></script>
-<script src="logo/list.js?v=202701013"></script>
-<script src="app/list.js?v=202701013"></script>
-<script src="app/deal.js?v=202701013"></script>
-<script src="app/min.js?v=202701013"></script>
-<script src="app/desk.js?v=202701013"></script>
+<script src="lib/lightweight-charts.js?v=202701014"></script>
+<script src="app/engine.js?v=202701014"></script>
+<script src="app/high.js?v=202701014"></script>
+<script src="app/chart.js?v=202701014"></script>
+<script src="app/book.js?v=202701014"></script>
+<script src="logo/list.js?v=202701014"></script>
+<script src="app/list.js?v=202701014"></script>
+<script src="app/deal.js?v=202701014"></script>
+<script src="app/min.js?v=202701014"></script>
+<script src="app/desk.js?v=202701014"></script>
 </body>
 </html>
