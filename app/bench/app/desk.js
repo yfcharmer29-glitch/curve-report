@@ -279,7 +279,7 @@ if (BOOK.HOST) {
     if (absorb()) { refresh(); return; }
     pos(); others();
     const e = document.activeElement, typing = e && $('order').contains(e) && /INPUT/.test(e.tagName);
-    lay(true); head(); if (typing || (tp && tp.sum0 === gist())) patch(); else ticket(); dock(); prices(); follow1(); if ($('trade').open) box();
+    lay(true); head(); if (typing || (tp && tp.sum0 === gist())) patch(); else ticket(); dock(); prices(); stream1(); if ($('trade').open) box();
   }
   // 고친 뒤 할 일을 한곳에 모은다. soft는 입력칸을 새로 만들지 않는다
   function after(soft) {
@@ -505,7 +505,7 @@ if (BOOK.HOST) {
     if (!$('dock').hidden) for (const r of $('dkb').querySelectorAll('tr[data-t]')) { const t = r.dataset.t, P = S.pos[t]; if (UI.tab !== 'pos' || !K.includes(t) || !P || !by[t]) continue; const a = r.querySelector('[data-l="현재가"]'), b = r.querySelector('[data-l="수익률"]'), g = nowp(t) / P.avg - 1; if (a) a.textContent = num(nowp(t), t); if (b) b.replaceChildren(col(pct(g), g)); }
   }
   // 1초마다 받아 볼 종목: 보는 차트, 포지션과 주문, 펼쳐진 관심종목
-  function follow() { if (!DEAL.T || !DEAL.T.follow) return; DEAL.T.follow([tk, ...Object.keys(S.pos), ...Object.keys(S.lines).filter(t => buys(t).length), ...(sheet === 'watch' ? [...$('watch').querySelectorAll('.wl')].filter(e => e.offsetParent).map(e => e.dataset.t) : [])].filter(t => by[t] && !by[t].x)); }
+  function stream() { if (!DEAL.T || !DEAL.T.follow) return; DEAL.T.follow([tk, ...Object.keys(S.pos), ...Object.keys(S.lines).filter(t => buys(t).length), ...(sheet === 'watch' ? [...$('watch').querySelectorAll('.wl')].filter(e => e.offsetParent).map(e => e.dataset.t) : [])].filter(t => by[t] && !by[t].x)); }
 
   // ── 체결 기록: 직접 사고판 것을 [내 포트폴리오] 탭에 적어 준다. 수량은 묻지 않는다
   function record(w, L) {
@@ -631,7 +631,7 @@ if (BOOK.HOST) {
     const rows = (T, g, top) => T.map(t => line(t, { in: g, top: t === top, sign: my.has(t) }));
     const block = (c, id, k, box, o) => {
       box.hidden = folded(k);
-      return h('section', { class: c, 'data-id': id, 'data-fix': o.fix }, h('div', { class: 'hd' }, h('button', { type: 'button', class: c === 'wg' ? 'wh' : 'sh', 'aria-expanded': String(!box.hidden), 'aria-keyshortcuts': o.fix ? null : 'Alt+ArrowUp Alt+ArrowDown', title: o.tip || (o.fix ? '누르면 접혀요' : '누르면 접히고, 누른 채 끌면 옮겨져요'), onclick: e => { box.hidden = !box.hidden; e.currentTarget.setAttribute('aria-expanded', String(!box.hidden)); UI.shut = tuck(UI.shut, k, box.hidden, shy(k)); keepUI(); follow1(); } }, h('i', { class: 'ct' }), h('span', 0, id)), o.more), box);
+      return h('section', { class: c, 'data-id': id, 'data-fix': o.fix }, h('div', { class: 'hd' }, h('button', { type: 'button', class: c === 'wg' ? 'wh' : 'sh', 'aria-expanded': String(!box.hidden), 'aria-keyshortcuts': o.fix ? null : 'Alt+ArrowUp Alt+ArrowDown', title: o.tip || (o.fix ? '누르면 접혀요' : '누르면 접히고, 누른 채 끌면 옮겨져요'), onclick: e => { box.hidden = !box.hidden; e.currentTarget.setAttribute('aria-expanded', String(!box.hidden)); UI.shut = tuck(UI.shut, k, box.hidden, shy(k)); keepUI(); stream1(); } }, h('i', { class: 'ct' }), h('span', 0, id)), o.more), box);
     };
     w.replaceChildren(PH.matches ? btn([ic('find'), '종목 검색'], () => find(), 'sq') : '', ...LIST.build({ by, leads, track, mine: [...my], lined: lined(), macro: stocks.filter(s => s.s === KIND).map(s => s.t), now: tk, gord: UI.gord, ord: UI.ord }).map(g => block('wg', g.id, g.id, h('div', { class: 'gl' }, g.rows ? rows(g.rows, g.id) : g.secs.map(s => {
       const k = `${g.id}/${s.id}`, n = (s.more || []).length, full = n && UI.all[k];
@@ -663,7 +663,7 @@ if (BOOK.HOST) {
     const s = sheet;
     $('side').hidden = s !== 'order' && s !== 'watch'; $('order').hidden = s !== 'order'; $('watch').hidden = s !== 'watch'; $('sf').hidden = s !== 'watch'; fitSide(); $('st').textContent = s === 'watch' ? '관심종목' : `주문  ${tk ? lab(tk) : ''}`;
     for (const b of document.querySelectorAll('[data-s]')) b.setAttribute('aria-pressed', String(b.dataset.s === s));
-    if (tk) { ticket(); dock(); watch(); follow1(); }
+    if (tk) { ticket(); dock(); watch(); stream1(); }
   }
   let at0 = [0, 0];
   function pop(items, x, y) {
@@ -706,8 +706,8 @@ if (BOOK.HOST) {
     } }, ic(i), l)));
     $('undo').replaceChildren(ic('undo')); $('redo').replaceChildren(ic('redo')); $('more').replaceChildren(ic('more'));
   }
-  function render() { head(); panes(); ctx(); keys(); follow1(); }
-  let wait1 = null; const follow1 = () => { clearTimeout(wait1); wait1 = setTimeout(follow, 400); };
+  function render() { head(); panes(); ctx(); keys(); stream1(); }
+  let wait1 = null; const stream1 = () => { clearTimeout(wait1); wait1 = setTimeout(stream, 400); };
 
   // ── 켜기
   const HOW = '왼쪽 도구로 선을 긋고, 그 선을 누르면 바로 주문 계획을 세울 수 있어요.', theme = v => { document.documentElement.dataset.theme = v === 'dark' ? 'dark' : 'light'; };
