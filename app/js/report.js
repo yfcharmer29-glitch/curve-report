@@ -2000,6 +2000,7 @@
   }
 
   const V3_DAILIES = [
+    { key: '2027-01-01-v4', label: '2027-01-01 (데일리 리포트)', src: 'v4/daily/2027-01-01/index.html', badge: '데일리 리포트' },
     { key: '2026-12-31-v4', label: '2026-12-31 (데일리 리포트)', src: 'v4/daily/2026-12-31/index.html', badge: '데일리 리포트' },
     { key: '2026-12-30-new', label: '2026-12-30 (새 양식)', src: 'v4/daily/2026-12-30-new/index.html', badge: '새 양식' },
     { key: '2026-12-30-v4', label: '2026-12-30 (이전 양식)', src: 'v4/daily/2026-12-30/index.html', badge: '데일리 리포트' },
