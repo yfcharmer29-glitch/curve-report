@@ -7,10 +7,12 @@
   python3 ask.py --map                 모든 업종을 같은 잣대로 잰 표와 매크로 지표 열 줄
   python3 ask.py --date 2026-12-31 …   그날 리포트로 (규칙으로 잰 표는 늘 마지막 것 하나뿐이다)
   python3 ask.py --weekly              마지막 위클리로
+  python3 ask.py --bars PANW           그 종목의 날짜, 시가, 고가, 저가, 종가(쉼표로 나눔). 리포트에 나온 종목만. 차트는 로그 눈금으로 그린다
 
 이 파일이 저장소 사본 안에 있으면 그 사본을 읽고, 아니면 깃허브에서 받는다.
 숫자는 모두 리포트를 만든 코드가 계산한 것이다. 여기서 새로 재는 것은 없다(표를 만드는 곳: 리포트 폴더의 engine/ruler.py).
 """
+import functools
 import json
 import os
 import re
@@ -24,9 +26,11 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOCAL = os.path.isdir(os.path.join(HERE, 'app', 'v4'))
 
 
+@functools.lru_cache(None)
 def get(path):
-    if LOCAL:
-        with open(os.path.join(HERE, *path.split('/')), encoding='utf-8') as f:
+    p = os.path.join(HERE, *path.split('/'))
+    if LOCAL and os.path.exists(p):
+        with open(p, encoding='utf-8') as f:
             return f.read()
     try:
         with urllib.request.urlopen(urllib.request.Request(RAW + path, headers={'User-Agent': 'ask.py'}), timeout=60) as f:
@@ -174,6 +178,8 @@ def ruler(x, q, Q, R):          # 규칙으로 잰 자리
     for o in q['buy']:
         if o['w'].startswith('신고가') and o['p'] > 1.1 * q['c']:      # 한참 아래에 있는 종목의 신고가 선은 지금 쓸 자리가 아니다
             continue
+        if o['w'] == '넘으면' and q.get('next') and abs(o['p'] / q['next'] - 1) < 5e-4:       # 바로 위 막힌 가격이 신고가 선이면 위에서 이미 적었다
+            continue
         o = dict(o, w='바로 위 막힌 가격을 넘으면. 참고로만, 이것만 보고 사지 않아요') if o['w'] == '넘으면' and not (u and u['s'] == 'on') else o
         sig = {'over': f"{o['p']} 위로 마감하면", 'dip': f"{o['p']}까지 눌리고 {o['lo']} 위로 마감하면", 'now': '참고: 지금 종가에 산다고 치면'}[o['k']]
         say(f"- {o['w']}({sig}): 손절선 {o['stop']}(종가, {o['how']} 밑)" .replace('하드 스탑 밑', '안쪽에 쓸 가격이 없어 하드 스탑과 같음') + f", 하드 스탑 {o['hard']}(장중), 1차 계좌의 {o['small']}%, 최대 {o['big']}%")
@@ -182,14 +188,40 @@ def ruler(x, q, Q, R):          # 규칙으로 잰 자리
         say(f"- 업종 묶음 {g['n']}({g['k']}종목, 가운데 종목): 반년 {sg(g['half'])}, 한 달 {sg(g['m1'])}, 되돌아온 구간 {sg(g['back'])}, 고점에서 {sg(g['far'])}, 고점 3% 안 {g['near']}종목")
 
 
-def find(w, Q, R):              # 티커, 우리말 이름, 영어 이름
+def flat(t):
+    return re.sub(r'[\s·.,&-]', '', t or '').lower()
+
+
+def named(Q, R):                # [(이름, 티커)]. 리포트의 카드와, CHART에 있는 종목의 우리말 이름과 영어 이름
+    try:
+        more = [(q[k], q['t']) for k in ('n', 'e') for q in json.loads(get('app/bench/data/stocks.json')) if q.get(k)]
+    except (SystemExit, ValueError, OSError):
+        more = []
+    return [(n, t) for n, t in [(c['name'], c['tk']) for c in R.get('cards') or []] + more if t in Q['S']]
+
+
+def ticker(w):                  # 티커로 적은 말인가. 이름의 한 토막과 헷갈리지 않게
+    return w.isascii() and w.isupper() and len(w) <= 5
+
+
+def find(w, Q, R):              # 티커, 우리말 이름, 영어 이름 → 티커
     for x in (w.upper(), w.upper().replace('.', '-')):
         if x in Q['S']:
             return x
-    if w.isascii() and w.isupper() and len(w) <= 5:       # 티커로 적은 것은 이름의 한 토막과 헷갈리지 않는다
+    if ticker(w):
         return None
-    ko = {c['name']: c['tk'] for c in R.get('cards') or []}
-    return ko.get(w) or next((t for n, t in ko.items() if w in n), None) or next((t for t, q in Q['S'].items() if len(w) > 2 and re.search(r'\b' + re.escape(w), q['n'], re.I)), None)
+    L, v = [(flat(n), t) for n, t in named(Q, R)], flat(w)
+    return next((t for n, t in L if n == v), None) or (len(v) > 1 and next((t for n, t in L if n.startswith(v)), None)) or (len(v) > 2 and next((t for n, t in L if v in n), None)) or next((t for t, q in Q['S'].items() if len(w) > 2 and re.search(r'\b' + re.escape(w), q['n'], re.I)), None)
+
+
+def twins(w, x, Q, R):          # 같은 말로 시작하는 다른 종목. 컨스텔레이션이 맥주 회사인지 발전 회사인지는 이름만으로 모른다
+    if ticker(w) or w.upper() in Q['S']:
+        return ''
+    o = {}
+    for n, t in named(Q, R):
+        if t != x and len(flat(w)) > 1 and flat(n).startswith(flat(w)):
+            o.setdefault(t, n)
+    return ('같은 말로 시작하는 다른 종목도 있어요: ' + ', '.join(f'{n}({t})' for t, n in list(o.items())[:6]) + '. 이쪽을 물은 거면 티커로 다시 불러요') if o else ''
 
 
 def board(R):
@@ -214,12 +246,19 @@ def main():
         return read(R, mode)
     if '--map' in a:
         return board(R)
+    if '--bars' in a:
+        x = find(T[0], json.loads(get('app/v4/ruler.json')), R) if T else None
+        D, B = (R.get('ydays'), (R.get('year') or {}).get(x)) if x in (R.get('year') or {}) else (R.get('days'), (R.get('bars') or {}).get(x))
+        if not B:
+            raise SystemExit('봉은 리포트에 나온 종목만 있어요: ' + ', '.join(sorted({*(R.get('year') or {}), *(R.get('bars') or {})})))
+        return say('date,open,high,low,close', *[','.join([d, *map(str, b)]) for d, b in zip(D, B) if b and None not in b])
     if not T:
         return summary(R, mode)
     Q = json.loads(get('app/v4/ruler.json'))
     say(f"리포트 {R['date']}({md(R['basis'])} 종가), 규칙으로 잰 표 {Q['made']}({md(Q['basis'])} 종가). 장: {R.get('regime')}, 위험 신호 {sum(bool(q['on']) for q in R.get('signals') or [])}개, 새로 사서 채울 수 있는 데까지 {(R.get('tonight') or {}).get('roomt') or '?'}", '')
     for w in T:
         x = find(w, Q, R)
+        say(twins(w, x, Q, R) if x else '')
         c = next((c for c in R.get('cards') or [] if c['tk'] == (x or w.upper())), None)
         if c:
             card(c)
@@ -227,6 +266,8 @@ def main():
             ruler(x, Q['S'][x], Q, R)
         elif w.upper() in (Q.get('miss') or []):
             say(f'{w}: 상장한 지 얼마 안 돼서 규칙으로 잴 수 없어요. 신고가 선도 손절선도 아직 뜻이 없는 종목이에요')
+        elif not c and not (w.isascii() and len(w) <= 6):
+            say(f'{w}: 이 이름으로는 못 찾았어요. 표에 없다는 뜻이 아니니 티커로 다시 불러요(예: python3 ask.py GOOGL)')
         elif not c:
             say(f'{w}: 이 표에 없어요. S&P 500과 나스닥 100, 리포트가 따로 넣은 종목만 있고, 상장한 지 얼마 안 된 종목은 빠져요. 값을 어림해서 말하지 말고, 시세를 직접 확인한 뒤 인수인계 글의 계산법으로 재요')
         print()
