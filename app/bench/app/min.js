@@ -37,7 +37,7 @@ const MIN = (() => {
   const ses = k => { const x = S.find(y => k >= y[0] && k < y[1]); return x ? x[2] : ''; }, num = x => CHART.num(x, dec);
   const bg = ['bottom', 'top'].map(at => ({ zOrder: () => at, renderer: () => ({ draw: g => g.useMediaCoordinateSpace(({ context: c, mediaSize: z }) => {      // 정규장이 아닌 시간은 바탕에 옅은 색을 깔고, 그 위에 이름을 적는다
     if (!chart || !R.length) return; const X = i => chart.timeScale().logicalToCoordinate(i), w = Math.abs(X(1) - X(0)) / 2; c.font = '500 12px ' + css('--font'); c.textBaseline = 'top';
-    for (let i = 0, j; i < R.length; i = j) { const s = R[i].s; for (j = i + 1; j < R.length && R[j].s === s;) j++; if (!s || s === 'reg') continue; const a = X(i) - w, b = X(j - 1) + w; if (b < 0 || a > z.width) continue; if (at === 'bottom') { c.fillStyle = css('--shade'); c.fillRect(a, 0, b - a, z.height); continue; } const x = Math.max(a, 0) + 10; if (b - x > 62) { c.fillStyle = css('--mu'); c.fillText(W[s], x, 34); } }
+    for (let i = 0, j; i < R.length; i = j) { const s = R[i].s; for (j = i + 1; j < R.length && R[j].s === s;) j++; if (!s || s === 'reg') continue; const a = X(i) - w, b = X(j - 1) + w; if (b < 0 || a > z.width) continue; if (at === 'bottom') { c.fillStyle = css('--shade'); c.fillRect(a, 0, b - a, z.height); continue; } const x = Math.max(a, 0) + 10; if (b - x > 62) { c.fillStyle = css('--mu'); c.fillText(W[s], x, 40); } }
   }) }) }));
   function make() {
     ow = el('div', 'ow'); lg = el('div', 'lg'); msg = el('p', 'ms'); wrap.append(ow, lg, msg);

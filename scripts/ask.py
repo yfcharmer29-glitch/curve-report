@@ -156,6 +156,9 @@ def card(c):                    # 리포트에 적은 판단
     say('- 출처: ' + ' / '.join(f'{a} {b}' for a, b in c['src'][:6]) if c.get('src') else '')
 
 
+NAME = ('고점', '저점')
+
+
 def ruler(x, q, Q, R):          # 규칙으로 잰 자리
     v = (R.get('all') or {}).get(x)
     say(f"[규칙으로 잰 자리] {q['n']}({x}), {q['g']}. {md(Q['basis'])} 종가 {q['c']}, 하루 폭 {q['atr']}%", f'- 추세: {v[1]}' if v else '')
@@ -163,7 +166,7 @@ def ruler(x, q, Q, R):          # 규칙으로 잰 자리
     say(f"- 움직임: 하루 {sg(q.get('d1'))}, 일주일 {sg(q.get('w1'))}, 한 달 {sg(q.get('m1'))}, 석 달 {sg(q.get('m3'))}, 반년 {sg(q.get('m6'))}, 1년 {sg(q.get('y1'))}. 1년 고점에서 {sg(q['far'])}",
         f"- 지수가 가장 크게 내린 구간({md(f['a'])}~{md(f['b'])}, 지수 {sg(f['spy'])})에 {sg(q.get('fall'))}, 그 뒤(지수 {sg(f['back'])}) {sg(q.get('back'))}",
         f"- 주도주의 네 가지: 반년 힘 상위 20% {'맞음' if q['ok'][0] else '아님'}" + (f"(상위 {q['p6']}%)" if q.get('p6') else '') + f", 지수가 내릴 때 오름 {'맞음' if q['ok'][1] else '아님'}, 고점 5% 안 {'맞음' if q['ok'][2] else '아님'}, 50일선({sg(q.get('m50'))})과 200일선({sg(q.get('m200'))}) 위 {'맞음' if q['ok'][3] else '아님'}")
-    u = q.get('up')
+    u, z = q.get('up'), q.get('tri')
     if u and u['s'] == 'on':
         say(f"- 돌파: {md(u['d'])}에 신고가 선 {u['hi']}({md(u['hi_d'])} 고점)을 종가로 넘었고 그 위에 있어요. 0.236선 {u['k']}은 " + (f"{md(u['k_d'])}에 넘어 확인됐어요" if u.get('k_d') else f"아직이에요({sg(100 * (u['k'] / q['c'] - 1))})") + f". 목표가({u['gk']:g}선) {u['g']}({sg(100 * (u['g'] / q['c'] - 1))})")
     elif u:
@@ -172,7 +175,9 @@ def ruler(x, q, Q, R):          # 규칙으로 잰 자리
         far = 100 * (q['next'] / q['c'] - 1)
         say(f"- 신고가 선: {q['next']}({sg(far)}). " + ('종가로 넘으면 신고가 돌파예요' if far <= 10 else '아직 멀어서 주도주로 살 자리가 아니에요'))
     if u or q.get('next') and q['next'] <= 1.1 * q['c']:       # 신고가 선이 멀면 수렴은 아직 쓸 데가 없다
-        say(f"- 수렴: {'신고가 전에 ' + md(q['sq']) + '에 먼저 뚫었어요. 0.236선에서 비중 추가를 볼 수 있는 쪽이에요' if q.get('sq') else '먼저 뚫은 것이 없어요. 신고가를 넘어도 1차까지고, 비중 추가는 재료로 봐요'}")
+        say(f"- 수렴: {'신고가 전에 ' + md(q['sq']) + '에 먼저 뚫었어요. 0.236선에서 비중 추가를 볼 수 있는 쪽이에요' if q.get('sq') else '윗변이 ' + ('평평한' if z['flat'] else '신고가 선과 겹치는') + ' 수렴이에요. 목표가만 쓰고, 신고가를 넘어도 1차까지고, 비중 추가는 재료로 봐요' if z else '먼저 뚫은 것이 없어요. 신고가를 넘어도 1차까지고, 비중 추가는 재료로 봐요'}")
+    if z:                       # 다섯 점 수렴: 고점, 저점, 고점, 저점으로 좁아지다가 윗변을 종가로 넘은 것
+        say(f"- 삼각수렴: {', '.join(f'{md(d)} {NAME[i % 2]} {p}' for i, (d, p) in enumerate(z['pts']))}으로 좁아지다가 {md(z['d'])}에 {'평평한' if z['flat'] else '내려오는'} 윗변 {z['p']}을 종가로 넘었어요. 첫 폭으로 그은 0.236선 {z['k']}, 목표가 {z['g']}({sg(100 * (z['g'] / q['c'] - 1))}). 목표가는 어디까지 볼지 정하는 자이고, 거기까지 간다는 뜻은 아니에요")
     say(f"- 매출 증가율 {sg(q['rev'], 0)}(지난 분기, 1년 전과 견줌)" if q.get('rev') is not None else '- 매출 증가율: 자료 없음. 직접 찾아요', f"- 마지막 실적 {q['earn']}" if q.get('earn') else '')
     say(f"- 위로 막힌 가격: {', '.join(f'{a}~{b}' if a != b else str(a) for a, b in q['up_at']) or '최근 1년 안에 없음'} / 아래로 버틴 가격: {', '.join(f'{a}~{b}' if a != b else str(a) for a, b in q['dn_at']) or '없음'}")
     for o in q['buy']:
