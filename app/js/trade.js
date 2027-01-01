@@ -5,7 +5,8 @@
  *  - 기기마다 자기 열쇠(ECDSA)를 만들어 써요. 개인 열쇠는 브라우저 밖으로 꺼낼 수 없게 만들고, PC에는 공개 열쇠만 한 번 등록해요(연결 코드).
  *  - 주문은 종목마다 한 장이에요. 고치면 그 종목의 주문 전체를 새로 써서 서명해요. PC는 서명이 맞고 더 새로운 것만 받아요.
  *  - PC가 올리는 것: pc.json(상태, 보유 종목, 주문, 체결), px.json(지금 가격과 오늘 봉), log.json(지난 수익률과 끝난 매매). 수량과 금액은 들어 있지 않아요.
- *  - PC 프로그램이 도는 바로 그 PC에서 열었으면, 저장소를 거치지 않고 127.0.0.1에서 1초마다 시세와 분봉을 바로 받아요. 시세만 오가고, 다른 기기에서는 이 길을 쓰지 않아요.
+ *  - PC 프로그램이 도는 바로 그 PC에서 열었으면, 저장소를 거치지 않고 127.0.0.1에서 1초마다 시세와 분봉을 바로 받아요. 다른 기기에서는 이 길을 쓰지 않아요.
+ *    서명한 주문도 이 길로 바로 건네요(저장소로도 똑같이 가고, PC는 먼저 온 것만 받아요). 체결과 보유 종목은 언제나 저장소로만 와요.
  * ========================================================= */
 (function () {
   'use strict';
@@ -36,7 +37,7 @@
   function st() {
     const s = pc && pc.ses, n = Date.now(), age = pc ? n - Date.parse(pc.at) : Infinity, mine = !!(pc && dev && dev.ok && (pc.devs || []).some(d => d.id === dev.id));
     return {
-      sync: on(), seen: !!pc, alive: age < (near() ? 4 : 25) * MIN, at: pc ? pc.at : '', paired: mine, waiting: !!(dev && !mine && dev.asked && n - dev.asked < 10 * MIN), mode: pc ? pc.mode : 'sim', live: !!(pc && pc.mode === 'live'), ready: !pc || pc.ready !== false, pause: !!(pc && pc.pause), err: (pc && pc.err) || '',
+      sync: on(), seen: !!pc, alive: age < (near() ? 4 : 25) * MIN, at: pc ? pc.at : '', paired: mine, waiting: !!(dev && !mine && dev.asked && n - dev.asked < 10 * MIN), mode: pc ? pc.mode : 'sim', live: !!(pc && pc.mode === 'live'), once: !!(pc && pc.once), near: !!(loc.on && local() && local().o), ready: !pc || pc.ready !== false, pause: !!(pc && pc.pause), err: (pc && pc.err) || '',
       ses: s || null, open: !!s && n >= Date.parse(s.open) && n < Date.parse(s.close), late: !!s && n >= Date.parse(s.last) && n < Date.parse(s.close), rule: pc ? pc.rule : 0, stock: pc ? pc.stock : null, cash: pc && pc.cash != null ? pc.cash : null, fast: loc.on && Date.now() - loc.got < 12e3 && loc.n > 0, room: pc ? pc.room : null, notes: (pc && pc.notes) || [], devs: (pc && pc.devs) || [],
     };
   }
@@ -52,7 +53,12 @@
     const last = item(id), at = new Date(Math.max(Date.now(), last ? Date.parse(last.at) + 1 : 0, pc && pc.ack && pc.ack[id] ? Date.parse(pc.ack[id]) + 1 : 0)).toISOString(), text = JSON.stringify(Object.assign({ v: 1, t: id, at }, body));
     return { id, dev: dev.id, at, body: text, sig: b64u(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, k, te.encode(text))) };
   }
-  function drop(it) { host.saveOrders([...host.getOrders().filter(o => o.id !== it.id), it]); sentAt = Date.now(); soon(1500); }
+  function drop(it) { host.saveOrders([...host.getOrders().filter(o => o.id !== it.id), it]); sentAt = Date.now(); soon(1500); hand(it); }
+  // 같은 PC의 프로그램에는 바로도 건네요. 여기서 못 건네도 저장소로 가는 길이 있어 몇 초 늦을 뿐이에요
+  async function hand(it) {
+    const k = local(); if (!loc.on || !k || !k.o) return;
+    try { const r = await fetch(`http://127.0.0.1:${k.port}/order?k=${encodeURIComponent(k.key)}`, { method: 'POST', body: JSON.stringify(it), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, signal: AbortSignal.timeout(4000), cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }); if (r.ok && (await r.json()).ok) soon(1000); } catch { /* 저장소로 간다 */ }
+  }
   async function send(t, body) { const s = st(); if (!s.sync) throw new Error('먼저 기기 간 동기화를 켜 주세요'); if (!s.paired) throw new Error('이 기기는 아직 PC와 연결되지 않았어요'); drop(await sign(t, Object.assign({ mode: s.mode }, body))); tell(); }
   async function halt(v) { drop(await sign('*', { pause: !!v })); tell(); }
 
@@ -105,6 +111,7 @@
     go(); return () => { off = true; clearTimeout(tm); if (c) c.abort(); };
   }
   function heard(m) {
+    if (m && m.up) soon(60);                                        // PC가 새 결과를 막 올렸어요
     if (!m || !m.p) return; if (m.d !== loc.d) Object.assign(loc, { p: {}, b: {}, t: {} }); Object.assign(loc, { n: m.n, d: m.d, s: m.s });
     const K = Object.keys(m.p); for (const t of K) { loc.p[t] = +m.p[t]; loc.t[t] = m.n; if (m.b && m.b[t]) loc.b[t] = m.b[t]; } for (const f of ticks) try { f(K); } catch (e) { console.error(e); }
   }

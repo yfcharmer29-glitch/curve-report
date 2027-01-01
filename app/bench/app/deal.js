@@ -2,7 +2,7 @@
 // 이 페이지는 토스 키를 모르고 토스에 직접 주문하지도 않는다. 가격을 보고 있다가 토스에 넣는 것은 PC 프로그램이다.
 const DEAL = (() => {
   const H = BOOK.HOST, T = H && H.trade;
-  const NIL = { sync: false, seen: false, alive: false, paired: false, waiting: false, mode: 'sim', live: false, ready: true, pause: false, err: '', ses: null, open: false, late: false, rule: 0, stock: null, cash: null, fast: false, room: null, notes: [], devs: [], at: '' };
+  const NIL = { sync: false, seen: false, alive: false, paired: false, waiting: false, mode: 'sim', live: false, ready: true, once: false, near: false, pause: false, err: '', ses: null, open: false, late: false, rule: 0, stock: null, cash: null, fast: false, room: null, notes: [], devs: [], at: '' };
   const st = () => (T ? T.st() : NIL), on = () => st().paired, LIVE = { wait: 1, hold: 1, sent: 1 }, r4 = x => +(+x).toFixed(4);
   const order = id => (T ? T.order(id) : null), holds = () => (T ? T.holds() : []), held = t => holds().find(h => h.t === t && !!h.sim === (st().mode === 'sim')) || null;
 
@@ -10,7 +10,7 @@ const DEAL = (() => {
   const ln = o => ({ a: [o.p1.time, r4(o.p1.price)], b: o.p2 && !o.market ? [o.p2.time, r4(o.p2.price)] : null });
   function parts(t) {
     const P = H.plans().filter(o => o.ticker === t), s = P.find(o => o.kind === 'stop'), k = P.find(o => o.kind === 'take');
-    return { buys: P.filter(o => o.kind === 'buy' && o.on).map(o => ({ id: o.id, way: o.split ? 'oc' : o.market ? 'now' : o.way || 'limit', ...ln(o), risk: o.risk || null, ...(o.risk ? {} : { pct: r4(o.pct || 0) }), cap: o.cap == null ? 100 : o.cap, at: o.ordered_at || o.updated_at })), stop: s ? { touch: !!s.touch, ...ln(s) } : null, take: k ? ln(k) : null };
+    return { buys: P.filter(o => o.kind === 'buy' && o.on).map(o => ({ id: o.id, way: o.split ? 'oc' : o.market ? 'now' : o.way || 'limit', ...(o.once ? { once: 1 } : {}), ...ln(o), risk: o.risk || null, ...(o.risk ? {} : { pct: r4(o.pct || 0) }), cap: o.cap == null ? 100 : o.cap, at: o.ordered_at || o.updated_at })), stop: s ? { touch: !!s.touch, ...(s.once ? { once: 1 } : {}), ...ln(s) } : null, take: k ? { ...(k.once ? { once: 1 } : {}), ...ln(k) } : null };
   }
   // ── 지금 PC에 걸려 있는 것. 체결됐거나 끝난 주문은 뺀다. 없으면 null
   function sent(t) {
@@ -52,5 +52,12 @@ const DEAL = (() => {
     const o = Date.parse(s.open);
     return n < o ? `${Date.now() < o ? (new Date(o).toDateString() === new Date().toDateString() ? '오늘 ' : md(o) + ' ') : ''}${hm(o)} 시가에 절반, ${hm(s.close)} 종가에 절반 사요.` : n < Date.parse(s.last) - 1e4 ? `${t ? '바로' : '지금'} 절반, ${hm(s.close)} 종가에 절반 사요.` : '다음 거래일 시가와 종가에 절반씩 사요.';
   }
-  return { T, st, on, order, orders: () => (T ? T.orders() : []), holds, held, halfway, parts, sent, dirty, armed, word, hm, md, market, cuts, halves, send: (t, p) => T.send(t, p), fills: () => (T ? T.fills() : []) };
+  // 한 번에 사는 주문이 언제 나가고 언제까지 살아 있는지
+  const day = t => (new Date(t).toDateString() === new Date().toDateString() ? '오늘' : md(t));
+  function once(w) {
+    const s = st().ses, o = !!s && st().open;
+    if (w === 'now') return !s ? '정규장에서 바로 한 번에 사요.' : !o ? `${day(s.open)} ${hm(s.open)}에 장이 열리면 바로 한 번에 사요.` : st().late ? '지금 한 번에 사요. 마감 한 시간 전부터는 1주 단위로 되는 만큼만 사요.' : '지금 한 번에 사요.';
+    return `${w === 'stop' ? '장중에 이 가격을 넘으면 한 번에 사요. 1% 넘게 뛰어 있으면 사지 않아요.' : '이 가격까지 내려오면 한 번에 사요.'} ${s ? `${day(s.close)} ${hm(s.close)}에 장이 끝나면 취소돼요.` : '그날 장이 끝나면 취소돼요.'}`;
+  }
+  return { T, st, on, once, order, orders: () => (T ? T.orders() : []), holds, held, halfway, parts, sent, dirty, armed, word, hm, md, market, cuts, halves, send: (t, p) => T.send(t, p), fills: () => (T ? T.fills() : []) };
 })();
