@@ -314,6 +314,13 @@ if (BOOK.HOST) {
     const P0 = HOST.plans(), F = DEAL.fills(), x = DEAL.st(), seen = UI.fill || '', news = F.filter(f => f.at > seen); let P = P0;
     for (const o of P0) if (o.kind === 'buy' && o.on) { const q = DEAL.order(o.id); if (!q) continue; if (q.s === 'done' || (/gone|fail/.test(q.s) && q.leg && (q.leg.o === 1 || q.leg.c === 1))) P = P.flatMap(z => (z.id !== o.id ? [z] : noted(z))); else if (q.s === 'gone' && q.why === 'user') P = P.filter(z => z.id !== o.id); else if (q.s === 'gone' || q.s === 'fail') { P = P.map(z => (z.id === o.id ? { ...z, on: false } : z)); if (q.m && q.why !== 'user') toast('stop', `${name(o.ticker)} 매수 주문 ${q.s === 'gone' ? '취소' : '거절'}`, q.m, 9000); } }
     for (const f of news) if (f.k === 'sell' && !f.part && !DEAL.held(f.t) && !P.some(z => z.ticker === f.t && z.kind === 'buy' && z.on)) P = P.filter(z => z.ticker !== f.t || (z.kind !== 'stop' && z.kind !== 'take'));
+    // 포지션도 매수 주문도 없는데 남은 손절선과 익절선은 거둔다(다른 기기에서 주문을 취소했거나 토스 앱에서 직접 판 종목). PC가 잔고를 읽어 알려 온 때가 그 선과 그 종목의 마지막 주문·체결보다 20분 넘게 뒤일 때만이라, 막 산 종목의 손절선은 그대로다
+    if (x.paired && DEAL.known()) {
+      const now0 = Date.parse(x.at), got = new Set([...DEAL.holds().map(h => h.t), ...Object.keys(BOOK.holdings()), ...P.filter(z => z.kind === 'buy').map(z => z.ticker)]), last = {};
+      for (const q of [...F, ...DEAL.orders()]) last[q.t] = Math.max(last[q.t] || 0, Date.parse(q.at) || 0, Date.parse(q.ch) || 0);
+      const bare = z => (z.kind === 'stop' || z.kind === 'take') && !got.has(z.ticker) && now0 - Math.max(Date.parse(z.updated_at) || 0, last[z.ticker] || 0) > 12e5;
+      if (P.some(bare)) P = P.filter(z => !bare(z));
+    }
     for (const f of seen ? news.slice(-3) : []) toast(f.k === 'buy' ? 'buy' : f.g > 0 ? 'take' : 'stop', `${name(f.t)} ${f.k === 'buy' ? '매수' : EXIT[f.why] || '매도'}${LEG(f)} 체결${f.sim ? ' (모의)' : ''}`, `${num(f.p, f.t)}${f.k === 'buy' && f.w ? `, 계좌의 ${size(f.w)}` : f.g != null ? `, ${pct(f.g)}` : ''}`, 12000);
     if (F.length && F[F.length - 1].at !== seen) { UI.fill = F[F.length - 1].at; keepUI(); }
     if (P !== P0) HOST.savePlans(P);
@@ -449,7 +456,7 @@ if (BOOK.HOST) {
     if (!trade() || L.k === 'tri') return [[], wide];
     if (L.k === 'chan') { const n = L.two ? 2 : 1, u = CHART.wide(L) > 0 ? n : 0; return [[['하단 매수', buy({ D: L, q: n - u }), 'buy'], ['상단 돌파 매수', buy({ D: L, q: u }), 'buy']], [L.two && ['가운데 선 매수', buy({ D: L, q: 1 }), 'buy'], ['하단 이탈 손절', out('stop', { D: L, q: n - u }), 'sl'], ['상단 익절', out('take', { D: L, q: u }), 'tp']].filter(Boolean)]; }
     if (L.k === 'fib') return [[.5, .618].map(f => [`${f}에 매수`, buy({ p: F(f) }), 'buy']), [['0.382에 매수', buy({ p: F(.382) }), 'buy'], ['0.786에 매수', buy({ p: F(.786) }), 'buy']]];
-    if (L.k === 'fibx') return L.b[1] > L.a[1] ? [[1, 1.618].map(f => [`${f}에 익절`, out('take', { p: F(f) }), 'tp']), [...[1.272, 2.618].map(f => [`${f}에 익절`, out('take', { p: F(f) }), 'tp']), ['셋째 점 아래 손절', out('stop', { p: L.c[1] * .998 }), 'sl']]] : [[1, 1.618].map(f => [`${f}에 매수`, buy({ p: F(f) }), 'buy']), []];
+    if (L.k === 'fibx') return L.b[1] > L.a[1] ? [[.786, 1].map(f => [`${f}에 익절`, out('take', { p: F(f) }), 'tp']), [...[1.272, 1.618, 2.618].map(f => [`${f}에 익절`, out('take', { p: F(f) }), 'tp']), ['셋째 점 아래 손절', out('stop', { p: L.c[1] * .998 }), 'sl']]] : [[1, 1.618].map(f => [`${f}에 매수`, buy({ p: F(f) }), 'buy']), []];
     if (L.k === 'rr') return [[['이대로 주문', () => planned(L), 'buy']], []];
     if (L.k === 'rect') { const [lo, hi] = [L.a[1], L.b[1]].sort((x, y) => x - y); return [[['상단 돌파 매수', buy({ p: hi }), 'buy'], ['하단 매수', buy({ p: lo }), 'buy']], [['하단 이탈 손절', out('stop', { p: lo * .998 }), 'sl'], ['상단 익절', out('take', { p: hi }), 'tp']]]; }
     const o = { D: L, p: L.a[1] };
@@ -459,7 +466,8 @@ if (BOOK.HOST) {
     const w = $('ctx'), L = cur();
     w.hidden = !L || !!ORDER[L.k];
     if (w.hidden) return;
-    const [a, z] = acts(L), copy = () => { const N = BOOK.copy(L); delete N.raw; delete N.gid; N.id = 'ln_' + id(); for (const q of ['a', 'b', 'c']) if (N[q]) N[q] = [N[q][0], r2(N[q][1] * 1.01)]; L0().push(N); sel = N.id; after(); };
+    const lone = !S.pos[tk] && !aim(), [a, z] = acts(L).map(v => (lone ? v.filter(q => q[2] !== 'sl' && q[2] !== 'tp') : v)), copy =      // 포지션도 매수 계획도 없으면 손절가와 익절가를 놓을 데가 없다
+      () => { const N = BOOK.copy(L); delete N.raw; delete N.gid; N.id = 'ln_' + id(); for (const q of ['a', 'b', 'c']) if (N[q]) N[q] = [N[q][0], r2(N[q][1] * 1.01)]; L0().push(N); sel = N.id; after(); };
     w.replaceChildren(h('div', { class: 'r' }, a.map(([t, f, c]) => btn(t, f, null, { style: `color:var(--${c})` })), h('button', { type: 'button', title: '선 지우기 (Delete)', 'aria-label': '선 지우기', class: 'ib', onclick: () => drop(L) }, ic('bin')),
       h('button', { type: 'button', title: '더 보기', 'aria-label': '더 보기', 'aria-haspopup': 'menu', class: 'ib', onclick: e => under(e.currentTarget, [...z.map(([t, f, c]) => [t, f, '', c]), z.length ? '-' : null, KEEP[L.k] ? null : [L.memo ? '메모 고치기' : '메모 쓰기', () => memo(L)], [L.lock ? '잠금 해제' : '잠금', () => { L.lock = !L.lock; after(); }], ['복제', copy]]) }, ic('more'))),
       L.memo && !KEEP[L.k] ? h('button', { type: 'button', class: 'n', title: '메모 고치기', onclick: () => memo(L) }, L.memo) : '');
@@ -878,5 +886,11 @@ if (BOOK.HOST) {
     seen = Date.now();
     try { if ((await meta()).v !== ver) hint('새 시세가 올라왔어요.', ['새로 고침', () => location.reload()]); } catch { /* 다음에 다시 본다 */ }
   });
+  // 화면 자체가 새 판으로 바뀌었는지도 10분마다 본다. 켜 둔 창은 새로고침하기 전까지 옛 화면이라, 새로 그은 선이 안 보인다
+  const made = s => (String(s).match(/js\/app\.js\?v=(\w+)/) || [])[1];
+  setInterval(async () => {
+    if (document.hidden) return;
+    try { const old = made([...window.parent.document.scripts].map(q => q.src).join(' ')), now = made(await (await fetch('../index.html', { cache: 'no-cache' })).text()); if (old && now && now !== old) hint('화면이 새로 바뀌었어요.', ['새로 고침', () => window.parent.location.reload()]); } catch { /* 다음에 다시 본다 */ }
+  }, 6e5);
   theme(HOST.theme()); boot(HOST.want());
 }

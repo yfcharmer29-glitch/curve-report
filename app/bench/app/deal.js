@@ -59,5 +59,5 @@ const DEAL = (() => {
     if (w === 'now') return !s ? '정규장에서 바로 한 번에 사요.' : !o ? `${day(s.open)} ${hm(s.open)}에 장이 열리면 바로 한 번에 사요.` : st().late ? '지금 한 번에 사요. 마감 한 시간 전부터는 1주 단위로 되는 만큼만 사요.' : '지금 한 번에 사요.';
     return `${w === 'stop' ? '장중에 이 가격을 넘으면 한 번에 사요. 1% 넘게 뛰어 있으면 사지 않아요.' : '이 가격까지 내려오면 한 번에 사요.'} ${s ? `${day(s.close)} ${hm(s.close)}에 장이 끝나면 취소돼요.` : '그날 장이 끝나면 취소돼요.'}`;
   }
-  return { T, st, on, once, order, orders: () => (T ? T.orders() : []), holds, held, halfway, parts, sent, dirty, armed, word, hm, md, market, cuts, halves, send: (t, p) => T.send(t, p), fills: () => (T ? T.fills() : []) };
+  return { T, st, on, once, order, orders: () => (T ? T.orders() : []), holds, known: () => !!(T && T.known && T.known()), held, halfway, parts, sent, dirty, armed, word, hm, md, market, cuts, halves, send: (t, p) => T.send(t, p), fills: () => (T ? T.fills() : []) };
 })();

@@ -147,7 +147,8 @@
   window.CR_TRADE = {
     init(h) { host = h; myKey(); soon(300); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - seenAt > 5000) soon(100); }); },
     st, doc, acked, send, halt, pair, forget, pull, follow, mins, canMin, mayMin: () => WIN && !!(pc && pc.link && pc.link.m), knock: () => { if (!(get(KEY_LOC) || {}).ok) put(KEY_LOC, null); again = 0; listen(); }, on: (f) => { subs.push(f); }, tick: (f) => { ticks.push(f); },
-    item, holds: () => (pc && pc.hold) || [], orders: () => (pc && pc.orders) || [], order: (id) => ((pc && pc.orders) || []).find(o => o.id === id) || null, fills: () => (pc && pc.fills) || [], log: () => (pc && log) || null,
+    item, holds: () => (pc && pc.hold) || [], known: () => !!(pc && pc.hold),      // known: PC가 잔고를 읽은 적이 있는지. 못 읽었을 때의 빈 목록과 정말 아무것도 없는 것을 가른다
+    orders: () => (pc && pc.orders) || [], order: (id) => ((pc && pc.orders) || []).find(o => o.id === id) || null, fills: () => (pc && pc.fills) || [], log: () => (pc && log) || null,
     // 지금 가격. last보다 뒤의 거래일 것만 돌려줘요(아침에 종가가 들어온 뒤에는 그 종가가 앞서요)
     px: (t, last) => { if (newer(t) && loc.d > (last || '')) return { p: loc.p[t], at: new Date(loc.t[t]).toISOString(), s: loc.s, d: loc.d, now: loc.on }; const p = px && px.p && px.d > (last || '') ? px.p[t] : null; return p > 0 ? { p, at: px.at, s: px.s, d: px.d } : null; },
     // 아직 끝나지 않은 오늘 봉 [시가, 고가, 저가]. 종가 자리는 지금 가격이에요. 장이 열리기 전에는 없어요
