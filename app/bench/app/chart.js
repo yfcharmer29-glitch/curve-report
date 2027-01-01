@@ -109,7 +109,7 @@ const CHART = (() => {
       g.globalAlpha = .06; g.fillStyle = A.col || C.draw; run(g, [...curve(A, i0, i1), ...curve(B, i0, i1).reverse()]); g.fill(); g.globalAlpha = 1;
     }
   }
-  // 다섯 점 수렴의 윗변과 아랫변, 그리고 1~5. 5는 윗변을 종가로 넘은 봉이다
+  // 다섯 점 수렴의 윗변과 아랫변, 그리고 1~5. 5는 윗변을 종가로 넘은 봉이다. 윗변이 3번에 안 닿는 것(큰 추세선)이면 번호는 적지 않는다
   // 아직 안 뚫린 수렴이면(F) 5가 없고, 두 변을 오른쪽 끝까지(만나면 거기까지) 잇는다. 돌려주는 값은 윗변의 오른쪽 끝 높이
   function wedge(g, T, F) {
     const u = T.up0, l = T.low0, n = st.log && !st.week ? 1 : 16, su = Math.log((F ? T.now : T.p) / u[1]) / (T.d - u[0]), sl = Math.log(T.dn / l[1]) / (T.d - l[0]);
@@ -119,19 +119,33 @@ const CHART = (() => {
     g.globalAlpha = .06; g.fillStyle = C.draw; run(g, [...up, ...[...dn].reverse()]); g.fill();
     g.globalAlpha = .8; g.strokeStyle = C.draw; g.lineWidth = 1.25; for (const q of [up, dn]) { run(g, q); g.stroke(); }
     g.globalAlpha = 1; g.fillStyle = C.draw; g.font = `650 12px ${C.font}`; g.textAlign = 'center';
-    [...T.pts.map((q, k) => [q, k % 2 ? 16 : -8]), ...(F ? [] : [[[T.d, ENG.bar(b, T.d).h], -8]])].forEach(([[i, p], y], k) => g.fillText(k + 1, X(i), Y(p) + y));
+    if (T.full) [...T.pts.map((q, k) => [q, k % 2 ? 16 : -8]), ...(F ? [] : [[[T.d, ENG.bar(b, T.d).h], -8]])].forEach(([[i, p], y], k) => g.fillText(k + 1, X(i), Y(p) + y));
     return up[n][1];
+  }
+  // 위에서 막는 큰 추세선: 더 앞선 고점에서 내려오는 선 하나만 긋는다. 후행 선(late)은 더 옅은 점선이다. 내가 거의 같은 자리에 그어 둔 선이 있으면 그것만 보인다. 돌려주는 값은 다음 거래일의 높이
+  function lid(g, O, late) {
+    const u = O.up0, s = Math.log(O.now / u[1]) / (O.d - u[0]), n = st.log && !st.week ? 1 : 16, e = O.d + Math.max(1, Math.floor((W - X(O.d)) / Math.max(.01, X(O.d) - X(O.d - 1))));
+    if (!st.hide && st.lines.some(L => L.k === 'ref' && L.b && L.a[0] !== L.b[0] && Math.abs(Math.log(val(L, O.d) / O.now)) < .012)) return null;
+    const q = Array.from({ length: n + 1 }, (_, k) => { const i = u[0] + (e - u[0]) * k / n; return [X(i), Y(u[1] * Math.exp(s * (i - u[0])))]; }); if (q[n][0] < 0) return null;
+    g.globalAlpha = late ? .7 : .8; g.strokeStyle = late ? C.mu : C.draw; g.lineWidth = late ? 1 : 1.25; g.setLineDash(late ? [2, 4] : [9, 5]); run(g, q); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+    return Y(O.p);
   }
   // 뚫은 선(신고가 선이나 수렴 윗변)과 그 위의 0.236, 목표가. 수렴을 뚫은 종목이면 수렴도 함께 긋는다. 내가 이미 추세 기반 피보나치를 그어 둔 수렴이면 그것만 보인다
   // 선은 작도 밑에 깔고, 이름은 돌려주어 작도까지 다 그린 뒤에 적는다
   function rise(g) {
-    const E = st.rise && st.edge, N = [], T = [], mine = E && E.T && !st.hide && st.lines.some(L => L.k === 'fibx' && HIGH.own(E.T, L)), R = HIGH.list(E, st.rise && st.high).filter(r => !mine || r[0] === HIGH.LINE), F = st.rise && !E && st.wait; if (!R.length && !F) return T;
+    const E = st.rise && st.edge, N = [], T = [], mine = E && E.T && !st.hide && st.lines.some(L => L.k === 'fibx' && HIGH.own(E.T, L)), R = HIGH.list(E, st.rise && st.high).filter(r => !mine || r[0] === HIGH.LINE), F = st.rise && !E && st.wait, late = st.rise && !st.over && st.trail, O = st.rise && (st.over || st.trail); if (!R.length && !F && !O) return T;
     const out = y => y == null || y < -10 || y > H + 10, top = st.narrow ? 54 : 34, room = W - X(upto) - 20;   // top: 왼쪽 위 글이 있는 자리, room: 마지막 봉 오른쪽의 빈 폭
     if (E && E.T && !mine) wedge(g, E.T);
     if (F && wedge(g, F, true) != null) {                            // 아직 안 뚫린 가장 큰 수렴. 값은 다음 거래일의 윗변이고, 종가가 넘으면 1차다. 이름은 마지막 봉 바로 오른쪽, 선 위에(신고가 선이 바로 위면 선 아래에). 좁으면 1번 고점의 왼쪽에
       g.font = `500 13px ${C.font}`;
-      const names = [`수렴 윗변 ${num(F.p)}`, `윗변 ${num(F.p)}`], x = X(F.d) + 12, y = Y(F.p) + (R.some(r => Math.abs(Y(r[1]) - Y(F.p)) < 30) ? 18 : -8), s = names.find(s => x + g.measureText(s).width < W - 4);
+      const names = [`수렴 윗변 ${num(F.p)}`, `윗변 ${num(F.p)}`], x = X(F.d) + 12, y = Y(F.p) + ([...R.map(r => r[1]), ...(O ? [O.p] : [])].some(p => Math.abs(Y(p) - Y(F.p)) < 30) ? 18 : -8), s = names.find(s => x + g.measureText(s).width < W - 4);
       if (s && y > top && y < H - 4) T.push([s, x + g.measureText(s).width, y, C.fg, g.measureText(s).width]); else if (!out(Y(F.up0[1]))) N.push([0, names, F.up0[0], [], [Y(F.up0[1]) - 6, Y(F.up0[1]) + 16], C.fg]);
+    }
+    const yo = O ? lid(g, O, late) : null, oc = late ? C.mu : C.fg;
+    if (yo != null) {                                                // 이름은 수렴 윗변과 같은 자리에. 다른 선이 바로 위에 있으면 선 아래에
+      g.font = `500 13px ${C.font}`;
+      const names = [`${late ? HIGH.LAG : HIGH.LID} ${num(O.p)}`, `${late ? '후행' : '추세선'} ${num(O.p)}`], x = X(O.d) + 12, y = yo + (R.some(r => r[1] > O.p && yo - Y(r[1]) < 30) ? 18 : -8), s = names.find(s => x + g.measureText(s).width < W - 4);
+      if (s && y > top && y < H - 4) T.push([s, x + g.measureText(s).width, y, oc, g.measureText(s).width]); else if (!out(Y(O.up0[1]))) N.push([late ? 3 : 1, names, O.up0[0], [], [Y(O.up0[1]) - 6, Y(O.up0[1]) + 16], oc]);
     }
     for (const [n, p, i, old, f] of R) {
       const y = Y(p), line = !f, goal = f >= 1;                           // 목표가는 수렴과 같은 색으로 또렷하게
@@ -508,7 +522,7 @@ const CHART = (() => {
     b = data; upto = i; days = data.cal;
     Object.assign(st, o); build();                                 // 봉 묶음부터 새 종목의 것으로. 아래에서 차트가 부르는 십자선 함수가 앞 종목의 봉을 새 달력으로 읽지 않게(선물과 주식은 달력이 다르다)
     cs.applyOptions({ priceFormat: { type: 'price', precision: st.dec, minMove: 10 ** -st.dec } });
-    st.piv = ENG.pivots(b, upto, 260); st.high = o.rise ? HIGH.find(b, upto) : null; st.edge = o.rise ? HIGH.edge(b, upto) : null; st.wait = o.rise ? HIGH.wait(b, upto) : null;
+    st.piv = ENG.pivots(b, upto, 260); st.high = o.rise ? HIGH.find(b, upto) : null; st.edge = o.rise ? HIGH.edge(b, upto) : null; st.wait = o.rise ? HIGH.wait(b, upto) : null; st.over = o.rise ? HIGH.over(b, upto) : null; st.trail = o.rise ? HIGH.trail(b, upto) : null;
     chart.priceScale('right').applyOptions({ mode: st.log ? 1 : 0, scaleMargins: { top: st.narrow ? .12 : .13, bottom: st.vol && b.vol ? .2 : .08 } });
     tags(); stretch(); fill();
     if (was && w0 === st.week) { const d = cols.length - n0; chart.timeScale().setVisibleLogicalRange({ from: was.from + d, to: was.to + d }); } else view();
