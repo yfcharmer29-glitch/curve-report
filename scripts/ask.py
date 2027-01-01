@@ -5,6 +5,7 @@
   python3 ask.py PANW TMO              종목마다: 리포트에 적은 판단(있으면)과, 규칙으로 잰 지금 자리와 살 자리
   python3 ask.py --read                펼쳐 둔 글을 처음부터 끝까지
   python3 ask.py --map                 모든 업종을 같은 잣대로 잰 표와 매크로 지표 열 줄
+  python3 ask.py --highs               52주 신고가 관찰 목록. 최근 열흘(거래일) 안에 종가로 신고가를 쓴 종목 전부, 업종별로
   python3 ask.py --date 2026-12-31 …   그날 리포트로 (규칙으로 잰 표는 늘 마지막 것 하나뿐이다)
   python3 ask.py --weekly              마지막 위클리로
   python3 ask.py --bars PANW           그 종목의 날짜, 시가, 고가, 저가, 종가(쉼표로 나눔). 리포트에 나온 종목만. 차트는 로그 눈금으로 그린다
@@ -166,6 +167,9 @@ def ruler(x, q, Q, R):          # 규칙으로 잰 자리
     say(f"- 움직임: 하루 {sg(q.get('d1'))}, 일주일 {sg(q.get('w1'))}, 한 달 {sg(q.get('m1'))}, 석 달 {sg(q.get('m3'))}, 반년 {sg(q.get('m6'))}, 1년 {sg(q.get('y1'))}. 1년 고점에서 {sg(q['far'])}",
         f"- 지수가 가장 크게 내린 구간({md(f['a'])}~{md(f['b'])}, 지수 {sg(f['spy'])})에 {sg(q.get('fall'))}, 그 뒤(지수 {sg(f['back'])}) {sg(q.get('back'))}",
         f"- 주도주의 네 가지: 반년 힘 상위 20% {'맞음' if q['ok'][0] else '아님'}" + (f"(상위 {q['p6']}%)" if q.get('p6') else '') + f", 지수가 내릴 때 오름 {'맞음' if q['ok'][1] else '아님'}, 고점 5% 안 {'맞음' if q['ok'][2] else '아님'}, 50일선({sg(q.get('m50'))})과 200일선({sg(q.get('m200'))}) 위 {'맞음' if q['ok'][3] else '아님'}")
+    if q.get('nh'):             # 52주 신고가 관찰 목록에 있는 종목
+        h = q['nh']
+        say(f"- 52주 신고가: {md(h['f'])}에 종가로 쓰기 시작했고" + (f" 마지막으로 쓴 날은 {md(h['d'])}이에요" if h['d'] != h['f'] else ' 그 뒤로는 새로 안 썼어요') + f". 넘은 가격 {h['p']} {'위에 있어요' if h['on'] else '아래로 되밀렸어요'}")
     u, z, e, w = q.get('up'), q.get('tri'), q.get('line'), q.get('wait')
     to = lambda p: sg(100 * (p / q['c'] - 1))
     if e:                       # 뚫은 선과 그 위의 두 자리. 수렴이든 박스든 신고가든 똑같다
@@ -246,6 +250,17 @@ def board(R):
     say(*[f"{q['n']} | {q['k']} | {sg(q['half'])} | {sg(q['back'])} | {sg(q['m1'])} | {sg(q['far'])} | {q['near']} | {', '.join(q.get('top') or [])}" for q in (R.get('survey') or {}).get('rows') or []])
 
 
+def highs(R, Q):                # 52주 신고가는 수렴과 상관없이 관찰 대상이다. 사는 신호는 아니다
+    L, by = {x: q for x, q in Q['S'].items() if q.get('nh')}, {}
+    name, tier = {c['tk']: c['name'] for c in R.get('cards') or []}, {c['tk']: c['tier'] for c in R.get('cards') or []}
+    for x, q in L.items():
+        by.setdefault(q['g'], []).append(x)
+    say(f"## 52주 신고가 관찰 목록({md(Q['basis'])} 종가까지 열흘 안에 종가로 쓴 종목 {len(L)}개). 지켜볼 종목이고, 이것만으로 사지 않아요")
+    for g, V in sorted(by.items(), key=lambda v: -len(v[1])):
+        say(f"- {g}({len(V)}): " + ' / '.join(f"{name.get(x) or L[x]['n']}({x}) {md(L[x]['nh']['f'])}{'부터' if L[x]['nh']['f'] != L[x]['nh']['d'] else ''}, 넘은 가격 {L[x]['nh']['p']} {'위' if L[x]['nh']['on'] else '아래로 되밀림'}, {'리포트가 앞에 세움' if tier.get(x) == 1 else '리포트가 뒤에 둠' if x in tier else '관찰만'}" for x in sorted(V, key=lambda x: L[x].get('p6') or 99)))
+    say('' if L else '지금은 없어요', '왜 신고가인지와 더 갈 재료는 여기에 없어요. 따로 찾아요.')
+
+
 def main():
     a, mode = sys.argv[1:], 'daily'
     if '-h' in a or '--help' in a:
@@ -262,6 +277,8 @@ def main():
         return read(R, mode)
     if '--map' in a:
         return board(R)
+    if '--highs' in a:
+        return highs(R, json.loads(get('app/v4/ruler.json')))
     if '--bars' in a:
         x = find(T[0], json.loads(get('app/v4/ruler.json')), R) if T else None
         D, B = (R.get('ydays'), (R.get('year') or {}).get(x)) if x in (R.get('year') or {}) else (R.get('days'), (R.get('bars') or {}).get(x))
@@ -280,7 +297,7 @@ def main():
             card(c)
         if x:
             if not c:
-                say('[리포트가 고른 종목이 아니에요] 아래 선과 가격은 재료와 시나리오로 더 갈 수 있다고 본 다음에, 언제 사고 어디서 자를지를 확인하는 데만 써요. 수렴을 뚫었다는 것은 고르는 까닭이 아니에요')
+                say('[52주 신고가를 써서 관찰 대상이에요. 리포트가 카드로 다룬 종목은 아니에요] 왜 신고가인지와 더 갈 재료가 있는지부터 찾고, 그다음에 아래 선과 가격을 써요' if Q['S'][x].get('nh') else '[리포트가 고른 종목이 아니에요] 아래 선과 가격은 재료와 시나리오로 더 갈 수 있다고 본 다음에, 언제 사고 어디서 자를지를 확인하는 데만 써요. 수렴을 뚫었다는 것은 고르는 까닭이 아니에요')
             ruler(x, Q['S'][x], Q, R)
         elif w.upper() in (Q.get('miss') or []):
             say(f'{w}: 상장한 지 얼마 안 돼서 규칙으로 잴 수 없어요. 신고가 선도 손절선도 아직 뜻이 없는 종목이에요')
