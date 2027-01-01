@@ -2566,6 +2566,7 @@
   }
 
   const V3_WEEKLIES = [
+    { key: '2027-01-01-sample', label: '2027-01-01 (위클리 새 견본)', src: 'v4/weekly/2027-01-01-sample/index.html', badge: '견본' },
     { key: '2026-12-27-sample', label: '2026-12-27 (위클리 견본)', src: 'v4/weekly/2026-12-27/index.html', badge: '견본' },
     { key: '2026-12-20-v3', label: '2026-12-20 (V3 위클리 · 크리스마스 주간 전망)', src: 'v3/weekly/2026-12-20/index.html' }
   ];
