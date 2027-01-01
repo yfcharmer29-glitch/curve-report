@@ -1,63 +1,110 @@
-// 신고가 선과 그 위의 두 선, 그리고 다섯 점 수렴. 데일리 리포트의 기준(engine/calc.py의 breakout, tri, goal)과 같은 정의라, 고치면 둘을 같이 고친다.
-// 신고가 선: 그때까지의 1년 고점이고, 그 뒤 하루 폭 두 배 넘게 눌려 스윙 저점이 나온 가장 최근 고점. 종가로 넘으면 신고가 돌파다
-// 0.236(돌파 확인): 돌파 전 스윙 저점에서 신고가 선까지의 폭의 0.236을 신고가 선 위로 더한 가격(로그)
-// 수렴: 1 고점, 2 저점, 3 고점, 4 저점으로 좁아지다가 다섯째 다리가 윗변을 종가로 넘은 것(2027-01-01)
-// 목표가: 폭을 가장 나중에 뚫은 날의 종가 위로 더한 가격. 수렴이 있으면 첫 폭(1→2)의 0.786, 없으면 돌파 전 스윙 저점에서 신고가 선까지의 1배.
-//   널리 쓰는 긋는 법 열댓 가지를 2000년부터의 돌파로 견줘 실제 꼭대기와 가장 덜 어긋난 것으로 정했다(2027-01-01 사용자). 닿았으면 그다음 비율로 간다
+// 뚫은 선과 그 위의 두 자리. 수렴이든 박스든 신고가든 똑같다(2027-01-01 사용자가 정함). 데일리 리포트의 기준(engine/calc.py의 edge, breakout, tri, waiting)과 같은 정의라, 고치면 둘을 같이 고친다.
+//   종가가 선을 넘으면 1차, 종가가 0.236을 넘으면 비중 추가, 종가가 다시 안으로 들어오면 손절, 목표가는 뚫은 자리에서 모양의 높이만큼 위(로그). 목표가에 닿았으면 같은 높이만큼 한 번 더
+// 신고가 선: 그때까지의 1년 고점이고, 그 뒤 하루 폭 두 배 넘게 눌려 스윙 저점이 나온 가장 최근 고점. 높이는 그 고점에서 그 뒤의 가장 낮은 저점까지
+// 수렴: 1 고점, 2 저점, 3 고점, 4 저점으로 오르내리다가 다섯째 다리가 윗변을 종가로 넘은 것. 윗변은 내려오거나 평평하고 아랫변은 올라오거나 평평하다(박스도 여기에 든다). 높이는 1번 고점에서 2번 저점까지. 선은 꼬리끼리 잇는다
+//   가장 큰 그림부터 본다(2027-01-02 사용자가 정함: '더 큰 유효한 그림이 있으면 그걸 봐야 해'). 안쪽의 작은 수렴은 큰 수렴의 윗변을 넘기 전까지 뚫은 것으로 치지 않는다
+// 어느 모양으로 재나: 목표가가 남은 수렴이 먼저고, 없으면 신고가의 모양이다. 둘 다 닿았으면 나중에 뚫은 것. 살아 있는 선이 없으면 아직 안 뚫린 가장 큰 수렴(wait)
 const HIGH = (() => {
-  const PULL = 2, SWING = 3, DAYS = 63, NEAR = 1.1, OK = .236, WIDE = [.786, 1.272, 2, 2.618, 4.236], PULLS = [1, 1.618, 2.618, 4.236, 5.236, 6.236, 7.236, 8.236], CLOSE = .03, LINE = '신고가 선';
+  const PULL = 2, SWING = 3, DAYS = 63, NEAR = 1.1, OK = .236, LINE = '신고가 선', EDGE = '수렴 윗변';
+  const ENTRY = true;                                                // 수렴의 윗변을 뚫은 것도 1차로 볼까. false면 신고가를 넘을 때까지 기다리고, 수렴은 높이를 재는 데만 쓴다. engine/rules.py의 TRI_ENTRY와 함께 바꾼다
+  // 아래 배수는 engine/rules.py의 TRI_*와 같다. 적지 않은 것은 모두 하루 폭의 몇 배
+  const LOOK = 252, DEEP = 126, LEAST = 15, LEG = 3.3, HALF = .5, LEGS = [1.2, .236], TOP = 1.5, CLOSE = .35, WICK = .5, DIP = [.75, .25], SAME = .005;
+  const r2 = p => Math.round(100 * p) / 100;
 
-  // t일에 종가로 뚫은 다섯 점 수렴. H, L, C는 로그, a는 전날 하루 폭(로그). 여럿이면 큰 것. 없으면 null
-  const LEG = [3.3, 11], TURN = 2.5, TIGHT = .6, FIRST = .6, LEN = [15, 90], SAME = .005;
-  function five(H, L, C, a, t) {
-    const e = t - 1; let best = null, low = Infinity;
-    for (let i2 = e; i2 >= Math.max(20, t - LEN[1]); i2--) {
-      const lo = L[i2]; if (lo > low) continue;
-      low = lo; if (i2 > e - 4 || L[i2 - 1] < lo || L[i2 - 2] < lo || L[i2 - 3] < lo) continue;      // 2번: 앞 사흘부터 돌파 전까지 가장 낮은 저점
-      let i1 = -1, h1 = -Infinity;                                   // 1번: 2번으로 내려오기 시작한 고점
-      for (let z = i2 - 1; z >= Math.max(3, i2 - 90) && L[z] >= lo; z--) { if (H[z] > h1) { h1 = H[z]; i1 = z; } else if (h1 - L[z] >= TURN * a) break; }
-      const w = h1 - lo; if (i1 < 0 || w < LEG[0] * a || w > LEG[1] * a || i2 - i1 > FIRST * (t - i1) || t - i1 < LEN[0]) continue;
-      for (let i4 = i2 + 2; i4 <= e; i4++) {                         // 4번: 2번에서 그은 아랫변이 닿는 저점
-        const l4 = L[i4]; if (l4 > L[i4 - 1] || (i4 < e && l4 > L[i4 + 1]) || l4 - lo < .5 * a) continue;
-        const m2 = (l4 - lo) / (i4 - i2); let ok = true;
-        for (let z = i2 + 1; z <= e && ok; z++) { const y = lo + m2 * (z - i2); if (L[z] < y - .75 * a || C[z] < y - .25 * a) ok = false; }
-        if (!ok) continue;
-        let i3 = i2 + 1; for (let z = i2 + 2; z < i4; z++) if (H[z] > H[i3]) i3 = z;
-        const h3 = H[i3]; if (h3 - lo < 1.2 * a || h3 - l4 < 1.2 * a) continue;
-        // 윗변: 1번에서 그어 뒤의 고가를 모두 덮는 선. 뒤에 더 높은 고점이 있으면 그 높이의 수평선. 돌파 직전 사흘의 윗꼬리는 넘어도 되지만 종가가 먼저 넘으면 안 된다
-        const f = Math.min(e, Math.max(i4, e - 3)); let top = h1, m1 = -Infinity;
-        for (let z = i1 + 1; z <= f; z++) { if (H[z] > top) top = H[z]; m1 = Math.max(m1, (H[z] - h1) / (z - i1)); }
-        if (top > h1) m1 = 0;
-        const U = z => top + m1 * (z - i1); if (top - h1 > 1.5 * a) continue;
-        for (let z = i1 + 1; z <= e && ok; z++) if (C[z] > U(z) + .1 * a || H[z] > U(z) + a) ok = false;
-        if (!ok) continue;
-        const u3 = U(i3), l3 = lo + m2 * (i3 - i2), gap = U(e) - lo - m2 * (e - i2), u = U(t);
-        if (u3 - h3 > .35 * (u3 - l3) + .35 * a || gap > TIGHT * w || gap < -.3 * a || !(C[t] > u + .1 * a)) continue;
-        const s = (t - i1) / 10 - 2 * gap / w - .5 * (u3 - h3) / a + Math.min(3, w / a / 4);
-        if (!best || s > best.s) best = { s, i: [i1, i2, i3, i4], u, up: U(i1), dn: lo + m2 * (t - i2), w, flat: m1 === 0 };
+  // 수렴을 가장 큰 그림부터 찾는다. H, L, C는 로그, a는 그날 하루 폭(로그). t0부터 마지막 봉까지 하루씩 지나간다. engine/calc.py의 _shapes와 한 줄씩 같다
+  //   1번: 앞뒤 이틀보다 높은 고점. 1년 안에서 가장 앞선 것부터 / 2번: 1번 뒤로 가장 낮은 저점. 반년 안 / 3번: 2번 뒤에 윗변에 닿은 고점 / 4번: 3번 뒤의 저점
+  //   윗변: 1번에서 그 뒤의 꺾인 고점까지 이은 선. 그 뒤로 종가가 넘은 적이 없고 꼬리는 하루 폭의 절반까지만 삐져나왔다(마지막 이틀은 봐준다). 여럿이면 지금 값이 가장 낮은 것. 그 고점이 1번보다 높으면 수평선 / 아랫변: 2번과 4번을 이은 선
+  // 돌려주는 값: [뚫은 것들, 아직 안 뚫린 가장 큰 모양]. 모양: i 네 점의 봉, q 윗변의 둘째 점, b 시작값, s 기울기, y 마지막 값, w 높이 / t 뚫은 봉, u 뚫은 자리, end 안으로 돌아온 봉(살아 있으면 -1)
+  function shapes(H, L, C, a, t0) {
+    const n = C.length, out = [], s0 = Math.max(0, t0 - LOOK - 1); let P = [];      // P: 1번 후보 { p 봉, hp 고점, lo 그 뒤로 가장 낮은 저점, i2 그 봉, top 그 뒤로 가장 높은 고가, ln 윗변 후보, live 살아 있는 돌파, dead }
+    const peak = (z, e) => H[z] >= H[z - 1] && H[z] >= H[z - 2] && (z + 1 > e || H[z] >= H[z + 1]) && (z + 2 > e || H[z] >= H[z + 2]), dip = (z, e) => L[z] <= L[z - 1] && L[z] <= L[z - 2] && (z + 1 > e || L[z] <= L[z + 1]) && (z + 2 > e || L[z] <= L[z + 2]);
+    const good = ({ p, hp, lo, i2, ln }, e) => {                     // e일까지의 봉으로 모양이 성립하나
+      const w = hp - lo, ae = a[e]; if (i2 > e - 3 || !ln.length || !(w >= LEG * ae)) return null;
+      const top = []; for (let z = i2 + 1; z < e; z++) if (peak(z, e)) top.push(z);
+      for (const [y, q, b, s] of ln.map(([q, b, s]) => [b + s * (e - p), q, b, s]).sort((x, y) => x[0] - y[0])) {
+        if (y - lo < HALF * w) continue;                             // 윗변이 높이의 절반보다 아래로 내려왔으면 하락 추세선이다. 더 위의 선이 있으면 그것을 본다
+        const u = z => b + s * (z - p);
+        for (const [, z3] of top.filter(z => u(z) - H[z] <= CLOSE * (u(z) - lo)).map(z => [u(z) - H[z], z]).sort((x, y) => x[0] - y[0] || x[1] - y[1])) {      // 윗변에 가장 가까이 간 고점부터, 아랫변이 그어지는 첫 것이 3번이다
+          let dn = -Infinity, i4 = -1;
+          for (let j = z3 + 1; j <= e; j++) {
+            if (!dip(j, e) || H[z3] - L[j] < Math.max(LEGS[0] * ae, LEGS[1] * w)) continue;
+            const m = (L[j] - lo) / (j - i2), x = lo + m * (e - i2); if (!(x > dn)) continue;
+            let ok = true; for (let z = i2 + 1; z <= e && ok; z++) { const v = lo + m * (z - i2); ok = !(C[z] < v - DIP[1] * a[z] || L[z] < v - DIP[0] * a[z]); }
+            if (ok) { dn = x; i4 = j; }
+          }
+          if (i4 >= 0 && y - dn >= 0 && y - dn <= w) return { i: [p, i2, z3, i4], q, b, s, y, w };
+        }
       }
+      return null;
+    };
+    const first = e => {                                             // e일까지 성립한 가장 큰 모양. 살아 있는 돌파가 있으면, 그날까지 2번을 찍은 더 작은 모양은 그 안의 것이라 보지 않는다
+      let until = -1;
+      for (const v of P) {
+        if (v.p > e + 1 - LEAST) break;
+        if (v.live) until = Math.max(until, v.live.t); else if (!v.dead && v.p >= e - LOOK && v.i2 > until && v.i2 > e - DEEP) { const z = good(v, e); if (z) return [v, z]; }
+      }
+      return [null, null];
+    };
+    for (let t = s0; t < n; t++) {
+      const c = C[t], h = H[t], l = L[t], k = t - 2;
+      if (t >= t0) {
+        for (const v of P) if (v.live && c < v.live.u) { v.live.end = t; v.live = null; }
+        if (P.some(v => !v.live && !v.dead && v.ln.some(([, b, s]) => c > b + s * (t - v.p)))) {      // 오늘 종가가 넘은 선이 하나라도 있을 때만 모양을 따져 본다
+          const [v, z] = first(t - 1); if (z && c > z.b + z.s * (t - v.p)) out.push(v.live = { ...z, t, u: z.b + z.s * (t - v.p), end: -1 });
+        }
+      }
+      const turn = k >= s0 + 2 && peak(k, t);
+      for (const v of P) {
+        if (v.dead) continue;
+        if (l < v.lo) { v.lo = l; v.i2 = t; v.dead = v.top > v.hp; }      // 새 저점이 나왔는데 그 앞에 1번보다 높은 고가가 있었으면, 1번은 이 모양의 시작이 아니다
+        v.top = Math.max(v.top, h); v.dead = v.dead || v.top > v.hp + TOP * a[t]; if (v.dead) continue;
+        v.ln = v.ln.filter(([, b, s]) => !(c > b + s * (t - v.p)) && !(k > v.p && H[k] > b + s * (k - v.p) + WICK * a[k]));
+        if (turn && k >= v.p + 2) {
+          const flat = H[k] > v.hp, b = flat ? H[k] : v.hp, s = flat ? 0 : (H[k] - v.hp) / (k - v.p); let ok = true;
+          for (let z = v.p + 1; z <= t && ok; z++) { const u = b + s * (z - v.p); ok = !(C[z] > u || z <= k && H[z] > u + WICK * a[z]); }
+          if (ok) v.ln.push([k, b, s]);
+        }
+      }
+      P = P.filter(v => v.live || !v.dead && v.p >= t - LOOK);
+      if (turn) { const i = L[k + 1] <= L[k + 2] ? k + 1 : k + 2; P.push({ p: k, hp: H[k], lo: L[i], i2: i, top: Math.max(H[k + 1], H[k + 2]), ln: [], live: null, dead: false }); }
     }
-    return best;
+    return [out, first(n - 1)[1]];
   }
-  // 살아 있는 수렴 가운데 가장 큰 것: 석 달 안에 뚫었고, 그 뒤 뚫은 자리 아래로 마감한 적이 없고, 아직 목표가에 닿지 않았다. seen이면 닿은 것도 본다(신고가까지 넘은 종목의 폭을 잴 때)
-  function tri(b, upto, seen) {
-    const t1 = Math.min(upto - b.s, b.c.length - 1), ln = v => v.map(Math.log), cut = Math.max(0, t1 - 320), H = ln(b.h.slice(cut, t1 + 1)), L = ln(b.l.slice(cut, t1 + 1)), C = ln(b.c.slice(cut, t1 + 1)), n = C.length; let best = null, lowc = Infinity, top = -Infinity;
-    for (let t = n - 1; t >= Math.max(120, n - DAYS); t--) {
-      top = Math.max(top, H[t]);
-      if (C[t] > C[t - 1]) { const k = t - 1 + cut, q = five(H, L, C, ENG.atr(b, k + b.s) / b.c[k], t); if (q && lowc >= q.u && (seen || top < C[t] + WIDE[0] * q.w) && (!best || q.s > best.s)) best = { ...q, t }; }
-      lowc = Math.min(lowc, C[t]);
+  const lowAt = (L, z, n) => { if (z < SWING || z > n - 1 - SWING) return false; for (let q = 1; q <= SWING; q++) if (!(L[z] < L[z - q] && L[z] <= L[z + q])) return false; return true; };
+  // base 위로 높이(비율 k)의 0.236, 1, 2, 3…배: f 몇 배, p 가격, d 종가로 넘은 봉, hit 장중에라도 닿은 봉(없으면 -1). 안 닿은 목표가가 하나, 종가로 못 넘은 선이 둘 나올 때까지
+  function steps(b, base, k, s, t) {
+    for (let o = [], n = 0; ; n++) {
+      const f = n || OK, p = r2(base * k ** f); let d = -1, hit = -1;
+      for (let z = s; z <= t; z++) { if (hit < 0 && b.h[z] >= p) hit = z; if (b.c[z] >= p) { d = z; break; } }
+      o.push({ f, p, d, hit }); if (o.filter(v => v.d < 0).length > 1 && o.some((v, i) => i && v.hit < 0)) return o;
     }
-    if (!best) return null;
-    let ok = false; for (let z = best.t; z < n; z++) ok = ok || C[z] >= best.u + OK * best.w;
-    const at = z => z + cut + b.s, [i1, i2, i3, i4] = best.i, X = Math.exp, p = X(best.u), c0 = b.c[best.t + cut];
-    return { d: at(best.t), p, k: X(best.w), flat: best.flat, pts: [[at(i1), b.h[i1 + cut]], [at(i2), b.l[i2 + cut]], [at(i3), b.h[i3 + cut]], [at(i4), b.l[i4 + cut]]], up: X(best.up), dn: X(best.dn), step: p * X(OK * best.w), at: c0, goal: c0 * X(WIDE[0] * best.w), ok };
   }
+  // 목표가 p까지 갔나: [상태, 할 일을 마친 봉]. 0 아직, 1 닿았음, 2 닿은 뒤 하루 폭 두 배 넘게 눌려 스윙 저점이 나왔음. 2면 할 일을 마친 수렴이라, 그다음은 새로 생긴 모양으로 본다
+  function spent(b, A, t, t1, p) {
+    let top = 0, hit = 0;
+    for (let z = t; z <= t1; z++) { top = Math.max(top, b.h[z]); if (b.h[z] >= p) hit = 1; if (hit && lowAt(b.l, z, t1 + 1) && top - b.l[z] >= PULL * A(z)) return [2, z]; }
+    return [hit, t1 + 1];
+  }
+  // [뚫은 자리를 지키고 있는 가장 큰 수렴(목표가가 남은 것), 닿았지만 아직 뚜렷하게 눌리지 않은 것까지, 할 일을 마친 것까지, 아직 안 뚫린 가장 큰 수렴]
+  //   더 큰 수렴이 아직 안 뚫렸으면 앞의 둘은 null이다. 뚫은 것이 더 크고 목표가도 남았으면 넷째가 null이다
+  function tris(b, upto) {
+    const t1 = Math.min(upto - b.s, b.c.length - 1), cut = Math.max(0, t1 - 400), ln = v => v.slice(cut, t1 + 1).map(Math.log), H = ln(b.h), L = ln(b.l), C = ln(b.c), n = C.length, A = k => ENG.atr(b, k + b.s), a = C.map((_, i) => i + cut < 19 ? NaN : A(i + cut) / b.c[i + cut]), X = Math.exp, at = z => z + cut + b.s;
+    const [out, F] = shapes(H, L, C, a, n - 1 - 2 * DAYS), o = out.filter(v => v.end < 0 && v.t >= n - DAYS).map(v => [v, spent(b, A, v.t + cut, t1, r2(X(v.u + v.w)))[0]]).sort((x, y) => x[0].i[0] - y[0].i[0]);
+    const best = [0, 1, 2].map(s => (o.find(v => v[1] <= s) || [null])[0]), big = F && !(best[0] && best[0].i[0] < F.i[0]);
+    if (big) for (const s of [0, 1]) if (best[s] && best[s].i[0] >= F.i[0]) best[s] = null;
+    const shape = (v, t) => { const [i1, i2, i3, i4] = v.i; return { k: X(v.w), flat: v.s === 0, pts: [[at(i1), b.h[i1 + cut]], [at(i2), b.l[i2 + cut]], [at(i3), b.h[i3 + cut]], [at(i4), b.l[i4 + cut]]], up0: [at(i1), X(v.b)], up1: [at(v.q), b.h[v.q + cut]], low0: [at(i2), b.l[i2 + cut]], dn: X(L[i2] + (L[i4] - L[i2]) / (i4 - i2) * (t - i2)) }; };
+    const done = new Map(best.filter(Boolean).map(v => [v, { ...shape(v, v.t), d: at(v.t), p: X(v.u), steps: steps(b, X(v.u), X(v.w), v.t + cut, t1) }]));
+    return [...best.map(v => v && done.get(v)), big ? { ...shape(F, n - 1), d: at(n - 1), now: X(F.y), p: X(F.b + F.s * (n - F.i[0])) } : null];
+  }
+  const tri = (b, upto, seen = 0) => tris(b, upto)[seen];
+  // 살아 있는 선이 없는 종목의, 아직 안 뚫린 가장 큰 수렴. p 다음 거래일의 윗변(종가가 넘으면 1차), now 마지막 거래일의 윗변, dn 마지막 거래일의 아랫변
+  const wait = (b, upto) => edge(b, upto) ? null : tris(b, upto)[3];
 
+  // 신고가 선. on이면 종가로 넘은 뒤 그 위에 있는 것: hi 넘은 고점, j 그 날, i 넘은 봉, bot 그 고점 뒤로 가장 낮은 저점 [날, 가격], steps 그 모양으로 잰 선. on이 아니면 넘을 선만
   function find(b, upto) {
     const H = b.h, L = b.l, C = b.c, t = Math.min(upto - b.s, C.length - 1);
     if (t < 252) return null;
-    const A = k => ENG.atr(b, k + b.s);
-    const low = z => { if (z < SWING || z > t - SWING) return false; for (let q = 1; q <= SWING; q++) if (!(L[z] < L[z - q] && L[z] <= L[z + q])) return false; return true; };
+    const A = k => ENG.atr(b, k + b.s), low = z => lowAt(L, z, t + 1);
     // k일에 종가로 넘으면 돌파가 되는 고점: [고점, 돌파 전 스윙 저점, 1년 최고가]
     const peak = (a, k) => {
       const s = k - 252, top = []; let m = 0, mc = 0, w = -1;
@@ -77,43 +124,27 @@ const HIGH = (() => {
     for (let z = i; z <= t; z++) if (C[z] < lo) return wait(next);
     if (C[t] < hi) return { on: false, hi, j: r[0] + b.s };                          // 넘었다가 그 아래로 되밀림
     if (next && next[0] >= i) return wait(next);                                     // 다시 뚜렷하게 눌려 새 신고가 선이 생김
-    const T0 = tri(b, upto, true), T = T0 && T0.d - b.s <= i + 3 && Math.log(Math.round(100 * T0.p) / 100 / hi) <= SAME ? T0 : null, same = !!T && Math.log(Math.round(100 * T.p) / 100 / hi) >= -SAME && Math.abs(T.d - b.s - i) <= 3;      // T: 신고가 선이나 그보다 낮은 곳에서 먼저 뚫은 수렴. same: 신고가 선이 곧 그 윗변이다(옥타). 그러면 0.236선도 수렴의 폭으로 긋는다
-    const c0 = hi * (same ? T.k : hi / lo) ** OK, w = T ? T.k : hi / lo, F = T ? WIDE : PULLS, at = f => C[i] * w ** f; let top = 0, ok = false;
-    for (let z = i; z <= t; z++) { top = Math.max(top, H[z]); ok = ok || C[z] >= Math.round(100 * c0) / 100; }
-    const f = F.find(f => top < Math.round(100 * at(f)) / 100) || F[F.length - 1];
-    return { on: true, hi, lo, j: r[0] + b.s, i: i + b.s, ok, tri: T, same, at: C[i], f, lines: [['0.236', c0], ['목표가', at(f)]] };
+    let w = r[0]; for (let z = r[0]; z < i; z++) if (L[z] < L[w]) w = z;
+    return { on: true, hi, lo, j: r[0] + b.s, i: i + b.s, bot: [w + b.s, L[w]], k: hi / L[w], steps: steps(b, hi, hi / L[w], i, t) };
   }
 
-  // 그을 선: [이름, 가격, 시작하는 날, 이미 지난 선인가, 비율]. 수렴의 폭으로 그은 것은 '수렴', 돌파 전 스윙 저점에서 그은 것은 '신고가'를 앞에 붙인다. T: 화면에 그은 수렴(내가 이미 그어 두었으면 null)
-  function list(q, T) {
+  // 지금 쓸 선 하나와 그 위의 두 자리. 없으면 null. name, p 선의 가격, d 처음 종가로 넘은 날, from 그 가격이 시작하는 날, T 높이를 잰 수렴(없으면 신고가의 모양), steps, goal 아직 안 닿은 첫 목표가, ok 0.236을 넘었나, wait 아직 못 넘은 신고가 선
+  function edge(b, upto) {
+    const q = find(b, upto), [T0, T1] = tris(b, upto), on = q && q.on;
+    const T = on ? T0 || (T1 && q.steps[1].hit >= 0 && T1.d > q.i ? T1 : null) : ENTRY ? T0 || T1 : null; if (!on && !T) return null;
+    const tr = !on || !!T && Math.log(r2(T.p) / q.hi) > SAME, s = T ? T.steps : q.steps, base = T ? T.p : q.hi, k = T ? T.k : q.k;
+    return { name: tr ? EDGE : LINE, p: tr ? r2(T.p) : q.hi, d: tr ? T.d : q.i, from: tr ? T.d : q.j, T, steps: s, ok: s[0].d >= 0, goal: s.find((v, i) => i && v.hit < 0), base, k, wait: on ? null : q };
+  }
+
+  // 그을 선: [이름, 가격, 시작하는 날, 이미 지난 선인가, 높이의 몇 배]. E: edge, q: find. 수렴만 뚫고 신고가는 아직 못 넘은 종목이면 신고가 선도 함께 긋는다
+  function list(E, q) {
     const o = [];
-    if (q && q.on) q.lines.forEach(([n, p], k) => { const t = q.tri && (k || q.same); if (!t || T) o.push([(t ? '수렴 ' : '신고가 ') + n, p, q.i, !k && q.ok, k ? q.f : OK]); });
-    else if (T) o.push(['수렴 0.236', T.step, T.d, T.ok, OK], ['수렴 목표가', T.goal, T.d, false, WIDE[0]]);
-    if (q) o.push([LINE, q.hi, q.j]);
+    if (E) o.push(['0.236', E.steps[0].p, E.T ? E.T.d : E.d, E.ok, OK], ['목표가', E.goal.p, E.T ? E.T.d : E.d, false, E.goal.f], [E.name, E.p, E.from, false, 0]);
+    if (q && (!E || E.name !== LINE)) o.push([LINE, q.hi, q.j, false, 0]);
     return o;
   }
-  // 내가 그은 추세 기반 피보나치가 이 수렴에 그은 것인가. 2: 세 점이 모두 같다(2번 저점, 1번 고점, 뚫은 날 종가 at). 1: 폭은 같고 셋째 점만 다르다(뚫은 자리에 찍은 것). 0: 다른 것
-  function own(T, L, at) {
-    if (!L.a || !L.b || !L.c || !(L.b[1] > L.a[1]) || Math.abs(Math.log(L.b[1] / L.a[1] / T.k)) > .05) return 0;
-    const d = p => Math.abs(Math.log(L.c[1] / p)); return d(at) <= .01 ? 2 : Math.min(d(at), d(T.p)) <= .04 ? 1 : 0;
-  }
-
-  // 내가 그은 추세 기반 피보나치의 0.236, 0.786, 1(닿았으면 그다음)이 저절로 그은 선과 겹치는 자리
-  function meet(b, upto, lines, fibs) {
-    const o = [], got = [];
-    for (const L of fibs) {
-      if (!L.a || !L.b || !L.c || !(L.b[1] > L.a[1]) || L.c[0] > upto) continue;
-      const at = f => L.c[1] * (L.b[1] / L.a[1]) ** f; let top = 0;
-      for (let k = Math.max(0, L.c[0] - b.s); k <= Math.min(upto - b.s, b.c.length - 1); k++) top = Math.max(top, b.h[k]);
-      const g = [WIDE[0], 1, 1.272, 1.618, 2, 2.618].find(f => top < at(f)) || 4.236;
-      for (const f of new Set([OK, WIDE[0], 1, g])) got.push([f, at(f), L.c[0]]);
-    }
-    for (const [n, p, i] of lines) {
-      const m = got.filter(v => Math.abs(Math.log(v[1] / p)) <= CLOSE).sort((x, y) => Math.abs(Math.log(x[1] / p)) - Math.abs(Math.log(y[1] / p)))[0];
-      if (m) o.push({ n, f: m[0], a: Math.min(p, m[1]), z: Math.max(p, m[1]), i: Math.max(m[2], i) });
-    }
-    return o;
-  }
-  return { find, meet, tri, five, list, own, LINE };
+  // 내가 그은 추세 기반 피보나치가 이 수렴에 그은 것인가: 높이가 같고, 셋째 점을 뚫은 자리 가까이에 찍었다. 그러면 내 것만 보인다
+  const own = (T, L) => !!(L.a && L.b && L.c && L.b[1] > L.a[1] && Math.abs(Math.log(L.b[1] / L.a[1] / T.k)) <= .05 && Math.abs(Math.log(L.c[1] / T.p)) <= .04);
+  return { edge, find, tri, wait, list, own, LINE, EDGE };
 })();
 if (typeof module !== 'undefined') module.exports = HIGH;

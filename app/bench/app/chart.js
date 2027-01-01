@@ -110,30 +110,34 @@ const CHART = (() => {
     }
   }
   // 다섯 점 수렴의 윗변과 아랫변, 그리고 1~5. 5는 윗변을 종가로 넘은 봉이다
-  function wedge(g, T) {
-    const [a, z, c, d] = T.pts, n = st.log && !st.week ? 1 : 16, run1 = (i0, p0, i1, p1) => Array.from({ length: n + 1 }, (_, k) => [X(i0 + (i1 - i0) * k / n), Y(p0 * (p1 / p0) ** (k / n))]), up = run1(a[0], T.up, T.d, T.p), dn = run1(z[0], z[1], T.d, T.dn), hi = ENG.bar(b, T.d).h;
+  // 아직 안 뚫린 수렴이면(F) 5가 없고, 두 변을 오른쪽 끝까지(만나면 거기까지) 잇는다. 돌려주는 값은 윗변의 오른쪽 끝 높이
+  function wedge(g, T, F) {
+    const u = T.up0, l = T.low0, n = st.log && !st.week ? 1 : 16, su = Math.log((F ? T.now : T.p) / u[1]) / (T.d - u[0]), sl = Math.log(T.dn / l[1]) / (T.d - l[0]);
+    const e = F ? Math.max(T.d + 1, Math.min(T.d + Math.max(1, Math.floor((W - X(T.d)) / Math.max(.01, X(T.d) - X(T.d - 1)))), T.d + Math.log(T.now / T.dn) / Math.max(1e-9, sl - su))) : T.d;
+    const go = (q, s) => Array.from({ length: n + 1 }, (_, k) => { const i = q[0] + (e - q[0]) * k / n; return [X(i), Y(q[1] * Math.exp(s * (i - q[0])))]; }), up = go(u, su), dn = go(l, sl);
     if (up[n][0] < 0) return;
     g.globalAlpha = .06; g.fillStyle = C.draw; run(g, [...up, ...[...dn].reverse()]); g.fill();
     g.globalAlpha = .8; g.strokeStyle = C.draw; g.lineWidth = 1.25; for (const q of [up, dn]) { run(g, q); g.stroke(); }
     g.globalAlpha = 1; g.fillStyle = C.draw; g.font = `650 12px ${C.font}`; g.textAlign = 'center';
-    [[a, -8], [z, 16], [c, -8], [d, 16], [[T.d, hi], -8]].forEach(([[i, p], y], k) => g.fillText(k + 1, X(i), Y(p) + y));
+    [...T.pts.map((q, k) => [q, k % 2 ? 16 : -8]), ...(F ? [] : [[[T.d, ENG.bar(b, T.d).h], -8]])].forEach(([[i, p], y], k) => g.fillText(k + 1, X(i), Y(p) + y));
+    return up[n][1];
   }
-  // 신고가 선과 그 위의 0.236, 목표가. 수렴을 뚫은 종목이면 수렴도 함께 긋는다. 내가 그은 추세 기반 피보나치의 0.236이나 목표가와 겹치면 그 자리를 칠하고 이름에 ‘겹침’을 붙인다
-  // 선과 칠은 작도 밑에 깔고, 이름은 돌려주어 작도까지 다 그린 뒤에 적는다
+  // 뚫은 선(신고가 선이나 수렴 윗변)과 그 위의 0.236, 목표가. 수렴을 뚫은 종목이면 수렴도 함께 긋는다. 내가 이미 추세 기반 피보나치를 그어 둔 수렴이면 그것만 보인다
+  // 선은 작도 밑에 깔고, 이름은 돌려주어 작도까지 다 그린 뒤에 적는다
   function rise(g) {
-    const q = st.rise && st.high, N = [], T = [], F = st.hide ? [] : st.lines.filter(L => L.k === 'fibx'), V = st.rise && st.tri, O = V ? F.map(L => HIGH.own(V, L, q && q.on ? q.at : V.at)) : [], own = Math.max(0, ...O), R = HIGH.list(q, own < 2 ? V : null).filter(r => !own || !/^수렴 0/.test(r[0])); if (!R.length) return T;      // own: 내가 이미 그어 둔 수렴이면 그림과 0.236은 내 것만 두고 목표가만 얹는다
-    const M = HIGH.meet(b, upto, R, F.filter((_, k) => !O[k])), out = y => y == null || y < -10 || y > H + 10, top = st.narrow ? 54 : 34, room = W - X(upto) - 20;   // top: 왼쪽 위 글이 있는 자리, room: 마지막 봉 오른쪽의 빈 폭
-    if (V && !own) wedge(g, V);
-    for (const m of M) {
-      const y0 = Y(m.z), y1 = Y(m.a); if (out(y0) && out(y1)) continue;
-      const h = Math.max(8, y1 - y0), y = (y0 + y1) / 2, x = Math.max(0, X(m.i)); g.globalAlpha = .22; g.fillStyle = C.draw; g.fillRect(x, y - h / 2, W - x, h); g.globalAlpha = 1;
-      if (st.narrow) N.push([1, [`겹친 자리 ${num(m.a)}~${num(m.z)}`], m.i, [], [y + 4.5, y + h / 2 + 14], C.fg]);      // 폰에는 피보나치 이름이 안 나와서 두 가격을 같이 적는다
+    const E = st.rise && st.edge, N = [], T = [], mine = E && E.T && !st.hide && st.lines.some(L => L.k === 'fibx' && HIGH.own(E.T, L)), R = HIGH.list(E, st.rise && st.high).filter(r => !mine || r[0] === HIGH.LINE), F = st.rise && !E && st.wait; if (!R.length && !F) return T;
+    const out = y => y == null || y < -10 || y > H + 10, top = st.narrow ? 54 : 34, room = W - X(upto) - 20;   // top: 왼쪽 위 글이 있는 자리, room: 마지막 봉 오른쪽의 빈 폭
+    if (E && E.T && !mine) wedge(g, E.T);
+    if (F && wedge(g, F, true) != null) {                            // 아직 안 뚫린 가장 큰 수렴. 값은 다음 거래일의 윗변이고, 종가가 넘으면 1차다. 이름은 마지막 봉 바로 오른쪽, 선 위에(신고가 선이 바로 위면 선 아래에). 좁으면 1번 고점의 왼쪽에
+      g.font = `500 13px ${C.font}`;
+      const names = [`수렴 윗변 ${num(F.p)}`, `윗변 ${num(F.p)}`], x = X(F.d) + 12, y = Y(F.p) + (R.some(r => Math.abs(Y(r[1]) - Y(F.p)) < 30) ? 18 : -8), s = names.find(s => x + g.measureText(s).width < W - 4);
+      if (s && y > top && y < H - 4) T.push([s, x + g.measureText(s).width, y, C.fg, g.measureText(s).width]); else if (!out(Y(F.up0[1]))) N.push([0, names, F.up0[0], [], [Y(F.up0[1]) - 6, Y(F.up0[1]) + 16], C.fg]);
     }
     for (const [n, p, i, old, f] of R) {
-      const y = Y(p), line = n === HIGH.LINE, goal = / 목표가$/.test(n), hit = M.some(m => m.n === n); if (out(y)) continue;      // 목표가는 수렴과 같은 색으로 또렷하게
+      const y = Y(p), line = !f, goal = f >= 1;                           // 목표가는 수렴과 같은 색으로 또렷하게
+      if (out(y)) { if (goal && y != null && y < 0) N.push([0, [`목표가 ${num(p)} ↑`], i, [top + 14, top + 32], [top + 14, top + 32], C.fg]); continue; }      // 화면 위쪽 밖이면 이름만 맨 위에
       g.strokeStyle = goal ? C.draw : C.fg; g.globalAlpha = goal ? .9 : old ? .25 : .5; g.lineWidth = goal ? 1.5 : 1; g.setLineDash(line ? [] : [6, 4]); run(g, [[Math.max(0, X(i)), y], [W, y]]); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
-      const s = num(p) + (hit && !st.narrow ? ' 겹침' : '');
-      N.push([st.narrow && hit ? 3 : line ? 2 : 0, goal ? [`목표가 ${s} (${n.split(' ')[0]} ${f})`, `목표가 ${s}`] : [`${n} ${s}`, `${line ? '신고가' : n.replace(/^\S+ /, '')} ${s}`], i, line ? [y + 15, y - 5] : [y - 5, y + 15], line ? [y + 4.5, y + 15] : [y - 5, y + 15, y + 20], goal || hit ? C.fg : C.mu]);
+      if (!(old && st.narrow)) N.push([goal ? 0 : line ? 2 : old ? 3 : 1, [`${n} ${num(p)}${f > 1 ? ` (높이 ${f}배)` : ''}`, `${n.split(' ')[line && n !== HIGH.LINE ? 1 : 0]} ${num(p)}`], i, line ? [y + 15, y - 5] : [y - 5, y + 15], line ? [y + 4.5, y + 15] : [y - 5, y + 15, y + 20], goal ? C.fg : C.mu]);
     }
     // 이름은 봉이 없는 곳에: 마지막 봉 오른쪽이 넉넉하면 거기(모자라면 줄인 이름), 좁으면 선이 시작하는 날의 왼쪽(신고가라 그 왼쪽은 비어 있다). 겹치면 다음 높이로, 다 겹치면 적지 않는다
     g.font = `500 13px ${C.font}`;
@@ -409,7 +413,7 @@ const CHART = (() => {
   function stretch() {                                              // 주문선과 평단가가 화면 밖으로 나가지 않게
     if (!b) return;
     const c = ENG.lastClose(b, upto), v = [...st.tags.map(t => t.p).filter(x => x > c * .82 && x < c * 1.14), ...(st.live ? [st.live.p, ...(st.live.bar ? [st.live.bar[1], st.live.bar[2]] : [])] : []), ...(st.hide ? [] : st.lines.filter(L => L.k === 'rr').flatMap(L => [L.b[1] * 1.02, L.c[1] * .98]).filter(x => x > c * .6 && x < c * 1.6)),
-      ...[!st.rise ? 0 : st.high && st.high.on ? st.high.lines[1][1] : st.tri ? st.tri.goal : 0, ...(st.hide ? [] : st.lines.filter(L => L.k === 'fibx' && L.c && L.b[1] > L.a[1]).map(L => lev(L.c[1], L.a[1], L.b[1], 1)))].filter(x => x > c && x < c * 1.45).map(x => x * 1.03)];      // 아직 남은 목표가와, 내가 그은 추세 기반 피보나치의 1선까지
+      ...[st.rise && st.edge ? st.edge.goal.p : 0, ...(st.hide ? [] : st.lines.filter(L => L.k === 'fibx' && L.c && L.b[1] > L.a[1]).map(L => lev(L.c[1], L.a[1], L.b[1], 1)))].filter(x => x > c && x < c * 1.45).map(x => x * 1.03)];      // 아직 남은 목표가와, 내가 그은 추세 기반 피보나치의 1선까지
     extra = v.length ? [Math.min(...v), Math.max(...v)] : null;
     if (cs) cs.applyOptions({});
   }
@@ -504,7 +508,7 @@ const CHART = (() => {
     b = data; upto = i; days = data.cal;
     Object.assign(st, o); build();                                 // 봉 묶음부터 새 종목의 것으로. 아래에서 차트가 부르는 십자선 함수가 앞 종목의 봉을 새 달력으로 읽지 않게(선물과 주식은 달력이 다르다)
     cs.applyOptions({ priceFormat: { type: 'price', precision: st.dec, minMove: 10 ** -st.dec } });
-    st.piv = ENG.pivots(b, upto, 260); st.high = o.rise ? HIGH.find(b, upto) : null; st.tri = o.rise ? (st.high && st.high.on ? st.high.tri : HIGH.tri(b, upto)) : null;
+    st.piv = ENG.pivots(b, upto, 260); st.high = o.rise ? HIGH.find(b, upto) : null; st.edge = o.rise ? HIGH.edge(b, upto) : null; st.wait = o.rise ? HIGH.wait(b, upto) : null;
     chart.priceScale('right').applyOptions({ mode: st.log ? 1 : 0, scaleMargins: { top: st.narrow ? .12 : .13, bottom: st.vol && b.vol ? .2 : .08 } });
     tags(); stretch(); fill();
     if (was && w0 === st.week) { const d = cols.length - n0; chart.timeScale().setVisibleLogicalRange({ from: was.from + d, to: was.to + d }); } else view();

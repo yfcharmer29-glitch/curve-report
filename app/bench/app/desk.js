@@ -270,9 +270,9 @@ if (BOOK.HOST) {
     await post(tk, { ...(d || empty), sell: { id: id(), part, ...(all.checked ? { once: true } : {}), at: new Date().toISOString() } });
   }
   // ── 왼쪽 위의 작은 매도·매수 단추. 매수는 언제나 시가·종가 반반이다(2027-01-01 사용자). 누르면 창 하나에서 확인하고 바로 낸다
-  function spotStop() {                                            // 살 때 함께 걸 손절선: 이미 있으면 그것, 신고가를 넘은 종목이면 그 선 바로 밑(리포트와 같다), 아니면 주문 창이 놓던 자리
+  function spotStop() {                                            // 살 때 함께 걸 손절선: 이미 있으면 그것, 선(신고가 선이나 수렴 윗변)을 넘은 종목이면 그 선 바로 밑(리포트와 같다), 아니면 주문 창이 놓던 자리
     const c = stopOf(), b = B[tk], e = end(), p = nowp(), a = ENG.atr(b, e); if (c) return { p: tmr(c), why: '지금 그어 둔 손절선' };
-    const q = HIGH.find(b, e), z = q && q.on ? r2(q.hi - ENG.R.TUCK * a) : 0; if (z && z < p * .995 && z > ENG.limit(p, a)) return { p: z, at: [q.j, 'h'], why: '신고가 선 바로 밑' };
+    const q = HIGH.edge(b, e), z = q ? r2(q.p - ENG.R.TUCK * a) : 0; if (z && z < p * .995 && z > ENG.limit(p, a)) return { p: z, at: q.name === HIGH.LINE ? [q.from, 'h'] : null, why: `${q.name} 바로 밑` };
     const s = ENG.stopFor(b, e, p); return { p: r2(s.p), at: s.w ? [s.i, s.w] : null, why: !s.w ? '하드 스탑과 같은 자리' : s.w === 'l' ? '전저점 바로 밑' : '막혔던 고점 바로 밑' };
   }
   const sells = () => { const q = S.pos[tk] && S.pos[tk].pc; return !!q && DEAL.on() && (DEAL.st().live || !!q.sim); };
@@ -456,7 +456,7 @@ if (BOOK.HOST) {
     if (!trade() || L.k === 'tri') return [[], wide];
     if (L.k === 'chan') { const n = L.two ? 2 : 1, u = CHART.wide(L) > 0 ? n : 0; return [[['하단 매수', buy({ D: L, q: n - u }), 'buy'], ['상단 돌파 매수', buy({ D: L, q: u }), 'buy']], [L.two && ['가운데 선 매수', buy({ D: L, q: 1 }), 'buy'], ['하단 이탈 손절', out('stop', { D: L, q: n - u }), 'sl'], ['상단 익절', out('take', { D: L, q: u }), 'tp']].filter(Boolean)]; }
     if (L.k === 'fib') return [[.5, .618].map(f => [`${f}에 매수`, buy({ p: F(f) }), 'buy']), [['0.382에 매수', buy({ p: F(.382) }), 'buy'], ['0.786에 매수', buy({ p: F(.786) }), 'buy']]];
-    if (L.k === 'fibx') return L.b[1] > L.a[1] ? [[.786, 1].map(f => [`${f}에 익절`, out('take', { p: F(f) }), 'tp']), [...[1.272, 1.618, 2.618].map(f => [`${f}에 익절`, out('take', { p: F(f) }), 'tp']), ['셋째 점 아래 손절', out('stop', { p: L.c[1] * .998 }), 'sl']]] : [[1, 1.618].map(f => [`${f}에 매수`, buy({ p: F(f) }), 'buy']), []];
+    if (L.k === 'fibx') return L.b[1] > L.a[1] ? [[1, 2].map(f => [`${f}에 익절`, out('take', { p: F(f) }), 'tp']), [...[1.272, 1.618, 2.618].map(f => [`${f}에 익절`, out('take', { p: F(f) }), 'tp']), ['셋째 점 아래 손절', out('stop', { p: L.c[1] * .998 }), 'sl']]] : [[1, 1.618].map(f => [`${f}에 매수`, buy({ p: F(f) }), 'buy']), []];
     if (L.k === 'rr') return [[['이대로 주문', () => planned(L), 'buy']], []];
     if (L.k === 'rect') { const [lo, hi] = [L.a[1], L.b[1]].sort((x, y) => x - y); return [[['상단 돌파 매수', buy({ p: hi }), 'buy'], ['하단 매수', buy({ p: lo }), 'buy']], [['하단 이탈 손절', out('stop', { p: lo * .998 }), 'sl'], ['상단 익절', out('take', { p: hi }), 'tp']]]; }
     const o = { D: L, p: L.a[1] };
